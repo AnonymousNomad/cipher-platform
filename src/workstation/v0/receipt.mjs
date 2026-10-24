@@ -20,6 +20,9 @@ export function writeReceipt({ name, args = {}, envelope }) {
     ok: envelope?.ok ?? null,
     via: envelope?.authority?.via ?? null,
     timing_ms: envelope?.timing_ms ?? null,
+    // Stage 3: the assignment verdict travels on every project-scoped receipt
+    // (actor / project / live owner / status / decision). No file content.
+    assignment: envelope?.assignment ?? null,
     args_summary: summary,
   });
   return id;

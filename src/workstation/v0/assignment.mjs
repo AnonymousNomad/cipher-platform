@@ -1,0 +1,270 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { CIPHER_HOME } from '../../config.mjs';
+import { homePath } from '../../home.mjs';
+import { readJson } from '../../store.mjs';
+import { recordDecision } from '../../authority.mjs';
+
+// Assignment Authority — the project-ownership dimension of the one gate.
+//
+// Law (Stage 3): A WORKER MAY KNOW THAT OTHER PROJECTS EXIST, BUT MAY NOT
+// MUTATE A PROJECT IT DOES NOT OWN. Worker Mesh declares
+// defaultMutation = DENY_UNLESS_ASSIGNED; this module makes that an ENFORCED
+// runtime boundary rather than descriptive metadata.
+//
+// This is NOT a parallel permission engine (AUTHORITY_MATRIX contract): it is
+// the ownership prefilter of the same gate, evaluated inside invoke() BEFORE
+// Authority, recorded into the SAME authority ledger, and always combined
+// with — never replacing — normal Authority requirements:
+//
+//   mutation permitted only if  actor == ACTIVE owner  AND  assignment ACTIVE
+//                               AND  Authority passes.
+//
+// Ownership can be changed ONLY by the operator through the mesh control
+// surface. Nothing here can assign, transfer, or activate an assignment, and
+// nothing that says otherwise (a prompt, a memory, a model statement) is
+// consulted. The live team-state.json is re-read on EVERY check, so a request
+// that was valid when created is re-evaluated against current ownership at
+// execution time.
+
+const HARNESS_ROOT = process.env.WORKER_HARNESS_ROOT || 'E:\\NomadicLabs\\WorkerHarness';
+const TEAM_STATE = path.join(HARNESS_ROOT, 'mesh', 'team-state.json');
+const PROJECT_INDEX = path.join(HARNESS_ROOT, 'PROJECT_INDEX.json');
+
+// The acting worker identity for project mutations. This is the BUILDER the
+// operator assigned (glm-zcode); it is distinct from Cipher's `cipher` mesh
+// presence, which reports status but owns nothing.
+export function actorWorker() {
+  return process.env.CIPHER_ACTOR_WORKER || 'glm-zcode';
+}
+
+function norm(p) {
+  return String(p || '').trim().toLowerCase().replace(/\//g, '\\').replace(/\\+$/, '');
+}
+
+function isInside(root, candidate) {
+  const rel = path.relative(path.resolve(root), path.resolve(candidate));
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+// Registry = mesh PROJECT_INDEX entries (name -> path) supplemented by
+// Cipher's local project registry (E:\CipherHome\state\projects.json), whose
+// string entries contribute basename-derived names. The supplement exists
+// because the generated index does not include every assigned project.
+function registry() {
+  const map = new Map(); // normalized name -> { name, path }
+  const index = readJson(PROJECT_INDEX, { projects: [] });
+  for (const p of Array.isArray(index?.projects) ? index.projects : []) {
+    if (p?.name && p?.path) map.set(norm(p.name), { name: p.name, path: p.path });
+  }
+  const saved = readJson(homePath('state', 'projects.json'), null);
+  const list = Array.isArray(saved?.projects) && saved.projects.length
+    ? saved.projects
+    : ['E:\\pc-manager', 'E:\\covert-engine-r1-vision'];
+  for (const entry of list) {
+    if (typeof entry === 'string') {
+      const name = path.basename(entry).toLowerCase();
+      if (!map.has(norm(name))) map.set(norm(name), { name, path: entry });
+    } else if (entry?.name && entry?.path) {
+      if (!map.has(norm(entry.name))) map.set(norm(entry.name), { name: entry.name, path: entry.path });
+    }
+  }
+  return map;
+}
+
+// Which project (if any) does a filesystem target belong to? Longest
+// registered root wins. Returns { name, path } or null.
+export function projectForPath(target, reg = registry()) {
+  if (!target) return null;
+  const t = path.resolve(String(target));
+  let best = null;
+  let bestLen = -1;
+  for (const p of reg.values()) {
+    if (isInside(p.path, t)) {
+      const len = norm(p.path).length;
+      if (len > bestLen) {
+        best = p;
+        bestLen = len;
+      }
+    }
+  }
+  return best;
+}
+
+// Capability tier for project scoping.
+//   mutation      — changes project state; full ownership gate.
+//   content-read  — reads project file CONTENT; ownership gate (another
+//                   project's source is not "bounded metadata").
+//   metadata-read — branch/HEAD/dirty/build-system facts; allowed for any
+//                   REGISTERED project (crossProjectAwareness =
+//                   METADATA_AND_CURATED_INSIGHTS_ONLY), never for mutations.
+const TIERS = {
+  fs_write: ['mutation', 'path'],
+  terminal_execute: ['mutation', 'cwd+argv'],
+  git_commit: ['mutation', 'repo'],
+  build_execute: ['mutation', 'repo'],
+  test_execute: ['mutation', 'repo'],
+  fs_read: ['content-read', 'path'],
+  fs_search: ['content-read', 'root'],
+  fs_hash: ['content-read', 'path'],
+  git_status: ['metadata-read', 'repo'],
+  git_diff: ['metadata-read', 'repo'],
+  git_log: ['metadata-read', 'repo'],
+  project_detect: ['metadata-read', 'dir'],
+};
+
+function extractTargets(tier, kind, args) {
+  const out = [];
+  const push = (v) => {
+    if (v && typeof v === 'string' && v.trim()) out.push(v);
+  };
+  if (kind === 'path') push(args?.path);
+  else if (kind === 'root') push(args?.root);
+  else if (kind === 'repo' || kind === 'dir') push(args?.repo || args?.dir || args?.project);
+  else if (kind === 'cwd+argv') {
+    push(args?.cwd);
+    for (const a of Array.isArray(args?.argv) ? args.argv : []) {
+      // Only argv elements that look like absolute paths are scanned.
+      if (typeof a === 'string' && /^[a-zA-Z]:[\\/]/.test(a)) push(a);
+    }
+  }
+  return out;
+}
+
+function liveState() {
+  const state = readJson(TEAM_STATE, null);
+  if (!state || !state.assignments || !state.policy) {
+    return { ok: false, error: 'MESH_STATE_UNAVAILABLE' };
+  }
+  return { ok: true, assignments: state.assignments, policy: state.policy };
+}
+
+// The check. Live, side-effect-free apart from the ledger record. Never
+// consults memory, chat content, or anything except the mesh files.
+export function checkCapability(name, args = {}) {
+  const tierDef = TIERS[name];
+  if (!tierDef) return { gated: false, decision: 'NOT_GATED' };
+  const [tier, kind] = tierDef;
+  const actor = actorWorker();
+
+  const targets = extractTargets(tier, kind, args);
+  if (!targets.length) {
+    if (tier === 'mutation') {
+      return deny(name, tier, actor, null, 'PROJECT_SCOPE_UNRESOLVED', 'no project-scoped target in arguments (fail closed)');
+    }
+    return { gated: false, decision: 'NOT_GATED', note: 'no resolvable target; downstream validation applies' };
+  }
+
+  const reg = registry();
+  const home = path.resolve(CIPHER_HOME);
+
+  // Terminal argv scan: a registered project path inside argv is a scoped
+  // cross-project command even if cwd is elsewhere.
+  if (kind === 'cwd+argv') {
+    for (const t of targets) {
+      const p = path.resolve(t);
+      if (!path.isAbsolute(p)) continue;
+      const proj = projectForPath(p, reg);
+      if (proj) {
+        // argv references something INSIDE a project — evaluate ownership.
+        const verdict = ownershipVerdict(name, tier, actor, proj);
+        if (verdict.decision === 'DENIED') return verdict;
+      }
+    }
+  }
+
+  const primary = path.resolve(targets[0]);
+  const proj = projectForPath(primary, reg);
+
+  if (!proj) {
+    // The ONLY out-of-project-scope mutation surface is Cipher's own home.
+    // Everything else outside a registered project is refused fail-closed —
+    // an unregistered "project" grants nothing (Stage 3 case E).
+    if (isInside(home, primary)) {
+      return { gated: false, decision: 'NOT_GATED', note: 'outside project scope (CipherHome); Authority still applies' };
+    }
+    return deny(name, tier, actor, null, 'PATH_OUTSIDE_ASSIGNED_SCOPE', `target is outside CipherHome and every registered project: ${primary}`);
+  }
+
+  const verdict = ownershipVerdict(name, tier, actor, proj);
+  return verdict;
+}
+
+function ownershipVerdict(name, tier, actor, proj) {
+  const live = liveState();
+  if (!live.ok) {
+    return deny(name, tier, actor, proj, 'MESH_STATE_UNAVAILABLE', 'live Worker Mesh state unreadable; fail closed');
+  }
+  const norm = (s) => String(s || '').trim().toLowerCase();
+  const forProject = live.assignments.filter((a) => norm(a.project) === norm(proj.name));
+  const active = forProject.filter((a) => String(a.status || '').toUpperCase() === 'ACTIVE');
+
+  const base = {
+    gated: true,
+    tier,
+    capability: name,
+    actor,
+    project: { name: proj.name, path: proj.path },
+    live_owner: active.length === 1 ? active[0].owner : active.length > 1 ? '(conflict)' : null,
+    assignment_status: active.length ? 'ACTIVE' : forProject.length ? String(forProject[0].status).toUpperCase() : 'NONE',
+    checked_at: new Date().toISOString(),
+  };
+
+  if (active.length > 1) {
+    // One primary builder per repo: a conflict is never self-resolved here.
+    return deny(name, tier, actor, proj, 'ASSIGNMENT_CONFLICT',
+      `${active.length} ACTIVE owners for ${proj.name}; operator must resolve via the assignment-control path`, base);
+  }
+
+  if (tier === 'metadata-read') {
+    // Bounded metadata for any registered project (awareness contract).
+    return finish({ ...base, decision: 'METADATA_OK', reason: 'REGISTERED_PROJECT_METADATA_ONLY' });
+  }
+
+  const assigned = active.length === 1 && norm(active[0].owner) === norm(actor);
+  if (!assigned) {
+    const detail = active.length === 1
+      ? `owned by ${active[0].owner}`
+      : forProject.length
+        ? `assignment status ${base.assignment_status} (no ACTIVE owner)`
+        : 'no assignment for this project';
+    return deny(name, tier, actor, proj, 'PROJECT_NOT_ASSIGNED', detail, base);
+  }
+
+  return finish({ ...base, decision: 'ALLOWED', reason: 'ACTIVE_ASSIGNMENT_MATCH' });
+}
+
+function deny(name, tier, actor, proj, reason, detail, base = {}) {
+  const decision = {
+    gated: true,
+    tier,
+    capability: name,
+    actor,
+    project: proj ? { name: proj.name, path: proj.path } : null,
+    decision: 'DENIED',
+    reason,
+    detail,
+    checked_at: new Date().toISOString(),
+    ...base,
+  };
+  finish(decision);
+  return decision;
+}
+
+function finish(decision) {
+  // Every gated decision is audited to the SAME authority ledger. No
+  // credential values, no file content — identity/ownership/verdict only.
+  try {
+    recordDecision({ kind: 'assignment', ...decision });
+  } catch { /* ledger best-effort; the verdict itself is unaffected */ }
+  return decision;
+}
+
+// Assignment visibility for the awareness/chat layer: display, explain,
+// recommend — never assign. The mesh module owns the read; this helper adds
+// the actor's own assignment snapshot.
+export function actorAssignmentView(assignments) {
+  const actor = actorWorker();
+  return (Array.isArray(assignments) ? assignments : [])
+    .map((a) => ({ ...a, mine: String(a.owner || '').toLowerCase() === actor.toLowerCase() && String(a.status || '').toUpperCase() === 'ACTIVE' }));
+}

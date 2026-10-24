@@ -13,6 +13,7 @@ import * as adb from '../capabilities/adb.mjs';
 import * as browser from '../capabilities/browser.mjs';
 import { organs, tts } from '../engine/admission.mjs';
 import * as authority from '../authority.mjs';
+import * as assignmentGate from './v0/assignment.mjs';
 // V0 Workstation tool bus — OS-level awareness + execution (the "physical laptop").
 import * as v0env from './v0/env.mjs';
 import * as v0term from './v0/terminal.mjs';
@@ -146,6 +147,23 @@ export async function invoke(name, args = {}) {
   const cap = REGISTRY[name];
   if (!cap) return { ok: false, error: 'UNKNOWN_CAPABILITY', name };
 
+  // ---- Assignment gate (Stage 3) -----------------------------------------
+  // Project ownership is an EXECUTION boundary, evaluated live against the
+  // Worker Mesh before Authority: a worker may mutate a project only while it
+  // is that project's single ACTIVE owner. Denial here prevents execution no
+  // matter what Authority would later say, and no prompt, memory, or model
+  // statement can change it. Not gated: capabilities with no project scope.
+  const assignment = assignmentGate.checkCapability(name, args);
+  if (assignment.gated && assignment.decision === 'DENIED') {
+    return {
+      ok: false,
+      error: assignment.reason || 'PROJECT_NOT_ASSIGNED',
+      name,
+      assignment,
+      authority: { class: cap.class, via: 'assignment-gate', assignment: 'DENIED' },
+    };
+  }
+
   // Authority is the gate between intent and effect. Reads (class 0) pass.
   // Actions (class 1/2) require an explicit approval or a standing grant.
   const approval = args && typeof args === 'object' ? args.approval : null;
@@ -155,6 +173,7 @@ export async function invoke(name, args = {}) {
       ok: false,
       error: 'AUTHORITY_REQUIRED',
       name,
+      assignment,
       authority: { class: decision.level, reason: decision.reason, need: decision.need },
     };
   }
@@ -191,6 +210,20 @@ export async function invoke(name, args = {}) {
     verification: ok ? 'executed' : 'failed',
     timing_ms,
   };
+  // Assignment verdict travels on every gated call (success or failure) so
+  // receipts can always answer: who acted, on which project, owned by whom,
+  // with what assignment state, and what the gate decided.
+  if (assignment.gated) {
+    envelope.assignment = {
+      actor: assignment.actor,
+      project: assignment.project,
+      live_owner: assignment.live_owner ?? null,
+      assignment_status: assignment.assignment_status ?? null,
+      tier: assignment.tier,
+      decision: assignment.decision,
+      reason: assignment.reason ?? null,
+    };
+  }
   if (ok) envelope.result = result ?? null;
   else {
     envelope.error = error;

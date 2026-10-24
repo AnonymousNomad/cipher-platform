@@ -44,6 +44,13 @@ function logDecision(decision) {
   return decision;
 }
 
+// Public audit recorder for gate dimensions that live outside this module
+// (e.g. the project-assignment prefilter) so every decision lands in the ONE
+// authority ledger.
+export function recordDecision(decision) {
+  return logDecision(decision);
+}
+
 // Classify a capability name into a policy level.
 export function classify(name, registryClass = null) {
   if (DESTRUCTIVE.has(name)) return 2;

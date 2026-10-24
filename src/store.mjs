@@ -1,9 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+function stripBom(text) {
+  // Operator-authored mesh/tooling JSON frequently carries a UTF-8 BOM
+  // (PowerShell Out-File default). A leading U+FEFF makes JSON.parse throw,
+  // which would read as "state unavailable" — strip it before parsing.
+  return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+}
+
 export function readJson(file, fallback) {
   try {
-    return JSON.parse(fs.readFileSync(file, 'utf8'));
+    return JSON.parse(stripBom(fs.readFileSync(file, 'utf8')));
   } catch {
     return fallback;
   }
