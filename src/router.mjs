@@ -38,13 +38,32 @@ const INTENTS = [
       const asg = (m.assignments || [])
         .map((a) => `- ${a.project}: owner ${a.owner} (${a.status})`)
         .join('\n');
+      // Workstation-Grounded Truth (W1): memory that CONTRADICTS the live mesh
+      // is reported as stale/superseded — live state wins, never averaged.
+      let staleNote = '';
+      try {
+        const memHits = memory.retrieve('project owner assignment', 40) || [];
+        const stale = [];
+        for (const a of m.assignments || []) {
+          for (const rec of memHits) {
+            const text = String(rec?.text || '');
+            if (!text.toLowerCase().includes(String(a.project).toLowerCase())) continue;
+            const ownerMatch = text.match(/owner\s*[=:]?\s*([a-z0-9_-]+)/i);
+            if (ownerMatch && ownerMatch[1].toLowerCase() !== String(a.owner).toLowerCase()) {
+              stale.push(`your memory "${text.slice(0, 60)}..." is superseded — live mesh says ${a.owner}`);
+              break;
+            }
+          }
+        }
+        if (stale.length) staleNote = `\nNote: ${stale.slice(0, 2).join('; ')}.`;
+      } catch { /* reconciliation is additive; never blocks the live answer */ }
       return {
         state: 'observant',
         tool: 'worker_mesh_state',
         reply:
           `Worker Mesh (${m.policy?.defaultMutation ?? 'policy?'}):\n${rows || '(no workers readable)'}` +
           (asg ? `\nAssignments:\n${asg}` : '\nNo active assignments.') +
-          `\nI can read and report; assignment changes stay with the operator.`,
+          `\nI can read and report; assignment changes stay with the operator.` + staleNote,
         data: { workers: Object.keys(m.workers || {}), assignments: m.assignments },
       };
     },

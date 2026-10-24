@@ -71,18 +71,47 @@ export async function log({ repo, n = 10 } = {}) {
   return { ok: true, count: entries.length, entries };
 }
 
-// Class-2 destructive-adjacent; Authority gate is upstream. This only commits.
+// Class-2 destructive-adjacent; Authority + assignment gates are upstream.
+// Workstation-Grounded Truth law: the commit is planned against a LIVE
+// preflight reading (not remembered state) and its effect is VERIFIED by
+// asking the repository afterward — exit code alone is not proof.
 export async function commit({ repo, message, add = [] } = {}) {
   if (!repo) return { ok: false, error: 'REPO_REQUIRED' };
   if (!message) return { ok: false, error: 'MESSAGE_REQUIRED' };
+
+  // W2 preflight: refresh repo state live before mutating.
+  const pre = await status({ repo });
+  const preflight = pre?.ok
+    ? { availability: 'CURRENT', branch: pre.branch, head: pre.head, dirty: pre.dirty }
+    : { availability: 'UNAVAILABLE', error: pre?.error || 'preflight git status failed' };
+  if (!pre?.ok) return { ok: false, error: 'PREFLIGHT_FAILED', preflight, detail: 'repository state could not be refreshed; refusing to mutate against remembered state' };
+
   if (Array.isArray(add) && add.length) {
     const a = await exec('git', ['-C', repo, 'add', '--', ...add], { timeoutMs: 15000 });
-    if (a.code !== 0) return { ok: false, error: 'ADD_FAILED', detail: a.stderr };
+    if (a.code !== 0) return { ok: false, error: 'ADD_FAILED', detail: a.stderr, preflight };
   }
   const c = await exec('git', ['-C', repo, 'commit', '-m', String(message)], { timeoutMs: 30000 });
-  if (c.code !== 0) return { ok: false, error: 'COMMIT_FAILED', detail: c.stdout + c.stderr };
+  if (c.code !== 0) return { ok: false, error: 'COMMIT_FAILED', detail: c.stdout + c.stderr, preflight };
+
+  // W7 post-verification: ask the repo whether HEAD actually moved.
   const head = await exec('git', ['-C', repo, 'rev-parse', 'HEAD'], { timeoutMs: 8000 });
-  return { ok: true, head: head.stdout.trim(), output: c.stdout.trim() };
+  const newHead = head.stdout.trim();
+  const verified = !!newHead && newHead !== pre.head;
+  return {
+    ok: true,
+    head: newHead,
+    output: c.stdout.trim(),
+    preflight,
+    verification: {
+      verified,
+      verdict: verified ? 'VERIFIED' : 'NOT_VERIFIED',
+      previous_head: pre.head,
+      head_changed: verified,
+      note: verified
+        ? 'repository confirms HEAD moved'
+        : 'command returned success but HEAD did not change; intended state change NOT_VERIFIED',
+    },
+  };
 }
 
 // Infer build/test system from marker files. Returns null system if none match.
