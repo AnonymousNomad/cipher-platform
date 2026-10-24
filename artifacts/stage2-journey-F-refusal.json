@@ -1,0 +1,1 @@
+{"ok":false,"name":"vision_inspect_image","authority":{"class":0,"via":"read"},"adapter":"inline","verification":"failed","timing_ms":75,"error":"NOT_ADMITTED","admission":{"decision":"INVALID_IMAGE_ENVELOPE","detail":"image longest edge 5000px exceeds declared max 4096px","max_edge_px":4096}}

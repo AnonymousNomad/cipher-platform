@@ -20,6 +20,8 @@ import * as v0fs from './v0/fs.mjs';
 import * as v0git from './v0/git.mjs';
 import * as v0build from './v0/build.mjs';
 import * as v0runtime from './v0/runtime.mjs';
+import * as v0mesh from './v0/mesh.mjs';
+import * as awareness from './v0/awareness.mjs';
 import * as receipt from './v0/receipt.mjs';
 import { snapshot } from './v0/snapshot.mjs';
 
@@ -98,6 +100,11 @@ const REGISTRY = {
   // ---- V0 Workstation tool bus (awareness + OS execution) ----------------
   // Awareness reads are class 0. OS execution that changes state is class 1.
   workstation_snapshot: { fn: (a) => snapshot(a || {}), desc: 'Fixed-shape workstation snapshot (machine/dev/projects/runtime/governance)', class: 0 },
+  workstation_contract: { fn: (a) => awareness.contract(a || {}), desc: 'Full Workstation Awareness Contract (machine/tools/projects/senses/mesh/persistence/governance with explicit availability)', class: 0 },
+  worker_mesh_state: { fn: (a) => v0mesh.meshState(a || {}), desc: 'Read-only Worker Mesh state (workers/assignments/policy/activity/handoffs)', class: 0 },
+  // An outside-CipherHome write (the shared activity ledger) — action class.
+  // It reports Cipher's own status; it can never assign, grant, or reassign.
+  worker_mesh_report: { fn: (a) => v0mesh.selfReport(a || {}), desc: "Report Cipher's own status to the mesh activity ledger (STATUS/VERIFIED/BLOCKED/...; no reassignment)", class: 1 },
   workstation_capabilities: { fn: () => listCapabilities(), desc: 'Live capability discovery (all registered capabilities)', class: 0 },
   workstation_env: { fn: (a) => v0env.devEnvironment(a || {}), desc: 'Development environment probe (git/ps/cmd/wsl/python/node/cargo/... )', class: 0 },
   workstation_hardware: { fn: (a) => v0env.hardware(a || {}), desc: 'GPU + network probe (honest UNKNOWN when a probe fails)', class: 0 },
@@ -185,7 +192,16 @@ export async function invoke(name, args = {}) {
     timing_ms,
   };
   if (ok) envelope.result = result ?? null;
-  else envelope.error = error;
+  else {
+    envelope.error = error;
+    // Shape law: no `result` key on failure. Explicit refusal evidence is not
+    // a result, though — an Admission decision must reach the caller with its
+    // reason intact, or the refusal is not reportable truthfully.
+    if (result && typeof result === 'object') {
+      if (result.detail != null) envelope.detail = result.detail;
+      if (result.admission != null) envelope.admission = result.admission;
+    }
+  }
 
   // Class-1/2 actions produce an evidence receipt automatically (the "no claim
   // without a receipt" law). Reads stay quiet to avoid ledger noise.

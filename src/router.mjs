@@ -2,6 +2,7 @@ import { invoke } from './workstation/index.mjs';
 import * as memory from './memory.mjs';
 import * as engine from './engine/covert-client.mjs';
 import { certifiedEngineGate } from './engine/certified-gate.mjs';
+import { summarize as summarizeContract } from './workstation/v0/awareness.mjs';
 
 // Deterministic intent routing. This is what lets Cipher be useful with NO
 // model loaded. When a model adapter exists, free-form text falls through to it.
@@ -10,6 +11,44 @@ const INTENTS = [
     name: 'greet',
     re: /^\s*(hi|hey|hello|yo|good (morning|evening|afternoon))\b/i,
     run: async () => ({ state: 'amused', reply: pick(['Hey.', 'Hi. What do you need?', 'Morning.']), }) },
+  {
+    // The Workstation Awareness Contract, in Cipher's own voice. Deterministic:
+    // the answer is rendered from the structured contract, not from a prompt.
+    name: 'awareness',
+    re: /\b(workstation (state|status|contract)|what do you have access to|what('s| is| are) your (senses|capabilities|awareness)|awareness contract|what can you (see|access|reach))\b/i,
+    run: async () => {
+      const r = await invoke('workstation_contract');
+      if (!r.ok) return { state: 'concerned', tool: 'workstation_contract', reply: `I couldn't build my workstation contract: ${r.error || r.result?.error || 'unknown reason'}` };
+      return { state: 'observant', tool: 'workstation_contract', reply: summarizeContract(r.result), data: { schema: r.result?.schema, ts: r.result?.ts } };
+    },
+  },
+  {
+    // Worker Mesh status. Read-only; Cipher coordinates and reports, never
+    // reassigns. The reply renders real mesh state so a chat answer can be
+    // checked against team-state.json directly.
+    name: 'workers',
+    re: /\b(worker mesh|who is (working|assigned)|assignments?|handoffs?|worker status|team status)\b/i,
+    run: async () => {
+      const r = await invoke('worker_mesh_state');
+      const m = r.ok ? r.result : null;
+      if (!m) return { state: 'concerned', tool: 'worker_mesh_state', reply: `Worker Mesh is unavailable: ${r.error || m?.error || 'unknown'}` };
+      const rows = Object.entries(m.workers || {})
+        .map(([id, w]) => `- ${w.displayName || id}: ${w.status}${w.mesh_online ? ' (mesh-online)' : ''}`)
+        .join('\n');
+      const asg = (m.assignments || [])
+        .map((a) => `- ${a.project}: owner ${a.owner} (${a.status})`)
+        .join('\n');
+      return {
+        state: 'observant',
+        tool: 'worker_mesh_state',
+        reply:
+          `Worker Mesh (${m.policy?.defaultMutation ?? 'policy?'}):\n${rows || '(no workers readable)'}` +
+          (asg ? `\nAssignments:\n${asg}` : '\nNo active assignments.') +
+          `\nI can read and report; assignment changes stay with the operator.`,
+        data: { workers: Object.keys(m.workers || {}), assignments: m.assignments },
+      };
+    },
+  },
   {
     name: 'device',
     re: /\b(laptop|computer|machine|system|device|ram|memory usage|disk|storage|cpu|how'?s it running|health)\b/i,
@@ -100,17 +139,32 @@ const INTENTS = [
   {
     name: 'look',
     re: /\b(what am i looking at|what'?s on (my )?screen|look at (my )?screen|see (my )?screen|what do you see)\b/i,
-    run: async () => {
-      const r = await invoke('vision_inspect_screen', { question: 'describe the screen' });
-      if (r.result?.ok) return { state: 'observant', tool: 'vision_inspect_screen', reply: r.result.description || 'Here is what I see.' };
+    run: async (m, raw) => {
+      const r = await invoke('vision_inspect_screen', { question: raw });
+      if (r.result?.ok) {
+        const obs = r.result.observation;
+        const unc = Array.isArray(obs?.uncertainties) && obs.uncertainties.length ? `\nUncertain: ${obs.uncertainties.slice(0, 2).join('; ')}` : '';
+        return { state: 'observant', tool: 'vision_inspect_screen', reply: `${obs?.summary || 'Here is what I see.'}${unc}`, data: { observation: obs, admission: r.result.admission } };
+      }
       const why = r.result?.error || r.error;
       const cap = r.result?.capture;
+      if (why === 'NOT_ADMITTED') {
+        const a = r.admission || (r.result && r.result.admission) || {};
+        return {
+          state: 'concerned',
+          tool: 'vision_inspect_screen',
+          reply:
+            `Resource Admission refused my eyes this time (${a.decision || 'refused'}${a.detail ? `: ${a.detail}` : ''}). ` +
+            `I captured the screen${cap ? ` (${cap.width}x${cap.height})` : ''} but will not interpret it against a refusal. Nothing was run.`,
+          data: { admission: a },
+        };
+      }
       return {
         state: 'concerned',
-        tool: 'vision_capture_screen',
+        tool: 'vision_inspect_screen',
         reply:
-          `I captured the screen${cap ? ` (${cap.width}x${cap.height})` : ''}, but I can't interpret pixels yet — ` +
-          `my eyes (${why}) aren't wired. My screen capture and consent boundary work; interpretation needs a vision model.`,
+          `I captured the screen${cap ? ` (${cap.width}x${cap.height})` : ''}, but I can't interpret it right now (${why}). ` +
+          `Screen capture and the consent boundary work; the vision organ said why instead of guessing.`,
       };
     },
   },
@@ -192,10 +246,11 @@ const INTENTS = [
     run: async () => ({
       state: 'curious',
       reply:
-        'Right now I can: read your laptop state, find/read/create documents, keep notes and tasks, ' +
-        "write to my scratchpad and journal, capture the screen, and speak aloud. " +
-        'I can also drive your tablet over ADB (devices, logcat, install, storage) and search/read the web. ' +
-        'Try "what\'s my laptop state", "tablet status", "search the web for X", or "say good morning".',
+        'I can: report my full workstation contract ("workstation status"), read Worker Mesh ("who is working?"), ' +
+        'look at your screen (admission-gated), read your laptop state, find/read/create documents, keep notes and tasks, ' +
+        'write to my scratchpad and journal, and speak aloud. ' +
+        'I can also drive your tablet over ADB and search/read the web. ' +
+        'Try "workstation status", "who is working?", "what\'s on my screen?", or "what\'s my laptop state".',
     }),
   },
 ];

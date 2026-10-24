@@ -20,4 +20,10 @@ export const ENGINE_TOKEN_FILE =
 
 export const DEFAULT_MODEL = process.env.CIPHER_MODEL || 'LFM2.5-2.6B-Q4_K_M';
 
+// The R1 vision organ: the engine-owned, admission-gated CLI (see
+// E:\covert-engine-r1-vision). Every interpret call goes through it; the CLI
+// itself enforces Resource Admission before inference and cannot be bypassed.
+export const COVERT_VISION_EXE =
+  process.env.COVERT_VISION_EXE || 'E:\\covert-engine-r1-vision\\target\\debug\\covert-vision.exe';
+
 export const VERSION = '0.1.0';

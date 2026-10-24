@@ -1,15 +1,45 @@
 @echo off
-rem Cipher — persistent daemon launcher.
+rem Cipher - persistent daemon launcher (Stage 2 service repair).
 rem
-rem Run by the scheduled task "Cipher". The daemon is a long-lived service:
-rem it must survive the death of whatever shell started it, and it must come
-rem back after a logon without anyone remembering to press a button.
+rem Root cause of the old "\Cipher last result -1073741510" record: the task ran
+rem node in the FOREGROUND of the task's own console. Closing that console (or a
+rem logoff) delivers CTRL_CLOSE_EVENT and Windows records 0xC000013A; there was
+rem no restart path and no duplicate protection.
 rem
-rem It runs as the standard user, never elevated: the privilege boundary
-rem (see the workshop authority tiers) is that Cipher's own process holds no
-rem privileges the model could borrow.
+rem This launcher is IDEMPOTENT and DETACHES the daemon:
+rem   1. if a healthy daemon already answers on the API, exit 0 (no duplicates);
+rem   2. otherwise start node DETACHED with its own hidden window, so closing
+rem      the launcher's console cannot reach the daemon;
+rem   3. the daemon writes its own PID file; "main.mjs --stop" uses the API
+rem      first and the PID file second - never a kill-by-name.
 rem
-rem Output is captured so a boot failure is visible instead of silent.
+rem The \Cipher-Watchdog scheduled task re-runs this script every 5 minutes,
+rem which is the recovery route after a crash or a kill: the next watchdog tick
+rem notices the missing daemon and starts exactly one replacement.
+rem
+rem Runs as the standard user, never elevated.
 
-cd /d E:\pc-manager
-"E:\nodejs\node-v26.4.0-win-x64\node.exe" src/main.mjs >> E:\CipherHome\state\cipher-service.log 2>&1
+setlocal
+set NODE_EXE=E:\nodejs\node-v26.4.0-win-x64\node.exe
+set APP_DIR=E:\pc-manager
+set API=http://127.0.0.1:8741/api/status
+
+rem ---- 1. already healthy? -------------------------------------------------
+powershell -NoProfile -NonInteractive -Command "try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 -Uri '%API%'; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }"
+if %errorlevel%==0 (
+  echo [cipher-service] daemon already healthy; nothing to do.
+  exit /b 0
+)
+
+rem ---- 2. start detached + hidden ------------------------------------------
+rem Start-Process creates a NEW process outside this console's job: the task's
+rem console closing cannot deliver CTRL_CLOSE to the daemon. Output still lands
+rem in the persistent log so boot failures stay visible.
+powershell -NoProfile -NonInteractive -Command "try { if (-not (Test-Path 'E:\CipherHome\state')) { New-Item -ItemType Directory -Force -Path 'E:\CipherHome\state' | Out-Null }; $p = Start-Process -FilePath '%NODE_EXE%' -ArgumentList 'src/main.mjs' -WorkingDirectory '%APP_DIR%' -WindowStyle Hidden -RedirectStandardOutput 'E:\CipherHome\state\cipher-service.log' -RedirectStandardError 'E:\CipherHome\state\cipher-service.err.log' -PassThru; if ($p) { Write-Output ('[cipher-service] started pid ' + $p.Id); exit 0 } else { exit 1 } } catch { Write-Output ('[cipher-service] start failed: ' + $_.Exception.Message); exit 1 }"
+if %errorlevel%==0 (
+  exit /b 0
+)
+
+rem ---- 3. start failed: say so, do not fight --------------------------------
+echo [cipher-service] API not healthy and start failed; inspect E:\CipherHome\state\cipher-service.err.log
+exit /b 1

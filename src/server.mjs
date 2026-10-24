@@ -19,7 +19,7 @@ import { readSignals, topProcesses } from './workshop/telemetry.mjs';
 import { supervisorState } from './engine/supervisor.mjs';
 import { refreshDroidState, recordDroidAction, setDroidPresence } from './droid/bridge.mjs';
 import { droidSupervisorState, startDroid, stopDroid } from './droid/supervisor.mjs';
-import { recentEvidence } from './evidence.mjs';
+import { recentEvidence, record } from './evidence.mjs';
 
 const UI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ui');
 const started = Date.now();
@@ -264,6 +264,40 @@ async function api(req, res, url) {
 
   if (p === '/api/senses' && req.method === 'GET') {
     return sendJson(res, 200, await invoke('senses'));
+  }
+
+  // ------------------------------------------------- workstation contract
+  // The structured Workstation Awareness Contract — the deterministic truth
+  // behind every "what do you have / what can you reach" answer.
+  if (p === '/api/workstation/contract' && req.method === 'GET') {
+    return sendJson(res, 200, await invoke('workstation_contract', { fresh: q.get('fresh') === '1' }));
+  }
+
+  // ------------------------------------------------------------ worker mesh
+  // Read-only mesh awareness, plus Cipher's own bounded status report. Report
+  // is class-1: an operator-originated call here carries approval, and the
+  // capability can never assign, grant, or reassign anything.
+  if (p === '/api/mesh/state' && req.method === 'GET') {
+    return sendJson(res, 200, await invoke('worker_mesh_state'));
+  }
+  if (p === '/api/mesh/report' && req.method === 'POST') {
+    return sendJson(res, 200, await invoke('worker_mesh_report', await opBody(req)));
+  }
+
+  // Graceful shutdown, operator-originated only (loopback server + approval).
+  // Lets the service prove a clean-stop path instead of only forceful kills.
+  if (p === '/api/shutdown' && req.method === 'POST') {
+    await opBody(req);
+    sendJson(res, 200, { ok: true, note: 'Cipher recording state and going quiet.' });
+    setTimeout(() => {
+      record('shutdown', { via: 'api/shutdown', graceful: true });
+      journal.writeJournal('Going quiet (operator-requested shutdown).', { event: 'shutdown' });
+      // Clear the PID file the same way the signal path does, so --stop's
+      // PID fallback can never address a dead daemon's stale PID.
+      try { fs.unlinkSync(path.join(CIPHER_HOME, 'state', 'cipher.pid')); } catch { /* already gone */ }
+      process.exit(0);
+    }, 250);
+    return undefined;
   }
 
   if (p === '/api/vision/mode') {

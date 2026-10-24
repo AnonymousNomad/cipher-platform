@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { COVERT_VISION_EXE } from '../config.mjs';
 
 // Model admission. Cipher is ONE persistent system; the models are replaceable
 // organs (brain / eyes / ears+voice). This laptop cannot hold them all at once
@@ -36,6 +37,15 @@ function findModel(matchers) {
   return null;
 }
 
+// The verified R1 vision organ (Stage 1 closure): InternVL3-2B Q4_K_M behind
+// the engine-owned covert-vision CLI. The CLI enforces per-request Resource
+// Admission (artifacts, backend, image envelope, RAM, measured VRAM,
+// coexistence) before any inference — refusals surface as NOT_ADMITTED.
+const VISION_CLI = COVERT_VISION_EXE;
+const VISION_BACKEND = 'L:\\llama-cpp-vulkan\\llama-mtmd-cli.exe';
+const VISION_MODEL = 'L:\\models\\internvl3-2b\\InternVL3-2B-Instruct-Q4_K_M.gguf';
+const VISION_MMPROJ = 'L:\\models\\internvl3-2b\\mmproj-InternVL3-2B-Instruct-Q8_0.gguf';
+
 export const ORGANS = ['brain', 'vision', 'audio'];
 
 // tts is not a model organ here — it has a real local backend today (Windows SAPI).
@@ -45,16 +55,30 @@ export function tts() {
 
 export function organs() {
   const brainModel = findModel(['lfm2.5-2.6b', 'lfm2.5']);
-  const visionModel = findModel(['lfm2.5-vl', '-vl-', 'vision', 'omni']);
   const audioRuntime = has('C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe');
+
+  const visionParts = [VISION_CLI, VISION_BACKEND, VISION_MODEL, VISION_MMPROJ].filter((p) => !has(p));
+  const vision = visionParts.length === 0
+    ? {
+        admitted: true,
+        model: 'InternVL3-2B-Instruct-Q4_K_M via covert-vision (R1 organ)',
+        reason: 'R1_VISION_ORGAN_READY',
+        note:
+          'Observe-only organ (no click/type/execute/apply/authorize). Per-request Resource Admission is ' +
+          'enforced inside covert-vision before inference and cannot be bypassed; refusals surface as NOT_ADMITTED.',
+      }
+    : {
+        admitted: false,
+        model: null,
+        reason: 'VISION_RUNTIME_INCOMPLETE',
+        note: `R1 organ pieces missing: ${visionParts.join(', ')}. Screen capture still works; interpretation is refused.`,
+      };
 
   return {
     brain: brainModel
       ? { admitted: false, model: brainModel, reason: 'NO_BRAIN_SURFACE', note: 'Brain routed via certified Covert Engine post-B5 governed /v1/chat; inference via EngineHost::Chat. Covert Engine Resource Admission remains authoritative for inference runtime resources.' }
       : { admitted: false, model: null, reason: 'NO_BRAIN_MODEL', note: 'No LFM2.5-2.6B GGUF found locally; Cipher still works via deterministic routing.' },
-    vision: visionModel
-      ? { admitted: false, model: visionModel, reason: 'NO_VISION_RUNTIME', note: 'Covert Engine supports text-only (qwen2/lfm2); no VL/mmproj runtime present.' }
-      : { admitted: false, model: null, reason: 'NO_VISION_MODEL', note: 'Screen capture works; interpreting pixels needs a VL model + runtime.' },
+    vision,
     audio: {
       admitted: false,
       model: null,

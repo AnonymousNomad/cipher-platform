@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
 import { ensureHome } from './home.mjs';
 import { loadIdentity } from './identity.mjs';
 import { addMemory } from './memory.mjs';
@@ -11,6 +14,59 @@ import { startSupervisor, stopSupervisor } from './engine/supervisor.mjs';
 import { buildRegistry } from './workshop/registry.mjs';
 
 const args = new Set(process.argv.slice(2));
+
+const pidFile = () => path.join(CIPHER_HOME, 'state', 'cipher.pid');
+
+// `--stop`: graceful shutdown of a running daemon. The HTTP path lets the
+// daemon record its own state (journal + evidence) before exiting; the PID
+// kill is the fallback when the daemon is not answering. Never kills by name.
+async function stopDaemon() {
+  const graceful = new Promise((resolve) => {
+    const req = http.request(
+      { host: '127.0.0.1', port: PORT, path: '/api/shutdown', method: 'POST', timeout: 4000 },
+      (res) => {
+        res.resume();
+        resolve(res.statusCode === 200);
+      },
+    );
+    req.on('error', () => resolve(false));
+    req.on('timeout', () => { req.destroy(); resolve(false); });
+    req.end();
+  });
+  const viaApi = await graceful;
+  if (viaApi) {
+    console.log('Cipher stopped gracefully (recorded its own shutdown).');
+    return;
+  }
+  let pid = null;
+  try {
+    pid = Number(fs.readFileSync(pidFile(), 'utf8').trim());
+  } catch {
+    pid = null;
+  }
+  if (Number.isFinite(pid) && pid > 0) {
+    const { spawnSync } = await import('node:child_process');
+    const r = spawnSync('taskkill.exe', ['/PID', String(pid), '/F'], { windowsHide: true });
+    console.log(r.status === 0 ? `Cipher (pid ${pid}) terminated (was not answering).` : `No process for pid ${pid}.`);
+    try { fs.unlinkSync(pidFile()); } catch { /* already gone */ }
+    return;
+  }
+  console.log('Cipher is not running (no live API, no pid file).');
+}
+
+if (args.has('--stop')) {
+  stopDaemon()
+    .catch((err) => {
+      console.error('stop failed:', err);
+      process.exit(1);
+    })
+    .then(() => process.exit(0));
+} else {
+  boot().catch((err) => {
+    console.error('Cipher failed to boot:', err);
+    process.exit(1);
+  });
+}
 
 // A daemon that dies without saying why is indistinguishable from a daemon
 // that was never started. Every exit path is made observable.
@@ -63,20 +119,23 @@ async function boot() {
   console.log(`  url      : ${url}`);
   console.log(`  engine   : ${h.reachable ? 'reachable' : `starting (${h.reason})`}`);
 
+  // PID file: the service launcher and --stop use it to address THIS daemon
+  // precisely (never kill-by-name, which would endanger unrelated node runs).
+  try {
+    fs.mkdirSync(path.dirname(pidFile()), { recursive: true });
+    fs.writeFileSync(pidFile(), String(process.pid), 'utf8');
+  } catch { /* non-fatal: --stop falls back to the HTTP path */ }
+
   addMemory({ form: 'self', text: 'Cipher came online.', tags: ['boot'], source: 'system' });
   writeJournal('Came online.', { event: 'boot' });
 
   const shutdown = () => {
     console.log('\nCipher going quiet.');
     record('shutdown', {});
+    try { fs.unlinkSync(pidFile()); } catch { /* already gone */ }
     stopSupervisor();
     process.exit(0);
   };
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
 }
-
-boot().catch((err) => {
-  console.error('Cipher failed to boot:', err);
-  process.exit(1);
-});
