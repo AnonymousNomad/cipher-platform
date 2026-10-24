@@ -1,0 +1,77 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+// Governed filesystem read/write for the Workstation tool bus.
+//
+// Containment law (ACCEPTANCE §1 #3): a path outside the allowed roots is
+// rejected with error PATH_ESCAPE — never silently clamped. Allowed roots are
+// supplied by the caller (the resident decides which project roots are in scope).
+//
+// Reads are class-0 (no approval). Writes are class-1 (Authority-gated upstream;
+// this module only performs the I/O once permission has been established).
+
+const MAX_READ = 2 * 1024 * 1024; // 2 MB default read cap
+
+function isInside(root, candidate) {
+  const rel = path.relative(root, candidate);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+export function resolveInside(roots, target) {
+  if (!target) throw mkErr('PATH_REQUIRED');
+  const t = path.resolve(String(target));
+  for (const root of roots) {
+    const r = path.resolve(String(root));
+    if (isInside(r, t)) return t;
+  }
+  throw mkErr('PATH_ESCAPE', { target: t, roots: roots.map((x) => path.resolve(String(x))) });
+}
+
+function mkErr(code, extra = {}) {
+  const e = new Error(code);
+  e.code = code;
+  Object.assign(e, extra);
+  return e;
+}
+
+export function read({ roots, path: target, maxBytes = MAX_READ } = {}) {
+  const file = resolveInside(roots, target);
+  const st = fs.statSync(file);
+  if (!st.isFile()) throw mkErr('NOT_A_FILE', { path: file });
+  const cap = Math.min(Number(maxBytes) || MAX_READ, MAX_READ);
+  const buf = st.size > cap ? fs.readFileSync(file).subarray(0, cap) : fs.readFileSync(file);
+  return {
+    ok: true,
+    path: file,
+    bytes: st.size,
+    truncated: st.size > cap,
+    sha256: crypto.createHash('sha256').update(buf).digest('hex'),
+    text: buf.toString('utf8'),
+  };
+}
+
+export function write({ roots, path: target, text = '', append = false } = {}) {
+  const file = resolveInside(roots, target);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const body = append && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') + String(text) : String(text);
+  const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
+  fs.writeFileSync(tmp, body, 'utf8');
+  fs.renameSync(tmp, file);
+  const st = fs.statSync(file);
+  return {
+    ok: true,
+    path: file,
+    bytes: st.size,
+    mode: append ? 'append' : 'replace',
+    sha256: crypto.createHash('sha256').update(body).digest('hex'),
+  };
+}
+
+// Hash a file without reading it into context — used to prove rollback.
+export function hash({ roots, path: target } = {}) {
+  const file = resolveInside(roots, target);
+  if (!fs.existsSync(file)) return { ok: true, path: file, exists: false, sha256: null };
+  const buf = fs.readFileSync(file);
+  return { ok: true, path: file, exists: true, bytes: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex') };
+}

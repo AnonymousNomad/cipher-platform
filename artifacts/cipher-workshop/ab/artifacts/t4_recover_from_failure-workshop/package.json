@@ -1,0 +1,9 @@
+{
+  "name": "fixture-t4",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node --check app.mjs",
+    "test": "node app.test.mjs"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "cipher-workshop-closed-loop/1",
+  "at": "2026-10-22T21:01:34.145Z",
+  "fixture": "disposable temp project",
+  "stages": [
+    "UNDERSTAND",
+    "CHECKPOINT",
+    "BUILD",
+    "RUN",
+    "OBSERVE",
+    "DEBUG",
+    "TEST",
+    "VERITAS",
+    "GHOST",
+    "REPAIR",
+    "RECEIPT"
+  ],
+  "step": {
+    "understand": {
+      "ok": true,
+      "evidence": "node --check parsed the module",
+      "observed": "return a; present"
+    },
+    "checkpoint": {
+      "before_hash": "7881f3684e23090e9d5381bc69606fa599a8d2e556bf224f3887dca27cb59e2c"
+    },
+    "build": {
+      "ok": true,
+      "evidence": "node --check exit 0"
+    },
+    "run": {
+      "ok": false,
+      "exit": 1,
+      "evidence": "node:internal/modules/run_main:107\r\n    triggerUncaughtException(\r\n    ^\r\n\r\nAssertionError [ERR_ASSERTION]: add(2,3) must be 5\r\n\r\n2 !== 5\r\n\r\n    at file:///E:/pip_temp/cipher-workshop-loop-QfL4QX/sum.test.mjs:3:8\r\n    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)\r\n    at async node:"
+    },
+    "veritas": {
+      "ok": false,
+      "cases": 4,
+      "failed": 3,
+      "failures": [
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          -1,
+          1,
+          0
+        ],
+        [
+          10,
+          -4,
+          6
+        ]
+      ]
+    },
+    "ghost": {
+      "specialCaseSurvives": 2,
+      "fails": [
+        [
+          -1,
+          1,
+          0
+        ],
+        [
+          10,
+          -4,
+          6
+        ]
+      ],
+      "verdict": "REJECTED"
+    },
+    "repair": {
+      "change": "return a; -> return a + b;",
+      "evidence_basis": "VERITAS failing cases + GHOST rejection"
+    },
+    "retest": {
+      "ok": true,
+      "exit": 0,
+      "evidence": "sum tests passed"
+    },
+    "veritas_after": {
+      "ok": true,
+      "cases": 4,
+      "failed": 0
+    },
+    "ghost_after": {
+      "wrong": [
+        "a - b",
+        "a * b"
+      ],
+      "real": "a + b",
+      "survivor": true,
+      "verdict": "ACCEPTED"
+    }
+  },
+  "hash_before": "7881f3684e23090e9d5381bc69606fa599a8d2e556bf224f3887dca27cb59e2c",
+  "hash_after": "e5a900f88453066b74c27239867d5f7a5a73c1096232a6349be7d0eecd793482",
+  "changed": true,
+  "verdict": "VERIFIED"
+}

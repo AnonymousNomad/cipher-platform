@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Cipher — an intelligence beneath the ice." />
+  <link rel="icon" href="data:," />
+  <title>Cipher</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <canvas id="ocean" aria-hidden="true"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <div id="chamber">
+    <!-- ------------------------------------------------------ header -->
+    <header id="top">
+      <div class="ident">
+        <span class="mark" aria-hidden="true"></span>
+        <h1>Cipher</h1>
+        <span class="tagline">an intelligence beneath the ice</span>
+      </div>
+      <nav id="deck-nav" aria-label="Control deck"></nav>
+      <div class="topmeta">
+        <span id="link-state" class="pill" data-state="offline" title="Connection to Cipher's daemon">
+          <i aria-hidden="true"></i><span id="link-text">connecting</span>
+        </span>
+        <span id="mission-chip" class="pill" data-state="idle" title="Mission state">
+          <i aria-hidden="true"></i><span id="mission-text">no mission</span>
+        </span>
+        <time id="clock" class="clock" title="Local time"></time>
+      </div>
+    </header>
+
+    <!-- ------------------------------------------------------- body -->
+    <div id="body">
+      <!-- ---------------------------------------------- left column -->
+      <aside id="left" class="column" aria-label="Context">
+        <section class="pane">
+          <h2>Context</h2>
+          <div id="ctx-body" class="pane-body">
+            <p class="muted">No context loaded.</p>
+          </div>
+        </section>
+
+        <section class="pane grow">
+          <h2>Memory</h2>
+          <div id="mem-body" class="pane-body scroll">
+            <p class="muted">No memories yet.</p>
+          </div>
+        </section>
+
+        <section class="pane">
+          <h2>Open tasks</h2>
+          <div id="task-body" class="pane-body">
+            <p class="muted">Nothing pending.</p>
+          </div>
+        </section>
+      </aside>
+
+      <!-- --------------------------------------------- centre column -->
+      <main id="centre" aria-label="Cipher">
+        <div id="presence">
+          <canvas id="orb" aria-label="Cipher's presence" role="img"></canvas>
+          <div id="orb-halo" aria-hidden="true"></div>
+        </div>
+
+        <p id="readout" class="readout" aria-live="polite">
+          <span id="readout-state">idle</span>
+          <span id="readout-detail">waiting for you</span>
+        </p>
+
+        <div id="log" class="log" aria-live="polite" aria-label="Conversation"></div>
+
+        <form id="compose" autocomplete="off">
+          <button type="button" id="mic" class="icon" title="Push to talk" aria-label="Push to talk">
+            <span class="glyph" aria-hidden="true">◍</span>
+          </button>
+          <input id="input" name="message" autocomplete="off" placeholder="Say something to Cipher…" aria-label="Message Cipher" />
+          <button type="submit" id="send" class="send" aria-label="Send">Send</button>
+        </form>
+
+        <nav id="quick" aria-label="Quick actions">
+          <button data-quick="what can you do">Ask what I can do</button>
+          <button data-quick="what's my laptop state">Laptop state</button>
+          <button data-quick="tablet status">Tablet</button>
+          <button data-quick="note ">Note something</button>
+        </nav>
+      </main>
+
+      <!-- ----------------------------------------------- right column -->
+      <aside id="right" class="column" aria-label="Workstation">
+        <section class="pane">
+          <h2>Workstation</h2>
+          <div id="ws-body" class="pane-body">
+            <p class="muted">Not probed yet.</p>
+          </div>
+        </section>
+
+        <section class="pane grow">
+          <h2>Abilities</h2>
+          <div id="tools-body" class="pane-body scroll">
+            <p class="muted">Not loaded.</p>
+          </div>
+        </section>
+
+        <section class="pane">
+          <h2>Authority</h2>
+          <div id="auth-body" class="pane-body">
+            <p class="muted">Not loaded.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- ------------------------------------------------------ footer -->
+    <footer id="bottom">
+      <nav id="senses" aria-label="Senses and privacy">
+        <button id="speakstop" type="button" title="Interrupt speech" aria-label="Stop speaking" hidden>
+          <span aria-hidden="true">◼</span> Stop
+        </button>
+        <button id="mute" type="button" title="Mute Cipher's voice" aria-label="Mute voice">
+          <span aria-hidden="true">◈</span> Voice
+        </button>
+        <label id="vision-wrap" title="How Cipher may use the screen">
+          <span>Eyes</span>
+          <select id="vision-mode" aria-label="Vision mode">
+            <option value="OFF">Off</option>
+            <option value="ON_DEMAND">On demand</option>
+            <option value="ACTIVE_ASSISTANCE">Active</option>
+          </select>
+        </label>
+        <button id="camera" type="button" title="Camera (off)" aria-label="Camera" data-on="0">
+          <span aria-hidden="true">◉</span> Off
+        </button>
+        <span id="privacy" class="privacy" title="No sensing is active" aria-live="polite">private</span>
+      </nav>
+
+      <nav id="surfaces" aria-label="Surfaces">
+        <button data-surface="workbench">Workbench</button>
+        <button data-surface="journal">Journal</button>
+        <button data-surface="scratchpad">Scratchpad</button>
+        <button data-surface="memories">Memories</button>
+        <button data-surface="tasks">Tasks</button>
+      </nav>
+    </footer>
+  </div>
+
+  <!-- ------------------------------------------- control-deck overlay -->
+  <aside id="deck" hidden role="dialog" aria-modal="false" aria-labelledby="deck-title">
+    <header>
+      <span id="deck-title">Control deck</span>
+      <button id="deck-close" aria-label="Close">×</button>
+    </header>
+    <nav id="deck-tabs" aria-label="Deck sections"></nav>
+    <div id="deck-body"></div>
+  </aside>
+
+  <!-- ------------------------------------------------- overlay panel -->
+  <aside id="panel" hidden role="dialog" aria-modal="false" aria-labelledby="panel-title">
+    <header>
+      <span id="panel-title"></span>
+      <button id="panel-close" aria-label="Close">×</button>
+    </header>
+    <div id="panel-body"></div>
+  </aside>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

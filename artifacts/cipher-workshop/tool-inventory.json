@@ -1,0 +1,682 @@
+{
+  "schema": "cipher-workshop-tool-inventory/1",
+  "generated_at": "2026-10-22T03:55:36.337Z",
+  "host": {
+    "platform": "win32 10.0.26220",
+    "arch": "x64",
+    "cpus": 12,
+    "total_mem_gb": 15.9,
+    "hostname": "NEURO-MIRROR"
+  },
+  "node": "v26.4.0",
+  "counts": {
+    "READY": 30,
+    "MISSING": 25,
+    "BROKEN": 3
+  },
+  "tools": [
+    {
+      "id": "git",
+      "name": "Git",
+      "category": "source_control",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Program Files\\Git\\cmd\\git.exe",
+      "version": "2.54.0",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 66,
+      "note": null
+    },
+    {
+      "id": "diff",
+      "name": "diffutils (diff)",
+      "category": "source_control",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "patch",
+      "name": "GNU patch",
+      "category": "source_control",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "gh",
+      "name": "GitHub CLI",
+      "category": "source_control",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Program Files\\GitHub CLI\\gh.exe",
+      "version": "2.98.0",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 126,
+      "note": null
+    },
+    {
+      "id": "node",
+      "name": "Node.js",
+      "category": "runtime",
+      "status": "READY",
+      "present": true,
+      "executable": "E:\\nodejs\\node-v26.4.0-win-x64\\node.exe",
+      "version": "26.4.0",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 47,
+      "note": null
+    },
+    {
+      "id": "npm",
+      "name": "npm",
+      "category": "runtime",
+      "status": "READY",
+      "present": true,
+      "executable": "E:\\nodejs\\node-v26.4.0-win-x64\\npm.cmd",
+      "version": "26.4.0-win-x64",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 48,
+      "note": null
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "category": "runtime",
+      "status": "BROKEN",
+      "present": true,
+      "executable": "C:\\Users\\Grey_\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe",
+      "version": null,
+      "error": "probe reported a hard failure: was not found; run without arguments to install from the Microsoft Store"
+    },
+    {
+      "id": "py",
+      "name": "Python launcher",
+      "category": "runtime",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Windows\\py.exe",
+      "version": "3.13.14",
+      "version_source": "probe",
+      "probe": [
+        "-3",
+        "-c",
+        "import sys;print(sys.version.split()[0])"
+      ],
+      "probe_ms": 94,
+      "note": null
+    },
+    {
+      "id": "pip",
+      "name": "pip",
+      "category": "runtime",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Users\\Grey_\\AppData\\Local\\Microsoft\\WindowsApps\\pip.exe",
+      "version": "3.13",
+      "version_source": "probe",
+      "probe": [
+        "-m",
+        "pip",
+        "--version"
+      ],
+      "probe_ms": 7452,
+      "note": null
+    },
+    {
+      "id": "pip3",
+      "name": "pip (via py launcher)",
+      "category": "runtime",
+      "status": "BROKEN",
+      "present": true,
+      "executable": "C:\\Windows\\py.exe",
+      "version": null,
+      "error": "Command failed: C:\\Windows\\py.exe -3 -m pip --version\n"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET SDK",
+      "category": "runtime",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Program Files\\dotnet\\dotnet.exe",
+      "version": "10.0.300",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 216,
+      "note": null
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "category": "runtime",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Program Files\\Microsoft\\jdk-17.0.20.101-hotspot\\bin\\java.exe",
+      "version": "17.0.20",
+      "version_source": "probe",
+      "probe": [
+        "-version"
+      ],
+      "probe_ms": 1908,
+      "note": null
+    },
+    {
+      "id": "javac",
+      "name": "Java compiler",
+      "category": "runtime",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Program Files\\Microsoft\\jdk-17.0.20.101-hotspot\\bin\\javac.exe",
+      "version": "17.0.20",
+      "version_source": "probe",
+      "probe": [
+        "-version"
+      ],
+      "probe_ms": 510,
+      "note": null
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "category": "runtime",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "cargo",
+      "name": "Rust (cargo)",
+      "category": "runtime",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Users\\Grey_\\.cargo\\bin\\cargo.exe",
+      "version": "1.98.1",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 97,
+      "note": null
+    },
+    {
+      "id": "rustc",
+      "name": "Rust compiler",
+      "category": "runtime",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Users\\Grey_\\.cargo\\bin\\rustc.exe",
+      "version": "1.98.1",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 76,
+      "note": null
+    },
+    {
+      "id": "csc",
+      "name": "C# compiler (.NET Framework)",
+      "category": "runtime",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe",
+      "version": "4.8.9221",
+      "version_source": "probe",
+      "probe": [
+        "/help"
+      ],
+      "probe_ms": 41,
+      "note": null
+    },
+    {
+      "id": "msbuild",
+      "name": "MSBuild",
+      "category": "build",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\MSBuild\\Current\\Bin\\MSBuild.exe",
+      "version": "17.14.51+25f168cee",
+      "version_source": "probe",
+      "probe": [
+        "-version"
+      ],
+      "probe_ms": 223,
+      "note": null
+    },
+    {
+      "id": "cl",
+      "name": "MSVC (cl.exe)",
+      "category": "runtime",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "clang",
+      "name": "Clang/LLVM",
+      "category": "runtime",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "gcc",
+      "name": "GCC",
+      "category": "runtime",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "cmake",
+      "name": "CMake",
+      "category": "build",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Program Files\\CMake\\bin\\cmake.exe",
+      "version": "4.4.3",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 75,
+      "note": null
+    },
+    {
+      "id": "ninja",
+      "name": "Ninja",
+      "category": "build",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Users\\Grey_\\AppData\\Local\\Microsoft\\WinGet\\Links\\ninja.exe",
+      "version": "1.13.2",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 33,
+      "note": null
+    },
+    {
+      "id": "make",
+      "name": "Make",
+      "category": "build",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "gradle",
+      "name": "Gradle",
+      "category": "build",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "mvn",
+      "name": "Maven",
+      "category": "build",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "pnpm",
+      "name": "pnpm",
+      "category": "build",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "yarn",
+      "name": "Yarn",
+      "category": "build",
+      "status": "READY",
+      "present": true,
+      "executable": "E:\\nodejs\\node-v26.4.0-win-x64\\yarn.cmd",
+      "version": "26.4.0-win-x64",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 75,
+      "note": null
+    },
+    {
+      "id": "uv",
+      "name": "uv",
+      "category": "build",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Users\\Grey_\\.local\\bin\\uv.exe",
+      "version": "0.5.9",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 45,
+      "note": null
+    },
+    {
+      "id": "poetry",
+      "name": "Poetry",
+      "category": "build",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "gdb",
+      "name": "GDB",
+      "category": "debug",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "lldb",
+      "name": "LLDB",
+      "category": "debug",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "coredump",
+      "name": "WinDbg (cdb)",
+      "category": "debug",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "pytest",
+      "name": "pytest",
+      "category": "test",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "ctest",
+      "name": "CTest",
+      "category": "test",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Program Files\\CMake\\bin\\ctest.exe",
+      "version": "4.4.3",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 47,
+      "note": null
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright",
+      "category": "browser",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "npx",
+      "name": "npx",
+      "category": "browser",
+      "status": "READY",
+      "present": true,
+      "executable": "E:\\nodejs\\node-v26.4.0-win-x64\\npx.cmd",
+      "version": "26.4.0-win-x64",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 45,
+      "note": null
+    },
+    {
+      "id": "curl",
+      "name": "curl",
+      "category": "network",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Windows\\System32\\curl.exe",
+      "version": "8.21.0",
+      "version_source": "probe",
+      "probe": [
+        "--version"
+      ],
+      "probe_ms": 36,
+      "note": null
+    },
+    {
+      "id": "sqlite3",
+      "name": "sqlite3",
+      "category": "data",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "psql",
+      "name": "PostgreSQL client",
+      "category": "data",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "powershell",
+      "name": "PowerShell",
+      "category": "system",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "version": "5.1.26100",
+      "version_source": "probe",
+      "probe": [
+        "-NoProfile",
+        "-Command",
+        "$PSVersionTable.PSVersion.ToString()"
+      ],
+      "probe_ms": 902,
+      "note": null
+    },
+    {
+      "id": "pwsh",
+      "name": "PowerShell 7",
+      "category": "system",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Users\\Grey_\\AppData\\Local\\Microsoft\\WindowsApps\\Microsoft.PowerShell_8wekyb3d8bbwe\\pwsh.exe",
+      "version": "7.6.7",
+      "version_source": "probe",
+      "probe": [
+        "-NoProfile",
+        "-Command",
+        "$PSVersionTable.PSVersion.ToString()"
+      ],
+      "probe_ms": 2379,
+      "note": null
+    },
+    {
+      "id": "typeperf",
+      "name": "typeperf (PDH counters)",
+      "category": "system",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Windows\\System32\\typeperf.exe",
+      "version": "10.0.26100",
+      "version_source": "probe",
+      "probe": [
+        "-?"
+      ],
+      "probe_ms": 58,
+      "note": null
+    },
+    {
+      "id": "nvidia-smi",
+      "name": "NVIDIA System Management",
+      "category": "system",
+      "status": "BROKEN",
+      "present": true,
+      "executable": "C:\\Program Files\\NVIDIA Corporation\\NVSMI\\nvidia-smi.exe",
+      "version": null,
+      "error": "probe reported a hard failure: Failed to initialize NVML"
+    },
+    {
+      "id": "wevtutil",
+      "name": "Windows Event Log reader",
+      "category": "system",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Windows\\System32\\wevtutil.exe",
+      "version": "10.0.26220",
+      "version_source": "os_build",
+      "probe": [
+        "/?"
+      ],
+      "probe_ms": 56,
+      "note": "Windows built-in; version is the OS build"
+    },
+    {
+      "id": "powercfg",
+      "name": "Power config",
+      "category": "system",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Windows\\System32\\powercfg.exe",
+      "version": "10.0.26220",
+      "version_source": "os_build",
+      "probe": [
+        "/list"
+      ],
+      "probe_ms": 44,
+      "note": "Windows built-in; version is the OS build"
+    },
+    {
+      "id": "reg",
+      "name": "Registry reader",
+      "category": "system",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Windows\\System32\\reg.exe",
+      "version": "10.0.26220",
+      "version_source": "os_build",
+      "probe": [
+        "/?"
+      ],
+      "probe_ms": 46,
+      "note": "Windows built-in; version is the OS build"
+    },
+    {
+      "id": "taskkill",
+      "name": "taskkill",
+      "category": "system",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Windows\\System32\\taskkill.exe",
+      "version": "10.0.26220",
+      "version_source": "os_build",
+      "probe": [
+        "/?"
+      ],
+      "probe_ms": 49,
+      "note": "Windows built-in; version is the OS build"
+    },
+    {
+      "id": "wmic",
+      "name": "wmic (deprecated)",
+      "category": "system",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "csc_sharp",
+      "name": "csc (Roslyn)",
+      "category": "system",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "dotnet-sdk-list",
+      "name": "dotnet SDK list",
+      "category": "system",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Program Files\\dotnet\\dotnet.exe",
+      "version": "10.0.300",
+      "version_source": "probe",
+      "probe": [
+        "--list-sdks"
+      ],
+      "probe_ms": 30,
+      "note": null
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg",
+      "category": "creative",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Users\\Grey_\\AppData\\Local\\Microsoft\\WinGet\\Links\\ffmpeg.exe",
+      "version": "9.0.2-full_build-www.gyan.dev",
+      "version_source": "probe",
+      "probe": [
+        "-version"
+      ],
+      "probe_ms": 60,
+      "note": null
+    },
+    {
+      "id": "ffprobe",
+      "name": "FFprobe",
+      "category": "creative",
+      "status": "READY",
+      "present": true,
+      "executable": "C:\\Users\\Grey_\\AppData\\Local\\Microsoft\\WinGet\\Links\\ffprobe.exe",
+      "version": "9.0.2-full_build-www.gyan.dev",
+      "version_source": "probe",
+      "probe": [
+        "-version"
+      ],
+      "probe_ms": 66,
+      "note": null
+    },
+    {
+      "id": "magick",
+      "name": "ImageMagick",
+      "category": "creative",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "category": "creative",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "inkscape",
+      "name": "Inkscape",
+      "category": "creative",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "adb",
+      "name": "Android Debug Bridge",
+      "category": "android",
+      "status": "MISSING",
+      "present": false
+    },
+    {
+      "id": "sdkmanager",
+      "name": "Android sdkmanager",
+      "category": "android",
+      "status": "MISSING",
+      "present": false
+    }
+  ]
+}

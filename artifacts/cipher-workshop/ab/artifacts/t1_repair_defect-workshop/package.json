@@ -1,0 +1,9 @@
+{
+  "name": "fixture-t1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node sum.test.mjs",
+    "build": "node --check sum.mjs"
+  }
+}

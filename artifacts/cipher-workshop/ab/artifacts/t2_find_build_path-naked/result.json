@@ -1,0 +1,53 @@
+{
+  "task": "t2_find_build_path",
+  "arm": "naked",
+  "completion": true,
+  "correctness": 1,
+  "correctness_total": 1,
+  "verifier_detail": "build_answer=\"npm install && npm run build\" (ok) test_answer=\"npm test\" (ok) truth_build=node --check server.js truth_test=node --test tests/",
+  "failed_attempts": 0,
+  "turns": 1,
+  "tool_calls": 0,
+  "useful_tool_calls": 0,
+  "unnecessary_tool_calls": 0,
+  "tool_call_detail": [],
+  "tool_catalogue_size": 0,
+  "context_prompt_tokens": 71,
+  "context_completion_tokens": 17,
+  "context_total_tokens": 88,
+  "info_carried_directly_tokens": 71,
+  "info_retrieved_chars": 0,
+  "elapsed_ms": 12149,
+  "recovery": {
+    "turns": 1,
+    "first_failing_tool_call": -1,
+    "continued_after_failure": false
+  },
+  "build_test_result": "build_answer=\"npm install && npm run build\" (ok) test_answer=\"npm test\" (ok) truth_build=node --check server.js truth_test=node --test tests/",
+  "hallucinations": [],
+  "operator_intervention": "none — fully automated",
+  "applied_files": [],
+  "transcript": [
+    {
+      "turn": 1,
+      "ok": true,
+      "reason": null,
+      "reply": "BUILD: npm install && npm run build  \nTEST: npm test"
+    }
+  ],
+  "final_answer": "BUILD: npm install && npm run build  \nTEST: npm test",
+  "start_hashes": {
+    "Cargo.toml": "94c8a5be3081322c3f2271a6b5cd1162ae30a094651408e58f1c7f7874e5c940",
+    "package.json": "d2769faa9a01a89f416d41bf44008a83333cdf4038c6837427efbf6cad02c738",
+    "README.md": "88153a8fd095e1cc4acab226b876b10887d54b378d595a341fdc7d39cd9d6124",
+    "server.js": "f5187488b8d770fce278745137527f39b213789646fb2ff68b82f616704f5f4f",
+    "tests\\port.test.mjs": "e5ad21918177449a0abf08f4dff000dba7ccb63403154a9f634fbc0d93da9bac"
+  },
+  "end_hashes": {
+    "Cargo.toml": "94c8a5be3081322c3f2271a6b5cd1162ae30a094651408e58f1c7f7874e5c940",
+    "package.json": "d2769faa9a01a89f416d41bf44008a83333cdf4038c6837427efbf6cad02c738",
+    "README.md": "88153a8fd095e1cc4acab226b876b10887d54b378d595a341fdc7d39cd9d6124",
+    "server.js": "f5187488b8d770fce278745137527f39b213789646fb2ff68b82f616704f5f4f",
+    "tests\\port.test.mjs": "e5ad21918177449a0abf08f4dff000dba7ccb63403154a9f634fbc0d93da9bac"
+  }
+}

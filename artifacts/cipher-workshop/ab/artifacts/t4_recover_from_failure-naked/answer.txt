@@ -1,0 +1,29 @@
+```js
+// index.js
+export default function app() {
+  return <div>Hello World</div>;
+}
+```
+
+```js
+// test/app.test.js
+import { app } from "../src/app";
+
+test("app renders correctly", () => {
+  const wrapper = renderElement(app);
+  expect(wrapper.text()).toContain("Hello World");
+});
+```
+
+```js
+// package.json (scripts)
+"scripts": {
+  "build": "tsc",
+  "test": "jest"
+}
+```
+
+```js
+// tsconfig.json
+{
+  "compilerOptions

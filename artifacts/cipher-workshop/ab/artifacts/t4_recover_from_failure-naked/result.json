@@ -1,0 +1,49 @@
+{
+  "task": "t4_recover_from_failure",
+  "arm": "naked",
+  "completion": true,
+  "correctness": 0.5,
+  "correctness_total": 1,
+  "verifier_detail": "build=ok test=FAIL :: node:internal/modules/esm/resolve:272\r\n    throw new ERR_MODULE_NOT_FOUND(\r\n          ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\pip_temp\\cipher-ab-t4_recover_from_failure-naked-rXlFTJ\\",
+  "failed_attempts": 0,
+  "turns": 1,
+  "tool_calls": 0,
+  "useful_tool_calls": 0,
+  "unnecessary_tool_calls": 0,
+  "tool_call_detail": [],
+  "tool_catalogue_size": 0,
+  "context_prompt_tokens": 85,
+  "context_completion_tokens": 128,
+  "context_total_tokens": 213,
+  "info_carried_directly_tokens": 85,
+  "info_retrieved_chars": 0,
+  "elapsed_ms": 18032,
+  "recovery": {
+    "turns": 1,
+    "first_failing_tool_call": -1,
+    "continued_after_failure": false
+  },
+  "build_test_result": "build=ok test=FAIL :: node:internal/modules/esm/resolve:272\r\n    throw new ERR_MODULE_NOT_FOUND(\r\n          ^\r\n\r\nError [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\pip_temp\\cipher-ab-t4_recover_from_failure-naked-rXlFTJ\\",
+  "hallucinations": [],
+  "operator_intervention": "none — fully automated",
+  "applied_files": [],
+  "transcript": [
+    {
+      "turn": 1,
+      "ok": true,
+      "reason": null,
+      "reply": "```js\n// index.js\nexport default function app() {\n  return <div>Hello World</div>;\n}\n```\n\n```js\n// test/app.test.js\nimport { app } from \"../src/app\";\n\ntest(\"app renders correctly\", () => {\n  const wrapper = renderElement(app);\n  expect(wrapper.text()).toContain(\"Hello World\");\n});\n```\n\n```js\n// package.json (scripts)\n\"scripts\": {\n  \"build\": \"tsc\",\n  \"test\": \"jest\"\n}\n```\n\n```js\n// tsconfig.json\n{\n  \"compilerOptions"
+    }
+  ],
+  "final_answer": "```js\n// index.js\nexport default function app() {\n  return <div>Hello World</div>;\n}\n```\n\n```js\n// test/app.test.js\nimport { app } from \"../src/app\";\n\ntest(\"app renders correctly\", () => {\n  const wrapper = renderElement(app);\n  expect(wrapper.text()).toContain(\"Hello World\");\n});\n```\n\n```js\n// package.json (scripts)\n\"scripts\": {\n  \"build\": \"tsc\",\n  \"test\": \"jest\"\n}\n```\n\n```js\n// tsconfig.json\n{\n  \"compilerOptions",
+  "start_hashes": {
+    "app.mjs": "fe7dd2db74af93fdd81c366d2de16fd1b275edb11e57e8c349d43e33454975b3",
+    "app.test.mjs": "820940a5ab2ec5ddab58c9e3c5a4e9624aab20b116cbcaa7e5e5b0c6b341b6e0",
+    "package.json": "cd748d3ef7bb47ffe001ebb88b4bc7cfb9a5e4de9bb90038bdb9ae6fe245f04b"
+  },
+  "end_hashes": {
+    "app.mjs": "fe7dd2db74af93fdd81c366d2de16fd1b275edb11e57e8c349d43e33454975b3",
+    "app.test.mjs": "820940a5ab2ec5ddab58c9e3c5a4e9624aab20b116cbcaa7e5e5b0c6b341b6e0",
+    "package.json": "cd748d3ef7bb47ffe001ebb88b4bc7cfb9a5e4de9bb90038bdb9ae6fe245f04b"
+  }
+}

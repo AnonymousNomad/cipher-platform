@@ -1,0 +1,200 @@
+import * as device from './caps/device-state.mjs';
+import * as documents from './caps/documents.mjs';
+import * as workspace from './caps/workspace.mjs';
+import * as scratchpad from './caps/scratchpad.mjs';
+import * as memory from '../memory.mjs';
+import * as tasks from '../tasks.mjs';
+import * as journal from '../journal.mjs';
+import * as vision from '../capabilities/vision.mjs';
+import * as voice from '../capabilities/voice.mjs';
+import * as audio from '../capabilities/audio.mjs';
+import * as camera from '../capabilities/camera.mjs';
+import * as adb from '../capabilities/adb.mjs';
+import * as browser from '../capabilities/browser.mjs';
+import { organs, tts } from '../engine/admission.mjs';
+import * as authority from '../authority.mjs';
+// V0 Workstation tool bus — OS-level awareness + execution (the "physical laptop").
+import * as v0env from './v0/env.mjs';
+import * as v0term from './v0/terminal.mjs';
+import * as v0fs from './v0/fs.mjs';
+import * as v0git from './v0/git.mjs';
+import * as v0build from './v0/build.mjs';
+import * as v0runtime from './v0/runtime.mjs';
+import * as receipt from './v0/receipt.mjs';
+import { snapshot } from './v0/snapshot.mjs';
+
+// A registry maps capability names to deterministic functions. The model does
+// not need to know how Windows works: it asks the workstation for a capability
+// and the workstation performs the work.
+const REGISTRY = {
+  device_state: { fn: (a) => device.deviceState(a), desc: 'Read-only laptop state (cpu/ram/disk/uptime)', class: 0 },
+  doc_find: { fn: (a) => documents.find(a), desc: 'Find documents by name across allowed roots', class: 0 },
+  doc_read: { fn: (a) => documents.read(a), desc: 'Read a text document', class: 0 },
+  doc_create: { fn: (a) => documents.create(a), desc: 'Create a document in CipherHome/documents', class: 1 },
+  workspace_list: { fn: (a) => workspace.list(a), desc: "List a CipherHome folder", class: 0 },
+  workspace_write: { fn: (a) => workspace.writeFile(a), desc: 'Write a file inside CipherHome', class: 1 },
+  workspace_read: { fn: (a) => workspace.readFile(a), desc: 'Read a file inside CipherHome', class: 0 },
+  memory_add: { fn: (a) => memory.addMemory(a), desc: 'Store a memory', class: 1 },
+  memory_retrieve: { fn: (a) => memory.retrieve(a?.query || '', a?.k || 6), desc: 'Retrieve relevant memories', class: 0 },
+  task_add: { fn: (a) => tasks.addTask(a), desc: 'Add a task / reminder', class: 1 },
+  task_list: { fn: () => tasks.openTasks(), desc: 'List open tasks', class: 0 },
+  journal_write: { fn: (a) => journal.writeJournal(a?.text || '', a || {}), desc: "Write to Cipher's journal", class: 1 },
+
+  // Scratchpad — Cipher's working memory. Reads=0; writes/resets=1.
+  scratchpad_list: { fn: () => scratchpad.list(), desc: 'List scratchpad notes', class: 0 },
+  scratchpad_read: { fn: (a) => scratchpad.read(a || {}), desc: 'Read a scratchpad note', class: 0 },
+  scratchpad_write: { fn: (a) => scratchpad.write(a || {}), desc: 'Write/replace a scratchpad note', class: 1 },
+  scratchpad_append: { fn: (a) => scratchpad.append(a || {}), desc: 'Append to a scratchpad note', class: 1 },
+  scratchpad_clear: { fn: (a) => scratchpad.clear(a || {}), desc: 'Reset a scratchpad note (truncate)', class: 1 },
+
+  // Senses — one Cipher, replaceable organs. Authorities: reads=0, real actions=1.
+  senses: { fn: () => ({ organs: organs(), tts: tts() }), desc: 'Which sensory/reasoning organs are runnable', class: 0 },
+
+  vision_mode: { fn: (a) => (a?.mode ? vision.setMode(a.mode) : vision.mode()), desc: 'Get/set vision mode (OFF|ON_DEMAND|ACTIVE_ASSISTANCE)', class: 1 },
+  vision_capture_screen: { fn: () => vision.capture_screen(), desc: 'Capture the screen to a transient PNG', class: 1 },
+  vision_capture_window: { fn: () => vision.capture_window(), desc: 'Capture screen + foreground window metadata', class: 1 },
+  vision_inspect_screen: { fn: (a) => vision.inspect_screen(a || {}), desc: 'Look at the screen and describe it (needs VL runtime)', class: 0 },
+  vision_inspect_image: { fn: (a) => vision.inspect_image(a || {}), desc: 'Inspect an image file (needs VL runtime)', class: 0 },
+  vision_compare_frames: { fn: (a) => vision.compare_frames(a || {}), desc: 'Compare two frames (needs VL runtime)', class: 0 },
+  vision_remember_observation: { fn: (a) => vision.remember_observation(a || {}), desc: 'Store a screen observation with confidence', class: 1 },
+
+  voice_speak: { fn: (a) => voice.speak(a?.text, a || {}), desc: 'Speak text aloud with the local voice', class: 1 },
+  voice_stop: { fn: () => voice.stop(), desc: 'Interrupt / stop speaking', class: 0 },
+  voice_profile: { fn: (a) => (a && Object.keys(a).length ? voice.setProfile(a) : voice.profile()), desc: 'Get/set voice profile', class: 1 },
+
+  audio_status: { fn: () => audio.status(), desc: 'Microphone / EARS status', class: 0 },
+  audio_listen_once: { fn: () => audio.listen_once(), desc: 'Push-to-talk: listen once (needs STT runtime)', class: 1 },
+  audio_conversation_start: { fn: () => audio.conversation_start(), desc: 'Start continuous conversation (needs STT)', class: 1 },
+  audio_conversation_stop: { fn: () => audio.conversation_stop(), desc: 'Stop continuous conversation', class: 0 },
+
+  camera_status: { fn: () => camera.status(), desc: 'Camera status / consent state', class: 0 },
+  camera_enable: { fn: () => camera.enable(), desc: 'Explicitly enable camera (shows privacy indicator)', class: 1 },
+  camera_disable: { fn: () => camera.disable(), desc: 'Disable camera', class: 0 },
+  camera_snapshot: { fn: () => camera.camera_snapshot(), desc: 'Take a camera snapshot (needs runtime)', class: 1 },
+
+  // Tablet bridge (ADB). Reads=0; installs/push/reboot=1 (approval).
+  adb_status: { fn: () => adb.status(), desc: 'ADB availability', class: 0 },
+  adb_devices: { fn: () => adb.devices(), desc: 'List connected Android devices', class: 0 },
+  adb_shell: { fn: (a) => adb.shell(a || {}), desc: 'Run a bounded adb shell command', class: 0 },
+  adb_package_info: { fn: (a) => adb.packageInfo(a || {}), desc: 'Inspect an installed package', class: 0 },
+  adb_logcat: { fn: (a) => adb.logcat(a || {}), desc: 'Capture recent logcat lines', class: 0 },
+  adb_storage: { fn: (a) => adb.storage(a || {}), desc: 'Tablet storage usage', class: 0 },
+  adb_screenshot: { fn: (a) => adb.screenshot(a || {}), desc: 'Screenshot the tablet', class: 1 },
+  adb_install_apk: { fn: (a) => adb.installApk(a || {}), desc: 'Install an APK on the tablet', class: 1 },
+  adb_uninstall: { fn: (a) => adb.uninstall(a || {}), desc: 'Uninstall a package from the tablet', class: 1 },
+  adb_pull: { fn: (a) => adb.pull(a || {}), desc: 'Pull a file from the tablet', class: 1 },
+  adb_push: { fn: (a) => adb.push(a || {}), desc: 'Push a file to the tablet', class: 1 },
+  adb_open_activity: { fn: (a) => adb.openActivity(a || {}), desc: 'Launch an activity on the tablet', class: 1 },
+  adb_reboot: { fn: (a) => adb.reboot(a || {}), desc: 'Reboot the tablet', class: 1 },
+
+  // Browser / research. Open+search are visible actions (1); reads are 0.
+  browser_status: { fn: () => browser.status(), desc: 'Browser capability status', class: 0 },
+  browser_open: { fn: (a) => browser.open(a || {}), desc: 'Open a URL in the default browser', class: 1 },
+  browser_search: { fn: (a) => browser.search(a || {}), desc: 'Open a web search', class: 1 },
+  browser_fetch: { fn: (a) => browser.fetchPage(a || {}), desc: 'Fetch and read a web page as text', class: 0 },
+  browser_links: { fn: (a) => browser.links(a || {}), desc: 'Extract links from a page', class: 0 },
+  browser_summarize_current: { fn: () => browser.summarizeCurrent(), desc: 'Summarize the current live tab (needs CDP)', class: 0 },
+
+  // ---- V0 Workstation tool bus (awareness + OS execution) ----------------
+  // Awareness reads are class 0. OS execution that changes state is class 1.
+  workstation_snapshot: { fn: (a) => snapshot(a || {}), desc: 'Fixed-shape workstation snapshot (machine/dev/projects/runtime/governance)', class: 0 },
+  workstation_capabilities: { fn: () => listCapabilities(), desc: 'Live capability discovery (all registered capabilities)', class: 0 },
+  workstation_env: { fn: (a) => v0env.devEnvironment(a || {}), desc: 'Development environment probe (git/ps/cmd/wsl/python/node/cargo/... )', class: 0 },
+  workstation_hardware: { fn: (a) => v0env.hardware(a || {}), desc: 'GPU + network probe (honest UNKNOWN when a probe fails)', class: 0 },
+
+  fs_read: { fn: (a) => v0fs.read({ roots: a?.roots, path: a?.path, maxBytes: a?.maxBytes }), desc: 'Governed file read inside allowed roots (PATH_ESCAPE otherwise)', class: 0 },
+  fs_hash: { fn: (a) => v0fs.hash({ roots: a?.roots, path: a?.path }), desc: 'Hash a file (proves rollback) inside allowed roots', class: 0 },
+  fs_write: { fn: (a) => v0fs.write({ roots: a?.roots, path: a?.path, text: a?.text, append: a?.append }), desc: 'Governed file write inside allowed roots (atomic)', class: 1 },
+
+  terminal_execute: { fn: (a) => v0term.execute(a || {}), desc: 'Run an argv vector in Windows / PowerShell / WSL (never a shell string)', class: 1 },
+  terminal_environments: { fn: () => v0term.environments(), desc: 'Which terminal environments are recognized (windows + WSL)', class: 0 },
+
+  project_detect: { fn: (a) => v0git.detectProject(a || {}), desc: 'Infer build/test system from marker files', class: 0 },
+  git_status: { fn: (a) => v0git.status(a || {}), desc: 'Real repo HEAD/branch/status/remote', class: 0 },
+  git_diff: { fn: (a) => v0git.diff(a || {}), desc: 'Repo diff (optionally staged / a single path)', class: 0 },
+  git_log: { fn: (a) => v0git.log(a || {}), desc: 'Recent commit history', class: 0 },
+  git_commit: { fn: (a) => v0git.commit(a || {}), desc: 'Stage paths and commit', class: 2 },
+
+  build_execute: { fn: (a) => v0build.build(a || {}), desc: 'Run the project build (cargo/npm/gradle/cmake) with parsed exit code', class: 1 },
+  test_execute: { fn: (a) => v0build.test(a || {}), desc: 'Run the project tests with parsed pass/fail summary', class: 1 },
+
+  process_inspect: { fn: () => v0runtime.processes(), desc: 'Top processes by working set (real list)', class: 0 },
+  port_inspect: { fn: () => v0runtime.ports(), desc: 'Listening TCP ports', class: 0 },
+  engine_inspect: { fn: () => v0runtime.engine(), desc: 'Covert Engine runtime truth from /v1/system only', class: 0 },
+  authority_state: { fn: () => snapshotAuthority(), desc: 'Authority/Admission projection (grants/denials/pending)', class: 0 },
+
+  mission_receipt: { fn: (a) => receipt.missionReceipt(a || {}), desc: 'Write a Mission Receipt to the evidence ledger', class: 1 },
+};
+
+export function listCapabilities() {
+  return Object.entries(REGISTRY).map(([name, c]) => ({ name, desc: c.desc, class: c.class }));
+}
+
+// Authority/Admission projection (read-only; never mutates the ledger).
+function snapshotAuthority() {
+  return v0runtime.authorityState();
+}
+
+export async function invoke(name, args = {}) {
+  const cap = REGISTRY[name];
+  if (!cap) return { ok: false, error: 'UNKNOWN_CAPABILITY', name };
+
+  // Authority is the gate between intent and effect. Reads (class 0) pass.
+  // Actions (class 1/2) require an explicit approval or a standing grant.
+  const approval = args && typeof args === 'object' ? args.approval : null;
+  const decision = authority.decide(name, { registryClass: cap.class, approval });
+  if (!decision.allowed) {
+    return {
+      ok: false,
+      error: 'AUTHORITY_REQUIRED',
+      name,
+      authority: { class: decision.level, reason: decision.reason, need: decision.need },
+    };
+  }
+
+  const started = Date.now();
+  let result;
+  let ok = true;
+  let error = null;
+  try {
+    result = await cap.fn(args);
+    // A capability may return its own { ok:false } (honest failure) — surface it.
+    if (result && typeof result === 'object' && 'ok' in result && result.ok === false) {
+      ok = false;
+      error = result.error || 'CAPABILITY_FAILED';
+    }
+  } catch (err) {
+    ok = false;
+    error = String(err?.message || err);
+  }
+  const timing_ms = Date.now() - started;
+
+  // Extended V0 envelope. Existing callers read { ok, name, result, authority };
+  // those fields are preserved. New fields are additive so the UI unwrap path
+  // and all S2 suites keep working unchanged.
+  //
+  // SHAPE LAW (do not violate): `result` is present ONLY on success. On failure
+  // the envelope carries `error` and NO `result` key — this is what the router,
+  // the UI unwrap() helper, and the spin5 acceptance suite depend on.
+  const envelope = {
+    ok,
+    name,
+    authority: { class: decision.level, via: decision.reason },
+    adapter: cap.adapter || 'inline',
+    verification: ok ? 'executed' : 'failed',
+    timing_ms,
+  };
+  if (ok) envelope.result = result ?? null;
+  else envelope.error = error;
+
+  // Class-1/2 actions produce an evidence receipt automatically (the "no claim
+  // without a receipt" law). Reads stay quiet to avoid ledger noise.
+  if (cap.class >= 1) {
+    try {
+      envelope.receipt_id = receipt.writeReceipt({ name, args, envelope });
+    } catch {
+      /* receipt is best-effort; never blocks the action result */
+    }
+  }
+  return envelope;
+}

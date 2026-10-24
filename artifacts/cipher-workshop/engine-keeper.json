@@ -1,0 +1,54 @@
+{
+  "at": "2026-10-22T18:02:04.900Z",
+  "attempts": [
+    {
+      "attempt": 1,
+      "outcome": "not_ready",
+      "free_gb": 3.46,
+      "error": "ENGINE_UNREACHABLE"
+    },
+    {
+      "attempt": 2,
+      "outcome": "not_ready",
+      "free_gb": 3.43,
+      "error": "ENGINE_UNREACHABLE"
+    },
+    {
+      "attempt": 3,
+      "outcome": "not_ready",
+      "free_gb": 3.44,
+      "error": "ENGINE_UNREACHABLE"
+    },
+    {
+      "attempt": 4,
+      "outcome": "not_ready",
+      "free_gb": 3.46,
+      "error": "ENGINE_UNREACHABLE"
+    },
+    {
+      "attempt": 5,
+      "outcome": "not_ready",
+      "free_gb": 3.18,
+      "error": "ENGINE_UNREACHABLE"
+    },
+    {
+      "attempt": 6,
+      "outcome": "not_ready",
+      "free_gb": 3.15,
+      "error": "ENGINE_UNREACHABLE"
+    },
+    {
+      "attempt": 7,
+      "outcome": "not_ready",
+      "free_gb": 3.35,
+      "error": "ENGINE_UNREACHABLE"
+    },
+    {
+      "attempt": 8,
+      "outcome": "not_ready",
+      "free_gb": 3.37,
+      "error": "ENGINE_UNREACHABLE"
+    }
+  ],
+  "verdict": "NOT_READY"
+}

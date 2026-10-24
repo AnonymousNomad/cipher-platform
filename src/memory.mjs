@@ -1,0 +1,222 @@
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { homePath } from './home.mjs';
+import { appendJsonl, readJsonl } from './store.mjs';
+
+// Multiple forms of memory. Only relevant memory is retrieved into a prompt;
+// nothing is injected wholesale. 'sensory' holds screen observations and other
+// sensed input, always with provenance.
+export const FORMS = ['self', 'operator', 'relationship', 'working', 'device', 'sensory'];
+
+// Directive (CIPHER-ARCHITECTURE §3) memory object fields. Every record carries
+// the full shape; older records are normalized on read so nothing is lost.
+export const CONSOLIDATION_STATES = ['none', 'candidate', 'review_needed', 'rejected', 'promoted'];
+
+// Namespace mapping (directive §3.4) -> local form. Kept here so callers can use
+// either the directive namespace or the short form.
+export const NAMESPACE_FORMS = {
+  'personal': 'operator',
+  'cipher': 'self',
+  'workstation': 'device',
+  'relationship': 'relationship',
+  'working': 'working',
+  'sensory': 'sensory',
+};
+
+function fileFor(form) {
+  return homePath('memory', `${form}.jsonl`);
+}
+
+// Normalize any stored record (old or new) into the unified directive object.
+// Missing fields get honest defaults; nothing is fabricated.
+export function memoryObject(rec = {}) {
+  const created = rec.created_at || rec.ts || new Date().toISOString();
+  return {
+    memory_id: rec.memory_id || rec.id || crypto.randomUUID(),
+    namespace: rec.namespace || rec.form || 'working',
+    type: rec.type || rec.kind || 'note',
+    subject: rec.subject || (Array.isArray(rec.tags) && rec.tags[0]) || null,
+    content: rec.content != null ? String(rec.content) : String(rec.text || ''),
+    created_at: created,
+    updated_at: rec.updated_at || rec.ts || created,
+    source: rec.source || 'cipher',
+    provenance: rec.provenance || rec.evidence || null,
+    confidence: rec.confidence == null ? null : Number(rec.confidence),
+    importance: Number.isFinite(rec.importance) ? Number(rec.importance) : Number(rec.weight) || 1,
+    recency: rec.recency != null ? rec.recency : null,
+    retrieval_count: Number(rec.retrieval_count) || 0,
+    last_retrieved: rec.last_retrieved || null,
+    expires_at: rec.expires_at || null,
+    supersedes: rec.supersedes || null,
+    contradicted_by: Array.isArray(rec.contradicted_by) ? rec.contradicted_by : [],
+    evidence_refs: rec.evidence_refs || rec.evidence || null,
+    owner_editable: rec.owner_editable !== false,
+    consolidation_state: rec.consolidation_state || 'none',
+    // back-compat short aliases (existing UI/tests read these)
+    id: rec.memory_id || rec.id || null,
+    form: rec.namespace || rec.form || 'working',
+    text: rec.content != null ? String(rec.content) : String(rec.text || ''),
+    tags: Array.isArray(rec.tags) ? rec.tags : [],
+    weight: Number.isFinite(rec.importance) ? Number(rec.importance) : Number(rec.weight) || 1,
+    kind: rec.type || rec.kind || 'note',
+    ts: rec.created_at || rec.ts || created,
+    evidence: rec.provenance || rec.evidence || null,
+  };
+}
+
+// True if a record is superseded by another (directive: a changed fact replaces
+// the old one instead of both being recalled) or has expired.
+export function isStale(rec, nowMs = Date.now()) {
+  const o = memoryObject(rec);
+  if (o.expires_at) {
+    const exp = Date.parse(o.expires_at);
+    if (Number.isFinite(exp) && exp <= nowMs) return { stale: true, reason: 'expired' };
+  }
+  if (o.contradicted_by && o.contradicted_by.length) {
+    return { stale: true, reason: 'superseded' };
+  }
+  return { stale: false, reason: null };
+}
+
+// kind: 'fact' | 'observation' | 'preference' | 'note'. A visual guess is an
+// observation with a confidence, never a fact.
+export function addMemory({
+  form = 'working',
+  text,
+  tags = [],
+  weight = 1,
+  source = 'cipher',
+  kind = 'note',
+  confidence = null,
+  evidence = null,
+  // directive fields
+  subject = null,
+  importance = null,
+  expires_at = null,
+  supersedes = null,
+  consolidation_state = 'none',
+} = {}) {
+  if (!FORMS.includes(form)) form = 'working';
+  if (!text) throw new Error('memory text required');
+  const now = new Date().toISOString();
+  const rec = {
+    memory_id: crypto.randomUUID(),
+    namespace: form,
+    type: kind,
+    subject: subject || (Array.isArray(tags) ? tags[0] : null) || null,
+    content: String(text),
+    created_at: now,
+    updated_at: now,
+    source,
+    provenance: evidence,
+    confidence: confidence == null ? null : Number(confidence),
+    importance: importance == null ? Number(weight) || 1 : Number(importance),
+    recency: null,
+    retrieval_count: 0,
+    last_retrieved: null,
+    expires_at,
+    supersedes,
+    contradicted_by: [],
+    evidence_refs: evidence,
+    owner_editable: true,
+    consolidation_state: CONSOLIDATION_STATES.includes(consolidation_state) ? consolidation_state : 'none',
+  };
+  appendJsonl(fileFor(form), rec);
+  return memoryObject(rec);
+}
+
+// Record something Cipher SENSED (saw/heard) as an observation, with provenance.
+export function observe({ text, confidence = 0.8, source = 'screen observation', tags = [], evidence = null, form = 'sensory' } = {}) {
+  return addMemory({
+    form,
+    text,
+    tags: ['observation', ...tags],
+    source,
+    kind: 'observation',
+    confidence,
+    evidence,
+  });
+}
+
+// Record a fact. Requires evidence — will not promote a guess to a fact.
+export function assertFact({ text, source = 'cipher', tags = [], evidence = null, form = 'working' } = {}) {
+  if (!evidence) throw new Error('a fact requires evidence; use observe() for inferences');
+  return addMemory({ form, text, tags: ['fact', ...tags], source, kind: 'fact', confidence: 1, evidence });
+}
+
+// Supersede an old memory with a new one: the old record is marked contradicted_by
+// the new memory_id so retrieval skips it (directive supersession). Memory files
+// are append-only, so we append a tombstone line carrying the same memory_id.
+export function supersede(oldMemoryId, newMemoryId, form = null) {
+  const forms = form ? [form] : FORMS;
+  for (const f of forms) {
+    const recs = readJsonl(fileFor(f));
+    const hit = recs.find((r) => (r.memory_id || r.id) === oldMemoryId);
+    if (hit) {
+      appendJsonl(fileFor(f), {
+        memory_id: oldMemoryId,
+        namespace: hit.namespace || hit.form || f,
+        type: hit.type || hit.kind || 'note',
+        content: hit.content != null ? hit.content : hit.text,
+        created_at: hit.created_at || hit.ts,
+        updated_at: new Date().toISOString(),
+        contradicted_by: [newMemoryId],
+        consolidation_state: 'none',
+        _tombstone: true,
+      });
+      return { ok: true, form: f };
+    }
+  }
+  return { ok: false, error: 'NOT_FOUND', oldMemoryId };
+}
+
+export function allMemories(form, limit = 0) {
+  const forms = form ? [form] : FORMS;
+  return fold(forms.flatMap((f) => readJsonl(fileFor(f), limit).map(memoryObject)));
+}
+
+// Fold tombstones into the live records so a superseded memory reports its
+// contradicted_by list instead of appearing twice.
+function fold(records) {
+  const byId = new Map();
+  for (const r of records) {
+    const prev = byId.get(r.memory_id);
+    if (!prev || (r.contradicted_by || []).length) byId.set(r.memory_id, { ...prev, ...r });
+  }
+  return [...byId.values()];
+}
+
+function tokenize(s) {
+  return String(s).toLowerCase().match(/[a-z0-9']+/g) || [];
+}
+
+// Lightweight keyword retrieval. Deterministic, no model required. Superseded
+// and expired records are demoted out of the result (directive temporal truth).
+export function retrieve(query, k = 6) {
+  const terms = tokenize(query);
+  if (!terms.length) return [];
+  const now = Date.now();
+  const scored = fold(allMemories()).map((r) => {
+    const toks = new Set(tokenize(`${r.content} ${(r.tags || []).join(' ')}`));
+    let hits = 0;
+    for (const t of terms) if (toks.has(t)) hits += 1;
+    if (!hits) return null;
+    const stale = isStale(r, now);
+    const ageDays = (now - Date.parse(r.created_at || 0)) / 86400000;
+    const recency = 1 / (1 + ageDays / 30);
+    let score = (hits / Math.sqrt(terms.length)) * (r.importance || 1) * (0.5 + 0.5 * recency);
+    if (stale.stale) score *= 0.25; // demote, don't erase: still auditable
+    return { r, score, stale };
+  });
+  return scored
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, k)
+    .map((x) => ({ ...x.r, retrieval_count: (x.r.retrieval_count || 0) + 1, last_retrieved: new Date().toISOString(), _stale: x.stale.stale ? x.stale.reason : null }));
+}
+
+export function memorySummary() {
+  const counts = {};
+  for (const f of FORMS) counts[f] = readJsonl(fileFor(f)).length;
+  return counts;
+}
