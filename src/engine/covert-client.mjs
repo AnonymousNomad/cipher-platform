@@ -132,6 +132,14 @@ export async function chatB5({
     } else {
       return { available: false, reason: 'INVALID_MESSAGES', error: 'messages array or message string required', status: 0 };
     }
+    // Personality contract injection: the resident model is an organ; the
+    // personality belongs to Cipher (identity/personality.json). Every brain
+    // turn starts as Cipher regardless of which model is loaded — unless the
+    // caller supplied its own system message.
+    if (!body.messages.some((m) => m.role === 'system')) {
+      const { personalityPrompt } = await import('../identity.mjs');
+      body.messages = [{ role: 'system', content: personalityPrompt() }, ...body.messages];
+    }
     const tokens = max_tokens ?? maxTokens;
     if (tokens !== undefined && tokens !== null) body.max_tokens = tokens;
     if (model !== undefined && model !== null) body.model = model;
