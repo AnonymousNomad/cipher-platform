@@ -500,7 +500,13 @@ public partial class DroidWindow : Window
             var now = PointToScreen(e.GetPosition(this));
             double dx = now.X - dragStartScreen.X;
             double dy = now.Y - dragStartScreen.Y;
-            if (Math.Abs(dx) > 3 || Math.Abs(dy) > 3) movedDuringPress = true;
+            // Use the system drag threshold (SM_CXDRAG/SM_CYDRAG, default 4px)
+            // rather than a tight 3px: touchpad jitter during a deliberate
+            // click must not reclassify the click as a move.
+            double dragPx = Math.Max(
+                SystemParameters.MinimumHorizontalDragDistance,
+                SystemParameters.MinimumVerticalDragDistance);
+            if (Math.Abs(dx) > dragPx || Math.Abs(dy) > dragPx) movedDuringPress = true;
             cx = dragStartCx + dx;
             cy = dragStartCy + dy;
             ApplyPosition();
