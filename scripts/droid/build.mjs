@@ -17,7 +17,12 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 const SRC = path.join(ROOT, 'src', 'droid', 'overlay', 'CipherDroid.cs');
 const OUT_DIR = path.join(ROOT, 'artifacts', 'cipher-droid');
-const OUT = path.join(OUT_DIR, 'CipherDroid.exe');
+// CIPHER_DROID_OUT env var: compile to a verification/temp path instead of
+// the canonical output, so the live Droid executable is not locked by
+// Windows while a running CipherDroid.exe process holds it.
+const OUT = process.env.CIPHER_DROID_OUT
+  ? path.resolve(process.env.CIPHER_DROID_OUT)
+  : path.join(OUT_DIR, 'CipherDroid.exe');
 
 // Two compilers are candidates:
 //   - Roslyn from the VS Build Tools (modern C#) — preferred.

@@ -44,13 +44,19 @@ function ps(script, timeoutMs = 30000) {
 
 console.log('Droid verification');
 
-// 1 — builds from source
+// 1 — builds from source (compile to a TEMP path so a running Droid's
+//     locked exe never causes CS2012; the canonical artifact is untouched)
 {
+  const tempOut = path.join(ROOT, 'artifacts', 'cipher-droid', `verify-${Date.now()}-CipherDroid.exe`);
+  process.env.CIPHER_DROID_OUT = tempOut;
   const out = execFileSync(process.execPath, [path.join(HERE, 'build.mjs')], { encoding: 'utf8', timeout: 180000 });
+  delete process.env.CIPHER_DROID_OUT;
   const j = JSON.parse(out);
   check('overlay builds from source', j.ok === true, JSON.stringify(j).slice(0, 200));
   check('overlay is a small native binary', j.ok && j.bytes > 5000 && j.bytes < 500000, `bytes=${j.bytes}`);
   check('no new dependency was downloaded', j.ok && /csc\.exe$/i.test(j.csc), `csc=${j.csc}`);
+  // clean up the temp verification binary
+  try { fs.unlinkSync(tempOut); } catch { /* already gone */ }
 }
 
 // 2 — the daemon serves a droid state contract
