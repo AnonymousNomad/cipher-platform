@@ -48,6 +48,15 @@ const VISION_MMPROJ = 'L:\\models\\internvl3-2b\\mmproj-InternVL3-2B-Instruct-Q8
 
 export const ORGANS = ['brain', 'vision', 'audio'];
 
+// Local STT whisper ggml candidates (mirrors capabilities/audio.mjs discovery
+// order; admission only checks existence, never loads).
+const WHISPER_MODELS = [
+  'C:\\CipherModels\\whisper\\ggml-base.en.bin',
+  'C:\\CipherModels\\whisper\\ggml-tiny.en.bin',
+  'L:\\models\\whisper\\ggml-base.en.bin',
+  'L:\\models\\whisper\\ggml-tiny.en.bin',
+];
+
 // tts is not a model organ here — it has a real local backend today (Windows SAPI).
 export function tts() {
   return { admitted: true, engine: 'windows-sapi', note: 'Local Windows speech synthesis; no network.' };
@@ -56,6 +65,7 @@ export function tts() {
 export function organs() {
   const brainModel = findModel(['lfm2.5-2.6b', 'lfm2.5']);
   const audioRuntime = has('C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe');
+  const whisperAdmitted = WHISPER_MODELS.some((p) => has(p));
 
   const visionParts = [VISION_CLI, VISION_BACKEND, VISION_MODEL, VISION_MMPROJ].filter((p) => !has(p));
   const vision = visionParts.length === 0
@@ -80,10 +90,12 @@ export function organs() {
       : { admitted: false, model: null, reason: 'NO_BRAIN_MODEL', note: 'No LFM2.5-2.6B GGUF found locally; Cipher still works via deterministic routing.' },
     vision,
     audio: {
-      admitted: false,
-      model: null,
-      reason: 'VOICE_INPUT_BLOCKED',
-      note: 'VOICE_INPUT_BLOCKED — typed input + local SAPI speech output available; microphone STT/KWS/VAD not yet qualified',
+      admitted: whisperAdmitted,
+      model: whisperAdmitted ? 'whisper-base.en (ffmpeg filter)' : null,
+      reason: whisperAdmitted ? 'PTT_STT_LOCAL' : 'VOICE_INPUT_BLOCKED',
+      note: whisperAdmitted
+        ? 'PTT local STT qualified (ffmpeg whisper filter, no cloud). KWS wake-word and continuous conversation not yet qualified.'
+        : 'VOICE_INPUT_BLOCKED — typed input + local SAPI speech output available; microphone STT/KWS/VAD not yet qualified',
       output: tts(),
       powershell: audioRuntime,
     },

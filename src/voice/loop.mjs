@@ -238,6 +238,20 @@ export async function submitText(text, { handleMessage } = {}) {
   };
 }
 
+// Real push-to-talk: one microphone capture → local STT → the identical
+// transcript pipeline as submitText. Fails closed with the capture error.
+export async function pttOnce({ duration_s = 10, device, handleMessage } = {}) {
+  const { listen_once } = await import('../capabilities/audio.mjs');
+  const cap = await listen_once({ duration_s, device });
+  if (!cap.ok) {
+    const s = getSession();
+    recordTurn(s, { raw: null, normalized: null, intent: 'ptt_failed', confidence: 0, error: cap.error });
+    return { ok: false, op: 'ptt_once', error: cap.error, detail: cap.detail || cap.note, stage: 'CAPTURE' };
+  }
+  const result = await submitText(cap.transcript, { handleMessage });
+  return { ...result, ptt: { duration_s: cap.duration_s, exit: cap.exit } };
+}
+
 // Barge-in: operator speech during Cipher TTS.
 // In production, the VAD detects operator speech while TTS is active.
 // The wake detector is suspended (wake_suspended_for_tts) so Cipher's own
