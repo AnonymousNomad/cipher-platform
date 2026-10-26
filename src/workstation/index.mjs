@@ -9,6 +9,7 @@ import * as vision from '../capabilities/vision.mjs';
 import * as voice from '../capabilities/voice.mjs';
 import * as audio from '../capabilities/audio.mjs';
 import * as camera from '../capabilities/camera.mjs';
+import * as desktop from '../capabilities/desktop.mjs';
 import * as adb from '../capabilities/adb.mjs';
 import * as browser from '../capabilities/browser.mjs';
 import { organs, tts } from '../engine/admission.mjs';
@@ -73,6 +74,18 @@ const REGISTRY = {
   audio_conversation_stop: { fn: () => audio.conversation_stop(), desc: 'Stop continuous conversation', class: 0 },
 
   camera_status: { fn: () => camera.status(), desc: 'Camera status / consent state', class: 0 },
+
+  // Desktop (structured Windows UIA). Reads/status=0; invoke/set_value=1;
+  // raw input=2 (highest gate; only when structured mechanisms cannot act).
+  desktop_status: { fn: () => desktop.desktop_status(), desc: 'Desktop/UIA capability status (truthful availability)', class: 0 },
+  desktop_apps: { fn: () => desktop.desktop_apps(), desc: 'Enumerate visible top-level windows', class: 0 },
+  desktop_inspect: { fn: (a) => desktop.desktop_inspect(a || {}), desc: 'Bounded UIA tree of a window', class: 0 },
+  desktop_find: { fn: (a) => desktop.desktop_find(a || {}), desc: 'Find a control by stable attributes', class: 0 },
+  desktop_read: { fn: (a) => desktop.desktop_read(a || {}), desc: 'Read a control name/value/state', class: 0 },
+  desktop_wait: { fn: (a) => desktop.desktop_wait(a || {}), desc: 'Bounded wait for a window to appear', class: 0 },
+  desktop_invoke: { fn: (a) => desktop.desktop_invoke(a || {}), desc: 'Invoke a control via UIA patterns (mutation, Authority-gated)', class: 1 },
+  desktop_set_value: { fn: (a) => desktop.desktop_set_value(a || {}), desc: 'Set a supported control value (mutation, Authority-gated)', class: 1 },
+  desktop_capture: { fn: () => desktop.desktop_capture(), desc: 'Capture screen via the vision backend (class 1)', class: 1 },
   camera_enable: { fn: () => camera.enable(), desc: 'Explicitly enable camera (shows privacy indicator)', class: 1 },
   camera_disable: { fn: () => camera.disable(), desc: 'Disable camera', class: 0 },
   camera_snapshot: { fn: () => camera.camera_snapshot(), desc: 'Take a camera snapshot (needs runtime)', class: 1 },

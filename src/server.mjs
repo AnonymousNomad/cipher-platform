@@ -328,6 +328,19 @@ async function api(req, res, url) {
     return sendJson(res, 200, await invoke(body.path ? 'vision_inspect_image' : 'vision_inspect_screen', { ...cap, question: body.question }));
   }
 
+  // Desktop (structured UIA). Reads are GET/POST without approval;
+  // invoke/setValue/capture require explicit approval:true from the caller
+  // and then still cross Authority (class 1) inside invoke().
+  if (p === '/api/desktop/status') return sendJson(res, 200, await invoke('desktop_status'));
+  if (p === '/api/desktop/apps') return sendJson(res, 200, await invoke('desktop_apps'));
+  if (p === '/api/desktop/inspect' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_inspect', await opBody(req)));
+  if (p === '/api/desktop/find' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_find', await opBody(req)));
+  if (p === '/api/desktop/read' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_read', await opBody(req)));
+  if (p === '/api/desktop/wait' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_wait', await opBody(req)));
+  if (p === '/api/desktop/invoke' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_invoke', await readBody(req)));
+  if (p === '/api/desktop/setValue' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_set_value', await readBody(req)));
+  if (p === '/api/desktop/capture' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_capture', await readBody(req)));
+
   if (p === '/api/voice/profile') {
     if (req.method === 'GET') return sendJson(res, 200, await invoke('voice_profile', { approval: true }));
     return sendJson(res, 200, await invoke('voice_profile', { ...(await readBody(req)), approval: true }));
