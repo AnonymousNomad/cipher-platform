@@ -23,6 +23,10 @@ setlocal
 set NODE_EXE=E:\nodejs\node-v26.4.0-win-x64\node.exe
 set APP_DIR=E:\pc-manager
 set API=http://127.0.0.1:8741/api/status
+rem Production actor identity: the daemon acts as 'cipher', not 'glm-zcode'.
+rem Development/commissioning shells do NOT set this and default to glm-zcode.
+rem ACTOR IDENTITY != MODEL IDENTITY: Qwen 3.5 is the brain, 'cipher' is the actor.
+set CIPHER_PRODUCTION=1
 
 rem ---- 1. already healthy? -------------------------------------------------
 powershell -NoProfile -NonInteractive -Command "try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 -Uri '%API%'; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }"

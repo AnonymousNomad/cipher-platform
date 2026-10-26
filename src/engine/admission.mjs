@@ -82,8 +82,8 @@ export function organs() {
     audio: {
       admitted: false,
       model: null,
-      reason: 'NO_AUDIO_RUNTIME',
-      note: 'No local STT (whisper.cpp/ffmpeg) installed. Speech OUTPUT works via Windows SAPI.',
+      reason: 'VOICE_INPUT_BLOCKED',
+      note: 'VOICE_INPUT_BLOCKED — typed input + local SAPI speech output available; microphone STT/KWS/VAD not yet qualified',
       output: tts(),
       powershell: audioRuntime,
     },

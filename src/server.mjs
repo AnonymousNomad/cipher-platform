@@ -132,12 +132,14 @@ async function api(req, res, url) {
 
   if (req.method === 'GET' && p === '/api/status') {
     const id = loadIdentity();
+    const { actorWorker } = await import('./workstation/v0/assignment.mjs');
     return sendJson(res, 200, {
       name: id.name,
       version: VERSION,
       uptime_s: Math.round((Date.now() - started) / 1000),
       home: CIPHER_HOME,
       identity: { id: id.id, born: id.born, quirks: id.quirks, traits: id.traits },
+      actor: { identity: actorWorker(), production: process.env.CIPHER_PRODUCTION === '1' },
       memory: memory.memorySummary(),
       open_tasks: tasks.openTasks().length,
     });

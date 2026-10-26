@@ -265,6 +265,7 @@ check('denied envelope projects authority class', deniedEnvelope.authority?.clas
 check('denied envelope projects the required grant', deniedEnvelope.authority?.need === 'grant', JSON.stringify(deniedEnvelope.authority));
 check('success envelope projects how authority was satisfied', typeof okEnvelope.authority?.via === 'string', JSON.stringify(okEnvelope.authority));
 
+server.closeAllConnections();
 await new Promise((res) => server.close(res));
 
 // ------------------------------------------------------------------ report
