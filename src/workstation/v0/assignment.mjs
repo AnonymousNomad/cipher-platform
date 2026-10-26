@@ -31,10 +31,17 @@ const HARNESS_ROOT = process.env.WORKER_HARNESS_ROOT || 'E:\\NomadicLabs\\Worker
 const TEAM_STATE = path.join(HARNESS_ROOT, 'mesh', 'team-state.json');
 const PROJECT_INDEX = path.join(HARNESS_ROOT, 'PROJECT_INDEX.json');
 
-// The acting worker identity for project mutations. This is the BUILDER the
-// operator assigned (glm-zcode); it is distinct from Cipher's `cipher` mesh
-// presence, which reports status but owns nothing.
+// The acting worker identity for project mutations.
+//
+// Two modes:
+//   development/commissioning → CIPHER_ACTOR_WORKER env var (default: glm-zcode)
+//   production daemon         → always 'cipher' (CIPHER_PRODUCTION=1)
+//
+// ACTOR IDENTITY != MODEL IDENTITY: Qwen 3.5 is Cipher's brain.
+// 'cipher' is the workstation actor. The language model itself is never
+// granted project ownership.
 export function actorWorker() {
+  if (process.env.CIPHER_PRODUCTION === '1') return 'cipher';
   return process.env.CIPHER_ACTOR_WORKER || 'glm-zcode';
 }
 
