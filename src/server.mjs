@@ -6,6 +6,7 @@ import { HOST, PORT, CIPHER_HOME, VERSION } from './config.mjs';
 import { bus } from './events.mjs';
 import { handleMessage } from './router.mjs';
 import { listCapabilities, invoke } from './workstation/index.mjs';
+import { gamesCatalog, gamesAdapter } from './games/catalog.mjs';
 import { loadIdentity, updateIdentity } from './identity.mjs';
 import * as memory from './memory.mjs';
 import * as journal from './journal.mjs';
@@ -331,6 +332,14 @@ async function api(req, res, url) {
   // Desktop (structured UIA). Reads are GET/POST without approval;
   // invoke/setValue/capture require explicit approval:true from the caller
   // and then still cross Authority (class 1) inside invoke().
+  // Games — registry-driven adapter catalog (read-only projections).
+  if (p === '/api/games/catalog') {
+    return sendJson(res, 200, await gamesCatalog({ android: q.get('android') === '1' }));
+  }
+  if (p.startsWith('/api/games/adapter/') ) {
+    return sendJson(res, 200, await gamesAdapter(p.slice('/api/games/adapter/'.length)));
+  }
+
   if (p === '/api/desktop/status') return sendJson(res, 200, await invoke('desktop_status'));
   if (p === '/api/desktop/apps') return sendJson(res, 200, await invoke('desktop_apps'));
   if (p === '/api/desktop/inspect' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_inspect', await opBody(req)));
