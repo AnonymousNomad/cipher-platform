@@ -23,6 +23,7 @@ import * as v0build from './v0/build.mjs';
 import * as v0runtime from './v0/runtime.mjs';
 import * as v0mesh from './v0/mesh.mjs';
 import * as awareness from './v0/awareness.mjs';
+import * as toolchain from './v0/toolchain.mjs';
 import * as receipt from './v0/receipt.mjs';
 import { snapshot } from './v0/snapshot.mjs';
 
@@ -101,6 +102,12 @@ const REGISTRY = {
   // ---- V0 Workstation tool bus (awareness + OS execution) ----------------
   // Awareness reads are class 0. OS execution that changes state is class 1.
   workstation_snapshot: { fn: (a) => snapshot(a || {}), desc: 'Fixed-shape workstation snapshot (machine/dev/projects/runtime/governance)', class: 0 },
+  workstation_toolchain: { fn: (a) => toolchain.toolchainInventory(a || {}), desc: 'CipherToolchainInventory — real installed-tool record (path/version/health/authority per tool)', class: 0 },
+  workstation_toolbus_reconcile: {
+    fn: (a) => toolchain.reconcileToolBus(a?.inventory ?? null, Object.keys(REGISTRY)),
+    desc: 'Capability-family → registry reconciliation (WORKING/PARTIAL/INSTALLED_NOT_REGISTERED/MISSING)',
+    class: 0,
+  },
   workstation_contract: { fn: (a) => awareness.contract(a || {}), desc: 'Full Workstation Awareness Contract (machine/tools/projects/senses/mesh/persistence/governance with explicit availability)', class: 0 },
   worker_mesh_state: { fn: (a) => v0mesh.meshState(a || {}), desc: 'Read-only Worker Mesh state (workers/assignments/policy/activity/handoffs)', class: 0 },
   // An outside-CipherHome write (the shared activity ledger) — action class.

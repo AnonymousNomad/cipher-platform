@@ -272,6 +272,13 @@ async function api(req, res, url) {
   if (p === '/api/workstation/contract' && req.method === 'GET') {
     return sendJson(res, 200, await invoke('workstation_contract', { fresh: q.get('fresh') === '1' }));
   }
+  if (p === '/api/workstation/toolchain' && req.method === 'GET') {
+    return sendJson(res, 200, await invoke('workstation_toolchain', { fresh: q.get('fresh') === '1' }));
+  }
+  if (p === '/api/workstation/toolbus' && req.method === 'GET') {
+    const inv = await invoke('workstation_toolchain', { fresh: false });
+    return sendJson(res, 200, await invoke('workstation_toolbus_reconcile', { inventory: inv.ok ? inv.result : null }));
+  }
 
   // ------------------------------------------------------------ worker mesh
   // Read-only mesh awareness, plus Cipher's own bounded status report. Report

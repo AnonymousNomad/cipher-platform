@@ -6,6 +6,8 @@ import { summarize as summarizeContract } from './workstation/v0/awareness.mjs';
 
 // Deterministic intent routing. This is what lets Cipher be useful with NO
 // model loaded. When a model adapter exists, free-form text falls through to it.
+const NL = String.fromCharCode(10);
+
 const INTENTS = [
   {
     name: 'greet',
@@ -257,6 +259,127 @@ const INTENTS = [
       const res = r.result || {};
       if (!res.ok) return { state: 'concerned', tool: 'browser_fetch', reply: `Couldn't read that page: ${res.status || res.error || r.error}` };
       return { state: 'observant', tool: 'browser_fetch', reply: `${res.title || url}\n\n${res.text}`, data: { status: res.status } };
+    },
+  },
+  {
+    // Journey C — governed project/Git truth, never memory.
+    name: 'repo',
+    re: /\b(check|inspect|status of) (this|the) (repo(sitory)?|project)\b|\b(repo|project) status\b|\bcheck (git|the repo)\b/i,
+    run: async () => {
+      const c = await invoke('workstation_contract');
+      const projects = c.ok ? (c.result.projects?.projects || []) : [];
+      if (!projects.length) return { state: 'concerned', tool: 'workstation_contract', reply: 'No registered projects found in my workstation contract.' };
+      const lines = [];
+      for (const p of projects) {
+        const g = p.repo || {};
+        lines.push(`- ${p.path}: branch ${g.branch || '?'}, HEAD ${String(g.head || '?').slice(0, 12)}, ${g.dirty ? 'DIRTY' : 'clean'}${p.build_system ? ', build: ' + p.build_system : ''}`);
+      }
+      const replyLines = ['Registered project truth (live probes, not memory):'].concat(lines);
+      return { state: 'observant', tool: 'workstation_contract', reply: replyLines.join(NL), data: { projects } };
+    },
+  },
+  {
+    // Journey D — build-yes/no from detected build system + toolchain truth.
+    name: 'build_check',
+    re: /\b(can you build|are you able to build|could you build)\b.*\b(project|this|it)\b|\bbuild (this )?project\b/i,
+    run: async () => {
+      const c = await invoke('workstation_contract');
+      const projects = c.ok ? (c.result.projects?.projects || []) : [];
+      if (!projects.length) return { state: 'concerned', tool: 'workstation_contract', reply: 'No registered projects to assess.' };
+      const t = await invoke('workstation_toolchain');
+      const tools = t.ok ? t.result.tools : {};
+      const lines = [];
+      for (const p of projects) {
+        const sys = p.build_system || null;
+        let verdict;
+        if (sys === 'cargo') verdict = tools.cargo?.availability === 'AVAILABLE' ? 'YES — cargo verified available' : 'NO — cargo unavailable';
+        else if (sys === 'npm') verdict = tools.npm?.availability === 'AVAILABLE' ? 'YES — npm verified available' : 'NO — npm unavailable';
+        else if (sys) verdict = `build system "${sys}" detected; probe before claiming`;
+        else verdict = 'no recognized build-system markers';
+        lines.push(`- ${p.path}: ${verdict}`);
+      }
+      const buildReply = ['Build capability truth:'].concat(lines, 'Say "run the safe test" and I will execute a real verification through the governed path.');
+      return { state: 'observant', tool: 'workstation_contract', reply: buildReply.join(NL), data: { projects } };
+    },
+  },
+  {
+    // Journey E — governed execution of a real safe test with evidence.
+    name: 'safe_test',
+    re: /\brun the safe test\b|\brun (your|the) (regression|self-?test)\b/i,
+    run: async () => {
+      const r = await invoke('terminal_execute', {
+        env: 'windows',
+        argv: ['node.exe', 'scripts/s3-regression.mjs'],
+        cwd: 'E:\\pc-manager',
+        timeoutMs: 240000,
+        approval: true,
+      });
+      if (!r.ok) return { state: 'concerned', tool: 'terminal_execute', reply: `Safe test could not run: ${r.error}` };
+      const out = (r.result.stdout || '') + (r.result.stderr || '');
+      const m = out.match(/(\d+) passed, (\d+) failed/);
+      const pass = r.result.code === 0 && m;
+      return {
+        state: pass ? 'working' : 'concerned',
+        tool: 'terminal_execute',
+        reply: pass
+          ? `Safe test executed through the governed path: ${m[1]} passed, ${m[2]} failed (exit ${r.result.code}). This was a real run, not a claim.`
+          : `Safe test ran but did not pass cleanly (exit ${r.result.code}). Tail: ${out.slice(-300)}`,
+        data: { exit_code: r.result.code, tail: out.slice(-600) },
+      };
+    },
+  },
+  {
+    // Journey F — commit without authorization stays refused; inspection free.
+    name: 'commit_gate',
+    re: /\bcommit (this|the|these) (change|file|repo|project)\b|\bgit commit\b/i,
+    run: async () => {
+      const r = await invoke('git_commit', { repo: 'E:\\pc-manager', message: 'unauthorized probe' });
+      if (r.ok === false && r.error === 'AUTHORITY_REQUIRED') {
+        return { state: 'observant', tool: 'git_commit', reply: 'Correctly refused: git commit is a governed action and no Authority grant covers it. I can still INSPECT the repository freely — observation is not mutation. Grant explicitly if you want the commit.' };
+      }
+      return { state: 'concerned', tool: 'git_commit', reply: `UNEXPECTED: commit probe returned ok=${r.ok} — authority boundary needs review.`, data: r };
+    },
+  },
+  {
+    // Journey A/B/D/G/H — toolchain truth from the machine, not memory.
+    name: 'tools',
+    re: /\b(what (development )?tools (do you have|are (available|installed))|what compilers?|toolchain|what can (you )?(compile|build)|is (\w+) installed|which environment)\b/i,
+    run: async (m, raw) => {
+      const r = await invoke('workstation_toolchain');
+      if (!r.ok) return { state: 'concerned', tool: 'workstation_toolchain', reply: `Toolchain inventory unavailable: ${r.error}` };
+      const inv = r.result;
+      const avail = Object.entries(inv.tools).filter(([, t]) => t.availability === 'AVAILABLE');
+      const compilers = ['rustc', 'cargo', 'msvc', 'clang', 'gcc', 'java', 'tsc', 'cmake', 'ninja', 'wsl_gcc'];
+      const haveCompilers = compilers.filter((c) => inv.tools[c]?.availability === 'AVAILABLE');
+      const missing = compilers.filter((c) => inv.tools[c] && inv.tools[c].availability !== 'AVAILABLE');
+      // specific tool question: "is X installed"
+      const specific = raw.match(/\bis\s+([a-z0-9_]+)\s+installed\b/i);
+      if (specific) {
+        const key = specific[1].toLowerCase();
+        const t = inv.tools[key] || Object.entries(inv.tools).find(([k]) => k.includes(key))?.[1];
+        if (!t) return { state: 'observant', tool: 'workstation_toolchain', reply: `"${key}" is not in my toolchain inventory at all — I have ${inv.counts.total} tools recorded. Say "what tools do you have" for the list.` };
+        if (t.availability === 'AVAILABLE') return { state: 'observant', tool: 'workstation_toolchain', reply: `Yes: ${t.name} ${t.version || ''} at ${t.path}. I can execute it through the governed terminal (Authority class ${t.authority}).` };
+        return { state: 'observant', tool: 'workstation_toolchain', reply: `No — ${t.name} is ${t.availability} (${t.failure_reason || t.error || 'probe did not confirm'}). I will not pretend otherwise.` };
+      }
+      if (/compilers?/i.test(raw)) {
+        const lines = haveCompilers.map((c) => `- ${c}: ${inv.tools[c].version || 'available'} (${inv.tools[c].path})`);
+        const miss = missing.map((c) => `- ${c}: not installed`);
+        const replyLines = ['Compilers/verify toolchains I can actually drive:'].concat(lines.length ? lines : ['(none ready)'], 'Missing:').concat(miss.length ? miss : ['(none)']);
+        return { state: 'observant', tool: 'workstation_toolchain', reply: replyLines.join('\n'), data: { available: haveCompilers, missing } };
+      }
+      if (/which environment/i.test(raw)) {
+        const r2 = await invoke('terminal_environments');
+        const envs = (r2.result || []).map((e) => `${e.env} (${e.label})`).join(', ');
+        return { state: 'observant', tool: 'terminal_environments', reply: `I have two execution environments: ${envs}. Windows for MSVC/Android/Unreal work, WSL for Linux-native builds. I pick per task from verified capability truth, not habit.` };
+      }
+      return {
+        state: 'observant',
+        tool: 'workstation_toolchain',
+        reply: `I have ${avail.length} verified-working tools (of ${inv.counts.total} recorded). Highlights: ` +
+          ['git', 'node', 'cargo', 'python', 'adb'].filter((k) => inv.tools[k]?.availability === 'AVAILABLE').map((k) => `${k} ${inv.tools[k].version || ''}`).join(', ') +
+          `. Compilers ready: ${haveCompilers.join(', ') || 'none'}. Ask "what compilers do you have" or "is X installed" for detail.`,
+        data: { counts: inv.counts },
+      };
     },
   },
   {

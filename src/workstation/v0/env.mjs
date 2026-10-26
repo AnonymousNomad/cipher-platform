@@ -40,15 +40,28 @@ export async function hardware({ fresh = false } = {}) {
 // found is UNAVAILABLE with the probe reason — never invented.
 const DEV_TOOLS = [
   { key: 'git', cmd: 'git', versionArgs: ['--version'] },
+  { key: 'git_lfs', cmd: 'git-lfs', versionArgs: ['version'] },
+  { key: 'gh', cmd: 'gh', versionArgs: ['--version'] },
   { key: 'powershell', cmd: 'powershell.exe', versionArgs: ['-NoProfile', '-Command', '$PSVersionTable.PSVersion.ToString()'] },
   { key: 'cmd', cmd: 'cmd.exe', versionArgs: ['/c', 'ver'] },
+  { key: 'wt', cmd: 'wt.exe', versionArgs: ['--version'] },
   { key: 'wsl', cmd: 'wsl.exe', versionArgs: ['--status'] },
+  { key: 'bash', cmd: 'bash', versionArgs: ['--version'], re: /version\s+\d+\.\d+/ },
   { key: 'python', cmd: 'py', versionArgs: ['-3', '--version'], re: /Python\s+\d+\.\d+/ },
+  { key: 'pip', cmd: 'py', versionArgs: ['-3', '-m', 'pip', '--version'], re: /pip\s+\d+\.\d+/ },
   { key: 'node', cmd: 'node', versionArgs: ['--version'] },
   { key: 'npm', cmd: 'npm.cmd', versionArgs: ['--version'] },
-  { key: 'rust', cmd: 'cargo', versionArgs: ['--version'] },
+  { key: 'npx', cmd: 'npx.cmd', versionArgs: ['--version'] },
+  { key: 'pnpm', cmd: 'pnpm.cmd', versionArgs: ['--version'] },
+  { key: 'yarn', cmd: 'yarn.cmd', versionArgs: ['--version'] },
+  { key: 'tsc', cmd: 'npx.cmd', versionArgs: ['--no-install', 'tsc', '--version'], re: /Version\s+\d+\.\d+/ },
+  { key: 'rustc', cmd: 'rustc', versionArgs: ['--version'] },
+  { key: 'cargo', cmd: 'cargo', versionArgs: ['--version'] },
+  { key: 'rustup', cmd: 'rustup', versionArgs: ['--version'], re: /rustup\s+\d+\.\d+/ },
   { key: 'cmake', cmd: 'cmake', versionArgs: ['--version'] },
-  { key: 'java', cmd: 'java', versionArgs: ['-version'] },
+  { key: 'ninja', cmd: 'ninja', versionArgs: ['--version'] },
+  { key: 'clang', cmd: 'clang', versionArgs: ['--version'], re: /clang version\s+\d+\.\d+/ },
+  { key: 'java', cmd: 'java', versionArgs: ['-version'], re: /version "\d+[^\"]*"/ },
   { key: 'gradle', cmd: 'gradle', versionArgs: ['--version'] },
   { key: 'adb', cmd: 'adb', versionArgs: ['version'], fallbacks: [
     path.join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk', 'platform-tools', 'adb.exe'),
@@ -57,6 +70,7 @@ const DEV_TOOLS = [
   { key: 'ffmpeg', cmd: 'ffmpeg', versionArgs: ['-version'] },
   { key: 'docker', cmd: 'docker', versionArgs: ['--version'] },
   { key: 'rg', cmd: 'rg', versionArgs: ['--version'] },
+  { key: 'code', cmd: 'code.cmd', versionArgs: ['--version'] },
 ];
 
 let _devCache = null;
@@ -76,7 +90,12 @@ export async function devEnvironment({ fresh = false } = {}) {
       if (!p) {
         return { key: t.key, availability: 'UNAVAILABLE', path: null, version: null, error: 'NOT_FOUND' };
       }
-      const r = await exec(p, t.versionArgs, { timeoutMs: 12000 });
+      // Version probe with one retry: under heavy workstation load (builds,
+      // Epic extraction) a 12s window can time out — that is UNKNOWN, not
+      // UNAVAILABLE, and retrying once usually resolves it.
+      const probeOnce = () => exec(p, t.versionArgs, { timeoutMs: 30000 });
+      let r = await probeOnce();
+      if (r.timedOut || r.error === 'TIMEOUT') r = await probeOnce();
       const combined = stripNulls(`${r.stdout}\n${r.stderr}`);
       let version;
       if (t.re) {
@@ -85,12 +104,28 @@ export async function devEnvironment({ fresh = false } = {}) {
       } else {
         version = firstVersionLine(combined.slice(0, 400));
       }
+      if (r.timedOut || r.error === 'TIMEOUT') {
+        // probe didn't complete: UNKNOWN with reason — never a fake NOT_FOUND
+        return {
+          key: t.key,
+          availability: 'UNKNOWN',
+          path: p,
+          version: version || null,
+          error: 'PROBE_TIMEOUT',
+        };
+      }
+      // availability is honest: a defined version regex that did not match
+      // means the tool itself is absent even if its launcher resolved
+      // (e.g. npx exists but tsc is not installed).
+      const available = t.re ? !!version : !!(version || combined.trim());
       return {
         key: t.key,
-        availability: 'AVAILABLE',
+        availability: available ? 'AVAILABLE' : 'UNAVAILABLE',
         path: p,
         version: version || null,
-        error: version ? null : (r.code === 0 ? null : 'VERSION_PROBE_NONZERO'),
+        error: version
+          ? (r.code === 0 ? null : 'VERSION_PROBE_NONZERO')
+          : (available ? null : 'PROBE_NO_VERSION_MATCH'),
       };
     }),
   );

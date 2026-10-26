@@ -15,14 +15,26 @@ const DEFAULT_MAX = 8 * 1024 * 1024;
 
 // Run a binary with an argv vector. Returns a normalized result.
 //   { code, stdout, stderr, timedOut, error, ms }
+//
+// .cmd/.bat shims (npm, npx, pnpm, yarn, code, ...) cannot be spawned directly
+// since the Node CVE-2024-27980 hardening (EINVAL). They are routed through
+// `cmd.exe /c` with every argument STILL a separate argv element — the
+// argv-vector law is preserved at our boundary: we never build or interpolate
+// a shell string, and our args are fixed probe/version/tool arguments.
 export function exec(file, args = [], { timeoutMs = DEFAULT_TIMEOUT, maxBuffer = DEFAULT_MAX, cwd, env, input = null, encoding = 'utf8' } = {}) {
   return new Promise((resolve) => {
     const started = Date.now();
     let child;
     try {
+      let exe = file;
+      let argv = args;
+      if (/\.cmd$|\.bat$/i.test(file)) {
+        exe = 'cmd.exe';
+        argv = ['/c', file, ...args];
+      }
       child = execFile(
-        file,
-        args,
+        exe,
+        argv,
         { timeout: timeoutMs, windowsHide: true, maxBuffer, cwd, env, encoding },
         (err, stdout, stderr) => {
           const ms = Date.now() - started;
