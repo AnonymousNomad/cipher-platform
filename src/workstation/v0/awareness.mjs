@@ -14,6 +14,7 @@ import { readJson } from '../../store.mjs';
 import * as memory from '../../memory.mjs';
 import * as tasks from '../../tasks.mjs';
 import * as mesh from './mesh.mjs';
+import * as storage from './storage.mjs';
 
 // The Cipher Workstation Awareness Contract.
 //
@@ -71,6 +72,12 @@ export async function contract({ fresh = false } = {}) {
         network: hw?.network ?? null,
       }
     : { availability: 'UNKNOWN', error: 'device state probe failed' };
+  let storageHealth = null;
+  try {
+    storageHealth = await storage.storageHealth({ fresh });
+  } catch (e) {
+    storageHealth = { schema: 'cipher-storage-health/1', ts: new Date().toISOString(), probe_errors: [String(e?.message || e)], disks: [], volumes: [], stale: false };
+  }
 
   // ---- DEVELOPMENT ENVIRONMENT (tool registry) ---------------------------
   const development_environment = {
@@ -192,6 +199,21 @@ export async function contract({ fresh = false } = {}) {
     ts: new Date().toISOString(),
     cipher_version: VERSION,
     machine,
+    storage: {
+      schema: storageHealth.schema,
+      ts: storageHealth.ts,
+      stale: storageHealth.stale,
+      disks: (storageHealth.disks || []).map((d) => ({
+        index: d.index, model: d.model, classification: d.classification,
+        reasons: (d.reasons || []).slice(0, 3),
+      })),
+      volumes: (storageHealth.volumes || []).map((v) => ({
+        letter: v.letter, classification: v.classification,
+        physical_disk_indices: v.physical_disk_indices,
+        free_bytes: v.free_bytes, total_bytes: v.total_bytes,
+      })),
+      probe_errors: storageHealth.probe_errors,
+    },
     development_environment,
     projects: projectsSection,
     senses: sensesSection,

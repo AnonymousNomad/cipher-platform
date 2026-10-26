@@ -24,6 +24,7 @@ import * as v0runtime from './v0/runtime.mjs';
 import * as v0mesh from './v0/mesh.mjs';
 import * as awareness from './v0/awareness.mjs';
 import * as toolchain from './v0/toolchain.mjs';
+import * as storage from './v0/storage.mjs';
 import * as receipt from './v0/receipt.mjs';
 import { snapshot } from './v0/snapshot.mjs';
 
@@ -103,6 +104,19 @@ const REGISTRY = {
   // Awareness reads are class 0. OS execution that changes state is class 1.
   workstation_snapshot: { fn: (a) => snapshot(a || {}), desc: 'Fixed-shape workstation snapshot (machine/dev/projects/runtime/governance)', class: 0 },
   workstation_toolchain: { fn: (a) => toolchain.toolchainInventory(a || {}), desc: 'CipherToolchainInventory — real installed-tool record (path/version/health/authority per tool)', class: 0 },
+  storage_health: { fn: (a) => storage.storageHealth(a || {}), desc: 'Live storage-health projection (disks/volumes/mapping/classification/evidence)', class: 0 },
+  storage_admission: {
+    fn: (a) => {
+      const letter = String(a?.letter || '').toUpperCase();
+      const workload = String(a?.workload || 'WRITE_HEAVY').toUpperCase();
+      return storage.storageHealth({ fresh: a?.fresh === true }).then((inv) => {
+        const r = storage.admissionForLetter(inv, letter, workload, { approval: a?.approval === true });
+        return { ok: true, result: r, verification: 'executed' };
+      });
+    },
+    desc: 'Deterministic storage-admission verdict for a drive letter + workload class (READ_LIGHT/WRITE_LIGHT/WRITE_HEAVY/VERIFY_HEAVY/BUILD_HEAVY)',
+    class: 0,
+  },
   workstation_toolbus_reconcile: {
     fn: (a) => toolchain.reconcileToolBus(a?.inventory ?? null, Object.keys(REGISTRY)),
     desc: 'Capability-family → registry reconciliation (WORKING/PARTIAL/INSTALLED_NOT_REGISTERED/MISSING)',

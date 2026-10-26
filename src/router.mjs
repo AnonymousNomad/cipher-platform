@@ -341,6 +341,33 @@ const INTENTS = [
     },
   },
   {
+    // Storage safety truth: which drives are safe for heavy writes, why a
+    // workload is restricted. Deterministic projection — never model belief.
+    name: 'storage',
+    re: /\b(which drives? (are )?(safe|healthy)|safe for heavy (writes?|work)|storage (health|status|safety)|is (e:|l:|c:) (safe|degraded|healthy)|why (is|was).*(restricted|blocked|storage))\b/i,
+    run: async (m, raw) => {
+      const r = await invoke('storage_health');
+      if (!r.ok) return { state: 'concerned', tool: 'storage_health', reply: `Storage probe unavailable: ${r.error}` };
+      const inv = r.result;
+      const deg = (inv.volumes || []).filter((v) => v.classification === 'DEGRADED');
+      const healthy = (inv.volumes || []).filter((v) => v.classification === 'HEALTHY');
+      const unknown = (inv.volumes || []).filter((v) => v.classification === 'UNKNOWN');
+      const parts = [];
+      if (deg.length) {
+        const vol = deg[0];
+        const diskModels = (vol.backing_models || []).join('/');
+        const reasons = (inv.disks || []).filter((d) => (vol.physical_disk_indices || []).includes(d.index))
+          .flatMap((d) => (d.reasons || []).slice(0, 2)).join('; ');
+        parts.push('NOT safe for heavy writes: ' + deg.map((v) => v.letter).join(', ') +
+          ' — all map to degraded physical disk (' + diskModels + '); evidence: ' + (reasons || 'see probe') +
+          '. Heavy-write workloads there are RESTRICTED unless you explicitly approve; reads are allowed with a warning.');
+      }
+      if (healthy.length) parts.push('Safe storage: ' + healthy.map((v) => v.letter).join(', ') + ' (healthy physical disk) — heavy writes permitted.');
+      if (unknown.length) parts.push('UNKNOWN (probe incomplete, never assumed healthy): ' + unknown.map((v) => v.letter).join(', ') + '.');
+      return { state: 'observant', tool: 'storage_health', reply: parts.join('; '), data: { volumes: inv.volumes, disks: inv.disks } };
+    },
+  },
+  {
     // Journey A/B/D/G/H — toolchain truth from the machine, not memory.
     name: 'tools',
     re: /\b(what (development )?tools (do you have|are (available|installed))|what compilers?|toolchain|what can (you )?(compile|build)|is (\w+) installed|which environment)\b/i,

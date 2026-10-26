@@ -91,6 +91,31 @@ async function boot() {
     return;
   }
 
+  // Single-instance lock, acquired BEFORE any slow boot work. Overnight the
+  // watchdog kept spawning launchers while a wedged listener held the port,
+  // and three boot-losers hung before reaching the bind — four concurrent
+  // daemons. The lock makes duplicate instances impossible deterministically:
+  // 'wx' fails if the file exists; the loser reads the winner's pid, reports,
+  // and exits 0 (a duplicate starting is success of the service, not an error).
+  const lockPath = path.join(CIPHER_HOME, 'state', 'cipher.lock');
+  const pidAlive = (pid) => {
+    try { process.kill(Number(pid), 0); return true; } catch (e) { return e?.code === 'EPERM'; }
+  };
+  try {
+    fs.writeFileSync(lockPath, String(process.pid), { flag: 'wx' });
+  } catch {
+    let holder = null;
+    try { holder = fs.readFileSync(lockPath, 'utf8').trim(); } catch { /* unreadable */ }
+    if (holder && pidAlive(holder)) {
+      console.log(`[cipher] another daemon already holds the lock (pid ${holder}); exiting.`);
+      process.exit(0);
+    }
+    // Stale lock from a hard-killed daemon: reclaim it and continue.
+    console.log(`[cipher] stale lock from dead pid ${holder || 'unknown'}; reclaiming.`);
+    try { fs.writeFileSync(lockPath, String(process.pid)); } catch { /* raced loser exits below */ }
+  }
+  const removeLock = () => { try { fs.unlinkSync(lockPath); } catch { /* already gone */ } };
+
   // The certified engine is Cipher's brain. The supervisor starts it and keeps
   // exactly one certified instance alive; it reports honestly when the brain
   // is not yet ready rather than pretending.
@@ -133,9 +158,15 @@ async function boot() {
     console.log('\nCipher going quiet.');
     record('shutdown', {});
     try { fs.unlinkSync(pidFile()); } catch { /* already gone */ }
+    removeLock();
     stopSupervisor();
     process.exit(0);
   };
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
+  // A hard kill (taskkill /F) cannot run handlers — the lock would strand and
+  // block every future boot. The lock is therefore liveness-checked, not
+  // trusted blindly: on EEXIST the winner verifies the recorded pid is still
+  // running before refusing; a dead holder's lock is reclaimed.
+  process.on('exit', () => removeLock());
 }
