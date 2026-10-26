@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { deviceState } from '../caps/device-state.mjs';
 import { hardware, devEnvironment } from './env.mjs';
@@ -67,12 +68,14 @@ export async function contract({ fresh = false } = {}) {
         hostname: d.host,
         os: d.platform,
         release: d.release,
+        arch: os.arch(),
         uptime_s: d.uptime_s,
         cpu: d.cpu,
         mem: d.mem,
         disks: d.disks,
         gpu: hw?.gpu ?? null,
         network: hw?.network ?? null,
+        user: os.userInfo ? os.userInfo().username : null,
       }
     : { availability: 'UNKNOWN', error: 'device state probe failed' };
   let storageHealth = null;
@@ -197,6 +200,118 @@ export async function contract({ fresh = false } = {}) {
     note: 'Credential secret values never appear here, in the UI, in model context, or in logs.',
   };
 
+  // ---- RESOURCES (pressure classification from live probes) ---------------
+  const mem = d?.mem ?? {};
+  const memUsedPct = mem.used_pct ?? null;
+  let resourcePressure = 'UNKNOWN';
+  if (memUsedPct !== null) {
+    if (memUsedPct >= 95) resourcePressure = 'CRITICAL';
+    else if (memUsedPct >= 85) resourcePressure = 'HIGH';
+    else if (memUsedPct >= 70) resourcePressure = 'ELEVATED';
+    else resourcePressure = 'NORMAL';
+  }
+  const resources = {
+    availability: d ? 'AVAILABLE' : 'UNKNOWN',
+    cpu: { ...d?.cpu, loadavg: d?.loadavg },
+    memory: mem,
+    gpu: hw?.gpu ?? { availability: 'UNKNOWN' },
+    disks: d?.disks ?? [],
+    pressure: resourcePressure,
+    observed_at: new Date().toISOString(),
+  };
+
+  // ---- STORAGE heavy-workload eligibility per volume -----------------------
+  const storageEligibility = (storageHealth.volumes || []).map((v) => ({
+    letter: v.letter,
+    classification: v.classification,
+    heavy_write_eligibility: v.classification === 'HEALTHY'
+      ? 'PERMITTED'
+      : v.classification === 'DEGRADED' ? 'RESTRICTED' : 'GATED_UNKNOWN',
+  }));
+
+  // ---- WORKER heartbeat freshness ------------------------------------------
+  const workerHeartbeats = Object.fromEntries(
+    Object.entries(meshState?.workers || {}).map(([id, w]) => {
+      const age = w.lastSeenAt ? Date.now() - Date.parse(w.lastSeenAt) : null;
+      return [id, {
+        status: w.status ?? 'UNKNOWN',
+        mesh_online: w.mesh_online ?? false,
+        last_seen_age_s: age !== null ? Math.round(age / 1000) : null,
+      }];
+    }),
+  );
+
+  // ---- PROJECT source/freshness + accepted checkpoint ----------------------
+  let latestMission = null;
+  try {
+    const receipts = readJsonl(homePath('state', 'evidence', 'ledger.jsonl'), 200)
+      .filter((e) => e.kind === 'mission_receipt')
+      .slice(-1);
+    if (receipts.length) latestMission = receipts[0];
+  } catch { /* deterministic: no mission receipts = UNAVAILABLE */ }
+  for (const p of projects) {
+    p.source = 'live git probe (gitStatus)';
+    p.freshness = 'CURRENT';
+    if (latestMission && p.repo?.head && latestMission.head === p.repo.head) {
+      p.latest_accepted_checkpoint = { receipt_id: latestMission.receipt_id ?? latestMission.id, ts: latestMission.ts };
+    }
+  }
+
+  // ---- MODELS AND RUNTIMES --------------------------------------------------
+  const engineListening = (port?.ports || []).some((p) => p.port === 8788 || String(p).includes('8788'));
+  const models_and_runtimes = {
+    availability: 'AVAILABLE',
+    certified_engine: {
+      runtime: 'Covert Engine (post-B5)',
+      build_id: CERTIFIED_BUILD_ID,
+      running: engineListening,
+      endpoint: 'http://127.0.0.1:8788',
+      provider: 'local',
+    },
+    vision_organ: {
+      runtime: 'llama.cpp Vulkan (b11829)',
+      running: false,
+      endpoint: null,
+      provider: 'local',
+      note: 'admission-gated; frozen at Qwen35 candidate 4038553',
+    },
+    model_artifacts: {
+      volumes: ['L:\\models', 'E:\\models'],
+      provider: 'local files',
+      running: false,
+    },
+    unsloth_python: {
+      runtime: 'Python 3.13.14 (E:\\Unsloth-Python-31314-runtime-lab)',
+      running: false,
+      provider: 'local',
+    },
+  };
+
+  // ---- MAINTENANCE (read-only actionable conditions) ------------------------
+  const maintenance = [];
+  for (const v of storageHealth.volumes || []) {
+    const freePct = v.total_bytes > 0 ? Math.round((v.free_bytes / v.total_bytes) * 100) : null;
+    if (freePct !== null && freePct < 10) maintenance.push({ condition: 'LOW_DISK', detail: `${v.letter} has ${freePct}% free` });
+    if (v.classification === 'DEGRADED') maintenance.push({ condition: 'DEGRADED_STORAGE', detail: `${v.letter} maps to a degraded physical disk` });
+  }
+  for (const [id, hb] of Object.entries(workerHeartbeats)) {
+    if (hb.last_seen_age_s !== null && hb.last_seen_age_s > 600) maintenance.push({ condition: 'STALE_WORKER', detail: `${id} last seen ${hb.last_seen_age_s}s ago` });
+  }
+  if (supervisor && !supervisor.ready) maintenance.push({ condition: 'ENGINE_NOT_READY', detail: `certified engine not ready: ${supervisor.reason || 'unknown'}` });
+  // maintenance is always available — it's derived from other blocks
+
+  // ---- AUTHORITY STATE (per-capability visibility/authorization) ------------
+  const authority_state = {
+    availability: 'AVAILABLE',
+    policy: { 0: 'read', 1: 'action', 2: 'destructive' },
+    standing_grants: (auth?.granted_capabilities || []).map((g) => g.capability),
+    recent_denials: (auth?.denied_capabilities || []).slice(0, 10).map((d) => ({
+      capability: d.capability, reason: d.reason, at: d.at,
+    })),
+    vocabulary: ['EXISTS', 'VISIBLE', 'AUTHORIZED', 'GATED', 'UNAVAILABLE'],
+    note: 'Awareness of a capability NEVER implies permission to use it.',
+  };
+
   // ---- RUNTIME (processes / ports / owned services) ------------------------
   const runtime = {
     availability: (proc?.availability === 'AVAILABLE' && port?.availability === 'AVAILABLE') ? 'AVAILABLE' : 'UNKNOWN',
@@ -302,12 +417,17 @@ export async function contract({ fresh = false } = {}) {
         free_bytes: v.free_bytes, total_bytes: v.total_bytes,
       })),
       probe_errors: storageHealth.probe_errors,
+      heavy_write_eligibility: storageEligibility,
     },
     development_environment,
     projects: projectsSection,
+    resources,
     runtime,
     provenance,
     mission_state,
+    models_and_runtimes,
+    maintenance,
+    authority_state,
     senses: sensesSection,
     worker_mesh,
     persistence,
