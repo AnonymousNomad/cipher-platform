@@ -3,18 +3,19 @@ import path from 'node:path';
 import { deviceState } from '../caps/device-state.mjs';
 import { hardware, devEnvironment } from './env.mjs';
 import { detectProject, status as gitStatus } from './git.mjs';
-import { authorityState } from './runtime.mjs';
+import { authorityState, processes, ports } from './runtime.mjs';
 import { organs } from '../../engine/admission.mjs';
 import { supervisorState } from '../../engine/supervisor.mjs';
 import { loadIdentity } from '../../identity.mjs';
 import { senses as sensesState } from '../../capabilities/state.mjs';
 import { CIPHER_HOME, COVERT_VISION_EXE, VERSION } from '../../config.mjs';
 import { homePath } from '../../home.mjs';
-import { readJson } from '../../store.mjs';
+import { readJson, readJsonl } from '../../store.mjs';
 import * as memory from '../../memory.mjs';
 import * as tasks from '../../tasks.mjs';
 import * as mesh from './mesh.mjs';
 import * as storage from './storage.mjs';
+import { CERTIFIED_BUILD_ID, CERTIFIED_BINARY_SHA256 } from '../../engine/certified-identity.mjs';
 
 // The Cipher Workstation Awareness Contract.
 //
@@ -49,12 +50,14 @@ function homeDirState() {
 
 export async function contract({ fresh = false } = {}) {
   const reg = registeredProjects();
-  const [hw, dev, auth, meshState, d] = await Promise.all([
+  const [hw, dev, auth, meshState, d, proc, port] = await Promise.all([
     hardware({ fresh }).catch((e) => ({ availability: 'UNKNOWN', error: String(e?.message || e) })),
     devEnvironment({ fresh }).catch((e) => ({ availability: 'UNKNOWN', error: String(e?.message || e) })),
     Promise.resolve(authorityState()).catch((e) => ({ availability: 'UNKNOWN', error: String(e?.message || e) })),
     mesh.meshState().catch((e) => ({ availability: 'UNKNOWN', error: String(e?.message || e) })),
     deviceState({ fresh }).catch((e) => null),
+    processes().catch(() => ({ availability: 'UNKNOWN', error: 'probe failed', count: null, top: [] })),
+    ports().catch(() => ({ availability: 'UNKNOWN', error: 'probe failed', count: null, ports: [] })),
   ]);
 
   // ---- MACHINE ----------------------------------------------------------
@@ -194,6 +197,92 @@ export async function contract({ fresh = false } = {}) {
     note: 'Credential secret values never appear here, in the UI, in model context, or in logs.',
   };
 
+  // ---- RUNTIME (processes / ports / owned services) ------------------------
+  const runtime = {
+    availability: (proc?.availability === 'AVAILABLE' && port?.availability === 'AVAILABLE') ? 'AVAILABLE' : 'UNKNOWN',
+    processes: proc?.availability === 'AVAILABLE'
+      ? { count: proc.count, top: (proc.top || []).slice(0, 5) }
+      : { error: proc?.error || 'probe failed' },
+    ports: port?.availability === 'AVAILABLE'
+      ? { count: port.count, listening: (port.ports || []).slice(0, 10) }
+      : { error: port?.error || 'probe failed' },
+    owned_services: {
+      cipher_daemon: { listening: 8741, identity: identity?.id ?? null },
+      covert_engine: {
+        port: 8788,
+        build_id: CERTIFIED_BUILD_ID,
+        running: supervisor?.running ?? false,
+        ready: supervisor?.ready ?? false,
+      },
+    },
+  };
+
+  // ---- PROVENANCE (Cipher's own source + engine identity) ------------------
+  let ownRepo = null;
+  try {
+    const selfDir = path.resolve(import.meta.dirname || '.', '..', '..', '..');
+    const g = await gitStatus({ repo: selfDir });
+    ownRepo = g?.ok
+      ? { branch: g.branch, head: g.head, dirty: g.dirty, remote: g.remote ?? null }
+      : { availability: 'UNKNOWN', error: g?.error || 'git probe failed' };
+  } catch (e) {
+    ownRepo = { availability: 'UNKNOWN', error: String(e?.message || e) };
+  }
+  const provenance = {
+    availability: ownRepo ? 'AVAILABLE' : 'UNKNOWN',
+    pc_manager: ownRepo,
+    certified_engine: {
+      build_id: CERTIFIED_BUILD_ID,
+      binary_sha256: CERTIFIED_BINARY_SHA256,
+      note: 'Cipher inference terminates in this certified binary — hash-verified at boot by the identity gate',
+    },
+    vision_candidate: 'Qwen3.5-2B-Uncensored (frozen; resource-gated; see Qwen35 lane evidence)',
+  };
+
+  // ---- MISSION STATE (latest mission receipt from evidence ledger) ---------
+  let mission_state = { availability: 'UNAVAILABLE', reason: 'no mission receipts found' };
+  try {
+    const receipts = readJsonl(homePath('state', 'evidence', 'ledger.jsonl'), 200)
+      .filter((e) => e.kind === 'mission_receipt')
+      .slice(-1);
+    if (receipts.length) {
+      const r = receipts[0];
+      mission_state = {
+        availability: 'AVAILABLE',
+        mission: r.mission ?? r.capability ?? 'unnamed',
+        project: r.project ?? null,
+        head: r.head ?? null,
+        branch: r.branch ?? null,
+        verification: r.verification ?? null,
+        ts: r.ts,
+        receipt_id: r.receipt_id ?? r.id,
+      };
+    }
+  } catch (e) {
+    mission_state = { availability: 'UNKNOWN', error: String(e?.message || e) };
+  }
+
+  // ---- PROJECT STORAGE ADMISSION (per-project, deterministic) --------------
+  let storageProj = null;
+  try {
+    storageProj = await storage.storageHealth({ fresh });
+  } catch { /* storage block already handles probe failure */ }
+  if (storageProj && storageProj.volumes?.length) {
+    for (const p of projects) {
+      const letter = (p.path || '').match(/^([A-Za-z]:)/)?.[1];
+      if (!letter) continue;
+      const vol = storageProj.volumes.find((v) => v.letter.toUpperCase() === letter.toUpperCase());
+      if (vol) {
+        p.storage_class = vol.classification;
+        p.physical_disks = vol.backing_models ?? [];
+        p.build_admission = storage.storageAdmission(vol.classification, 'BUILD_HEAVY').verdict;
+      } else {
+        p.storage_class = 'UNKNOWN';
+        p.build_admission = 'GATED_UNKNOWN';
+      }
+    }
+  }
+
   return {
     schema: 'cipher-workstation-awareness-contract/1',
     ts: new Date().toISOString(),
@@ -216,6 +305,9 @@ export async function contract({ fresh = false } = {}) {
     },
     development_environment,
     projects: projectsSection,
+    runtime,
+    provenance,
+    mission_state,
     senses: sensesSection,
     worker_mesh,
     persistence,
