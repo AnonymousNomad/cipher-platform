@@ -240,3 +240,47 @@ export async function storageHealth({ fresh = false } = {}) {
   _at = Date.now();
   return _cache;
 }
+
+
+// ---- execution preflight (shared by build_execute / test_execute) ---------
+//
+// Resolves the EFFECTIVE execution path (cwd) — not a caller-supplied drive
+// letter — to a volume → physical disk → classification, then applies the
+// deterministic admission matrix. A RESTRICTED verdict MUST be checked by
+// the caller BEFORE any process spawn; the return carries `spawned: false`
+// so evidence can prove the refusal happened before process creation.
+//
+// projection is injectable for deterministic tests (synthetic fixtures);
+// production callers omit it and get the live probe.
+export async function execPreflight(execPath, workloadClass, { approval = false, projection = null } = {}) {
+  const proj = projection || await storageHealth({ fresh: false });
+  const abs = path.resolve(String(execPath || ''));
+  const letter = (abs.match(/^([A-Za-z]:)/) || [])[1] || null;
+  const vol = letter
+    ? (proj.volumes || []).find((v) => String(v.letter).toUpperCase().startsWith(letter.toUpperCase()))
+    : null;
+  if (!letter || !vol) {
+    return {
+      allowed: false, verdict: 'GATED_UNKNOWN', spawned: false,
+      classification: 'UNKNOWN', workload: workloadClass.toUpperCase(),
+      letter: letter || null, physical_disks: [],
+      reason: `effective execution path ${abs} could not be resolved to a storage projection; fail-closed`,
+      evidence_ts: proj.ts, stale: proj.stale ?? true,
+    };
+  }
+  const result = admissionForLetter(proj, letter, workloadClass, { approval, nowMs: Date.now() });
+  const allowed = ['PERMITTED', 'PERMITTED_WITH_WARNING'].includes(result.verdict);
+  const backing = vol.backing_models || [];
+  return {
+    allowed,
+    verdict: result.verdict,
+    spawned: false,
+    classification: result.classification,
+    workload: workloadClass.toUpperCase(),
+    letter: vol.letter,
+    physical_disks: backing,
+    reason: result.reason,
+    evidence_ts: proj.ts,
+    stale: result.stale || false,
+  };
+}

@@ -1,5 +1,24 @@
 import { exec } from './proc.mjs';
 import { detectProject } from './git.mjs';
+import { execPreflight } from './storage.mjs';
+
+// Storage-admission preflight — the SHARED boundary for build_execute and
+// test_execute. Runs before any spawn; a RESTRICTED verdict prevents
+// exec() from ever being called, so no child process is created.
+// `approval` (operator-originated HTTP call) is the existing override
+// mechanism — not a new entitlement.
+async function storageGate(repo, workloadClass, approval) {
+  const pre = await execPreflight(repo, workloadClass, { approval: !!approval });
+  if (!pre.allowed) {
+    return {
+      ok: false,
+      error: 'STORAGE_RESTRICTED',
+      spawned: false,
+      storage_preflight: { ...pre, spawned: false },
+    };
+  }
+  return pre;
+}
 
 // Build + test execution (interfaces #6, #7). Long-running; bounded by timeout.
 // The result carries the RAW exit code and a parsed summary. A run that could
@@ -34,8 +53,10 @@ function parseGeneric(text) {
   return { passed: pass ? Number(pass[1]) : 0, failed: fail ? Number(fail[1]) : 0, ignored: 0 };
 }
 
-export async function build({ repo, system = null, target = null, package: pkg = null, args: argsOverride = null, timeoutMs = 900000 } = {}) {
+export async function build({ repo, system = null, target = null, package: pkg = null, args: argsOverride = null, timeoutMs = 900000, approval = null } = {}) {
   if (!repo) return { ok: false, error: 'REPO_REQUIRED' };
+  const pre = await storageGate(repo, 'BUILD_HEAVY', approval);
+  if (!pre.allowed) return pre; // STORAGE_RESTRICTED — spawn prevented
   const det = detectProject({ dir: repo });
   const sys = system || det.primary;
   const spec = BUILD_CMDS[sys];
@@ -57,11 +78,14 @@ export async function build({ repo, system = null, target = null, package: pkg =
     error: r.error,
     ms: r.ms,
     tail: tail(r.stderr || r.stdout),
+    storage_preflight: { ...pre, spawned: true },
   };
 }
 
-export async function test({ repo, system = null, target = null, package: pkg = null, args: argsOverride = null, timeoutMs = 900000 } = {}) {
+export async function test({ repo, system = null, target = null, package: pkg = null, args: argsOverride = null, timeoutMs = 900000, approval = null } = {}) {
   if (!repo) return { ok: false, error: 'REPO_REQUIRED' };
+  const pre = await storageGate(repo, 'VERIFY_HEAVY', approval);
+  if (!pre.allowed) return pre; // STORAGE_RESTRICTED — spawn prevented
   const det = detectProject({ dir: repo });
   const sys = system || det.primary;
   const spec = TEST_CMDS[sys];
@@ -87,6 +111,7 @@ export async function test({ repo, system = null, target = null, package: pkg = 
     passed: parsed ? parsed.passed : null,
     failed: parsed ? parsed.failed : null,
     tail: tail(r.stdout || r.stderr),
+    storage_preflight: { ...pre, spawned: true },
   };
 }
 
