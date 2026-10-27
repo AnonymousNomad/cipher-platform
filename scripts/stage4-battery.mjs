@@ -210,7 +210,11 @@ for (const test of TESTS) {
   idx++;
   process.stdout.write(`[${idx}/${TESTS.length}] ${test.id} (${test.cat}) ... `);
   const started = Date.now();
-  const r = await chat({ messages: [{ role: 'user', content: test.prompt }], maxTokens: test.maxTokens, timeoutMs: 240_000 });
+  // BENCH_TIMEOUT_MS: per-call ceiling. 240s was calibrated for the 1.2B/2B
+  // resident class; larger CPU residents (9B) need multi-minute 6-7k prefills
+  // under workstation contention. Default unchanged.
+  const timeoutMs = Number(process.env.BENCH_TIMEOUT_MS || 240_000);
+  const r = await chat({ messages: [{ role: 'user', content: test.prompt }], maxTokens: test.maxTokens, timeoutMs });
   const ms = Date.now() - started;
   if (!r.available) {
     console.log(`ERROR ${r.reason}`);
