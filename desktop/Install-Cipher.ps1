@@ -32,6 +32,11 @@
   Explicit project-discovery roots. When omitted, Cipher detects safe developer
   roots at commissioning time.
 
+.PARAMETER Edition
+  Explicit private edition identity, operator or barry. When omitted, an
+  existing setting, BUILD.json edition, or CipherHome edition marker is
+  preserved; otherwise operator. Edition is never inferred from a name.
+
 .PARAMETER LlamaServer, ModelPath, TemplatePath
   Optional certified LFM3 runtime/model/template paths. When omitted, the
   installer detects known locations but does not invent availability.
@@ -215,6 +220,7 @@ try {
     if ($marker -and $marker.edition -in @('operator', 'barry')) { $markerEdition = [string]$marker.edition }
 } catch { }
 $buildEdition = Get-Prop $Build 'edition'
+if (-not $buildEdition) { $buildEdition = Get-Prop (Get-Prop $Build 'desktop') 'edition' }
 $effectiveEdition = if ($explicitEdition) { $Edition }
     elseif ($existingEdition -in @('operator', 'barry')) { [string]$existingEdition }
     elseif ($buildEdition -in @('operator', 'barry')) { [string]$buildEdition }

@@ -108,6 +108,7 @@ $build = [ordered]@{
         data_policy = 'CipherHome preserved on uninstall unless -DeleteUserData is explicit'
     }
     built_at = (Get-Date).ToUniversalTime().ToString('o')
+    edition = $Edition
     notes = 'Backend source is bundled under backend/; model weights, llama-server and CipherHome are detected or selected and are never bundled.'
 }
 [IO.File]::WriteAllText(

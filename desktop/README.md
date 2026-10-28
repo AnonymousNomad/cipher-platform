@@ -46,11 +46,17 @@ Advanced install options:
 
 ```powershell
 .\Install-Cipher.ps1 -CipherHome 'E:\CipherHome' -Port 8741 -Provider llama
+.\Install-Cipher.ps1 -Edition barry -CipherHome "$env:LOCALAPPDATA\CipherHome"
 .\Install-Cipher.ps1 -DiscoveryRoots 'D:\Projects','C:\Dev'
 .\Install-Cipher.ps1 -LlamaServer 'D:\runtime\llama-server.exe' -ModelPath 'D:\models\LFM3-1.7B-Q4_K_M.gguf'
 .\Install-Cipher.ps1 -Autostart          # opt in to launching at sign-in
 .\Install-Cipher.ps1 -NoLaunch           # install without starting the app
 ```
+
+Private edition builds use `Build-Package.ps1 -Edition barry`; the edition is
+written into `BUILD.json`, settings and `CipherHome\state\edition.json`, and is
+not inferred from a person's name. Do not build, publish or distribute a private
+edition without explicit operator approval.
 
 The installer validates the model/runtime identity. The LFM3 model is about
 1.1 GB; the installer checks its certified size/name and the provider gate
