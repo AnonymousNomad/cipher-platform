@@ -363,6 +363,10 @@ async function api(req, res, url) {
     setTimeout(() => {
       record('shutdown', { via: 'api/shutdown', graceful: true });
       journal.writeJournal('Going quiet (operator-requested shutdown).', { event: 'shutdown' });
+      // Stop the provider supervisor with the daemon. Otherwise the llama
+      // child survives an HTTP shutdown and a subsequent daemon boot creates a
+      // second resident model (duplicate RAM/VRAM, split provider state).
+      stopProviderSupervisor();
       // Clear the PID file the same way the signal path does, so --stop's
       // PID fallback can never address a dead daemon's stale PID.
       try { fs.unlinkSync(path.join(CIPHER_HOME, 'state', 'cipher.pid')); } catch { /* already gone */ }
