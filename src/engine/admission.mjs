@@ -91,10 +91,10 @@ export function organs() {
     vision,
     audio: {
       admitted: whisperAdmitted,
-      model: whisperAdmitted ? 'whisper-base.en (ffmpeg filter)' : null,
+      model: whisperAdmitted ? 'whisper-base.en (local)' : null,
       reason: whisperAdmitted ? 'PTT_STT_LOCAL' : 'VOICE_INPUT_BLOCKED',
       note: whisperAdmitted
-        ? 'PTT local STT qualified (ffmpeg whisper filter, no cloud). KWS wake-word and continuous conversation not yet qualified.'
+        ? 'PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. KWS wake-word and continuous conversation are not qualified.'
         : 'VOICE_INPUT_BLOCKED — typed input + local SAPI speech output available; microphone STT/KWS/VAD not yet qualified',
       output: tts(),
       powershell: audioRuntime,

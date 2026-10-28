@@ -6,6 +6,12 @@ import { discoverProjects } from './projects.mjs';
 import { buildInitiative } from './initiative.mjs';
 import { defaultDiscoveryRoots, normalizeRoots } from './paths.mjs';
 import {
+  refreshAssessment,
+  assessmentBriefing,
+  assessmentStatus,
+} from '../assessment/assessment.mjs';
+import { recentEvidence } from '../evidence.mjs';
+import {
   loadRegistry,
   saveRegistry,
   reconcileRegistry,
@@ -161,7 +167,7 @@ function toolsSummary(stageA) {
   };
 }
 
-function buildBriefing(registry, initiative, stageA) {
+function buildBriefing(registry, initiative, stageA, assessment = null) {
   const projects = registry.projects || [];
   const recent = [...projects].sort((a, b) => {
     const at = Date.parse(a.last_commit_at || a.last_modified || 0);
@@ -201,8 +207,9 @@ function buildBriefing(registry, initiative, stageA) {
     })),
     relationships: (registry.relationships || []).slice(0, 6),
     top_suggestions: initiative.suggestions.slice(0, 5),
+    assessment: assessmentBriefing(assessment),
     tools,
-    actions: ['Review projects', 'Show suggestions', 'Ask Cipher'],
+    actions: ['Review projects', 'Show suggestions', 'Review assessment', 'Ask Cipher'],
     grounding: {
       registry_generated_at: registry.generated_at,
       roots: registry.roots,
@@ -281,7 +288,13 @@ async function executeCommission({ roots, consent, stageA = null, onProgress = n
     saveRegistry(registry);
     const initiative = buildInitiative({ registry, stageA: workstation });
     writeInitiative(initiative);
-    const briefing = buildBriefing(registry, initiative, workstation);
+    const assessment = refreshAssessment({
+      registry,
+      initiative,
+      tools: toolsSummary(workstation),
+      evidence: recentEvidence(250),
+    });
+    const briefing = buildBriefing(registry, initiative, workstation, assessment);
     const completed = now();
     const state = {
       schema: COMMISSION_SCHEMA,
@@ -294,6 +307,11 @@ async function executeCommission({ roots, consent, stageA = null, onProgress = n
       tools: toolsSummary(workstation),
       registry: registrySummary(registry),
       initiative: initiative.summary,
+      assessment: {
+        status: assessment.status,
+        revision: assessment.revision,
+        summary: assessment.summary,
+      },
       briefing,
       scan: scan.scan,
       errors: [...(workstation.errors || []), ...(scan.errors || [])].slice(0, 30),
@@ -476,5 +494,24 @@ export function getBriefing() {
   const registry = loadRegistry();
   if (!registry) return null;
   const initiative = getInitiative();
-  return buildBriefing(registry, initiative, null);
+  return buildBriefing(registry, initiative, null, loadAssessmentForBriefing());
+}
+
+function loadAssessmentForBriefing() {
+  const status = assessmentStatus();
+  return status?.status === 'COMPLETE' ? status : null;
+}
+
+export function refreshAssessmentFromRegistry({ initiative = null, tools = null, evidence = null } = {}) {
+  const registry = loadRegistry();
+  if (!registry) return null;
+  const initiativeData = initiative || getInitiative();
+  const toolsData = tools || commissionStatus().tools || null;
+  const assessment = refreshAssessment({
+    registry,
+    initiative: initiativeData,
+    tools: toolsData,
+    evidence: evidence || recentEvidence(250),
+  });
+  return assessment;
 }

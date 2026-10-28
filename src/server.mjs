@@ -20,6 +20,8 @@ import {
 } from './engine/provider.mjs';
 import { recentChatTurns } from './session.mjs';
 import * as commission from './discovery/commission.mjs';
+import * as assessment from './assessment/assessment.mjs';
+import * as editionLetter from './edition/letter.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
 import { resolveTools, resolveManuals } from './workshop/resolver.mjs';
@@ -191,6 +193,57 @@ async function api(req, res, url) {
   }
   if (p === '/api/initiative' && req.method === 'GET') {
     return sendJson(res, 200, commission.getInitiative());
+  }
+
+  // --------------------------------------------------- collaborator assessment
+  // Work-evidence only. This endpoint never grants Authority or mutates a
+  // project; corrections are the collaborator's local decisions.
+  if (p === '/api/assessment' && req.method === 'GET') {
+    return sendJson(res, 200, assessment.assessmentStatus());
+  }
+  if (p === '/api/assessment/briefing' && req.method === 'GET') {
+    return sendJson(res, 200, assessment.assessmentBriefing(assessment.assessmentStatus()));
+  }
+  if (p === '/api/assessment/refresh' && req.method === 'POST') {
+    await opBody(req);
+    const refreshed = commission.refreshAssessmentFromRegistry({ evidence: recentEvidence(250) });
+    return sendJson(res, 200, { ok: true, assessment: refreshed || { status: 'NOT_READY', reason: 'NO_COMMISSIONED_REGISTRY' } });
+  }
+  if (p === '/api/assessment/action' && req.method === 'POST') {
+    const body = await readBody(req);
+    try {
+      const out = assessment.applyAssessmentAction({
+        id: body.id,
+        action: body.action,
+        note: body.note ?? null,
+        corrected_finding: body.corrected_finding ?? null,
+        actor: 'collaborator',
+      });
+      return sendJson(res, 200, { ok: true, assessment: out.assessment, item: out.item, correction: out.correction });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: e.code || 'ASSESSMENT_ACTION_FAILED', detail: String(e.message || e) });
+    }
+  }
+
+  // Private Barry letter gate. Status is safe to expose; the body is returned
+  // only through an explicit read after a completed Barry workspace
+  // assessment. Never log or cache the private text.
+  if (p === '/api/edition/letter' && req.method === 'GET') {
+    return sendJson(res, 200, editionLetter.letterStatus());
+  }
+  if (p === '/api/edition/letter/read' && req.method === 'POST') {
+    await opBody(req);
+    try {
+      const letter = editionLetter.readLetter();
+      res.setHeader('Cache-Control', 'no-store');
+      return sendJson(res, 200, { ok: true, ...letter });
+    } catch (e) {
+      return sendJson(res, e.code === 'LETTER_NOT_ELIGIBLE' || e.status ? 403 : 409, {
+        ok: false,
+        error: e.code || 'LETTER_GATED',
+        status: e.status || editionLetter.letterStatus(),
+      });
+    }
   }
 
   if (p === '/api/identity') {
@@ -431,10 +484,18 @@ async function api(req, res, url) {
     return sendJson(res, 200, await invoke('audio_status'));
   }
   if (p === '/api/audio/mode' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('audio_status', await readBody(req)));
+    const body = await readBody(req);
+    return sendJson(res, 200, await invoke('audio_mode', { ...body, approval: true }));
+  }
+  if (p === '/api/audio/devices' && req.method === 'GET') {
+    return sendJson(res, 200, await invoke('audio_devices'));
   }
   if (p === '/api/audio/listen' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('audio_listen_once', { approval: true }));
+    const body = await readBody(req);
+    return sendJson(res, 200, await invoke('audio_listen_once', { ...body, approval: true }));
+  }
+  if (p === '/api/audio/cancel' && req.method === 'POST') {
+    return sendJson(res, 200, await invoke('audio_cancel'));
   }
 
   if (p === '/api/camera/status' && req.method === 'GET') {

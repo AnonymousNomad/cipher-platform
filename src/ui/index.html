@@ -74,7 +74,7 @@
         <div id="log" class="log" aria-live="polite" aria-label="Conversation"></div>
 
         <form id="compose" autocomplete="off">
-          <button type="button" id="mic" class="icon" title="Push to talk" aria-label="Push to talk">
+          <button type="button" id="mic" class="icon" title="Push to talk" aria-label="Push to talk" aria-pressed="false">
             <span class="glyph" aria-hidden="true">◍</span>
           </button>
           <input id="input" name="message" autocomplete="off" placeholder="Say something to Cipher…" aria-label="Message Cipher" />
@@ -86,6 +86,7 @@
           <button data-quick="what's my laptop state">Laptop state</button>
           <button data-quick="check this repository" data-send="1">Project status</button>
           <button data-quick="what projects did you find" data-send="1">Projects found</button>
+          <button data-quick="what have you learned about how I work?" data-send="1">Assessment</button>
           <button data-quick="what did you notice that I probably don't know?" data-send="1">What did you notice?</button>
           <button data-quick="run the sandbox self-test" data-send="1">Sandbox self-test</button>
           <button data-quick="tablet status">Tablet</button>
@@ -145,6 +146,8 @@
         <button data-surface="workbench">Workbench</button>
         <button data-surface="projects">Projects</button>
         <button data-surface="suggestions">Suggestions</button>
+        <button data-surface="assessment">Assessment</button>
+        <button data-surface="letter" id="letter-surface" hidden>Letter</button>
         <button data-surface="journal">Journal</button>
         <button data-surface="scratchpad">Scratchpad</button>
         <button data-surface="memories">Memories</button>

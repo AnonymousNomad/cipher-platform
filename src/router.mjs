@@ -6,6 +6,7 @@ import { residentTurn } from './resident.mjs';
 import { summarize as summarizeContract, registeredProjects } from './workstation/v0/awareness.mjs';
 import { CIPHER_HOME, BACKEND_ROOT } from './config.mjs';
 import { groundedAnswer } from './discovery/commission.mjs';
+import { assessmentStatus, assessmentBriefing } from './assessment/assessment.mjs';
 import { appendChatTurn } from './session.mjs';
 
 // Deterministic intent routing. This is what lets Cipher be useful with NO
@@ -39,6 +40,30 @@ const INTENTS = [
         reply: result.reply,
         data: { ...result.data, grounded_intent: kind, generated_at: result.data?.generated_at ?? null },
       };
+    },
+  },
+  {
+    // The permanent collaborator assessment is work-evidence only. This path
+    // renders the stored assessment; it never invents personal traits or
+    // converts an observation into authority.
+    name: 'collaborator_assessment',
+    re: /\b(what have you learned about (me|my work|how i work)|assess (me|my work)|collaborator assessment|what are my (strengths|weaknesses|work habits)|how do i work)\b/i,
+    run: async () => {
+      const a = assessmentStatus();
+      const b = assessmentBriefing(a);
+      if (!b.available) {
+        return { state: 'observant', tool: 'collaborator_assessment', reply: `I do not have a completed work-evidence assessment yet (${b.status}${b.reason ? `: ${b.reason}` : ''}). Complete a workstation survey first; I will not infer personal traits from nothing.`, data: b };
+      }
+      const s = b.summary || {};
+      const lines = [
+        `I have an evidence-backed work assessment, revision ${a.revision}. It is about work, not personality.`,
+        `Evidence categories: ${s.green || 0} green strengths, ${s.yellow || 0} yellow uncertainties/habits, ${s.red || 0} red risks.`,
+      ];
+      if (b.strengths.length) lines.push('Strengths:', ...b.strengths.map((i) => `- ${i.title}: ${i.finding}`));
+      if (b.risks.length) lines.push('Risks:', ...b.risks.map((i) => `- ${i.title}: ${i.finding}`));
+      if (b.habits.length) lines.push('Observed work patterns (hypotheses):', ...b.habits.map((i) => `- ${i.title}: ${i.finding}`));
+      if (b.recommendations.length) lines.push('Recommendations:', ...b.recommendations.map((i) => `- ${i.title}: ${i.proposed_action}`));
+      return { state: 'observant', tool: 'collaborator_assessment', reply: lines.join('\n'), data: b };
     },
   },
   {

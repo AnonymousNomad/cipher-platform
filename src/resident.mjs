@@ -7,6 +7,7 @@ import { meshState } from './workstation/v0/mesh.mjs';
 import { registeredProjects } from './workstation/v0/awareness.mjs';
 import { CIPHER_HOME } from './config.mjs';
 import { loadRegistry, registrySummary, readJson } from './discovery/registry.mjs';
+import { assessmentStatus, assessmentBriefing } from './assessment/assessment.mjs';
 import { actorWorker } from './workstation/v0/assignment.mjs';
 import { CERTIFIED_BUILD_ID } from './engine/certified-identity.mjs';
 import { providerChat, providerName, providerSupervisorState } from './engine/provider.mjs';
@@ -289,6 +290,29 @@ export async function buildProjection(message, overrides = {}) {
       }
     } catch {
       /* A missing/corrupt registry is not evidence; omit the section. */
+    }
+  }
+
+  if (!lean && !overrides.projectState) {
+    try {
+      const assessment = assessmentStatus();
+      const brief = assessmentBriefing(assessment);
+      if (brief.available) {
+        const s = brief.summary || {};
+        const lines = [
+          '### COLLABORATOR WORK ASSESSMENT (observed; work evidence only; never authority)',
+          `Revision ${assessment.revision}; R/Y/G ${s.red || 0}/${s.yellow || 0}/${s.green || 0}; work evidence only; no personal-trait claims.`,
+          ...(brief.strengths || []).map((i) => `- GREEN ${i.title}: ${i.finding}`),
+          ...(brief.risks || []).map((i) => `- ${i.color || 'RED'} ${i.title}: ${i.finding}`),
+          ...(brief.habits || []).map((i) => `- HYPOTHESIS ${i.title}: ${i.finding}`),
+          ...(brief.recommendations || []).map((i) => `- NEXT ${i.title}: ${i.proposed_action || i.finding}`),
+          'Use this only as work evidence; the collaborator can accept, correct, reject or delete items. Never infer personal traits or grant authority from it.',
+        ].join('\n');
+        projection.text += `\n\n${lines}`;
+        projection.sections['### COLLABORATOR WORK ASSESSMENT (observed; work evidence only; never authority)'] = lines;
+      }
+    } catch {
+      /* assessment is optional; omission is not a fabricated assessment */
     }
   }
 

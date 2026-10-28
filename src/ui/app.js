@@ -206,12 +206,12 @@ async function fetchJson(p, opts = {}, timeoutMs = 8000) {
 // A provider probe must never freeze the entire UI bootstrap. Reads are bounded;
 // a write (scan/restart/message) gets a longer but still finite budget.
 const jget = async (p) => fetchJson(p, {}, 8000);
-const jpost = async (p, body) =>
+const jpost = async (p, body, timeoutMs = 30000) =>
   fetchJson(p, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body || {}),
-  }, 30000);
+  }, timeoutMs);
 function unwrap(o) { return o && typeof o === 'object' && 'result' in o ? o.result : o; }
 
 /* --------------------------------------------------- live panel refresh */
@@ -461,6 +461,73 @@ const LOADERS = {
     ]) + `<div class="group">${list}</div>` + actions([{ act: 'refresh', label: 'Refresh discovery' }]);
   },
 
+  async assessment() {
+    const a = await jget('/api/assessment');
+    if (a.status !== 'COMPLETE') {
+      return `<div class="empty">No completed work-evidence assessment yet (${esc(a.status || 'unknown')}${a.reason ? `: ${esc(a.reason)}` : ''}). I will not infer personal traits from nothing.</div>` +
+        actions([{ act: 'assessment-refresh', label: 'Refresh assessment' }]);
+    }
+    const s = a.summary || {};
+    const visible = (a.items || []).filter((i) => !['DELETED', 'REJECTED'].includes(i.status));
+    const renderItem = (i) => {
+      const evidence = (i.evidence || []).map((e) => `${e.source}${e.detail ? ` — ${e.detail}` : ''}`).join('\n');
+      const buttons = ['ACTIVE', 'STALE'].includes(i.status)
+        ? actions([
+            { act: 'assessment-accept', label: 'Accept', arg: i.id },
+            { act: 'assessment-correct', label: 'Correct', arg: i.id },
+            { act: 'assessment-reject', label: 'Reject', arg: i.id },
+            { act: 'assessment-delete', label: 'Delete', arg: i.id },
+          ])
+        : `<div class="meta">Status: ${esc(i.status)}${i.correction?.at ? ` · ${new Date(i.correction.at).toLocaleString()}` : ''}</div>`;
+      return `<div class="assessment-item">
+        <div><span class="pri ${i.color === 'RED' ? 'HIGH' : ''}">${esc(i.color)}</span>${esc(i.kind)} · ${esc(i.title)}</div>
+        <div class="finding">${esc(i.finding || '')}</div>
+        ${i.why_it_matters ? `<div class="detail">Why: ${esc(i.why_it_matters)}</div>` : ''}
+        ${i.proposed_action ? `<div class="detail">Next: ${esc(i.proposed_action)}</div>` : ''}
+        <div class="detail">Confidence ${Math.round((i.confidence || 0) * 100)}% · ${esc(i.freshness?.stale ? 'stale evidence' : 'current evidence')} · observed ${esc(i.observed_at || 'unknown')}\n${esc(evidence)}</div>
+        ${buttons}
+      </div>`;
+    };
+    const groups = [
+      ['Strengths', 'strength'], ['Risks', 'risk'], ['Observed work patterns (hypotheses)', 'habit'], ['Recommendations', 'recommendation'],
+    ].map(([label, kind]) => {
+      const items = visible.filter((i) => i.kind === kind).map(renderItem).join('');
+      return items ? `<div class="group"><h3>${esc(label)}</h3>${items}</div>` : '';
+    }).join('');
+    const r = [
+      group('Work-evidence assessment', [
+        row('Revision', `${a.revision || 1} · registry ${a.registry_generated_at ? new Date(a.registry_generated_at).toLocaleString() : '—'}`, true),
+        row('R/Y/G', `${s.red || 0} red · ${s.yellow || 0} yellow · ${s.green || 0} green`, undefined),
+        row('Basis', `${a.evidence_basis?.projects || 0} projects · ${a.evidence_basis?.readable_git_repositories || 0} readable Git repos`, true),
+        row('Policy', 'Work evidence only · no personal traits · no execution authority', true),
+      ]),
+      groups,
+      actions([{ act: 'assessment-refresh', label: 'Refresh assessment' }]),
+    ];
+    return r.join('');
+  },
+
+  async letter() {
+    const s = await jget('/api/edition/letter');
+    if (!s.eligible) {
+      const why = s.reason || 'The approved private letter is not available yet.';
+      return `<div class="empty">${esc(why)}</div><div class="group"><h3>Gate</h3>${[
+        row('Edition', esc(s.edition || 'operator'), s.edition === 'barry'),
+        row('Assessment', esc(s.assessment?.assessment_status || 'not complete'), s.assessment?.complete === true),
+        row('Projects assessed', String(s.assessment?.projects || 0), (s.assessment?.projects || 0) > 0),
+        row('Recommendations', String(s.assessment?.recommendations || 0), (s.assessment?.recommendations || 0) > 0),
+        row('Private wording', s.wording_preserved ? 'preserved byte-for-byte' : 'unverified', s.wording_preserved === true),
+      ].join('')}</div>`;
+    }
+    return `<div class="group"><h3>Private approved letter</h3>
+      <p class="commission-copy">The approved letter is ready. I am showing the gate only. Open it when you choose; it is not stored in chat or memory.</p>
+      ${row('Edition', 'private Barry edition', true)}
+      ${row('Assessment', `complete · revision ${s.assessment?.assessment_revision || s.assessment?.revision || 'current'}`, true)}
+      ${row('Wording', 'preserved byte-for-byte', true)}
+      ${actions([{ act: 'letter-read', label: 'Open the approved letter' }])}
+    </div>`;
+  },
+
   async journal() {
     const r = await jget('/api/journal');
     return (
@@ -586,6 +653,53 @@ async function showProjectDetail(path) {
 
 async function onPanelAction(surface, act, arg, btn) {
   const body = $('#panel-body');
+  if (surface === 'letter' && act === 'letter-read') {
+    btn.disabled = true;
+    btn.textContent = 'opening…';
+    const out = await jpost('/api/edition/letter/read', {});
+    if (!out.ok) {
+      btn.disabled = false;
+      btn.textContent = 'Open the approved letter';
+      body.insertAdjacentHTML('afterbegin', `<div class="empty">The letter remains gated: ${esc(out.error || 'not eligible')}.</div>`);
+      return;
+    }
+    $('#panel-title').textContent = 'A letter from Nomad';
+    body.innerHTML = `<div class="group"><h3>Private letter</h3><pre class="scratch-note">${esc(out.content)}</pre><div class="meta">Preserved byte-for-byte · ${esc(out.bytes)} bytes · ${esc(out.sha256)}</div>${actions([{ act: 'letter-read', label: 'Read again' }])}</div>`;
+    bindPanelActions('letter');
+    return;
+  }
+  if (surface === 'assessment') {
+    if (act === 'assessment-refresh') {
+      btn.disabled = true;
+      btn.textContent = 'refreshing…';
+      const out = await jpost('/api/assessment/refresh', {});
+      if (!out.ok) say('cipher', `Assessment refresh failed: ${out.error || 'unknown reason'}. Nothing was granted or changed.`, 'blocked');
+      await openSurface('assessment');
+      return;
+    }
+    if (act === 'assessment-accept' || act === 'assessment-reject' || act === 'assessment-correct' || act === 'assessment-delete') {
+      const action = act.slice('assessment-'.length);
+      let corrected = null;
+      if (action === 'correct') {
+        corrected = window.prompt('What should this observation say instead?');
+        if (!corrected || corrected.trim().length < 2) return;
+      }
+      if (action === 'delete' && !window.confirm('Delete this assessment item? Its evidence reference will be removed from the active assessment.')) return;
+      btn.disabled = true;
+      const out = await jpost('/api/assessment/action', {
+        id: arg,
+        action,
+        corrected_finding: corrected,
+      });
+      if (!out.ok) {
+        say('cipher', `Assessment correction failed: ${out.error || 'unknown reason'}. Nothing was granted.`, 'blocked');
+        btn.disabled = false;
+      } else {
+        await openSurface('assessment');
+      }
+      return;
+    }
+  }
   if (act === 'refresh') {
     btn.disabled = true;
     btn.textContent = 'scanning…';
@@ -693,14 +807,72 @@ async function loadHistory() {
 }
 
 /* --------------------------------------------------------------- senses */
+let micBusy = false;
+let micTicker = null;
+
+function micReset() {
+  micBusy = false;
+  if (micTicker) { clearInterval(micTicker); micTicker = null; }
+  const mic = $('#mic');
+  mic.dataset.active = '0';
+  mic.setAttribute('aria-pressed', 'false');
+  mic.title = 'Push to talk';
+}
+
 $('#mic').addEventListener('click', async () => {
-  $('#mic').dataset.active = '1';
-  setState('listening');
-  const out = await jpost('/api/audio/listen');
-  const res = out.result || {};
-  $('#mic').dataset.active = '0';
-  setState(res.ok ? 'curious' : 'concerned');
-  say('cipher', res.ok ? '…' : `My ears aren't wired yet (${res.error || 'no STT'}), so I can't transcribe speech. You can still type, or ask me to speak.`, res.ok ? '' : 'blocked');
+  if (micBusy) {
+    // Second press: stop capture/transcription instead of waiting out the clip.
+    $('#mic').title = 'Stopping…';
+    await jpost('/api/audio/cancel');
+    return;
+  }
+  micBusy = true;
+  const started = Date.now();
+  const mic = $('#mic');
+  mic.dataset.active = '1';
+  mic.setAttribute('aria-pressed', 'true');
+  mic.title = 'Stop listening';
+  setState('listening', 'recording — press the mic again to stop and transcribe');
+  micTicker = setInterval(() => {
+    if (!micBusy) return;
+    setState('listening', `recording ${Math.floor((Date.now() - started) / 1000)}s — press the mic to stop`);
+  }, 500);
+
+  let res = {};
+  try {
+    const out = await jpost('/api/audio/listen', {}, 120000);
+    res = out.result || (out.ok === false ? { ok: false, error: out.error, detail: out.detail } : {});
+  } catch {
+    res = { ok: false, error: 'SERVER_UNREACHABLE' };
+  }
+  micReset();
+
+  if (res.ok && res.transcript) {
+    say('cipher', `I heard: “${res.transcript}”`);
+    $('#input').value = res.transcript;
+    $('#compose').requestSubmit();
+    return;
+  }
+  if (res.error === 'CANCELLED') {
+    setState('curious', 'stopped listening');
+    say('cipher', 'Stopped listening. Nothing was sent.');
+    return;
+  }
+
+  setState('concerned');
+  const hints = {
+    AUDIO_OFF: 'My ears are off. Set audio mode to PUSH_TO_TALK before using the microphone.',
+    WHISPER_MODEL_NOT_FOUND: 'No local speech model is installed, so I cannot transcribe speech yet.',
+    STT_BACKEND_NOT_FOUND: 'No local speech-to-text runtime is available. I need whisper-cli or an ffmpeg build with the whisper filter.',
+    NO_CAPTURE_DEVICE: 'I could not find a microphone to open.',
+    CAPTURE_FAILED: 'The microphone could not record.',
+    NO_TRANSCRIPT: 'I recorded audio but could not make out words. Try again, closer to the microphone.',
+    STT_TIMEOUT: 'Local transcription took too long and was stopped.',
+    SERVER_UNREACHABLE: "I couldn't reach my own server. Am I still running?",
+  };
+  const hint = hints[res.error] || `My ears failed (${res.error || 'unknown error'}).`;
+  say('cipher', hint, 'blocked');
+  if (res.detail) say('system', String(res.detail).slice(0, 220));
 });
 
 $('#speakstop').addEventListener('click', async () => {
@@ -734,6 +906,17 @@ function briefingHtml(b) {
   const counts = b.counts || {};
   const recent = (b.recent_projects || []).slice(0, 4).map((p) => `<li>${esc(p.name)} <span class="meta">${esc(p.type || 'project')} · ${esc(p.branch || 'no branch')} · ${p.dirty ? 'dirty' : 'clean'}${p.ahead ? ` · ${p.ahead} ahead` : ''}</span></li>`).join('');
   const suggestions = (b.top_suggestions || []).slice(0, 5).map((s) => `<li><span class="pri ${esc(s.priority)}">${esc(s.priority)}</span>${esc(s.title)}<span class="meta">${esc(s.finding)}</span></li>`).join('');
+  const a = b.assessment || {};
+  const aSummary = a.summary || {};
+  const aItems = [
+    ...(a.strengths || []).map((i) => `<li><span class="pri">GREEN</span>${esc(i.title)}<span class="meta">${esc(i.finding)}</span></li>`),
+    ...(a.risks || []).slice(0, 3).map((i) => `<li><span class="pri HIGH">${esc(i.color || 'RED')}</span>${esc(i.title)}<span class="meta">${esc(i.finding)}</span></li>`),
+    ...(a.habits || []).slice(0, 2).map((i) => `<li><span class="pri">YELLOW</span>${esc(i.title)}<span class="meta">${esc(i.finding)}</span></li>`),
+    ...(a.recommendations || []).slice(0, 2).map((i) => `<li><span class="pri">NEXT</span>${esc(i.title)}<span class="meta">${esc(i.proposed_action || i.finding)}</span></li>`),
+  ].join('');
+  const assessmentBlock = a.available
+    ? `<h3>How I work with you</h3><div class="commission-counts"><span><strong>${aSummary.green || 0}</strong> green</span><span><strong>${aSummary.yellow || 0}</strong> yellow</span><span><strong>${aSummary.red || 0}</strong> red</span></div><ul class="commission-list">${aItems}</ul><p class="commission-copy dim">This assessment uses work evidence only (projects, tools, accepted test receipts). It makes no personal-trait claims and grants no authority. You can accept, correct, reject or delete each item.</p>`
+    : `<h3>How I work with you</h3><p class="commission-copy dim">The evidence assessment is not complete yet (${esc(a.status || 'not ready')}${a.reason ? `: ${esc(a.reason)}` : ''}). I will not infer personal traits without evidence.</p>`;
   return `
     <h3>${esc(b.headline || 'Initial workstation survey complete.')}</h3>
     <div class="commission-counts">
@@ -743,13 +926,24 @@ function briefingHtml(b) {
       <span><strong>${counts.suggestions || 0}</strong> findings</span>
     </div>
     ${suggestions ? `<h3>Things I noticed</h3><ul class="commission-list">${suggestions}</ul>` : ''}
+    ${assessmentBlock}
     ${recent ? `<h3>Recently active</h3><ul class="commission-list">${recent}</ul>` : ''}
     <p class="commission-copy dim">No project was modified or claimed. Everything above is grounded in local discovery evidence observed at ${esc(b.grounding?.registry_generated_at || 'the scan time')}.</p>
     <div class="commission-actions commission-dismiss">
       <button data-commission="projects" class="commission-primary">Review projects</button>
       <button data-commission="suggestions">Show suggestions</button>
+      <button data-commission="assessment">Review assessment</button>
       <button data-commission="close">Close</button>
     </div>`;
+}
+
+async function refreshLetterEntry() {
+  try {
+    const s = await jget('/api/edition/letter');
+    const button = $('#letter-surface');
+    if (button) button.hidden = !s.eligible;
+    return s;
+  } catch { return null; }
 }
 
 function renderBriefing(b) {
@@ -783,6 +977,20 @@ function renderBriefing(b) {
     sessionStorage.setItem('cipher_brief_spoken', '1');
     say('cipher', `${b.headline || 'Survey complete.'} Ask me what I found, which projects need attention, or what I noticed.`);
   }
+  refreshLetterEntry().then((s) => {
+    if (!s?.eligible) return;
+    const actions = box.querySelector('.commission-dismiss');
+    if (!actions) return;
+    const button = document.createElement('button');
+    button.textContent = "Read Nomad's letter";
+    button.addEventListener('click', () => {
+      $('#commission').hidden = true;
+      localStorage.setItem('cipher_commission_briefed', '1');
+      openSurface('letter');
+    });
+    const close = actions.querySelector('[data-commission="close"]');
+    actions.insertBefore(button, close || null);
+  });
 }
 
 function commissionProgress(status) {
@@ -918,6 +1126,7 @@ $('#commission-start').addEventListener('click', () => {
   await refreshPanels();
   await loadHistory();
   await initCommission();
+  await refreshLetterEntry();
   setInterval(refreshPanels, 20000);
   $('#input').focus();
 })();

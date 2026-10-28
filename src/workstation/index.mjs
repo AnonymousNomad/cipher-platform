@@ -68,9 +68,12 @@ const REGISTRY = {
   voice_stop: { fn: () => voice.stop(), desc: 'Interrupt / stop speaking', class: 0 },
   voice_profile: { fn: (a) => (a && Object.keys(a).length ? voice.setProfile(a) : voice.profile()), desc: 'Get/set voice profile', class: 1 },
 
-  audio_status: { fn: () => audio.status(), desc: 'Microphone / EARS status', class: 0 },
-  audio_listen_once: { fn: () => audio.listen_once(), desc: 'Push-to-talk: listen once (needs STT runtime)', class: 1 },
-  audio_conversation_start: { fn: () => audio.conversation_start(), desc: 'Start continuous conversation (needs STT)', class: 1 },
+  audio_status: { fn: () => audio.status(), desc: 'Microphone / EARS status (real local STT backend truth)', class: 0 },
+  audio_mode: { fn: (a) => (a?.mode ? audio.setMode(a.mode) : audio.status()), desc: 'Get/set audio mode (OFF|PUSH_TO_TALK|CONVERSATION)', class: 1 },
+  audio_devices: { fn: () => audio.listCaptureDevices(), desc: 'Enumerate local capture devices', class: 0 },
+  audio_listen_once: { fn: (a) => audio.listen_once(a || {}), desc: 'Push-to-talk: capture one utterance and transcribe locally', class: 1 },
+  audio_cancel: { fn: () => audio.cancelListening(), desc: 'Cancel the live push-to-talk capture/transcription', class: 0 },
+  audio_conversation_start: { fn: () => audio.conversation_start(), desc: 'Start continuous conversation (not implemented; truthful refusal)', class: 1 },
   audio_conversation_stop: { fn: () => audio.conversation_stop(), desc: 'Stop continuous conversation', class: 0 },
 
   camera_status: { fn: () => camera.status(), desc: 'Camera status / consent state', class: 0 },
