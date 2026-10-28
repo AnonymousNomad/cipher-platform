@@ -7,6 +7,8 @@ import { summarize as summarizeContract, registeredProjects } from './workstatio
 import { CIPHER_HOME, BACKEND_ROOT } from './config.mjs';
 import { groundedAnswer } from './discovery/commission.mjs';
 import { assessmentStatus, assessmentBriefing } from './assessment/assessment.mjs';
+import { modelProfileStatus, modelProfileBriefing } from './models/profile.mjs';
+import { status as cyberSopStatus } from './integrations/cyber-sop.mjs';
 import { appendChatTurn } from './session.mjs';
 
 // Deterministic intent routing. This is what lets Cipher be useful with NO
@@ -64,6 +66,53 @@ const INTENTS = [
       if (b.habits.length) lines.push('Observed work patterns (hypotheses):', ...b.habits.map((i) => `- ${i.title}: ${i.finding}`));
       if (b.recommendations.length) lines.push('Recommendations:', ...b.recommendations.map((i) => `- ${i.title}: ${i.proposed_action}`));
       return { state: 'observant', tool: 'collaborator_assessment', reply: lines.join('\n'), data: b };
+    },
+  },
+  {
+    // Model/route onboarding is evidence about present local assets and license
+    // terms. It never claims that a model is running or that an external tool
+    // or key grants access.
+    name: 'model_profile',
+    re: /\b(which model|what model|model (setup|profile|configuration|route|routes)|local model|model (recommendation|onboarding)|what brain|resident model)\b/i,
+    run: async () => {
+      const p = modelProfileStatus();
+      const m = modelProfileBriefing(p);
+      if (!m.available) {
+        return { state: 'observant', tool: 'model_profile', reply: `I do not have a model profile yet (${m.status || p.status}${m.reason || p.reason ? `: ${m.reason || p.reason}` : ''}). Run model discovery; I will not assume a runtime, model, license, or account access.`, data: m };
+      }
+      const rec = m.recommendation || {};
+      const lines = [
+        `Model profile revision ${m.revision}. This reports present assets, not a running claim.`,
+        rec.route_id ? `Recommended: ${rec.label} (${rec.route_id}). ${rec.why}` : `No runnable local model route: ${rec.why || 'none found'}`,
+      ];
+      if (rec.caveats?.length) lines.push('Licence/resource caveats:', ...rec.caveats.map((c) => `- ${c}`));
+      lines.push('Routes:', ...(m.routes || []).map((r) => `- ${r.label}: ${r.status}; license ${r.license?.name || 'unknown'}; fit ${r.resource_fit}; ${r.can_activate ? 'selectable' : 'not runnable'}`));
+      if (m.selected_route) lines.push(`Selected: ${m.selected_route.label} — ${m.selected_route.status}. ${m.selected_route.reason || ''}`);
+      else lines.push('Selected: none. I will not switch models automatically.');
+      if (m.external_candidates?.length) lines.push(`External candidates: ${m.external_candidates.map((c) => `${c.label} (${c.reason})`).join(', ')}. Presence is not access.`);
+      lines.push(`Fallback: ${m.fallback?.status || 'unknown'}. A configured fallback is not a tested fallback until it is exercised.`);
+      return { state: 'observant', tool: 'model_profile', reply: lines.join('\n'), data: m };
+    },
+  },
+  {
+    // The Cyber SOP Harness is a separately owned MIT project. This route may
+    // inspect it; it cannot execute a SOP, dispatch a tool, or contact a target.
+    name: 'cyber_sop_status',
+    re: /\b(cyber[- ]sop|sop harness|cyber harness|security harness)\b/i,
+    run: async () => {
+      const s = await cyberSopStatus();
+      if (!s.available) {
+        return { state: 'observant', tool: 'cyber_sop_status', reply: `The Cyber SOP Harness source is not present here (${s.reason || 'not found'}). No harness execution or external-target capability is available through me.`, data: { available: false, status: s.status, adapter: s.adapter } };
+      }
+      const lines = [
+        `Cyber SOP Harness source: ${s.source.root}; license ${s.source.license.spdx}; revision ${s.source.git.head || 'unknown'}.`,
+        `Inventory: ${s.inventory.skill_count} skills, ${s.inventory.schema_count} schemas.`,
+        `Test evidence: ${s.tests_status}.`,
+        'My adapter is inspection-only. SOP execution, tool dispatch and external-target operations are disabled; a prompt or approval cannot enable them.',
+        'I do not claim a cybersecurity certification or DoD readiness.',
+      ];
+      if (s.tests?.blocker?.class) lines.push(`Blocker: ${s.tests.blocker.class} — ${s.tests.blocker.detail}`);
+      return { state: 'observant', tool: 'cyber_sop_status', reply: lines.join('\n'), data: { available: true, status: s.status, source: s.source, tests_status: s.tests_status, adapter: s.adapter } };
     },
   },
   {

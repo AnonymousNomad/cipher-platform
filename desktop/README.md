@@ -140,6 +140,21 @@ The provider gate pins the executable, model, template, context, device
 arguments and local API-key boundary. A mismatch is refused rather than
 silently substituted.
 
+### License caution
+
+Detection is not a license grant. The model profile surfaces the license terms
+for every detected route:
+
+- LFM3/LFM2.5 use the **LFM Open License v1.0**, whose commercial-use grant is
+  conditional on the licensor's revenue threshold; redistribution carries
+  notice/attribution conditions.
+- Qwen2.5-Coder-3B uses the **Qwen Research License**, which is
+  non-commercial/research-only without a separate license.
+
+Confirm eligibility with the licensor before any commercial, R&K, or DoD use.
+Cipher does not download, purchase, or relicense a model. See
+`OFFLINE_GUIDE.md`.
+
 ## Rollback
 
 - To use the certified Qwen fallback, set `"Provider": "covert"` in

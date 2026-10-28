@@ -507,8 +507,105 @@ const LOADERS = {
     return r.join('');
   },
 
-  async letter() {
-    const s = await jget('/api/edition/letter');
+  async model() {
+    const p = await jget('/api/model/profile');
+    if (p.status !== 'AVAILABLE') {
+      return `<div class="empty">No current model profile (${esc(p.status || 'not ready')}${p.reason ? `: ${esc(p.reason)}` : ''}). I will not assume a model, runtime, license, or account access.</div>` +
+        actions([{ act: 'model-refresh', label: 'Discover model routes' }]);
+    }
+    const rec = p.recommendation || {};
+    const licenseText = (r) => {
+      const l = r.license || {};
+      return `${l.name || 'unknown'} · commercial: ${l.commercial_use || 'UNKNOWN'}${l.requires_acknowledgement ? ' · acknowledgement required' : ''}`;
+    };
+    const routeHtml = (r) => {
+      const missing = r.can_activate ? '' : `<div class="detail">Not runnable: ${esc(r.status || 'unknown')}${r.notes ? ` — ${esc(r.notes)}` : ''}</div>`;
+      const files = [
+        r.runtime?.path ? `runtime <code>${esc(r.runtime.path)}</code>` : null,
+        r.model?.path ? `model <code>${esc(r.model.path)}</code> (${r.model.bytes || '?'} bytes)` : null,
+        r.template?.path ? `template <code>${esc(r.template.path)}</code>` : null,
+        r.tokenizer?.path ? `tokenizer <code>${esc(r.tokenizer.path)}</code>` : null,
+      ].filter(Boolean).join('<br>');
+      const verify = actions([
+        ...(r.can_activate && r.route_id ? [{ act: 'model-select', label: p.selected_route?.route_id === r.route_id ? 'Reselect route' : 'Use this route', arg: r.route_id }] : []),
+        { act: 'model-verify', label: 'Verify files', arg: r.route_id },
+      ]);
+      return `<div class="assessment-item">
+        <div><span class="pri ${r.can_activate ? '' : 'HIGH'}">${esc(r.status || 'UNKNOWN')}</span>${esc(r.label || r.route_id)} · ${esc(r.provider || '')}</div>
+        <div class="detail">License: ${esc(licenseText(r))}</div>
+        <div class="detail">Resource fit: ${esc(r.resource_fit?.fit || 'UNKNOWN')} · verification: ${esc(r.verification?.status || 'UNKNOWN')}</div>
+        <div class="detail">${files || 'No files detected.'}</div>
+        ${missing}
+        ${verify}
+      </div>`;
+    };
+    const routes = (p.routes || []).map(routeHtml).join('');
+    const candidates = (p.candidate_models || []).slice(0, 6).map((m) => `<li>${esc(m.family)} <span class="meta">${m.bytes || '?'} bytes · ${esc(m.license || 'unknown license')} · ${esc(m.status)}</span></li>`).join('');
+    const external = (p.external_candidates || []).map((c) => `<li>${esc(c.label)} <span class="meta">${esc(c.status)} · ${esc(c.reason)} · presence is not access</span></li>`).join('');
+    const selected = p.selected_route
+      ? `<div class="group"><h3>Selected route</h3>${row('Route', esc(p.selected_route.label || p.selected_route.route_id), true)}${row('Status', esc(p.selected_route.status), ['RESTART_REQUIRED', 'APPLIED_THIS_PROCESS'].includes(p.selected_route.status))}${row('Note', esc(p.selected_route.reason || ''))}</div>`
+      : `<div class="group"><h3>Selected route</h3><p class="commission-copy dim">No route selected. Nothing will be switched automatically.</p></div>`;
+    return [
+      group('Model / route profile', [
+        row('Revision', `${p.revision || 1} · ${p.generated_at ? new Date(p.generated_at).toLocaleString() : '—'}`, true),
+        row('CPU / RAM', `${esc(p.hardware?.cpu_model || 'unknown')} · ${p.hardware?.ram_gb || '?'} GB`, undefined),
+        row('GPU', esc((p.hardware?.gpus || []).join(' · ') || 'not detected'), undefined),
+        row('Policy', 'Detected assets only · no download · no credential read · selection is not installation', true),
+      ]),
+      group('Recommendation', [
+        row('Route', esc(rec.label || 'none'), !!rec.route_id),
+        row('Why', esc(rec.why || '—')),
+        ...(rec.caveats || []).map((c) => row('Caveat', esc(c))),
+        row('Fallback', esc(p.fallback?.status || 'unknown'), p.fallback?.status === 'CONFIGURED_NOT_LIVE_TESTED' ? undefined : true),
+      ]),
+      selected,
+      `<div class="group"><h3>Detected local routes</h3>${routes || '<div class="empty">No local routes detected.</div>'}</div>`,
+      candidates ? `<div class="group"><h3>Discovered model files (not wired)</h3><ul class="commission-list">${candidates}</ul><p class="commission-copy dim">Discovery only. Cipher did not load, download, hash, or modify these files.</p></div>` : '',
+      external ? `<div class="group"><h3>External candidates</h3><ul class="commission-list">${external}</ul><p class="commission-copy dim">A tool or key name is not proof of access. No adapter or network test exists yet.</p></div>` : '',
+      `<p class="commission-copy dim">Selecting a route stores a local preference and requires a restart. Verify files before relying on a hash. License summaries are evidence pointers, not legal advice.</p>`,
+      actions([{ act: 'model-refresh', label: 'Refresh model discovery' }]),
+    ].join('');
+  },
+
+  async cyber() {
+    const s = await jget('/api/cyber-sop');
+    if (!s.available) {
+      return `<div class="empty">Cyber SOP Harness source is not present here (${esc(s.reason || s.status || 'not found')}). No harness execution or external-target capability is available through me.</div>` +
+        `<p class="commission-copy dim">External target execution: DISABLED.</p>` +
+        actions([{ act: 'cyber-refresh', label: 'Re-check source' }]);
+    }
+    const tests = s.tests || {};
+    const blocker = tests.blocker || {};
+    const skills = (s.inventory?.skills || []).map((x) => `<li>${esc(x.title)} <span class="meta">${esc(x.id)}</span></li>`).join('');
+    const testRows = [
+      row('Phase 2', tests.phase2 ? `${tests.phase2.passed}/${tests.phase2.total} passed` : 'not recorded', tests.phase2?.passed === tests.phase2?.total),
+      row('Phase 3', tests.phase3 ? `${tests.phase3.passed}/${tests.phase3.total} passed · ${tests.phase3.not_executed || 0} not executed` : 'not recorded', tests.phase3?.not_executed === 0 ? true : undefined),
+      row('Verdict', esc(s.tests_status || 'not run'), s.tests_status?.startsWith('PARTIAL') ? undefined : true),
+    ];
+    if (blocker.class) testRows.push(row('Blocker', `${esc(blocker.class)} — ${esc(blocker.detail || '')}`));
+    return [
+      group('Cyber SOP Harness — inspection only', [
+        row('Source', `<code>${esc(s.source?.root || '')}</code>`, true),
+        row('License', esc(s.source?.license?.spdx || 'unknown'), s.source?.license?.verified === true),
+        row('Revision', esc(s.source?.git?.head || 'unknown'), !!s.source?.git?.head),
+        row('Worktree', s.source?.git?.dirty === null ? 'unknown' : (s.source.git.dirty ? 'dirty' : 'clean'), s.source?.git?.dirty === false),
+        row('Skills / schemas', `${s.inventory?.skill_count || 0} / ${s.inventory?.schema_count || 0}`, undefined),
+      ]),
+      `<div class="group"><h3>Test evidence (this home)</h3>${testRows.join('')}<p class="commission-copy dim">Recorded by local operator verification. A partial run is reported as partial; no full harness acceptance is claimed.</p></div>`,
+      `<div class="group"><h3>Adapter boundary</h3>${[
+        row('Mode', esc(s.adapter?.mode || 'unknown'), true),
+        row('SOP execution', esc(s.adapter?.sop_execution || 'unknown'), false),
+        row('Tool dispatch', esc(s.adapter?.tool_dispatch || 'unknown'), false),
+        row('External targets', esc(s.adapter?.external_target_execution || 'unknown'), false),
+        row('Network', esc(s.adapter?.network || 'unknown'), false),
+      ].join('')}<p class="commission-copy dim">${esc((s.adapter?.live_requires || []).join(' · '))}</p></div>`,
+      `<div class="group"><h3>Disclosed skills</h3>${skills ? `<ul class="commission-list">${skills}</ul>` : '<div class="empty">No skills discovered.</div>'}</div>`,
+      `<p class="commission-copy dim">No cybersecurity certification or DoD readiness is claimed. This adapter does not execute a SOP, dispatch a tool, contact a target, or read harness runtime secrets.</p>`,
+      actions([{ act: 'cyber-refresh', label: 'Re-check source' }]),
+    ].join('');
+  },
+
+  async letter() {    const s = await jget('/api/edition/letter');
     if (!s.eligible) {
       const why = s.reason || 'The approved private letter is not available yet.';
       return `<div class="empty">${esc(why)}</div><div class="group"><h3>Gate</h3>${[
@@ -667,6 +764,46 @@ async function onPanelAction(surface, act, arg, btn) {
     body.innerHTML = `<div class="group"><h3>Private letter</h3><pre class="scratch-note">${esc(out.content)}</pre><div class="meta">Preserved byte-for-byte · ${esc(out.bytes)} bytes · ${esc(out.sha256)}</div>${actions([{ act: 'letter-read', label: 'Read again' }])}</div>`;
     bindPanelActions('letter');
     return;
+  }
+  if (surface === 'cyber' && act === 'cyber-refresh') {
+    btn.disabled = true;
+    btn.textContent = 'checking…';
+    try { await fetchJson('/api/cyber-sop?fresh=1', {}, 20000); } catch { /* the panel will show the cached truth */ }
+    await openSurface('cyber');
+    return;
+  }
+  if (surface === 'model') {
+    if (act === 'model-refresh') {
+      btn.disabled = true;
+      btn.textContent = 'discovering…';
+      const out = await jpost('/api/model/refresh', {}, 90000);
+      if (!out.ok) say('cipher', `Model discovery failed: ${out.error || 'unknown reason'}. Nothing was installed or switched.`, 'blocked');
+      else say('cipher', 'Model discovery refreshed. Presence is still not a running claim, and nothing was installed or switched.');
+      await openSurface('model');
+      return;
+    }
+    if (act === 'model-select') {
+      if (!window.confirm('Save this model route? Nothing will be installed or downloaded. License eligibility is your decision; restricted licenses require acknowledgement. The route is applied at the next restart.')) return;
+      const out = await jpost('/api/model/select', { route_id: arg, confirm: true, acknowledge_license: true }, 60000);
+      if (!out.ok) {
+        btn.disabled = false;
+        say('cipher', `I did not select that route: ${out.error || 'unknown reason'}${out.detail ? ` — ${out.detail}` : ''}. Nothing was switched.`, 'blocked');
+        return;
+      }
+      say('cipher', 'Route preference saved. Restart Cipher to apply it; I did not install, download, or switch anything live.');
+      await openSurface('model');
+      return;
+    }
+    if (act === 'model-verify') {
+      if (!window.confirm('Hash the detected runtime/model/template/tokenizer files now? This reads the files and can take several seconds. It does not install or load the model.')) return;
+      btn.disabled = true;
+      btn.textContent = 'verifying…';
+      const out = await jpost('/api/model/verify', { route_id: arg, confirm: true }, 120000);
+      if (!out.ok) say('cipher', `Verification failed: ${out.error || 'unknown reason'}${out.detail ? ` — ${out.detail}` : ''}.`, 'blocked');
+      else say('cipher', 'File hashes recorded. Pinned hashes were compared; no model was loaded or installed.');
+      await openSurface('model');
+      return;
+    }
   }
   if (surface === 'assessment') {
     if (act === 'assessment-refresh') {
@@ -917,6 +1054,22 @@ function briefingHtml(b) {
   const assessmentBlock = a.available
     ? `<h3>How I work with you</h3><div class="commission-counts"><span><strong>${aSummary.green || 0}</strong> green</span><span><strong>${aSummary.yellow || 0}</strong> yellow</span><span><strong>${aSummary.red || 0}</strong> red</span></div><ul class="commission-list">${aItems}</ul><p class="commission-copy dim">This assessment uses work evidence only (projects, tools, accepted test receipts). It makes no personal-trait claims and grants no authority. You can accept, correct, reject or delete each item.</p>`
     : `<h3>How I work with you</h3><p class="commission-copy dim">The evidence assessment is not complete yet (${esc(a.status || 'not ready')}${a.reason ? `: ${esc(a.reason)}` : ''}). I will not infer personal traits without evidence.</p>`;
+  const model = b.model || {};
+  const modelRec = model.recommendation || {};
+  const modelRoutes = (model.routes || []).map((r) => `<li>${esc(r.label)} <span class="meta">${esc(r.status)} · ${esc(r.license?.name || 'unknown license')} · fit ${esc(r.resource_fit || 'unknown')}${r.can_activate ? '' : ' · not runnable'}</span></li>`).join('');
+  const modelBlock = model.available
+    ? `<h3>Model setup</h3><p class="commission-copy">${modelRec.route_id ? `Recommended: ${esc(modelRec.label)}. ${esc(modelRec.why || '')}` : `No runnable local model route. ${esc(modelRec.why || '')}`}</p>${modelRoutes ? `<ul class="commission-list">${modelRoutes}</ul>` : ''}<p class="commission-copy dim">Detected assets only. No model was downloaded, purchased, or treated as access. Selection is explicit and applies at the next restart; the provider gate verifies hashes at load.</p>`
+    : `<h3>Model setup</h3><p class="commission-copy dim">No model profile yet (${esc(model.status || 'not ready')}${model.reason ? `: ${esc(model.reason)}` : ''}). No model, runtime, license, or account access is assumed.</p>`;
+  const gaps = [];
+  if (!counts.projects) gaps.push('No projects were found under the authorized roots. The work-evidence assessment cannot be completed from nothing, so Nomad\'s letter stays queued.');
+  else if (!counts.repositories) gaps.push('No readable Git repositories were found. The assessment is limited and may remain incomplete until Git access is available.');
+  if (!a.available) gaps.push(`Work assessment is not complete (${a.status || 'unknown'}${a.reason ? `: ${a.reason}` : ''}). I will not infer personal traits or show the letter early.`);
+  if (!model.available || !modelRec.route_id) gaps.push('No runnable local model route is available. Deterministic tools still work; Cipher will not download a model or assume account access.');
+  else if (!model.selected_route) gaps.push('No model route is selected. Cipher will not switch models automatically; choose one in Model setup if you want model-backed answers.');
+  const cyber = b.cyber_sop || {};
+  const cyberBlock = cyber.available
+    ? `<h3>Cyber SOP Harness</h3><p class="commission-copy">MIT source at ${esc(cyber.source?.head || 'unknown revision')}; tests: ${esc(cyber.tests_status || 'not run')}. My adapter is inspection-only: SOP execution, tool dispatch and external-target operations are disabled.</p>`
+    : `<h3>Cyber SOP Harness</h3><p class="commission-copy dim">Not checked or not present (${esc(cyber.status || 'unknown')}). No harness execution or external-target capability is assumed.</p>`;
   return `
     <h3>${esc(b.headline || 'Initial workstation survey complete.')}</h3>
     <div class="commission-counts">
@@ -927,12 +1080,17 @@ function briefingHtml(b) {
     </div>
     ${suggestions ? `<h3>Things I noticed</h3><ul class="commission-list">${suggestions}</ul>` : ''}
     ${assessmentBlock}
+    ${modelBlock}
+    ${cyberBlock}
+    ${gaps.length ? `<h3>What is still missing</h3><ul class="commission-list">${gaps.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}
     ${recent ? `<h3>Recently active</h3><ul class="commission-list">${recent}</ul>` : ''}
     <p class="commission-copy dim">No project was modified or claimed. Everything above is grounded in local discovery evidence observed at ${esc(b.grounding?.registry_generated_at || 'the scan time')}.</p>
     <div class="commission-actions commission-dismiss">
       <button data-commission="projects" class="commission-primary">Review projects</button>
       <button data-commission="suggestions">Show suggestions</button>
       <button data-commission="assessment">Review assessment</button>
+      <button data-commission="model">Review model setup</button>
+      <button data-commission="cyber">Review Cyber SOP</button>
       <button data-commission="close">Close</button>
     </div>`;
 }

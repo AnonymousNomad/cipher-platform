@@ -12,6 +12,11 @@ import {
 } from '../assessment/assessment.mjs';
 import { recentEvidence } from '../evidence.mjs';
 import {
+  refreshModelProfile,
+  modelProfileBriefing,
+} from '../models/profile.mjs';
+import { status as cyberSopStatus, cachedStatus as cyberSopCached } from '../integrations/cyber-sop.mjs';
+import {
   loadRegistry,
   saveRegistry,
   reconcileRegistry,
@@ -66,6 +71,9 @@ export function commissionStatus() {
     error: state?.error || null,
     registry: registrySummary(registry),
     initiative: initiative?.summary || null,
+    assessment: state?.assessment || null,
+    model: state?.model || null,
+    cyber_sop: state?.cyber_sop || null,
     briefing: state?.briefing || null,
     tools: state?.tools || null,
     policy: {
@@ -167,7 +175,7 @@ function toolsSummary(stageA) {
   };
 }
 
-function buildBriefing(registry, initiative, stageA, assessment = null) {
+function buildBriefing(registry, initiative, stageA, assessment = null, model = null, cyber = null) {
   const projects = registry.projects || [];
   const recent = [...projects].sort((a, b) => {
     const at = Date.parse(a.last_commit_at || a.last_modified || 0);
@@ -208,8 +216,19 @@ function buildBriefing(registry, initiative, stageA, assessment = null) {
     relationships: (registry.relationships || []).slice(0, 6),
     top_suggestions: initiative.suggestions.slice(0, 5),
     assessment: assessmentBriefing(assessment),
+    model: modelProfileBriefing(model),
+    cyber_sop: cyber ? {
+      available: cyber.available,
+      status: cyber.status,
+      source: cyber.source ? { root: cyber.source.root, license: cyber.source.license?.spdx, head: cyber.source.git?.head, dirty: cyber.source.git?.dirty } : null,
+      tests_status: cyber.tests_status,
+      tests: cyber.tests || null,
+      adapter: cyber.adapter,
+      inventory: cyber.inventory ? { skill_count: cyber.inventory.skill_count, schema_count: cyber.inventory.schema_count } : null,
+      no_claims: cyber.no_claims,
+    } : { available: false, status: 'NOT_CHECKED' },
     tools,
-    actions: ['Review projects', 'Show suggestions', 'Review assessment', 'Ask Cipher'],
+    actions: ['Review projects', 'Show suggestions', 'Review assessment', 'Review model routes', 'Ask Cipher'],
     grounding: {
       registry_generated_at: registry.generated_at,
       roots: registry.roots,
@@ -294,7 +313,24 @@ async function executeCommission({ roots, consent, stageA = null, onProgress = n
       tools: toolsSummary(workstation),
       evidence: recentEvidence(250),
     });
-    const briefing = buildBriefing(registry, initiative, workstation, assessment);
+    let model = null;
+    let modelError = null;
+    try {
+      model = await refreshModelProfile({
+        hardware: workstation?.hardware || null,
+        aiTools: workstation?.ai_tools || null,
+      });
+    } catch (e) {
+      modelError = String(e?.message || e);
+    }
+    let cyber = null;
+    let cyberError = null;
+    try {
+      cyber = await cyberSopStatus({ fresh: true });
+    } catch (e) {
+      cyberError = String(e?.message || e);
+    }
+    const briefing = buildBriefing(registry, initiative, workstation, assessment, model, cyber);
     const completed = now();
     const state = {
       schema: COMMISSION_SCHEMA,
@@ -312,9 +348,22 @@ async function executeCommission({ roots, consent, stageA = null, onProgress = n
         revision: assessment.revision,
         summary: assessment.summary,
       },
+      model: model ? {
+        status: 'AVAILABLE',
+        revision: model.revision,
+        recommendation: model.recommendation,
+        selected_route: model.selected_route,
+        routes: (model.routes || []).map((r) => ({ route_id: r.route_id, status: r.status, can_activate: r.can_activate })),
+      } : { status: 'NOT_READY', error: modelError },
+      cyber_sop: cyber ? {
+        available: cyber.available,
+        status: cyber.status,
+        tests_status: cyber.tests_status,
+        adapter: cyber.adapter,
+      } : { available: false, status: 'NOT_CHECKED', error: cyberError },
       briefing,
       scan: scan.scan,
-      errors: [...(workstation.errors || []), ...(scan.errors || [])].slice(0, 30),
+      errors: [...(workstation.errors || []), ...(scan.errors || []), ...(modelError ? [`model-profile: ${modelError}`] : []), ...(cyberError ? [`cyber-sop: ${cyberError}`] : [])].slice(0, 30),
       policy: { read_only: true, credentials: 'never_read', project_mutation: 'none' },
       provenance: registry.provenance,
     };
@@ -494,7 +543,7 @@ export function getBriefing() {
   const registry = loadRegistry();
   if (!registry) return null;
   const initiative = getInitiative();
-  return buildBriefing(registry, initiative, null, loadAssessmentForBriefing());
+  return buildBriefing(registry, initiative, null, loadAssessmentForBriefing(), modelProfileBriefing(), cyberSopCached());
 }
 
 function loadAssessmentForBriefing() {

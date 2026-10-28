@@ -1,0 +1,150 @@
+// Known model/license facts used by the per-collaborator model profile.
+//
+// This is evidence, not a download catalog: an entry supplies the license and
+// resource expectations for a model that is already present or explicitly
+// acquired by the collaborator. Licenses were checked at the source URLs below
+// on 2026-10-28. A license summary here is not legal advice; the binding terms
+// are the source license itself.
+
+export const CATALOG_SCHEMA = 'cipher-model-catalog/1';
+export const CATALOG_CHECKED_AT = '2026-10-28';
+
+export const LICENSE = {
+  LFM_OPEN_1_0: {
+    name: 'LFM Open License v1.0',
+    spdx: 'LicenseRef-LFM-Open-1.0',
+    source: 'https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/blob/main/LICENSE',
+    commercial_use: 'CONDITIONAL_10M_REVENUE',
+    commercial_note: 'Commercial use is licensed only for entities at or below the license revenue threshold; above it, a separate license is required.',
+    redistribution: 'ALLOWED_WITH_LICENSE_AND_NOTICE',
+    attribution: 'REQUIRED',
+    requires_acknowledgement: true,
+    checked_at: CATALOG_CHECKED_AT,
+  },
+  QWEN_RESEARCH: {
+    name: 'Qwen Research License Agreement',
+    spdx: 'LicenseRef-Qwen-Research',
+    source: 'https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/blob/main/LICENSE',
+    commercial_use: 'NOT_ALLOWED_WITHOUT_SEPARATE_LICENSE',
+    commercial_note: 'The license grants non-commercial research/evaluation use only; commercial use requires a separate license from the licensor.',
+    redistribution: 'ALLOWED_WITH_AGREEMENT_AND_NOTICE',
+    attribution: 'REQUIRED',
+    requires_acknowledgement: true,
+    checked_at: CATALOG_CHECKED_AT,
+  },
+  APACHE_2_0: {
+    name: 'Apache License 2.0',
+    spdx: 'Apache-2.0',
+    source: 'https://www.apache.org/licenses/LICENSE-2.0',
+    commercial_use: 'ALLOWED',
+    commercial_note: 'Permissive license with patent grant and notice/attribution conditions; no revenue threshold.',
+    redistribution: 'ALLOWED_WITH_LICENSE_AND_NOTICE',
+    attribution: 'NOTICE_IF_PRESENT',
+    requires_acknowledgement: false,
+    checked_at: CATALOG_CHECKED_AT,
+  },
+  UNKNOWN: {
+    name: 'UNKNOWN',
+    spdx: null,
+    source: null,
+    commercial_use: 'UNKNOWN',
+    commercial_note: 'No license evidence is available for this artifact. Do not assume it is redistributable or commercially usable.',
+    redistribution: 'UNKNOWN',
+    attribution: 'UNKNOWN',
+    requires_acknowledgement: true,
+    checked_at: null,
+  },
+};
+
+// `expected` is deliberately limited to facts we can pin from the certified
+// runtime or the upstream artifact. Missing expected values stay null and are
+// reported as NOT_PINNED rather than guessed.
+export const CATALOG = [
+  {
+    id: 'lfm3-1.7b-q4_k_m',
+    family: 'LFM3',
+    display: 'LFM3 1.7B Q4_K_M',
+    filename_pattern: /lfm3[-_. ]?1[._-]?7b.*q4_k_m.*\.gguf$/i,
+    filename: 'LFM3-1.7B-Q4_K_M.gguf',
+    expected_bytes: 1099627808,
+    runtime: 'llama.cpp',
+    template_filename: 'chat_template.jinja',
+    license: LICENSE.LFM_OPEN_1_0,
+    resource: { model_bytes: 1099627808, kv_bytes: 201326592, reserve_bytes: 1073741824, recommended_ram_mb: 4096 },
+    expected: {
+      model_sha256: '3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4',
+      template_sha256: 'f45005c50cd2a97329722bf3a2dee9f16c04cdf825a589b280fb7e99e6827818',
+      runtime_sha256: '054b6b3589b8d006a3feb99e399a6790f589d9f65c74a3a72ab71a3c99100db0',
+      build_info: 'b11946-8ca4060b7',
+    },
+  },
+  {
+    id: 'qwen2.5-coder-3b-instruct',
+    family: 'Qwen2.5-Coder',
+    display: 'Qwen2.5-Coder 3B Instruct Q4_K_M',
+    filename_pattern: /qwen2[._-]?5[-_. ]coder[-_. ]?3b.*\.gguf$/i,
+    filename: 'Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf',
+    expected_bytes: 1929903360,
+    runtime: 'covert-engine',
+    license: LICENSE.QWEN_RESEARCH,
+    resource: { model_bytes: 1929903360, kv_bytes: 268435456, reserve_bytes: 1073741824, recommended_ram_mb: 6144 },
+    expected: {
+      model_sha256: '3da3afe6cf5c674ac195803ea0dd6fee7e1c228c2105c1ce8c66890d1d4ab460',
+      template_sha256: null,
+      runtime_sha256: null,
+      build_info: null,
+    },
+  },
+  {
+    id: 'lfm2.5-1.2b-instruct-q8_0',
+    family: 'LFM2.5',
+    display: 'LFM2.5 1.2B Instruct Q8_0 (recovery)',
+    filename_pattern: /lfm2[._-]?5[-_. ]?1[._-]?2b.*q8_0.*\.gguf$/i,
+    filename: 'LFM2.5-1.2B-Instruct-Q8_0.gguf',
+    expected_bytes: 1246253888,
+    runtime: 'covert-engine',
+    license: LICENSE.LFM_OPEN_1_0,
+    resource: { model_bytes: 1246253888, kv_bytes: 134217728, reserve_bytes: 805306368, recommended_ram_mb: 4096 },
+    expected: {
+      model_sha256: 'f6b981dcb86917fa463f78a362320bd5e2dc45445df147287eedb85e5a30d26a',
+      template_sha256: null,
+      runtime_sha256: null,
+      build_info: null,
+    },
+  },
+  {
+    id: 'qwen2.5-coder-1.5b-instruct',
+    family: 'Qwen2.5-Coder',
+    display: 'Qwen2.5-Coder 1.5B Instruct (Apache-2.0 candidate)',
+    filename_pattern: /qwen2[._-]?5[-_. ]coder[-_. ]?1[._-]?5b.*\.gguf$/i,
+    filename: null,
+    expected_bytes: null,
+    runtime: 'llama.cpp',
+    license: LICENSE.APACHE_2_0,
+    resource: { model_bytes: 1100000000, kv_bytes: 134217728, reserve_bytes: 805306368, recommended_ram_mb: 4096 },
+    expected: { model_sha256: null, template_sha256: null, runtime_sha256: null, build_info: null },
+    acquisition_note: 'License-clean candidate. Not installed; acquisition requires explicit approval. Not automatically downloaded.',
+  },
+  {
+    id: 'smollm2-1.7b-instruct',
+    family: 'SmolLM2',
+    display: 'SmolLM2 1.7B Instruct (Apache-2.0 candidate)',
+    filename_pattern: /smollm2[-_. ]?1[._-]?7b.*\.gguf$/i,
+    filename: null,
+    expected_bytes: null,
+    runtime: 'llama.cpp',
+    license: LICENSE.APACHE_2_0,
+    resource: { model_bytes: 1100000000, kv_bytes: 134217728, reserve_bytes: 805306368, recommended_ram_mb: 4096 },
+    expected: { model_sha256: null, template_sha256: null, runtime_sha256: null, build_info: null },
+    acquisition_note: 'License-clean candidate. Not installed; acquisition requires explicit approval. Not automatically downloaded.',
+  },
+];
+
+export function catalogForPath(file) {
+  const name = String(file || '');
+  return CATALOG.find((entry) => entry.filename_pattern.test(name)) || null;
+}
+
+export function catalogById(id) {
+  return CATALOG.find((entry) => entry.id === id) || null;
+}

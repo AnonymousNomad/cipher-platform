@@ -22,6 +22,8 @@ import { recentChatTurns } from './session.mjs';
 import * as commission from './discovery/commission.mjs';
 import * as assessment from './assessment/assessment.mjs';
 import * as editionLetter from './edition/letter.mjs';
+import * as modelProfile from './models/profile.mjs';
+import * as cyberSop from './integrations/cyber-sop.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
 import { resolveTools, resolveManuals } from './workshop/resolver.mjs';
@@ -223,6 +225,63 @@ async function api(req, res, url) {
     } catch (e) {
       return sendJson(res, 400, { ok: false, error: e.code || 'ASSESSMENT_ACTION_FAILED', detail: String(e.message || e) });
     }
+  }
+
+  // -------------------------------------------------------- model onboarding
+  // Presence is not access and selection is not installation. These routes
+  // expose detected local assets, license/resource evidence and an explicit
+  // collaborator selection; no download, credential read or network probe.
+  if (p === '/api/model/profile' && req.method === 'GET') {
+    return sendJson(res, 200, modelProfile.modelProfileStatus());
+  }
+  if (p === '/api/model/briefing' && req.method === 'GET') {
+    return sendJson(res, 200, modelProfile.modelProfileBriefing());
+  }
+  if (p === '/api/model/refresh' && req.method === 'POST') {
+    await opBody(req);
+    try {
+      const profile = await modelProfile.refreshModelProfile();
+      return sendJson(res, 200, { ok: true, profile: modelProfile.modelProfileStatus(), recommendation: profile.recommendation });
+    } catch (e) {
+      return sendJson(res, 500, { ok: false, error: e.code || 'MODEL_PROFILE_REFRESH_FAILED', detail: String(e.message || e) });
+    }
+  }
+  if (p === '/api/model/select' && req.method === 'POST') {
+    const body = await readBody(req);
+    try {
+      const profile = modelProfile.selectModelRoute({
+        route_id: body.route_id,
+        confirm: body.confirm === true,
+        acknowledge_license: body.acknowledge_license === true,
+        actor: 'collaborator',
+      });
+      return sendJson(res, 200, { ok: true, profile });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: e.code || 'MODEL_SELECTION_FAILED', detail: String(e.message || e), status: e.status || null });
+    }
+  }
+  if (p === '/api/model/verify' && req.method === 'POST') {
+    const body = await readBody(req);
+    try {
+      const profile = await modelProfile.verifyModelRoute({ route_id: body.route_id, confirm: body.confirm === true });
+      return sendJson(res, 200, { ok: true, profile });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: e.code || 'MODEL_VERIFICATION_FAILED', detail: String(e.message || e) });
+    }
+  }
+
+  // ------------------------------------------------------ Cyber SOP Harness
+  // Inspection only. No SOP/tool execution, no target contact, no harness
+  // secret/data import. The execute route exists solely to refuse truthfully.
+  if (p === '/api/cyber-sop' && req.method === 'GET') {
+    return sendJson(res, 200, await cyberSop.status({ fresh: q.get('fresh') === '1' }));
+  }
+  if (p === '/api/cyber-sop/status' && req.method === 'GET') {
+    return sendJson(res, 200, await cyberSop.status({ fresh: q.get('fresh') === '1' }));
+  }
+  if (p === '/api/cyber-sop/execute' && req.method === 'POST') {
+    await readBody(req);
+    return sendJson(res, 403, cyberSop.execute());
   }
 
   // Private Barry letter gate. Status is safe to expose; the body is returned

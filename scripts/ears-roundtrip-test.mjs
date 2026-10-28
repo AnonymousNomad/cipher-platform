@@ -54,7 +54,7 @@ if (sr.capture_device !== 'Stereo Mix (Realtek High Definition Audio)') {
   process.exit(0);
 }
 
-const evidenceDir = path.resolve('artifacts', 'barry-capabilities-20261027');
+const evidenceDir = path.resolve('artifacts', 'barry-capabilities-20261028');
 fs.mkdirSync(evidenceDir, { recursive: true });
 let player = null;
 let browser = null;

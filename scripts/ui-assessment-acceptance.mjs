@@ -88,7 +88,7 @@ process.env.CIPHER_BARRY_LETTER_PATH = letterPath;
 process.env.CIPHER_BARRY_LETTER_SHA256 = expectedSha;
 process.env.CIPHER_BARRY_LETTER_MANIFEST = manifestPath;
 
-const evidenceDir = path.resolve('artifacts', 'barry-capabilities-20261027');
+const evidenceDir = path.resolve('artifacts', 'barry-capabilities-20261028');
 fs.mkdirSync(evidenceDir, { recursive: true });
 
 const checks = [];

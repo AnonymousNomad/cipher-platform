@@ -8,6 +8,7 @@ import { registeredProjects } from './workstation/v0/awareness.mjs';
 import { CIPHER_HOME } from './config.mjs';
 import { loadRegistry, registrySummary, readJson } from './discovery/registry.mjs';
 import { assessmentStatus, assessmentBriefing } from './assessment/assessment.mjs';
+import { modelProfileStatus, modelProfileBriefing } from './models/profile.mjs';
 import { actorWorker } from './workstation/v0/assignment.mjs';
 import { CERTIFIED_BUILD_ID } from './engine/certified-identity.mjs';
 import { providerChat, providerName, providerSupervisorState } from './engine/provider.mjs';
@@ -313,6 +314,31 @@ export async function buildProjection(message, overrides = {}) {
       }
     } catch {
       /* assessment is optional; omission is not a fabricated assessment */
+    }
+  }
+
+  if (!lean && !overrides.projectState) {
+    try {
+      const profile = modelProfileStatus();
+      const model = modelProfileBriefing(profile);
+      if (model.available) {
+        const rec = model.recommendation || {};
+        const selected = model.selected_route;
+        const routeLines = (model.routes || []).map((r) => `- ${r.label}: ${r.status}; license ${r.license?.name || 'unknown'}; fit ${r.resource_fit}; ${r.can_activate ? 'selectable' : 'not runnable'}`);
+        const lines = [
+          '### MODEL / ROUTE PROFILE (present assets; selection is not authority)',
+          `Recommended: ${rec.label || 'none'}${rec.route_id ? ` (${rec.route_id})` : ''}. ${rec.why || ''}`,
+          selected ? `Selected: ${selected.label} — ${selected.status}. Activation: ${selected.activation_mode || 'next backend launch'}.` : 'Selected: none. No route will be used until the collaborator explicitly selects one.',
+          ...(rec.caveats || []).map((c) => `- CAVEAT ${c}`),
+          ...routeLines,
+          `Fallback: ${model.fallback?.status || 'unknown'}; ${model.fallback?.note || ''}`,
+          'No model was downloaded, purchased, or treated as access; external tools/keys are candidates only. The provider gate verifies hashes at load.',
+        ].join('\n');
+        projection.text += `\n\n${lines}`;
+        projection.sections['### MODEL / ROUTE PROFILE (present assets; selection is not authority)'] = lines;
+      }
+    } catch {
+      /* profile absence is reported by /api/model/profile, not fabricated here */
     }
   }
 

@@ -44,6 +44,7 @@ Copy-Item -LiteralPath (Join-Path $desktop 'Install-Cipher.ps1') -Destination $P
 Copy-Item -LiteralPath (Join-Path $desktop 'Install-Cipher.cmd') -Destination $PackageDir -Force
 Copy-Item -LiteralPath (Join-Path $desktop 'CipherDesktop\cipher.ico') -Destination $PackageDir -Force
 Copy-Item -LiteralPath (Join-Path $desktop 'README.md') -Destination $PackageDir -Force
+Copy-Item -LiteralPath (Join-Path $desktop 'OFFLINE_GUIDE.md') -Destination $PackageDir -Force
 
 New-Item -ItemType Directory -Force -Path (Join-Path $PackageDir 'runtime') | Out-Null
 Copy-Item -LiteralPath $NodeExe -Destination (Join-Path $PackageDir 'runtime\node.exe') -Force
