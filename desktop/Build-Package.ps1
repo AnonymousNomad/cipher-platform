@@ -117,6 +117,34 @@ $zip = Join-Path $OutDir "Cipher-$Version-win-x64.zip"
 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
 Compress-Archive -Path (Join-Path $PackageDir '*') -DestinationPath $zip -CompressionLevel Optimal
 
+# Compress-Archive on Windows writes backslash separators. A portable ZIP uses
+# forward slashes; normalize the entries without changing the payload bytes.
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$tmpZip = "$zip.normalizing"
+if (Test-Path -LiteralPath $tmpZip) { Remove-Item -LiteralPath $tmpZip -Force }
+$srcZip = [System.IO.Compression.ZipFile]::OpenRead($zip)
+try {
+    $dstZip = [System.IO.Compression.ZipFile]::Open($tmpZip, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($entry in $srcZip.Entries) {
+            $normalized = $entry.FullName.Replace('\', '/')
+            if ($normalized.EndsWith('/')) { [void]$dstZip.CreateEntry($normalized); continue }
+            $outEntry = $dstZip.CreateEntry($normalized, [System.IO.Compression.CompressionLevel]::Optimal)
+            $inStream = $entry.Open()
+            $outStream = $outEntry.Open()
+            try { $inStream.CopyTo($outStream) } finally { $outStream.Dispose(); $inStream.Dispose() }
+        }
+    } finally { $dstZip.Dispose() }
+} finally { $srcZip.Dispose() }
+Remove-Item -LiteralPath $zip -Force
+Move-Item -LiteralPath $tmpZip -Destination $zip -Force
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zipCheck = [System.IO.Compression.ZipFile]::OpenRead($zip)
+try {
+    $bad = @($zipCheck.Entries | Where-Object { $_.FullName.Contains('\') }).Count
+    if ($bad -gt 0) { throw "zip still has $bad backslash entries" }
+} finally { $zipCheck.Dispose() }
+
 $zipInfo = Get-Item -LiteralPath $zip
 $exeInfo = Get-Item -LiteralPath (Join-Path $publish 'Cipher.exe')
 Write-Host ("[Cipher] Package: {0} ({1:N1} MB)" -f $zip, ($zipInfo.Length / 1MB))
