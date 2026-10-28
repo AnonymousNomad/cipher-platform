@@ -112,7 +112,13 @@ $build = [ordered]@{
     }
     built_at = (Get-Date).ToUniversalTime().ToString('o')
     edition = $Edition
-    notes = 'Backend source is bundled under backend/; model weights, llama-server and CipherHome are detected or selected and are never bundled.'
+    release = [ordered]@{
+        status = 'PRIVATE_RELEASE_CANDIDATE_PENDING_ACCEPTANCE'
+        channel = 'private-barry'
+        distribution = 'NOT_APPROVED'
+        letter = 'PENDING_OPERATOR_APPROVAL'
+    }
+    notes = 'Backend source is bundled under backend/; model weights, llama-server and CipherHome are detected or selected and are never bundled. This is a private release candidate pending acceptance, not a released product.'
 }
 [IO.File]::WriteAllText(
     (Join-Path $PackageDir 'BUILD.json'),
