@@ -283,6 +283,38 @@ function removeQuiet(p) {
   try { fs.rmSync(p, { force: true }); } catch { /* best effort */ }
 }
 
+// A captured 16-bit PCM WAV is inspected for actual level so a failed
+// transcription can distinguish "no words" from "the microphone captured
+// near-silence". This is a local, bounded read of the file Cipher just wrote.
+function wavLevelDb(wav) {
+  try {
+    const st = fs.statSync(wav);
+    if (st.size <= 44) return null;
+    const buf = fs.readFileSync(wav);
+    let sumSquares = 0;
+    let samples = 0;
+    let peak = 0;
+    for (let i = 44; i + 1 < buf.length; i += 2) {
+      const s = buf.readInt16LE(i);
+      const v = Math.abs(s);
+      sumSquares += s * s;
+      samples += 1;
+      if (v > peak) peak = v;
+    }
+    if (!samples) return null;
+    const rms = Math.sqrt(sumSquares / samples) || 1;
+    return {
+      samples,
+      peak_amplitude: peak,
+      peak_db: Math.round(20 * Math.log10(Math.max(peak, 1) / 32768) * 10) / 10,
+      rms_db: Math.round(20 * Math.log10(rms / 32768) * 10) / 10,
+      near_silence: peak < 1200,
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function runStt(wav, b) {
   const started = Date.now();
   if (b.backend === 'whisper.cpp-cli') {
@@ -418,16 +450,19 @@ export async function listen_once({ duration_s = DEFAULT_RECORDING_S, device } =
     const stt = await runStt(wav, b);
     if (cancelRequested || active?.cancelled) return cancelled();
     if (!stt.ok) {
+      const level = wavLevelDb(wav);
       return {
         ok: false, op: 'listen_once', error: stt.timed_out ? 'STT_TIMEOUT' : 'NO_TRANSCRIPT',
-        detail: stt.detail, device: selected, backend: stt.backend, stt_ms: stt.ms, local_only: true,
+        detail: stt.detail, device: selected, backend: stt.backend, stt_ms: stt.ms,
+        audio_level: level, local_only: true,
       };
     }
+    const level = wavLevelDb(wav);
     return {
       ok: true, op: 'listen_once', transcript: stt.transcript,
       device: selected, device_source: deviceSource,
       duration_s: seconds, capture_ms: captured.ms, stt_ms: stt.ms,
-      backend: stt.backend, whisper_model: b.model, local_only: true,
+      backend: stt.backend, whisper_model: b.model, audio_level: level, local_only: true,
     };
   } finally {
     listenPending = false;

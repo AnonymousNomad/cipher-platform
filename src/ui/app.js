@@ -1002,13 +1002,16 @@ $('#mic').addEventListener('click', async () => {
   }
 
   setState('concerned');
+  const level = res.audio_level || null;
   const hints = {
     AUDIO_OFF: 'My ears are off. Set audio mode to PUSH_TO_TALK before using the microphone.',
     WHISPER_MODEL_NOT_FOUND: 'No local speech model is installed, so I cannot transcribe speech yet.',
     STT_BACKEND_NOT_FOUND: 'No local speech-to-text runtime is available. I need whisper-cli or an ffmpeg build with the whisper filter.',
     NO_CAPTURE_DEVICE: 'I could not find a microphone to open.',
     CAPTURE_FAILED: 'The microphone could not record.',
-    NO_TRANSCRIPT: 'I recorded audio but could not make out words. Try again, closer to the microphone.',
+    NO_TRANSCRIPT: level?.near_silence
+      ? 'The microphone captured near-silence, so I could not hear words. Check the mic gain/privacy or speak closer to the mic.'
+      : 'I recorded audio but could not make out words. Try again, closer to the microphone.',
     STT_TIMEOUT: 'Local transcription took too long and was stopped.',
     SERVER_UNREACHABLE: "I couldn't reach my own server. Am I still running?",
   };
