@@ -4,6 +4,13 @@ Date: 2026-10-28
 Certified baseline: `b7f632d` (preserved)
 Distribution status: **CIPHER_BARRY_RC1 NOT CREATED, NOT DISTRIBUTED**
 
+> Progress update: this document records the baseline blockers that existed
+> before the capability work. Current status is in
+> `docs/CIPHER_BARRY_RC_STATUS_2026-10-28.md`; assessment, EARS, model
+> onboarding and inspection-only Cyber SOP adapter work are implemented and
+> tested on the operator acceptance host. Barry-machine acceptance and RC1
+> packaging remain blocked. This baseline is preserved for provenance.
+
 The separate clean-Windows-user first-run gate is green
 (`docs/CIPHER_CLEAN_USER_ACCEPTANCE_2026-10-28.md`). Barry's edition is **not** ready,
 because the broader product capabilities explicitly required for Barry remain incomplete.
