@@ -17,6 +17,8 @@ param(
     [string]$PackageDir = 'E:\pc-manager\desktop\package',
     [string]$OutDir = 'E:\pc-manager\desktop\dist',
     [string]$NodeExe = 'E:\nodejs\node-v26.4.0-win-x64\node.exe',
+    [ValidateSet('operator', 'barry')]
+    [string]$Edition = 'operator',
     [string]$Version = '1.0.0'
 )
 
@@ -100,6 +102,7 @@ $build = [ordered]@{
         framework = 'WinForms + WebView2 (self-contained win-x64)'
         single_instance = $true
         installer = 'Install-Cipher.ps1'
+        edition = $Edition
         backend_bundled = $true
         default_data_dir = '%LOCALAPPDATA%\\CipherHome'
         data_policy = 'CipherHome preserved on uninstall unless -DeleteUserData is explicit'

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CIPHER_HOME } from '../config.mjs';
+import { CIPHER_HOME, CIPHER_EDITION } from '../config.mjs';
 import { exec } from '../workstation/v0/proc.mjs';
 
 // Cyber SOP Harness adapter — OFFLINE INSPECTION ONLY.
@@ -17,7 +17,7 @@ export const TEST_EVIDENCE_PATH = process.env.CIPHER_CYBER_SOP_EVIDENCE
   || path.join(CIPHER_HOME, 'state', 'cyber-sop-verification.json');
 
 function now() { return new Date().toISOString(); }
-function edition() { return process.env.CIPHER_EDITION || 'operator'; }
+function edition() { return CIPHER_EDITION; }
 
 function roots() {
   const list = [process.env.CIPHER_CYBER_SOP_HOME];

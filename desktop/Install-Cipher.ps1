@@ -62,6 +62,8 @@ param(
     [int]$LlamaPort = 0,
     [ValidateSet('llama', 'covert')]
     [string]$Provider = '',
+    [ValidateSet('operator', 'barry')]
+    [string]$Edition = '',
     [string[]]$DiscoveryRoots = @(),
     [string]$LlamaServer = '',
     [string]$ModelPath = '',
@@ -191,6 +193,7 @@ if (Test-Path -LiteralPath $SettingsPath) {
 $existingHome = Get-Prop $existing 'CipherHome'
 $existingBackend = Get-Prop $existing 'BackendDir'
 $existingProvider = Get-Prop $existing 'Provider'
+$existingEdition = Get-Prop $existing 'Edition'
 $existingPort = 8741
 try {
     $existingUri = [Uri](Get-Prop $existing 'BackendUrl')
@@ -201,10 +204,22 @@ $explicitHome = $PSBoundParameters.ContainsKey('CipherHome') -and -not [string]:
 $explicitBackend = $PSBoundParameters.ContainsKey('BackendDir') -and -not [string]::IsNullOrWhiteSpace($BackendDir)
 $explicitPort = $PSBoundParameters.ContainsKey('Port') -and $Port -gt 0
 $explicitProvider = $PSBoundParameters.ContainsKey('Provider') -and -not [string]::IsNullOrWhiteSpace($Provider)
+$explicitEdition = $PSBoundParameters.ContainsKey('Edition') -and -not [string]::IsNullOrWhiteSpace($Edition)
 
 $effectiveHome = if ($explicitHome) { $CipherHome }
     elseif ($existingHome) { [string]$existingHome }
     else { $DefaultHome }
+$markerEdition = $null
+try {
+    $marker = Get-Content -Raw -LiteralPath (Join-Path $effectiveHome 'state\edition.json') | ConvertFrom-Json
+    if ($marker -and $marker.edition -in @('operator', 'barry')) { $markerEdition = [string]$marker.edition }
+} catch { }
+$buildEdition = Get-Prop $Build 'edition'
+$effectiveEdition = if ($explicitEdition) { $Edition }
+    elseif ($existingEdition -in @('operator', 'barry')) { [string]$existingEdition }
+    elseif ($buildEdition -in @('operator', 'barry')) { [string]$buildEdition }
+    elseif ($markerEdition) { $markerEdition }
+    else { 'operator' }
 $effectivePort = if ($explicitPort) { $Port }
     elseif ($existing -and $existingPort -gt 0) { $existingPort }
     else { 8741 }
@@ -490,6 +505,7 @@ $settings = [ordered]@{
     CipherHome       = $effectiveHome
     NodePath         = $nodePath
     Provider         = $effectiveProvider
+    Edition          = $effectiveEdition
     LlamaPort        = $effectiveLlamaPort
     StartBackend     = $startBackend
     CloseToTray      = $closeToTray
@@ -504,6 +520,21 @@ $settings = [ordered]@{
 New-Item -ItemType Directory -Force -Path $SettingsDir | Out-Null
 $json = $settings | ConvertTo-Json -Depth 5
 [IO.File]::WriteAllText($SettingsPath, $json, (New-Object System.Text.UTF8Encoding($false)))
+
+# Edition marker: lets a backend launched by an older host still apply the
+# correct letter/model/subject gates without inferring an edition from a name.
+$editionState = Join-Path $effectiveHome 'state'
+New-Item -ItemType Directory -Force -Path $editionState | Out-Null
+$editionMarker = [ordered]@{
+    edition   = $effectiveEdition
+    written_by = 'Install-Cipher'
+    written_at = (Get-Date).ToUniversalTime().ToString('o')
+}
+[IO.File]::WriteAllText(
+    (Join-Path $editionState 'edition.json'),
+    ($editionMarker | ConvertTo-Json -Depth 3),
+    (New-Object System.Text.UTF8Encoding($false))
+)
 
 # Per-user settings: current user only, no inherited broad access.
 try {
@@ -557,7 +588,7 @@ if ($PSBoundParameters.ContainsKey('Autostart')) {
 
 Write-Host "[Cipher] Installed $Version."
 Write-Host "[Cipher] Backend: $effectiveBackend"
-Write-Host "[Cipher] CipherHome: $effectiveHome | Port: $effectivePort | Provider: $effectiveProvider | Llama port: $effectiveLlamaPort"
+Write-Host "[Cipher] CipherHome: $effectiveHome | Port: $effectivePort | Provider: $effectiveProvider | Edition: $effectiveEdition | Llama port: $effectiveLlamaPort"
 Write-Host "[Cipher] Model: $(if ($effectiveModel) { $effectiveModel } else { 'NOT FOUND (honest dependency)' })"
 Write-Host "[Cipher] Model verification: $modelVerification"
 Write-Host "[Cipher] Runtime: $(if ($effectiveServer) { $effectiveServer } else { 'NOT FOUND (honest dependency)' })"

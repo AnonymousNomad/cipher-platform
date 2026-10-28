@@ -11,6 +11,7 @@
 - External tools/keys (Codex, Grok, Freebuff, OpenAI-compatible configuration) are `CANDIDATE_NOT_VERIFIED`; presence is not access and they cannot be activated.
 - Selection is explicit, requires confirmation, requires license acknowledgement when restricted, persists locally, and is applied at the next backend launch by `src/models/boot-selection.mjs`. The provider gate still verifies at load. `CIPHER_IGNORE_MODEL_PROFILE=1` is an explicit escape hatch.
 - Model routes are exposed in the UI, Resident projection, deterministic router and commissioning briefing. A configured fallback is labeled `CONFIGURED_NOT_LIVE_TESTED`, not "tested".
+- Edition identity is explicit, never inferred from a person's name: `CIPHER_EDITION` or `CipherHome/state/edition.json`; the installer accepts `-Edition operator|barry`, writes the setting and marker, and the desktop host passes it. Invalid marker values fail to `operator`.
 
 ## Cyber SOP Harness adapter
 
@@ -40,6 +41,8 @@
 | `node scripts/cyber-sop-ui-acceptance.mjs` | CYBER_SOP_UI_ACCEPTED — 13/13 |
 | `node scripts/first-run-empty-acceptance.mjs` | FIRST_RUN_EMPTY_ACCEPTED — 20/20 |
 | `node scripts/first-run-letter-acceptance.mjs` | FIRST_RUN_LETTER_ACCEPTED — 13/13; real Git fixture → assessment → recommendations → exact gated letter |
+| `node scripts/edition-gate-tests.mjs` | EDITION_GATE_ACCEPTED — 5/5; marker/env precedence and invalid-marker fallback |
+| `dotnet build desktop/CipherDesktop/CipherDesktop.csproj -c Release` | Build succeeded, 0 warnings/errors |
 | `node scripts/resident-projection-tests.mjs` | 15 passed |
 | `node scripts/resident-loop-tests.mjs` | 61 passed; live projection still fits the 8k context |
 | `node scripts/stage3-assignment-tests.mjs` | 35 passed |

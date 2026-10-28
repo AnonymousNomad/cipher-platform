@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
-import { CIPHER_HOME } from '../config.mjs';
+import { CIPHER_HOME, CIPHER_EDITION, CIPHER_COLLABORATOR_ID } from '../config.mjs';
 import { which } from '../workstation/v0/proc.mjs';
 import { hardware as probeHardware } from '../workstation/v0/env.mjs';
 import { CATALOG, CATALOG_CHECKED_AT, catalogForPath, catalogById, LICENSE } from './catalog.mjs';
@@ -22,10 +22,8 @@ const STATE_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_DISCOVERED_MODELS = 40;
 
 function now() { return new Date().toISOString(); }
-function edition() { return process.env.CIPHER_EDITION || 'operator'; }
-function collaboratorId() {
-  return process.env.CIPHER_COLLABORATOR_ID || (edition() === 'barry' ? 'barry' : 'operator');
-}
+function edition() { return CIPHER_EDITION; }
+function collaboratorId() { return CIPHER_COLLABORATOR_ID; }
 function subject() {
   return { kind: 'collaborator', id: collaboratorId(), edition: edition() };
 }

@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CIPHER_HOME } from '../config.mjs';
+import { CIPHER_HOME, CIPHER_EDITION } from '../config.mjs';
 import { assessmentStatus, assessmentBriefing } from '../assessment/assessment.mjs';
 import { record } from '../evidence.mjs';
 
@@ -13,7 +13,7 @@ import { record } from '../evidence.mjs';
 // authorized workspace. This module exposes eligibility and an explicit read
 // operation only; presence in the edition is not authority to display early.
 
-const EDITION = process.env.CIPHER_EDITION || 'operator';
+const EDITION = CIPHER_EDITION;
 const LETTER_PATH = process.env.CIPHER_BARRY_LETTER_PATH || '';
 const EXPECTED_SHA = (process.env.CIPHER_BARRY_LETTER_SHA256 || '').toLowerCase();
 const MANIFEST_PATH = process.env.CIPHER_BARRY_LETTER_MANIFEST || '';

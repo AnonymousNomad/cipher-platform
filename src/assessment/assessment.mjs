@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CIPHER_HOME } from '../config.mjs';
+import { CIPHER_HOME, CIPHER_EDITION, CIPHER_COLLABORATOR_ID } from '../config.mjs';
 import { homePath } from '../home.mjs';
 import { readJson, writeJsonAtomic } from '../store.mjs';
 import { recentEvidence } from '../evidence.mjs';
@@ -29,11 +29,11 @@ function hashId(rule, scope = 'portfolio') {
 }
 
 function edition() {
-  return process.env.CIPHER_EDITION || 'operator';
+  return CIPHER_EDITION;
 }
 
 function collaborator() {
-  return process.env.CIPHER_COLLABORATOR_ID || (edition() === 'barry' ? 'barry' : 'operator');
+  return CIPHER_COLLABORATOR_ID;
 }
 
 function labelFor(id) {

@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
+import fs from 'node:fs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -8,6 +9,23 @@ export const ROOT = path.resolve(here, '..');
 export const SRC = here;
 
 export const CIPHER_HOME = process.env.CIPHER_HOME || 'E:\\CipherHome';
+
+// Edition identity is explicit, never inferred from a person's name or machine.
+// A packaged private edition may set CIPHER_EDITION, or leave a marker at
+// CipherHome/state/edition.json so a launcher that predates this field still
+// receives the correct gating behavior.
+function readEditionMarker() {
+  try {
+    const marker = JSON.parse(fs.readFileSync(path.join(CIPHER_HOME, 'state', 'edition.json'), 'utf8'));
+    return typeof marker?.edition === 'string' ? marker.edition.trim().toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+const REQUESTED_EDITION = String(process.env.CIPHER_EDITION || readEditionMarker() || 'operator').toLowerCase();
+export const CIPHER_EDITION = ['operator', 'barry'].includes(REQUESTED_EDITION) ? REQUESTED_EDITION : 'operator';
+export const CIPHER_COLLABORATOR_ID =
+  process.env.CIPHER_COLLABORATOR_ID || (CIPHER_EDITION === 'barry' ? 'barry' : 'operator');
 
 export const HOST = process.env.CIPHER_HOST || '127.0.0.1';
 export const PORT = Number(process.env.CIPHER_PORT || 8741);

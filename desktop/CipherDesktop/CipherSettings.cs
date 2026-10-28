@@ -10,6 +10,7 @@ internal sealed class CipherSettings
     public string BackendUrl { get; set; } = "http://127.0.0.1:8741";
     public string BackendDir { get; set; } = @"E:\pc-manager";
     public string CipherHome { get; set; } = @"E:\CipherHome";
+    public string Edition { get; set; } = "operator";
     public string NodePath { get; set; } = "";
     public string Provider { get; set; } = "llama";
     public bool StartBackend { get; set; } = true;

@@ -389,6 +389,7 @@ window.addEventListener('unhandledrejection', function (e) {
             RedirectStandardError = true,
         };
         psi.Environment["CIPHER_HOME"] = _settings.CipherHome;
+        psi.Environment["CIPHER_EDITION"] = string.IsNullOrWhiteSpace(_settings.Edition) ? "operator" : _settings.Edition;
         psi.Environment["CIPHER_HOST"] = "127.0.0.1";
         psi.Environment["CIPHER_PORT"] = _settings.Port.ToString();
         psi.Environment["CIPHER_PRODUCTION"] = "1";

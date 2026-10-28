@@ -15,6 +15,7 @@
 | Personalized model configuration | **PASS on operator acceptance host; Barry hardware NOT_EVALUATED** | Per-collaborator manifest, license/resource/hash/fallback, explicit selection and boot activation; 24/24 core, 15/15 UI |
 | Cyber SOP Harness integration | **INSPECTION-ONLY PASS; full harness runtime NOT_ACCEPTED** | MIT source `e92e2ea`; Phase 2 10/10; Phase 3 14/23 then DPAPI access denied; adapter 403-disabled, 17/17 + 13/13 UI |
 | First-run orchestration | **PASS on isolated homes** | Empty workspace 20/20; real Git fixture → assessment → recommendations → exact gated letter 13/13 |
+| Edition identity separation | **PASS at source/test level** | Env or `edition.json` marker; installer `-Edition`; desktop setting; edition gates 5/5; invalid marker fails to operator |
 | Private Nomad letter after assessment | **PASS as a gate; not delivered** | Byte hash `b4570345…f233f9a`; exact display only after complete Barry assessment; no content in repo/log/screenshots/chat |
 | Barry clean-machine acceptance | **NOT_EVALUATED** | Requires access to Barry's own Windows profile/hardware; cannot be substituted by operator tests |
 | Barry RC1 package | **BLOCKED** | Operator signoff, Barry-machine acceptance, package rebuild/re-acceptance, and full Cyber SOP test decision remain |
