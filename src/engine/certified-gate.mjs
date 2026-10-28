@@ -2,11 +2,12 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { exec } from '../workstation/v0/proc.mjs';
 import { ENGINE_PORT } from '../config.mjs';
-import { system as engineSystem, readToken } from './covert-client.mjs';
+import { system as engineSystem, models as engineModels, readToken } from './covert-client.mjs';
 import {
   CERTIFIED_BUILD_ID,
   CERTIFIED_BINARY_SHA256,
   CERTIFIED_ARTIFACT,
+  CERTIFIED_MODEL_SHA256,
   readCertification,
 } from './certified-identity.mjs';
 
@@ -29,6 +30,7 @@ import {
 // Refusal vocabulary (never silently degraded):
 //   ENGINE_UNREACHABLE / NO_TOKEN / UNAUTHORIZED
 //   BUILD_ID_MISMATCH / BINARY_HASH_MISMATCH / LISTENER_UNRESOLVED
+//   MODEL_HASH_MISMATCH / MODEL_IDENTITY_UNAVAILABLE (when a model hash is pinned)
 //   CERTIFIED
 
 const PORT_PROBE_UNUSED = null;
@@ -108,6 +110,39 @@ export async function verifyCertifiedEngine({ port = ENGINE_PORT } = {}) {
     return { ...base, reason: 'BUILD_ID_MISMATCH', build_id_observed: observedBuild };
   }
 
+  // The engine binary is certified independently of whichever resident model
+  // is loaded. When a model hash is pinned, the loaded artifact must match it;
+  // otherwise a different brain could answer under the same engine identity.
+  // /v1/system exposes only the file name, so the authoritative hash comes
+  // from /v1/models.loaded.
+  let observedModelSha = null;
+  let modelFileName = sys.body?.engine?.model ?? null;
+  if (CERTIFIED_MODEL_SHA256) {
+    const m = await engineModels();
+    const loaded = m?.ok ? m.body?.loaded ?? null : null;
+    observedModelSha = loaded?.sha256 || loaded?.model_sha256 || null;
+    modelFileName = loaded?.file_name || modelFileName;
+    if (!observedModelSha) {
+      return {
+        ...base,
+        reason: 'MODEL_IDENTITY_UNAVAILABLE',
+        build_id_observed: observedBuild,
+        model: modelFileName,
+        model_sha256_expected: CERTIFIED_MODEL_SHA256,
+      };
+    }
+    if (observedModelSha !== CERTIFIED_MODEL_SHA256) {
+      return {
+        ...base,
+        reason: 'MODEL_HASH_MISMATCH',
+        build_id_observed: observedBuild,
+        model: modelFileName,
+        model_sha256_expected: CERTIFIED_MODEL_SHA256,
+        model_sha256_observed: observedModelSha,
+      };
+    }
+  }
+
   const pid = port ? await listenerPid(port) : null;
   if (!pid) {
     return { ...base, reason: 'LISTENER_UNRESOLVED', build_id_observed: observedBuild };
@@ -142,6 +177,9 @@ export async function verifyCertifiedEngine({ port = ENGINE_PORT } = {}) {
     binary_sha256_observed: hashed.sha256,
     artifact_path_matches_certified: exePath.toLowerCase() === CERTIFIED_ARTIFACT.toLowerCase(),
     model: sys.body?.engine?.model ?? null,
+    model_file_name: modelFileName,
+    model_sha256_expected: CERTIFIED_MODEL_SHA256,
+    model_sha256_observed: observedModelSha,
     session_phase: sys.body?.engine?.session_phase ?? null,
     device_canonicality: sys.body?.execution?.device?.canonicality ?? null,
     loopback_only: sys.body?.loopback_only ?? null,

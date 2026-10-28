@@ -181,7 +181,7 @@ const freeform = await handleMessage('Explain the difference between a mutex and
 check('free-form falls through to the model', freeform.intent === 'model', JSON.stringify(freeform).slice(0, 200));
 check('free-form response carries a reply', typeof freeform.reply === 'string' && freeform.reply.length > 0);
 check('free-form response carries the certified gate', freeform.engine_gate?.certified === true, JSON.stringify(freeform.engine_gate));
-check('free-form response carries authoritative engine identity', typeof freeform.engine?.run_id === 'string' && freeform.engine.run_id.startsWith('run-'), JSON.stringify(freeform.engine));
+check('free-form response carries authoritative engine identity', typeof freeform.engine?.run_id === 'string' && /^(run-|chatcmpl-)/.test(freeform.engine.run_id), JSON.stringify(freeform.engine));
 check('free-form response keeps the UI shape (reply + state)', typeof freeform.state === 'string' && typeof freeform.reply === 'string');
 check('free-form response adds no unexpected top-level keys', Object.keys(freeform).every((k) => ['intent', 'state', 'reply', 'engine_gate', 'engine', 'tool', 'data', 'memory'].includes(k)), JSON.stringify(Object.keys(freeform)));
 

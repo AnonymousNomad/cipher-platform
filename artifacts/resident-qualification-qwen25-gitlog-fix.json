@@ -1,0 +1,64 @@
+{
+  "label": "qwen25-gitlog-fix",
+  "model": "Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf",
+  "port": "8799",
+  "ts": "2026-10-28T02:32:14.864Z",
+  "passed": 1,
+  "total": 1,
+  "results": [
+    {
+      "id": "git_log",
+      "pass": true,
+      "detail": "tool=true first_short=fc7a0a7 cited=true",
+      "elapsed_ms": 117559,
+      "state": "working",
+      "reply": "The last three commits in E:\\pc-manager are:\n\n1. **fc7a0a7**: CIPHER_FINAL_RESIDENT_MODEL_SELECTION: DeepSeek eliminated on evidence, Qwen2.5-Coder-3B primary\n2. **dae22be**: Resident Projection v0 + tool-intent normalization + Stage 4 harness closure\n3. **fc54623**: GLM-4-9B Stage 4 evidence + grounding architecture analysis",
+      "engine": {
+        "run_id": "run-1a180594c12-a5dea203",
+        "build_id": "ea8080b575aafeb110bd99badad12a51147cdaac",
+        "model": "Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf",
+        "usage": {
+          "completion_tokens": 97,
+          "prompt_tokens": 2869,
+          "total_tokens": 2966
+        }
+      },
+      "tool_calls": [
+        {
+          "tool": "git_log",
+          "args": {
+            "repo": "E:\\pc-manager",
+            "n": 3
+          },
+          "ok": true,
+          "error": null,
+          "authority": {
+            "class": 0,
+            "via": "read"
+          },
+          "assignment": {
+            "actor": "deepseek",
+            "project": {
+              "name": "pc-manager",
+              "path": "E:\\pc-manager"
+            },
+            "live_owner": "deepseek",
+            "assignment_status": "ACTIVE",
+            "tier": "metadata-read",
+            "decision": "METADATA_OK",
+            "reason": "REGISTERED_PROJECT_METADATA_ONLY"
+          },
+          "receipt_id": null,
+          "timing_ms": 168
+        }
+      ],
+      "tool_results": [
+        {
+          "name": "git_log",
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

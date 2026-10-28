@@ -29,7 +29,7 @@ import { CERTIFIED_BUILD_ID, CERTIFIED_BINARY_SHA256 } from '../../engine/certif
 // Registered projects are an explicit scope, never a directory scan. The
 // operator may edit E:\CipherHome\state\projects.json; otherwise the
 // built-in registration applies.
-function registeredProjects() {
+export function registeredProjects() {
   const saved = readJson(homePath('state', 'projects.json'), null);
   const projects = Array.isArray(saved?.projects) && saved.projects.length
     ? saved.projects.map(String)

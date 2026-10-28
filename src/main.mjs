@@ -9,8 +9,7 @@ import { writeJournal } from './journal.mjs';
 import { record } from './evidence.mjs';
 import { startServer } from './server.mjs';
 import { CIPHER_HOME, PORT } from './config.mjs';
-import * as engine from './engine/covert-client.mjs';
-import { startSupervisor, stopSupervisor } from './engine/supervisor.mjs';
+import { providerHealth, startProviderSupervisor, stopProviderSupervisor } from './engine/provider.mjs';
 import { buildRegistry } from './workshop/registry.mjs';
 
 const args = new Set(process.argv.slice(2));
@@ -86,7 +85,7 @@ async function boot() {
   const identity = loadIdentity();
 
   if (args.has('--status')) {
-    const h = await engine.health();
+    const h = await providerHealth();
     console.log(JSON.stringify({ identity: { id: identity.id, name: identity.name, born: identity.born }, home: CIPHER_HOME, engine: h }, null, 2));
     return;
   }
@@ -119,9 +118,9 @@ async function boot() {
   // The certified engine is Cipher's brain. The supervisor starts it and keeps
   // exactly one certified instance alive; it reports honestly when the brain
   // is not yet ready rather than pretending.
-  startSupervisor();
+  startProviderSupervisor();
 
-  const h = await engine.health();
+  const h = await providerHealth();
   record('boot', { engine_reachable: h.reachable, engine_reason: h.reason || null });
 
   const { url } = await startServer();
@@ -159,7 +158,7 @@ async function boot() {
     record('shutdown', {});
     try { fs.unlinkSync(pidFile()); } catch { /* already gone */ }
     removeLock();
-    stopSupervisor();
+    stopProviderSupervisor();
     process.exit(0);
   };
   process.on('SIGINT', shutdown);

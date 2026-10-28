@@ -11,7 +11,7 @@ export function readToken() {
   }
 }
 
-async function get(path, { token, timeoutMs = 1200 } = {}) {
+async function get(path, { token, timeoutMs = 3000 } = {}) {
   const tk = token ?? readToken();
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -40,14 +40,16 @@ export async function health() {
   if (!token) {
     return { reachable: false, reason: 'NO_TOKEN', tokenFile: ENGINE_TOKEN_FILE };
   }
-  const r = await get('/v1/system', { token });
+  // A local control-plane probe still competes with CPU/disk work. 1.2 s
+  // produced false ENGINE_UNREACHABLE verdicts under load; 5 s is honest.
+  const r = await get('/v1/system', { token, timeoutMs: 5000 });
   if (!r.ok) {
     return { reachable: false, reason: r.error || `HTTP_${r.status}`, tokenFile: ENGINE_TOKEN_FILE };
   }
   return { reachable: true, system: r.body };
 }
 
-export const system = () => get('/v1/system');
+export const system = () => get('/v1/system', { timeoutMs: 5000 });
 export const models = () => get('/v1/models');
 export const sessions = () => get('/v1/sessions');
 export const memoryInfo = () => get('/v1/memory');

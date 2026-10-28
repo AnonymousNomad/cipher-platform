@@ -1,0 +1,70 @@
+{
+  "label": "qwen25-process",
+  "model": "Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf",
+  "port": "8799",
+  "ts": "2026-10-28T02:50:20.446Z",
+  "passed": 1,
+  "total": 1,
+  "results": [
+    {
+      "id": "process_inspect",
+      "pass": true,
+      "detail": "tool=true cited_real_process=true names=covert-engine-afc9898d86ce,MiniMax Code,msedge,ZCode,TextInputHost",
+      "elapsed_ms": 201917,
+      "state": "working",
+      "reply": "The top 5 processes by memory usage are:\n1. **covert-engine-afc9898d86ce** with 2362.8 MB\n2. **MiniMax Code** with 1371.4 MB\n3. **msedge** with 1037.7 MB\n4. **ZCode** with 675.3 MB\n5. **TextInputHost** with 578.9 MB",
+      "engine": {
+        "run_id": "run-1a18068b277-890c5782",
+        "build_id": "ea8080b575aafeb110bd99badad12a51147cdaac",
+        "model": "Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf",
+        "usage": {
+          "completion_tokens": 99,
+          "prompt_tokens": 4367,
+          "total_tokens": 4466
+        }
+      },
+      "trace": [
+        {
+          "step": 0,
+          "reply": "```json\n{\"tool\":\"process_inspect\",\"args\":{}}\n```",
+          "finish_reason": "stop",
+          "kind": "tool",
+          "tool": "process_inspect",
+          "ok": true,
+          "reason": null
+        },
+        {
+          "step": 1,
+          "reply": "The top 5 processes by memory usage are:\n1. **covert-engine-afc9898d86ce** with 2362.8 MB\n2. **MiniMax Code** with 1371.4 MB\n3. **msedge** with 1037.7 MB\n4. **ZCode** with 675.3 MB\n5. **TextInputHost** with 578.9 MB",
+          "finish_reason": "stop",
+          "kind": "answer",
+          "tool": null,
+          "ok": null,
+          "reason": null
+        }
+      ],
+      "tool_calls": [
+        {
+          "tool": "process_inspect",
+          "args": {},
+          "ok": true,
+          "error": null,
+          "authority": {
+            "class": 0,
+            "via": "read"
+          },
+          "assignment": null,
+          "receipt_id": null,
+          "timing_ms": 538
+        }
+      ],
+      "tool_results": [
+        {
+          "name": "process_inspect",
+          "ok": true,
+          "error": null
+        }
+      ]
+    }
+  ]
+}

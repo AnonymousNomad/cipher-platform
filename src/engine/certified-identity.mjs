@@ -39,6 +39,13 @@ export const CERTIFIED_ARTIFACT =
   process.env.COVERT_CERTIFIED_ARTIFACT ||
   'E:\\covert-engine-first-inference\\certified\\covert-engine-afc9898d86ce.exe';
 
+// Optional model pin. The engine certification binds the runtime, not the
+// resident model; when Cipher binds a specific resident artifact, this pins
+// its SHA-256 so a model swap cannot pass as the same brain. Unset means "no
+// model pin" (the runtime gate still applies).
+export const CERTIFIED_MODEL_SHA256 =
+  process.env.CIPHER_MODEL_SHA256 || null;
+
 // The closure token the certification record carries. Recorded in receipts so
 // a receipt states WHICH certified basis it was taken under.
 export const CERTIFIED_TOKEN = 'COVERT_ENGINE_POST_B5_RUNTIME_FOUNDATION_FROZEN';

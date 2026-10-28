@@ -11,13 +11,12 @@ import { loadIdentity, updateIdentity } from './identity.mjs';
 import * as memory from './memory.mjs';
 import * as journal from './journal.mjs';
 import * as tasks from './tasks.mjs';
-import * as engine from './engine/covert-client.mjs';
+import { providerHealth, providerSupervisorState, providerName } from './engine/provider.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
 import { resolveTools, resolveManuals } from './workshop/resolver.mjs';
 import { recipeSummary } from './workshop/recipes.mjs';
 import { readSignals, topProcesses } from './workshop/telemetry.mjs';
-import { supervisorState } from './engine/supervisor.mjs';
 import { refreshDroidState, recordDroidAction, setDroidPresence } from './droid/bridge.mjs';
 import { droidSupervisorState, startDroid, stopDroid } from './droid/supervisor.mjs';
 import { recentEvidence, record } from './evidence.mjs';
@@ -198,7 +197,11 @@ async function api(req, res, url) {
   }
 
   if (p === '/api/engine' && req.method === 'GET') {
-    return sendJson(res, 200, { ...(await engine.health()), supervisor: supervisorState() });
+    return sendJson(res, 200, {
+      provider: providerName(),
+      ...(await providerHealth()),
+      supervisor: providerSupervisorState(),
+    });
   }
 
   // --------------------------------------------------------------- droid

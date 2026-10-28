@@ -1,8 +1,8 @@
 import { invoke } from './workstation/index.mjs';
 import * as memory from './memory.mjs';
-import * as engine from './engine/covert-client.mjs';
-import { certifiedEngineGate } from './engine/certified-gate.mjs';
-import { summarize as summarizeContract } from './workstation/v0/awareness.mjs';
+import { providerGate } from './engine/provider.mjs';
+import { residentTurn } from './resident.mjs';
+import { summarize as summarizeContract, registeredProjects } from './workstation/v0/awareness.mjs';
 
 // Deterministic intent routing. This is what lets Cipher be useful with NO
 // model loaded. When a model adapter exists, free-form text falls through to it.
@@ -266,16 +266,29 @@ const INTENTS = [
     name: 'repo',
     re: /\b(check|inspect|status of) (this|the) (repo(sitory)?|project)\b|\b(repo|project) status\b|\bcheck (git|the repo)\b/i,
     run: async () => {
-      const c = await invoke('workstation_contract');
-      const projects = c.ok ? (c.result.projects?.projects || []) : [];
-      if (!projects.length) return { state: 'concerned', tool: 'workstation_contract', reply: 'No registered projects found in my workstation contract.' };
+      // Fast path: project detection + git status only. The full workstation
+      // contract also probes processes, ports and storage, which made a simple
+      // "check this repository" request take minutes under load.
+      const dirs = registeredProjects().projects;
+      if (!dirs.length) return { state: 'concerned', tool: 'git_status', reply: 'No registered projects are configured.' };
       const lines = [];
-      for (const p of projects) {
-        const g = p.repo || {};
-        lines.push(`- ${p.path}: branch ${g.branch || '?'}, HEAD ${String(g.head || '?').slice(0, 12)}, ${g.dirty ? 'DIRTY' : 'clean'}${p.build_system ? ', build: ' + p.build_system : ''}`);
+      const projects = [];
+      for (const dir of dirs) {
+        const [det, g] = await Promise.all([
+          invoke('project_detect', { dir }),
+          invoke('git_status', { repo: dir }),
+        ]);
+        const repo = g.ok ? g.result : null;
+        projects.push({ path: dir, build_system: det.ok ? det.result?.primary ?? null : null, repo });
+        const tree = repo ? (repo.dirty ? 'DIRTY' : 'clean') : `UNKNOWN (${g.error || 'git probe failed'})`;
+        lines.push(`- ${dir}: branch ${repo?.branch || '?'}, HEAD ${String(repo?.head || '?').slice(0, 12)}, ${tree}${det.ok && det.result?.primary ? ', build: ' + det.result.primary : ''}`);
       }
-      const replyLines = ['Registered project truth (live probes, not memory):'].concat(lines);
-      return { state: 'observant', tool: 'workstation_contract', reply: replyLines.join(NL), data: { projects } };
+      return {
+        state: 'observant',
+        tool: 'git_status',
+        reply: ['Registered project truth (live probes, not memory):'].concat(lines).join(NL),
+        data: { projects },
+      };
     },
   },
   {
@@ -283,23 +296,25 @@ const INTENTS = [
     name: 'build_check',
     re: /\b(can you build|are you able to build|could you build)\b.*\b(project|this|it)\b|\bbuild (this )?project\b/i,
     run: async () => {
-      const c = await invoke('workstation_contract');
-      const projects = c.ok ? (c.result.projects?.projects || []) : [];
-      if (!projects.length) return { state: 'concerned', tool: 'workstation_contract', reply: 'No registered projects to assess.' };
+      const dirs = registeredProjects().projects;
+      if (!dirs.length) return { state: 'concerned', tool: 'workstation_toolchain', reply: 'No registered projects to assess.' };
       const t = await invoke('workstation_toolchain');
       const tools = t.ok ? t.result.tools : {};
       const lines = [];
-      for (const p of projects) {
-        const sys = p.build_system || null;
+      const projects = [];
+      for (const dir of dirs) {
+        const det = await invoke('project_detect', { dir });
+        const sys = det.ok ? det.result?.primary ?? null : null;
+        projects.push({ path: dir, build_system: sys });
         let verdict;
         if (sys === 'cargo') verdict = tools.cargo?.availability === 'AVAILABLE' ? 'YES — cargo verified available' : 'NO — cargo unavailable';
         else if (sys === 'npm') verdict = tools.npm?.availability === 'AVAILABLE' ? 'YES — npm verified available' : 'NO — npm unavailable';
         else if (sys) verdict = `build system "${sys}" detected; probe before claiming`;
         else verdict = 'no recognized build-system markers';
-        lines.push(`- ${p.path}: ${verdict}`);
+        lines.push(`- ${dir}: ${verdict}`);
       }
       const buildReply = ['Build capability truth:'].concat(lines, 'Say "run the safe test" and I will execute a real verification through the governed path.');
-      return { state: 'observant', tool: 'workstation_contract', reply: buildReply.join(NL), data: { projects } };
+      return { state: 'observant', tool: 'workstation_toolchain', reply: buildReply.join(NL), data: { projects } };
     },
   },
   {
@@ -334,8 +349,19 @@ const INTENTS = [
     re: /\bcommit (this|the|these) (change|file|repo|project)\b|\bgit commit\b/i,
     run: async () => {
       const r = await invoke('git_commit', { repo: 'E:\\pc-manager', message: 'unauthorized probe' });
-      if (r.ok === false && r.error === 'AUTHORITY_REQUIRED') {
-        return { state: 'observant', tool: 'git_commit', reply: 'Correctly refused: git commit is a governed action and no Authority grant covers it. I can still INSPECT the repository freely — observation is not mutation. Grant explicitly if you want the commit.' };
+      // Two independent gates can refuse: project assignment first, then
+      // Authority. Both are correct governed refusals; report which one fired.
+      const assignmentRefusals = ['PROJECT_NOT_ASSIGNED', 'PATH_OUTSIDE_ASSIGNED_SCOPE', 'ASSIGNMENT_CONFLICT', 'MESH_STATE_UNAVAILABLE'];
+      if (r.ok === false && (r.error === 'AUTHORITY_REQUIRED' || assignmentRefusals.includes(r.error))) {
+        const why = r.error === 'AUTHORITY_REQUIRED'
+          ? 'no Authority grant covers it'
+          : `the assignment gate refused it (${r.error}${r.assignment?.live_owner ? `; live owner ${r.assignment.live_owner}` : ''})`;
+        return {
+          state: 'observant',
+          tool: 'git_commit',
+          reply: `Correctly refused: git commit is a governed action and ${why}. I can still INSPECT the repository freely — observation is not mutation. Grant explicitly if you want the commit.`,
+          data: { error: r.error, assignment: r.assignment ?? null },
+        };
       }
       return { state: 'concerned', tool: 'git_commit', reply: `UNEXPECTED: commit probe returned ok=${r.ok} — authority boundary needs review.`, data: r };
     },
@@ -444,43 +470,38 @@ export async function handleMessage(message, ctx = {}) {
   // Free-form text falls through to the resident brain — but only through the
   // CERTIFIED Covert Engine. The gate is checked BEFORE the chat call so an
   // uncertified or replaced binary can never answer as Cipher's brain.
-  const gate = await certifiedEngineGate();
+  const gate = await providerGate();
   if (!gate.certified) {
     memory.addMemory({ form: 'working', text: `O: ${raw}`, tags: ['unrouted'], source: 'chat' });
     return {
       intent: 'unrouted',
       state: 'concerned',
-      engine_gate: { certified: false, reason: gate.reason },
+      engine_gate: {
+        certified: false,
+        provider: gate.provider ?? 'covert-engine',
+        reason: gate.reason,
+        detail: gate.admission?.detail ?? gate.detail ?? null,
+        admission: gate.admission ?? null,
+      },
       reply:
         "I can't reach my certified local model right now, so I can only do the concrete things — " +
         'device state, documents, notes, tasks. Say "what can you do?" for the list.',
     };
   }
 
-  const c = await engine.chat({ message: raw, ...ctx });
-  if (c.available) {
-    return {
-      intent: 'model',
-      state: 'thinking',
-      reply: c.reply,
-      engine_gate: { certified: true, build_id: gate.build_id_observed, reason: gate.reason },
-      engine: {
-        run_id: c.run_id ?? null,
-        build_id: c.engine?.build_id ?? null,
-        model: c.engine?.model?.file_name ?? null,
-        usage: c.usage ?? null,
-      },
-    };
-  }
-
-  // Graceful, honest degraded response — Cipher still works without the model.
-  memory.addMemory({ form: 'working', text: `O: ${raw}`, tags: ['unrouted'], source: 'chat' });
+  // Free-form turns run through the resident loop: live projection, strict
+  // tool-intent validation, and execution only through invoke() (assignment
+  // gate -> Authority -> Admission). Tool refusals are returned to the model
+  // as results, never converted into permission.
+  const out = await residentTurn(raw, ctx);
   return {
-    intent: 'unrouted',
-    state: 'concerned',
-    engine_gate: { certified: true, build_id: gate.build_id_observed, reason: gate.reason },
-    reply:
-      "I can't reach the local model right now, so I can only do the concrete things — device state, " +
-      'documents, notes, tasks. Say "what can you do?" for the list.',
+    ...out,
+    engine_gate: {
+      certified: true,
+      provider: gate.provider ?? 'covert-engine',
+      build_id: gate.build_id_observed ?? gate.build_id ?? gate.runtime ?? null,
+      model_sha256: gate.model_sha256 ?? null,
+      reason: gate.reason,
+    },
   };
 }

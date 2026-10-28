@@ -69,10 +69,17 @@ function authorityState(authorityFn, meshState) {
 
 // ---- renderer --------------------------------------------------------------
 
-function renderBlock(title, obj) {
-  const lines = JSON.stringify(obj, null, 1)
+function renderBlock(title, obj, compact = false) {
+  // Compact mode exists for the live resident turn: a 92-tool legal universe
+  // pretty-printed at one property per line consumes most of a small context
+  // window before the operator's question is even added.
+  // Compact mode is one line per section; clipping at 160 chars would cut the
+  // legal tool universe down to its first two entries. The bound is per line,
+  // and the projection inputs are already bounded.
+  const maxLine = compact ? 8000 : 160;
+  const lines = JSON.stringify(obj, null, compact ? 0 : 1)
     .split('\n')
-    .map((l) => (l.length > 160 ? l.slice(0, 157) + '…' : l));
+    .map((l) => (l.length > maxLine ? l.slice(0, maxLine - 3) + '…' : l));
   return `### ${title}\n${lines.join('\n')}`;
 }
 
@@ -83,9 +90,11 @@ function renderBlock(title, obj) {
  * All optional; absent inputs render as UNKNOWN blocks (never omitted).
  */
 export function buildResidentProjection(deps = {}) {
+  const compact = deps.compact === true;
+  const render = (title, obj) => renderBlock(title, obj, compact);
   const sections = [];
   sections.push(
-    renderBlock('RUNTIME IDENTITY', {
+    render('RUNTIME IDENTITY', {
       name: deps.runtimeIdentity?.name ?? 'Cipher',
       actor: deps.runtimeIdentity?.actor ?? 'UNKNOWN',
       model: deps.runtimeIdentity?.model ?? 'UNKNOWN',
@@ -98,24 +107,24 @@ export function buildResidentProjection(deps = {}) {
   const machine = deps.machineState
     ? deps.machineState
     : { hostname: 'UNKNOWN', ram_free_gb: 'UNKNOWN', freshness: 'NOT_PROVIDED' };
-  sections.push(renderBlock('MACHINE STATE (live, authoritative)', machine));
+  sections.push(render('MACHINE STATE (live, authoritative)', machine));
 
-  if (deps.projectState) sections.push(renderBlock('PROJECT STATE (canonical)', deps.projectState));
-  else sections.push(renderBlock('PROJECT STATE', { state: 'UNKNOWN' }));
+  if (deps.projectState) sections.push(render('PROJECT STATE (canonical)', deps.projectState));
+  else sections.push(render('PROJECT STATE', { state: 'UNKNOWN' }));
 
-  if (deps.missionState) sections.push(renderBlock('MISSION / TASK STATE', deps.missionState));
-  else sections.push(renderBlock('MISSION / TASK STATE', { open_tasks: 'UNKNOWN' }));
+  if (deps.missionState) sections.push(render('MISSION / TASK STATE', deps.missionState));
+  else sections.push(render('MISSION / TASK STATE', { open_tasks: 'UNKNOWN' }));
 
   const caps = deps.capabilityState ?? { count: 0, tools: [] };
   sections.push(
-    renderBlock('CAPABILITIES (complete legal universe; unknown tools DO NOT EXIST)', caps)
+    render('CAPABILITIES (complete legal universe; unknown tools DO NOT EXIST)', caps)
   );
 
-  sections.push(renderBlock('AUTHORITY / PERMISSIONS (deterministic, external)', deps.authorityState ?? { policy: 'UNKNOWN' }));
+  sections.push(render('AUTHORITY / PERMISSIONS (deterministic, external)', deps.authorityState ?? { policy: 'UNKNOWN' }));
 
   if (deps.memorySnippets?.length) {
     sections.push(
-      renderBlock(
+      render(
         'MEMORY (durable, INFORMATIVE ONLY — never authorization, never current truth)',
         deps.memorySnippets.map((m) => ({ text: String(m).slice(0, 140), class: 'durable-memory' }))
       )
