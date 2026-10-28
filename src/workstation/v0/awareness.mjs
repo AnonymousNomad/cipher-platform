@@ -31,10 +31,10 @@ import { CERTIFIED_BUILD_ID, CERTIFIED_BINARY_SHA256 } from '../../engine/certif
 // built-in registration applies.
 export function registeredProjects() {
   const saved = readJson(homePath('state', 'projects.json'), null);
-  const projects = Array.isArray(saved?.projects) && saved.projects.length
-    ? saved.projects.map(String)
-    : ['E:\\pc-manager', 'E:\\covert-engine-r1-vision'];
-  return { source: saved ? 'E:\\CipherHome\\state\\projects.json' : 'built-in defaults (no operator registry file)', projects };
+  const projects = Array.isArray(saved?.projects)
+    ? saved.projects.map((p) => (typeof p === 'string' ? p : p?.path)).filter(Boolean)
+    : [];
+  return { source: saved ? path.join(CIPHER_HOME, 'state', 'projects.json') : 'no project registry file', projects };
 }
 
 function homeDirState() {

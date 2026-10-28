@@ -5,6 +5,8 @@ import { deviceState } from './workstation/caps/device-state.mjs';
 import { status as gitStatus } from './workstation/v0/git.mjs';
 import { meshState } from './workstation/v0/mesh.mjs';
 import { registeredProjects } from './workstation/v0/awareness.mjs';
+import { CIPHER_HOME } from './config.mjs';
+import { loadRegistry, registrySummary, readJson } from './discovery/registry.mjs';
 import { actorWorker } from './workstation/v0/assignment.mjs';
 import { CERTIFIED_BUILD_ID } from './engine/certified-identity.mjs';
 import { providerChat, providerName, providerSupervisorState } from './engine/provider.mjs';
@@ -256,6 +258,38 @@ export async function buildProjection(message, overrides = {}) {
       `\n${legalText}\n### TRUTH PRECEDENCE`,
     );
     projection.sections['### LEGAL TOOLS (complete universe; unknown names DO NOT EXIST)'] = legalText;
+  }
+
+  // Commissioned project knowledge is observed state, not ownership. It is
+  // omitted for the CPU/Covert lean projection because that provider has a hard
+  // prompt budget; the router still answers project questions deterministically
+  // from the registry in that mode.
+  if (!lean && !overrides.projectState) {
+    try {
+      const registry = loadRegistry();
+      if (registry) {
+        const summary = registrySummary(registry);
+        const initiative = readJson(path.join(CIPHER_HOME, 'state', 'initiative.json'), null);
+        const lines = [
+          '### PROJECT REGISTRY (observed; read-only; discovery is not ownership)',
+          `Projects: ${summary.projects}; repositories: ${summary.repositories}; dirty: ${summary.dirty}; ahead: ${summary.ahead}; missing: ${summary.missing}; registry observed: ${summary.generated_at || 'unknown'}.`,
+          ...(registry.projects || []).slice(0, 8).map((p) =>
+            `- ${p.name} — ${p.type || 'project'} — ${p.git?.branch || 'no branch'} / ${p.git?.dirty ? 'dirty' : 'clean'}${p.git?.ahead ? ` / ${p.git.ahead} ahead` : ''} — ${p.path}`),
+          ...((registry.changes?.missing || []).length
+            ? [`Missing since previous scan: ${registry.changes.missing.map((m) => m.name).join(', ')}`]
+            : []),
+          '### INITIATIVE (evidence-backed proposals; no execution authority)',
+          ...((initiative?.suggestions || []).slice(0, 5).map((s) =>
+            `- [${s.priority}] ${s.title} — ${s.finding} — authority ${s.authority_required}; no action taken`)),
+          'Answer project questions from this registry and the Initiative evidence. Do not invent projects, findings, or authority.',
+        ];
+        const text = lines.join('\n');
+        projection.text += `\n\n${text}`;
+        projection.sections['### PROJECT REGISTRY (observed; read-only; discovery is not ownership)'] = text;
+      }
+    } catch {
+      /* A missing/corrupt registry is not evidence; omit the section. */
+    }
   }
 
   return { projection, legalTools, actor };

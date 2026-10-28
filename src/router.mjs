@@ -1,8 +1,12 @@
+import path from 'node:path';
 import { invoke } from './workstation/index.mjs';
 import * as memory from './memory.mjs';
 import { providerGate } from './engine/provider.mjs';
 import { residentTurn } from './resident.mjs';
 import { summarize as summarizeContract, registeredProjects } from './workstation/v0/awareness.mjs';
+import { CIPHER_HOME, BACKEND_ROOT } from './config.mjs';
+import { groundedAnswer } from './discovery/commission.mjs';
+import { appendChatTurn } from './session.mjs';
 
 // Deterministic intent routing. This is what lets Cipher be useful with NO
 // model loaded. When a model adapter exists, free-form text falls through to it.
@@ -13,6 +17,30 @@ const INTENTS = [
     name: 'greet',
     re: /^\s*(hi|hey|hello|yo|good (morning|evening|afternoon))\b/i,
     run: async () => ({ state: 'amused', reply: pick(['Hey.', 'Hi. What do you need?', 'Morning.']), }) },
+  {
+    // First-run project intelligence. These questions are answered from the
+    // persistent registry and Initiative evidence, never from a model's guess.
+    // No project is mutated by asking.
+    name: 'project_intel',
+    re: /\b(what projects (did|have|do) you (find|know|discover)|which projects|what did you find|what have i been working on|what('s| is| was) i (working on|doing)|which repositories? needs? attention|which project needs? my attention|what useful things did you (notice|find)|what did you notice|which tools could improve|what tools (did you find|are available)|what do you recommend i work on|what has changed since (you|your) last scan|tell me what this project is|what is this project|what do you know about (my|this) project)\b/i,
+    run: async (_match, raw) => {
+      const text = String(raw || '');
+      let kind = 'projects';
+      if (/\bwhat has changed\b/i.test(text)) kind = 'changed';
+      else if (/\b(tools|workflow|ai tool)\b/i.test(text)) kind = 'tools';
+      else if (/\b(recommend|work on next|needs? attention|need attention)\b/i.test(text)) kind = 'attention';
+      else if (/\b(useful|notice|didn.t|surprise)\b/i.test(text)) kind = 'noticed';
+      else if (/\b(recent|working on|recently active)\b/i.test(text)) kind = 'recent';
+      else if (/\b(tell me what this project is|what is this project|know about)\b/i.test(text)) kind = 'detail';
+      const result = groundedAnswer(kind, text);
+      return {
+        state: result.ok ? 'observant' : 'concerned',
+        tool: 'project_registry',
+        reply: result.reply,
+        data: { ...result.data, grounded_intent: kind, generated_at: result.data?.generated_at ?? null },
+      };
+    },
+  },
   {
     // The Workstation Awareness Contract, in Cipher's own voice. Deterministic:
     // the answer is rendered from the structured contract, not from a prompt.
@@ -324,20 +352,19 @@ const INTENTS = [
     run: async () => {
       const r = await invoke('terminal_execute', {
         env: 'windows',
-        argv: ['node.exe', 'scripts/s3-regression.mjs'],
-        cwd: 'E:\\pc-manager',
-        timeoutMs: 240000,
+        argv: [process.execPath, '-e', "const assert=require('node:assert');assert.strictEqual(2+2,4);console.log('CIPHER_SAFE_TEST_OK')"],
+        cwd: path.join(CIPHER_HOME, 'sandbox'),
+        timeoutMs: 60000,
         approval: true,
       });
       if (!r.ok) return { state: 'concerned', tool: 'terminal_execute', reply: `Safe test could not run: ${r.error}` };
       const out = (r.result.stdout || '') + (r.result.stderr || '');
-      const m = out.match(/(\d+) passed, (\d+) failed/);
-      const pass = r.result.code === 0 && m;
+      const pass = r.result.code === 0 && out.includes('CIPHER_SAFE_TEST_OK');
       return {
         state: pass ? 'working' : 'concerned',
         tool: 'terminal_execute',
         reply: pass
-          ? `Safe test executed through the governed path: ${m[1]} passed, ${m[2]} failed (exit ${r.result.code}). This was a real run, not a claim.`
+          ? 'Safe test executed through the governed path: the sandbox assertion passed (exit 0). This was a real run, not a claim.'
           : `Safe test ran but did not pass cleanly (exit ${r.result.code}). Tail: ${out.slice(-300)}`,
         data: { exit_code: r.result.code, tail: out.slice(-600) },
       };
@@ -348,7 +375,8 @@ const INTENTS = [
     name: 'commit_gate',
     re: /\bcommit (this|the|these) (change|file|repo|project)\b|\bgit commit\b/i,
     run: async () => {
-      const r = await invoke('git_commit', { repo: 'E:\\pc-manager', message: 'unauthorized probe' });
+      const target = registeredProjects().projects[0] || BACKEND_ROOT;
+      const r = await invoke('git_commit', { repo: target, message: 'unauthorized probe' });
       // Two independent gates can refuse: project assignment first, then
       // Authority. Both are correct governed refusals; report which one fired.
       const assignmentRefusals = ['PROJECT_NOT_ASSIGNED', 'PATH_OUTSIDE_ASSIGNED_SCOPE', 'ASSIGNMENT_CONFLICT', 'MESH_STATE_UNAVAILABLE'];
@@ -436,6 +464,44 @@ const INTENTS = [
     },
   },
   {
+    // Operator-originated, bounded proof that the governed execution path can
+    // run a real child process in Cipher's own sandbox. The HTTP/chat intent
+    // supplies approval; the assignment gate still runs first.
+    name: 'sandbox_test',
+    re: /\brun the sandbox self-test\b|\bsandbox self-?test\b/i,
+    run: async () => {
+      const r = await invoke('terminal_execute', {
+        env: 'windows',
+        argv: [
+          process.execPath,
+          '-e',
+          "const assert=require('node:assert');assert.strictEqual(2+2,4);console.log('CIPHER_SANDBOX_SELFTEST_OK')",
+        ],
+        cwd: path.join(CIPHER_HOME, 'sandbox'),
+        timeoutMs: 30000,
+        approval: true,
+      });
+      if (!r.ok) {
+        return {
+          state: 'concerned',
+          tool: 'terminal_execute',
+          reply: `Sandbox self-test was refused or failed: ${r.error || 'unknown'}${r.assignment?.reason ? ` (${r.assignment.reason})` : ''}. Nothing else ran.`,
+          data: { error: r.error, assignment: r.assignment ?? null },
+        };
+      }
+      const out = `${r.result.stdout || ''}${r.result.stderr || ''}`;
+      const pass = r.result.code === 0 && out.includes('CIPHER_SANDBOX_SELFTEST_OK');
+      return {
+        state: pass ? 'working' : 'concerned',
+        tool: 'terminal_execute',
+        reply: pass
+          ? `Sandbox self-test passed through the governed path (exit ${r.result.code}): ${out.trim().split(/\r?\n/).pop()}`
+          : `Sandbox self-test ran but did not pass (exit ${r.result.code}). Tail: ${out.slice(-300)}`,
+        data: { exit_code: r.result.code, tail: out.slice(-500) },
+      };
+    },
+  },
+  {
     name: 'capabilities',
     re: /\b(what can you do|capabilities|help|commands)\b/i,
     run: async () => ({
@@ -454,7 +520,7 @@ function pick(a) {
   return a[Math.floor(Math.random() * a.length)];
 }
 
-export async function handleMessage(message, ctx = {}) {
+async function handleMessageInner(message, ctx = {}) {
   const raw = String(message || '').trim();
   if (!raw) return { state: 'idle', reply: '' };
 
@@ -504,4 +570,19 @@ export async function handleMessage(message, ctx = {}) {
       reason: gate.reason,
     },
   };
+}
+
+// Every turn is recorded in the local, bounded chat session log after the
+// answer is produced. This is UI continuity, not identity or authorization.
+export async function handleMessage(message, ctx = {}) {
+  const out = await handleMessageInner(message, ctx);
+  try {
+    appendChatTurn({
+      operator: String(message || ''),
+      reply: out?.reply ?? '',
+      intent: out?.intent ?? null,
+      state: out?.state ?? null,
+    });
+  } catch { /* session continuity is best-effort; the answer stands */ }
+  return out;
 }

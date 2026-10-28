@@ -1,0 +1,568 @@
+<#
+.SYNOPSIS
+  Portable per-user installer for the Cipher desktop application.
+
+.DESCRIPTION
+  Installs the native WinForms + WebView2 host, a portable Node runtime and the
+  Cipher backend source into a self-contained per-user application directory.
+  It never requires a development checkout at E:\pc-manager and never hardcodes
+  the operator's data directory.
+
+  Cipher's identity and memory live in CipherHome. A normal uninstall preserves
+  them; -DeleteUserData is a separate, explicit operation.
+
+  No elevation is required: application files live under LOCALAPPDATA, settings
+  under LOCALAPPDATA\Cipher, and registration under HKCU.
+
+.PARAMETER InstallDir
+  Per-user install directory. The leaf must begin with "Cipher".
+
+.PARAMETER BackendDir
+  Optional external backend source (contains src\main.mjs). When omitted, the
+  bundled backend is installed under InstallDir\backend.
+
+.PARAMETER CipherHome
+  Identity/memory directory. When omitted, an existing setting is preserved or
+  LOCALAPPDATA\CipherHome is used. Preserved on uninstall unless -DeleteUserData.
+
+.PARAMETER Port
+  Loopback backend port. Defaults to an existing setting or 8741.
+
+.PARAMETER DiscoveryRoots
+  Explicit project-discovery roots. When omitted, Cipher detects safe developer
+  roots at commissioning time.
+
+.PARAMETER LlamaServer, ModelPath, TemplatePath
+  Optional certified LFM3 runtime/model/template paths. When omitted, the
+  installer detects known locations but does not invent availability.
+
+.PARAMETER UseBundledBackend
+  Force the bundled backend even when an older settings file points elsewhere.
+
+.PARAMETER Uninstall
+  Remove the application, shortcut and HKCU registration.
+
+.PARAMETER Repair
+  Re-create shortcut/settings/registration and, when run from a package,
+  re-copy application and backend payloads.
+
+.PARAMETER DeleteUserData
+  With -Uninstall: delete CipherHome and local Cipher settings. Explicit and
+  separate from removing the application.
+
+.PARAMETER Force
+  Non-interactive confirmation for -DeleteUserData. Path checks still apply.
+#>
+[CmdletBinding()]
+param(
+    [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\Cipher'),
+    [string]$BackendDir = '',
+    [string]$CipherHome = '',
+    [int]$Port = 0,
+    [int]$LlamaPort = 0,
+    [ValidateSet('llama', 'covert')]
+    [string]$Provider = '',
+    [string[]]$DiscoveryRoots = @(),
+    [string]$LlamaServer = '',
+    [string]$ModelPath = '',
+    [string]$ModelSha256 = '',
+    [string]$TemplatePath = '',
+    [string]$TemplateSha256 = '',
+    [switch]$UseBundledBackend,
+    [switch]$Uninstall,
+    [switch]$Repair,
+    [switch]$DeleteUserData,
+    [switch]$Autostart,
+    [switch]$NoShortcut,
+    [switch]$NoLaunch,
+    [switch]$Force
+)
+
+$ErrorActionPreference = 'Stop'
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$SettingsDir = Join-Path $env:LOCALAPPDATA 'Cipher'
+$SettingsPath = Join-Path $SettingsDir 'settings.json'
+$StartMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+$Shortcut = Join-Path $StartMenu 'Cipher.lnk'
+$RunKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+$UninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Cipher'
+$BuildPath = Join-Path $ScriptDir 'BUILD.json'
+$Build = if (Test-Path -LiteralPath $BuildPath) { Get-Content -Raw -LiteralPath $BuildPath | ConvertFrom-Json } else { $null }
+$Version = if ($Build -and $Build.version) { [string]$Build.version } else { '1.0.0' }
+$DefaultHome = Join-Path $env:LOCALAPPDATA 'CipherHome'
+$PayloadDir = Join-Path $ScriptDir 'CipherDesktop'
+$PackageBackend = Join-Path $ScriptDir 'backend'
+$ExpectedServerSha = '054b6b3589b8d006a3feb99e399a6790f589d9f65c74a3a72ab71a3c99100db0'
+$ExpectedModelSha = '3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4'
+$ExpectedModelBytes = 1099627808
+$ExpectedTemplateSha = 'f45005c50cd2a97329722bf3a2dee9f16c04cdf825a589b280fb7e99e6827818'
+
+function Get-Prop {
+    param($Object, [string]$Name)
+    if ($null -eq $Object) { return $null }
+    $p = $Object.PSObject.Properties[$Name]
+    if ($p) { return $p.Value }
+    return $null
+}
+
+function Assert-SafeInstallDir {
+    param([string]$Path)
+    $full = [IO.Path]::GetFullPath($Path).TrimEnd('\')
+    $leaf = Split-Path -Leaf $full
+    if ($leaf -notlike 'Cipher*') {
+        throw "Refusing to operate on '$full': the directory name must begin with 'Cipher'."
+    }
+    if ($full -match '^[A-Za-z]:\\?$' -or $full -match '^[A-Za-z]:\\Windows' -or $full -match '^[A-Za-z]:\\Program Files') {
+        throw "Refusing to operate on protected directory '$full'."
+    }
+    return $full
+}
+
+function Stop-CipherHost {
+    Get-Process -Name Cipher -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 400
+}
+
+function Get-Sha256 {
+    param([string]$Path)
+    try { return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() } catch { return $null }
+}
+
+function First-Existing {
+    param([string[]]$Candidates)
+    foreach ($c in $Candidates) {
+        if ([string]::IsNullOrWhiteSpace($c)) { continue }
+        if (Test-Path -LiteralPath $c) { return [IO.Path]::GetFullPath($c) }
+    }
+    return ''
+}
+
+function Stop-InstalledBackendIfOwned {
+    param([string]$InstallPath, [string]$HomePath, [int]$BackendPort)
+    $node = Join-Path $InstallPath 'runtime\node.exe'
+    $main = Join-Path $InstallPath 'backend\src\main.mjs'
+    if (-not (Test-Path -LiteralPath $node) -or -not (Test-Path -LiteralPath $main)) { return }
+
+    # A listener on the same home/port may be an EXTERNAL daemon (for example
+    # the operator's E:\pc-manager service). Only stop it when the owning
+    # process is actually this installation's portable Node runtime.
+    $listener = Get-NetTCPConnection -State Listen -LocalPort $BackendPort -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $listener) { return }
+    $process = Get-Process -Id $listener.OwningProcess -ErrorAction SilentlyContinue
+    $processPath = $null
+    try { $processPath = $process.Path } catch { }
+    if (-not $processPath) { return }
+    $ownedPrefix = $InstallPath.TrimEnd('\') + '\runtime\'
+    if (-not $processPath.StartsWith($ownedPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+        Write-Host "[Cipher] Backend on port $BackendPort is external ($processPath); not stopping it."
+        return
+    }
+
+    try {
+        $status = Invoke-RestMethod -Uri "http://127.0.0.1:$BackendPort/api/status" -TimeoutSec 2
+        $actual = [IO.Path]::GetFullPath([string]$status.home).TrimEnd('\')
+        $expected = [IO.Path]::GetFullPath($HomePath).TrimEnd('\')
+        if ($actual -ne $expected) { return }
+    } catch { return }
+
+    $oldHome = $env:CIPHER_HOME
+    $oldPort = $env:CIPHER_PORT
+    try {
+        $env:CIPHER_HOME = $HomePath
+        $env:CIPHER_PORT = [string]$BackendPort
+        & $node $main --stop 2>&1 | Out-Null
+        Start-Sleep -Milliseconds 800
+    } catch {
+        Write-Warning "[Cipher] Could not stop the installed backend cleanly: $($_.Exception.Message)"
+    } finally {
+        $env:CIPHER_HOME = $oldHome
+        $env:CIPHER_PORT = $oldPort
+    }
+}
+
+$InstallDir = Assert-SafeInstallDir $InstallDir
+$Exe = Join-Path $InstallDir 'Cipher.exe'
+
+$existing = $null
+if (Test-Path -LiteralPath $SettingsPath) {
+    try { $existing = Get-Content -Raw -LiteralPath $SettingsPath | ConvertFrom-Json } catch { $existing = $null }
+}
+
+$existingHome = Get-Prop $existing 'CipherHome'
+$existingBackend = Get-Prop $existing 'BackendDir'
+$existingProvider = Get-Prop $existing 'Provider'
+$existingPort = 8741
+try {
+    $existingUri = [Uri](Get-Prop $existing 'BackendUrl')
+    if ($existingUri.Port -gt 0) { $existingPort = $existingUri.Port }
+} catch { }
+
+$explicitHome = $PSBoundParameters.ContainsKey('CipherHome') -and -not [string]::IsNullOrWhiteSpace($CipherHome)
+$explicitBackend = $PSBoundParameters.ContainsKey('BackendDir') -and -not [string]::IsNullOrWhiteSpace($BackendDir)
+$explicitPort = $PSBoundParameters.ContainsKey('Port') -and $Port -gt 0
+$explicitProvider = $PSBoundParameters.ContainsKey('Provider') -and -not [string]::IsNullOrWhiteSpace($Provider)
+
+$effectiveHome = if ($explicitHome) { $CipherHome }
+    elseif ($existingHome) { [string]$existingHome }
+    else { $DefaultHome }
+$effectivePort = if ($explicitPort) { $Port }
+    elseif ($existing -and $existingPort -gt 0) { $existingPort }
+    else { 8741 }
+$effectiveProvider = if ($explicitProvider) { $Provider }
+    elseif ($existingProvider) { [string]$existingProvider }
+    else { 'llama' }
+$existingLlamaPort = Get-Prop $existing 'LlamaPort'
+$effectiveLlamaPort = if ($PSBoundParameters.ContainsKey('LlamaPort') -and $LlamaPort -gt 0) { $LlamaPort }
+    elseif ($existingLlamaPort -and [int]$existingLlamaPort -gt 0) { [int]$existingLlamaPort }
+    else { 8800 }
+
+if ($Uninstall) {
+    Write-Host "[Cipher] Uninstalling desktop application from $InstallDir"
+    Stop-CipherHost
+    if ($existingBackend) {
+        $existingBackendFull = [IO.Path]::GetFullPath([string]$existingBackend).TrimEnd('\')
+        if ($existingBackendFull.StartsWith($InstallDir.TrimEnd('\') + '\')) {
+            Stop-InstalledBackendIfOwned -InstallPath $InstallDir -HomePath $effectiveHome -BackendPort $effectivePort
+        }
+    }
+
+    # Another Cipher install may own the shared Start menu shortcut / HKCU
+    # registration. Remove them only when they point at THIS installation.
+    if (Test-Path -LiteralPath $Shortcut) {
+        $shortcutTarget = ''
+        try {
+            $shell = New-Object -ComObject WScript.Shell
+            $shortcutTarget = [string]$shell.CreateShortcut($Shortcut).TargetPath
+        } catch { }
+        if ($shortcutTarget -and [IO.Path]::GetFullPath($shortcutTarget) -eq [IO.Path]::GetFullPath($Exe)) {
+            Remove-Item -LiteralPath $Shortcut -Force
+        } else {
+            Write-Host "[Cipher] Leaving shortcut for another install: $shortcutTarget"
+        }
+    }
+    $runValue = $null
+    try { $runValue = (Get-ItemProperty -Path $RunKey -Name 'Cipher' -ErrorAction SilentlyContinue).Cipher } catch { }
+    if ($runValue -and [IO.Path]::GetFullPath([string]$runValue) -eq [IO.Path]::GetFullPath($Exe)) {
+        Remove-ItemProperty -Path $RunKey -Name 'Cipher' -ErrorAction SilentlyContinue
+    }
+    $uninstallOwner = $null
+    try { $uninstallOwner = (Get-ItemProperty -Path $UninstallKey -ErrorAction SilentlyContinue).InstallLocation } catch { }
+    if ($uninstallOwner -and [IO.Path]::GetFullPath([string]$uninstallOwner) -eq [IO.Path]::GetFullPath($InstallDir)) {
+        Remove-Item -Path $UninstallKey -Recurse -Force
+    } elseif ($uninstallOwner) {
+        Write-Host "[Cipher] Leaving HKCU uninstall entry owned by $uninstallOwner"
+    }
+
+    $delete = [bool]$DeleteUserData
+    if ($delete -and -not $Force) {
+        $answer = Read-Host "Delete Cipher identity and memory at '$effectiveHome'? Type DELETE to confirm"
+        if ($answer -ne 'DELETE') {
+            $delete = $false
+            Write-Host '[Cipher] User data preserved (confirmation not given).'
+        }
+    }
+
+    if ($delete) {
+        $homeFull = [IO.Path]::GetFullPath($effectiveHome).TrimEnd('\')
+        $homeLeaf = Split-Path -Leaf $homeFull
+        if ($homeFull -notmatch '^[A-Za-z]:\\' -or $homeLeaf -notlike 'CipherHome*') {
+            throw "Refusing to delete '$homeFull': it is not a drive-rooted CipherHome directory."
+        }
+        if ($InstallDir.TrimEnd('\') -eq $homeFull -or $InstallDir.StartsWith($homeFull + '\')) {
+            throw "Refusing to delete '$homeFull': it contains the install directory."
+        }
+        if (Test-Path -LiteralPath $homeFull) {
+            Remove-Item -LiteralPath $homeFull -Recurse -Force
+            Write-Host "[Cipher] Deleted user data at $homeFull"
+        } else {
+            Write-Host "[Cipher] User data already absent at $homeFull"
+        }
+        # Shared settings belong to whichever home they point at. Do not erase
+        # the operator's settings when deleting a disposable test home.
+        $settingsHome = Get-Prop $existing 'CipherHome'
+        $settingsMatches = $settingsHome -and ([IO.Path]::GetFullPath([string]$settingsHome).TrimEnd('\') -eq $homeFull)
+        if ($settingsMatches -or -not $settingsHome) {
+            try {
+                if (Test-Path -LiteralPath $SettingsDir) { Remove-Item -LiteralPath $SettingsDir -Recurse -Force }
+            } catch {
+                Write-Warning "[Cipher] Could not remove settings/cache at $SettingsDir : $($_.Exception.Message)"
+            }
+        } else {
+            Write-Host "[Cipher] Preserved shared settings for another home: $settingsHome"
+        }
+    } else {
+        Write-Host "[Cipher] Preserved CipherHome at $effectiveHome (identity, memory, evidence)."
+        Write-Host "[Cipher] Preserved settings at $SettingsDir"
+    }
+
+    if (Test-Path -LiteralPath $InstallDir) {
+        try {
+            Remove-Item -LiteralPath $InstallDir -Recurse -Force -ErrorAction Stop
+            Write-Host "[Cipher] Removed $InstallDir"
+        } catch {
+            $trash = "$InstallDir.removing-$(Get-Date -Format yyyyMMddHHmmss)"
+            try {
+                Move-Item -LiteralPath $InstallDir -Destination $trash -Force
+                Start-Process -FilePath powershell.exe -WindowStyle Hidden -ArgumentList @(
+                    '-NoProfile', '-NonInteractive', '-Command',
+                    "Start-Sleep -Seconds 2; Remove-Item -LiteralPath '$trash' -Recurse -Force -ErrorAction SilentlyContinue"
+                ) | Out-Null
+                Write-Host "[Cipher] Scheduled removal of $trash"
+            } catch {
+                Start-Process -FilePath powershell.exe -WindowStyle Hidden -ArgumentList @(
+                    '-NoProfile', '-NonInteractive', '-Command',
+                    "Start-Sleep -Seconds 2; Remove-Item -LiteralPath '$InstallDir' -Recurse -Force -ErrorAction SilentlyContinue"
+                ) | Out-Null
+                Write-Host "[Cipher] Scheduled removal of $InstallDir after this process exits."
+            }
+        }
+    }
+
+    Write-Host '[Cipher] Uninstall complete. Background services and CipherHome are separate; data was handled as stated above.'
+    return
+}
+
+# ---------------------------------------------------------------- install/repair
+$isPackage = Test-Path -LiteralPath (Join-Path $PayloadDir 'Cipher.exe')
+$isInstalled = Test-Path -LiteralPath $Exe
+$hasPackageBackend = Test-Path -LiteralPath (Join-Path $PackageBackend 'src\main.mjs')
+if (-not $isPackage -and -not $isInstalled) {
+    throw "No Cipher host payload found. Run this script from the installer package (expected $PayloadDir\Cipher.exe)."
+}
+
+$verb = if ($Repair) { 'Repairing' } elseif ($isInstalled) { 'Upgrading' } else { 'Installing' }
+Write-Host "[Cipher] $verb Cipher $Version in $InstallDir (per-user, no elevation)."
+Stop-CipherHost
+
+# An install-owned backend runs on the portable Node runtime. Stop it BEFORE
+# copying runtime/host files; otherwise the node.exe lock breaks the upgrade.
+if ($existingBackend) {
+    $existingBackendFull = [IO.Path]::GetFullPath([string]$existingBackend).TrimEnd('\')
+    if ($existingBackendFull.StartsWith($InstallDir.TrimEnd('\') + '\')) {
+        Stop-InstalledBackendIfOwned -InstallPath $InstallDir -HomePath $effectiveHome -BackendPort $effectivePort
+    }
+}
+
+if (-not (Test-Path -LiteralPath $InstallDir)) {
+    New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
+}
+
+if ($isPackage) {
+    Copy-Item -Path (Join-Path $PayloadDir '*') -Destination $InstallDir -Recurse -Force
+    Copy-Item -LiteralPath (Join-Path $ScriptDir 'Install-Cipher.ps1') -Destination (Join-Path $InstallDir 'Install-Cipher.ps1') -Force
+    foreach ($name in @('cipher.ico', 'BUILD.json', 'README.md')) {
+        $source = Join-Path $ScriptDir $name
+        if (Test-Path -LiteralPath $source) {
+            Copy-Item -LiteralPath $source -Destination (Join-Path $InstallDir $name) -Force
+        }
+    }
+    $runtimeSource = Join-Path $ScriptDir 'runtime'
+    if (Test-Path -LiteralPath $runtimeSource) {
+        New-Item -ItemType Directory -Force -Path (Join-Path $InstallDir 'runtime') | Out-Null
+        Copy-Item -Path (Join-Path $runtimeSource '*') -Destination (Join-Path $InstallDir 'runtime') -Recurse -Force
+    }
+} else {
+    Write-Host '[Cipher] Installed payload is the repair source; registration/settings will be repaired.'
+}
+
+$effectiveBackend = if ($explicitBackend) { [IO.Path]::GetFullPath($BackendDir) }
+    elseif ($existingBackend) { [IO.Path]::GetFullPath([string]$existingBackend) }
+    else { '' }
+
+$copyBundled = $hasPackageBackend -and (
+    $UseBundledBackend -or
+    [string]::IsNullOrWhiteSpace($effectiveBackend) -or
+    $effectiveBackend.TrimEnd('\').StartsWith($InstallDir.TrimEnd('\') + '\')
+)
+if ($copyBundled) {
+    $backendTarget = Join-Path $InstallDir 'backend'
+    if (Test-Path -LiteralPath (Join-Path $backendTarget 'src\main.mjs')) {
+        Stop-InstalledBackendIfOwned -InstallPath $InstallDir -HomePath $effectiveHome -BackendPort $effectivePort
+    }
+    if (Test-Path -LiteralPath $backendTarget) {
+        try { Remove-Item -LiteralPath $backendTarget -Recurse -Force } catch {
+            throw "Could not replace the installed backend at ${backendTarget}: $($_.Exception.Message)"
+        }
+    }
+    Copy-Item -LiteralPath $PackageBackend -Destination $backendTarget -Recurse -Force
+    $effectiveBackend = $backendTarget
+}
+if ([string]::IsNullOrWhiteSpace($effectiveBackend) -or -not (Test-Path -LiteralPath (Join-Path $effectiveBackend 'src\main.mjs'))) {
+    throw "No Cipher backend source found. Pass -BackendDir <path containing src\main.mjs>."
+}
+
+$startBackend = if ($existing -and $null -ne (Get-Prop $existing 'StartBackend')) { [bool](Get-Prop $existing 'StartBackend') } else { $true }
+$closeToTray = if ($existing -and $null -ne (Get-Prop $existing 'CloseToTray')) { [bool](Get-Prop $existing 'CloseToTray') } else { $true }
+$minimizeToTray = if ($existing -and $null -ne (Get-Prop $existing 'MinimizeToTray')) { [bool](Get-Prop $existing 'MinimizeToTray') } else { $true }
+$effectiveRoots = if ($PSBoundParameters.ContainsKey('DiscoveryRoots') -and $DiscoveryRoots.Count -gt 0) {
+    @($DiscoveryRoots)
+} elseif ($existing) {
+    @((Get-Prop $existing 'DiscoveryRoots') | Where-Object { $_ })
+} else {
+    @()
+}
+
+$nodePath = Join-Path $InstallDir 'runtime\node.exe'
+if (-not (Test-Path -LiteralPath $nodePath)) {
+    $nodeFallback = 'E:\nodejs\node-v26.4.0-win-x64\node.exe'
+    if (Test-Path -LiteralPath $nodeFallback) {
+        $nodePath = $nodeFallback
+    } else {
+        $command = Get-Command node.exe -ErrorAction SilentlyContinue
+        $nodePath = if ($command) { $command.Source } else { 'node.exe' }
+    }
+}
+
+# ---- certified runtime/model detection (never invent availability) --------
+$serverCandidates = @()
+if ($LlamaServer) { $serverCandidates += $LlamaServer }
+$existingServer = Get-Prop $existing 'LlamaServerPath'
+if ($existingServer) { $serverCandidates += [string]$existingServer }
+$serverCandidates += @(
+    (Join-Path $InstallDir 'runtime\llama-server.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Cipher\runtime\llama-server.exe'),
+    'L:\llama-cpp-lfm3\b11946\llama-server.exe'
+)
+$serverOnPath = Get-Command llama-server.exe -ErrorAction SilentlyContinue
+if ($serverOnPath) { $serverCandidates += $serverOnPath.Source }
+$effectiveServer = First-Existing $serverCandidates
+
+$modelCandidates = @()
+if ($ModelPath) { $modelCandidates += $ModelPath }
+$existingModel = Get-Prop $existing 'ModelPath'
+if ($existingModel) { $modelCandidates += [string]$existingModel }
+$modelCandidates += @(
+    (Join-Path $env:LOCALAPPDATA 'Cipher\models\LFM3-1.7B-Q4_K_M.gguf'),
+    (Join-Path $InstallDir 'models\LFM3-1.7B-Q4_K_M.gguf'),
+    'E:\models\lfm3-1.7b\LFM3-1.7B-Q4_K_M.gguf'
+)
+$effectiveModel = First-Existing $modelCandidates
+
+$templateCandidates = @()
+if ($TemplatePath) { $templateCandidates += $TemplatePath }
+$existingTemplate = Get-Prop $existing 'TemplatePath'
+if ($existingTemplate) { $templateCandidates += [string]$existingTemplate }
+if ($effectiveModel) { $templateCandidates += (Join-Path (Split-Path -Parent $effectiveModel) 'chat_template.jinja') }
+$templateCandidates += (Join-Path $InstallDir 'models\chat_template.jinja')
+$effectiveTemplate = First-Existing $templateCandidates
+
+$serverSha = if ($effectiveServer) { Get-Sha256 $effectiveServer } else { $null }
+# The model is ~1.1 GB and may live on degraded storage. The certified provider
+# gate hashes the loaded model at startup, so the installer validates the
+# certified size/name here instead of re-reading the whole artifact on install.
+$modelSha = $null
+$modelVerification = 'NOT_FOUND'
+if ($effectiveModel) {
+    $modelFile = Get-Item -LiteralPath $effectiveModel
+    if ($modelFile.Length -eq $ExpectedModelBytes -and (Split-Path -Leaf $effectiveModel) -ieq 'LFM3-1.7B-Q4_K_M.gguf') {
+        $modelSha = $ExpectedModelSha
+        $modelVerification = 'certified size/name; SHA-256 verified by provider gate at startup'
+    } else {
+        Write-Warning '[Cipher] Model size/name does not match the certified LFM3 artifact; hashing it now (may be slow).'
+        $modelSha = Get-Sha256 $effectiveModel
+        $modelVerification = 'hashed by installer'
+    }
+}
+$templateSha = if ($effectiveTemplate) { Get-Sha256 $effectiveTemplate } else { $null }
+$configuredServerSha = if ($serverSha -eq $ExpectedServerSha) { $ExpectedServerSha } else { '' }
+$configuredModelSha = if ($modelSha -eq $ExpectedModelSha) { $ExpectedModelSha } else { '' }
+$configuredTemplateSha = if ($templateSha -eq $ExpectedTemplateSha) { $ExpectedTemplateSha } else { '' }
+
+if (-not $effectiveServer) {
+    Write-Warning '[Cipher] No llama-server.exe detected. Discovery and the UI install, but local inference will report a missing runtime until LlamaServerPath is set.'
+} elseif ($serverSha -ne $ExpectedServerSha) {
+    Write-Warning "[Cipher] llama-server at $effectiveServer does not match the certified SHA-256; the provider gate will refuse it."
+}
+if (-not $effectiveModel) {
+    Write-Warning '[Cipher] No LFM3 model detected. Discovery and the UI install, but local inference will report a missing model until ModelPath is set.'
+} elseif ($modelSha -ne $ExpectedModelSha) {
+    Write-Warning "[Cipher] LFM3 model at $effectiveModel does not match the certified SHA-256; the provider gate will refuse it."
+}
+if (-not $effectiveTemplate) {
+    Write-Warning '[Cipher] No LFM3 chat template detected; the provider gate will refuse the model until TemplatePath is set.'
+} elseif ($templateSha -ne $ExpectedTemplateSha) {
+    Write-Warning "[Cipher] LFM3 chat template at $effectiveTemplate does not match the certified SHA-256; the provider gate will refuse it."
+}
+
+$settings = [ordered]@{
+    BackendUrl       = "http://127.0.0.1:$effectivePort"
+    BackendDir       = $effectiveBackend
+    CipherHome       = $effectiveHome
+    NodePath         = $nodePath
+    Provider         = $effectiveProvider
+    LlamaPort        = $effectiveLlamaPort
+    StartBackend     = $startBackend
+    CloseToTray      = $closeToTray
+    MinimizeToTray   = $minimizeToTray
+    DiscoveryRoots   = @($effectiveRoots)
+    LlamaServerPath  = $effectiveServer
+    ModelPath        = $effectiveModel
+    ModelSha256      = $configuredModelSha
+    TemplatePath     = $effectiveTemplate
+    TemplateSha256   = $configuredTemplateSha
+}
+New-Item -ItemType Directory -Force -Path $SettingsDir | Out-Null
+$json = $settings | ConvertTo-Json -Depth 5
+[IO.File]::WriteAllText($SettingsPath, $json, (New-Object System.Text.UTF8Encoding($false)))
+
+# Per-user settings: current user only, no inherited broad access.
+try {
+    $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+    & icacls.exe $SettingsDir /inheritance:r /grant:r "${identity}:(OI)(CI)F" | Out-Null
+} catch {
+    Write-Warning "[Cipher] Could not tighten settings ACL: $($_.Exception.Message)"
+}
+
+if (-not $NoShortcut) {
+    New-Item -ItemType Directory -Force -Path $StartMenu | Out-Null
+    $shell = New-Object -ComObject WScript.Shell
+    $link = $shell.CreateShortcut($Shortcut)
+    $link.TargetPath = $Exe
+    $link.WorkingDirectory = $InstallDir
+    $icon = Join-Path $InstallDir 'cipher.ico'
+    if (Test-Path -LiteralPath $icon) { $link.IconLocation = $icon }
+    $link.Description = 'Cipher - local workstation assistant'
+    $link.Save()
+    Write-Host "[Cipher] Start menu shortcut: $Shortcut"
+}
+
+New-Item -Path $UninstallKey -Force | Out-Null
+$uninstallArgs = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $InstallDir 'Install-Cipher.ps1')`" -Uninstall -InstallDir `"$InstallDir`" -CipherHome `"$effectiveHome`" -Port $effectivePort"
+$modifyArgs = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $InstallDir 'Install-Cipher.ps1')`" -Repair -InstallDir `"$InstallDir`" -CipherHome `"$effectiveHome`" -Port $effectivePort"
+$properties = @{
+    DisplayName     = 'Cipher'
+    DisplayVersion  = $Version
+    Publisher       = 'Nomadic Labs'
+    InstallLocation = $InstallDir
+    DisplayIcon     = (Join-Path $InstallDir 'cipher.ico')
+    UninstallString = "powershell.exe $uninstallArgs"
+    ModifyPath      = "powershell.exe $modifyArgs"
+    NoModify        = 0
+    NoRepair        = 0
+}
+foreach ($key in $properties.Keys) {
+    $type = if ($properties[$key] -is [int]) { 'DWord' } else { 'String' }
+    New-ItemProperty -Path $UninstallKey -Name $key -Value $properties[$key] -PropertyType $type -Force | Out-Null
+}
+
+if ($PSBoundParameters.ContainsKey('Autostart')) {
+    if ($Autostart) {
+        New-ItemProperty -Path $RunKey -Name 'Cipher' -Value "`"$Exe`"" -PropertyType String -Force | Out-Null
+        Write-Host '[Cipher] Autostart enabled for this user.'
+    } else {
+        Remove-ItemProperty -Path $RunKey -Name 'Cipher' -ErrorAction SilentlyContinue
+        Write-Host '[Cipher] Autostart disabled for this user.'
+    }
+}
+
+Write-Host "[Cipher] Installed $Version."
+Write-Host "[Cipher] Backend: $effectiveBackend"
+Write-Host "[Cipher] CipherHome: $effectiveHome | Port: $effectivePort | Provider: $effectiveProvider | Llama port: $effectiveLlamaPort"
+Write-Host "[Cipher] Model: $(if ($effectiveModel) { $effectiveModel } else { 'NOT FOUND (honest dependency)' })"
+Write-Host "[Cipher] Model verification: $modelVerification"
+Write-Host "[Cipher] Runtime: $(if ($effectiveServer) { $effectiveServer } else { 'NOT FOUND (honest dependency)' })"
+
+if (-not $NoLaunch) {
+    Start-Process -FilePath $Exe -WorkingDirectory $InstallDir
+    Write-Host '[Cipher] Launched.'
+}

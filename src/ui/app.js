@@ -109,6 +109,13 @@ $('#compose').addEventListener('submit', async (e) => {
     const out = await r.json();
     setState(out.state || 'idle');
     say('cipher', out.reply || '…');
+    for (const t of out.data?.tool_calls || []) {
+      const line = `${t.ok ? 'tool ok' : `tool ${t.error || 'failed'}`}: ${t.tool}` +
+        (t.authority?.class != null ? ` · class ${t.authority.class}` : '') +
+        (t.receipt_id ? ` · receipt ${t.receipt_id}` : '');
+      const el = say('system', line);
+      el.title = 'Governed tool call: assignment, Authority and Admission ran before execution.';
+    }
     if (out.engine?.run_id) {
       const el = say('system', `run ${out.engine.run_id} · ${out.engine.model || 'model'}`);
       el.title = 'Flight Recorder run id — the engine recorded this answer.';
@@ -186,9 +193,25 @@ function esc(s) {
 function statLine(k, v, cls = '') {
   return `<div class="stat-line"><span class="k">${esc(k)}</span><span class="v ${cls}">${v === undefined || v === null || v === '' ? '—' : v}</span></div>`;
 }
-const jget = async (p) => (await fetch(p)).json();
+async function fetchJson(p, opts = {}, timeoutMs = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(p, { ...opts, signal: controller.signal });
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+// A provider probe must never freeze the entire UI bootstrap. Reads are bounded;
+// a write (scan/restart/message) gets a longer but still finite budget.
+const jget = async (p) => fetchJson(p, {}, 8000);
 const jpost = async (p, body) =>
-  (await fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })).json();
+  fetchJson(p, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {}),
+  }, 30000);
 function unwrap(o) { return o && typeof o === 'object' && 'result' in o ? o.result : o; }
 
 /* --------------------------------------------------- live panel refresh */
@@ -238,26 +261,33 @@ async function refreshTasks() {
 
 async function refreshWorkstation() {
   try {
-    const [dev, eng, adbRaw, browRaw] = await Promise.all([
+    const [dev, eng, adbRaw, adbDevRaw, browRaw] = await Promise.all([
       jget('/api/device').catch(() => null),
       jget('/api/engine').catch(() => ({ reachable: null })),
       jget('/api/adb/status').catch(() => ({})),
+      jget('/api/adb/devices').catch(() => ({})),
       jget('/api/browser/status').catch(() => ({})),
     ]);
     const adb = unwrap(adbRaw) || {};
+    const adbDev = unwrap(adbDevRaw) || {};
+    const devices = Array.isArray(adbDev.devices) ? adbDev.devices : [];
     const brow = unwrap(browRaw) || {};
-    const brain =
-      eng?.reachable === true
-        ? { t: 'certified engine online', c: 'good' }
-        : eng?.reachable === false
-          ? { t: `offline — ${eng.reason || 'unreachable'}`, c: 'warn' }
+    const providerLabel = eng?.provider || eng?.system?.service || 'covert-engine';
+    const providerReady = eng?.ready === true || eng?.supervisor?.ready === true || (eng?.reachable === true && eng?.ready !== false);
+    const brain = providerReady
+      ? { t: `${providerLabel} ready`, c: 'good' }
+      : eng?.reachable === false
+        ? { t: `offline — ${eng?.reason || eng?.supervisor?.reason || 'unreachable'}`, c: 'warn' }
+        : eng?.reachable === true
+          ? { t: `starting — ${eng?.reason || eng?.supervisor?.reason || 'not ready'}`, c: 'warn' }
           : { t: 'not checked', c: 'dim' };
     $('#ws-body').innerHTML = [
       statLine('Brain', brain.t, brain.c),
       statLine('Host', dev?.host ? esc(dev.host) : '—', 'dim'),
       statLine('CPU', dev?.cpu ? `${esc(dev.cpu.cores)} cores` : '—', 'dim'),
       statLine('RAM', dev?.mem ? `${dev.mem.free_gb} GB free` : '—', 'dim'),
-      statLine('Tablet', adb.available ? 'ready' : 'not connected', adb.available ? '' : 'dim'),
+      statLine('ADB', adb.available ? 'ready' : 'unavailable', adb.available ? '' : 'dim'),
+      statLine('Tablet', devices.length ? `${devices.length} connected` : 'not connected', devices.length ? '' : 'dim'),
       statLine('Web', brow.available ? 'ready' : 'unavailable', brow.available ? '' : 'dim'),
     ].join('');
   } catch { /* keep last truth */ }
@@ -322,12 +352,13 @@ const LOADERS = {
     const adb = unwrap(adbRaw) || {};
     const adbStat = unwrap(adbStatRaw) || {};
     const brow = unwrap(browRaw) || {};
-    const brain =
-      eng.reachable === true
-        ? { text: 'Covert Engine reachable', ok: true }
-        : eng.reachable === false
-          ? { text: `offline — ${eng.reason || 'engine not reachable'}`, ok: false }
-          : { text: 'not checked', ok: null };
+    const providerLabel = eng.provider || eng.system?.service || 'covert-engine';
+    const providerReady = eng.ready === true || eng.supervisor?.ready === true || (eng.reachable === true && eng.ready !== false);
+    const brain = providerReady
+      ? { text: `${providerLabel} ready`, ok: true }
+      : eng.reachable === false
+        ? { text: `offline — ${eng.reason || eng.supervisor?.reason || 'provider not reachable'}`, ok: false }
+        : { text: `starting — ${eng.reason || eng.supervisor?.reason || 'not ready'}`, ok: false };
     const disks = Array.isArray(dev.disks) ? dev.disks : [];
     const r = [];
     r.push(group('Cipher', [
@@ -364,6 +395,70 @@ const LOADERS = {
     ]));
     r.push(actions([{ act: 'capture', label: 'Capture screen now' }]));
     return r.join('');
+  },
+
+  async projects() {
+    const r = await jget('/api/projects');
+    if (!r.commissioned) {
+      return '<div class="empty">I have not surveyed this workstation yet. Use “Recommended setup” in the commissioning panel, or ask me to find your projects.</div>';
+    }
+    const s = r.summary || {};
+    const rows = [];
+    rows.push(group('Discovery', [
+      row('Projects', `${s.projects || 0} · ${s.repositories || 0} Git repositories`, true),
+      row('Active risk', `${s.dirty || 0} dirty · ${s.ahead || 0} ahead`, (s.dirty || s.ahead) ? undefined : true),
+      row('Registry age', s.generated_at ? new Date(s.generated_at).toLocaleString() : '—', true),
+      row('Missing since last scan', String(s.missing || 0), true),
+      row('Roots', (r.roots || []).map((x) => `<code>${esc(x)}</code>`).join(' · ') || '—'),
+    ]));
+    const projects = (r.projects || []).map((p) => {
+      const g = p.git?.repo
+        ? `${esc(p.git.branch || 'detached')} · ${p.git.dirty ? 'dirty' : 'clean'}${p.git.ahead ? ` · ${p.git.ahead} ahead` : ''}`
+        : 'not a Git repository';
+      return `<div class="project-item">
+        <div class="name">${esc(p.name)} <span class="meta">${esc(p.type || 'project')}</span></div>
+        <div class="meta">${g}<br><code>${esc(p.path)}</code></div>
+        <button class="act" data-act="project" data-arg="${esc(p.path)}">Details</button>
+      </div>`;
+    }).join('');
+    rows.push(`<div class="group"><h3>Projects (${(r.projects || []).length})</h3>${projects || '<div class="empty">No projects under the authorized roots.</div>'}</div>`);
+    if (r.relationships?.length) {
+      rows.push(group('Relationships', r.relationships.slice(0, 8).map((rel) =>
+        row(rel.type, rel.projects.map((p) => esc(p.name)).join(' · '), undefined))));
+    }
+    rows.push(actions([{ act: 'refresh', label: 'Refresh discovery' }, { act: 'briefing', label: 'Show briefing' }]));
+    return rows.join('');
+  },
+
+  async suggestions() {
+    const r = await jget('/api/initiative');
+    if (!r.suggestions?.length) {
+      return '<div class="empty">No evidence-backed suggestions yet. Run or refresh the workstation survey first.</div>' +
+        actions([{ act: 'refresh', label: 'Refresh discovery' }]);
+    }
+    const list = r.suggestions.map((s) => {
+      const evidence = (s.evidence || []).map((e) => e.detail || e.source).join('\n');
+      const detail = [
+        `Evidence: ${evidence}`,
+        `Why it matters: ${s.why_it_matters}`,
+        `Proposed action: ${s.proposed_action}`,
+        `Expected benefit: ${s.expected_benefit}`,
+        `Risks: ${s.risks}`,
+        `Authority: ${s.authority_required} (no action taken)`,
+        `Rollback: ${s.rollback}`,
+        `Confidence: ${Math.round((s.confidence || 0) * 100)}%`,
+      ].join('\n');
+      return `<details class="suggestion">
+        <summary><span class="pri ${esc(s.priority)}">${esc(s.priority)}</span>${esc(s.title)}</summary>
+        <div class="finding">${esc(s.finding)}</div>
+        <div class="detail">${esc(detail)}</div>
+      </details>`;
+    }).join('');
+    const counts = r.summary?.by_priority || {};
+    return group(`Evidence-backed proposals (${r.suggestions.length})`, [
+      row('Priority', `${counts.HIGH || 0} high · ${counts.MEDIUM || 0} medium · ${counts.LOW || 0} low`, undefined),
+      row('Rule', 'Proposals only; discovery never executes them', true),
+    ]) + `<div class="group">${list}</div>` + actions([{ act: 'refresh', label: 'Refresh discovery' }]);
   },
 
   async journal() {
@@ -425,6 +520,12 @@ function actions(defs) {
 }
 
 let openName = null;
+function bindPanelActions(surface) {
+  const body = $('#panel-body');
+  body.querySelectorAll('.act').forEach((b) =>
+    b.addEventListener('click', () => onPanelAction(surface, b.dataset.act, b.dataset.arg, b)),
+  );
+}
 async function openSurface(name) {
   if (!LOADERS[name]) return;
   openName = name;
@@ -435,16 +536,86 @@ async function openSurface(name) {
   panel.hidden = false;
   try {
     body.innerHTML = await LOADERS[name]();
-    body.querySelectorAll('.act').forEach((b) =>
-      b.addEventListener('click', () => onPanelAction(name, b.dataset.act, b.dataset.arg, b)),
-    );
+    bindPanelActions(name);
   } catch {
     body.innerHTML = '<div class="empty">Could not load.</div>';
   }
 }
 
+function sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+
+async function waitForCommission(timeoutMs = 180000) {
+  const end = Date.now() + timeoutMs;
+  while (Date.now() < end) {
+    const s = await jget('/api/commission');
+    if (s.status === 'complete') return s;
+    if (s.status === 'failed') throw new Error(s.error || 'commission failed');
+    await sleep(1200);
+  }
+  throw new Error('commission timed out');
+}
+
+function projectDetailHtml(d) {
+  if (!d.ok) return `<div class="empty">${esc(d.error || 'Project not found')}</div>`;
+  const p = d.project;
+  const git = p.git?.repo
+    ? `${p.git.branch || 'detached'} · ${p.git.dirty ? 'dirty' : 'clean'} · HEAD ${p.git.head || 'unknown'}${p.git.ahead ? ` · ${p.git.ahead} ahead` : ''}`
+    : 'not a Git repository';
+  const rows = [];
+  rows.push(group(p.name, [
+    row('Path', `<code>${esc(p.path)}</code>`),
+    row('Type', esc(p.type || 'project')),
+    row('Tech', (p.techs || []).map(esc).join(', ') || '—'),
+    row('Build', (p.build_systems || []).map(esc).join(', ') || '—'),
+    row('Git', git),
+    row('Last commit', p.last_commit_subject ? `${esc(p.last_commit_subject)}${p.last_commit_at ? ` · ${esc(p.last_commit_at)}` : ''}` : '—'),
+    row('Evidence', p.provenance?.observed_at ? `observed ${esc(p.provenance.observed_at)}` : '—', true),
+  ]));
+  if (p.readme?.excerpt) rows.push(`<div class="group"><h3>README excerpt</h3><div class="item"><pre class="scratch-note">${esc(p.readme.excerpt.slice(0, 2200))}</pre></div></div>`);
+  if (d.suggestions?.length) rows.push(`<div class="group"><h3>Findings</h3>${d.suggestions.map((s) => `<div class="suggestion"><div><span class="pri ${esc(s.priority)}">${esc(s.priority)}</span>${esc(s.title)}</div><div class="finding">${esc(s.finding)}</div></div>`).join('')}</div>`);
+  rows.push(actions([{ act: 'back-projects', label: 'Back to projects' }]));
+  return rows.join('');
+}
+
+async function showProjectDetail(path) {
+  const d = await jget(`/api/projects/detail?q=${encodeURIComponent(path)}`);
+  $('#panel-title').textContent = d.ok ? d.project.name : 'project';
+  $('#panel-body').innerHTML = projectDetailHtml(d);
+  bindPanelActions('projects');
+}
+
 async function onPanelAction(surface, act, arg, btn) {
   const body = $('#panel-body');
+  if (act === 'refresh') {
+    btn.disabled = true;
+    btn.textContent = 'scanning…';
+    try {
+      await jpost('/api/commission/refresh', {});
+      await waitForCommission();
+      await openSurface(surface);
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = 'Refresh discovery';
+      body.insertAdjacentHTML('afterbegin', `<div class="empty">Refresh failed: ${esc(e.message || e)}</div>`);
+    }
+    return;
+  }
+  if (act === 'briefing') {
+    const r = await jget('/api/commission/briefing');
+    if (r.briefing) {
+      $('#commission').hidden = false;
+      renderBriefing(r.briefing);
+    }
+    return;
+  }
+  if (act === 'back-projects') {
+    await openSurface('projects');
+    return;
+  }
+  if (act === 'project') {
+    await showProjectDetail(arg);
+    return;
+  }
   if (act === 'capture') {
     setState('working', 'capturing the screen');
     const out = await jpost('/api/vision/capture');
@@ -503,8 +674,22 @@ $('#panel-close').addEventListener('click', () => { $('#panel').hidden = true; }
 for (const btn of $$('#quick button')) {
   btn.addEventListener('click', () => {
     $('#input').value = btn.dataset.quick.trim();
-    $('#input').focus();
+    if (btn.dataset.send === '1' && !sending) {
+      $('#compose').requestSubmit();
+    } else {
+      $('#input').focus();
+    }
   });
+}
+
+async function loadHistory() {
+  try {
+    const r = await jget('/api/chat/history?limit=20');
+    for (const t of r.turns || []) {
+      if (t.operator) say('operator', t.operator);
+      if (t.reply) say('cipher', t.reply);
+    }
+  } catch { /* an empty history is not an error */ }
 }
 
 /* --------------------------------------------------------------- senses */
@@ -542,6 +727,168 @@ $('#camera').addEventListener('click', async () => {
   $('#privacy').textContent = st.enabled || st.privacy_indicator ? 'camera consent on' : 'private';
 });
 
+/* --------------------------------------------------- first-run commissioning */
+let commissionTimer = null;
+
+function briefingHtml(b) {
+  const counts = b.counts || {};
+  const recent = (b.recent_projects || []).slice(0, 4).map((p) => `<li>${esc(p.name)} <span class="meta">${esc(p.type || 'project')} · ${esc(p.branch || 'no branch')} · ${p.dirty ? 'dirty' : 'clean'}${p.ahead ? ` · ${p.ahead} ahead` : ''}</span></li>`).join('');
+  const suggestions = (b.top_suggestions || []).slice(0, 5).map((s) => `<li><span class="pri ${esc(s.priority)}">${esc(s.priority)}</span>${esc(s.title)}<span class="meta">${esc(s.finding)}</span></li>`).join('');
+  return `
+    <h3>${esc(b.headline || 'Initial workstation survey complete.')}</h3>
+    <div class="commission-counts">
+      <span><strong>${counts.projects || 0}</strong> projects</span>
+      <span><strong>${counts.repositories || 0}</strong> repositories</span>
+      <span><strong>${counts.dirty || 0}</strong> dirty</span>
+      <span><strong>${counts.suggestions || 0}</strong> findings</span>
+    </div>
+    ${suggestions ? `<h3>Things I noticed</h3><ul class="commission-list">${suggestions}</ul>` : ''}
+    ${recent ? `<h3>Recently active</h3><ul class="commission-list">${recent}</ul>` : ''}
+    <p class="commission-copy dim">No project was modified or claimed. Everything above is grounded in local discovery evidence observed at ${esc(b.grounding?.registry_generated_at || 'the scan time')}.</p>
+    <div class="commission-actions commission-dismiss">
+      <button data-commission="projects" class="commission-primary">Review projects</button>
+      <button data-commission="suggestions">Show suggestions</button>
+      <button data-commission="close">Close</button>
+    </div>`;
+}
+
+function renderBriefing(b) {
+  const box = $('#commission-briefing');
+  $('#commission-title').textContent = "I've looked around this workstation.";
+  const kicker = document.querySelector('#commission .commission-kicker');
+  if (kicker) kicker.textContent = 'first run · survey complete';
+  document.querySelectorAll('#commission .commission-card > .commission-copy').forEach((el) => { el.hidden = true; });
+  box.innerHTML = briefingHtml(b || {});
+  box.hidden = false;
+  $('#commission-recommended').hidden = true;
+  $('#commission-customize').hidden = true;
+  $('#commission-start').hidden = true;
+  $('#commission-roots-wrap').hidden = true;
+  $('#commission-progress').hidden = true;
+  $('#commission-error').hidden = true;
+  box.querySelectorAll('[data-commission]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const what = btn.dataset.commission;
+      if (what === 'close') {
+        $('#commission').hidden = true;
+        localStorage.setItem('cipher_commission_briefed', '1');
+      } else {
+        $('#commission').hidden = true;
+        localStorage.setItem('cipher_commission_briefed', '1');
+        openSurface(what);
+      }
+    }),
+  );
+  if (!sessionStorage.getItem('cipher_brief_spoken')) {
+    sessionStorage.setItem('cipher_brief_spoken', '1');
+    say('cipher', `${b.headline || 'Survey complete.'} Ask me what I found, which projects need attention, or what I noticed.`);
+  }
+}
+
+function commissionProgress(status) {
+  const phase = status?.progress?.phase || 'starting';
+  const dirs = status?.progress?.directories_scanned || 0;
+  const found = status?.progress?.projects_found || 0;
+  $('#commission-progress').hidden = false;
+  $('#commission-progress-text').textContent = phase === 'stage_a'
+    ? 'Surveying the workstation and tools…'
+    : phase === 'complete'
+      ? `Complete: ${found} projects found.`
+      : `Grounding projects… ${dirs} directories scanned, ${found} projects found.`;
+  const width = phase === 'stage_a' ? 18 : phase === 'complete' ? 100 : Math.min(92, 25 + dirs * 2);
+  $('#commission-bar').style.width = `${width}%`;
+}
+
+async function startCommission(roots = []) {
+  $('#commission-error').hidden = true;
+  $('#commission-recommended').hidden = true;
+  $('#commission-customize').hidden = true;
+  $('#commission-start').hidden = true;
+  $('#commission-roots-wrap').hidden = true;
+  $('#commission-progress').hidden = false;
+  commissionProgress({ progress: { phase: 'stage_a' } });
+  try {
+    await jpost('/api/commission/start', { consent: true, roots });
+    pollCommissionUi();
+  } catch (e) {
+    $('#commission-progress').hidden = true;
+    $('#commission-error').hidden = false;
+    $('#commission-error').textContent = `I could not start the survey: ${e.message || e}`;
+    $('#commission-recommended').hidden = false;
+    $('#commission-customize').hidden = false;
+  }
+}
+
+async function pollCommissionUi() {
+  if (commissionTimer) return;
+  commissionTimer = setInterval(async () => {
+    try {
+      const s = await jget('/api/commission');
+      if (s.status === 'scanning') {
+        commissionProgress(s);
+        return;
+      }
+      clearInterval(commissionTimer);
+      commissionTimer = null;
+      if (s.status === 'complete' && s.briefing) {
+        renderBriefing(s.briefing);
+      } else if (s.status === 'failed') {
+        $('#commission-progress').hidden = true;
+        $('#commission-error').hidden = false;
+        $('#commission-error').textContent = `The survey did not complete: ${s.error || 'unknown reason'}. Nothing was modified.`;
+        $('#commission-recommended').hidden = false;
+        $('#commission-customize').hidden = false;
+      } else if (s.status === 'interrupted') {
+        $('#commission-progress').hidden = true;
+        $('#commission-error').hidden = false;
+        $('#commission-error').textContent = 'A previous survey was interrupted. Start a fresh read-only survey.';
+        $('#commission-recommended').hidden = false;
+        $('#commission-customize').hidden = false;
+      }
+    } catch (e) {
+      clearInterval(commissionTimer);
+      commissionTimer = null;
+      $('#commission-error').hidden = false;
+      $('#commission-error').textContent = `I could not read survey status: ${e.message || e}`;
+    }
+  }, 1200);
+}
+
+async function initCommission() {
+  let s;
+  try { s = await jget('/api/commission'); } catch { return; }
+  if (s.status === 'not_commissioned' || s.status === 'failed' || s.status === 'interrupted') {
+    $('#commission').hidden = false;
+    if (s.status === 'failed') {
+      $('#commission-error').hidden = false;
+      $('#commission-error').textContent = `The last survey did not complete: ${s.error || 'unknown reason'}. Nothing was modified.`;
+    }
+    return;
+  }
+  if (s.status === 'scanning') {
+    $('#commission').hidden = false;
+    commissionProgress(s);
+    pollCommissionUi();
+    return;
+  }
+  if (s.status === 'complete' && !localStorage.getItem('cipher_commission_briefed') && s.briefing) {
+    $('#commission').hidden = false;
+    renderBriefing(s.briefing);
+  }
+}
+
+$('#commission-recommended').addEventListener('click', () => startCommission([]));
+$('#commission-customize').addEventListener('click', () => {
+  $('#commission-roots-wrap').hidden = false;
+  $('#commission-start').hidden = false;
+  $('#commission-customize').hidden = true;
+  $('#commission-roots').focus();
+});
+$('#commission-start').addEventListener('click', () => {
+  const roots = $('#commission-roots').value.split(';').map((s) => s.trim()).filter(Boolean);
+  startCommission(roots);
+});
+
 /* ------------------------------------------------------------------ boot */
 (async () => {
   setState('idle');
@@ -569,6 +916,8 @@ $('#camera').addEventListener('click', async () => {
   } catch { /* ignore */ }
 
   await refreshPanels();
+  await loadHistory();
+  await initCommission();
   setInterval(refreshPanels, 20000);
   $('#input').focus();
 })();

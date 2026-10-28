@@ -84,6 +84,10 @@
         <nav id="quick" aria-label="Quick actions">
           <button data-quick="what can you do">Ask what I can do</button>
           <button data-quick="what's my laptop state">Laptop state</button>
+          <button data-quick="check this repository" data-send="1">Project status</button>
+          <button data-quick="what projects did you find" data-send="1">Projects found</button>
+          <button data-quick="what did you notice that I probably don't know?" data-send="1">What did you notice?</button>
+          <button data-quick="run the sandbox self-test" data-send="1">Sandbox self-test</button>
           <button data-quick="tablet status">Tablet</button>
           <button data-quick="note ">Note something</button>
         </nav>
@@ -139,6 +143,8 @@
 
       <nav id="surfaces" aria-label="Surfaces">
         <button data-surface="workbench">Workbench</button>
+        <button data-surface="projects">Projects</button>
+        <button data-surface="suggestions">Suggestions</button>
         <button data-surface="journal">Journal</button>
         <button data-surface="scratchpad">Scratchpad</button>
         <button data-surface="memories">Memories</button>
@@ -146,6 +152,38 @@
       </nav>
     </footer>
   </div>
+
+  <!-- ------------------------------------------ first-run commissioning -->
+  <aside id="commission" hidden role="dialog" aria-modal="true" aria-labelledby="commission-title">
+    <div class="commission-card">
+      <span class="commission-kicker">first run · local discovery</span>
+      <h2 id="commission-title">I can look around this workstation.</h2>
+      <p class="commission-copy">
+        I can scan for development projects, Git repositories, tools and configuration so I am useful
+        immediately. The scan stays local, is read-only, and does not upload your files. I will not read
+        browser profiles, password stores, credential values, private messages or arbitrary personal files.
+      </p>
+      <p class="commission-copy dim">
+        You can review what I found before enabling deeper project work. Discovery never grants me
+        permission to edit a project.
+      </p>
+      <label class="commission-roots" id="commission-roots-wrap" hidden>
+        <span>Optional discovery roots (semicolon-separated)</span>
+        <input id="commission-roots" placeholder="D:\Projects; C:\Dev" autocomplete="off" />
+      </label>
+      <div class="commission-actions">
+        <button id="commission-recommended" class="commission-primary">Recommended setup</button>
+        <button id="commission-customize">Customize</button>
+        <button id="commission-start" hidden>Start with these roots</button>
+      </div>
+      <div id="commission-progress" class="commission-progress" hidden>
+        <div class="commission-bar"><i id="commission-bar"></i></div>
+        <span id="commission-progress-text">surveying…</span>
+      </div>
+      <div id="commission-error" class="commission-error" hidden></div>
+      <div id="commission-briefing" class="commission-briefing" hidden></div>
+    </div>
+  </aside>
 
   <!-- ------------------------------------------- control-deck overlay -->
   <aside id="deck" hidden role="dialog" aria-modal="false" aria-labelledby="deck-title">

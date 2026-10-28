@@ -65,9 +65,7 @@ function registry() {
     if (p?.name && p?.path) map.set(norm(p.name), { name: p.name, path: p.path });
   }
   const saved = readJson(homePath('state', 'projects.json'), null);
-  const list = Array.isArray(saved?.projects) && saved.projects.length
-    ? saved.projects
-    : ['E:\\pc-manager', 'E:\\covert-engine-r1-vision'];
+  const list = Array.isArray(saved?.projects) ? saved.projects : [];
   for (const entry of list) {
     if (typeof entry === 'string') {
       const name = path.basename(entry).toLowerCase();

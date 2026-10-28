@@ -100,17 +100,36 @@ async function boot() {
   const pidAlive = (pid) => {
     try { process.kill(Number(pid), 0); return true; } catch (e) { return e?.code === 'EPERM'; }
   };
+  const matchingBackendAnswers = async () => {
+    try {
+      const res = await fetch(`http://${HOST}:${PORT}/api/status`, { signal: AbortSignal.timeout(1800) });
+      if (!res.ok) return false;
+      const body = await res.json();
+      return String(body?.home || '').toLowerCase() === String(CIPHER_HOME).toLowerCase();
+    } catch { return false; }
+  };
   try {
     fs.writeFileSync(lockPath, String(process.pid), { flag: 'wx' });
   } catch {
     let holder = null;
-    try { holder = fs.readFileSync(lockPath, 'utf8').trim(); } catch { /* unreadable */ }
-    if (holder && pidAlive(holder)) {
-      console.log(`[cipher] another daemon already holds the lock (pid ${holder}); exiting.`);
+    let lockAgeMs = Number.POSITIVE_INFINITY;
+    try {
+      holder = fs.readFileSync(lockPath, 'utf8').trim();
+      lockAgeMs = Date.now() - fs.statSync(lockPath).mtimeMs;
+    } catch { /* unreadable */ }
+    // A live holder is respected while it is still booting (short grace) or
+    // while its configured API answers with the same home. A reused PID on a
+    // stale lock must not wedge the home forever.
+    if (holder && pidAlive(holder) && lockAgeMs < 120000) {
+      console.log(`[cipher] another daemon is starting (pid ${holder}); exiting.`);
       process.exit(0);
     }
-    // Stale lock from a hard-killed daemon: reclaim it and continue.
-    console.log(`[cipher] stale lock from dead pid ${holder || 'unknown'}; reclaiming.`);
+    if (holder && await matchingBackendAnswers()) {
+      console.log(`[cipher] another daemon already serves this home (pid ${holder}); exiting.`);
+      process.exit(0);
+    }
+    // Stale lock from a hard-killed daemon (or a reused PID): reclaim it.
+    console.log(`[cipher] stale lock from pid ${holder || 'unknown'}; reclaiming.`);
     try { fs.writeFileSync(lockPath, String(process.pid)); } catch { /* raced loser exits below */ }
   }
   const removeLock = () => { try { fs.unlinkSync(lockPath); } catch { /* already gone */ } };

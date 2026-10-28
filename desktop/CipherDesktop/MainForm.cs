@@ -1,0 +1,787 @@
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+namespace CipherDesktop;
+
+internal sealed class MainForm : Form
+{
+    private readonly CipherSettings _settings;
+    private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(4) };
+    private readonly WebView2 _web = new();
+    private readonly Panel _overlay = new();
+    private readonly Label _overlayTitle = new();
+    private readonly Label _overlayDetail = new();
+    private readonly Button _retry = new();
+    private readonly FlowLayoutPanel _overlayBox = new();
+    private readonly StatusStrip _status = new();
+    private readonly ToolStripStatusLabel _backendLabel = new("Backend: starting");
+    private readonly ToolStripStatusLabel _modelLabel = new("Model: starting");
+    private readonly ToolStripStatusLabel _versionLabel = new();
+    private readonly NotifyIcon _tray = new();
+    private readonly System.Windows.Forms.Timer _poll = new() { Interval = 4000 };
+    private readonly object _logLock = new();
+
+    private Process? _backend;
+    private bool _allowClose;
+    private bool _webReady;
+    private bool _navigated;
+    private bool _initializing;
+    private bool _polling;
+    private bool _trayHintShown;
+    private bool _restoring = true;
+    private DateTime _suppressMinimizeUntil = DateTime.UtcNow.AddSeconds(5);
+    private bool? _wasReady;
+
+    public MainForm()
+    {
+        _settings = CipherSettings.Load();
+
+        Text = "Cipher";
+        StartPosition = FormStartPosition.CenterScreen;
+        MinimumSize = new Size(900, 640);
+        Size = new Size(1240, 840);
+        BackColor = Color.FromArgb(5, 13, 24);
+
+        try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); }
+        catch { /* system default */ }
+
+        BuildOverlay();
+        BuildStatus();
+        BuildTray();
+        BuildRoot();
+
+        _poll.Tick += async (_, _) => await PollAsync();
+        _poll.Start();
+        Shown += async (_, _) => await InitializeAsync();
+        Resize += OnResize;
+        FormClosing += OnClosing;
+        Application.ThreadException += (_, e) => AppendLog("thread-ex", e.Exception.ToString());
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            AppendLog("app-ex", e.ExceptionObject?.ToString() ?? "unknown");
+        AppendLog("life", $"MainForm constructed closeToTray={_settings.CloseToTray} minimizeToTray={_settings.MinimizeToTray} backend={_settings.BackendUrl} home={_settings.CipherHome}");
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        _restoring = true;
+        try
+        {
+            // A GUI process launched from a hidden automation host can inherit
+            // a minimized show state. First launch must still be a real,
+            // visible application window.
+            if (WindowState != FormWindowState.Normal) WindowState = FormWindowState.Normal;
+            PerformLayout();
+            if (_web.CoreWebView2 != null) _web.Invalidate();
+            _suppressMinimizeUntil = DateTime.UtcNow.AddSeconds(5);
+        }
+        finally
+        {
+            _restoring = false;
+        }
+    }
+
+    private async Task LogDomStateAsync(CoreWebView2 core)
+    {
+        try
+        {
+            await Task.Delay(2500);
+            const string expression = "JSON.stringify({" +
+                "ready:document.readyState,title:document.title," +
+                "text:(document.body&&document.body.innerText||'').slice(0,300)," +
+                "chamber:!!document.getElementById('chamber')," +
+                "chamberDisplay:document.getElementById('chamber')?getComputedStyle(document.getElementById('chamber')).display:null," +
+                "chamberOpacity:document.getElementById('chamber')?getComputedStyle(document.getElementById('chamber')).opacity:null," +
+                "modal:!!document.getElementById('commission')," +
+                "modalHidden:document.getElementById('commission')?document.getElementById('commission').hidden:null," +
+                "modalDisplay:document.getElementById('commission')?getComputedStyle(document.getElementById('commission')).display:null," +
+                "bodyBg:getComputedStyle(document.body).backgroundColor," +
+                "innerW:window.innerWidth,innerH:window.innerHeight," +
+                "scrollW:document.documentElement.scrollWidth,scrollH:document.documentElement.scrollHeight," +
+                "scripts:[...document.scripts].map(s=>s.src)});";
+            var request = JsonSerializer.Serialize(new { expression, returnByValue = true });
+            var result = await core.CallDevToolsProtocolMethodAsync("Runtime.evaluate", request);
+            AppendLog("dom", result);
+        }
+        catch (Exception ex)
+        {
+            AppendLog("dom-error", ex.Message);
+        }
+    }
+
+    private void BuildRoot()
+    {
+        var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        var content = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(5, 13, 24) };
+        _web.Dock = DockStyle.Fill;
+        _web.Visible = false;
+        content.Controls.Add(_web);
+        _overlay.Dock = DockStyle.Fill;
+        content.Controls.Add(_overlay);
+        _overlay.BringToFront();
+
+        root.Controls.Add(content, 0, 0);
+        root.Controls.Add(_status, 0, 1);
+        Controls.Add(root);
+    }
+
+    private void BuildOverlay()
+    {
+        _overlay.BackColor = Color.FromArgb(5, 13, 24);
+        _overlay.Visible = true;
+
+        _overlayBox.FlowDirection = FlowDirection.TopDown;
+        _overlayBox.WrapContents = false;
+        _overlayBox.AutoSize = true;
+        _overlayBox.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        _overlayBox.Anchor = AnchorStyles.None;
+
+        _overlayTitle.Text = "Cipher";
+        _overlayTitle.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
+        _overlayTitle.ForeColor = Color.FromArgb(225, 245, 250);
+        _overlayTitle.AutoSize = true;
+        _overlayTitle.Margin = new Padding(0, 0, 0, 10);
+
+        _overlayDetail.Text = "Starting the local service…";
+        _overlayDetail.Font = new Font("Segoe UI", 10.5F);
+        _overlayDetail.ForeColor = Color.FromArgb(165, 195, 210);
+        _overlayDetail.AutoSize = true;
+        _overlayDetail.MaximumSize = new Size(640, 0);
+        _overlayDetail.Margin = new Padding(0, 0, 0, 18);
+
+        _retry.Text = "Retry";
+        _retry.AutoSize = true;
+        _retry.Padding = new Padding(16, 5, 16, 5);
+        _retry.FlatStyle = FlatStyle.Flat;
+        _retry.BackColor = Color.FromArgb(18, 70, 84);
+        _retry.ForeColor = Color.FromArgb(220, 250, 255);
+        _retry.Visible = false;
+        _retry.Click += async (_, _) => await InitializeAsync();
+
+        _overlayBox.Controls.Add(_overlayTitle);
+        _overlayBox.Controls.Add(_overlayDetail);
+        _overlayBox.Controls.Add(_retry);
+        _overlay.Controls.Add(_overlayBox);
+        _overlay.Resize += (_, _) => CenterOverlay();
+    }
+
+    private void CenterOverlay()
+    {
+        _overlayBox.Left = Math.Max(0, (_overlay.ClientSize.Width - _overlayBox.Width) / 2);
+        _overlayBox.Top = Math.Max(0, (_overlay.ClientSize.Height - _overlayBox.Height) / 2);
+    }
+
+    private void BuildStatus()
+    {
+        _status.Dock = DockStyle.Fill;
+        _status.SizingGrip = false;
+        _status.BackColor = Color.FromArgb(8, 20, 32);
+        _status.ForeColor = Color.FromArgb(190, 220, 230);
+        _versionLabel.Text = $"Cipher {Application.ProductVersion}";
+        _versionLabel.Spring = true;
+        _versionLabel.TextAlign = ContentAlignment.MiddleRight;
+
+        _status.Items.AddRange(new ToolStripItem[]
+        {
+            _backendLabel,
+            new ToolStripStatusLabel("   |   "),
+            _modelLabel,
+            _versionLabel,
+        });
+    }
+
+    private void BuildTray()
+    {
+        _tray.Icon = Icon ?? SystemIcons.Application;
+        _tray.Text = "Cipher";
+        _tray.Visible = true;
+        _tray.BalloonTipIcon = ToolTipIcon.Info;
+
+        var menu = new ContextMenuStrip();
+        var open = new ToolStripMenuItem("Open Cipher", null, (_, _) => ShowFromTray()) { Font = new Font("Segoe UI", 9F, FontStyle.Bold) };
+        var restart = new ToolStripMenuItem("Restart model provider", null, async (_, _) => await RestartModelAsync());
+        var home = new ToolStripMenuItem("Open Cipher home", null, (_, _) => OpenPath(_settings.CipherHome));
+        var logs = new ToolStripMenuItem("Open logs", null, (_, _) => OpenPath(Path.Combine(_settings.CipherHome, "state")));
+        var about = new ToolStripMenuItem("About Cipher", null, (_, _) => ShowAbout());
+        var exit = new ToolStripMenuItem("Exit Cipher", null, (_, _) => ExitApp());
+        menu.Items.AddRange(new ToolStripItem[]
+        {
+            open, new ToolStripSeparator(), restart, home, logs, about, new ToolStripSeparator(), exit,
+        });
+        _tray.ContextMenuStrip = menu;
+        _tray.DoubleClick += (_, _) => ShowFromTray();
+    }
+
+    private async Task InitializeAsync()
+    {
+        if (_initializing) return;
+        _initializing = true;
+        _retry.Enabled = false;
+        try
+        {
+            ShowOverlay("Cipher", "Starting the local service…", false);
+            await EnsureBackendAsync();
+
+            if (!await WaitForBackendAsync(TimeSpan.FromSeconds(45)))
+            {
+                ShowOverlay(
+                    "Cipher is not answering",
+                    $"The local service did not start. Check {Path.Combine(_settings.CipherHome, "state")} and retry.",
+                    true);
+                UpdateStatus(false, "backend offline");
+                return;
+            }
+
+            if (!_webReady)
+            {
+                // Browser profile state (including localStorage's first-run
+                // flags) is scoped to the Cipher home + backend, not shared by
+                // every test/install on the machine.
+                var profileKey = Convert.ToHexString(
+                    System.Security.Cryptography.SHA256.HashData(
+                        System.Text.Encoding.UTF8.GetBytes($"{_settings.CipherHome}|{_settings.BackendUrl}".ToLowerInvariant())))
+                    .Substring(0, 16).ToLowerInvariant();
+                var userData = Path.Combine(CipherSettings.DirectoryPath, "WebView2", profileKey);
+                Directory.CreateDirectory(userData);
+                AppendLog("web", $"profile={profileKey} userData={userData}");
+                var env = await CoreWebView2Environment.CreateAsync(null, userData);
+                await _web.EnsureCoreWebView2Async(env);
+                await ConfigureWebViewAsync();
+                _webReady = true;
+            }
+
+            _overlay.Visible = false;
+            _web.Visible = true;
+            if (!_navigated)
+            {
+                _web.Source = new Uri(Url("/"));
+                _navigated = true;
+            }
+            else
+            {
+                _web.Reload();
+            }
+            await PollAsync();
+        }
+        catch (Exception ex)
+        {
+            ShowOverlay("Cipher could not start", ex.Message, true);
+            UpdateStatus(false, "startup error");
+        }
+        finally
+        {
+            _initializing = false;
+            _retry.Enabled = true;
+        }
+    }
+
+    private async Task ConfigureWebViewAsync()
+    {
+        var core = _web.CoreWebView2;
+        core.Settings.AreDefaultContextMenusEnabled = false;
+        core.Settings.AreDevToolsEnabled = false;
+        core.Settings.IsStatusBarEnabled = false;
+        core.Settings.IsZoomControlEnabled = true;
+
+        core.WebMessageReceived += (_, e) =>
+        {
+            try { AppendLog("webmsg", e.TryGetWebMessageAsString()); } catch { /* non-string message */ }
+        };
+        await core.AddScriptToExecuteOnDocumentCreatedAsync(@"
+window.addEventListener('error', function (e) {
+  try { window.chrome.webview.postMessage('JS_ERROR: ' + (e.message || e.error) + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0)); } catch (_) {}
+});
+window.addEventListener('unhandledrejection', function (e) {
+  try { window.chrome.webview.postMessage('JS_REJECTION: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)); } catch (_) {}
+});");
+
+        core.NewWindowRequested += (_, e) =>
+        {
+            try
+            {
+                if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri) &&
+                    (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+                {
+                    Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+                }
+            }
+            catch { /* external navigation is best-effort */ }
+            e.Handled = true;
+        };
+
+        core.NavigationStarting += (_, e) => AppendLog("nav", $"starting {e.Uri}");
+        core.DOMContentLoaded += (_, _) => AppendLog("nav", "DOMContentLoaded");
+        core.NavigationCompleted += (_, e) =>
+        {
+            AppendLog("nav", $"completed success={e.IsSuccess} status={e.WebErrorStatus}");
+            if (e.IsSuccess)
+            {
+                if (_web.Visible) _overlay.Visible = false;
+                _ = LogDomStateAsync(core);
+                return;
+            }
+            ShowOverlay("Cipher's interface did not load",
+                $"The window could not load ({e.WebErrorStatus}). The local service is still running; retry.",
+                true);
+        };
+
+        core.ProcessFailed += (_, e) =>
+        {
+            ShowOverlay("Cipher's interface crashed",
+                $"{e.ProcessFailedKind}. Your identity and memory are unaffected. Retry to reload the window.",
+                true);
+        };
+    }
+
+    private async Task EnsureBackendAsync()
+    {
+        var status = await GetJsonAsync("/api/status");
+        if (status.HasValue)
+        {
+            var actualHome = S(status, "home");
+            if (!SamePath(actualHome, _settings.CipherHome))
+            {
+                throw new InvalidOperationException(
+                    $"A different Cipher backend is already listening at {_settings.BackendUrl} with home " +
+                    $"'{actualHome ?? "unknown"}'. This window expects '{_settings.CipherHome}'. " +
+                    "Stop that backend or correct CipherHome in settings; Cipher will not attach to another identity.");
+            }
+            return;
+        }
+        if (!_settings.StartBackend)
+        {
+            throw new InvalidOperationException(
+                $"Cipher's backend is not running and auto-start is disabled. Settings: {CipherSettings.FilePath}");
+        }
+
+        var node = _settings.ResolveNode();
+        var main = Path.Combine(_settings.BackendDir, "src", "main.mjs");
+        if (!File.Exists(main))
+        {
+            throw new FileNotFoundException(
+                $"Cipher backend not found at {main}. Set BackendDir in {CipherSettings.FilePath}.");
+        }
+        if (node != "node.exe" && !File.Exists(node))
+        {
+            throw new FileNotFoundException($"Node runtime not found: {node}. Set NodePath in {CipherSettings.FilePath}.");
+        }
+
+        var psi = new ProcessStartInfo
+        {
+            FileName = node,
+            Arguments = "src/main.mjs",
+            WorkingDirectory = _settings.BackendDir,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+        psi.Environment["CIPHER_HOME"] = _settings.CipherHome;
+        psi.Environment["CIPHER_HOST"] = "127.0.0.1";
+        psi.Environment["CIPHER_PORT"] = _settings.Port.ToString();
+        psi.Environment["CIPHER_PRODUCTION"] = "1";
+        psi.Environment["CIPHER_RESIDENT_PROVIDER"] = _settings.Provider == "covert" ? "covert" : "llama";
+        psi.Environment["CIPHER_LEAN_PROJECTION"] = "1";
+        psi.Environment["CIPHER_BACKEND_ROOT"] = _settings.BackendDir;
+        if (_settings.DiscoveryRoots is { Length: > 0 })
+            psi.Environment["CIPHER_DISCOVERY_ROOTS"] = string.Join(';', _settings.DiscoveryRoots);
+        psi.Environment["CIPHER_LLAMA_PORT"] = (_settings.LlamaPort > 0 ? _settings.LlamaPort : 8800).ToString();
+        if (!string.IsNullOrWhiteSpace(_settings.LlamaServerPath))
+            psi.Environment["CIPHER_LLAMA_SERVER_EXE"] = _settings.LlamaServerPath;
+        if (!string.IsNullOrWhiteSpace(_settings.ModelPath))
+            psi.Environment["CIPHER_LLAMA_MODEL_PATH"] = _settings.ModelPath;
+        if (!string.IsNullOrWhiteSpace(_settings.ModelSha256))
+            psi.Environment["CIPHER_LLAMA_MODEL_SHA256"] = _settings.ModelSha256;
+        if (!string.IsNullOrWhiteSpace(_settings.TemplatePath))
+            psi.Environment["CIPHER_LLAMA_TEMPLATE_PATH"] = _settings.TemplatePath;
+        if (!string.IsNullOrWhiteSpace(_settings.TemplateSha256))
+            psi.Environment["CIPHER_LLAMA_TEMPLATE_SHA256"] = _settings.TemplateSha256;
+
+        _backend = new Process { StartInfo = psi, EnableRaisingEvents = true };
+        _backend.OutputDataReceived += (_, e) => AppendLog("out", e.Data);
+        _backend.ErrorDataReceived += (_, e) => AppendLog("err", e.Data);
+        _backend.Start();
+        _backend.BeginOutputReadLine();
+        _backend.BeginErrorReadLine();
+        await Task.Delay(1200);
+    }
+
+    private async Task<bool> WaitForBackendAsync(TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            if (await BackendUpAsync()) return true;
+            await Task.Delay(1000);
+        }
+        return false;
+    }
+
+    private async Task<bool> BackendUpAsync()
+    {
+        var status = await GetJsonAsync("/api/status");
+        if (!status.HasValue) return false;
+        return SamePath(S(status, "home"), _settings.CipherHome);
+    }
+
+    private static bool SamePath(string? a, string? b)
+    {
+        if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b)) return false;
+        try
+        {
+            var left = Path.GetFullPath(a).TrimEnd('\\', '/');
+            var right = Path.GetFullPath(b).TrimEnd('\\', '/');
+            return string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
+        }
+        catch
+        {
+            return string.Equals(a.TrimEnd('\\', '/'), b.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    private async Task PollAsync()
+    {
+        if (_polling) return;
+        _polling = true;
+        try
+        {
+            var status = await GetJsonAsync("/api/status");
+            var engine = await GetJsonAsync("/api/engine");
+            var backendOk = status.HasValue;
+
+            var provider = S(engine, "provider") ?? S(engine, "system", "service") ?? "provider";
+            // Readiness is strict: the backend's certified-gate + loaded-model
+            // check decides. A reachable port or a stale supervisor flag is
+            // not evidence that the configured model is serving.
+            var ready = B(engine, "ready");
+            var model = S(engine, "models", "loaded", "model_path")
+                ?? S(engine, "system", "engine", "model")
+                ?? S(engine, "supervisor", "model")
+                ?? "model";
+            var reason = S(engine, "reason")
+                ?? S(engine, "gate_reason")
+                ?? S(engine, "supervisor", "reason")
+                ?? (ready ? "" : "NOT_READY");
+            var shortModel = ShortModel(model);
+
+            UpdateStatus(backendOk, ready
+                ? $"{shortModel} · ready"
+                : backendOk ? $"{provider} · {reason}" : "unavailable");
+
+            var trayText = ready
+                ? $"Cipher — {shortModel} ready"
+                : backendOk
+                    ? $"Cipher — model {reason}"
+                    : "Cipher — backend offline";
+            _tray.Text = trayText.Length > 63 ? trayText[..60] + "..." : trayText;
+
+            if (backendOk && _wasReady is bool previous)
+            {
+                if (previous && !ready) Balloon("Cipher model interrupted", $"Recovering: {reason}");
+                else if (!previous && ready) Balloon("Cipher model ready", $"{shortModel} is serving.");
+            }
+            if (backendOk) _wasReady = ready;
+
+            if (backendOk && _webReady && !_web.Visible && _overlay.Visible)
+            {
+                _overlay.Visible = false;
+                _web.Visible = true;
+                if (!_navigated)
+                {
+                    _web.Source = new Uri(Url("/"));
+                    _navigated = true;
+                }
+                else
+                {
+                    _web.Reload();
+                }
+            }
+        }
+        catch { /* status is best-effort; the UI still runs */ }
+        finally { _polling = false; }
+    }
+
+    private void UpdateStatus(bool backendOk, string modelText)
+    {
+        _backendLabel.Text = backendOk ? "Backend: online" : "Backend: offline";
+        _backendLabel.ForeColor = backendOk ? Color.FromArgb(130, 230, 180) : Color.FromArgb(255, 125, 125);
+        _modelLabel.Text = $"Model: {modelText}";
+        _modelLabel.ForeColor = modelText.Contains("ready", StringComparison.OrdinalIgnoreCase)
+            ? Color.FromArgb(130, 230, 180)
+            : Color.FromArgb(255, 210, 125);
+    }
+
+    private async Task<JsonElement?> GetJsonAsync(string path)
+    {
+        try
+        {
+            using var res = await _http.GetAsync(Url(path), HttpCompletionOption.ResponseHeadersRead);
+            if (!res.IsSuccessStatusCode) return null;
+            var text = await res.Content.ReadAsStringAsync();
+            using var doc = JsonDocument.Parse(text);
+            return doc.RootElement.Clone();
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    private static JsonElement? Get(JsonElement? root, params string[] path)
+    {
+        var current = root;
+        foreach (var key in path)
+        {
+            if (current is not JsonElement element ||
+                element.ValueKind != JsonValueKind.Object ||
+                !element.TryGetProperty(key, out var next))
+            {
+                return null;
+            }
+            current = next;
+        }
+        return current;
+    }
+
+    private static string? S(JsonElement? root, params string[] path)
+    {
+        var e = Get(root, path);
+        return e?.ValueKind == JsonValueKind.String ? e.Value.GetString() : null;
+    }
+
+    private static bool B(JsonElement? root, params string[] path)
+    {
+        var e = Get(root, path);
+        return e?.ValueKind == JsonValueKind.True;
+    }
+
+    private static string ShortModel(string model)
+    {
+        try
+        {
+            var name = Path.GetFileName(model);
+            if (name.EndsWith(".gguf", StringComparison.OrdinalIgnoreCase)) name = name[..^5];
+            return name.Length > 32 ? name[..29] + "..." : name;
+        }
+        catch { return "model"; }
+    }
+
+    private string Url(string path) => _settings.BackendUrl.TrimEnd('/') + path;
+
+    private void AppendLog(string stream, string? line)
+    {
+        if (string.IsNullOrWhiteSpace(line)) return;
+        try
+        {
+            lock (_logLock)
+            {
+                var state = Path.Combine(_settings.CipherHome, "state");
+                Directory.CreateDirectory(state);
+                File.AppendAllText(Path.Combine(state, "cipher-desktop.log"),
+                    $"{DateTime.Now:O} [{stream}] {line}{Environment.NewLine}");
+            }
+        }
+        catch { /* logs are best-effort */ }
+    }
+
+    private void ShowOverlay(string title, string detail, bool retry)
+    {
+        _overlayTitle.Text = title;
+        _overlayDetail.Text = detail;
+        _retry.Visible = retry;
+        _overlay.Visible = true;
+        _web.Visible = false;
+        CenterOverlay();
+    }
+
+    private void Balloon(string title, string text)
+    {
+        try
+        {
+            _tray.BalloonTipTitle = title;
+            _tray.BalloonTipText = text;
+            _tray.ShowBalloonTip(2500);
+        }
+        catch { /* notifications may be disabled */ }
+    }
+
+    private void ShowTrayHint(string title, string text)
+    {
+        if (_trayHintShown) return;
+        _trayHintShown = true;
+        Balloon(title, text);
+    }
+
+    private void ShowFromTray()
+    {
+        AppendLog("life", $"ShowFromTray visible={Visible} state={WindowState}");
+        _restoring = true;
+        try
+        {
+            // Restore the window state BEFORE showing. Otherwise Show() can
+            // raise a Minimized resize event, and the tray handler hides the
+            // window again during the programmatic restore.
+            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+            if (!Visible) Show();
+            Activate();
+            Native.SetForegroundWindow(Handle);
+            Native.ShowWindow(Handle, Native.SwRestore);
+            PerformLayout();
+            if (_web.CoreWebView2 != null) _web.Invalidate();
+            _suppressMinimizeUntil = DateTime.UtcNow.AddSeconds(3);
+        }
+        finally
+        {
+            _restoring = false;
+        }
+    }
+
+    private async Task RestartModelAsync()
+    {
+        try
+        {
+            using var res = await _http.PostAsync(
+                Url("/api/engine/restart"),
+                new StringContent("{}", Encoding.UTF8, "application/json"));
+            Balloon("Restart requested", res.IsSuccessStatusCode
+                ? "The provider supervisor is restarting the local model."
+                : $"The service refused the restart (HTTP {(int)res.StatusCode}).");
+            await Task.Delay(800);
+            await PollAsync();
+        }
+        catch (Exception ex)
+        {
+            Balloon("Restart failed", ex.Message);
+        }
+    }
+
+    private void OpenPath(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path) || File.Exists(path))
+            {
+                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            }
+            else
+            {
+                MessageBox.Show(this, $"Not found: {path}", "Cipher", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "Cipher", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
+    private void ShowAbout()
+    {
+        var build = Path.Combine(AppContext.BaseDirectory, "BUILD.json");
+        var buildText = "";
+        try
+        {
+            if (File.Exists(build))
+            {
+                buildText = File.ReadAllText(build);
+                if (buildText.Length > 1800) buildText = buildText[..1800] + "\n…";
+            }
+        }
+        catch { /* optional */ }
+
+        MessageBox.Show(
+            this,
+            $"Cipher {Application.ProductVersion}\n\n" +
+            $"Backend: {_settings.BackendUrl}\n" +
+            $"Backend dir: {_settings.BackendDir}\n" +
+            $"Cipher home: {_settings.CipherHome}\n" +
+            $"Settings: {CipherSettings.FilePath}\n\n" +
+            "Exit Cipher closes this window; the background Cipher service continues by design.\n" +
+            (string.IsNullOrEmpty(buildText) ? "" : $"\nBuild:\n{buildText}"),
+            "About Cipher",
+            MessageBoxButtons.OK,
+            MessageBoxIcon.Information);
+    }
+
+    private void ExitApp()
+    {
+        AppendLog("life", "ExitApp requested");
+        _allowClose = true;
+        _poll.Stop();
+        _tray.Visible = false;
+        Close();
+    }
+
+    private void OnResize(object? sender, EventArgs e)
+    {
+        AppendLog("life", $"Resize state={WindowState} minimizeToTray={_settings.MinimizeToTray} restoring={_restoring}");
+        if (_restoring) return;
+        if (WindowState == FormWindowState.Minimized && _settings.MinimizeToTray)
+        {
+            // Ignore the shell/automation-induced minimize that can arrive just
+            // after startup or a programmatic restore. A real user minimize
+            // after this short grace window still goes to the tray.
+            if (DateTime.UtcNow < _suppressMinimizeUntil)
+            {
+                _restoring = true;
+                try { WindowState = FormWindowState.Normal; }
+                finally { _restoring = false; }
+                return;
+            }
+            Hide();
+            ShowTrayHint("Cipher is still running", "Right-click the tray icon to reopen or exit.");
+        }
+    }
+
+    private void OnClosing(object? sender, FormClosingEventArgs e)
+    {
+        AppendLog("life", $"Closing allow={_allowClose} closeToTray={_settings.CloseToTray} reason={e.CloseReason}");
+        if (!_allowClose && _settings.CloseToTray && e.CloseReason == CloseReason.UserClosing)
+        {
+            e.Cancel = true;
+            Hide();
+            AppendLog("life", "Close cancelled; hidden to tray");
+            ShowTrayHint("Cipher is still running", "Right-click the tray icon to reopen or exit.");
+            return;
+        }
+
+        AppendLog("life", "Closing accepted; disposing tray/http and allowing process exit");
+        _poll.Stop();
+        _tray.Visible = false;
+        _tray.Dispose();
+        _http.Dispose();
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        AppendLog("life", $"FormClosed reason={e.CloseReason}");
+        base.OnFormClosed(e);
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == (int)Program.ShowMessage)
+        {
+            ShowFromTray();
+            return;
+        }
+        if (m.Msg == (int)Program.ExitMessage)
+        {
+            AppendLog("life", "Exit message received");
+            ExitApp();
+            return;
+        }
+        base.WndProc(ref m);
+    }
+}

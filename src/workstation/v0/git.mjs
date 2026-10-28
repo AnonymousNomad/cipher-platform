@@ -51,6 +51,124 @@ export async function status({ repo } = {}) {
   };
 }
 
+export async function topLevel({ repo } = {}) {
+  if (!repo) return null;
+  const r = await exec('git', ['-C', repo, 'rev-parse', '--show-toplevel'], { timeoutMs: 8000 });
+  return r.code === 0 ? r.stdout.trim() : null;
+}
+
+export async function upstream({ repo } = {}) {
+  if (!repo) return { ok: false, error: 'REPO_REQUIRED' };
+  const u = await exec('git', ['-C', repo, 'rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'], { timeoutMs: 8000 });
+  if (u.code !== 0) {
+    return { ok: true, upstream: null, ahead: null, behind: null, reason: 'NO_UPSTREAM' };
+  }
+  const name = u.stdout.trim();
+  const c = await exec('git', ['-C', repo, 'rev-list', '--left-right', '--count', `${name}...HEAD`], { timeoutMs: 10000 });
+  if (c.code !== 0) {
+    return { ok: true, upstream: name, ahead: null, behind: null, reason: 'COUNT_UNAVAILABLE' };
+  }
+  const [behind, ahead] = c.stdout.trim().split(/\s+/).map((n) => Number(n));
+  return { ok: true, upstream: name, ahead: Number.isFinite(ahead) ? ahead : null, behind: Number.isFinite(behind) ? behind : null };
+}
+
+export async function worktrees({ repo } = {}) {
+  if (!repo) return { ok: false, error: 'REPO_REQUIRED' };
+  const r = await exec('git', ['-C', repo, 'worktree', 'list', '--porcelain'], { timeoutMs: 12000 });
+  if (r.code !== 0) return { ok: false, error: r.error || 'WORKTREE_LIST_FAILED', detail: r.stderr };
+  const blocks = r.stdout.split(/\r?\n\r?\n/).filter((b) => b.trim());
+  const trees = blocks.map((block) => {
+    const out = {};
+    for (const line of block.split(/\r?\n/)) {
+      const [key, ...rest] = line.split(' ');
+      const value = rest.join(' ');
+      if (key === 'worktree') out.path = value;
+      else if (key === 'HEAD') out.head = value;
+      else if (key === 'branch') out.branch = value;
+      else if (key === 'bare') out.bare = true;
+      else if (key === 'detached') out.detached = true;
+      else if (key === 'locked') out.locked = value || true;
+    }
+    return out;
+  });
+  return { ok: true, worktrees: trees, count: trees.length };
+}
+
+export async function commonDir({ repo } = {}) {
+  if (!repo) return null;
+  const r = await exec('git', ['-C', repo, 'rev-parse', '--git-common-dir'], { timeoutMs: 8000 });
+  if (r.code !== 0) return null;
+  const value = r.stdout.trim();
+  return path.resolve(repo, value);
+}
+
+export async function trackedFiles({ repo, limit = 5000 } = {}) {
+  if (!repo) return { ok: false, error: 'REPO_REQUIRED' };
+  const r = await exec('git', ['-C', repo, 'ls-files'], { timeoutMs: 20000 });
+  if (r.code !== 0) return { ok: false, error: r.error || 'LS_FILES_FAILED' };
+  const files = r.stdout.split(/\r?\n/).filter(Boolean);
+  return { ok: true, files: files.slice(0, limit), total: files.length, truncated: files.length > limit };
+}
+
+export async function sizeEstimate({ repo } = {}) {
+  if (!repo) return null;
+  const r = await exec('git', ['-C', repo, 'count-objects', '-vH'], { timeoutMs: 12000 });
+  if (r.code !== 0) return null;
+  const out = {};
+  for (const line of r.stdout.split(/\r?\n/)) {
+    const m = line.match(/^([^:]+):\s*(.+)$/);
+    if (m) out[m[1].trim()] = m[2].trim();
+  }
+  return { source: 'git count-objects -vH', ...out };
+}
+
+// Fast discovery variant: normal untracked summarization (not "all"), a
+// bounded timeout, and no claim of success on timeout. Deep tool calls still
+// use status() with the full deterministic view.
+export async function statusFast({ repo, timeoutMs = 8000 } = {}) {
+  if (!repo) return { ok: false, error: 'REPO_REQUIRED' };
+  const head = await exec('git', ['-C', repo, 'rev-parse', 'HEAD'], { timeoutMs: 5000 });
+  if (head.code !== 0) return { ok: false, error: 'NOT_A_REPO', detail: head.stderr };
+  const branch = await exec('git', ['-C', repo, 'rev-parse', '--abbrev-ref', 'HEAD'], { timeoutMs: 5000 });
+  const porcelain = await exec(
+    'git',
+    ['-C', repo, '-c', 'core.untrackedCache=false', 'status', '--porcelain=v1', '--untracked-files=normal'],
+    { timeoutMs },
+  );
+  if (porcelain.code !== 0) return { ok: false, error: porcelain.error || 'STATUS_FAILED', detail: porcelain.stderr };
+  let remote = null;
+  const rem = await exec('git', ['-C', repo, 'remote', 'get-url', 'origin'], { timeoutMs: 5000 });
+  if (rem.code === 0) remote = rem.stdout.trim();
+  const lines = porcelain.stdout.split(/\r?\n/).filter(Boolean);
+  const tracked = lines.filter((l) => !l.startsWith('??'));
+  const untracked = lines.filter((l) => l.startsWith('??'));
+  return {
+    ok: true,
+    repo: path.resolve(repo),
+    head: head.stdout.trim(),
+    branch: branch.stdout.trim(),
+    remote,
+    dirty: tracked.length > 0,
+    tracked_changes: tracked.length,
+    untracked: untracked.length,
+    changes: lines.length,
+    mode: 'FAST_DISCOVERY',
+  };
+}
+
+export async function trackedSecretFiles({ repo, timeoutMs = 8000 } = {}) {
+  if (!repo) return { ok: false, error: 'REPO_REQUIRED' };
+  const r = await exec('git', [
+    '-C', repo, 'ls-files', '--cached', '--',
+    '.env', '*.env', '.npmrc', '.git-credentials',
+    'id_rsa', 'id_ed25519', '*.pem', '*.p12', '*.pfx', '*.key',
+    'credentials*', 'secrets*', 'wallet*',
+  ], { timeoutMs });
+  if (r.code !== 0) return { ok: false, error: r.error || 'LS_FILES_FAILED' };
+  const files = r.stdout.split(/\r?\n/).filter(Boolean);
+  return { ok: true, files: files.slice(0, 100), total: files.length, truncated: files.length > 100 };
+}
+
 export async function diff({ repo, path: p, staged = false } = {}) {
   if (!repo) return { ok: false, error: 'REPO_REQUIRED' };
   const args = ['-C', repo, 'diff'];

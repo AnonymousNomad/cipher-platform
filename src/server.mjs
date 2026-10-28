@@ -11,7 +11,15 @@ import { loadIdentity, updateIdentity } from './identity.mjs';
 import * as memory from './memory.mjs';
 import * as journal from './journal.mjs';
 import * as tasks from './tasks.mjs';
-import { providerHealth, providerSupervisorState, providerName } from './engine/provider.mjs';
+import {
+  providerHealth,
+  providerSupervisorState,
+  providerName,
+  startProviderSupervisor,
+  stopProviderSupervisor,
+} from './engine/provider.mjs';
+import { recentChatTurns } from './session.mjs';
+import * as commission from './discovery/commission.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
 import { resolveTools, resolveManuals } from './workshop/resolver.mjs';
@@ -145,6 +153,46 @@ async function api(req, res, url) {
     });
   }
 
+  // ------------------------------------------------------- commissioning
+  // First-run discovery is a local, read-only process. Starting it requires an
+  // explicit consent flag; it never mutates a project and never publishes
+  // source or credentials. The UI polls this status while Stage A/B run.
+  if (p === '/api/commission' && req.method === 'GET') {
+    return sendJson(res, 200, commission.commissionStatus());
+  }
+  if (p === '/api/commission/start' && req.method === 'POST') {
+    const body = await readBody(req);
+    try {
+      return sendJson(res, 200, commission.startCommission({
+        roots: body.roots || [],
+        consent: body.consent === true,
+        reason: body.reason || 'first-run',
+      }));
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: e.code || 'COMMISSION_START_FAILED', detail: String(e.message || e) });
+    }
+  }
+  if (p === '/api/commission/refresh' && req.method === 'POST') {
+    const body = await readBody(req);
+    try {
+      return sendJson(res, 200, commission.refreshCommission({ roots: body.roots || null }));
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: e.code || 'COMMISSION_REFRESH_FAILED', detail: String(e.message || e) });
+    }
+  }
+  if (p === '/api/commission/briefing' && req.method === 'GET') {
+    return sendJson(res, 200, { ok: true, briefing: commission.getBriefing() });
+  }
+  if (p === '/api/projects' && req.method === 'GET') {
+    return sendJson(res, 200, commission.getProjects({ q: q.get('q') }));
+  }
+  if (p === '/api/projects/detail' && req.method === 'GET') {
+    return sendJson(res, 200, commission.getProjectDetail(q.get('q')));
+  }
+  if (p === '/api/initiative' && req.method === 'GET') {
+    return sendJson(res, 200, commission.getInitiative());
+  }
+
   if (p === '/api/identity') {
     if (req.method === 'GET') return sendJson(res, 200, loadIdentity());
     return sendJson(res, 200, updateIdentity(await readBody(req)));
@@ -200,6 +248,16 @@ async function api(req, res, url) {
     return sendJson(res, 200, {
       provider: providerName(),
       ...(await providerHealth()),
+      supervisor: providerSupervisorState(),
+    });
+  }
+  if (p === '/api/engine/restart' && req.method === 'POST') {
+    await opBody(req);
+    stopProviderSupervisor();
+    startProviderSupervisor();
+    return sendJson(res, 200, {
+      ok: true,
+      provider: providerName(),
       supervisor: providerSupervisorState(),
     });
   }
@@ -486,6 +544,10 @@ async function api(req, res, url) {
   if (p === '/api/authority/revoke' && req.method === 'POST') {
     const body = await readBody(req);
     return sendJson(res, 200, authority.revoke(body.name, body.scope));
+  }
+
+  if (p === '/api/chat/history' && req.method === 'GET') {
+    return sendJson(res, 200, { turns: recentChatTurns(Number(q.get('limit') || 20)) });
   }
 
   if (p === '/api/chat' && req.method === 'POST') {

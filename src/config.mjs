@@ -26,4 +26,6 @@ export const DEFAULT_MODEL = process.env.CIPHER_MODEL || 'LFM3-1.7B-Q4_K_M';
 export const COVERT_VISION_EXE =
   process.env.COVERT_VISION_EXE || 'E:\\covert-engine-r1-vision\\target\\debug\\covert-vision.exe';
 
+export const BACKEND_ROOT = process.env.CIPHER_BACKEND_ROOT || ROOT;
+
 export const VERSION = '0.1.0';

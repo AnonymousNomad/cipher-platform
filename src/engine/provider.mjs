@@ -1,3 +1,4 @@
+import path from 'node:path';
 import * as covertClient from './covert-client.mjs';
 import { certifiedEngineGate } from './certified-gate.mjs';
 import {
@@ -55,21 +56,49 @@ export async function providerHealth() {
         total_slots: p.body.total_slots,
       }
     : null;
+  const loadedPath = loaded?.model_path || loaded?.model_alias || null;
+  const expectedPath = LLAMA_MODEL_PATH;
+  const modelMatch = Boolean(loadedPath) && path.resolve(String(loadedPath)).toLowerCase() === path.resolve(String(expectedPath)).toLowerCase();
+  const gate = await certifiedLlamaGate().catch((e) => ({
+    certified: false,
+    reason: `GATE_ERROR:${String(e?.message || e)}`,
+  }));
+  // A stale gate cache must never outlive a dead/unreachable server. Certified
+  // is a present-tense claim about the running provider.
+  const certified = Boolean(h.reachable && h.ready && modelMatch && gate.certified);
+  const ready = certified;
+  const reason = !h.reachable
+    ? 'UNREACHABLE'
+    : !h.ready
+      ? (h.reason || 'NOT_READY')
+      : !modelMatch
+        ? `MODEL_PATH_MISMATCH:${loadedPath || 'unknown'}`
+        : !gate.certified
+          ? (gate.reason || 'CERTIFIED_GATE_REFUSED')
+          : null;
+  const gateReason = certified ? 'CERTIFIED' : reason;
 
   return {
     reachable: h.reachable,
-    ready: h.ready,
+    ready,
+    certified,
+    gate_reason: gateReason,
     provider: 'llama-server',
-    reason: h.reason,
+    reason,
     system: {
       service: 'llama-server',
       mode: 'loopback OpenAI-compatible resident provider',
       loopback_only: true,
       engine: {
         build_id: LLAMA_RUNTIME_LABEL,
-        model: LLAMA_MODEL_PATH,
-        model_loaded: h.ready,
-        session_phase: h.ready ? 'READY' : 'LOADING',
+        // Report what is actually loaded, never a configured path by itself.
+        model: loadedPath || expectedPath,
+        expected_model: expectedPath,
+        model_loaded: ready,
+        model_match: modelMatch,
+        session_phase: ready ? 'READY' : 'NOT_READY',
+        certified,
+        gate_reason: gateReason,
       },
       config: { ctx_len: LLAMA_CTX },
       execution: {

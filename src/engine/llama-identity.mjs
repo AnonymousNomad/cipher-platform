@@ -7,6 +7,7 @@
 // -> Authority -> Admission).
 
 import path from 'node:path';
+import { CIPHER_HOME } from '../config.mjs';
 
 export const LLAMA_PORT = Number(process.env.CIPHER_LLAMA_PORT || 8800);
 export const LLAMA_HOST = process.env.CIPHER_LLAMA_HOST || '127.0.0.1';
@@ -47,7 +48,7 @@ export const LLAMA_THREADS = Number(process.env.CIPHER_LLAMA_THREADS || 8);
 
 export const LLAMA_API_KEY_FILE =
   process.env.CIPHER_LLAMA_API_KEY_FILE ||
-  'E:\\CipherHome\\state\\llama-api-key';
+  path.join(CIPHER_HOME, 'state', 'llama-api-key');
 
 // 8192 tokens * 24,576 bytes/token for the LFM3 tri-hybrid KV geometry
 // (24 layers, 4 KV heads, head_dim 128, f16 K/V).
