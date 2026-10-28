@@ -1,7 +1,8 @@
-// Runtime acceptance for the Collaborator Assessment, private letter gate and
+// Runtime acceptance for the Collaborator Assessment, letter-gate mechanics and
 // EARS UI path. Uses an isolated C: home and a seeded, read-only registry; no
-// operator memory or project is touched. The private letter is opened in the
-// browser only to verify hash-preserved text and is never written to evidence.
+// operator memory or project is touched. The display test uses a clearly
+// labelled synthetic fixture, because the real personal letter is
+// PENDING_OPERATOR_APPROVAL and must not be displayed.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -13,10 +14,28 @@ const require = createRequire(import.meta.url);
 const PW = 'E:/nodejs/node-v26.4.0-win-x64/node_modules/@playwright/cli/node_modules/playwright-core';
 const { chromium } = require(PW);
 
-const letterPath = 'C:\\NomadicLabs\\control-plane\\private\\barry\\LETTER_FROM_NOMAD_APPROVED.md';
-const manifestPath = 'C:\\NomadicLabs\\control-plane\\private\\barry\\letter-manifest.json';
-const expectedSha = 'b4570345c98626b3cef592c5567aa0d7a849a851e190487fec51d5484f233f9a';
-const letterBuf = fs.readFileSync(letterPath);
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-assessment-ui-'));
+fs.mkdirSync(path.join(home, 'state'), { recursive: true });
+
+const letterPath = path.join(home, 'synthetic-letter.md');
+const manifestPath = path.join(home, 'synthetic-letter-manifest.json');
+const letterBytes = Buffer.from(
+  '# Synthetic Gate Fixture\n\nThis synthetic fixture verifies the gated display path. It is not the personal letter.\n',
+  'utf8',
+);
+const expectedSha = crypto.createHash('sha256').update(letterBytes).digest('hex');
+const letterBuf = letterBytes;
+fs.writeFileSync(letterPath, letterBytes);
+fs.writeFileSync(manifestPath, JSON.stringify({
+  source: letterPath,
+  sha256: expectedSha,
+  bytes: letterBytes.length,
+  approved: true,
+  release_status: 'OPERATOR_APPROVED',
+  private: true,
+  test_fixture: true,
+  approval_note: 'Synthetic implementation-test fixture; not the personal letter.',
+}, null, 2), 'utf8');
 // A runtime-derived sentinel: the test never stores private letter wording in
 // the repository, but can still prove that wording does not leak into status,
 // logs, or chat.
@@ -25,8 +44,6 @@ const privateNeedle = letterBuf.toString('utf8')
   .map((line) => line.trim())
   .find((line) => line.length >= 40)?.slice(0, 40) || 'PRIVATE_LETTER_CONTENT';
 
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-assessment-ui-'));
-fs.mkdirSync(path.join(home, 'state'), { recursive: true });
 const project = (name, git = {}) => ({
   project_id: name,
   name,

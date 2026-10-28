@@ -85,8 +85,11 @@ $build = [ordered]@{
         file = 'LFM3-1.7B-Q4_K_M.gguf'
         sha256 = '3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4'
         license = 'LFM Open License v1.0'
+        license_notes = 'Commercial use is conditional on the licensor revenue threshold; redistribution requires license/notice compliance. Not legal advice.'
         role = 'primary resident'
         fallback = 'Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf (certified Covert engine; sha256 3da3afe6cf5c674ac195803ea0dd6fee7e1c228c2105c1ce8c66890d1d4ab460)'
+        fallback_license = 'Qwen Research License Agreement (non-commercial without a separate license)'
+        selection_policy = 'Per-collaborator model profile; explicit selection; no automatic download or purchase; weights remain external. Confirm license eligibility before commercial/DoD use.'
     }
     runtime = [ordered]@{
         provider = 'llama.cpp'

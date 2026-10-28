@@ -605,11 +605,15 @@ const LOADERS = {
     ].join('');
   },
 
-  async letter() {    const s = await jget('/api/edition/letter');
+  async letter() {
+    const s = await jget('/api/edition/letter');
     if (!s.eligible) {
-      const why = s.reason || 'The approved private letter is not available yet.';
+      const why = s.reason === 'LETTER_PENDING_OPERATOR_APPROVAL'
+        ? 'The personal letter is preserved byte-for-byte, but its final wording is PENDING_OPERATOR_APPROVAL. It will not display or leave Cipher until the operator signs off.'
+        : (s.reason || 'The approved private letter is not available yet.');
       return `<div class="empty">${esc(why)}</div><div class="group"><h3>Gate</h3>${[
         row('Edition', esc(s.edition || 'operator'), s.edition === 'barry'),
+        row('Approval', esc(s.approval_status || 'not recorded'), s.approval_status === 'OPERATOR_APPROVED'),
         row('Assessment', esc(s.assessment?.assessment_status || 'not complete'), s.assessment?.complete === true),
         row('Projects assessed', String(s.assessment?.projects || 0), (s.assessment?.projects || 0) > 0),
         row('Recommendations', String(s.assessment?.recommendations || 0), (s.assessment?.recommendations || 0) > 0),
@@ -619,6 +623,7 @@ const LOADERS = {
     return `<div class="group"><h3>Private approved letter</h3>
       <p class="commission-copy">The approved letter is ready. I am showing the gate only. Open it when you choose; it is not stored in chat or memory.</p>
       ${row('Edition', 'private Barry edition', true)}
+      ${row('Approval', esc(s.approval_status || 'approved'), true)}
       ${row('Assessment', `complete · revision ${s.assessment?.assessment_revision || s.assessment?.revision || 'current'}`, true)}
       ${row('Wording', 'preserved byte-for-byte', true)}
       ${actions([{ act: 'letter-read', label: 'Open the approved letter' }])}

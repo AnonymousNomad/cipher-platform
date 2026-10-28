@@ -27,6 +27,7 @@ function readManifest() {
       sha256: String(j.sha256 || '').toLowerCase() || null,
       bytes: Number(j.bytes) || null,
       approved: j.approved === true,
+      release_status: j.release_status ? String(j.release_status).toUpperCase() : null,
       private: j.private === true,
     };
   } catch { return null; }
@@ -82,8 +83,11 @@ export function letterStatus() {
   if (!source) {
     return { available: false, eligible: false, edition: EDITION, reason: 'LETTER_NOT_CONFIGURED', assessment: gate, private: true, wording_preserved: true };
   }
-  if (manifest && (!manifest.approved || !manifest.private)) {
-    return { available: false, eligible: false, edition: EDITION, reason: 'LETTER_MANIFEST_NOT_PRIVATE_APPROVED', assessment: gate, private: true, wording_preserved: true };
+  if (!manifest) {
+    return { available: false, eligible: false, edition: EDITION, reason: 'LETTER_APPROVAL_MANIFEST_REQUIRED', assessment: gate, private: true, wording_preserved: true };
+  }
+  if (!manifest.private) {
+    return { available: false, eligible: false, edition: EDITION, reason: 'LETTER_MANIFEST_NOT_PRIVATE', assessment: gate, private: true, wording_preserved: true };
   }
   const actual = hashFile(source);
   if (actual.error) {
@@ -91,6 +95,20 @@ export function letterStatus() {
   }
   if (!expected || actual.sha256 !== expected) {
     return { available: false, eligible: false, edition: EDITION, reason: 'LETTER_HASH_MISMATCH', bytes: actual.bytes, assessment: gate, private: true, wording_preserved: true };
+  }
+  if (manifest.release_status !== 'OPERATOR_APPROVED' || !manifest.approved) {
+    return {
+      available: true,
+      eligible: false,
+      edition: EDITION,
+      reason: 'LETTER_PENDING_OPERATOR_APPROVAL',
+      approval_status: manifest.release_status || 'PENDING_OPERATOR_APPROVAL',
+      bytes: actual.bytes,
+      sha256_matches: true,
+      assessment: gate,
+      private: true,
+      wording_preserved: true,
+    };
   }
   if (!gate.complete) {
     return { available: true, eligible: false, edition: EDITION, reason: gate.reason, bytes: actual.bytes, sha256_matches: true, assessment: gate, private: true, wording_preserved: true };
@@ -100,12 +118,13 @@ export function letterStatus() {
     eligible: true,
     edition: EDITION,
     reason: null,
+    approval_status: 'OPERATOR_APPROVED',
     bytes: actual.bytes,
     sha256_matches: true,
     assessment: gate,
     private: true,
     wording_preserved: true,
-    note: 'Approved private letter is eligible only after a completed assessment from this Barry workspace.',
+    note: 'Operator-approved private letter is eligible only after a completed assessment from this Barry workspace.',
   };
 }
 

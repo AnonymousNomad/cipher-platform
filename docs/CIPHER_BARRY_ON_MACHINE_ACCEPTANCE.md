@@ -102,14 +102,18 @@ no silent cloud egress.
 
 ## G. Private letter gate
 
-1. Return only after the real assessment is complete and recommendations exist.
-2. Open the letter entry, read it, and verify the byte count/hash shown by
+1. Do not open the letter while its manifest release status is
+   `PENDING_OPERATOR_APPROVAL`. That is the current state.
+2. If and only if the operator has explicitly changed the approval status to
+   `OPERATOR_APPROVED` and the assessment is complete with recommendations:
+   open the letter entry, read it, and verify the byte count/hash shown by
    Cipher matches the approved private asset.
 3. Confirm it can be reread.
 4. Do not screenshot it, paste it into chat, save it to the repository, or send
    it to a third party.
 
-If the assessment is blocked, leave the letter queued and report the blocker.
+If the assessment is blocked or approval is pending, leave the letter queued
+and report the blocker. No assessment result grants approval.
 
 ## H. Evidence to return
 

@@ -26,9 +26,11 @@ of downloading one. Installation is per-user under
 4. Cipher recommends model routes and project actions from what it actually
    found. It does not download a model, purchase access, or treat an installed
    CLI or environment-variable name as proof of API access.
-5. The private letter is gated. It appears only after a completed assessment
-   from this authorized workspace, and it can be reopened from the **Letter**
-   surface. It is never placed in chat, memory, logs or screenshots.
+5. The private letter is gated by both a completed assessment and explicit
+   operator approval. Its current release status is
+   `PENDING_OPERATOR_APPROVAL`, so it must not appear even after a successful
+   assessment. When approved by the operator it can be reopened from the
+   **Letter** surface; never screenshot, publish, or send it.
 
 ## 3. If first run is incomplete
 

@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-28
 **Base checkpoint:** `5bc12fc` (assessment + EARS)
-**Barry RC1:** NOT CREATED. No public release, no distribution, no letter delivery.
+**Barry RC1:** NOT CREATED. No public release, no distribution, no letter delivery. The personal letter is `PENDING_OPERATOR_APPROVAL`; tests use a labelled synthetic fixture for display-path evidence.
 
 ## Model onboarding and personalized configuration
 
@@ -40,9 +40,10 @@
 | `node scripts/cyber-sop-adapter-tests.mjs` | CYBER_SOP_ADAPTER_ACCEPTED — 17/17 |
 | `node scripts/cyber-sop-ui-acceptance.mjs` | CYBER_SOP_UI_ACCEPTED — 13/13 |
 | `node scripts/first-run-empty-acceptance.mjs` | FIRST_RUN_EMPTY_ACCEPTED — 20/20 |
-| `node scripts/first-run-letter-acceptance.mjs` | FIRST_RUN_LETTER_ACCEPTED — 13/13; real Git fixture → assessment → recommendations → exact gated letter |
+| `node scripts/first-run-letter-acceptance.mjs` | FIRST_RUN_LETTER_ACCEPTED — 13/13; real Git fixture → assessment → recommendations → exact gated synthetic letter fixture |
 | `node scripts/edition-gate-tests.mjs` | EDITION_GATE_ACCEPTED — 5/5; marker/env precedence and invalid-marker fallback |
 | `dotnet build desktop/CipherDesktop/CipherDesktop.csproj -c Release` | Build succeeded, 0 warnings/errors |
+| `node scripts/letter-pending-acceptance.mjs` | Real letter correctly refused as `LETTER_PENDING_OPERATOR_APPROVAL` even with a complete assessment |
 | `node scripts/resident-projection-tests.mjs` | 15 passed |
 | `node scripts/resident-loop-tests.mjs` | 61 passed; live projection still fits the 8k context |
 | `node scripts/stage3-assignment-tests.mjs` | 35 passed |

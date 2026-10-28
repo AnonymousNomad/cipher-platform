@@ -1,6 +1,7 @@
 // Full first-run orchestration acceptance with a real Git fixture:
 // consent -> discovery -> completed assessment/recommendation -> exact gated
-// letter, without putting the letter in screenshots or chat.
+// synthetic letter fixture. The real personal letter is PENDING_OPERATOR_APPROVAL
+// and is not displayed by this test.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,13 +13,27 @@ const require = createRequire(import.meta.url);
 const PW = 'E:/nodejs/node-v26.4.0-win-x64/node_modules/@playwright/cli/node_modules/playwright-core';
 const { chromium } = require(PW);
 
-const letterPath = 'C:\\NomadicLabs\\control-plane\\private\\barry\\LETTER_FROM_NOMAD_APPROVED.md';
-const manifestPath = 'C:\\NomadicLabs\\control-plane\\private\\barry\\letter-manifest.json';
-const expectedSha = 'b4570345c98626b3cef592c5567aa0d7a849a851e190487fec51d5484f233f9a';
-const letterBuf = fs.readFileSync(letterPath);
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-first-run-letter-'));
+const letterPath = path.join(home, 'synthetic-letter.md');
+const manifestPath = path.join(home, 'synthetic-letter-manifest.json');
+const letterBuf = Buffer.from(
+  '# Synthetic First-Run Letter Fixture\n\nThis fixture verifies the gated first-run path and is not the personal letter.\n',
+  'utf8',
+);
+const expectedSha = crypto.createHash('sha256').update(letterBuf).digest('hex');
+fs.writeFileSync(letterPath, letterBuf);
+fs.writeFileSync(manifestPath, JSON.stringify({
+  source: letterPath,
+  sha256: expectedSha,
+  bytes: letterBuf.length,
+  approved: true,
+  release_status: 'OPERATOR_APPROVED',
+  private: true,
+  test_fixture: true,
+  approval_note: 'Synthetic implementation-test fixture; not the personal letter.',
+}, null, 2), 'utf8');
 const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 
-const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-first-run-letter-'));
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-first-run-repo-'));
 const repo = path.join(root, 'fixture-project');
 fs.mkdirSync(repo, { recursive: true });
