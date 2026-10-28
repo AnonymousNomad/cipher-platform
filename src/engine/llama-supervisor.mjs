@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { exec } from '../workstation/v0/proc.mjs';
 import { health, props } from './llama-client.mjs';
 import { llamaAdmission } from './llama-admission.mjs';
@@ -279,8 +279,16 @@ export function stopLlamaSupervisor() {
   timer = null;
   const pid = child?.pid ?? state.pid;
   if (pid) {
+    // The server may be an adopted listener (child is null). Kill by the
+    // recorded pinned PID synchronously; an async taskkill can be lost when
+    // the daemon immediately calls process.exit(), leaving a resident model.
+    try { process.kill(Number(pid)); } catch { /* already gone */ }
     try {
-      spawn('taskkill.exe', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+      spawnSync('taskkill.exe', ['/PID', String(pid), '/T', '/F'], {
+        windowsHide: true,
+        stdio: 'ignore',
+        timeout: 5000,
+      });
     } catch { /* already gone */ }
   }
   child = null;
