@@ -28,6 +28,7 @@
 - `FIRST_RUN_EMPTY_ACCEPTED` — 20/20; no projects → no assessment/letter/model invention.
 - `FIRST_RUN_LETTER_ACCEPTED` — 13/13; a real Git fixture produced a complete assessment, three recommendations, and the exact letter only behind the gate.
 - Assessment/EARS regressions still pass: 25/25 UI, assessment/letter unit suites, EARS 12/12.
+- Existing regressions remain green: resident projection 15/15, resident loop 61/61 (projection still fits 8k), assignment 35/35, desktop 14/14.
 
 ## Truthful limitations
 

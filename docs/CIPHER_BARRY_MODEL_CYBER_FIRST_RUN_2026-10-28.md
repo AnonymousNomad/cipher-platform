@@ -40,6 +40,10 @@
 | `node scripts/cyber-sop-ui-acceptance.mjs` | CYBER_SOP_UI_ACCEPTED — 13/13 |
 | `node scripts/first-run-empty-acceptance.mjs` | FIRST_RUN_EMPTY_ACCEPTED — 20/20 |
 | `node scripts/first-run-letter-acceptance.mjs` | FIRST_RUN_LETTER_ACCEPTED — 13/13; real Git fixture → assessment → recommendations → exact gated letter |
+| `node scripts/resident-projection-tests.mjs` | 15 passed |
+| `node scripts/resident-loop-tests.mjs` | 61 passed; live projection still fits the 8k context |
+| `node scripts/stage3-assignment-tests.mjs` | 35 passed |
+| `node scripts/desktop-tests.mjs` | 14 passed |
 | `dotnet run --project tests/Phase2.Tests --configuration Release` | 10/10 passed |
 | `dotnet run --project tests/Phase3.Tests --configuration Release` | 14 passed, then DPAPI environment denial; 9 not executed |
 
