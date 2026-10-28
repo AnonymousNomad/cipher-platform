@@ -41,6 +41,7 @@ check('external key presence is unverified and leaked?', first.external_candidat
 check('credential value is not serialized', !JSON.stringify(first).includes('sk-model-profile-test-must-not-leak'));
 
 const route = first.routes[0];
+const profileModule = pathToFileURL(path.resolve('src/models/profile.mjs')).href;
 if (route.can_activate) {
   assert.throws(() => profileMod.selectModelRoute({ route_id: route.route_id }), /SELECTION_CONFIRMATION_REQUIRED|confirmation/i);
   assert.throws(() => profileMod.selectModelRoute({ route_id: route.route_id, confirm: true }), /LICENSE_ACKNOWLEDGEMENT_REQUIRED|acknowledgement/i);
@@ -55,7 +56,6 @@ if (route.can_activate) {
   check('verification did not change authority or mutate projects', verified.policy.grants_authority === false && verified.policy.mutates_projects === false);
 
   const bootModule = pathToFileURL(path.resolve('src/models/boot-selection.mjs')).href;
-  const profileModule = pathToFileURL(path.resolve('src/models/profile.mjs')).href;
   const childCode = `import { selectionBoot } from ${JSON.stringify(bootModule)}; const { modelProfileStatus } = await import(${JSON.stringify(profileModule)}); const s = modelProfileStatus(); console.log(JSON.stringify({ boot: selectionBoot, status: s.status, selected: s.selected_route?.status, provider: process.env.CIPHER_RESIDENT_PROVIDER, model: process.env.CIPHER_LLAMA_MODEL_PATH }));`;
   const child = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', childCode], {
     encoding: 'utf8',
@@ -68,23 +68,36 @@ if (route.can_activate) {
 }
 
 process.env.CIPHER_COLLABORATOR_ID = 'someone-else';
-const crossed = profileMod.modelProfileStatus();
+const crossed = (() => {
+  const code = `const m = await import(${JSON.stringify(profileModule)}); console.log(JSON.stringify({ status: m.modelProfileStatus().status }));`;
+  return JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code], {
+    encoding: 'utf8',
+    env: { ...process.env, CIPHER_HOME: home, CIPHER_EDITION: 'operator', CIPHER_COLLABORATOR_ID: 'someone-else' },
+  }).trim());
+})();
 check('profile refuses a different collaborator subject', crossed.status === 'SUBJECT_CHANGED');
 process.env.CIPHER_COLLABORATOR_ID = 'operator';
 
-process.env.CIPHER_EDITION = 'barry';
-process.env.CIPHER_COLLABORATOR_ID = 'barry';
-process.env.CIPHER_LLAMA_SERVER_EXE = path.join(home, 'missing-llama-server.exe');
-process.env.CIPHER_LLAMA_MODEL_PATH = path.join(home, 'missing.gguf');
-process.env.CIPHER_LLAMA_TEMPLATE_PATH = path.join(home, 'missing.jinja');
-process.env.COVERT_ENGINE_EXE = path.join(home, 'missing-engine.exe');
-process.env.COVERT_ENGINE_MODEL = path.join(home, 'missing-qwen.gguf');
-process.env.COVERT_ENGINE_TOKENIZER = path.join(home, 'missing-tokenizer.json');
-const empty = await profileMod.refreshModelProfile({ hardware });
-check('Barry edition without assets makes no operator assumption', empty.routes.every((r) => r.can_activate === false), empty.routes.map((r) => r.status).join(','));
+const barryCode = `const m = await import(${JSON.stringify(profileModule)}); const p = await m.refreshModelProfile({ hardware: ${JSON.stringify(hardware)}, aiTools: [] }); let selectionRefused = false; try { m.selectModelRoute({ route_id: 'lfm3-certified', confirm: true, acknowledge_license: true }); } catch { selectionRefused = true; } console.log(JSON.stringify({ can: p.routes.map((r) => r.can_activate), statuses: p.routes.map((r) => r.status), recommendation: p.recommendation, selected: p.selected_route, selectionRefused, candidates: p.candidate_models.every((x) => x.can_activate === false) }));`;
+const empty = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', barryCode], {
+  encoding: 'utf8',
+  env: {
+    ...process.env,
+    CIPHER_HOME: home,
+    CIPHER_EDITION: 'barry',
+    CIPHER_COLLABORATOR_ID: 'barry',
+    CIPHER_LLAMA_SERVER_EXE: path.join(home, 'missing-llama-server.exe'),
+    CIPHER_LLAMA_MODEL_PATH: path.join(home, 'missing.gguf'),
+    CIPHER_LLAMA_TEMPLATE_PATH: path.join(home, 'missing.jinja'),
+    COVERT_ENGINE_EXE: path.join(home, 'missing-engine.exe'),
+    COVERT_ENGINE_MODEL: path.join(home, 'missing-qwen.gguf'),
+    COVERT_ENGINE_TOKENIZER: path.join(home, 'missing-tokenizer.json'),
+  },
+}).trim());
+check('Barry edition without assets makes no operator assumption', empty.can.every((x) => x === false), empty.statuses.join(','));
 check('no runnable route is stated honestly', empty.recommendation.route_id === null && empty.recommendation.why.includes('No runnable local brain route'));
-check('no selection is possible without assets', (() => { try { profileMod.selectModelRoute({ route_id: 'lfm3-certified', confirm: true, acknowledge_license: true }); return false; } catch { return true; } })());
-check('candidate models are not silently activated', empty.candidate_models.every((m) => m.can_activate === false));
+check('no selection is possible without assets', empty.selectionRefused === true);
+check('candidate models are not silently activated', empty.candidates === true);
 
 const failed = checks.filter((c) => !c.ok);
 fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
