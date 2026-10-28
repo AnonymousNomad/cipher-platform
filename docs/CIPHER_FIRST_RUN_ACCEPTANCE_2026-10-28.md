@@ -3,7 +3,7 @@
 Date: 2026-10-28
 Worker: DeepSeek (Cipher, `E:\pc-manager`)
 Pre-checkpoint base: `5eac914` (plus this acceptance worktree)
-Final checkpoint: this commit (exact SHA in git log and the release receipt)
+Final checkpoint: `57a2591` (acceptance commit `390f373`; packaging/zip and provider-shutdown fixes follow)
 Verdict: **CIPHER_FIRST_RUN_COMMISSIONING_ACCEPTED** for the software/first-run gate.
 `CIPHER_BARRY_RC1` is **not issued**: Barry's edition has not been packaged, and a physically
 separate Windows user/hostname clean-machine run remains to be done before distribution.
@@ -163,10 +163,15 @@ Not tested / unresolved:
 
 ## 5. Final artifact
 
-- Installer/package: `desktop/dist/Cipher-1.0.0-win-x64.zip` (rebuilt after this checkpoint).
-- SHA-256: recorded in `docs/CIPHER_DESKTOP_RELEASE_RECEIPT_2026-10-28.md`.
-- Version/build identity: Cipher 1.0.0 + source revision; model/runtime pins in `BUILD.json`.
-- Source checkpoint: this commit.
+- Installer/package: `desktop/dist/Cipher-1.0.0-win-x64.zip` (rebuilt from `57a2591`).
+- SHA-256: `646c6bfc4447307cb36d8873b42bdf826208daa83243c7c44a47e870b04c590c`.
+- Version/build identity: Cipher 1.0.0+`57a2591`; model/runtime pins in `BUILD.json`.
+- Source checkpoint: `57a2591`; release receipt:
+  `docs/CIPHER_DESKTOP_RELEASE_RECEIPT_2026-10-28.md`.
+- The clean-home first-run screenshot was taken from the immediately preceding
+  packaging build (`f649f92`, hash `869dd2cf…878d5`); the final `57a2591`
+  artifact differs only by provider-shutdown and ZIP-normalization fixes. The
+  operator final screenshot is from the final artifact.
 - Rollback: restore the previous installer over this one; data is preserved. Keep Qwen/LFM2.5
   fallback and the certified llama provider gate.
 
