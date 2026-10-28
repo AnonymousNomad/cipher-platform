@@ -201,7 +201,7 @@ const RENDER = {
       <h3>Model capability</h3>
       ${stat('Text', 'ready', 'good')}
       ${stat('Vision', 'NOT SUPPORTED on this engine', 'warn')}
-      ${stat('Audio in', 'NOT SUPPORTED — no local STT', 'warn')}
+      ${stat('Audio in', 'ready — local push-to-talk STT (whisper.cpp)', 'good')}
       ${stat('Audio out', 'ready — Windows SAPI', 'good')}
       ${stat('Tool use', 'via the workshop registry, not the model', 'dim')}
       ${stat('Context', esc(eng?.system?.config?.ctx_len ? `${eng.system.config.ctx_len} tokens` : '—'), 'dim')}`;
@@ -373,8 +373,9 @@ const RENDER = {
 
       <h2 class="deck-h2">Not connected</h2>
       <p class="muted">MCP connectors: none configured. Remote providers: none — Cipher has no
-      cloud route. Vision: not supported by this engine. Microphone STT: not installed.
-      Camera capture: not wired. These are absences, and they are listed as absences.</p>`;
+      cloud route. Vision: not supported by this engine. Camera capture: not wired. These are
+      absences, and they are listed as absences. Microphone STT is installed and local-only;
+      continuous listening is deliberately not implemented.</p>`;
   },
 };
 
