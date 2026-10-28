@@ -13,7 +13,7 @@ not expose a public listener and does not require a cloud account.
 - Windows 10 or Windows 11, x64.
 - Microsoft Edge WebView2 Evergreen Runtime (normally already installed).
 - The package includes the zero-dependency Cipher backend source under
-  `backend/`; a development checkout at `E:\pc-manager` is not required.
+  `backend/`; a development checkout is not required.
 - The certified model/runtime described in `BUILD.json` is detected or selected
   during install. LFM3-1.7B is the primary resident; Qwen2.5-Coder-3B on the
   certified Covert engine is the verified fallback; LFM2.5 is the recovery
@@ -39,13 +39,13 @@ The installer writes:
 | Uninstall entry | `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\Cipher` |
 
 The installer creates `%LOCALAPPDATA%\CipherHome` by default. It does **not**
-create or modify an existing `E:\CipherHome` unless you explicitly select it.
+create or modify an existing CipherHome unless you explicitly select it.
 That directory contains Cipher's identity, memory, tasks, journal and evidence.
 
 Advanced install options:
 
 ```powershell
-.\Install-Cipher.ps1 -CipherHome 'E:\CipherHome' -Port 8741 -Provider llama
+.\Install-Cipher.ps1 -CipherHome 'D:\CipherHome' -Port 8741 -Provider llama
 .\Install-Cipher.ps1 -Edition barry -CipherHome "$env:LOCALAPPDATA\CipherHome"
 .\Install-Cipher.ps1 -DiscoveryRoots 'D:\Projects','C:\Dev'
 .\Install-Cipher.ps1 -LlamaServer 'D:\runtime\llama-server.exe' -ModelPath 'D:\models\LFM3-1.7B-Q4_K_M.gguf'
@@ -105,7 +105,7 @@ full package, re-copies the payload. A normal install does not remove
 
 The installer stops a backend only when the listening process is that
 installation's own portable Node runtime. It will not stop the operator's
-external `E:\pc-manager` service even when both use the same home and port.
+external `pc-manager` service even when both use the same home and port.
 
 ## Uninstall
 
