@@ -45,7 +45,7 @@ const barry = runChild({
   code,
 });
 check('Barry marker sets the Barry edition', barry.edition === 'barry' && barry.collaborator === 'barry');
-check('letter gate recognizes the Barry marker', barry.letter_edition === 'barry' && barry.letter_reason === 'ASSESSMENT_NOT_COMPLETE', barry.letter_reason);
+check('letter gate recognizes the Barry marker', barry.letter_edition === 'barry' && barry.letter_reason === 'LETTER_PENDING_OPERATOR_APPROVAL', barry.letter_reason);
 
 const explicit = runChild({
   home: barryHome,
