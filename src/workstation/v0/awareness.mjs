@@ -16,6 +16,8 @@ import * as memory from '../../memory.mjs';
 import * as tasks from '../../tasks.mjs';
 import * as mesh from './mesh.mjs';
 import * as storage from './storage.mjs';
+import * as toolchain from './toolchain.mjs';
+import * as delegation from '../../delegation/broker.mjs';
 import { CERTIFIED_BUILD_ID, CERTIFIED_BINARY_SHA256 } from '../../engine/certified-identity.mjs';
 
 // The Cipher Workstation Awareness Contract.
@@ -86,10 +88,22 @@ export async function contract({ fresh = false } = {}) {
   }
 
   // ---- DEVELOPMENT ENVIRONMENT (tool registry) ---------------------------
+  let toolInv = null;
+  try { toolInv = await toolchain.toolchainInventory({ fresh: false }); } catch (e) { toolInv = { error: String(e?.message || e) }; }
+  const keyToolIds = ['godot', 'node', 'git', 'python', 'cargo', 'msedge', 'adb', 'unreal', 'covert_engine'];
+  const keyTools = {};
+  for (const id of keyToolIds) {
+    const t = toolInv?.tools?.[id];
+    if (t) keyTools[id] = { availability: t.availability, version: t.version, path: t.path, authority: t.authority, admission: t.admission, may_execute: t.may_execute, health: t.health };
+  }
   const development_environment = {
     availability: dev?.availability === 'AVAILABLE' ? 'AVAILABLE' : 'UNKNOWN',
-    note: 'Measured tool probes; a missing tool is reported MISSING, never assumed.',
+    note: 'Measured tool probes; installed, registered, authorized, available and verified-executable are distinct states. A missing tool is reported MISSING, never assumed.',
     tools: dev?.tools ?? dev ?? null,
+    toolchain: toolInv
+      ? { availability: 'AVAILABLE', counts: toolInv.counts, key_tools: keyTools, generated_at: toolInv.ts, source: 'CipherToolchainInventory' }
+      : { availability: 'UNKNOWN', error: toolInv?.error || 'toolchain inventory unavailable' },
+    working_directory: process.cwd(),
   };
 
   // ---- PROJECTS (registered scope only) ----------------------------------
@@ -150,6 +164,24 @@ export async function contract({ fresh = false } = {}) {
     })(),
   };
 
+  // ---- CURRENT PROJECT / AUTHORIZED ROOTS ---------------------------------
+  const cipherOwned = new Set(
+    (meshState?.assignments || [])
+      .filter((a) => String(a.status || '').toUpperCase() === 'ACTIVE' && String(a.owner || '').toLowerCase() === 'cipher')
+      .map((a) => String(a.project || '').toLowerCase()),
+  );
+  const mutationRoots = [CIPHER_HOME, ...reg.projects.filter((p) => cipherOwned.has(path.basename(p).toLowerCase()))];
+  const current_project = {
+    availability: projects.length ? 'AVAILABLE' : 'UNAVAILABLE',
+    working_directory: process.cwd(),
+    observed_project_roots: reg.projects,
+    mutation_authorized_roots: mutationRoots,
+    note: 'Observed registry scope is not ownership. Only CipherHome and projects with an ACTIVE owner=cipher assignment are mutation-authorized; the assignment gate and Authority still apply.',
+  };
+
+  let delegationSummary = null;
+  try { delegationSummary = await delegation.summary(); } catch (e) { delegationSummary = { availability: 'UNKNOWN', error: String(e?.message || e) }; }
+
   // ---- WORKER MESH --------------------------------------------------------
   const worker_mesh = {
     availability: meshState?.availability ?? 'UNKNOWN',
@@ -160,6 +192,16 @@ export async function contract({ fresh = false } = {}) {
     assignments: meshState?.assignments ?? null,
     cipher_role: 'local coordinator: reads status/assignments, reports own status; never reassigns or self-grants mutation authority',
   };
+
+  // ---- RECENT TOOL / MISSION EVIDENCE -------------------------------------
+  let recentToolResults = [];
+  try {
+    recentToolResults = readJsonl(homePath('state', 'evidence', 'ledger.jsonl'), 120)
+      .filter((e) => ['resident_tool', 'action_receipt', 'mission_receipt'].includes(e.kind))
+      .slice(-8)
+      .map((e) => ({ ts: e.ts, kind: e.kind, tool: e.tool || e.capability || e.mission || null, ok: e.ok ?? null, error: e.error ?? null, receipt_id: e.receipt_id ?? e.id ?? null }));
+  } catch { /* no evidence is reported as an empty list, not invented */ }
+;
 
   // ---- PERSISTENCE --------------------------------------------------------
   let memorySummary = null;
@@ -376,6 +418,8 @@ export async function contract({ fresh = false } = {}) {
   } catch (e) {
     mission_state = { availability: 'UNKNOWN', error: String(e?.message || e) };
   }
+  mission_state.open_tasks = openTasks;
+  mission_state.recent_tool_results = recentToolResults;
 
   // ---- PROJECT STORAGE ADMISSION (per-project, deterministic) --------------
   let storageProj = null;
@@ -424,12 +468,14 @@ export async function contract({ fresh = false } = {}) {
     resources,
     runtime,
     provenance,
-    mission_state,
     models_and_runtimes,
     maintenance,
     authority_state,
     senses: sensesSection,
     worker_mesh,
+    delegation: delegationSummary,
+    current_project,
+    mission_state,
     persistence,
     governance,
   };
@@ -448,6 +494,8 @@ export function summarize(c) {
   const brain = c.senses?.brain?.supervisor;
   sensesBits.push(`brain ${brain ? (brain.ready ? 'READY (certified engine)' : `starting (${brain.reason || 'not ready'})`) : 'UNKNOWN'}`);
   sensesBits.push(`eyes ${c.senses?.eyes?.organ?.admitted ? 'READY (R1 organ, admission-gated)' : `OFF (${c.senses?.eyes?.organ?.reason || 'unavailable'})`}`);
+  const godot = c.development_environment?.toolchain?.key_tools?.godot;
+  const godotBit = godot?.availability === 'AVAILABLE' ? `Godot ${godot.version || '?'} AVAILABLE at ${godot.path || '?'}` : `Godot ${godot?.availability || 'UNKNOWN'}`;
   const workers = c.worker_mesh?.worker_count;
   const assignments = Array.isArray(c.worker_mesh?.assignments) ? c.worker_mesh.assignments.length : null;
   const proj = Array.isArray(c.projects?.projects) ? c.projects.projects : [];
@@ -458,6 +506,7 @@ export function summarize(c) {
     `Workstation ${m.hostname ?? 'UNKNOWN'} (${m.os ?? 'UNKNOWN OS'}, RAM ${mem.free_gb ?? '?'} GB free of ${mem.total_gb ?? '?'} GB).`,
     `Senses: ${sensesBits.join('; ')}.`,
     readyTools != null ? `Developer tools measured READY: ${readyTools}.` : null,
+    godotBit,
     proj.length ? `Registered projects: ${projBits}.` : 'No projects registered.',
     `Worker mesh: ${workers ?? '?'} workers, ${assignments ?? '?'} assignments (I coordinate and report; I never reassign).`,
     'Authority: I observe and advise freely; actions need your grant; destructive needs explicit approval. Memory is not authorization.',

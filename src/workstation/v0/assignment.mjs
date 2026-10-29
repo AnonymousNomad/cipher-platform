@@ -108,6 +108,7 @@ const TIERS = {
   terminal_execute: ['mutation', 'cwd+argv'],
   git_commit: ['mutation', 'repo'],
   build_execute: ['mutation', 'repo'],
+  godot_run: ['mutation', 'dir'],
   test_execute: ['mutation', 'repo'],
   fs_read: ['content-read', 'path'],
   fs_search: ['content-read', 'root'],

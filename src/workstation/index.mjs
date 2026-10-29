@@ -6,12 +6,14 @@ import * as memory from '../memory.mjs';
 import * as helix from '../memory/helix-adapter.mjs';
 import * as tasks from '../tasks.mjs';
 import * as journal from '../journal.mjs';
+import * as delegation from '../delegation/broker.mjs';
 import * as vision from '../capabilities/vision.mjs';
 import * as voice from '../capabilities/voice.mjs';
 import * as audio from '../capabilities/audio.mjs';
 import * as camera from '../capabilities/camera.mjs';
 import * as desktop from '../capabilities/desktop.mjs';
 import * as adb from '../capabilities/adb.mjs';
+import * as godot from './caps/godot.mjs';
 import * as browser from '../capabilities/browser.mjs';
 import { organs, tts } from '../engine/admission.mjs';
 import * as authority from '../authority.mjs';
@@ -39,8 +41,14 @@ const REGISTRY = {
   doc_read: { fn: (a) => documents.read(a), desc: 'Read a text document', class: 0 },
   doc_create: { fn: (a) => documents.create(a), desc: 'Create a document in CipherHome/documents', class: 1 },
   workspace_list: { fn: (a) => workspace.list(a), desc: "List a CipherHome folder", class: 0 },
-  workspace_write: { fn: (a) => workspace.writeFile(a), desc: 'Write a file inside CipherHome', class: 1 },
-  workspace_read: { fn: (a) => workspace.readFile(a), desc: 'Read a file inside CipherHome', class: 0 },
+  workspace_write: { fn: (a) => workspace.writeFile({ ...a, content: a?.content ?? a?.text }), desc: 'Write a file inside CipherHome', class: 1 },
+  workspace_read: {
+    fn: (a) => workspace.readFile({
+      relPath: a?.relPath ?? a?.rel_path ?? (a?.subdir ? `${a.subdir}/${a.name || ''}` : a?.name),
+    }),
+    desc: 'Read a file inside CipherHome',
+    class: 0,
+  },
   memory_add: { fn: (a) => memory.addMemory(a), desc: 'Store a memory', class: 1 },
   memory_retrieve: { fn: (a) => memory.retrieve(a?.query || '', a?.k || 6), desc: 'Retrieve relevant memories', class: 0 },
   helix_status: { fn: () => helix.status(), desc: 'Tier-A ↔ Helix sidecar status', class: 0 },
@@ -48,6 +56,11 @@ const REGISTRY = {
   helix_sync: { fn: (a) => helix.sync({ full: a?.full === true }), desc: 'Mirror Cipher memory into the local Helix event sidecar', class: 1 },
   task_add: { fn: (a) => tasks.addTask(a), desc: 'Add a task / reminder', class: 1 },
   task_list: { fn: () => tasks.openTasks(), desc: 'List open tasks', class: 0 },
+  delegate_create: { fn: (a) => delegation.create(a || {}), desc: 'Create an isolated child mission for an authorized specialist (never injects into an active session)', class: 1 },
+  delegate_status: { fn: (a) => delegation.status(a?.id), desc: 'Read one child mission record', class: 0 },
+  delegate_list: { fn: () => delegation.list(), desc: 'List child mission records', class: 0 },
+  delegate_summary: { fn: () => delegation.summary(), desc: 'Delegation broker counts, adapter state and recent child missions', class: 0 },
+  delegate_cancel: { fn: (a) => delegation.cancel(a?.id, a?.reason), desc: 'Cancel a pending child mission', class: 1 },
   journal_write: { fn: (a) => journal.writeJournal(a?.text || '', a || {}), desc: "Write to Cipher's journal", class: 1 },
 
   // Scratchpad — Cipher's working memory. Reads=0; writes/resets=1.
@@ -101,6 +114,8 @@ const REGISTRY = {
   // Tablet bridge (ADB). Reads=0; installs/push/reboot=1 (approval).
   adb_status: { fn: () => adb.status(), desc: 'ADB availability', class: 0 },
   adb_devices: { fn: () => adb.devices(), desc: 'List connected Android devices', class: 0 },
+  godot_version: { fn: () => godot.version(), desc: 'Probe the installed Godot executable and version', class: 0 },
+  godot_run: { fn: (a) => godot.run(a || {}), desc: 'Run a Godot project headless in an authorized workspace (bounded frames)', class: 1 },
   adb_shell: { fn: (a) => adb.shell(a || {}), desc: 'Run a bounded adb shell command', class: 0 },
   adb_package_info: { fn: (a) => adb.packageInfo(a || {}), desc: 'Inspect an installed package', class: 0 },
   adb_logcat: { fn: (a) => adb.logcat(a || {}), desc: 'Capture recent logcat lines', class: 0 },
@@ -154,7 +169,15 @@ const REGISTRY = {
 
   fs_read: { fn: (a) => v0fs.read({ roots: a?.roots, path: a?.path, maxBytes: a?.maxBytes }), desc: 'Governed file read inside allowed roots (PATH_ESCAPE otherwise)', class: 0 },
   fs_hash: { fn: (a) => v0fs.hash({ roots: a?.roots, path: a?.path }), desc: 'Hash a file (proves rollback) inside allowed roots', class: 0 },
-  fs_write: { fn: (a) => v0fs.write({ roots: a?.roots, path: a?.path, text: a?.text, append: a?.append }), desc: 'Governed file write inside allowed roots (atomic)', class: 1 },
+  fs_write: {
+    fn: (a) => {
+      const text = a?.text ?? a?.content;
+      if (typeof text !== 'string') throw new Error('TEXT_REQUIRED');
+      return v0fs.write({ roots: a?.roots, path: a?.path, text, append: a?.append });
+    },
+    desc: 'Governed file write inside allowed roots (atomic)',
+    class: 1,
+  },
 
   terminal_execute: { fn: (a) => v0term.execute(a || {}), desc: 'Run an argv vector in Windows / PowerShell / WSL (never a shell string)', class: 1 },
   terminal_environments: { fn: () => v0term.environments(), desc: 'Which terminal environments are recognized (windows + WSL)', class: 0 },

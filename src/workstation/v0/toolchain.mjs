@@ -219,29 +219,55 @@ async function gameEngineEntries() {
   });
   out.unreal.install_state = ready.length ? 'INSTALLED' : (found.length ? 'INSTALLING' : 'NOT_INSTALLED');
 
-  let godotPath = await which('godot');
-  for (const cand of ['L:\\Godot', 'C:\\Godot', 'D:\\Godot']) {
-    if (godotPath) break;
-    if (fs.existsSync(cand)) {
-      try {
-        for (const e of fs.readdirSync(cand)) {
-          if (/godot.*\.exe$/i.test(e)) { godotPath = path.join(cand, e); break; }
+  const godotCandidates = [process.env.GODOT_EXE];
+  godotCandidates.push('E:/Tools/Godot-4.7.2-stable/Godot_v4.7.2-stable_win64_console.exe');
+  godotCandidates.push('E:/Tools/Godot-4.7.2-stable/Godot_v4.7.2-stable_win64.exe');
+  godotCandidates.push('L:/Godot/Godot_v4.7.2-stable_win64_console.exe');
+  godotCandidates.push('C:/Godot/Godot_v4.7.2-stable_win64_console.exe');
+  godotCandidates.push('D:/Godot/Godot_v4.7.2-stable_win64_console.exe');
+  const onPath = await which('godot');
+  if (onPath) godotCandidates.push(onPath);
+  // Also scan the known Tools directory without assuming a version name.
+  for (const root of ['E:/Tools']) {
+    if (!fs.existsSync(root)) continue;
+    try {
+      for (const d of fs.readdirSync(root)) {
+        if (!/^Godot/i.test(d)) continue;
+        const dir = path.join(root, d);
+        if (!fs.statSync(dir).isDirectory()) continue;
+        for (const e of fs.readdirSync(dir)) {
+          if (/godot.*[.]exe$/i.test(e)) godotCandidates.push(path.join(dir, e));
         }
-      } catch { /* unreadable dir */ }
-    }
+      }
+    } catch { /* unreadable dir */ }
+  }
+  let godotPath = null;
+  for (const cand of godotCandidates.filter(Boolean)) {
+    if (fs.existsSync(cand)) { godotPath = cand; break; }
+  }
+  let godotVersion = null;
+  let godotHealth = null;
+  let godotAvailable = false;
+  if (godotPath) {
+    const v = await exec(godotPath, ['--version'], { timeoutMs: 20000 });
+    godotVersion = (v.stdout || '').trim().split(String.fromCharCode(10)).map((x) => x.trim()).filter(Boolean).pop() || null;
+    godotAvailable = v.code === 0 && !!godotVersion;
+    godotHealth = { probe: 'godot --version', code: v.code, timed_out: !!v.timedOut, stderr: (v.stderr || '').trim().slice(0, 300) };
   }
   out.godot = entry({
     id: 'godot', name: 'Godot',
-    availability: godotPath ? 'UNKNOWN' : 'UNAVAILABLE',
+    availability: godotAvailable ? 'AVAILABLE' : (godotPath ? 'UNKNOWN' : 'UNAVAILABLE'),
+    version: godotVersion,
     path: godotPath,
-    failure_reason: godotPath ? null : 'NOT_FOUND',
-    capability_classes: ['build.execute', 'app.operate'],
+    failure_reason: godotAvailable ? null : (godotPath ? 'VERSION_PROBE_FAILED' : 'NOT_FOUND'),
+    capability_classes: ['build.execute', 'app.operate', 'game.run'],
     owning_adapter: 'terminal',
     authority: 1,
     admission: 'RAM_DISK',
     may_inspect: true,
-    may_execute: false,
-    note: godotPath ? 'binary located but not version-probed; launch requires Authority' : null,
+    may_execute: godotAvailable,
+    health: godotHealth,
+    note: godotAvailable ? 'headless --version probed; project launch still requires Authority and an authorized project root' : null,
   });
   return out;
 }
@@ -303,33 +329,33 @@ function aiRuntimeEntries() {
   const out = {};
   const engineOk = fs.existsSync(CERTIFIED_ENGINE_EXE);
   out.covert_engine = entry({
-    id: 'covert_engine', name: 'Covert Engine (certified text brain)',
+    id: 'covert_engine', name: 'Covert Engine (LFM3 in-process runtime)',
     availability: engineOk ? 'AVAILABLE' : 'UNAVAILABLE',
-    version: 'ea8080b575aafeb110bd99badad12a51147cdaac',
+    version: 'covert-engine-lfm3-inprocess-b11946-20261028',
     path: CERTIFIED_ENGINE_EXE,
     failure_reason: engineOk ? null : 'CERTIFIED_ARTIFACT_MISSING',
-    capability_classes: ['runtime.inspect', 'model.inspect'],
+    capability_classes: ['runtime.inspect', 'model.inspect', 'provider.inference', 'game.run'],
     owning_adapter: 'engine',
     authority: 0,
     admission: 'RAM',
     may_inspect: true,
     may_execute: true,
-    note: 'served by the engine supervisor; inference authority is the certified gate, not this inventory',
+    note: 'Engine-owned in-process LFM3 runtime; inference authority is the certified gate, not this inventory',
   });
   const llamaDir = 'L:\\llama-cpp-vulkan';
   const mtmd = path.join(llamaDir, 'llama-mtmd-cli.exe');
   out.llama_cpp = entry({
-    id: 'llama_cpp', name: 'llama.cpp (Vulkan specialist backend)',
+    id: 'llama_cpp', name: 'llama.cpp CLI (retired alternate runtime; not authorized for Cipher inference)',
     availability: fs.existsSync(mtmd) ? 'AVAILABLE' : 'UNAVAILABLE',
     version: 'b11829 (0.7.0-dev, commit 184f65360)',
     path: mtmd,
     failure_reason: fs.existsSync(mtmd) ? null : 'MTMD_CLI_MISSING',
-    capability_classes: ['model.inspect', 'model.start'],
+    capability_classes: ['model.inspect'],
     owning_adapter: 'engine',
     authority: 1,
     admission: 'RAM_VRAM',
     may_inspect: true,
-    may_execute: fs.existsSync(mtmd),
+    may_execute: false,
   });
   const modelVolumes = ['L:\\models', 'E:\\models'];
   const modelRoots = modelVolumes.filter((p) => fs.existsSync(p));
@@ -461,7 +487,7 @@ const FAMILY_MAP = [
   { family: 'runtime.inspect', caps: ['engine_inspect', 'workstation_env'], tools: [] },
   { family: 'runtime.start', caps: [], tools: [], note: 'owned-process start via terminal_execute (class 1)' },
   { family: 'model.inspect', caps: ['engine_inspect', 'senses'], tools: ['covert_engine', 'llama_cpp'] },
-  { family: 'model.start', caps: [], tools: ['llama_cpp'], note: 'model start flows through engine supervisor / Admission, not a raw cap' },
+  { family: 'model.start', caps: [], tools: ['covert_engine'], note: 'model start flows through the Engine supervisor / Admission, not a raw cap' },
   { family: 'provider.inference', caps: [], tools: ['covert_engine'], note: 'inference = certified engine governed /v1/chat' },
   { family: 'credential.use', caps: [], tools: [], note: 'credential VALUES are never model-visible (by design)' },
   { family: 'context.read', caps: ['memory_retrieve', 'rg'], tools: ['rg'] },
