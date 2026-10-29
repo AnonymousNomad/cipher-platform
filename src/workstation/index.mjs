@@ -56,7 +56,34 @@ const REGISTRY = {
   helix_sync: { fn: (a) => helix.sync({ full: a?.full === true }), desc: 'Mirror Cipher memory into the local Helix event sidecar', class: 1 },
   task_add: { fn: (a) => tasks.addTask(a), desc: 'Add a task / reminder', class: 1 },
   task_list: { fn: () => tasks.openTasks(), desc: 'List open tasks', class: 0 },
-  delegate_create: { fn: (a) => delegation.create(a || {}), desc: 'Create an isolated child mission for an authorized specialist (never injects into an active session)', class: 1 },
+  delegate_create: {
+    fn: (a) => {
+      const input = a?.args && typeof a.args === 'object' && !Array.isArray(a.args)
+        ? { ...a, ...a.args }
+        : { ...(a || {}) };
+      delete input.args;
+      const pick = (...names) => {
+        for (const n of names) if (typeof input[n] === 'string' && input[n].trim()) return input[n].trim();
+        return null;
+      };
+      const acceptance = Array.isArray(input.acceptance_criteria)
+        ? input.acceptance_criteria
+        : (input.acceptance_criteria ? [input.acceptance_criteria] : []);
+      const constraints = Array.isArray(input.constraints)
+        ? input.constraints
+        : (input.constraints ? [input.constraints] : []);
+      return delegation.create({
+        ...input,
+        objective: pick('objective', 'delegate_summary', 'task', 'mission'),
+        specialist: pick('specialist', 'delegate_name', 'worker', 'specialist_id'),
+        project_root: pick('project_root', 'workspace', 'cwd', 'path'),
+        acceptance_criteria: acceptance,
+        constraints,
+      });
+    },
+    desc: 'Create an isolated child mission for an authorized specialist (never injects into an active session)',
+    class: 1,
+  },
   delegate_status: { fn: (a) => delegation.status(a?.id), desc: 'Read one child mission record', class: 0 },
   delegate_list: { fn: () => delegation.list(), desc: 'List child mission records', class: 0 },
   delegate_summary: { fn: () => delegation.summary(), desc: 'Delegation broker counts, adapter state and recent child missions', class: 0 },

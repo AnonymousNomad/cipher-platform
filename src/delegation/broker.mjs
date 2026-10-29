@@ -3,18 +3,20 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { CIPHER_HOME } from '../config.mjs';
 import { meshState } from '../workstation/v0/mesh.mjs';
+import * as adapter from './opencode-adapter.mjs';
 
 // Child-mission / specialist delegation broker.
 //
-// This is deliberately conservative. It creates a durable child task, records
-// attribution, scope and acceptance criteria, and refuses to inject work into
-// an existing worker session. A task becomes DISPATCHED only when a real
-// independent-session adapter is configured. Without one, it stays PENDING and
-// says so; it never pretends a specialist received it.
+// A child task is always a NEW session in a NEW process with a NEW workspace.
+// It never resumes, attaches to, or injects work into an existing worker
+// session. A task is only marked DISPATCHED/RUNNING after the adapter emits a
+// real session id. Completion stores the specialist's own result; the Resident
+// remains the orchestrator and is not credited with the specialist's work.
 
 export const DELEGATION_SCHEMA = 'cipher-delegation/1';
 const DIR = path.join(CIPHER_HOME, 'state', 'delegations');
 const WORKSPACE_ROOT = path.join(CIPHER_HOME, 'workspace', 'delegations');
+const active = new Map();
 
 function now() { return new Date().toISOString(); }
 function ensureDir() { fs.mkdirSync(DIR, { recursive: true }); }
@@ -38,19 +40,22 @@ function writeTask(task) {
 function addHistory(task, event, detail = null) {
   task.history = Array.isArray(task.history) ? task.history : [];
   task.history.push({ ts: now(), event, detail });
-  task.history = task.history.slice(-30);
+  task.history = task.history.slice(-40);
 }
 
-function adapterState() {
-  // An adapter must prove it can provision a NEW independent session. Merely
-  // having a provider name or an existing active worker is not enough.
-  const configured = process.env.CIPHER_DELEGATION_ADAPTER || null;
+function adapterState(specialist = null) {
+  const st = adapter.status();
+  const model = specialist ? adapter.modelFor(specialist) : null;
   return {
-    available: false,
-    configured,
-    reason: configured
-      ? 'ADAPTER_CONFIGURED_BUT_NOT_VERIFIED: this build has no verified independent-session provisioning API'
-      : 'NO_INDEPENDENT_SESSION_ADAPTER: provider access exists, but no verified API to create a fresh session; task remains PENDING',
+    ...st,
+    specialist,
+    model,
+    available: Boolean(st.available && (!specialist || model)),
+    reason: !st.available
+      ? st.reason
+      : specialist && !model
+        ? `NO_BUDGETED_MODEL_FOR_SPECIALIST:${specialist}`
+        : 'NEW_SESSION_ADAPTER_AVAILABLE',
   };
 }
 
@@ -63,7 +68,8 @@ async function specialistCatalog() {
     display_name: w.displayName || id,
     status: w.status || 'UNKNOWN',
     mesh_online: w.mesh_online === true,
-    independent_session_adapter: false,
+    independent_session_adapter: Boolean(adapter.modelFor(id)),
+    model_route: adapter.modelFor(id),
     note: 'Existing worker presence is not a fresh-session lease. A child task is never injected into this worker\'s active mission.',
   }));
 }
@@ -97,21 +103,140 @@ export async function list() {
 
 export async function status(id) {
   const task = readTask(id);
-  return task || { ok: false, error: 'DELEGATION_NOT_FOUND', id };
+  if (!task) return { ok: false, error: 'DELEGATION_NOT_FOUND', id };
+  task.runtime = active.has(id)
+    ? { active: true, pid: active.get(id).pid, model: active.get(id).model }
+    : { active: false };
+  return task;
 }
 
 export async function summary() {
   const l = await list();
   const counts = {};
   for (const t of l.tasks) counts[t.status] = (counts[t.status] || 0) + 1;
+  const adapters = ['glm-zcode', 'deepseek', 'minimax'].map((id) => adapterState(id));
   return {
     availability: 'AVAILABLE',
     count: l.count,
     counts,
-    recent: l.tasks.slice(0, 5).map((t) => ({ id: t.id, status: t.status, specialist: t.specialist?.id ?? null, objective: String(t.objective || '').slice(0, 120), dispatch_status: t.dispatch_status })),
-    adapter: adapterState(),
-    law: 'A child task is never injected into an existing active worker mission; without a verified independent-session adapter it remains PENDING.',
+    active_sessions: active.size,
+    recent: l.tasks.slice(0, 5).map((t) => ({ id: t.id, status: t.status, specialist: t.specialist?.id ?? null, objective: String(t.objective || '').slice(0, 120), dispatch_status: t.dispatch_status, session_id: t.session_id ?? null })),
+    adapter: {
+      available: adapter.status().available,
+      executable: adapter.status().executable,
+      independent_session: true,
+      resume_existing_session: false,
+      routes: adapters,
+      law: 'A child task is created in a new process/new session with an isolated workspace. It is never injected into an active worker mission.',
+    },
   };
+}
+
+async function startDispatch(id) {
+  const task = readTask(id);
+  if (!task || !['QUEUED', 'PENDING'].includes(task.status)) return;
+  const st = adapterState(task.specialist?.id);
+  if (!st.available) {
+    task.status = 'PENDING';
+    task.dispatch_status = 'PENDING_NO_INDEPENDENT_ADAPTER';
+    task.adapter = st;
+    addHistory(task, 'DISPATCH_PENDING', st.reason);
+    writeTask(task);
+    return;
+  }
+  const admission = adapter.admission({ activeSessions: active.size });
+  task.resource_admission = admission;
+  if (!admission.allowed) {
+    task.status = 'PENDING_RESOURCE_ADMISSION';
+    task.dispatch_status = admission.reason;
+    addHistory(task, 'RESOURCE_ADMISSION_DENIED', admission);
+    writeTask(task);
+    return;
+  }
+  task.status = 'DISPATCHING';
+  task.dispatch_status = 'STARTING_INDEPENDENT_SESSION';
+  task.adapter = st;
+  addHistory(task, 'DISPATCH_START', { model: st.model, workspace: task.workspace });
+  writeTask(task);
+
+  const handle = adapter.spawnTask({
+    task,
+    onEvent: (ev) => {
+      const t = readTask(id);
+      if (!t) return;
+      if (ev.type === 'ack' && ev.session_id) {
+        t.session_id = ev.session_id;
+        t.acknowledged_at = now();
+        t.status = 'RUNNING';
+        t.dispatch_status = 'SESSION_ACKNOWLEDGED';
+        addHistory(t, 'SESSION_ACKNOWLEDGED', { session_id: ev.session_id, model: st.model });
+        writeTask(t);
+        return;
+      }
+      if (ev.type === 'text' && ev.text) {
+        t.result = t.result || { text: '', session_id: t.session_id || null };
+        t.result.text = (t.result.text || '') + ev.text;
+        writeTask(t);
+        return;
+      }
+      if (ev.type === 'usage') {
+        t.usage = { tokens: ev.tokens || null, cost: ev.cost ?? null, reason: ev.reason || null };
+        writeTask(t);
+        return;
+      }
+      if (ev.type === 'error') {
+        t.status = 'FAILED';
+        t.dispatch_status = 'ADAPTER_ERROR';
+        t.error = ev.error || 'ADAPTER_ERROR';
+        t.error_detail = ev.detail || null;
+        addHistory(t, 'ADAPTER_ERROR', ev);
+        active.delete(id);
+        writeTask(t);
+        return;
+      }
+      if (ev.type === 'done') {
+        const cancelled = t.status === 'CANCELLED' || t.cancelled_at;
+        const text = t.result?.text || '';
+        t.exit_code = ev.exit_code;
+        t.signal = ev.signal;
+        t.completed_at = now();
+        if (!cancelled) {
+          t.status = ev.exit_code === 0 && text.trim() ? 'COMPLETE' : 'FAILED';
+          t.dispatch_status = t.status === 'COMPLETE' ? 'RESULT_RECEIVED' : 'SESSION_EXITED_WITHOUT_RESULT';
+        }
+        t.result = {
+          text,
+          session_id: t.session_id || null,
+          exit_code: ev.exit_code,
+          stderr_tail: String(ev.stderr || '').slice(-2000),
+          sha256: crypto.createHash('sha256').update(text).digest('hex'),
+        };
+        t.verification = {
+          result_received: Boolean(t.status === 'COMPLETE' && text.trim()),
+          session_acknowledged: Boolean(t.session_id),
+          exit_code: ev.exit_code,
+          workspace: t.workspace,
+          attribution: t.attribution,
+          note: 'The result is specialist-authored. The Resident orchestrated the child task; it did not author the result.',
+        };
+        addHistory(t, cancelled ? 'CANCELLED' : 'COMPLETED', { exit_code: ev.exit_code, result_bytes: text.length });
+        active.delete(id);
+        writeTask(t);
+      }
+    },
+  });
+  if (!handle.pid) {
+    task.status = 'FAILED';
+    task.dispatch_status = 'SPAWN_FAILED';
+    addHistory(task, 'SPAWN_FAILED', { model: st.model });
+    writeTask(task);
+    return;
+  }
+  active.set(id, { pid: handle.pid, child: handle.child, model: handle.model });
+  task.pid = handle.pid;
+  task.model = handle.model;
+  task.dispatch_status = 'SESSION_STARTING';
+  writeTask(task);
 }
 
 export async function create({
@@ -137,7 +262,7 @@ export async function create({
   const id = `child-${crypto.randomUUID()}`;
   const workspace = root.requested || path.join(WORKSPACE_ROOT, id);
   if (!root.requested) fs.mkdirSync(workspace, { recursive: true });
-  const adapter = adapterState();
+  const adapterStatus = adapterState(selected.id);
   const acceptanceList = Array.isArray(acceptance) ? acceptance.map(String).filter(Boolean) : [];
   if (!acceptanceList.length) return { ok: false, error: 'ACCEPTANCE_CRITERIA_REQUIRED' };
   if (acceptanceList.length > 20) return { ok: false, error: 'TOO_MANY_ACCEPTANCE_CRITERIA' };
@@ -147,8 +272,8 @@ export async function create({
     parent: 'cipher',
     created_at: now(),
     updated_at: now(),
-    status: adapter.available ? 'QUEUED' : 'PENDING',
-    dispatch_status: adapter.available ? 'QUEUED_FOR_ADAPTER' : 'PENDING_NO_INDEPENDENT_ADAPTER',
+    status: adapterStatus.available ? 'QUEUED' : 'PENDING',
+    dispatch_status: adapterStatus.available ? 'QUEUED_FOR_INDEPENDENT_SESSION' : 'PENDING_NO_INDEPENDENT_ADAPTER',
     objective: body,
     specialist: selected,
     project_root: root.requested,
@@ -165,12 +290,28 @@ export async function create({
     acceptance_criteria: acceptanceList,
     constraints: Array.isArray(constraints) ? constraints.map(String).filter(Boolean).slice(0, 20) : [],
     attribution: { author: selected.id, resident_role: 'orchestrator', not_resident_authored: true },
-    adapter,
+    adapter: adapterStatus,
+    result: null,
+    verification: null,
     history: [],
   };
-  addHistory(task, 'CREATED', { adapter_available: adapter.available });
-  if (!adapter.available) addHistory(task, 'DISPATCH_PENDING', adapter.reason);
-  return { ok: true, task: writeTask(task) };
+  addHistory(task, 'CREATED', { adapter_available: adapterStatus.available, model: adapterStatus.model });
+  if (!adapterStatus.available) addHistory(task, 'DISPATCH_PENDING', adapterStatus.reason);
+  writeTask(task);
+  if (adapterStatus.available) {
+    // Return the queued task immediately; the child runs independently and the
+    // task file is updated as the session is acknowledged and completed.
+    startDispatch(id).catch((e) => {
+      const t = readTask(id);
+      if (!t) return;
+      t.status = 'FAILED';
+      t.error = 'DISPATCH_EXCEPTION';
+      t.error_detail = String(e?.message || e);
+      addHistory(t, 'DISPATCH_EXCEPTION', t.error_detail);
+      writeTask(t);
+    });
+  }
+  return { ok: true, task: readTask(id) || task };
 }
 
 export async function cancel(id, reason = 'operator_cancelled') {
@@ -179,8 +320,12 @@ export async function cancel(id, reason = 'operator_cancelled') {
   if (['COMPLETE', 'FAILED', 'CANCELLED'].includes(task.status)) {
     return { ok: true, task, note: 'terminal_state_unchanged' };
   }
+  const running = active.get(id);
+  if (running?.pid) adapter.cancel(running.pid);
   task.status = 'CANCELLED';
   task.dispatch_status = 'CANCELLED';
-  addHistory(task, 'CANCELLED', String(reason || 'operator_cancelled'));
-  return { ok: true, task: writeTask(task) };
+  task.cancelled_at = now();
+  addHistory(task, 'CANCELLED', { reason: String(reason || 'operator_cancelled'), pid: running?.pid ?? null });
+  writeTask(task);
+  return { ok: true, task };
 }

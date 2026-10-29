@@ -126,7 +126,7 @@ function extractTargets(tier, kind, args) {
   };
   if (kind === 'path') push(args?.path);
   else if (kind === 'root') push(args?.root);
-  else if (kind === 'repo' || kind === 'dir') push(args?.repo || args?.dir || args?.project);
+  else if (kind === 'repo' || kind === 'dir') push(args?.repo || args?.dir || args?.project || args?.cwd);
   else if (kind === 'cwd+argv') {
     push(args?.cwd);
     for (const a of Array.isArray(args?.argv) ? args.argv : []) {

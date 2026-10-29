@@ -16,7 +16,7 @@ import * as memory from '../../memory.mjs';
 import * as tasks from '../../tasks.mjs';
 import * as mesh from './mesh.mjs';
 import * as storage from './storage.mjs';
-import * as toolchain from './toolchain.mjs';
+import * as godot from '../caps/godot.mjs';
 import * as delegation from '../../delegation/broker.mjs';
 import { CERTIFIED_BUILD_ID, CERTIFIED_BINARY_SHA256 } from '../../engine/certified-identity.mjs';
 
@@ -88,21 +88,21 @@ export async function contract({ fresh = false } = {}) {
   }
 
   // ---- DEVELOPMENT ENVIRONMENT (tool registry) ---------------------------
-  let toolInv = null;
-  try { toolInv = await toolchain.toolchainInventory({ fresh: false }); } catch (e) { toolInv = { error: String(e?.message || e) }; }
-  const keyToolIds = ['godot', 'node', 'git', 'python', 'cargo', 'msedge', 'adb', 'unreal', 'covert_engine'];
-  const keyTools = {};
-  for (const id of keyToolIds) {
-    const t = toolInv?.tools?.[id];
-    if (t) keyTools[id] = { availability: t.availability, version: t.version, path: t.path, authority: t.authority, admission: t.admission, may_execute: t.may_execute, health: t.health };
+  let godotState = null;
+  try {
+    godotState = await Promise.race([
+      godot.version(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('GODOT_PROBE_TIMEOUT')), 5000)),
+    ]);
+  } catch (e) {
+    godotState = { ok: false, availability: 'UNKNOWN', error: String(e?.message || e) };
   }
   const development_environment = {
     availability: dev?.availability === 'AVAILABLE' ? 'AVAILABLE' : 'UNKNOWN',
     note: 'Measured tool probes; installed, registered, authorized, available and verified-executable are distinct states. A missing tool is reported MISSING, never assumed.',
     tools: dev?.tools ?? dev ?? null,
-    toolchain: toolInv
-      ? { availability: 'AVAILABLE', counts: toolInv.counts, key_tools: keyTools, generated_at: toolInv.ts, source: 'CipherToolchainInventory' }
-      : { availability: 'UNKNOWN', error: toolInv?.error || 'toolchain inventory unavailable' },
+    godot: godotState,
+    toolchain_inventory: '/api/workstation/toolchain',
     working_directory: process.cwd(),
   };
 
@@ -494,7 +494,7 @@ export function summarize(c) {
   const brain = c.senses?.brain?.supervisor;
   sensesBits.push(`brain ${brain ? (brain.ready ? 'READY (certified engine)' : `starting (${brain.reason || 'not ready'})`) : 'UNKNOWN'}`);
   sensesBits.push(`eyes ${c.senses?.eyes?.organ?.admitted ? 'READY (R1 organ, admission-gated)' : `OFF (${c.senses?.eyes?.organ?.reason || 'unavailable'})`}`);
-  const godot = c.development_environment?.toolchain?.key_tools?.godot;
+  const godot = c.development_environment?.godot;
   const godotBit = godot?.availability === 'AVAILABLE' ? `Godot ${godot.version || '?'} AVAILABLE at ${godot.path || '?'}` : `Godot ${godot?.availability || 'UNKNOWN'}`;
   const workers = c.worker_mesh?.worker_count;
   const assignments = Array.isArray(c.worker_mesh?.assignments) ? c.worker_mesh.assignments.length : null;

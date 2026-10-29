@@ -24,6 +24,7 @@ import * as assessment from './assessment/assessment.mjs';
 import * as editionLetter from './edition/letter.mjs';
 import * as modelProfile from './models/profile.mjs';
 import * as cyberSop from './integrations/cyber-sop.mjs';
+import * as delegation from './delegation/broker.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
 import { resolveTools, resolveManuals } from './workshop/resolver.mjs';
@@ -200,6 +201,24 @@ async function api(req, res, url) {
   // --------------------------------------------------- collaborator assessment
   // Work-evidence only. This endpoint never grants Authority or mutates a
   // project; corrections are the collaborator's local decisions.
+  if (p === '/api/delegation' && req.method === 'GET') {
+    return sendJson(res, 200, await delegation.summary());
+  }
+  if (p === '/api/delegation/list' && req.method === 'GET') {
+    return sendJson(res, 200, await delegation.list());
+  }
+  if (p.startsWith('/api/delegation/') && req.method === 'GET') {
+    const id = decodeURIComponent(p.slice('/api/delegation/'.length));
+    return sendJson(res, 200, await delegation.status(id));
+  }
+  if (p === '/api/delegation' && req.method === 'POST') {
+    const body = await readBody(req);
+    return sendJson(res, 200, await invoke('delegate_create', body));
+  }
+  if (p === '/api/delegation/cancel' && req.method === 'POST') {
+    const body = await readBody(req);
+    return sendJson(res, 200, await invoke('delegate_cancel', body));
+  }
   if (p === '/api/assessment' && req.method === 'GET') {
     return sendJson(res, 200, assessment.assessmentStatus());
   }

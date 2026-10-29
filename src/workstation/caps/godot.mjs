@@ -52,11 +52,12 @@ export async function version() {
   };
 }
 
-export async function run({ project, scene = null, quit_after: quitAfter = 120, timeoutMs = 60000 } = {}) {
+export async function run({ project, cwd, scene = null, quit_after: quitAfter = 120, timeoutMs = 60000 } = {}) {
   const exe = executable();
   if (!exe) return { ok: false, error: 'GODOT_NOT_FOUND' };
-  if (!project) return { ok: false, error: 'PROJECT_REQUIRED' };
-  const root = path.resolve(String(project));
+  const projectPath = project || cwd;
+  if (!projectPath) return { ok: false, error: 'PROJECT_REQUIRED' };
+  const root = path.resolve(String(projectPath));
   let st;
   try { st = fs.statSync(root); } catch { return { ok: false, error: 'PROJECT_NOT_FOUND', project: root }; }
   if (!st.isDirectory()) return { ok: false, error: 'PROJECT_NOT_A_DIRECTORY', project: root };
