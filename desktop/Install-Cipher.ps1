@@ -542,6 +542,18 @@ $editionMarker = [ordered]@{
     (New-Object System.Text.UTF8Encoding($false))
 )
 
+# Keep the installed About/build identity truthful: the package may ship a
+# different default edition than the one this install actually uses.
+$installedBuildPath = Join-Path $InstallDir 'BUILD.json'
+if (Test-Path -LiteralPath $installedBuildPath) {
+    try {
+        $installedBuild = Get-Content -Raw -LiteralPath $installedBuildPath | ConvertFrom-Json
+        $installedBuild | Add-Member -NotePropertyName installed_edition -NotePropertyValue $effectiveEdition -Force
+        $installedBuild | Add-Member -NotePropertyName installed_at -NotePropertyValue ((Get-Date).ToUniversalTime().ToString('o')) -Force
+        [IO.File]::WriteAllText($installedBuildPath, ($installedBuild | ConvertTo-Json -Depth 8), (New-Object System.Text.UTF8Encoding($false)))
+    } catch { }
+}
+
 # Per-user settings: current user only, no inherited broad access.
 try {
     $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name

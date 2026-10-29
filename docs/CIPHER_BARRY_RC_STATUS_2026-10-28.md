@@ -2,7 +2,8 @@
 
 **Date:** 2026-10-28
 **Repository:** `E:\pc-manager`
-**Checkpoints:** `5bc12fc` (assessment/EARS), `500495a` (model/Cyber SOP/first-run)
+**Checkpoints:** `5bc12fc` (assessment/EARS), `500495a` (model/Cyber SOP/first-run), `720c3f0` (pending-letter gate and RC package source)
+**Release candidate source:** `720c3f0`; prior certified release preserved at `b7f632d`, artifact `646c6bfc…590c`
 **Certified release preserved:** `b7f632d`, artifact SHA-256 `646c6bfc4447307cb36d8873b42bdf826208daa83243c7c44a47e870b04c590c`
 **Distribution:** `CIPHER_BARRY_RC1_NOT_CREATED` — no public release, no package, no delivery.
 
@@ -13,7 +14,7 @@
 | Evolving Collaborator Assessment | **PASS on operator acceptance host** | `5bc12fc`; unit/integration/UI 25/25; work-evidence-only policy; corrections/provenance; no personal traits or authority |
 | Cipher's Ears | **PASS on operator acceptance host** | Local whisper.cpp; physical mic capture and cancel; Stereo Mix round trip into Resident; 12/12; performance ~298 MB peak, 2.5–3.7 s for 10 s audio |
 | Personalized model configuration | **PASS on operator acceptance host; Barry hardware NOT_EVALUATED** | Per-collaborator manifest, license/resource/hash/fallback, explicit selection and boot activation; 24/24 core, 15/15 UI |
-| Cyber SOP Harness integration | **INSPECTION-ONLY PASS; full harness runtime blocked on DPAPI host state** | MIT source `e92e2ea`; Phase 2 10/10; Phase 3 14/23 under Grey_ profile, then DPAPI access denied. Clean-user DPAPI works; full clean-user Phase 3 queued/results below. Adapter 17/17 + 13/13 UI, execute 403 |
+| Cyber SOP Harness integration | **INSPECTION-ONLY PASS; full Phase 3 PASS under clean user** | MIT source `e92e2ea`; Phase 2 10/10; Phase 3 23/23 under password-authenticated clean user. Grey_ CurrentUser DPAPI remains host-state blocked; adapter 17/17 + 13/13 UI, execute 403 |
 | First-run orchestration | **PASS on isolated homes** | Empty workspace 20/20; real Git fixture → assessment → recommendations → exact gated synthetic letter fixture 13/13 |
 | Edition identity separation | **PASS at source/test level** | Env or `edition.json` marker; installer `-Edition`; desktop setting; edition gates 5/5; invalid marker fails to operator |
 | Private Nomad letter | **PENDING_OPERATOR_APPROVAL — NOT DISPLAYABLE/DELIVERABLE** | Manifest now marks `release_status: PENDING_OPERATOR_APPROVAL`, `approved: false`; byte-checked hash preserved; pending gate 5/5; reason `LETTER_PENDING_OPERATOR_APPROVAL` even with a complete assessment; display-path tests use a labelled synthetic fixture |
@@ -33,6 +34,16 @@
 - Edition gates 5/5; desktop host build 0 warnings/errors.
 - Real-letter pending test PASS: `LETTER_PENDING_OPERATOR_APPROVAL` with a complete Barry assessment; no content read or logged.
 
+## Private release candidate artifact
+
+- Path: `C:\NomadicLabs\control-plane\private\barry\rc1-dist\Cipher-2.0.0-barry-rc1-win-x64.zip`
+- SHA-256: `52013397ae63378530a5ea6bc586a407eef66723ef9a44f966aafec4f95ff33a`
+- Bytes: `89,336,622`
+- Built from source `720c3f0` (`main`), tracked worktree clean; 22 untracked operator evidence files were present but are not included in the package.
+- `BUILD.json` edition `barry`; release status `PRIVATE_RELEASE_CANDIDATE_PENDING_ACCEPTANCE`; distribution `NOT_APPROVED`; letter `PENDING_OPERATOR_APPROVAL`.
+- Package inspection: no `.gguf`/weights, no private letter asset, no CipherHome, no credentials, no operator project data. Model weights/runtime remain external and are selected at install.
+- This is a release candidate pending acceptance, not a released product. The prior certified artifact `646c6bfc…590c` is untouched.
+
 ## DPAPI diagnosis (2026-10-28)
 
 The Phase 3 DPAPI denial is **not a Cyber SOP Harness defect** and is not caused by a ZCode sandbox token:
@@ -41,14 +52,14 @@ The Phase 3 DPAPI denial is **not a Cyber SOP Harness defect** and is not caused
 - A fresh Task Scheduler interactive token for `Grey_` (AuthType `CloudAP`) reproduces the same CurrentUser failure, so it is not specific to the ZCode process chain.
 - `Grey_` profile is loaded, high-integrity, not AppContainer, and has no restricted SIDs; the Protect store and preferred master-key file are readable, but the preferred key cannot be used by this logon context.
 - A disposable password-authenticated local user (`CipherCleanTest`) completed CurrentUser **and** LocalMachine DPAPI round trips successfully.
-- Clean-user full Phase 3 execution is being run from a source copy of the MIT harness; results are recorded separately.
+- Clean-user full Phase 3 execution from a source copy of the MIT harness: **23/23 passed**, including persistent secret custody, provenance key custody/rotation, bootstrapper and external-provider consent/evidence paths.
 
 Correction required for Grey_-context testing: use a normal password-authenticated user profile (as the clean-user acceptance does) or repair/rotate the affected user's DPAPI master keys with operator involvement. No master key, credential ownership, encryption, or system security setting was changed; the harness was not modified.
 
 ## Truthful limitations
 
 - Barry's hardware, installed tools, model assets and license context are unknown; the operator results are not a Barry-machine acceptance.
-- Windows DPAPI CurrentUser is unusable for Grey_ in this host context; the harness is not defective. Full Phase 3 must be completed under a password-authenticated clean profile (queued through Resource Admission) or after an operator-approved DPAPI key repair. No full harness pass is claimed yet.
+- Grey_'s CurrentUser DPAPI store is unusable in this host context; the harness is not defective. Full Phase 3 passed 23/23 under a password-authenticated clean profile; Grey_ context still requires an operator-approved DPAPI key repair or a normal password-authenticated profile. No harness source was modified.
 - The personal letter is `PENDING_OPERATOR_APPROVAL`; it is not displayable, deliverable, published, or represented as approved. A completed assessment cannot substitute for operator approval.
 - The desktop package has not been rebuilt after `5bc12fc`/`500495a`. The certified artifact remains the old accepted release; the new capabilities are source-verified only.
 - Model selection is applied at the next backend launch by the backend boot module. The packaged desktop host has not yet been rebuilt/re-accepted with that path.

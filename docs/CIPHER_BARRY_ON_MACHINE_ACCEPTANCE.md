@@ -4,6 +4,27 @@ This checklist is for the operator and Barry after an explicitly approved
 private package exists. It is not a release instruction. Do not publish,
 screenshot the private letter, or send credentials.
 
+## Current private candidate (operator-side)
+
+- Artifact: `C:\NomadicLabs\control-plane\private\barry\rc1-dist\Cipher-2.0.0-barry-rc1-win-x64.zip`
+- SHA-256: `52013397ae63378530a5ea6bc586a407eef66723ef9a44f966aafec4f95ff33a`
+- Source: `pc-manager` commit `720c3f0`, edition `barry`
+- Release status: `PRIVATE_RELEASE_CANDIDATE_PENDING_ACCEPTANCE`; distribution `NOT_APPROVED`
+- Personal letter: `PENDING_OPERATOR_APPROVAL` and intentionally excluded from the candidate
+- Clean-user operator acceptance: see `C:\Users\Public\CipherRC1Evidence` and the private evidence copy; this is not a Barry-machine result.
+
+Do not send this candidate or its path to Barry until the operator approves the
+package, license position and delivery channel.
+
+### DPAPI prerequisite
+
+The operator's `Grey_` profile currently has an unusable CurrentUser DPAPI
+store (a fresh Task Scheduler token fails too), while a password-authenticated
+clean local profile passes. For any Cyber SOP secret-custody test, run under a
+normal password-authenticated profile or repair the affected user's DPAPI
+master keys with operator involvement. Do not delete or re-own master keys
+casually.
+
 ## Preconditions
 
 - A private package was explicitly approved for this machine.
