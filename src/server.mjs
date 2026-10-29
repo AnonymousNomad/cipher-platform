@@ -319,6 +319,16 @@ async function api(req, res, url) {
     }
     return sendJson(res, 200, memory.addMemory(await readBody(req)));
   }
+  if (p === '/api/memory/helix' && req.method === 'GET') {
+    return sendJson(res, 200, await invoke('helix_status'));
+  }
+  if (p === '/api/memory/helix/recall' && req.method === 'GET') {
+    return sendJson(res, 200, await invoke('helix_recall', { query: q.get('q') || '', k: Number(q.get('k')) || 6, budget_tokens: Number(q.get('budget_tokens')) || 600 }));
+  }
+  if (p === '/api/memory/helix/sync' && req.method === 'POST') {
+    const body = await readBody(req);
+    return sendJson(res, 200, await invoke('helix_sync', { ...body, approval: true }));
+  }
 
   if (p === '/api/journal' && req.method === 'GET') {
     return sendJson(res, 200, { entries: journal.recentJournal(14, 200) });

@@ -1,0 +1,210 @@
+import path from 'node:path';
+import fs from 'node:fs';
+import { allMemories, memoryObject } from '../memory.mjs';
+import { homePath } from '../home.mjs';
+import { readJson, writeJsonAtomic, appendJsonl, readJsonl } from '../store.mjs';
+
+// Tier-A (Cipher JSONL memory) <-> Tier-B (Covert Helix event schema) adapter.
+//
+// This adapter does NOT replace Cipher's working memory and does not call the
+// Covert Engine process. It mirrors Cipher's normalized memory into the
+// `covert-helix-event/1` shape in a local sidecar, and provides deterministic,
+// bounded recall with provenance, confidence, recency, and supersession. The
+// existing memory module remains the source of truth until the Helix primary
+// path is separately qualified.
+
+export const HELIX_SCHEMA = 'cipher-helix-adapter/1';
+export const HELIX_EVENT_FORMAT = 'covert-helix-event/1';
+
+const DIR = () => homePath('memory', 'helix');
+const EVENTS = () => path.join(DIR(), 'events.jsonl');
+const STATE = () => path.join(DIR(), 'state.json');
+
+const NAMESPACE = {
+  self: 'user',
+  operator: 'user',
+  relationship: 'user',
+  device: 'runtime',
+  sensory: 'runtime',
+  working: 'project',
+};
+
+const KIND = {
+  observation: 'observation',
+  fact: 'verified_solution',
+  preference: 'preference',
+  note: 'decision',
+  task: 'task_state',
+  task_state: 'task_state',
+  tool_result: 'tool_result',
+  failure: 'failed_attempt',
+  failed_attempt: 'failed_attempt',
+  correction: 'user_correction',
+  user_correction: 'user_correction',
+  model_selection: 'model_selection',
+  runtime: 'runtime_event',
+};
+
+function isSecretLike(value) {
+  const s = String(value || '');
+  const prefixes = ['sk-', 'AKIA', 'ghp_', 'github_pat_', 'xoxb-', 'Bearer '];
+  if (prefixes.some((p) => s.includes(p))) return true;
+  for (const word of s.split(/[\s"',;]+/)) {
+    if (word.length >= 48 && /^[A-Za-z0-9_+/=-]+$/.test(word)) return true;
+  }
+  const lower = s.toLowerCase();
+  return ['password=', 'passwd=', 'api_key=', 'apikey=', 'secret=', 'token='].some((p) => lower.includes(p));
+}
+
+function provenanceFor(rec) {
+  const evidence = rec.provenance || rec.evidence || null;
+  return {
+    source: String(rec.source || 'cipher'),
+    timestamp_ms: Date.parse(rec.created_at || rec.ts || 0) || Date.now(),
+    revision: '',
+    evidence: evidence == null ? '' : (typeof evidence === 'string' ? evidence : JSON.stringify(evidence)).slice(0, 1000),
+    verified: rec.type === 'fact' || rec.kind === 'fact' || Number(rec.confidence) === 1,
+  };
+}
+
+export function toHelixEvent(rec) {
+  const o = memoryObject(rec);
+  const kind = KIND[o.type] || KIND[o.kind] || 'decision';
+  const namespace = NAMESPACE[o.namespace] || NAMESPACE[o.form] || 'project';
+  if (isSecretLike(o.content)) return { ok: false, error: 'HELIX_SECRET_REJECTED', memory_id: o.memory_id };
+  return {
+    ok: true,
+    event: {
+      format: HELIX_EVENT_FORMAT,
+      timestamp_ms: Date.parse(o.created_at) || Date.now(),
+      namespace,
+      session_id: '',
+      project_id: String(o.tags?.find((t) => /^project:/i.test(t)) || '').replace(/^project:/i, ''),
+      task_id: '',
+      subject: String(o.subject || o.tags?.[0] || o.memory_id),
+      kind,
+      payload: String(o.content || ''),
+      provenance: provenanceFor(o),
+      confidence: Number.isFinite(Number(o.confidence)) ? Math.max(0, Math.min(1, Number(o.confidence))) : (kind === 'verified_solution' ? 1 : 0.5),
+      verified: provenanceFor(o).verified,
+    },
+  };
+}
+
+function loadState() {
+  return readJson(STATE(), { schema: HELIX_SCHEMA, next_id: 1, mirrored: {}, last_sync: null }) || {
+    schema: HELIX_SCHEMA, next_id: 1, mirrored: {}, last_sync: null,
+  };
+}
+
+export function sync({ full = false } = {}) {
+  const state = loadState();
+  if (full) {
+    // Explicit rebuild: keep the old file out of the active path.
+    try { fs.unlinkSync(EVENTS()); } catch { /* no file */ }
+    state.mirrored = {};
+    state.next_id = 1;
+  }
+  const records = allMemories();
+  let appended = 0;
+  let rejected = 0;
+  const rejections = [];
+  for (const rec of records) {
+    const o = memoryObject(rec);
+    if (state.mirrored[o.memory_id]) continue;
+    const mapped = toHelixEvent(o);
+    if (!mapped.ok) {
+      rejected += 1;
+      rejections.push({ memory_id: o.memory_id, error: mapped.error });
+      continue;
+    }
+    const event = { ...mapped.event, id: state.next_id };
+    appendJsonl(EVENTS(), event);
+    state.mirrored[o.memory_id] = state.next_id;
+    state.next_id += 1;
+    appended += 1;
+  }
+  state.last_sync = new Date().toISOString();
+  writeJsonAtomic(STATE(), state);
+  return { ok: true, schema: HELIX_SCHEMA, mode: 'SIDECAR_MIRROR', appended, rejected, rejections, mirrored_total: Object.keys(state.mirrored).length };
+}
+
+function foldEvents(events) {
+  // A newer event for the same subject key supersedes older *fact-like*
+  // events. Observations and runtime events remain independently auditable.
+  const supersedable = new Set(['verified_solution', 'preference', 'decision', 'task_state', 'user_correction']);
+  const latestByKey = new Map();
+  for (const e of events) {
+    if (!supersedable.has(e.kind)) continue;
+    const key = `${e.namespace}|${e.subject}`;
+    const prev = latestByKey.get(key);
+    if (!prev || Number(e.timestamp_ms) >= Number(prev.timestamp_ms)) latestByKey.set(key, e);
+  }
+  return events.map((e) => {
+    const key = `${e.namespace}|${e.subject}`;
+    const latest = supersedable.has(e.kind) ? latestByKey.get(key) : null;
+    const superseded = latest && latest.id !== e.id;
+    const expired = e.valid_until_ms && Number(e.valid_until_ms) <= Date.now();
+    return { ...e, _superseded: !!superseded || !!expired, _stale_reason: expired ? 'expired' : superseded ? 'superseded' : null };
+  });
+}
+
+function tokenize(s) {
+  return String(s || '').toLowerCase().match(/[a-z0-9']+/g) || [];
+}
+
+export function recall(query, { k = 6, budgetTokens = 600, scope = null, now = Date.now() } = {}) {
+  const terms = tokenize(query);
+  if (!terms.length) return { schema: HELIX_SCHEMA, query, hits: [], selected: [], rejected: [], tokens_est: 0, budget_tokens: budgetTokens, note: 'empty query' };
+  const events = foldEvents(readJsonl(EVENTS(), 5000));
+  const scoped = scope ? events.filter((e) => scope.includes(e.namespace)) : events;
+  const scored = [];
+  for (const e of scoped) {
+    const hay = `${e.subject} ${e.payload}`.toLowerCase();
+    let hits = 0;
+    for (const t of terms) if (hay.includes(t)) hits += 1;
+    if (!hits) continue;
+    const age = Math.max(0, now - Number(e.timestamp_ms || 0));
+    const recency = 1 / (1 + age / (30 * 86400000));
+    let score = (hits / Math.sqrt(terms.length)) * (0.5 + 0.5 * recency) + (e.verified ? 0.25 : 0);
+    if (e._superseded) score *= 0.25;
+    scored.push({ ...e, score: Number(score.toFixed(4)), age_ms: age });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  const selected = [];
+  const rejected = [];
+  let tokens = 0;
+  for (const hit of scored.slice(0, Math.max(1, k))) {
+    const est = Math.max(1, Math.ceil(String(hit.payload).length / 4));
+    if (tokens + est > budgetTokens) {
+      rejected.push({ id: hit.id, subject: hit.subject, why: `budget ${budgetTokens} tokens exceeded` });
+      continue;
+    }
+    tokens += est;
+    selected.push({ id: hit.id, namespace: hit.namespace, subject: hit.subject, kind: hit.kind, text: hit.payload, score: hit.score, confidence: hit.confidence, verified: hit.verified, source: hit.provenance?.source || null, age_ms: hit.age_ms, superseded: hit._superseded, why: `keyword overlap + recency${hit.verified ? ' + verified' : ''}${hit._superseded ? ' (demoted: stale)' : ''}` });
+  }
+  return { schema: HELIX_SCHEMA, query, hits: scored.length, selected, rejected, tokens_est: tokens, budget_tokens: budgetTokens, sidecar: EVENTS() };
+}
+
+export function status() {
+  const state = loadState();
+  const events = readJsonl(EVENTS(), 5000);
+  const folded = foldEvents(events);
+  const active = folded.filter((e) => !e._superseded);
+  return {
+    schema: HELIX_SCHEMA,
+    mode: 'SIDECAR_MIRROR_NOT_PRIMARY',
+    source_of_truth: 'Cipher Tier-A JSONL memory',
+    events: events.length,
+    active: active.length,
+    superseded: folded.length - active.length,
+    mirrored_memories: Object.keys(state.mirrored || {}).length,
+    last_sync: state.last_sync || null,
+    path: EVENTS(),
+    note: 'This adapter mirrors Cipher memory into the Helix event shape and provides bounded recall. It does not replace the working memory path and does not call the Covert Engine.',
+  };
+}
+
+export function eventFilePath() {
+  return EVENTS();
+}

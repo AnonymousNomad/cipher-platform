@@ -216,6 +216,25 @@ const INTENTS = [
     },
   },
   {
+    name: 'helix_memory',
+    re: /\b(helix memory|helix status|memory mirror|helix sidecar)\b/i,
+    run: async () => {
+      const r = await invoke('helix_status');
+      const h = r.ok ? r.result : null;
+      if (!h) return { state: 'concerned', tool: 'helix_memory', reply: `Helix sidecar status is unavailable (${r.error || 'unknown'}).`, data: { error: r.error } };
+      return {
+        state: 'observant',
+        tool: 'helix_memory',
+        reply: [
+          `Helix sidecar: ${h.mode}. Source of truth: ${h.source_of_truth}.`,
+          `Events: ${h.events}; active ${h.active}; superseded ${h.superseded}; mirrored memories ${h.mirrored_memories}; last sync ${h.last_sync || 'never'}.`,
+          'Recall is bounded and provenance-bearing. This is not a second source of truth; Cipher memory remains the working path until the Helix primary path is separately qualified.',
+        ].join('\n'),
+        data: h,
+      };
+    },
+  },
+  {
     // The Cyber SOP Harness is a separately owned MIT project. This route may
     // inspect it; it cannot execute a SOP, dispatch a tool, or contact a target.
     name: 'cyber_sop_status',

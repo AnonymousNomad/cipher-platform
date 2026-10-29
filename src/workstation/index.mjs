@@ -3,6 +3,7 @@ import * as documents from './caps/documents.mjs';
 import * as workspace from './caps/workspace.mjs';
 import * as scratchpad from './caps/scratchpad.mjs';
 import * as memory from '../memory.mjs';
+import * as helix from '../memory/helix-adapter.mjs';
 import * as tasks from '../tasks.mjs';
 import * as journal from '../journal.mjs';
 import * as vision from '../capabilities/vision.mjs';
@@ -42,6 +43,9 @@ const REGISTRY = {
   workspace_read: { fn: (a) => workspace.readFile(a), desc: 'Read a file inside CipherHome', class: 0 },
   memory_add: { fn: (a) => memory.addMemory(a), desc: 'Store a memory', class: 1 },
   memory_retrieve: { fn: (a) => memory.retrieve(a?.query || '', a?.k || 6), desc: 'Retrieve relevant memories', class: 0 },
+  helix_status: { fn: () => helix.status(), desc: 'Tier-A ↔ Helix sidecar status', class: 0 },
+  helix_recall: { fn: (a) => helix.recall(a?.query || a?.q || '', { k: a?.k || 6, budgetTokens: a?.budget_tokens || a?.budgetTokens || 600, scope: a?.scope || null }), desc: 'Bounded Helix-event recall with provenance and supersession', class: 0 },
+  helix_sync: { fn: (a) => helix.sync({ full: a?.full === true }), desc: 'Mirror Cipher memory into the local Helix event sidecar', class: 1 },
   task_add: { fn: (a) => tasks.addTask(a), desc: 'Add a task / reminder', class: 1 },
   task_list: { fn: () => tasks.openTasks(), desc: 'List open tasks', class: 0 },
   journal_write: { fn: (a) => journal.writeJournal(a?.text || '', a || {}), desc: "Write to Cipher's journal", class: 1 },

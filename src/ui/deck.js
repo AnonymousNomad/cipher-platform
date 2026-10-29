@@ -269,16 +269,23 @@ const RENDER = {
   },
 
   async memory() {
-    const [mem, status] = await Promise.all([
+    const [mem, status, helixRaw] = await Promise.all([
       jget('/api/memory').catch(() => ({ records: [] })),
       jget('/api/status').catch(() => null),
+      jget('/api/memory/helix').catch(() => null),
     ]);
+    const helix = helixRaw?.result || helixRaw || {};
     const recs = mem?.records || [];
     const byForm = new Map();
     for (const r of recs) byForm.set(r.form, (byForm.get(r.form) || 0) + 1);
     return `
       <h3>Namespaces</h3>
       ${[...(byForm.entries())].map(([f, n]) => stat(f, String(n))).join('') || '<p class="muted">No memories yet.</p>'}
+      <h3>Helix sidecar</h3>
+      ${stat('Mode', esc(helix.mode || 'not synced'), helix.mode ? 'dim' : 'warn')}
+      ${stat('Events', String(helix.events ?? 0))}
+      ${stat('Active / superseded', `${helix.active ?? 0} / ${helix.superseded ?? 0}`)}
+      <p class="muted">Tier-A JSONL remains the working path. The Helix sidecar mirrors it with provenance and supersession for qualified recall; it is not a second source of truth.</p>
       <h3>Recent records</h3>
       <table class="mini-table"><thead><tr><th>When</th><th>Form</th><th>Content</th></tr></thead><tbody>${recs
         .slice(-20)

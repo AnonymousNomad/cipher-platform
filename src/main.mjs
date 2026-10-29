@@ -6,6 +6,7 @@ import path from 'node:path';
 import { ensureHome } from './home.mjs';
 import { loadIdentity } from './identity.mjs';
 import { addMemory } from './memory.mjs';
+import { sync as syncHelix } from './memory/helix-adapter.mjs';
 import { writeJournal } from './journal.mjs';
 import { record } from './evidence.mjs';
 import { startServer } from './server.mjs';
@@ -172,6 +173,7 @@ async function boot() {
 
   addMemory({ form: 'self', text: 'Cipher came online.', tags: ['boot'], source: 'system' });
   writeJournal('Came online.', { event: 'boot' });
+  try { syncHelix(); } catch { /* sidecar mirror is best-effort; Tier-A remains authoritative */ }
 
   const shutdown = () => {
     console.log('\nCipher going quiet.');
