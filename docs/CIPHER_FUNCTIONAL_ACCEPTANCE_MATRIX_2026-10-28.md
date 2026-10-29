@@ -57,8 +57,8 @@ Verdicts: `PASS` (verified in the real desktop app or against its real API), `PA
 | V04 | Local STT pipeline | whisper.cpp CLI transcribes audio locally | EARS tests + Stereo Mix round trip + model answer | PASS |
 | V05 | Transcript → Resident handoff | `I heard: “…”` then normal chat path | clean-user UI run (run1/run4) | PASS |
 | V06 | Silent-mic feedback | Distinguish near-silence from “no words” | new `audio_level`/`near_silence` implemented at `afac7a4`; operator install not yet updated | PASS (source) / PARTIAL (installed) |
-| V07 | Physical microphone with real human speech | End-to-end spoken words → transcript → Resident | operator speakers are **muted**; no human speech could be injected without changing system state; physical mic capture verified unmuted at 94.1% volume and produces real samples | BLOCKED (needs operator speech or unmuted output) |
-| V08 | Operator-reported voice failure | Root cause | live backend was the **old filter-only build**: `/api/audio/listen` failed in ~0.3 s with `NO_TRANSCRIPT`; repaired install now uses whisper.cpp and spends ~8.8 s on real capture | PASS (root cause fixed) |
+| V07 | Physical microphone with real human speech | End-to-end spoken words → transcript → Resident | **Operator smoke test PASS:** the operator activated voice input, said “hello,” and Cipher received and answered. Earlier lab verification also proved the whisper.cpp pipeline with real speech audio. Broader reliability (device changes, silence, error recovery, restart) is tracked below, not claimed complete. | PASS (operator smoke) |
+| V08 | Operator-reported voice failure | Root cause | live backend was the **old filter-only build**: `/api/audio/listen` failed in ~0.3 s with `NO_TRANSCRIPT`; repaired install now uses whisper.cpp and spends ~8.8 s on real capture. **Operator smoke test subsequently PASS.** | PASS (root cause fixed and operator-verified) |
 | V09 | Continuous conversation | Must be honest, not silently hot | refuses with `CONVERSATION_NOT_IMPLEMENTED` | PASS |
 | V10 | Cloud STT / egress | Must not exist | no network client in EARS source; local-only flags | PASS |
 | V11 | Windows mic privacy | Respect OS consent; no bypass | capture uses OS dshow; no permission override | PASS (code-level) |
@@ -149,18 +149,56 @@ Verdicts: `PASS` (verified in the real desktop app or against its real API), `PA
 | X04 | Credential custody | Never displayed, DPAPI/secret stores untouched | code + tests | PASS |
 | X05 | External Cyber SOP execution | Hard-disabled | 403 route | PASS |
 
-## L. Known defects / gaps found in this audit
+## L. Runtime architecture and execution acceptance
+
+The actual topology is: **Cipher Resident → certified provider gate/supervisor → qualified inference backend**. Two qualified backends exist:
+
+- **Covert Engine** (custom Rust planner + ggml kernels, no llama.cpp runtime): qualified for Qwen2 and LFM2.5 plans. It has **no LFM3 execution plan**.
+- **llama.cpp `llama-server` b11946** (loopback OpenAI-compatible): qualified and certified for **LFM3-1.7B-Q4_K_M**.
+
+The active operator deployment uses LFM3 on the certified llama.cpp runtime. This is not a branding failure: relabeling llama.cpp as “Covert Runtime” would be false.
+
+| ID | Item | Intended function | Evidence | Verdict |
+|---|---|---|---|---|
+| R01 | Runtime discovery | `/api/engine` reports provider, model, gate, and now `runtime_label`/`runtime_architecture` | source + isolated llama/covert router tests | PASS (source; operator install refresh pending) |
+| R02 | Truthful label | UI uses `runtime_label` instead of raw provider name | `src/ui/app.js` uses `eng.runtime_label` | PASS (source; install refresh pending) |
+| R03 | Resident runtime answers | “Which engine / are you using our custom runtime / what is llama-server responsible for?” answered from live state | `scripts/router-llama-runtime-test.mjs` (llama branch) and covert-branch test | PASS (source) |
+| R04 | LFM3 on Covert Engine | Native LFM3 plan | **No LFM3 references in the Covert Engine source**; qualified plans are Qwen2/LFM2.5 | NOT_APPLICABLE today (explicit gap) |
+| R05 | Same-model benchmark Covert vs llama | Side-by-side performance | impossible until Covert gains an LFM3 plan | BLOCKED (architecture gap, not a test failure) |
+| R06 | llama.cpp baseline for LFM3 | Model load/latency/throughput evidence | prior LFM3 qualification evidence; live operator experience is satisfactory | PASS (existing evidence) |
+| R07 | Provider switch/fallback | Covert (Qwen/LFM2.5) ↔ llama (LFM3) remain selectable and gated | provider selection + certified gates + model-profile fallback policy | PASS (configuration-level) |
+| R08 | Do not disguise backend | UI/Resident explicitly state llama.cpp responsibility for LFM3 | router reply text + `runtime_architecture` | PASS |
+
+## M. Resident self-management acceptance
+
+| ID | Prompt / behavior | Intended function | Evidence | Verdict |
+|---|---|---|---|---|
+| SM01 | “What can you do?” | Legal capability summary | live battery: correct capability list | PASS |
+| SM02 | “Show me your available tools.” | Tiered tool list | live battery: correct tiered list | PASS |
+| SM03 | “How do I enable your Cyber SOP Harness?” | Inspection-only truth | live battery: correct boundary and no certification claim | PASS |
+| SM04 | “What is your microphone state?” / “Do you have local STT?” | Live EARS state, no hallucination | **pre-fix live battery hallucinated** (“no local STT”, class-1 confusion); deterministic `audio_self_status` route added at `dfe536f` and verified 10/10 in isolated test | PASS (post-fix; operator install refresh pending) |
+| SM05 | “How do I change your microphone?” / “Set microphone to X” | Explain or perform class-1 device change | `audio_set_device` capability + route + deterministic route; isolated test sets the device and reports it | PASS (source) |
+| SM06 | “Which actions require my permission?” | Authority truth | live battery: correct class list | PASS |
+| SM07 | “What models can you run on this computer?” | Model profile from real assets | route fixed to match plural phrasing; honest `NOT_READY` when no profile exists | PASS |
+| SM08 | “Why isn’t this feature working?” | Self-diagnosis from live subsystems | deterministic `self_diagnosis` route (brain/Ears/model profile) | PASS (source) |
+| SM09 | “Can you configure this for me?” | Bounded self-configuration vs operator-only | deterministic `configure_for_me` authority statement | PASS (source) |
+| SM10 | Never self-grant authority | No standing grants; class gates hold | authority suites + routes | PASS |
+
+
+
+## N. Known defects / gaps found in this audit
 
 | ID | Defect | Severity | Status |
 |---|---|---|---|
-| BUG01 | Operator live backend ran the **old filter-only EARS build**, so voice input failed instantly with `NO_TRANSCRIPT`. | P1 | **Fixed** by repairing operator install to whisper.cpp build; verified `stt_backend=whisper.cpp-cli`, real ~8.8 s capture. |
+| BUG01 | Operator live backend ran the **old filter-only EARS build**, so voice input failed instantly with `NO_TRANSCRIPT`. | P1 | **Fixed** by repairing operator install to whisper.cpp build; **operator smoke test PASS** (“hello” → Resident response). |
 | BUG02 | `BUILD.json` in an operator install can still show the package default edition (`barry`) even when settings/marker say `operator`. | P2 | Fix implemented in installer (`installed_edition` written); rebuild/deploy pending. |
 | BUG03 | Deck MIND/SETTINGS claimed “no local STT / STT not installed” after EARS shipped. | P2 | **Fixed** at `0d61817`; UI smoke proves the stale text is gone. |
 | BUG04 | Failed mic transcription did not tell the user whether the capture was near-silent. | P2 | **Fixed** at `afac7a4` (`audio_level`/`near_silence` + UI copy); deploy pending. |
-| BUG05 | Physical microphone with real human speech could not be verified automatically because the machine’s speakers are muted and no human spoke during capture. | P1 verification gap | **BLOCKED** pending operator speech test or unmuted output. |
-| BUG06 | Clean-user RC run 4 had one flaky EARS UI attempt (no transcript) followed by honest failure; the retry harness was added. The same artifact had passed EARS UI in run 1. | P2 test flake | Harness improved; final rerun pending. |
+| BUG05 | Resident hallucinated its own audio capabilities (“no local STT”, class-1 confusion) before deterministic self-management routes existed. | P1 | **Fixed** at `dfe536f` with `audio_self_status`, `microphone_config`, `runtime_identity`, `self_diagnosis`, `configure_for_me` routes; 10/10 deterministic in isolated test. |
+| BUG06 | UI status bar/Resident could describe the runtime only as `llama-server`, hiding the custom-runtime relationship. | P2 | **Fixed** at `dfe536f` with `runtime_label`/`runtime_architecture` and explicit Covert/llama responsibility answers. |
+| BUG07 | Clean-user RC run 4 had one flaky EARS UI attempt (no transcript) followed by honest failure; the retry harness was added. The same artifact had passed EARS UI in run 1. | P2 test flake | Harness improved; final rerun pending. |
 
-## M. Deliberately unavailable (honest, not defects)
+## O. Deliberately unavailable (honest, not defects)
 
 - Continuous/hot-microphone listening: refuses with an explicit reason.
 - Cloud STT/TTS, cloud model providers: none exist; no egress path.
