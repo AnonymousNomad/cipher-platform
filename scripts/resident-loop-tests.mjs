@@ -10,6 +10,7 @@ import {
   sanitizeToolArgs,
   stripCodeFence,
 } from '../src/resident.mjs';
+import { CIPHER_HOME, CIPHER_MISSION_ROOT } from '../src/config.mjs';
 
 let passed = 0;
 let failed = 0;
@@ -328,7 +329,7 @@ console.log('Resident loop battery');
   const invoke = fakeInvoke({ ok: true, name: 'fs_write', result: { bytes: 5 } });
   const out = await residentTurn('save the file', opts(chat, invoke, { legalTools: legalWithWrite }));
   check('bare fs_write args execute through the resident', invoke.calls.length === 1 && invoke.calls[0].name === 'fs_write');
-  check('fs_write receives an allowed root and an unfenced body', invoke.calls[0].args.text === 'hello' && Array.isArray(invoke.calls[0].args.roots) && invoke.calls[0].args.roots.length === 1);
+  check('fs_write receives allowed roots and an unfenced body', invoke.calls[0].args.text === 'hello' && Array.isArray(invoke.calls[0].args.roots) && invoke.calls[0].args.roots.includes(CIPHER_HOME) && invoke.calls[0].args.roots.includes(CIPHER_MISSION_ROOT));
 }
 
 // 18. parser and sanitizer edge cases (continued).

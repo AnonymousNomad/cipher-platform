@@ -4,7 +4,7 @@ import { buildResidentProjection, normalizeToolIntent } from './resident-project
 import { deviceState } from './workstation/caps/device-state.mjs';
 import { meshState } from './workstation/v0/mesh.mjs';
 import { registeredProjects, cachedProjectMetadata } from './workstation/v0/awareness.mjs';
-import { CIPHER_HOME } from './config.mjs';
+import { CIPHER_HOME, CIPHER_MISSION_ROOT } from './config.mjs';
 import { loadRegistry, registrySummary, readJson } from './discovery/registry.mjs';
 import { assessmentStatus, assessmentBriefing } from './assessment/assessment.mjs';
 import { modelProfileStatus, modelProfileBriefing } from './models/profile.mjs';
@@ -968,7 +968,7 @@ export async function residentTurn(message, opts = {}) {
     // default to Cipher's own home when the model omits them. The assignment
     // gate has already rejected any target outside CipherHome/projects.
     if (tool === 'fs_write' && (!Array.isArray(args.roots) || args.roots.length === 0)) {
-      args.roots = [CIPHER_HOME];
+      args.roots = [CIPHER_HOME, CIPHER_MISSION_ROOT];
     }
     // Mission mode has one authorized specialist route. A model that guesses
     // a language name instead of the worker id is corrected here, with the
@@ -981,8 +981,8 @@ export async function residentTurn(message, opts = {}) {
     // The mission workspace may be on a different healthy volume than
     // CipherHome. Reads stay inside CipherHome or the operator-named mission
     // workspace; they do not become a general filesystem grant.
-    if (tool === 'fs_read' && missionMode && (!Array.isArray(args.roots) || args.roots.length === 0)) {
-      args.roots = missionWorkspace ? [CIPHER_HOME, missionWorkspace] : [CIPHER_HOME];
+    if (tool === 'fs_read' && (!Array.isArray(args.roots) || args.roots.length === 0)) {
+      args.roots = [CIPHER_HOME, CIPHER_MISSION_ROOT];
     }
     if (tool === 'fs_write') {
       const body = typeof args.text === 'string' ? args.text : args.content;

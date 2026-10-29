@@ -28,6 +28,7 @@ import * as v0build from './v0/build.mjs';
 import * as v0runtime from './v0/runtime.mjs';
 import * as v0mesh from './v0/mesh.mjs';
 import * as awareness from './v0/awareness.mjs';
+import { attachCovertVeritas } from '../covert/veritas-bridge.mjs';
 import * as toolchain from './v0/toolchain.mjs';
 import * as storage from './v0/storage.mjs';
 import * as receipt from './v0/receipt.mjs';
@@ -306,6 +307,9 @@ export async function invoke(name, args = {}) {
   let error = null;
   try {
     result = await cap.fn(args);
+    // Covert Veritas is read-only evidence about the observed result. It never
+    // changes ok, grants authority, or replaces the Authority/Admission gate.
+    result = await attachCovertVeritas(name, result);
     // A capability may return its own { ok:false } (honest failure) — surface it.
     if (result && typeof result === 'object' && 'ok' in result && result.ok === false) {
       ok = false;
