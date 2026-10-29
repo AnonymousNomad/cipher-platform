@@ -19,7 +19,11 @@ param(
     [string]$NodeExe = 'E:\nodejs\node-v26.4.0-win-x64\node.exe',
     [ValidateSet('operator', 'barry')]
     [string]$Edition = 'operator',
-    [string]$Version = '1.0.0'
+    [string]$Version = '1.0.0',
+    # Optional prebuilt WinForms/WebView2 payload directory (must contain
+    # Cipher.exe). Used only when a resource-admitted host build already exists
+    # and the operator has asked for a packaging-only pass.
+    [string]$HostPayloadDir = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,9 +39,17 @@ New-Item -ItemType Directory -Force -Path $publish | Out-Null
 
 Push-Location $desktop
 try {
-    dotnet publish $project -c Release -r win-x64 --self-contained true `
-        -p:Version=$Version -p:PublishSingleFile=false -p:DebugType=None -o $publish
-    if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
+    if ($HostPayloadDir) {
+        if (-not (Test-Path -LiteralPath (Join-Path $HostPayloadDir 'Cipher.exe'))) {
+            throw "Prebuilt host payload not found: $HostPayloadDir\Cipher.exe"
+        }
+        Copy-Item -Path (Join-Path $HostPayloadDir '*') -Destination $publish -Recurse -Force
+        Write-Host "[Cipher] Using prebuilt host payload: $HostPayloadDir"
+    } else {
+        dotnet publish $project -c Release -r win-x64 --self-contained true `
+            -p:Version=$Version -p:PublishSingleFile=false -p:DebugType=None -o $publish
+        if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
+    }
 } finally {
     Pop-Location
 }
@@ -106,6 +118,7 @@ $build = [ordered]@{
         single_instance = $true
         installer = 'Install-Cipher.ps1'
         edition = $Edition
+        host_payload = if ($HostPayloadDir) { 'PREBUILT_RESOURCE_ADMITTED_PAYLOAD' } else { 'PUBLISHED_FROM_SOURCE' }
         backend_bundled = $true
         default_data_dir = '%LOCALAPPDATA%\\CipherHome'
         data_policy = 'CipherHome preserved on uninstall unless -DeleteUserData is explicit'
