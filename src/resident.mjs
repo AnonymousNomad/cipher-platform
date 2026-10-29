@@ -956,7 +956,32 @@ export async function residentTurn(message, opts = {}) {
     }
 
     const tool = parsed.normalized.tool;
-    const args = sanitizeToolArgs(parsed.normalized.args);
+    let args = sanitizeToolArgs(parsed.normalized.args);
+    // Some small models wrap the real arguments one level deep:
+    // {"tool":"test_execute","args":{"args":{"repo":"..."}}}. Flatten
+    // exactly one nested args object and re-sanitize it, so Authority sees the
+    // same fields the capability will execute. Nested approval/authority keys
+    // are removed by the second sanitizer pass.
+    if (args && typeof args.args === 'object' && args.args !== null && !Array.isArray(args.args)) {
+      const inner = sanitizeToolArgs(args.args);
+      delete args.args;
+      args = { ...inner, ...args };
+    }
+    // Small models sometimes borrow terminal_execute's shape for
+    // test_execute/build_execute. The capability contract is {repo}; derive it
+    // only from an absolute path-like argument the model already supplied, then
+    // remove terminal-only fields. Authority and Assignment still see and
+    // validate the resulting repo path.
+    if ((tool === 'test_execute' || tool === 'build_execute') && !args.repo) {
+      const candidate = args.cwd || args.path || (Array.isArray(args.argv) ? args.argv.find((v) => typeof v === 'string' && path.isAbsolute(v)) : null);
+      if (typeof candidate === 'string' && path.isAbsolute(candidate)) {
+        args.repo = candidate;
+        delete args.env;
+        delete args.argv;
+        delete args.cwd;
+        delete args.path;
+      }
+    }
     if (args && args.__invalid === 'ARGS_TOO_LARGE') {
       return finish({
         state: 'concerned',

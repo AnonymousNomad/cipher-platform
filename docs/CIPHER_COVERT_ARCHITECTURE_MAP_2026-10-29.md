@@ -84,7 +84,9 @@ No memory or state migration occurred.
 | Failing evidence | synthetic failing test result → `abstain-needs-evidence`, `failed_checks=['tests']`; no pass claim |
 | Missing Covert tree | `available:false`, `COVERT_VERITAS_UNAVAILABLE`; result remains honest |
 | Non-verification tool | `fs_read` result unchanged; no spurious Veritas field |
-| Cipher regressions | Resident loop and storage suites rerun after wiring (see final report) |
+| Cipher regressions | Resident loop 78/78; storage preflight 56/56; S3 regression 72/72 |
+| Normal Cipher UI/API path | `/api/chat` → LFM3 → `test_execute {repo:"C:/CipherMissions/policy-typed"}` → exit 0, 3 passed, reply cites `covert_veritas.status=verified` |
+| Tool-schema repair | nested `{args:{...}}` flattened and re-sanitized; terminal-shaped `cwd/argv` adapted to `repo` only when an absolute path is present; Authority/Assignment unchanged |
 
 ## 5. Why further slices were not taken
 

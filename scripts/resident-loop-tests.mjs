@@ -345,6 +345,15 @@ console.log('Resident loop battery');
     clean.path === 'x');
 }
 
+// 11b. nested args envelope is flattened before Authority.
+{
+  const chat = fakeChat(['{"tool":"fs_write","args":{"args":{"path":"E:/CipherHome/nested.txt","text":"hello"}}}', 'done']);
+  const invoke = fakeInvoke({ ok: true, name: 'fs_write', result: { bytes: 5 } });
+  await residentTurn('save the nested file', opts(chat, invoke, { legalTools: [...legalTools, { name: 'fs_write', class: 1 }] }));
+  check('nested args are flattened for capability execution', invoke.calls.length === 1 && invoke.calls[0].args.path === 'E:/CipherHome/nested.txt');
+  check('nested args wrapper is removed', invoke.calls.length === 1 && !Object.hasOwn(invoke.calls[0].args, 'args'));
+}
+
 // 12. live projection wiring (real device, git, mesh, registry).
 {
   const live = await buildProjection('what is the laptop state?');
