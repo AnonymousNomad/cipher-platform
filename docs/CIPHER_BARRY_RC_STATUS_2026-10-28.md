@@ -46,7 +46,7 @@
 - `BUILD.json` edition `barry`; release status `PRIVATE_RELEASE_CANDIDATE_PENDING_ACCEPTANCE`; distribution `NOT_APPROVED`; letter `PENDING_OPERATOR_APPROVAL`.
 - Package inspection: no `.gguf`/weights, no private letter asset, no CipherHome, no credentials or operator project data.
 - Operator install refreshed to this candidate with `-Edition operator`; verified version `2.0.2-barry-rc1`, `installed_edition: operator`, LFM3 provider ready/certified, EARS `whisper.cpp-cli`, runtime label `LFM3 · llama.cpp runtime (certified)`.
-- **Packaged clean-user full acceptance has been run on RC1 (`2.0.0-barry-rc1`, commit `720c3f0`), not yet rerun on RC3.** RC3 source/install/operator smoke is verified; clean-user RC3 repeat remains.
+- **Packaged clean-user full acceptance has been run on RC1 (`2.0.0-barry-rc1`, commit `720c3f0`), not yet rerun on RC3.** RC3 source/install/operator smoke is verified; a clean-user RC3 **package smoke** (separate identity, install, backend, EARS backend, runtime label, Cyber SOP absent) passed; full RC3 model/EARS/clean-user journey remains.
 
 ### Previous RC1 candidate (preserved)
 

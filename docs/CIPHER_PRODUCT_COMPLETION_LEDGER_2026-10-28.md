@@ -26,10 +26,10 @@ Verdict vocabulary: **VERIFIED / PARTIAL / BROKEN / MISSING / NOT_TESTED / BLOCK
 | Helix memory | MISSING in Cipher | Helix exists in Covert Engine source; Cipher uses Tier-A JSONL memory | No Tier-A↔Helix adapter, supersession/recall/budget integration |
 | Mission/worker orchestration | PARTIAL | tasks, attention, Worker Mesh state, receipts | No complete mission lifecycle UI/queue integrated with Resident |
 | Desktop UI / navigation / deck | VERIFIED | surface+deck smoke 24/24; prior screenshots; no redesign | Baseline/after visual diff still to be recorded for latest text-only changes |
-| Install / upgrade / uninstall / clean user | VERIFIED (RC1) / PARTIAL (RC3) | clean-user install→UI→restart→upgrade→uninstall on RC1; RC3 operator install/smoke | RC3 clean-user repeat |
+| Install / upgrade / uninstall / clean user | VERIFIED (RC1 full) / PARTIAL (RC3) | RC1 clean-user install→UI→restart→upgrade→uninstall; RC3 operator install + clean-user package smoke (separate identity/install/backend/EARS backend/runtime label/Cyber SOP absent) | RC3 full clean-user model/EARS journey |
 | Private letter gate | VERIFIED gate / PENDING approval | `LETTER_PENDING_OPERATOR_APPROVAL` even with complete assessment | Operator wording approval; exclusion from candidate must remain |
 | Barry parity | PARTIAL | same source, edition markers/settings; no feature-reduced build | Barry identity/home/hardware acceptance NOT_EVALUATED |
-| Distribution / release | BLOCKED | private RC3 artifact `8dc20c5c…68dd6`; RC1 clean-user accepted | Operator approval, Barry-machine install/test, private channel decision |
+| Distribution / release | BLOCKED | private RC3 artifact `8dc20c5c…68dd6`; RC1 full clean-user accepted; RC3 package smoke passed | Operator approval, Barry-machine install/test, private channel decision |
 
 ## B. Covert Engine / LFM3
 
