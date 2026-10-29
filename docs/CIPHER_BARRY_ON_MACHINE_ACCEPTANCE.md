@@ -6,12 +6,13 @@ screenshot the private letter, or send credentials.
 
 ## Current private candidate (operator-side)
 
-- Artifact: `C:\NomadicLabs\control-plane\private\barry\rc1-dist\Cipher-2.0.0-barry-rc1-win-x64.zip`
-- SHA-256: `52013397ae63378530a5ea6bc586a407eef66723ef9a44f966aafec4f95ff33a`
-- Source: `pc-manager` commit `720c3f0`, edition `barry`
+- Artifact: `C:\NomadicLabs\control-plane\private\barry\rc3-dist\Cipher-2.0.2-barry-rc1-win-x64.zip`
+- SHA-256: `8dc20c5c9185c7e8efc942edd1153cd8a1c72fc560149baae81d190871d68dd6`
+- Source: `pc-manager` commit `4e4fd10`, edition `barry`
+- Host payload: prebuilt resource-admitted WinForms/WebView2 payload; backend/UI source current
 - Release status: `PRIVATE_RELEASE_CANDIDATE_PENDING_ACCEPTANCE`; distribution `NOT_APPROVED`
 - Personal letter: `PENDING_OPERATOR_APPROVAL` and intentionally excluded from the candidate
-- Clean-user operator acceptance: see `C:\Users\Public\CipherRC1Evidence` and the private evidence copy; this is not a Barry-machine result.
+- Clean-user full acceptance has been run on the previous RC1 candidate; RC3 operator install/smoke is verified, RC3 clean-user repeat remains.
 
 Do not send this candidate or its path to Barry until the operator approves the
 package, license position and delivery channel.

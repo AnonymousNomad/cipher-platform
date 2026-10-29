@@ -36,13 +36,24 @@
 
 ## Private release candidate artifact
 
+### Current corrected candidate — RC3
+
+- Path: `C:\NomadicLabs\control-plane\private\barry\rc3-dist\Cipher-2.0.2-barry-rc1-win-x64.zip`
+- SHA-256: `8dc20c5c9185c7e8efc942edd1153cd8a1c72fc560149baae81d190871d68dd6`
+- Bytes: `89,340,247`
+- Built from source `4e4fd10` (`main`), tracked worktree clean; 22 untracked operator evidence files present but not included.
+- Host payload mode: `PREBUILT_RESOURCE_ADMITTED_PAYLOAD` (existing compiled WinForms/WebView2 host; backend/UI source current). This avoided competing with the active Godot process under Resource Admission.
+- `BUILD.json` edition `barry`; release status `PRIVATE_RELEASE_CANDIDATE_PENDING_ACCEPTANCE`; distribution `NOT_APPROVED`; letter `PENDING_OPERATOR_APPROVAL`.
+- Package inspection: no `.gguf`/weights, no private letter asset, no CipherHome, no credentials or operator project data.
+- Operator install refreshed to this candidate with `-Edition operator`; verified version `2.0.2-barry-rc1`, `installed_edition: operator`, LFM3 provider ready/certified, EARS `whisper.cpp-cli`, runtime label `LFM3 · llama.cpp runtime (certified)`.
+- **Packaged clean-user full acceptance has been run on RC1 (`2.0.0-barry-rc1`, commit `720c3f0`), not yet rerun on RC3.** RC3 source/install/operator smoke is verified; clean-user RC3 repeat remains.
+
+### Previous RC1 candidate (preserved)
+
 - Path: `C:\NomadicLabs\control-plane\private\barry\rc1-dist\Cipher-2.0.0-barry-rc1-win-x64.zip`
 - SHA-256: `52013397ae63378530a5ea6bc586a407eef66723ef9a44f966aafec4f95ff33a`
-- Bytes: `89,336,622`
-- Built from source `720c3f0` (`main`), tracked worktree clean; 22 untracked operator evidence files were present but are not included in the package.
-- `BUILD.json` edition `barry`; release status `PRIVATE_RELEASE_CANDIDATE_PENDING_ACCEPTANCE`; distribution `NOT_APPROVED`; letter `PENDING_OPERATOR_APPROVAL`.
-- Package inspection: no `.gguf`/weights, no private letter asset, no CipherHome, no credentials, no operator project data. Model weights/runtime remain external and are selected at install.
-- This is a release candidate pending acceptance, not a released product. The prior certified artifact `646c6bfc…590c` is untouched.
+- Full clean-user install→UI 28/28 (including EARS/model/Cyber SOP)→restart→upgrade→uninstall PASS.
+- Retained for provenance; not the current corrected candidate.
 
 ## DPAPI diagnosis (2026-10-28)
 
