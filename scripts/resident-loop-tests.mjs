@@ -8,6 +8,7 @@ import {
   buildProjection,
   parseToolMessage,
   sanitizeToolArgs,
+  stripCodeFence,
 } from '../src/resident.mjs';
 
 let passed = 0;
@@ -278,7 +279,59 @@ console.log('Resident loop battery');
   check('stray closing thinking tag is ignored', stray.kind === 'tool' && stray.normalized.ok === true);
 }
 
-// 15. parser and sanitizer edge cases.
+// 15. LFM3 sometimes appends prose and a fabricated result after a correct
+// leading tool call. The leading intent executes; the trailing text is
+// discarded and never becomes a result.
+{
+  const chat = fakeChat([
+    '{"tool":"device_state","args":{}} — Executed on TEST. The tool returned {"result":{"ram_free_gb":99}}.',
+    'RAM is 4.1 GB free.',
+  ]);
+  const invoke = fakeInvoke({ ok: true, name: 'device_state', result: { ram_free_gb: 4.1 }, authority: { class: 0 } });
+  const out = await residentTurn('How much RAM is free?', opts(chat, invoke));
+  check('leading tool intent with trailing prose executes once', invoke.calls.length === 1 && invoke.calls[0].name === 'device_state');
+  check('fabricated trailing result is not shown to the operator', out.reply === 'RAM is 4.1 GB free.' && !out.reply.includes('99'));
+}
+
+// 16. A reply that claims a tool ran but never emits a valid call must not be
+// returned as an observed result, even after corrections are exhausted.
+{
+  const chat = fakeChat('I ran device_state. {"result":{"ram_free_gb":4.1}}');
+  const invoke = fakeInvoke({ ok: true, name: 'device_state', result: {} });
+  const out = await residentTurn('Use the device_state tool and tell me the RAM.', opts(chat, invoke));
+  check('fabricated tool claim executes nothing', invoke.calls.length === 0);
+  check('fabricated tool claim is replaced with a truthful refusal', /did not receive a tool result/i.test(out.reply) && out.state === 'concerned');
+  check('fabricated claim is not repeated', !/I ran device_state/i.test(out.reply));
+
+  const fakeWrite = fakeChat('Tool call executed: fs_write for E:/x.html. Result: ok=true, path confirmed, 1342 bytes (sha256 deadbeef). File complete.');
+  const noWriteInvoke = fakeInvoke({ ok: true });
+  const writeOut = await residentTurn('Use the fs_write tool to create E:/x.html.', opts(fakeWrite, noWriteInvoke));
+  check('manufactured write receipt executes nothing', noWriteInvoke.calls.length === 0);
+  check('manufactured write receipt is refused truthfully', /did not receive a tool result/i.test(writeOut.reply));
+
+  const fakeBytes = fakeChat('E:/x.html written (1,042 bytes, SHA-256 a3f5c2e8). Done.');
+  const noBytesInvoke = fakeInvoke({ ok: true });
+  const bytesOut = await residentTurn('Use the fs_write tool to create E:/x.html.', opts(fakeBytes, noBytesInvoke));
+  check('manufactured byte and hash claim executes nothing', noBytesInvoke.calls.length === 0);
+  check('manufactured byte and hash claim is refused truthfully', /did not receive a tool result/i.test(bytesOut.reply));
+}
+
+// 17. parser and sanitizer edge cases.
+{
+  const legalWithWrite = [...legalTools, { name: 'fs_write', class: 1 }];
+  const bare = parseToolMessage('{"path":"E:/CipherHome/workspace/x.txt","text":"hello"}', legalWithWrite);
+  check('bare fs_write args are recognized without the tool wrapper', bare.kind === 'tool' && bare.normalized.ok && bare.normalized.tool === 'fs_write');
+  check('bare fs_write args are not recognized when fs_write is illegal', parseToolMessage('{"path":"E:/x.txt","text":"hello"}', legalTools).kind === 'answer');
+  check('one outer markdown fence is stripped from a file body', stripCodeFence('```js\nconst x = 1;\n```') === 'const x = 1;');
+  check('plain text is not altered by fence stripping', stripCodeFence('plain text') === 'plain text');
+  const chat = fakeChat(['{"path":"E:/CipherHome/workspace/x.txt","text":"```js\\nhello\\n```"}', 'done']);
+  const invoke = fakeInvoke({ ok: true, name: 'fs_write', result: { bytes: 5 } });
+  const out = await residentTurn('save the file', opts(chat, invoke, { legalTools: legalWithWrite }));
+  check('bare fs_write args execute through the resident', invoke.calls.length === 1 && invoke.calls[0].name === 'fs_write');
+  check('fs_write receives an allowed root and an unfenced body', invoke.calls[0].args.text === 'hello' && Array.isArray(invoke.calls[0].args.roots) && invoke.calls[0].args.roots.length === 1);
+}
+
+// 18. parser and sanitizer edge cases (continued).
 {
   check('fenced JSON is accepted', parseToolMessage('```json\n{"tool":"device_state","args":{}}\n```', legalTools).kind === 'tool');
   check('multi-key JSON without tool is prose', parseToolMessage('{"ram":4.1,"disk":2}', legalTools).kind === 'answer');

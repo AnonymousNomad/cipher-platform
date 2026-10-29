@@ -104,7 +104,7 @@ $build = [ordered]@{
         selection_policy = 'Per-collaborator model profile; explicit selection; no automatic download or purchase; weights remain external. Confirm license eligibility before commercial/DoD use.'
     }
     runtime = [ordered]@{
-        provider = 'llama.cpp'
+        provider = 'covert-engine-lfm3-in-process'
         build = 'b11946-8ca4060b7'
         server = 'selected/detected at install; not bundled'
         server_sha256 = '054b6b3589b8d006a3feb99e399a6790f589d9f65c74a3a72ab71a3c99100db0'
@@ -131,7 +131,7 @@ $build = [ordered]@{
         distribution = 'NOT_APPROVED'
         letter = 'PENDING_OPERATOR_APPROVAL'
     }
-    notes = 'Backend source is bundled under backend/; model weights, llama-server and CipherHome are detected or selected and are never bundled. This is a private release candidate pending acceptance, not a released product.'
+    notes = 'Backend source is bundled under backend/; the Covert Engine LFM3 runtime, model weights and CipherHome are detected or selected and are never bundled. This is a private release candidate pending acceptance, not a released product.'
 }
 [IO.File]::WriteAllText(
     (Join-Path $PackageDir 'BUILD.json'),

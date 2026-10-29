@@ -1,9 +1,9 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import os from 'node:os';
-import { ENGINE_HOST, ENGINE_PORT, CIPHER_HOME } from '../config.mjs';
+import { ENGINE_HOST, ENGINE_PORT, ENGINE_TOKEN_FILE, CIPHER_HOME } from '../config.mjs';
 import { health } from './covert-client.mjs';
 
 // Engine supervisor.
@@ -23,28 +23,19 @@ import { health } from './covert-client.mjs';
 
 export const CERTIFIED_ENGINE_EXE =
   process.env.COVERT_ENGINE_EXE ||
-  'E:\\covert-engine-first-inference\\certified\\covert-engine-afc9898d86ce.exe';
+  'E:\\covert-engine-lfm3-runtime\\covert-engine-lfm3.exe';
 
-// Production Resident binding (qualified 2026-10-28): Qwen2.5-Coder-3B-Instruct
-// Q4_K_M, SHA-256 3da3afe6cf5c674ac195803ea0dd6fee7e1c228c2105c1ce8c66890d1d4ab460.
-// The certified engine binary and build id are unchanged; only the model/tokenizer
-// paths change. Rollback: set COVERT_ENGINE_MODEL / COVERT_ENGINE_TOKENIZER to the
-// certified LFM2.5 paths and change/remove CIPHER_MODEL_SHA256 in the launcher:
-//   model     E:/models/lfm2.5-1.2b-instruct/LFM2.5-1.2B-Instruct-Q8_0.gguf
-//   tokenizer E:/covert-engine/out/lfm2_1.2b/tokenizer.json
-//   sha256    f6b981dcb86917fa463f78a362320bd5e2dc45445df147287eedb85e5a30d26a
-//
-// Runtime path is the identical C: copy. The canonical store is
-// E:\models\qwen25-coder-3b\ (same SHA-256), but the degraded E: volume exceeded
-// the engine's 60 s load timeout on the 1.93 GB read (LOAD_TIMEOUT). The C: copy
-// is the same verified artifact and loads in ~1.2 s; the hash pin prevents drift.
+// Production Resident binding: LFM3-1.7B-Q4_K_M through the Covert
+// Engine in-process runtime. The Engine owns model load, context, sampling and
+// lifecycle; llama.dll is an in-process compute library, not a server.
+// Model SHA-256: 3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4
 export const CERTIFIED_ENGINE_MODEL =
   process.env.COVERT_ENGINE_MODEL ||
-  'C:/CipherModels/qwen25-coder-3b/Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf';
+  'E:/models/lfm3-1.7b/LFM3-1.7B-Q4_K_M.gguf';
 
-export const CERTIFIED_ENGINE_TOKENIZER =
-  process.env.COVERT_ENGINE_TOKENIZER ||
-  'E:/models/qwen2.5-coder-3b/tokenizer.json';
+export const CERTIFIED_ENGINE_TEMPLATE =
+  process.env.COVERT_ENGINE_TEMPLATE ||
+  'E:/models/lfm3-1.7b/chat_template.jinja';
 
 // The resident projection (live machine/project/tool/authority state) plus the
 // operator's turn needs more than the old 2048-token window; 2048 produced a
@@ -81,6 +72,7 @@ export function engineState() {
     artifact: CERTIFIED_ENGINE_EXE,
     model: CERTIFIED_ENGINE_MODEL,
     ctx: ENGINE_CTX,
+    backend: 'covert-engine-lfm3-inprocess',
     endpoint: `http://${ENGINE_HOST}:${ENGINE_PORT}`,
   };
 }
@@ -127,11 +119,13 @@ function startEngine() {
     '--bind', ENGINE_HOST,
     '--port', String(ENGINE_PORT),
     '--model', CERTIFIED_ENGINE_MODEL,
-    '--tokenizer', CERTIFIED_ENGINE_TOKENIZER,
+    '--template', CERTIFIED_ENGINE_TEMPLATE,
     '--ctx', ENGINE_CTX,
-    '--threads', '12',
+    '--threads', '8',
     '--chunk', '256',
-    '--device', 'cpu',
+    '--device', 'vulkan',
+    '--n-gpu-layers', '99',
+    '--token-file', ENGINE_TOKEN_FILE,
   ];
   try {
     // The engine's own diagnostics are captured. A daemon that dies without
@@ -316,18 +310,46 @@ export function startSupervisor() {
   return state;
 }
 
+function portOwnerPid() {
+  try {
+    const r = spawnSync('netstat.exe', ['-ano', '-p', 'TCP'], { windowsHide: true, encoding: 'utf8', timeout: 15000 });
+    const lines = String(r.stdout || '').split(String.fromCharCode(10));
+    const line = lines.find((l) => l.includes(':' + ENGINE_PORT + ' ') && l.includes('LISTENING'));
+    const pid = line ? Number(line.trim().split(/\s+/).pop()) : 0;
+    return Number.isFinite(pid) && pid > 0 ? pid : null;
+  } catch { return null; }
+}
+
+function processImageName(pid) {
+  try {
+    const r = spawnSync('tasklist.exe', ['/FI', 'PID eq ' + pid, '/FO', 'CSV', '/NH'], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
+    return String(r.stdout || '').toLowerCase();
+  } catch { return ''; }
+}
+
+function stopOwnedPid(pid) {
+  if (!pid) return false;
+  const image = processImageName(pid);
+  if (!image.includes('covert-engine')) return false;
+  try {
+    spawnSync('taskkill.exe', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore', timeout: 15000 });
+    return true;
+  } catch { return false; }
+}
+
 export function stopSupervisor() {
   stopping = true;
   clearTimeout(timer);
   timer = null;
-  if (child) {
-    // The engine is detached, so a plain kill would not reap it reliably.
-    // Use taskkill's tree mode against the exact PID.
-    try {
-      spawn('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
-    } catch { /* already gone */ }
-    child = null;
-  }
+  const pids = new Set();
+  if (state.pid) pids.add(Number(state.pid));
+  if (child?.pid) pids.add(Number(child.pid));
+  const owner = portOwnerPid();
+  if (owner) pids.add(owner);
+  // An async taskkill spawned immediately before process.exit can be lost;
+  // use a synchronous, identity-checked stop so no orphan Engine survives.
+  for (const pid of pids) stopOwnedPid(pid);
+  child = null;
   state = { ...state, running: false, ready: false, pid: null, reason: 'STOPPED' };
   return state;
 }

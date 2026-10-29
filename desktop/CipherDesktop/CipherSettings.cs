@@ -12,7 +12,9 @@ internal sealed class CipherSettings
     public string CipherHome { get; set; } = @"E:\CipherHome";
     public string Edition { get; set; } = "operator";
     public string NodePath { get; set; } = "";
-    public string Provider { get; set; } = "llama";
+    public string Provider { get; set; } = "covert";
+    public int EnginePort { get; set; } = 8788;
+    public string EnginePath { get; set; } = "";
     public bool StartBackend { get; set; } = true;
     public bool CloseToTray { get; set; } = true;
     public bool MinimizeToTray { get; set; } = true;

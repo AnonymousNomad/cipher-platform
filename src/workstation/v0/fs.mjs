@@ -20,6 +20,7 @@ function isInside(root, candidate) {
 
 export function resolveInside(roots, target) {
   if (!target) throw mkErr('PATH_REQUIRED');
+  if (!Array.isArray(roots) || roots.length === 0) throw mkErr('ROOTS_REQUIRED');
   const t = path.resolve(String(target));
   for (const root of roots) {
     const r = path.resolve(String(root));

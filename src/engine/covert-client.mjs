@@ -191,6 +191,8 @@ export async function chatB5({
       run_id: j?.run_id || j?.id || j?.runId || null,
       engine: j?.engine || j?.identity || null,
       usage: j?.usage || null,
+      timings: j?.timings || null,
+      provider: 'covert-engine',
     };
   } catch (err) {
     if (err?.name === 'AbortError') {

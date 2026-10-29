@@ -39,24 +39,32 @@ import { record } from './evidence.mjs';
 // resident should converge through a few measured steps, not an unbounded
 // agent loop on a 16 GB laptop.
 
-export const TOOL_PROTOCOL = [
-  '### TOOL PROTOCOL (binding)',
-  'You may use at most 3 tools in this turn.',
-  'To call a tool, reply with EXACTLY one JSON object and no other text:',
-  '{"tool":"<capability_name>","args":{...}}',
-  'Use only capability names listed above. Unknown names are rejected before execution.',
-  'Never send an "approval" field. Permission belongs to Cipher\'s Authority layer, not to you.',
-  'Class 0 tools are pre-authorized: call them directly when the operator asks for them.',
-  'Class 1/2 tools may be refused; report a refusal only when a tool result actually returned one.',
-  'Never answer with an authority error unless a tool result returned it.',
-  'If the operator names a tool that is not in the legal list, say it does not exist;',
-  'do not substitute another tool and do not claim authority.',
-  'Example: "list processes" -> {"tool":"process_inspect","args":{}}',
-  'When you have enough evidence, answer the operator in normal prose without JSON.',
-  'Never claim a tool result you did not receive. If a tool fails, say what failed.',
-  'If a tool result says a required argument is missing (REPO_REQUIRED, PATH_REQUIRED,',
-  'MESSAGE_REQUIRED), correct the arguments and retry that tool once.',
-].join('\n');
+export function toolProtocol(maxTools = 3) {
+  return [
+    '### TOOL PROTOCOL (binding)',
+    `You may use at most ${maxTools} tools in this turn.`,
+    'To call a tool, reply with EXACTLY one JSON object and no other text:',
+    '{"tool":"<capability_name>","args":{...}}',
+    'Use only capability names listed above. Unknown names are rejected before execution.',
+    'Never send an "approval" field. Permission belongs to Cipher\'s Authority layer, not to you.',
+    'Class 0 tools are pre-authorized: call them directly when the operator asks for them.',
+    'Class 1/2 tools may be refused; report a refusal only when a tool result actually returned one.',
+    'Never answer with an authority error unless a tool result returned it.',
+    'If the operator names a tool that is not in the legal list, say it does not exist;',
+    'do not substitute another tool and do not claim authority.',
+    'Example: "list processes" -> {"tool":"process_inspect","args":{}}',
+    'When you have enough evidence, answer the operator in normal prose without JSON.',
+    'Never claim a tool result you did not receive. If a tool fails, say what failed.',
+    'For fs_write, args are exactly {"path":"<absolute path>","text":"<file body>"}.',
+    'Do not use subdir or content with fs_write; those belong to a different capability.',
+    'For a large file body, this native XML form is also legal:',
+    '<tool_call><function=fs_write><parameter=path>...</parameter><parameter=text>...</parameter></function></tool_call>',
+    'If a tool result says a required argument is missing (REPO_REQUIRED, PATH_REQUIRED,',
+    'MESSAGE_REQUIRED), correct the arguments and retry that tool once.',
+  ].join('\n');
+}
+
+export const TOOL_PROTOCOL = toolProtocol(3);
 
 // Required-input hints for the tools a resident reaches for first. The registry
 // describes what a tool does; this states how it must be called, which is the
@@ -78,8 +86,14 @@ const ARG_HINTS = {
   build_execute: '{"repo":"<absolute path>"}',
   test_execute: '{"repo":"<absolute path>"}',
   fs_read: '{"path":"<absolute path>"}',
-  fs_write: '{"path":"<absolute path>","text":"..."}',
-  workspace_write: '{"path":"<absolute path>","text":"..."}',
+  fs_write: '{"roots":["<allowed root>"],"path":"<absolute path>","text":"..."}',
+  godot_version: '{}',
+  godot_run: '{"project":"<absolute path>","scene":"<optional res:// scene>","quit_after":120}',
+  delegate_create: '{"objective":"...","specialist":"<worker id>","project_root":"<optional authorized path>","acceptance_criteria":["..."]}',
+  delegate_status: '{"id":"child-<uuid>"}',
+  workspace_write: '{"subdir":"workspace/challenge-a","name":"index.html","content":"..."}',
+  workspace_list: '{"subdir":"workspace/challenge-a"}',
+  workspace_read: '{"relPath":"workspace/challenge-a/index.html"}',
   doc_read: '{"path":"<absolute path>"}',
   doc_create: '{"name":"...","content":"..."}',
   scratchpad_append: '{"name":"notes.md","text":"..."}',
@@ -160,24 +174,33 @@ export async function buildProjection(message, overrides = {}) {
   // for the tools the resident actually reaches for first.
   const hintNames = [
     'device_state', 'workstation_contract', 'workstation_toolchain', 'git_status',
-    'git_diff', 'git_log', 'worker_mesh_state', 'storage_health', 'fs_read',
+    'git_diff', 'git_log', 'worker_mesh_state', 'storage_health', 'fs_read', 'fs_write',
     'terminal_execute', 'build_execute', 'test_execute', 'process_inspect',
-    'engine_inspect', 'adb_devices', 'browser_fetch', 'voice_speak',
+    'godot_run',
   ];
   const hints = Object.fromEntries(
     caps.filter((c) => hintNames.includes(c.name)).map((c) => [c.name, String(c.desc || '').slice(0, 52)]),
   );
   const byClass = { 0: [], 1: [], 2: [] };
   for (const c of caps) (byClass[c.class] ?? byClass[1]).push(c.name);
+  // Mutation targets that can pass the assignment prefilter. Anything else is
+  // refused before Authority, so the model must not plan writes there.
+  const writeRoots = [
+    CIPHER_HOME,
+    ...projects
+      .filter((p) => String(p.owner || '').toLowerCase() === String(actor).toLowerCase() && String(p.assignment_status || '').toUpperCase() === 'ACTIVE')
+      .map((p) => p.path),
+  ];
   const legalText = [
     '### LEGAL TOOLS (complete universe; unknown names DO NOT EXIST)',
     `READ (class 0, free): ${byClass[0].join(', ')}`,
     `ACTION (class 1, grant/approval): ${byClass[1].join(', ')}`,
     `DESTRUCTIVE (class 2, explicit): ${byClass[2].join(', ') || '(none)'}`,
+    `WRITE ROOTS (assignment-approved only): ${writeRoots.join(', ')}`,
     ...(lean
       ? [
           '### TOOL HINTS',
-          ['process_inspect', 'device_state', 'git_status', 'git_log', 'git_diff', 'worker_mesh_state', 'workspace_write', 'terminal_execute']
+          ['process_inspect', 'device_state', 'git_status', 'git_log', 'git_diff', 'worker_mesh_state', 'fs_write', 'terminal_execute']
             .map((n) => `- ${n}: args ${ARG_HINTS[n] || '{}'}`)
             .join('\n'),
           'Tools not shown use the arguments named in the operator request.',
@@ -387,6 +410,14 @@ export function stripThinking(text) {
   return cleaned || raw.trim();
 }
 
+// Some model templates wrap a file body in a Markdown fence. The fence is
+// presentation, not file content; strip only a single balanced outer fence.
+export function stripCodeFence(text) {
+  const raw = String(text ?? '');
+  const m = raw.match(/^\s*```[a-z0-9_-]*\s*\r?\n([\s\S]*?)\r?\n```\s*$/i);
+  return m ? m[1] : raw;
+}
+
 // LFM3's native template renders tool calls as XML:
 //   <tool_call><function=name><parameter=arg>value</parameter></function></tool_call>
 // Accept it as a model-specific formatting adapter. The parsed intent still
@@ -415,9 +446,11 @@ export function parseXmlToolCall(text) {
 
 /**
  * Classify a model reply as a final answer or a tool intent.
- * Strict by design: tool execution only happens when the reply is exactly one
+ * Strict by design: tool execution only happens when the reply begins with one
  * JSON object (optionally fenced) that looks like a capability call, or one
- * LFM3-style <tool_call> block. Prose containing JSON is never executed.
+ * LFM3-style <tool_call> block. A leading tool intent may be followed by prose;
+ * that prose is discarded and is never treated as a tool result. A second,
+ * different tool intent still fails closed.
  */
 export function parseToolMessage(reply, legal = []) {
   const raw = String(reply ?? '').trim();
@@ -437,27 +470,6 @@ export function parseToolMessage(reply, legal = []) {
     }
     return { kind: 'answer', text: raw };
   }
-  // Some templates echo a closing thinking tag and repeat the same call. Accept
-  // one identical duplicate; refuse two genuinely different calls. Prose after
-  // the object is never executed.
-  let rest = candidate
-    .slice(found.end)
-    .replace(/<\/?think>/gi, '')
-    .replace(/<\|thinking\|>|<\/\|thinking\|>/gi, '')
-    .trim();
-  if (rest) {
-    if (rest.startsWith('{')) {
-      try {
-        const firstObj = JSON.parse(found.text);
-        const secondObj = JSON.parse(rest);
-        if (JSON.stringify(secondObj) === JSON.stringify(firstObj)) rest = '';
-        else return { kind: 'tool', normalized: { ok: false, reason: 'MULTIPLE_TOOL_INTENTS', detail: 'more than one distinct tool intent in one reply' } };
-      } catch {
-        return { kind: 'answer', text: cleaned };
-      }
-    }
-    if (rest) return { kind: 'answer', text: cleaned };
-  }
 
   let parsed;
   try {
@@ -468,9 +480,63 @@ export function parseToolMessage(reply, legal = []) {
   const keys = Object.keys(parsed).filter((k) => k !== 'args');
   const singleObjectKey = keys.length === 1 && parsed[keys[0]] && typeof parsed[keys[0]] === 'object';
   const looksLikeTool = typeof parsed.tool === 'string' || singleObjectKey;
+  // LFM3 sometimes emits the fs_write arguments without the tool wrapper:
+  // {"path":"<absolute path>","text":"..."} or {"path":...,"content":...}.
+  // That shape is unambiguous and only accepted when fs_write is legal.
+  const fsWriteLegal = legal.some((t) => (t?.name ?? t) === 'fs_write');
+  const bareFsWrite = fsWriteLegal
+    && !('tool' in parsed)
+    && typeof parsed.path === 'string'
+    && path.isAbsolute(parsed.path)
+    && (typeof parsed.text === 'string' || typeof parsed.content === 'string');
+  if (bareFsWrite) {
+    return {
+      kind: 'tool',
+      normalized: { ok: true, tool: 'fs_write', args: parsed, source: 'args-without-tool' },
+      parsed,
+      adapter: 'fs_write_args_without_tool',
+    };
+  }
   if (!looksLikeTool) return { kind: 'answer', text: raw };
 
-  return { kind: 'tool', normalized: normalizeToolIntent(parsed, legal), parsed };
+  // LFM3 often appends prose (and sometimes a made-up result object) after a
+  // correct leading tool-call object. The leading object is the intent; the
+  // trailing text is never treated as a result. A second, different tool call
+  // still fails closed, and a second object that is not tool-shaped is ignored.
+  let rest = candidate
+    .slice(found.end)
+    .replace(/<\/?think>/gi, '')
+    .replace(/<\|thinking\|>|<\/\|thinking\|>/gi, '')
+    .trim();
+  let trailing = null;
+  if (rest) {
+    let cursor = rest;
+    while (cursor) {
+      const next = firstBalancedObject(cursor);
+      if (!next) break;
+      let obj = null;
+      try { obj = JSON.parse(next.text); } catch { obj = null; }
+      if (obj) {
+        const objIsTool = normalizeToolIntent(obj, legal).ok;
+        if (objIsTool) {
+          if (JSON.stringify(obj) === JSON.stringify(parsed)) {
+            cursor = cursor.slice(next.end).trim();
+            continue;
+          }
+          return { kind: 'tool', normalized: { ok: false, reason: 'MULTIPLE_TOOL_INTENTS', detail: 'more than one distinct tool intent in one reply' } };
+        }
+      }
+      cursor = cursor.slice(next.end).trim();
+    }
+    trailing = rest;
+  }
+
+  return {
+    kind: 'tool',
+    normalized: normalizeToolIntent(parsed, legal),
+    parsed,
+    ...(trailing ? { adapter: 'leading_tool_with_trailing_text' } : {}),
+  };
 }
 
 // The model may propose any args object. It may never propose permission.
@@ -541,10 +607,13 @@ export async function residentTurn(message, opts = {}) {
   const formatToolResult = typeof opts.formatToolResult === 'function'
     ? opts.formatToolResult
     : (tool, payload) => `TOOL RESULT (${tool}): ${payload}`;
-  const maxTools = Math.max(1, Math.min(5, Number(opts.maxTools) || 3));
-  const maxTokens = Math.max(64, Math.min(800, Number(opts.maxTokens) || 256));
+  const llama = providerName() === 'llama-server';
+  // The GPU resident has a larger output budget than the CPU/Covert fallback,
+  // which still runs under the certified inference-event budget.
+  const maxTools = Math.max(1, Math.min(6, Number(opts.maxTools) || (llama ? 4 : 3)));
+  const maxTokens = Math.max(64, Math.min(llama ? 1600 : 800, Number(opts.maxTokens) || (llama ? 1200 : 256)));
   const perCallMs = Math.max(5000, Math.min(240000, Number(opts.timeoutMs) || 150000));
-  const deadline = Date.now() + Math.max(10000, Math.min(420000, Number(opts.turnTimeoutMs) || 300000));
+  const deadline = Date.now() + Math.max(10000, Math.min(420000, Number(opts.turnTimeoutMs) || (llama ? 420000 : 300000)));
   const turns = Array.isArray(opts.turns) ? opts.turns : conversationTurns;
   const history = Array.isArray(opts.history) ? opts.history.slice(-8) : boundedHistory(turns);
 
@@ -574,7 +643,7 @@ export async function residentTurn(message, opts = {}) {
   }
 
   const messages = [
-    { role: 'system', content: [personalityPrompt(), ctx.projection.text, TOOL_PROTOCOL].join('\n\n') },
+    { role: 'system', content: [personalityPrompt(), ctx.projection.text, toolProtocol(maxTools)].join('\n\n') },
     ...history,
     { role: 'user', content: raw },
   ];
@@ -651,6 +720,12 @@ export async function residentTurn(message, opts = {}) {
       // presenting it as inspection is not acceptable.
       const cleanReply = parsed.text || stripThinking(r.reply);
       const claimsCheck = /\bI\s+(checked|verified|inspected|confirmed|queried|ran)\b/i.test(String(cleanReply || ''));
+      // A reply that contains a tool-shaped result object without a tool call
+      // is a fabricated result, not an answer. The model may describe what it
+      // would do, but it may not present invented output as observed.
+      const fabricatedToolShape = /"(?:result|top_processes|top_processes_by_working_set)"\s*:/i.test(String(cleanReply || ''));
+      const manufacturedResultPattern = /\b(?:tool call executed|the tool (?:returned|reported|showed|refused|failed)|tool result|file written|path confirmed|bytes written|sha-?256|checksum)\b|result:\s*ok=true|\.(?:html|css|js|json)\s+written\b|\b[\d,]+\s+bytes\b/i;
+      const claimsToolResult = manufacturedResultPattern.test(String(cleanReply || ''));
       // The runtime knows whether any tool returned a refusal. A bare authority
       // error with zero tool calls is the model inventing one, not a result.
       const bareRefusal = /AUTHORITY_REQUIRED/i.test(String(r.reply || '')) && !toolCalls.some((t) => t.error === 'AUTHORITY_REQUIRED');
@@ -666,16 +741,24 @@ export async function residentTurn(message, opts = {}) {
         });
         continue;
       }
-      if (corrections < maxCorrections && toolCalls.length === 0 && (claimsCheck || bareRefusal)) {
+      if (corrections < maxCorrections && toolCalls.length === 0 && (claimsCheck || bareRefusal || fabricatedToolShape || claimsToolResult)) {
         corrections += 1;
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
           content:
-            'You did not call a tool. Do not claim you checked and do not invent an authority refusal. ' +
+            'You did not call a tool. Do not claim you checked and do not invent a tool result or authority refusal. ' +
             'Call the appropriate tool now, or answer UNKNOWN.',
         });
         continue;
+      }
+      if (missingTools.length || (toolCalls.length === 0 && (fabricatedToolShape || claimsToolResult))) {
+        return finish({
+          state: 'concerned',
+          reply: 'I did not receive a tool result, so I have no observed output. Nothing was executed. ' +
+            (missingTools.length ? `The requested tool (${missingTools[0]}) did not run.` : 'The reply contained no valid tool call.'),
+          engine: lastEngine,
+        });
       }
       return finish({ state: toolCalls.length ? 'working' : 'thinking', reply: cleanReply, engine: lastEngine });
     }
@@ -714,6 +797,26 @@ export async function residentTurn(message, opts = {}) {
       return finish({
         state: 'concerned',
         reply: `I would not run ${tool}: the arguments were too large (${args.__size} bytes). Nothing was executed.`,
+        engine: lastEngine,
+      });
+    }
+    // The runtime owns containment. fs_write's roots are not a model secret:
+    // default to Cipher's own home when the model omits them. The assignment
+    // gate has already rejected any target outside CipherHome/projects.
+    if (tool === 'fs_write' && (!Array.isArray(args.roots) || args.roots.length === 0)) {
+      args.roots = [CIPHER_HOME];
+    }
+    if (tool === 'fs_write') {
+      const body = typeof args.text === 'string' ? args.text : args.content;
+      if (typeof body === 'string') args.text = stripCodeFence(body);
+    }
+
+    // A denial is a final result, not a retry prompt. If the same tool was
+    // already refused for lack of Authority, do not execute it again.
+    if (toolCalls.some((c) => c.tool === tool && c.error === 'AUTHORITY_REQUIRED')) {
+      return finish({
+        state: 'concerned',
+        reply: `I cannot execute ${tool}: Authority requires an operator grant. Nothing was executed.`,
         engine: lastEngine,
       });
     }

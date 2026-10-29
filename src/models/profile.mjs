@@ -94,18 +94,22 @@ function localRoots() {
 }
 
 function runtimeCandidatesLfm3() {
-  const roots = [process.env.CIPHER_LLAMA_SERVER_EXE];
-  roots.push(path.join(CIPHER_HOME, 'runtime', 'llama-server.exe'));
+  const roots = [process.env.COVERT_ENGINE_EXE];
+  roots.push(path.join(CIPHER_HOME, 'runtime', 'covert-engine-lfm3.exe'));
   if (localAppData()) {
-    roots.push(path.join(localAppData(), 'Cipher', 'runtime', 'llama-server.exe'));
-    roots.push(path.join(localAppData(), 'Programs', 'Cipher', 'runtime', 'llama-server.exe'));
+    roots.push(path.join(localAppData(), 'Cipher', 'runtime', 'covert-engine-lfm3.exe'));
+    roots.push(path.join(localAppData(), 'Programs', 'Cipher', 'runtime', 'covert-engine-lfm3.exe'));
   }
-  if (edition() === 'operator') roots.push('L:\\llama-cpp-lfm3\\b11946\\llama-server.exe');
+  if (edition() === 'operator') roots.push('E:/covert-engine-lfm3-runtime/covert-engine-lfm3.exe');
   return roots;
 }
 
+function engineCandidatesLfm3() {
+  return runtimeCandidatesLfm3();
+}
+
 function modelCandidatesLfm3() {
-  const roots = [process.env.CIPHER_LLAMA_MODEL_PATH, process.env.CIPHER_MODEL];
+  const roots = [process.env.COVERT_ENGINE_MODEL, process.env.CIPHER_LLAMA_MODEL_PATH, process.env.CIPHER_MODEL];
   roots.push(path.join(CIPHER_HOME, 'models', 'LFM3-1.7B-Q4_K_M.gguf'));
   if (localAppData()) {
     roots.push(path.join(localAppData(), 'Cipher', 'models', 'LFM3-1.7B-Q4_K_M.gguf'));
@@ -116,7 +120,7 @@ function modelCandidatesLfm3() {
 }
 
 function templateCandidates(modelPath) {
-  const roots = [process.env.CIPHER_LLAMA_TEMPLATE_PATH];
+  const roots = [process.env.COVERT_ENGINE_TEMPLATE, process.env.CIPHER_LLAMA_TEMPLATE_PATH];
   if (modelPath) roots.push(path.join(path.dirname(modelPath), 'chat_template.jinja'));
   roots.push(path.join(CIPHER_HOME, 'models', 'chat_template.jinja'));
   if (localAppData()) {
@@ -274,14 +278,14 @@ function verificationState(pins) {
 
 function buildLfm3Route(hardware, pathRuntime) {
   const catalog = catalogById('lfm3-1.7b-q4_k_m');
-  const runtime = firstFile([...runtimeCandidatesLfm3(), pathRuntime]);
+  const runtime = firstFile([...engineCandidatesLfm3(), pathRuntime]);
   const model = firstFile(modelCandidatesLfm3());
   const modelPath = model.file?.path || null;
   const template = firstFile(templateCandidates(modelPath));
   const license = localLicenseEvidence(modelPath, catalog);
   const pins = verificationPins(process.env, catalog);
   const missing = [];
-  if (!runtime.file) missing.push('LLAMA_RUNTIME');
+  if (!runtime.file) missing.push('ENGINE_RUNTIME');
   if (!model.file) missing.push('MODEL');
   if (!template.file) missing.push('TEMPLATE');
   const sizeMatch = model.file && catalog.expected_bytes ? model.file.bytes === catalog.expected_bytes : null;
@@ -291,26 +295,24 @@ function buildLfm3Route(hardware, pathRuntime) {
   return {
     route_id: 'lfm3-certified',
     kind: 'local_primary',
-    label: 'Certified LFM3 on llama.cpp',
-    provider: 'llama',
+    label: 'LFM3 on Covert Engine (in-process)',
+    provider: 'covert',
     runtime: runtime.file || { path: null, exists: false, attempted: runtime.attempted },
     model: model.file ? { ...model.file, attempted: model.attempted } : { path: null, exists: false, attempted: model.attempted },
     template: template.file ? { ...template.file, attempted: template.attempted } : { path: null, exists: false, attempted: template.attempted },
     status,
     can_activate: canActivate,
-    certification: 'CERTIFIED_ASSETS_REQUIRE_GATE_AT_LOAD',
+    certification: 'CERTIFIED_ENGINE_RUNTIME; MODEL/TEMPLATE GATE AT LOAD',
     license,
     resource_fit: resourceFit(catalog, hardware),
     verification: verificationState(pins),
     size_matches_expected: sizeMatch,
     activation_env: canActivate ? {
-      CIPHER_RESIDENT_PROVIDER: 'llama',
-      CIPHER_LLAMA_SERVER_EXE: runtime.file.path,
-      CIPHER_LLAMA_MODEL_PATH: model.file.path,
-      CIPHER_LLAMA_TEMPLATE_PATH: template.file.path,
-      ...(pins.model_sha256_expected ? { CIPHER_LLAMA_MODEL_SHA256: pins.model_sha256_expected } : {}),
-      ...(pins.runtime_sha256_expected ? { CIPHER_LLAMA_SERVER_SHA256: pins.runtime_sha256_expected } : {}),
-      ...(pins.template_sha256_expected ? { CIPHER_LLAMA_TEMPLATE_SHA256: pins.template_sha256_expected } : {}),
+      CIPHER_RESIDENT_PROVIDER: 'covert',
+      COVERT_ENGINE_EXE: runtime.file.path,
+      COVERT_ENGINE_MODEL: model.file.path,
+      COVERT_ENGINE_TEMPLATE: template.file.path,
+      ...(pins.model_sha256_expected ? { CIPHER_MODEL_SHA256: pins.model_sha256_expected } : {}),
     } : null,
     evidence: [
       { source: 'filesystem', detail: `runtime=${runtime.file?.path || 'missing'} model=${modelPath || 'missing'} template=${template.file?.path || 'missing'}` },
@@ -553,7 +555,7 @@ export async function refreshModelProfile({ hardware: stageHardware = null, aiTo
     try { hwSource = await probeHardware({ fresh: false }); } catch { hwSource = null; }
   }
   const hardware = normalizeHardware(hwSource);
-  const pathRuntime = await pathWhich('llama-server.exe');
+  const pathRuntime = await pathWhich('covert-engine-lfm3.exe');
   const routes = [
     buildLfm3Route(hardware, pathRuntime),
     buildCovertRoute({

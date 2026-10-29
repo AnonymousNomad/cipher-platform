@@ -11,7 +11,7 @@ import path from 'node:path';
 // downstream receipt an unverifiable claim.
 //
 // Pinned values come from the certification record:
-//   E:\covert-engine-first-inference\certified\CERTIFICATION.json
+  'E:\\covert-engine-lfm3-runtime\\CERTIFICATION.json';
 //   status FROZEN, token COVERT_ENGINE_POST_B5_RUNTIME_FOUNDATION_FROZEN
 //
 // Nothing here is derived at runtime — the point of a pin is that it is
@@ -20,24 +20,24 @@ import path from 'node:path';
 
 export const CERTIFICATION_RECORD =
   process.env.COVERT_CERTIFICATION_RECORD ||
-  'E:\\covert-engine-first-inference\\certified\\CERTIFICATION.json';
+  'E:\\covert-engine-lfm3-runtime\\CERTIFICATION.json';
 
 // The engine build id reported by GET /v1/system (`engine.build_id`). The
 // certification record binds this build id to the certified binary below.
 export const CERTIFIED_BUILD_ID =
   process.env.COVERT_CERTIFIED_BUILD_ID ||
-  'ea8080b575aafeb110bd99badad12a51147cdaac';
+  'covert-engine-lfm3-inprocess-b11946-20261028';
 
 // SHA-256 of the certified binary. The certification record binds
 // build_id -> binary_sha256; we re-verify the bytes of the LIVE listener.
 export const CERTIFIED_BINARY_SHA256 =
   process.env.COVERT_CERTIFIED_BINARY_SHA256 ||
-  'afc9898d86ce45ba05c7666b4d24b4bd0ab50edc73752c330da3a361a2634caf';
+  '512740adb47320b7b99eb3d23d580309f4ecf240de40672fdffa624dfab12594';
 
 // The certified artifact on disk.
 export const CERTIFIED_ARTIFACT =
   process.env.COVERT_CERTIFIED_ARTIFACT ||
-  'E:\\covert-engine-first-inference\\certified\\covert-engine-afc9898d86ce.exe';
+  'E:\\covert-engine-lfm3-runtime\\covert-engine-lfm3.exe';
 
 // Optional model pin. The engine certification binds the runtime, not the
 // resident model; when Cipher binds a specific resident artifact, this pins
@@ -48,7 +48,7 @@ export const CERTIFIED_MODEL_SHA256 =
 
 // The closure token the certification record carries. Recorded in receipts so
 // a receipt states WHICH certified basis it was taken under.
-export const CERTIFIED_TOKEN = 'COVERT_ENGINE_POST_B5_RUNTIME_FOUNDATION_FROZEN';
+export const CERTIFIED_TOKEN = 'COVERT_ENGINE_LFM3_INPROCESS_RUNTIME_FROZEN';
 
 // Read the certification record if it is present. Absence is reported, never
 // assumed away.

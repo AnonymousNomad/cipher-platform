@@ -4,7 +4,7 @@ import path from 'node:path';
 // Apply a collaborator's saved model-route selection before the provider
 // identity modules are evaluated. This module must stay dependency-free: main
 // imports it first so CIPHER_RESIDENT_PROVIDER and the model paths are set
-// before provider.mjs / llama-identity.mjs read them.
+// before provider.mjs and the certified Engine identity read them.
 //
 // The selection is a local collaborator preference, not Authority. Only
 // whitelisted path/provider variables are applied; API keys and tokens are
@@ -12,14 +12,9 @@ import path from 'node:path';
 
 const ALLOWED = new Set([
   'CIPHER_RESIDENT_PROVIDER',
-  'CIPHER_LLAMA_SERVER_EXE',
-  'CIPHER_LLAMA_SERVER_SHA256',
-  'CIPHER_LLAMA_MODEL_PATH',
-  'CIPHER_LLAMA_MODEL_SHA256',
-  'CIPHER_LLAMA_TEMPLATE_PATH',
-  'CIPHER_LLAMA_TEMPLATE_SHA256',
   'COVERT_ENGINE_EXE',
   'COVERT_ENGINE_MODEL',
+  'COVERT_ENGINE_TEMPLATE',
   'COVERT_ENGINE_TOKENIZER',
   'CIPHER_MODEL_SHA256',
 ]);
@@ -39,13 +34,11 @@ function apply() {
   const env = selected.activation_env;
   if (!env || typeof env !== 'object') return { applied: false, reason: 'NO_ACTIVATION_ENV' };
   const provider = env.CIPHER_RESIDENT_PROVIDER;
-  if (provider !== 'llama' && provider !== 'covert') return { applied: false, reason: 'UNKNOWN_PROVIDER' };
+  if (provider !== 'covert') return { applied: false, reason: 'PROVIDER_RETIRED' };
 
   // Verify the selected local assets still exist before changing the launch
   // environment. A missing file leaves the current configuration untouched.
-  const required = provider === 'llama'
-    ? [env.CIPHER_LLAMA_SERVER_EXE, env.CIPHER_LLAMA_MODEL_PATH, env.CIPHER_LLAMA_TEMPLATE_PATH]
-    : [env.COVERT_ENGINE_EXE, env.COVERT_ENGINE_MODEL, env.COVERT_ENGINE_TOKENIZER];
+  const required = [env.COVERT_ENGINE_EXE, env.COVERT_ENGINE_MODEL, env.COVERT_ENGINE_TEMPLATE || env.COVERT_ENGINE_TOKENIZER];
   for (const p of required) {
     if (!p) return { applied: false, reason: 'INCOMPLETE_ACTIVATION_ENV' };
     try {

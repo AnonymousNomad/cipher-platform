@@ -47,7 +47,7 @@ if (route.can_activate) {
   assert.throws(() => profileMod.selectModelRoute({ route_id: route.route_id, confirm: true }), /LICENSE_ACKNOWLEDGEMENT_REQUIRED|acknowledgement/i);
   const selected = profileMod.selectModelRoute({ route_id: route.route_id, confirm: true, acknowledge_license: true, actor: 'collaborator' });
   check('explicit selection records restart-required state', selected.selected_route?.status === 'RESTART_REQUIRED' && selected.selected_route?.route_id === route.route_id);
-  check('activation contains paths but no credentials', selected.selected_route?.activation_env?.CIPHER_LLAMA_MODEL_PATH === route.model.path && !JSON.stringify(selected.selected_route).includes('key'));
+  check('activation contains paths but no credentials', selected.selected_route?.activation_env?.COVERT_ENGINE_MODEL === route.model.path && !JSON.stringify(selected.selected_route).includes('key'));
   const refreshed = await profileMod.refreshModelProfile({ hardware });
   check('refresh preserves the collaborator selection', refreshed.selected_route?.route_id === route.route_id && refreshed.selected_route?.status === 'RESTART_REQUIRED');
   const verified = await profileMod.verifyModelRoute({ route_id: route.route_id, confirm: true });
@@ -56,12 +56,12 @@ if (route.can_activate) {
   check('verification did not change authority or mutate projects', verified.policy.grants_authority === false && verified.policy.mutates_projects === false);
 
   const bootModule = pathToFileURL(path.resolve('src/models/boot-selection.mjs')).href;
-  const childCode = `import { selectionBoot } from ${JSON.stringify(bootModule)}; const { modelProfileStatus } = await import(${JSON.stringify(profileModule)}); const s = modelProfileStatus(); console.log(JSON.stringify({ boot: selectionBoot, status: s.status, selected: s.selected_route?.status, provider: process.env.CIPHER_RESIDENT_PROVIDER, model: process.env.CIPHER_LLAMA_MODEL_PATH }));`;
+  const childCode = `import { selectionBoot } from ${JSON.stringify(bootModule)}; const { modelProfileStatus } = await import(${JSON.stringify(profileModule)}); const s = modelProfileStatus(); console.log(JSON.stringify({ boot: selectionBoot, status: s.status, selected: s.selected_route?.status, provider: process.env.CIPHER_RESIDENT_PROVIDER, model: process.env.COVERT_ENGINE_MODEL }));`;
   const child = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', childCode], {
     encoding: 'utf8',
     env: { ...process.env, CIPHER_HOME: home, CIPHER_EDITION: 'operator', CIPHER_COLLABORATOR_ID: 'operator' },
   }).trim());
-  check('saved selection applies at backend boot', child.boot.applied === true && child.provider === 'llama' && child.model === route.model.path);
+  check('saved selection applies at backend boot', child.boot.applied === true && child.provider === 'covert' && child.model === route.model.path);
   check('applied route is reported as present in this process', child.selected === 'APPLIED_THIS_PROCESS' && child.status === 'AVAILABLE');
 } else {
   check('operator certified assets available for selection acceptance', false, route.status);

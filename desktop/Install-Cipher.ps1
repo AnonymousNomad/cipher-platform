@@ -37,9 +37,10 @@
   existing setting, BUILD.json edition, or CipherHome edition marker is
   preserved; otherwise operator. Edition is never inferred from a name.
 
-.PARAMETER LlamaServer, ModelPath, TemplatePath
-  Optional certified LFM3 runtime/model/template paths. When omitted, the
-  installer detects known locations but does not invent availability.
+.PARAMETER EnginePath, ModelPath, TemplatePath
+  Optional Covert Engine LFM3 runtime/model/template paths. When omitted, the
+  installer detects known locations but does not invent availability. The old
+  -LlamaServer and -LlamaPort names are accepted as aliases for migration only.
 
 .PARAMETER UseBundledBackend
   Force the bundled backend even when an older settings file points elsewhere.
@@ -64,13 +65,15 @@ param(
     [string]$BackendDir = '',
     [string]$CipherHome = '',
     [int]$Port = 0,
-    [int]$LlamaPort = 0,
+    [Alias('LlamaPort')]
+    [int]$EnginePort = 0,
     [ValidateSet('llama', 'covert')]
     [string]$Provider = '',
     [ValidateSet('operator', 'barry')]
     [string]$Edition = '',
     [string[]]$DiscoveryRoots = @(),
-    [string]$LlamaServer = '',
+    [Alias('LlamaServer')]
+    [string]$EnginePath = '',
     [string]$ModelPath = '',
     [string]$ModelSha256 = '',
     [string]$TemplatePath = '',
@@ -99,7 +102,7 @@ $Version = if ($Build -and $Build.version) { [string]$Build.version } else { '1.
 $DefaultHome = Join-Path $env:LOCALAPPDATA 'CipherHome'
 $PayloadDir = Join-Path $ScriptDir 'CipherDesktop'
 $PackageBackend = Join-Path $ScriptDir 'backend'
-$ExpectedServerSha = '054b6b3589b8d006a3feb99e399a6790f589d9f65c74a3a72ab71a3c99100db0'
+$ExpectedServerSha = '5a7f92b2346ec569f9e7b5ef83a94e369863b579e00c00bf1b23b5cf62cd004f'
 $ExpectedModelSha = '3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4'
 $ExpectedModelBytes = 1099627808
 $ExpectedTemplateSha = 'f45005c50cd2a97329722bf3a2dee9f16c04cdf825a589b280fb7e99e6827818'
@@ -258,11 +261,16 @@ $effectivePort = if ($explicitPort) { $Port }
     else { 8741 }
 $effectiveProvider = if ($explicitProvider) { $Provider }
     elseif ($existingProvider) { [string]$existingProvider }
-    else { 'llama' }
-$existingLlamaPort = Get-Prop $existing 'LlamaPort'
-$effectiveLlamaPort = if ($PSBoundParameters.ContainsKey('LlamaPort') -and $LlamaPort -gt 0) { $LlamaPort }
-    elseif ($existingLlamaPort -and [int]$existingLlamaPort -gt 0) { [int]$existingLlamaPort }
-    else { 8800 }
+    else { 'covert' }
+if ($effectiveProvider -ne 'covert') {
+    Write-Warning "[Cipher] Provider '$effectiveProvider' is retired; installing the authorized Covert Engine runtime."
+    $effectiveProvider = 'covert'
+}
+$existingEnginePort = Get-Prop $existing 'EnginePort'
+if (-not $existingEnginePort) { $existingEnginePort = Get-Prop $existing 'LlamaPort' }
+$effectiveEnginePort = if ($PSBoundParameters.ContainsKey('EnginePort') -and $EnginePort -gt 0) { $EnginePort }
+    elseif ($existingEnginePort -and [int]$existingEnginePort -gt 0) { [int]$existingEnginePort }
+    else { 8788 }
 
 if ($Uninstall) {
     Write-Host "[Cipher] Uninstalling desktop application from $InstallDir"
@@ -485,15 +493,16 @@ if (-not (Test-Path -LiteralPath $nodePath)) {
 
 # ---- certified runtime/model detection (never invent availability) --------
 $serverCandidates = @()
-if ($LlamaServer) { $serverCandidates += $LlamaServer }
-$existingServer = Get-Prop $existing 'LlamaServerPath'
+if ($EnginePath) { $serverCandidates += $EnginePath }
+$existingServer = Get-Prop $existing 'EnginePath'
+if (-not $existingServer) { $existingServer = Get-Prop $existing 'LlamaServerPath' }
 if ($existingServer) { $serverCandidates += [string]$existingServer }
 $serverCandidates += @(
-    (Join-Path $InstallDir 'runtime\llama-server.exe'),
-    (Join-Path $env:LOCALAPPDATA 'Cipher\runtime\llama-server.exe'),
-    'L:\llama-cpp-lfm3\b11946\llama-server.exe'
+    (Join-Path $InstallDir 'runtime/covert-engine-lfm3.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Cipher/runtime/covert-engine-lfm3.exe'),
+    'E:/covert-engine-lfm3-runtime/covert-engine-lfm3.exe'
 )
-$serverOnPath = Get-Command llama-server.exe -ErrorAction SilentlyContinue
+$serverOnPath = Get-Command covert-engine-lfm3.exe -ErrorAction SilentlyContinue
 if ($serverOnPath) { $serverCandidates += $serverOnPath.Source }
 $effectiveServer = First-Existing $serverCandidates
 
@@ -539,9 +548,9 @@ $configuredModelSha = if ($modelSha -eq $ExpectedModelSha) { $ExpectedModelSha }
 $configuredTemplateSha = if ($templateSha -eq $ExpectedTemplateSha) { $ExpectedTemplateSha } else { '' }
 
 if (-not $effectiveServer) {
-    Write-Warning '[Cipher] No llama-server.exe detected. Discovery and the UI install, but local inference will report a missing runtime until LlamaServerPath is set.'
+    Write-Warning '[Cipher] No Covert Engine LFM3 runtime detected. Discovery and the UI install, but local inference will report a missing runtime until EnginePath is set.'
 } elseif ($serverSha -ne $ExpectedServerSha) {
-    Write-Warning "[Cipher] llama-server at $effectiveServer does not match the certified SHA-256; the provider gate will refuse it."
+    Write-Warning "[Cipher] Covert Engine at $effectiveServer does not match the certified SHA-256; the provider gate will refuse it."
 }
 if (-not $effectiveModel) {
     Write-Warning '[Cipher] No LFM3 model detected. Discovery and the UI install, but local inference will report a missing model until ModelPath is set.'
@@ -561,12 +570,12 @@ $settings = [ordered]@{
     NodePath         = $nodePath
     Provider         = $effectiveProvider
     Edition          = $effectiveEdition
-    LlamaPort        = $effectiveLlamaPort
+    EnginePort       = $effectiveEnginePort
     StartBackend     = $startBackend
     CloseToTray      = $closeToTray
     MinimizeToTray   = $minimizeToTray
     DiscoveryRoots   = @($effectiveRoots)
-    LlamaServerPath  = $effectiveServer
+    EnginePath       = $effectiveServer
     ModelPath        = $effectiveModel
     ModelSha256      = $configuredModelSha
     TemplatePath     = $effectiveTemplate
@@ -655,7 +664,7 @@ if ($PSBoundParameters.ContainsKey('Autostart')) {
 
 Write-Host "[Cipher] Installed $Version."
 Write-Host "[Cipher] Backend: $effectiveBackend"
-Write-Host "[Cipher] CipherHome: $effectiveHome | Port: $effectivePort | Provider: $effectiveProvider | Edition: $effectiveEdition | Llama port: $effectiveLlamaPort"
+Write-Host "[Cipher] CipherHome: $effectiveHome | Port: $effectivePort | Provider: $effectiveProvider | Edition: $effectiveEdition | Engine port: $effectiveEnginePort"
 Write-Host "[Cipher] Model: $(if ($effectiveModel) { $effectiveModel } else { 'NOT FOUND (honest dependency)' })"
 Write-Host "[Cipher] Model verification: $modelVerification"
 Write-Host "[Cipher] Runtime: $(if ($effectiveServer) { $effectiveServer } else { 'NOT FOUND (honest dependency)' })"

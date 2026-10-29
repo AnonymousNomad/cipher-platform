@@ -74,7 +74,7 @@ export const CATALOG = [
     expected: {
       model_sha256: '3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4',
       template_sha256: 'f45005c50cd2a97329722bf3a2dee9f16c04cdf825a589b280fb7e99e6827818',
-      runtime_sha256: '054b6b3589b8d006a3feb99e399a6790f589d9f65c74a3a72ab71a3c99100db0',
+      runtime_sha256: '512740adb47320b7b99eb3d23d580309f4ecf240de40672fdffa624dfab12594',
       build_info: 'b11946-8ca4060b7',
     },
   },

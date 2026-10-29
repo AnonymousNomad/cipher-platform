@@ -25,7 +25,7 @@ not expose a public listener and does not require a cloud account.
 ## Install
 
 1. Extract the zip to a normal folder.
-2. Run `Install-Cipher.cmd` (or `Install-Cipher.ps1` from PowerShell).
+.Install-Cipher.ps1 -EnginePath 'D:/runtime/covert-engine-lfm3/covert-engine-lfm3.exe' -ModelPath 'D:/models/LFM3-1.7B-Q4_K_M.gguf'
 3. Choose **Cipher** from the Start menu.
 
 The installer writes:
@@ -48,7 +48,7 @@ Advanced install options:
 .\Install-Cipher.ps1 -CipherHome 'D:\CipherHome' -Port 8741 -Provider llama
 .\Install-Cipher.ps1 -Edition barry -CipherHome "$env:LOCALAPPDATA\CipherHome"
 .\Install-Cipher.ps1 -DiscoveryRoots 'D:\Projects','C:\Dev'
-.\Install-Cipher.ps1 -LlamaServer 'D:\runtime\llama-server.exe' -ModelPath 'D:\models\LFM3-1.7B-Q4_K_M.gguf'
+.Install-Cipher.ps1 -EnginePath 'D:untimecovert-engine-lfm3covert-engine-lfm3.exe' -ModelPath 'D:modelsLFM3-1.7B-Q4_K_M.gguf'
 .\Install-Cipher.ps1 -Autostart          # opt in to launching at sign-in
 .\Install-Cipher.ps1 -NoLaunch           # install without starting the app
 ```
@@ -175,7 +175,7 @@ Cipher does not download, purchase, or relicense a model. See
 ## Known limitations
 
 - The package bundles the backend source but not model weights or the
-  llama-server binary. On a machine where those are absent, discovery and the
+  Covert Engine LFM3 runtime. On a machine where those are absent, discovery and the
   UI still work, but inference reports the missing dependency honestly.
 - WebView2 Evergreen Runtime must be present. The installer does not download
   or bundle a Chromium runtime.
@@ -196,7 +196,7 @@ Cipher does not download, purchase, or relicense a model. See
 - **Backend offline:** check `%LOCALAPPDATA%\Cipher\settings.json` for
   `BackendDir` and `NodePath`; inspect `CipherHome\state\cipher-service.err.log`.
 - **Model not ready:** open the tray menu and choose **Restart model**, or
-  inspect `CipherHome\state\llama-server.log`. The supervisor restarts the
+  inspect `CipherHome\state\engine.log`. The supervisor restarts the
   pinned provider; it does not fall back to an unpinned model.
 - **Window hidden:** click the Cipher tray icon and choose **Open Cipher**.
 - **Uninstall left files:** the uninstaller may schedule removal of its own

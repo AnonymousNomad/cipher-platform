@@ -19,7 +19,7 @@ const AI_TOOLS = [
   { tool: 'aider', commands: ['aider'], args: ['--version'] },
   { tool: 'goose', commands: ['goose'], args: ['--version'] },
   { tool: 'ollama', commands: ['ollama'], args: ['--version'] },
-  { tool: 'llama-server', commands: ['llama-server', 'llama-server.exe'], args: ['--version'] },
+  { tool: 'covert-engine-lfm3', commands: ['covert-engine-lfm3.exe'], paths: [process.env.COVERT_ENGINE_EXE, 'E:/covert-engine-lfm3-runtime/covert-engine-lfm3.exe'], args: ['--version'] },
 ];
 
 function now() { return new Date().toISOString(); }
@@ -27,7 +27,11 @@ function now() { return new Date().toISOString(); }
 async function probeAiTool(spec) {
   let found = null;
   let command = null;
+  for (const candidate of (spec.paths || []).filter(Boolean)) {
+    try { if (fs.statSync(candidate).isFile()) { found = candidate; command = candidate; break; } } catch { /* not here */ }
+  }
   for (const candidate of spec.commands) {
+    if (found) break;
     const p = await which(candidate);
     if (p) { found = p; command = candidate; break; }
   }
@@ -61,7 +65,7 @@ async function probeAiTool(spec) {
 }
 
 function configuredModel() {
-  const p = process.env.CIPHER_LLAMA_MODEL_PATH;
+  const p = process.env.COVERT_ENGINE_MODEL || process.env.CIPHER_LLAMA_MODEL_PATH;
   if (!p) return null;
   try {
     const st = fs.statSync(p);

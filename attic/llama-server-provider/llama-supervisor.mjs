@@ -137,6 +137,23 @@ async function startServer() {
   if (starting) return;
   starting = true;
   try {
+    // The port is the authority. If a listener is already present, this
+    // supervisor must wait for and adopt it; spawning a second server produces
+    // an EADDRINUSE child that can never serve, while the adopted listener is
+    // misreported under the child's PID.
+    const heldPid = await portPid(LLAMA_PORT);
+    if (heldPid) {
+      state = {
+        ...state,
+        running: true,
+        ready: false,
+        phase: 'ADOPT_PENDING',
+        pid: heldPid,
+        adopted: true,
+        reason: 'PORT_HELD_NOT_READY',
+      };
+      return;
+    }
     const admission = await llamaAdmission({ forStart: true });
     state = { ...state, admission, phase: 'ADMISSION' };
     if (!admission.allowed) {
@@ -160,6 +177,7 @@ async function startServer() {
       stdio: ['ignore', out, err],
     });
     child.unref();
+    const spawned = child;
     // The child owns its inherited stdio handles; close the parent's copies.
     try { fs.closeSync(out); } catch { /* already closed */ }
     try { fs.closeSync(err); } catch { /* already closed */ }
@@ -177,10 +195,12 @@ async function startServer() {
       restarts: state.last_start ? state.restarts + 1 : state.restarts,
     };
     child.on('exit', (code) => {
+      if (child !== spawned) return;
       child = null;
       state = { ...state, running: false, ready: false, phase: 'EXITED', pid: null, reason: `EXITED:${code}` };
     });
     child.on('error', (e) => {
+      if (child !== spawned) return;
       child = null;
       state = { ...state, running: false, ready: false, phase: 'SPAWN_FAILED', pid: null, reason: 'SPAWN_FAILED', last_error: String(e?.message || e) };
     });
@@ -190,7 +210,17 @@ async function startServer() {
       await new Promise((r) => setTimeout(r, POLL_MS));
       const p = await probe();
       if (p.ready) {
-        const pid = child?.pid ?? await portPid(LLAMA_PORT);
+        const ownerPid = await portPid(LLAMA_PORT);
+        if (spawned && ownerPid && ownerPid !== spawned.pid) {
+          // A foreign listener won the port; the spawned child is a duplicate
+          // that cannot serve. Remove it and report the actual owner.
+          child = null;
+          try { process.kill(spawned.pid); } catch { /* already gone */ }
+          try {
+            spawnSync('taskkill.exe', ['/PID', String(spawned.pid), '/T', '/F'], { windowsHide: true, timeout: 10000 });
+          } catch { /* already gone */ }
+        }
+        const pid = ownerPid || (child ? spawned.pid : null);
         state = {
           ...state,
           running: true,
@@ -200,6 +230,7 @@ async function startServer() {
           reason: null,
           last_error: null,
           load_ms: Date.now() - startedAt,
+          adopted: Boolean(ownerPid && spawned && ownerPid !== spawned.pid),
           admission,
         };
         return;
@@ -219,7 +250,16 @@ async function maintain() {
   const p = await probe();
   if (p.ready) {
     if (!state.ready) {
-      const pid = child?.pid ?? await portPid(LLAMA_PORT);
+      const ownerPid = await portPid(LLAMA_PORT);
+      if (child && ownerPid && ownerPid !== child.pid) {
+        const duplicate = child;
+        child = null;
+        try { process.kill(duplicate.pid); } catch { /* already gone */ }
+        try {
+          spawnSync('taskkill.exe', ['/PID', String(duplicate.pid), '/T', '/F'], { windowsHide: true, timeout: 10000 });
+        } catch { /* already gone */ }
+      }
+      const pid = ownerPid || child?.pid || null;
       state = {
         ...state,
         running: true,
@@ -228,7 +268,7 @@ async function maintain() {
         pid,
         reason: null,
         last_error: null,
-        adopted: !child,
+        adopted: !child || (ownerPid != null && ownerPid !== child.pid),
         admission: state.admission || (await llamaAdmission({ forStart: false })),
       };
     }
@@ -242,6 +282,23 @@ async function maintain() {
 
   if (p.reachable) {
     state = { ...state, running: true, ready: false, phase: 'NOT_READY', reason: p.reason || 'PORT_HELD_NOT_READY' };
+    schedule(5_000);
+    return;
+  }
+
+  // A listener can exist before /health is ready (model load). Do not spawn a
+  // second server while any PID owns the port; wait and adopt instead.
+  const heldPid = await portPid(LLAMA_PORT);
+  if (heldPid) {
+    state = {
+      ...state,
+      running: true,
+      ready: false,
+      phase: 'ADOPT_PENDING',
+      pid: heldPid,
+      adopted: !child || heldPid !== child.pid,
+      reason: 'PORT_HELD_NOT_READY',
+    };
     schedule(5_000);
     return;
   }

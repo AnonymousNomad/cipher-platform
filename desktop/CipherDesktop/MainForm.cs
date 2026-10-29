@@ -393,22 +393,20 @@ window.addEventListener('unhandledrejection', function (e) {
         psi.Environment["CIPHER_HOST"] = "127.0.0.1";
         psi.Environment["CIPHER_PORT"] = _settings.Port.ToString();
         psi.Environment["CIPHER_PRODUCTION"] = "1";
-        psi.Environment["CIPHER_RESIDENT_PROVIDER"] = _settings.Provider == "covert" ? "covert" : "llama";
+        psi.Environment["CIPHER_RESIDENT_PROVIDER"] = "covert";
         psi.Environment["CIPHER_LEAN_PROJECTION"] = "1";
         psi.Environment["CIPHER_BACKEND_ROOT"] = _settings.BackendDir;
         if (_settings.DiscoveryRoots is { Length: > 0 })
             psi.Environment["CIPHER_DISCOVERY_ROOTS"] = string.Join(';', _settings.DiscoveryRoots);
-        psi.Environment["CIPHER_LLAMA_PORT"] = (_settings.LlamaPort > 0 ? _settings.LlamaPort : 8800).ToString();
-        if (!string.IsNullOrWhiteSpace(_settings.LlamaServerPath))
-            psi.Environment["CIPHER_LLAMA_SERVER_EXE"] = _settings.LlamaServerPath;
+        psi.Environment["COVERT_PORT"] = (_settings.EnginePort > 0 ? _settings.EnginePort : 8788).ToString();
+        if (!string.IsNullOrWhiteSpace(_settings.EnginePath))
+            psi.Environment["COVERT_ENGINE_EXE"] = _settings.EnginePath;
         if (!string.IsNullOrWhiteSpace(_settings.ModelPath))
-            psi.Environment["CIPHER_LLAMA_MODEL_PATH"] = _settings.ModelPath;
+            psi.Environment["COVERT_ENGINE_MODEL"] = _settings.ModelPath;
         if (!string.IsNullOrWhiteSpace(_settings.ModelSha256))
-            psi.Environment["CIPHER_LLAMA_MODEL_SHA256"] = _settings.ModelSha256;
+            psi.Environment["CIPHER_MODEL_SHA256"] = _settings.ModelSha256;
         if (!string.IsNullOrWhiteSpace(_settings.TemplatePath))
-            psi.Environment["CIPHER_LLAMA_TEMPLATE_PATH"] = _settings.TemplatePath;
-        if (!string.IsNullOrWhiteSpace(_settings.TemplateSha256))
-            psi.Environment["CIPHER_LLAMA_TEMPLATE_SHA256"] = _settings.TemplateSha256;
+            psi.Environment["COVERT_ENGINE_TEMPLATE"] = _settings.TemplatePath;
 
         _backend = new Process { StartInfo = psi, EnableRaisingEvents = true };
         _backend.OutputDataReceived += (_, e) => AppendLog("out", e.Data);

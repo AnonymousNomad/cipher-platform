@@ -86,7 +86,7 @@ certification or DoD readiness is claimed.
 - **Window hidden:** use the Cipher tray icon and choose **Open Cipher**.
 - **Backend offline:** inspect `%LOCALAPPDATA%\Cipher\settings.json` and
   `CipherHome\state\cipher-service.err.log`. Restart Cipher from the tray.
-- **Model not ready:** inspect `CipherHome\state\llama-server.log`; choose
+- **Model not ready:** inspect `CipherHome\state\engine.log`; choose
   **Restart model** in the tray. Cipher refuses mismatched model/runtime pins
   instead of silently substituting one.
 - **UI blank / WebView2 issue:** install the Microsoft Edge WebView2 Evergreen

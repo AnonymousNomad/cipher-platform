@@ -25,27 +25,21 @@ set APP_DIR=E:\pc-manager
 set API=http://127.0.0.1:8741/api/status
 rem Production actor identity: the daemon acts as 'cipher', not 'glm-zcode'.
 rem Development/commissioning shells do NOT set this and default to glm-zcode.
-rem ACTOR IDENTITY != MODEL IDENTITY: the Resident brain is either LFM3 (llama.cpp)
+rem ACTOR IDENTITY != MODEL IDENTITY: the Resident brain is LFM3 through Covert Engine;
 rem or Qwen (certified Covert engine); 'cipher' is always the actor.
 set CIPHER_PRODUCTION=1
 
-rem Resident provider: llama.cpp LFM3-1.7B primary, production-certified 2026-10-28.
-rem The separately certified provider gate pins the llama-server binary, model,
-rem template, ctx, device and local API-key boundary.
-rem Rollback: set this to 'covert'; the certified Covert engine + Qwen starts on
-rem 8788 with the artifact pin below, then LFM2.5 remains the recovery baseline.
-set CIPHER_RESIDENT_PROVIDER=llama
+rem Resident provider: Covert Engine in-process LFM3 runtime. No llama-server
+rem process or listener is authorized. The Engine process owns model load,
+rem context, sampling and lifecycle; llama.dll is an in-process library.
+set CIPHER_RESIDENT_PROVIDER=covert
 
-rem Covert fallback artifact pin (Qwen2.5-Coder-3B, qualified 2026-10-28). The
-rem certified gate refuses a model whose loaded SHA-256 does not match this value.
-rem LFM2.5 recovery: change this to
-rem f6b981dcb86917fa463f78a362320bd5e2dc45445df147287eedb85e5a30d26a
-rem and point COVERT_ENGINE_MODEL/COVERT_ENGINE_TOKENIZER at the LFM2.5 paths.
-set CIPHER_MODEL_SHA256=3da3afe6cf5c674ac195803ea0dd6fee7e1c228c2105c1ce8c66890d1d4ab460
+rem Covert Engine LFM3 artifact pin. The certified gate refuses a model whose
+rem loaded SHA-256 does not match this value.
+set CIPHER_MODEL_SHA256=3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4
 
-rem The Covert CPU fallback has a hard inference-event budget. Lean projection
-rem keeps the legal tool universe and critical argument hints while dropping
-rem optional context. The llama.cpp provider uses the full grounded projection.
+rem Keep the legal tool universe and critical argument hints inside the 8192
+rem context; optional project/assessment prose is retrieved on demand.
 set CIPHER_LEAN_PROJECTION=1
 
 rem ---- 1. already healthy? -------------------------------------------------

@@ -773,7 +773,11 @@ async function handleMessageInner(message, ctx = {}) {
   // tool-intent validation, and execution only through invoke() (assignment
   // gate -> Authority -> Admission). Tool refusals are returned to the model
   // as results, never converted into permission.
-  const out = await residentTurn(raw, ctx);
+  const actionRequested = /\b(build|create|write|scaffold|implement|repair|generate)\b/i.test(raw);
+  const turnCtx = actionRequested && !ctx.projection && providerName() === 'llama-server'
+    ? { ...ctx, projectionOverrides: { ...(ctx.projectionOverrides || {}), lean: true } }
+    : ctx;
+  const out = await residentTurn(raw, turnCtx);
   return {
     ...out,
     engine_gate: {
