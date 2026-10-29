@@ -59,9 +59,10 @@ Actual topology: **Cipher Resident → certified provider gate/supervisor → qu
 |---|---|---|
 | Certified `Cipher-1.0.0-win-x64.zip` | `646c6bfc…590c` | preserved, untouched |
 | RC1 `Cipher-2.0.0-barry-rc1-win-x64.zip` | `52013397…ff33a` | full clean-user journey accepted; superseded |
-| RC3 `Cipher-2.0.2-barry-rc1-win-x64.zip` | `8dc20c5c9185c7e8efc942edd1153cd8a1c72fc560149baae81d190871d68dd6` | current corrected private candidate; operator install + clean-user package smoke verified; full RC3 model/EARS clean-user journey not rerun |
+| RC3 `Cipher-2.0.2-barry-rc1-win-x64.zip` | `8dc20c5c…68dd6` | package smoke accepted; superseded |
+| RC5 `Cipher-2.0.4-barry-rc1-win-x64.zip` | `4d9781e0542010159e1810d8a8261e93f2bd1bf227f7df48691325fa095ec994` | current corrected private candidate; operator install verified; adds Helix sidecar + staged-backend recovery; full RC5 clean-user model/EARS journey not yet rerun |
 
-RC3 source commit: `4e4fd10`; host payload `PREBUILT_RESOURCE_ADMITTED_PAYLOAD`; package edition `barry`; distribution `NOT_APPROVED`; letter `PENDING_OPERATOR_APPROVAL`.
+RC5 source commit: `f609834`; host payload `PREBUILT_RESOURCE_ADMITTED_PAYLOAD`; package edition `barry`; distribution `NOT_APPROVED`; letter `PENDING_OPERATOR_APPROVAL`.
 
 ## F. Self-management evidence
 
@@ -88,5 +89,5 @@ Live operator app answers:
 
 **Source-level engineering checkpoint: PASS.**
 **Packaged RC1 clean-user acceptance: PASS.**
-**RC3 package/operator smoke: PASS.**
-**Full product completion: NOT CLAIMED** — Helix integration, native LFM3 Covert execution, full Cyber Ops workspace, gaming acceptance, Barry-machine acceptance, and RC3 full clean-user journey remain partial, missing or blocked.
+**RC3/RC5 package/operator smoke: PASS.**
+**Full product completion: NOT CLAIMED** — native LFM3 Covert execution, full Cyber Ops workspace, gaming acceptance, Barry-machine acceptance, and the full RC5 clean-user model/EARS journey remain incomplete or blocked. Helix is now a tested sidecar adapter, not yet the primary recall path.

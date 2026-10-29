@@ -23,13 +23,14 @@ Verdict vocabulary: **VERIFIED / PARTIAL / BROKEN / MISSING / NOT_TESTED / BLOCK
 | Local runtime truth reporting | VERIFIED | `runtime_label` + `runtime_architecture`; live UI/Resident answers; no false Covert label | None |
 | Cyber SOP Harness | PARTIAL / inspection-only | adapter 17/17 + UI 13/13; Phase 2 10/10; Phase 3 23/23 clean user; execute 403 | Full professional workspace (engagement scoping, authorized tool execution, evidence/reporting) is **MISSING**; external execution remains prohibited |
 | Gaming integration | PARTIAL / BLOCKED | GAMES surface is honest “planned”; catalog has entries; KOTOR II physical battery blocked by absent tablet | No actual gameplay acceptance; no supported integrated game demonstrated |
-| Helix memory | MISSING in Cipher | Helix exists in Covert Engine source; Cipher uses Tier-A JSONL memory | No Tier-A↔Helix adapter, supersession/recall/budget integration |
+| Helix memory | PARTIAL | Tier-A↔Helix sidecar adapter implemented (`src/memory/helix-adapter.mjs`), boot mirror, bounded recall, provenance/supersession; 16/16 adapter tests; live operator mirror 175 events | Not yet the primary recall path; engine-side Helix qualification remains |
 | Mission/worker orchestration | PARTIAL | tasks, attention, Worker Mesh state, receipts | No complete mission lifecycle UI/queue integrated with Resident |
 | Desktop UI / navigation / deck | VERIFIED | surface+deck smoke 24/24; prior screenshots; no redesign | Baseline/after visual diff still to be recorded for latest text-only changes |
-| Install / upgrade / uninstall / clean user | VERIFIED (RC1 full) / PARTIAL (RC3) | RC1 clean-user install→UI→restart→upgrade→uninstall; RC3 operator install + clean-user package smoke (separate identity/install/backend/EARS backend/runtime label/Cyber SOP absent) | RC3 full clean-user model/EARS journey |
+| Install / upgrade / uninstall / clean user | VERIFIED (RC1 full) / PARTIAL (RC3-RC5) | RC1 clean-user install→UI→restart→upgrade→uninstall; RC3 package smoke; RC5 operator install with staged-backend recovery | RC5 full clean-user model/EARS journey |
+| Installer recovery | VERIFIED | Staging strategy prevents a locked backend directory from leaving the install without a backend; RC5 used the staged fallback | Old empty `backend` directory remains locked until handle release/reboot |
 | Private letter gate | VERIFIED gate / PENDING approval | `LETTER_PENDING_OPERATOR_APPROVAL` even with complete assessment | Operator wording approval; exclusion from candidate must remain |
 | Barry parity | PARTIAL | same source, edition markers/settings; no feature-reduced build | Barry identity/home/hardware acceptance NOT_EVALUATED |
-| Distribution / release | BLOCKED | private RC3 artifact `8dc20c5c…68dd6`; RC1 full clean-user accepted; RC3 package smoke passed | Operator approval, Barry-machine install/test, private channel decision |
+| Distribution / release | BLOCKED | private RC5 artifact `4d9781e0…ec994`; RC1 full clean-user accepted; RC3 package smoke passed; RC5 operator install verified | Operator approval, Barry-machine install/test, private channel decision |
 
 ## B. Covert Engine / LFM3
 

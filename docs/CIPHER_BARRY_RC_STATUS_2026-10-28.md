@@ -36,17 +36,19 @@
 
 ## Private release candidate artifact
 
-### Current corrected candidate — RC3
+### Current corrected candidate — RC5
+
+- Path: `C:\NomadicLabs\control-plane\private\barry\rc5-dist\Cipher-2.0.4-barry-rc1-win-x64.zip`
+- SHA-256: `4d9781e0542010159e1810d8a8261e93f2bd1bf227f7df48691325fa095ec994`
+- Source commit: `f609834`; host payload `PREBUILT_RESOURCE_ADMITTED_PAYLOAD`; edition `barry`; private release candidate pending acceptance.
+- Adds the Helix sidecar adapter and the staged-backend installer recovery. Operator install verified: version `2.0.4-barry-rc1`, `installed_edition: operator`, LFM3 certified, Helix mirror 175 events/26 active/149 superseded.
+- RC5 full clean-user model/EARS journey not yet rerun; RC3 clean-user package smoke and RC1 full clean-user journey remain the packaged acceptance evidence.
+
+### Previous corrected candidate — RC3
 
 - Path: `C:\NomadicLabs\control-plane\private\barry\rc3-dist\Cipher-2.0.2-barry-rc1-win-x64.zip`
 - SHA-256: `8dc20c5c9185c7e8efc942edd1153cd8a1c72fc560149baae81d190871d68dd6`
-- Bytes: `89,340,247`
-- Built from source `4e4fd10` (`main`), tracked worktree clean; 22 untracked operator evidence files present but not included.
-- Host payload mode: `PREBUILT_RESOURCE_ADMITTED_PAYLOAD` (existing compiled WinForms/WebView2 host; backend/UI source current). This avoided competing with the active Godot process under Resource Admission.
-- `BUILD.json` edition `barry`; release status `PRIVATE_RELEASE_CANDIDATE_PENDING_ACCEPTANCE`; distribution `NOT_APPROVED`; letter `PENDING_OPERATOR_APPROVAL`.
-- Package inspection: no `.gguf`/weights, no private letter asset, no CipherHome, no credentials or operator project data.
-- Operator install refreshed to this candidate with `-Edition operator`; verified version `2.0.2-barry-rc1`, `installed_edition: operator`, LFM3 provider ready/certified, EARS `whisper.cpp-cli`, runtime label `LFM3 · llama.cpp runtime (certified)`.
-- **Packaged clean-user full acceptance has been run on RC1 (`2.0.0-barry-rc1`, commit `720c3f0`), not yet rerun on RC3.** RC3 source/install/operator smoke is verified; a clean-user RC3 **package smoke** (separate identity, install, backend, EARS backend, runtime label, Cyber SOP absent) passed; full RC3 model/EARS/clean-user journey remains.
+- Source `4e4fd10`; operator install + clean-user package smoke verified. Superseded by RC5.
 
 ### Previous RC1 candidate (preserved)
 
