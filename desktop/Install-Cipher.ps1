@@ -178,13 +178,40 @@ function Stop-InstalledBackendIfOwned {
         $env:CIPHER_HOME = $HomePath
         $env:CIPHER_PORT = [string]$BackendPort
         & $node $main --stop 2>&1 | Out-Null
-        Start-Sleep -Milliseconds 800
     } catch {
         Write-Warning "[Cipher] Could not stop the installed backend cleanly: $($_.Exception.Message)"
     } finally {
         $env:CIPHER_HOME = $oldHome
         $env:CIPHER_PORT = $oldPort
     }
+
+    # The daemon records its shutdown, but Windows can keep the portable Node
+    # image mapped briefly. Wait for the listener to disappear, then stop any
+    # remaining owned process before the installer replaces backend files.
+    for ($i = 0; $i -lt 20; $i++) {
+        $still = Get-NetTCPConnection -State Listen -LocalPort $BackendPort -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $still) { break }
+        Start-Sleep -Milliseconds 250
+    }
+    $still = Get-NetTCPConnection -State Listen -LocalPort $BackendPort -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($still) {
+        $p = Get-Process -Id $still.OwningProcess -ErrorAction SilentlyContinue
+        $pp = $null
+        try { $pp = $p.Path } catch { }
+        if ($pp -and $pp.StartsWith($ownedPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+            & taskkill.exe /PID $still.OwningProcess /T /F 2>&1 | Out-Null
+            Start-Sleep -Milliseconds 500
+        }
+    }
+    # Catch a process that no longer owns the listener but still holds the
+    # install's Node runtime or backend files.
+    Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+        $_.ExecutablePath -and $_.ExecutablePath.StartsWith($ownedPrefix, [StringComparison]::OrdinalIgnoreCase) -and
+        $_.CommandLine -match 'main\.mjs'
+    } | ForEach-Object {
+        & taskkill.exe /PID $_.ProcessId /T /F 2>&1 | Out-Null
+    }
+    Start-Sleep -Milliseconds 500
 }
 
 $InstallDir = Assert-SafeInstallDir $InstallDir
@@ -397,16 +424,38 @@ $copyBundled = $hasPackageBackend -and (
 )
 if ($copyBundled) {
     $backendTarget = Join-Path $InstallDir 'backend'
+    $stagedBackend = Join-Path $InstallDir ('backend.staged-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+    # Stage a complete backend before touching the live one. A failed copy must
+    # never leave the installation without a backend (upgrade failure recovery).
+    Copy-Item -LiteralPath $PackageBackend -Destination $stagedBackend -Recurse -Force
+    if (-not (Test-Path -LiteralPath (Join-Path $stagedBackend 'src\main.mjs'))) {
+        throw "Staged backend is incomplete: $stagedBackend"
+    }
     if (Test-Path -LiteralPath (Join-Path $backendTarget 'src\main.mjs')) {
         Stop-InstalledBackendIfOwned -InstallPath $InstallDir -HomePath $effectiveHome -BackendPort $effectivePort
     }
+    $removed = $true
     if (Test-Path -LiteralPath $backendTarget) {
-        try { Remove-Item -LiteralPath $backendTarget -Recurse -Force } catch {
-            throw "Could not replace the installed backend at ${backendTarget}: $($_.Exception.Message)"
+        $removed = $false
+        for ($attempt = 0; $attempt -lt 6; $attempt++) {
+            try { Remove-Item -LiteralPath $backendTarget -Recurse -Force; $removed = $true; break }
+            catch {
+                if ($attempt -eq 5) { break }
+                Start-Sleep -Milliseconds 500
+            }
         }
     }
-    Copy-Item -LiteralPath $PackageBackend -Destination $backendTarget -Recurse -Force
-    $effectiveBackend = $backendTarget
+    if ($removed) {
+        Move-Item -LiteralPath $stagedBackend -Destination $backendTarget
+        $effectiveBackend = $backendTarget
+    } else {
+        # Windows can retain a handle on the old directory (antivirus, a
+        # crashed child, or an external cwd). The staged copy is complete and
+        # safe to use; point this installation at it rather than leaving a
+        # half-deleted backend.
+        Write-Warning "[Cipher] Old backend directory is still locked; using staged backend at $stagedBackend."
+        $effectiveBackend = $stagedBackend
+    }
 }
 if ([string]::IsNullOrWhiteSpace($effectiveBackend) -or -not (Test-Path -LiteralPath (Join-Path $effectiveBackend 'src\main.mjs'))) {
     throw "No Cipher backend source found. Pass -BackendDir <path containing src\main.mjs>."
