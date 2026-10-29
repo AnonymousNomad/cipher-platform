@@ -146,15 +146,26 @@ export async function chatB5({
     if (tokens !== undefined && tokens !== null) body.max_tokens = tokens;
     if (model !== undefined && model !== null) body.model = model;
     if (namespace !== undefined && namespace !== null) body.namespace = namespace;
-    const res = await fetch(`${BASE}/v1/chat`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${tk}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(body),
-      signal: ctrl.signal,
-    });
+    let res = null;
+    let attemptUsed = 0;
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      attemptUsed = attempt;
+      try {
+        res = await fetch(`${BASE}/v1/chat`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${tk}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(body),
+          signal: ctrl.signal,
+        });
+        break;
+      } catch (err) {
+        if (err?.name === 'AbortError' || attempt === 1) throw err;
+        await new Promise((r) => setTimeout(r, 700));
+      }
+    }
     const text = await res.text();
     let j = null;
     try {
@@ -193,6 +204,7 @@ export async function chatB5({
       usage: j?.usage || null,
       timings: j?.timings || null,
       provider: 'covert-engine',
+      retried: attemptUsed > 0,
     };
   } catch (err) {
     if (err?.name === 'AbortError') {

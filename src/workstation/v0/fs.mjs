@@ -39,6 +39,22 @@ function mkErr(code, extra = {}) {
 export function read({ roots, path: target, maxBytes = MAX_READ } = {}) {
   const file = resolveInside(roots, target);
   const st = fs.statSync(file);
+  // A directory is a legitimate read target for orientation: return a bounded
+  // listing instead of forcing the Resident to guess file names. The listing
+  // stays inside the same root as the requested path.
+  if (st.isDirectory()) {
+    const entries = fs.readdirSync(file, { withFileTypes: true })
+      .slice(0, 100)
+      .map((e) => ({ name: e.name, type: e.isDirectory() ? 'dir' : 'file' }));
+    return {
+      ok: true,
+      path: file,
+      kind: 'directory',
+      entries,
+      truncated: entries.length >= 100,
+      note: 'directory listing; call fs_read with a file path to read contents',
+    };
+  }
   if (!st.isFile()) throw mkErr('NOT_A_FILE', { path: file });
   const cap = Math.min(Number(maxBytes) || MAX_READ, MAX_READ);
   const buf = st.size > cap ? fs.readFileSync(file).subarray(0, cap) : fs.readFileSync(file);

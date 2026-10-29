@@ -39,6 +39,25 @@ export function registeredProjects() {
   return { source: saved ? path.join(CIPHER_HOME, 'state', 'projects.json') : 'no project registry file', projects };
 }
 
+// Cached project metadata from the discovery registry. Live git probes across
+// every registered repository are too slow for a per-turn projection (one
+// observed projection took 159 s); the Resident can ask git_status for a
+// specific repository when it needs present-tense metadata.
+export function cachedProjectMetadata() {
+  const saved = readJson(homePath('state', 'projects.json'), null);
+  const byPath = new Map();
+  for (const p of Array.isArray(saved?.projects) ? saved.projects : []) {
+    if (!p || typeof p !== 'object' || !p.path) continue;
+    byPath.set(path.resolve(String(p.path)).toLowerCase(), {
+      project: p,
+      git: p.git || null,
+      build_system: Array.isArray(p.build_systems) ? p.build_systems[0] ?? null : null,
+      generated_at: saved?.generated_at ?? null,
+    });
+  }
+  return { source: saved ? path.join(CIPHER_HOME, 'state', 'projects.json') : 'no project registry file', generated_at: saved?.generated_at ?? null, byPath };
+}
+
 function homeDirState() {
   const dirs = ['identity', 'memory', 'journal', 'tasks', 'state', 'documents', 'scratchpad', 'sandbox'];
   const out = {};
@@ -108,17 +127,19 @@ export async function contract({ fresh = false } = {}) {
 
   // ---- PROJECTS (registered scope only) ----------------------------------
   const projects = [];
+  const projectCache = cachedProjectMetadata();
   for (const dir of reg.projects) {
     try {
-      const det = detectProject({ dir });
-      const g = await gitStatus({ repo: dir });
+      const cached = projectCache.byPath.get(path.resolve(dir).toLowerCase());
+      const det = cached ? null : detectProject({ dir });
+      const g = cached?.git || null;
       projects.push({
-        path: det.dir || dir,
-        build_system: det.primary ?? null,
-        systems: det.systems ?? null,
-        repo: g?.ok
-          ? { branch: g.branch, head: g.head, dirty: g.dirty, changes: g.changes, remote: g.remote ?? null }
-          : { availability: 'UNKNOWN', error: g?.error || 'not a readable git repo' },
+        path: cached?.project?.path || det?.dir || dir,
+        build_system: cached?.build_system ?? det?.primary ?? null,
+        systems: cached?.project?.build_systems ?? det?.systems ?? null,
+        repo: g?.repo
+          ? { branch: g.branch, head: g.head, dirty: g.dirty, changes: g.changes, remote: g.remote ?? null, source: 'cached project registry', observed_at: cached.generated_at }
+          : { availability: 'UNKNOWN', error: 'NOT_IN_PROJECT_CACHE; use git_status for live state', source: 'cached project registry', observed_at: projectCache.generated_at },
       });
     } catch (e) {
       projects.push({ path: dir, repo: { availability: 'UNKNOWN', error: String(e?.message || e) } });
@@ -292,8 +313,8 @@ export async function contract({ fresh = false } = {}) {
     if (receipts.length) latestMission = receipts[0];
   } catch { /* deterministic: no mission receipts = UNAVAILABLE */ }
   for (const p of projects) {
-    p.source = 'live git probe (gitStatus)';
-    p.freshness = 'CURRENT';
+    p.source = 'cached project registry (discovery metadata)';
+    p.freshness = projectCache.generated_at ? 'CACHED' : 'UNKNOWN';
     if (latestMission && p.repo?.head && latestMission.head === p.repo.head) {
       p.latest_accepted_checkpoint = { receipt_id: latestMission.receipt_id ?? latestMission.id, ts: latestMission.ts };
     }

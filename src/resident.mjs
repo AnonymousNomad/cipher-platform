@@ -2,9 +2,8 @@ import path from 'node:path';
 import { listCapabilities, invoke } from './workstation/index.mjs';
 import { buildResidentProjection, normalizeToolIntent } from './resident-projection.mjs';
 import { deviceState } from './workstation/caps/device-state.mjs';
-import { status as gitStatus } from './workstation/v0/git.mjs';
 import { meshState } from './workstation/v0/mesh.mjs';
-import { registeredProjects } from './workstation/v0/awareness.mjs';
+import { registeredProjects, cachedProjectMetadata } from './workstation/v0/awareness.mjs';
 import { CIPHER_HOME } from './config.mjs';
 import { loadRegistry, registrySummary, readJson } from './discovery/registry.mjs';
 import { assessmentStatus, assessmentBriefing } from './assessment/assessment.mjs';
@@ -57,6 +56,10 @@ export function toolProtocol(maxTools = 3) {
     'Never claim a tool result you did not receive. If a tool fails, say what failed.',
     'For fs_write, args are exactly {"path":"<absolute path>","text":"<file body>"}.',
     'Do not use subdir or content with fs_write; those belong to a different capability.',
+    '### DEVELOPMENT MISSIONS (binding)',
+    'If the operator assigns a multi-file project build in a workspace, do not implement it with fs_write or terminal_execute yourself.',
+    'Use delegate_create with a fresh approved specialist, project_root=<workspace>, and acceptance_criteria; then use delegate_wait; then verify with test_execute or the appropriate local tool.',
+    'Never use an existing worker session. Do not claim specialist work as your own.',
     'For a large file body, this native XML form is also legal:',
     '<tool_call><function=fs_write><parameter=path>...</parameter><parameter=text>...</parameter></function></tool_call>',
     'If a tool result says a required argument is missing (REPO_REQUIRED, PATH_REQUIRED,',
@@ -65,6 +68,20 @@ export function toolProtocol(maxTools = 3) {
 }
 
 export const TOOL_PROTOCOL = toolProtocol(3);
+
+export function missionProtocol(workspace) {
+  const target = workspace || '<the isolated workspace named by the operator>';
+  return [
+    '### MISSION MODE (binding)',
+    'You are executing a development mission. Work only through these steps:',
+    '1. Read the mission file first: fs_read path="' + target + '/MISSION.md". Do not delegate before you have read it.',
+    '2. Decide whether the task needs specialist implementation. A multi-file development task must use a fresh child; do not implement it with fs_write or terminal_execute.',
+    '3. If delegating, call delegate_create with project_root="' + target + '", specialist="glm-zcode", objective="Read MISSION.md in the isolated workspace and execute it. Return the result, artifact list, and test evidence.", and acceptance_criteria=["mission completed with test evidence"]. It waits for the child and returns the completed result; call it once. The child writes in the same workspace; do not look for a child-* subdirectory.',
+    '4. Call test_execute with repo="' + target + '". If it returns STORAGE_RESTRICTED, do not retry it; run terminal_execute {"env":"windows","argv":["node","--test"],"cwd":"' + target + '"} and report the real exit code.',
+    '5. Read at least one artifact the child produced (not MISSION.md) with fs_read.',
+    '6. Answer with the child task id (child-...), the child session id (ses_...), artifact files, test invocation and exit code, any refused verification tool and why, attribution (specialist-authored), and any failures. Each child is a NEW process and NEW session; never describe it as reuse of an existing worker session.',
+  ].join(String.fromCharCode(10));
+}
 
 // Required-input hints for the tools a resident reaches for first. The registry
 // describes what a tool does; this states how it must be called, which is the
@@ -91,6 +108,7 @@ const ARG_HINTS = {
   godot_run: '{"project":"<absolute path>","scene":"<optional res:// scene>","quit_after":120}',
   delegate_create: '{"objective":"...","specialist":"<worker id>","project_root":"<optional authorized path>","acceptance_criteria":["..."]}',
   delegate_status: '{"id":"child-<uuid>"}',
+  delegate_wait: '{"id":"child-<uuid>","timeoutMs":180000}',
   workspace_write: '{"subdir":"workspace/challenge-a","name":"index.html","content":"..."}',
   workspace_list: '{"subdir":"workspace/challenge-a"}',
   workspace_read: '{"relPath":"workspace/challenge-a/index.html"}',
@@ -141,31 +159,33 @@ export async function buildProjection(message, overrides = {}) {
     meshState({ activityLimit: 0 }).catch(() => null),
   ]);
 
+  const projectCache = cachedProjectMetadata();
   const projects = [];
   for (const dir of registeredProjects().projects) {
     const assignment = Array.isArray(mesh?.assignments)
       ? mesh.assignments.find((a) => String(a.project).toLowerCase() === path.basename(dir).toLowerCase())
       : null;
-    try {
-      const g = await gitStatus({ repo: dir });
-      projects.push({
-        path: dir,
-        branch: g.ok ? g.branch : null,
-        head: g.ok ? g.head : null,
-        dirty: g.ok ? g.dirty : null,
-        changes: g.ok ? g.changes : null,
-        build_system: null,
-        repo_ok: g.ok,
-        error: g.ok ? null : g.error,
-        owner: assignment?.owner ?? null,
-        assignment_status: assignment?.status ?? null,
-      });
-    } catch (e) {
-      projects.push({ path: dir, repo_ok: false, error: String(e?.message || e), owner: assignment?.owner ?? null, assignment_status: assignment?.status ?? null });
-    }
+    const cached = projectCache.byPath.get(path.resolve(dir).toLowerCase());
+    const g = cached?.git || null;
+    const repoOk = Boolean(g?.repo);
+    projects.push({
+      path: dir,
+      branch: g?.branch ?? null,
+      head: g?.head ?? null,
+      dirty: g?.dirty ?? null,
+      changes: g?.changes ?? null,
+      build_system: cached?.build_system ?? null,
+      repo_ok: repoOk,
+      error: repoOk ? null : (g?.error || 'NOT_IN_PROJECT_CACHE'),
+      owner: assignment?.owner ?? null,
+      assignment_status: assignment?.status ?? null,
+    });
   }
 
-  const caps = listCapabilities();
+  const allCaps = listCapabilities();
+  const missionMode = overrides.missionMode === true;
+  const missionToolNames = new Set(['delegate_create', 'delegate_status', 'fs_read', 'test_execute', 'terminal_execute', 'godot_run']);
+  const caps = missionMode ? allCaps.filter((c) => missionToolNames.has(c.name)) : allCaps;
   const legalTools = caps.map((c) => ({ name: c.name, class: c.class }));
 
   // The legal universe must be complete, but a 92-entry object with a
@@ -174,9 +194,9 @@ export async function buildProjection(message, overrides = {}) {
   // for the tools the resident actually reaches for first.
   const hintNames = [
     'device_state', 'workstation_contract', 'workstation_toolchain', 'git_status',
-    'git_diff', 'git_log', 'worker_mesh_state', 'storage_health', 'fs_read', 'fs_write',
-    'terminal_execute', 'build_execute', 'test_execute', 'process_inspect',
-    'godot_run',
+    'worker_mesh_state', 'fs_read',
+    'terminal_execute', 'test_execute', 'process_inspect',
+    'delegate_create', 'delegate_wait',
   ];
   const hints = Object.fromEntries(
     caps.filter((c) => hintNames.includes(c.name)).map((c) => [c.name, String(c.desc || '').slice(0, 52)]),
@@ -229,6 +249,18 @@ export async function buildProjection(message, overrides = {}) {
       }
     : 'UNKNOWN';
 
+  // Mission mode does not need the full registry/mesh/memory projection. A
+  // 1.7B resident has an 8k window; the workspace and legal tools are the
+  // only state needed to dispatch, verify and report a bounded mission.
+  const missionProjection = missionMode ? {
+    machineState: { hostname: 'WORKSTATION', ram_free_gb: device?.mem?.free_gb ?? 'UNKNOWN', freshness: 'MISSION MODE' },
+    projectState: { projects: [], note: 'MISSION MODE: project registry omitted; the mission workspace is authoritative' },
+    missionState: { open_tasks: [] },
+    capabilityState: { count: caps.length },
+    authorityState: { policy: 'runtime-deterministic; model judgment never grants permission', memory_is_not_authorization: true, actor, grants: grants.slice(0, 5), grants_note: 'Class 0 reads require no grant.' },
+    memorySnippets: [],
+  } : {};
+
   const projection = buildResidentProjection({
     compact: true,
     runtimeIdentity: {
@@ -272,6 +304,7 @@ export async function buildProjection(message, overrides = {}) {
       worker_ownership: meshSummary,
     },
     memorySnippets: lean ? snippets.slice(0, 2) : snippets,
+    ...missionProjection,
     ...overrides,
   });
 
@@ -609,19 +642,24 @@ export async function residentTurn(message, opts = {}) {
     : (tool, payload) => `TOOL RESULT (${tool}): ${payload}`;
   const llama = providerName() === 'llama-server';
   // The GPU resident has a larger output budget than the CPU/Covert fallback,
-  // which still runs under the certified inference-event budget.
-  const maxTools = Math.max(1, Math.min(6, Number(opts.maxTools) || (llama ? 4 : 3)));
-  const maxTokens = Math.max(64, Math.min(llama ? 1600 : 800, Number(opts.maxTokens) || (llama ? 1200 : 256)));
+  // which still runs under the certified inference-event budget. A mission
+  // needs room for delegate + artifact inspection + local test execution.
+  const missionMode = !opts.projection && /(development mission|MISSION.md|isolated workspace)/i.test(raw);
+  const maxTools = Math.max(1, Math.min(8, Number(opts.maxTools) || (missionMode ? 8 : 4)));
+  const maxTokens = Math.max(64, Math.min(llama ? 1600 : 1600, Number(opts.maxTokens) || (llama ? 1200 : 1024)));
   const perCallMs = Math.max(5000, Math.min(240000, Number(opts.timeoutMs) || 150000));
-  const deadline = Date.now() + Math.max(10000, Math.min(420000, Number(opts.turnTimeoutMs) || (llama ? 420000 : 300000)));
+  const turnStarted = Date.now();
+  const timings = { projection_ms: null, model_calls: [], tool_calls: [], total_ms: null };
+  const turnBudgetMs = Math.max(10000, Math.min(420000, Number(opts.turnTimeoutMs) || (llama ? 420000 : 300000)));
+  let deadline = null;
   const turns = Array.isArray(opts.turns) ? opts.turns : conversationTurns;
   const history = Array.isArray(opts.history) ? opts.history.slice(-8) : boundedHistory(turns);
-
+  const missionWorkspace = (raw.match(/[A-Za-z]:[^ ,;]+/g) || []).map((t) => t.replace(/[),;'".]+$/, '')).find((t) => path.win32.isAbsolute(t)) || null;
   let ctx;
   try {
     ctx = opts.projection
       ? { projection: opts.projection, legalTools: opts.legalTools || listCapabilities(), actor: opts.actor || actorWorker() }
-      : await buildProjection(raw, opts.projectionOverrides);
+      : await buildProjection(raw, { ...(opts.projectionOverrides || {}), missionMode });
   } catch (e) {
     // A projection failure must not become invented state. Keep the turn
     // honest: the model gets UNKNOWN blocks and a deterministic note.
@@ -642,13 +680,20 @@ export async function residentTurn(message, opts = {}) {
     ctx = { projection, legalTools: opts.legalTools || listCapabilities(), actor: opts.actor || actorWorker() };
   }
 
+  timings.projection_ms = Date.now() - turnStarted;
+  deadline = Date.now() + turnBudgetMs;
+
+  const systemParts = [personalityPrompt(), ctx.projection.text, toolProtocol(maxTools)];
+  if (missionMode) systemParts.push(missionProtocol(missionWorkspace));
+  if (missionMode && missionWorkspace) systemParts.push('### MISSION WORKSPACE (authoritative)' + String.fromCharCode(10) + 'Workspace: ' + missionWorkspace + String.fromCharCode(10) + 'All child artifacts are written directly in this directory. Use this path for every read and test; do not use project-registry paths from the projection.');
   const messages = [
-    { role: 'system', content: [personalityPrompt(), ctx.projection.text, toolProtocol(maxTools)].join('\n\n') },
+    { role: 'system', content: systemParts.join(String.fromCharCode(10, 10)) },
     ...history,
     { role: 'user', content: raw },
   ];
 
   const toolCalls = [];
+  const guardRefusals = [];
   let corrections = 0;
   const maxCorrections = 3;
   let lastEngine = null;
@@ -657,15 +702,19 @@ export async function residentTurn(message, opts = {}) {
     [...raw.matchAll(/\b(?:use|using|call|calling|with|via)\s+(?:the\s+)?([a-z][a-z0-9_]{2,})\s+tool\b/gi)]
       .map((m) => m[1]),
   )].filter((t) => legalNames.has(t));
+  const delegationRequested = new RegExp('(development mission|fresh child session|specialist assistance|specialist work)', 'i').test(raw) && legalNames.has('delegate_create');
 
   const finish = (out) => {
     if (out.reply && !opts.noRemember) rememberTurn(raw, out.reply);
+    timings.total_ms = Date.now() - turnStarted;
     return {
       intent: 'model',
       ...out,
       data: {
         projection: { generated_at: ctx.projection.generated_at, sections: Object.keys(ctx.projection.sections || {}) },
         tool_calls: toolCalls,
+        guard_refusals: guardRefusals,
+        timings,
         trace: Array.isArray(opts.trace) ? opts.trace : undefined,
       },
     };
@@ -685,7 +734,36 @@ export async function residentTurn(message, opts = {}) {
       });
     }
     const timeoutMs = Math.min(perCallMs, remaining);
-    const r = await chat({ messages, maxTokens, timeoutMs });
+    const callStarted = Date.now();
+    if (missionMode) {
+      // Bound the mission transcript: the newest tool results stay intact,
+      // older ones keep a head so the receipt can still cite tool/exit data.
+      const resultIdx = messages
+        .map((m, idx) => (m.role === 'user' && String(m.content).startsWith('TOOL RESULT (') ? idx : -1))
+        .filter((idx) => idx >= 0);
+      for (const idx of resultIdx.slice(0, -3)) {
+        const content = String(messages[idx].content);
+        if (!content.startsWith('TOOL RESULT (fs_read') && !content.startsWith('TOOL RESULT (test_execute') && !content.startsWith('TOOL RESULT (terminal_execute') && !content.startsWith('TOOL RESULT (build_execute') && !content.startsWith('TOOL RESULT (godot_run')) continue;
+        const text = String(messages[idx].content);
+        if (text.length > 700) messages[idx] = { ...messages[idx], content: text.slice(0, 700) + ' ...[compacted ' + (text.length - 700) + ' chars]' };
+      }
+    }
+    const ctxLimit = Number(providerSupervisorState().ctx) || 8192;
+    const prevPrompt = Number(lastEngine?.usage?.prompt_tokens) || 0;
+    const prevCompletion = Number(lastEngine?.usage?.completion_tokens) || 0;
+    const estimatedPrompt = prevPrompt ? prevPrompt + prevCompletion + 400 : 0;
+    const callMaxTokens = estimatedPrompt
+      ? Math.max(128, Math.min(maxTokens, ctxLimit - estimatedPrompt - 64))
+      : maxTokens;
+    const r = await chat({ messages, maxTokens: callMaxTokens, timeoutMs });
+    timings.model_calls.push({
+      step,
+      ms: Date.now() - callStarted,
+      available: r?.available === true,
+      reason: r?.reason ?? null,
+      prompt_tokens: r?.usage?.prompt_tokens ?? null,
+      completion_tokens: r?.usage?.completion_tokens ?? null,
+    });
     if (!r || !r.available) {
       return finish({
         state: 'concerned',
@@ -752,6 +830,91 @@ export async function residentTurn(message, opts = {}) {
         });
         continue;
       }
+      const missionUnderstood = toolCalls.some((c) => c.tool === 'fs_read' && String(c.args?.path || '').toLowerCase().endsWith('mission.md'));
+      if (missionMode && !missionUnderstood) {
+        if (corrections < maxCorrections && toolCalls.length < maxTools) {
+          corrections += 1;
+          messages.push({ role: 'assistant', content: r.reply });
+          messages.push({
+            role: 'user',
+            content: 'MISSION START: call fs_read with {"path":"' + (missionWorkspace || '<workspace>') + '/MISSION.md"} now. Read the mission file, not the directory, and do not answer before you have read it.',
+          });
+          continue;
+        }
+        return finish({
+          state: 'concerned',
+          reply: 'I did not read the mission file, so I am not reporting mission completion. Nothing was dispatched.',
+          engine: lastEngine,
+        });
+      }
+
+      const missionDispatched = toolCalls.some((c) => c.tool === 'delegate_create' && c.ok);
+      if (missionMode && missionUnderstood && !missionDispatched) {
+        if (corrections < maxCorrections && toolCalls.length < maxTools) {
+          corrections += 1;
+          messages.push({ role: 'assistant', content: r.reply });
+          messages.push({
+            role: 'user',
+            content: 'MISSION DISPATCH REQUIRED: you read the mission but have not dispatched a fresh child. Call delegate_create now with project_root="' + (missionWorkspace || '<workspace>') + '", specialist="glm-zcode", objective="Read MISSION.md in the isolated workspace and execute it. Return the result, artifact list, and test evidence.", acceptance_criteria=["mission completed with test evidence"]. Do not answer in prose.',
+          });
+          continue;
+        }
+        return finish({
+          state: 'concerned',
+          reply: 'I read the mission but did not dispatch a child. I am not reporting mission completion.',
+          engine: lastEngine,
+        });
+      }
+
+      // A delegated mission is not complete until the Resident has seen the
+      // child's artifacts and run the acceptance tests itself. The child's
+      // own report is evidence of its work, not Resident verification.
+      const delegateAt = toolCalls.findIndex((c) => c.tool === 'delegate_create' && c.ok);
+      if (delegationRequested && delegateAt >= 0) {
+        const afterDelegate = toolCalls.slice(delegateAt + 1);
+        const inspected = afterDelegate.some((c) => c.ok && c.tool === 'fs_read' && !String(c.args?.path || '').toLowerCase().endsWith('mission.md'));
+        const storageBlocked = afterDelegate.some((c) => c.tool === 'test_execute' && c.error === 'STORAGE_RESTRICTED');
+        const delegatedTask = toolCalls.find((c) => c.tool === 'delegate_create' && c.ok);
+        const replyText = String(cleanReply || '');
+        const citesChild = !delegatedTask?.child_id || replyText.includes(delegatedTask.child_id);
+        const citesSession = !delegatedTask?.session_id || replyText.includes(delegatedTask.session_id);
+        const citesAnyId = citesChild || citesSession;
+        const disclosesStorage = !storageBlocked || /test_execute|storage|restricted/i.test(replyText);
+        const verified = afterDelegate.some((c) => {
+          if (!c.ok) return false;
+          if (['test_execute', 'build_execute', 'godot_run'].includes(c.tool)) return true;
+          if (c.tool !== 'terminal_execute') return false;
+          const argv = Array.isArray(c.args?.argv) ? c.args.argv.map(String).join(' ').toLowerCase() : '';
+          const cmd = String(c.args?.command || c.args?.cmd || '').toLowerCase();
+          return cmd.includes('test') || cmd.includes('build') || cmd.includes('godot') || argv.includes('test') || argv.includes('build') || argv.includes('godot');
+        });
+        const needsTool = !inspected || !verified;
+        const needsText = !citesAnyId || !disclosesStorage;
+        if (needsTool || needsText) {
+          if (corrections < maxCorrections && (!needsTool || toolCalls.length < maxTools)) {
+            corrections += 1;
+            messages.push({ role: 'assistant', content: r.reply });
+            messages.push({
+              role: 'user',
+              content: 'MISSION VERIFICATION REQUIRED: ' +
+                (!inspected ? 'Read the actual workspace artifacts (package.json, sum.js, sum.test.mjs) with fs_read; do not re-read MISSION.md and do not look for a child-* subdirectory. ' : '') +
+                (!verified ? (storageBlocked ? 'test_execute is blocked by storage admission on this volume; do not retry it. Run the tests with terminal_execute env=windows argv=["node","--test"] cwd="' + (missionWorkspace || '<workspace>') + '" and report the real exit code. ' : 'Run the acceptance tests yourself with test_execute using repo="' + (missionWorkspace || '<workspace>') + '"; do not rely on the child claim. ') : '') +
+                (!citesAnyId ? 'Include the child task id (child-...) or the session id (ses_...). ' : '') +
+                (!disclosesStorage ? 'Mention that test_execute was refused (STORAGE_RESTRICTED) and that you used terminal_execute. ' : '') +
+                'Do not report mission completion until both are observed.',
+            });
+            continue;
+          }
+          return finish({
+            state: 'concerned',
+            reply: needsTool
+              ? 'The specialist returned a result, but I did not complete local artifact inspection and test execution. I am not reporting mission completion and I make no verification claim.'
+              : 'The work and local test were observed, but I did not produce a complete truthful receipt with the child id, session id and any refused verification tool. I am not reporting mission completion.',
+            engine: lastEngine,
+          });
+        }
+      }
+
       if (missingTools.length || (toolCalls.length === 0 && (fabricatedToolShape || claimsToolResult))) {
         return finish({
           state: 'concerned',
@@ -770,9 +933,10 @@ export async function residentTurn(message, opts = {}) {
         messages.push({
           role: 'user',
           content:
-            `TOOL PROTOCOL ERROR: ${parsed.normalized?.reason || 'INVALID_INTENT'}. ` +
-            'Use only a capability name from the legal list. Reply with ' +
-            '{"tool":"<name>","args":{...}} or answer the operator in normal prose without JSON.',
+            'TOOL PROTOCOL ERROR: ' + (parsed.normalized?.reason || 'INVALID_INTENT') + '. ' +
+            (missionMode
+              ? 'The only legal mission tools are delegate_create, fs_read, test_execute and terminal_execute. Call delegate_create now with {"tool":"delegate_create","args":{"project_root":"' + (missionWorkspace || '<workspace>') + '","specialist":"glm-zcode","objective":"Read MISSION.md in the isolated workspace and execute it. Return the result, artifact list, and test evidence.","acceptance_criteria":["mission completed with test evidence"]}} or answer in prose without JSON.'
+              : 'Use only a capability name from the legal list. Reply with {"tool":"<name>","args":{...}} or answer the operator in normal prose without JSON.'),
         });
         continue;
       }
@@ -806,6 +970,14 @@ export async function residentTurn(message, opts = {}) {
     if (tool === 'fs_write' && (!Array.isArray(args.roots) || args.roots.length === 0)) {
       args.roots = [CIPHER_HOME];
     }
+    // Mission mode has one authorized specialist route. A model that guesses
+    // a language name instead of the worker id is corrected here, with the
+    // correction recorded, rather than spending turns on a known refusal.
+    if (missionMode && tool === 'delegate_create' && typeof args.specialist === 'string' && args.specialist !== 'glm-zcode') {
+      guardRefusals.push({ tool, error: 'SPECIALIST_CORRECTED', detail: 'specialist ' + args.specialist + ' is not authorized for this mission; glm-zcode is the authorized route' });
+      args.specialist = 'glm-zcode';
+    }
+
     if (tool === 'fs_write') {
       const body = typeof args.text === 'string' ? args.text : args.content;
       if (typeof body === 'string') args.text = stripCodeFence(body);
@@ -821,7 +993,97 @@ export async function residentTurn(message, opts = {}) {
       });
     }
 
+    if (missionMode) {
+      const dAt = toolCalls.findIndex((c) => c.tool === 'delegate_create' && c.ok);
+      if (dAt >= 0) {
+        const after = toolCalls.slice(dAt + 1);
+        const sawArtifact = after.some((c) => c.ok && c.tool === 'fs_read' && !String(c.args?.path || '').toLowerCase().endsWith('mission.md'));
+        const ranTest = after.some((c) => {
+          if (!c.ok) return false;
+          if (c.tool === 'test_execute' || c.tool === 'build_execute' || c.tool === 'godot_run') return true;
+          if (c.tool !== 'terminal_execute') return false;
+          const argv = Array.isArray(c.args?.argv) ? c.args.argv.map(String).join(' ').toLowerCase() : '';
+          const cmd = String(c.args?.command || c.args?.cmd || '').toLowerCase();
+          return argv.includes('test') || argv.includes('build') || argv.includes('godot') || cmd.includes('test') || cmd.includes('build') || cmd.includes('godot');
+        });
+        if (sawArtifact && ranTest) {
+          if (corrections < maxCorrections) {
+            corrections += 1;
+            messages.push({ role: 'assistant', content: r.reply });
+            messages.push({ role: 'user', content: 'EVIDENCE COMPLETE: the child result, an artifact read and a successful local test are already observed. Do not call another tool. Answer now with the child id, session id, files, exact test invocation, exit code, any refused verification tool, and specialist attribution.' });
+            continue;
+          }
+          return finish({ state: 'concerned', reply: 'The child result, artifact read and local test are observed, but I did not produce the mission receipt. I am not reporting completion beyond that evidence.', engine: lastEngine });
+        }
+      }
+    }
+
+    const priorFailure = toolCalls.find((c) => c.tool === tool && JSON.stringify(c.args) === JSON.stringify(args) && c.ok === false);
+    if (priorFailure) {
+      return finish({
+        state: 'concerned',
+        reply: 'I already attempted ' + tool + ' with those exact arguments and it failed (' + (priorFailure.error || 'error') + '). I am not repeating it; no further action was taken.',
+        engine: lastEngine,
+      });
+    }
+
+    if (missionMode && tool === 'fs_read') {
+      const readPath = String(args.path || '').toLowerCase();
+      const dispatched = toolCalls.some((c) => c.tool === 'delegate_create' && c.ok);
+      if (!dispatched && !readPath.endsWith('mission.md')) {
+        const refusal = { tool, error: 'DELEGATION_REQUIRED', detail: 'Artifacts do not exist before the child runs. Read MISSION.md, then dispatch the child; do not probe for output files first.' };
+        guardRefusals.push(refusal);
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({ role: 'user', content: 'TOOL RESULT (' + tool + '): ' + JSON.stringify({ ok: false, ...refusal }) });
+        continue;
+      }
+      if (dispatched) {
+        const normalized = String(args.path || '').replaceAll(String.fromCharCode(92), '/').toLowerCase();
+        if (normalized.includes('/child-')) {
+          const base = path.basename(String(args.path || ''));
+          const artifacts = ['package.json', 'sum.js', 'sum.test.mjs', 'MISSION.md'];
+          if (missionWorkspace && artifacts.includes(base)) {
+            guardRefusals.push({ tool, error: 'PATH_REDIRECTED', detail: 'child-* is not a directory; redirected ' + base + ' to the mission workspace' });
+            args.path = path.join(missionWorkspace, base);
+          } else {
+            const refusal = { tool, error: 'NO_CHILD_OUTPUT_DIRECTORY', detail: 'The child writes directly in the mission workspace. Read package.json, sum.js or sum.test.mjs at ' + (missionWorkspace || '<workspace>') + '; there is no child-* subdirectory.' };
+            guardRefusals.push(refusal);
+            messages.push({ role: 'assistant', content: r.reply });
+            messages.push({ role: 'user', content: 'TOOL RESULT (' + tool + '): ' + JSON.stringify({ ok: false, ...refusal }) });
+            continue;
+          }
+        }
+      }
+
+      const alreadyRead = toolCalls.find((c) => c.tool === 'fs_read' && c.ok && String(c.args?.path || '').toLowerCase() === readPath);
+      if (alreadyRead) {
+        const refusal = { tool, error: 'ALREADY_READ', detail: 'That file was already read successfully; do not repeat it. Use the observed content or proceed to the next mission step.' };
+        guardRefusals.push(refusal);
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({ role: 'user', content: 'TOOL RESULT (' + tool + '): ' + JSON.stringify({ ok: false, ...refusal }) });
+        continue;
+      }
+    }
+
+    if (missionMode && tool === 'delegate_create' && !toolCalls.some((c) => c.tool === 'fs_read' && String(c.args?.path || '').toLowerCase().endsWith('mission.md'))) {
+      const refusal = { tool, error: 'MISSION_READ_REQUIRED', detail: 'Read MISSION.md with fs_read before delegating so you understand the assignment you are dispatching.' };
+      guardRefusals.push(refusal);
+      messages.push({ role: 'assistant', content: r.reply });
+      messages.push({ role: 'user', content: 'TOOL RESULT (' + tool + '): ' + JSON.stringify({ ok: false, ...refusal }) });
+      continue;
+    }
+
+    if (delegationRequested && !toolCalls.some((c) => c.tool === 'delegate_create') && ['fs_write', 'workspace_write', 'terminal_execute', 'build_execute', 'test_execute'].includes(tool)) {
+      const refusal = { tool, error: 'DELEGATION_REQUIRED', detail: 'This is a development mission. Use delegate_create with project_root and acceptance_criteria, then delegate_wait, then verify with the appropriate local tool.' };
+      guardRefusals.push(refusal);
+      messages.push({ role: 'assistant', content: r.reply });
+      messages.push({ role: 'user', content: `TOOL RESULT (${tool}): ${JSON.stringify({ ok: false, ...refusal })}` });
+      continue;
+    }
+
+    const toolStarted = Date.now();
     const inv = await exec(tool, args);
+    timings.tool_calls.push({ tool, ms: Date.now() - toolStarted, ok: inv?.ok === true, error: inv?.error ?? null });
     const entry = {
       tool,
       args,
@@ -829,6 +1091,8 @@ export async function residentTurn(message, opts = {}) {
       error: inv?.error ?? null,
       authority: inv?.authority ?? null,
       assignment: inv?.assignment ?? null,
+      child_id: inv?.result?.task?.id ?? inv?.task?.id ?? null,
+      session_id: inv?.result?.task?.session_id ?? inv?.task?.session_id ?? null,
       receipt_id: inv?.receipt_id ?? null,
       timing_ms: inv?.timing_ms ?? null,
     };

@@ -14,6 +14,7 @@ import * as camera from '../capabilities/camera.mjs';
 import * as desktop from '../capabilities/desktop.mjs';
 import * as adb from '../capabilities/adb.mjs';
 import * as godot from './caps/godot.mjs';
+import { CIPHER_HOME } from '../config.mjs';
 import * as browser from '../capabilities/browser.mjs';
 import { organs, tts } from '../engine/admission.mjs';
 import * as authority from '../authority.mjs';
@@ -57,7 +58,7 @@ const REGISTRY = {
   task_add: { fn: (a) => tasks.addTask(a), desc: 'Add a task / reminder', class: 1 },
   task_list: { fn: () => tasks.openTasks(), desc: 'List open tasks', class: 0 },
   delegate_create: {
-    fn: (a) => {
+    fn: async (a) => {
       const input = a?.args && typeof a.args === 'object' && !Array.isArray(a.args)
         ? { ...a, ...a.args }
         : { ...(a || {}) };
@@ -66,25 +67,47 @@ const REGISTRY = {
         for (const n of names) if (typeof input[n] === 'string' && input[n].trim()) return input[n].trim();
         return null;
       };
-      const acceptance = Array.isArray(input.acceptance_criteria)
-        ? input.acceptance_criteria
-        : (input.acceptance_criteria ? [input.acceptance_criteria] : []);
-      const constraints = Array.isArray(input.constraints)
-        ? input.constraints
-        : (input.constraints ? [input.constraints] : []);
-      return delegation.create({
+      const projectRoot = pick('project_root', 'workspace', 'cwd', 'path');
+      const objective = pick('objective', 'delegate_summary', 'task', 'mission')
+        || (projectRoot ? 'Read MISSION.md in your isolated workspace and execute it. Return the result, artifact list, and verification evidence.' : null);
+      const acceptanceRaw = input.acceptance_criteria;
+      const acceptance = Array.isArray(acceptanceRaw)
+        ? acceptanceRaw.map(String)
+        : (acceptanceRaw && typeof acceptanceRaw === 'object'
+          ? Object.values(acceptanceRaw).map(String)
+          : (acceptanceRaw ? [String(acceptanceRaw)] : []));
+      if (!acceptance.length && projectRoot) acceptance.push('mission completed with evidence and artifact list');
+      const constraintsRaw = input.constraints;
+      const constraints = Array.isArray(constraintsRaw)
+        ? constraintsRaw.map(String)
+        : (constraintsRaw && typeof constraintsRaw === 'object'
+          ? Object.values(constraintsRaw).map(String)
+          : (constraintsRaw ? [String(constraintsRaw)] : []));
+      const created = await delegation.create({
         ...input,
-        objective: pick('objective', 'delegate_summary', 'task', 'mission'),
-        specialist: pick('specialist', 'delegate_name', 'worker', 'specialist_id'),
-        project_root: pick('project_root', 'workspace', 'cwd', 'path'),
+        objective,
+        specialist: pick('specialist', 'delegate_name', 'worker', 'specialist_id') || (projectRoot ? 'glm-zcode' : null),
+        project_root: projectRoot,
         acceptance_criteria: acceptance,
         constraints,
       });
+      const task = created?.task;
+      if (task?.id && ['QUEUED', 'DISPATCHING', 'RUNNING'].includes(task.status)) {
+        const waited = await delegation.wait(task.id, { timeoutMs: 180000 });
+        const finalTask = waited?.task ?? waited;
+        if (!finalTask || !['COMPLETE', 'FAILED', 'CANCELLED'].includes(finalTask.status)) {
+          const cancelled = await delegation.cancel(task.id, 'DELEGATE_WAIT_TIMEOUT');
+          return { ok: false, error: 'DELEGATION_TIMEOUT', detail: 'child did not reach a terminal state within 180s; cancelled to avoid an orphan', task: cancelled?.task ?? finalTask };
+        }
+        return { ...created, ...waited, task: finalTask };
+      }
+      return created;
     },
-    desc: 'Create an isolated child mission for an authorized specialist (never injects into an active session)',
+    desc: 'Create an isolated child mission for an authorized specialist, wait for completion, and return its evidence',
     class: 1,
   },
   delegate_status: { fn: (a) => delegation.status(a?.id), desc: 'Read one child mission record', class: 0 },
+  delegate_wait: { fn: (a) => delegation.wait(a?.id, { timeoutMs: a?.timeoutMs }), desc: 'Wait for a child mission to reach a terminal state', class: 0 },
   delegate_list: { fn: () => delegation.list(), desc: 'List child mission records', class: 0 },
   delegate_summary: { fn: () => delegation.summary(), desc: 'Delegation broker counts, adapter state and recent child missions', class: 0 },
   delegate_cancel: { fn: (a) => delegation.cancel(a?.id, a?.reason), desc: 'Cancel a pending child mission', class: 1 },
@@ -194,7 +217,14 @@ const REGISTRY = {
   workstation_env: { fn: (a) => v0env.devEnvironment(a || {}), desc: 'Development environment probe (git/ps/cmd/wsl/python/node/cargo/... )', class: 0 },
   workstation_hardware: { fn: (a) => v0env.hardware(a || {}), desc: 'GPU + network probe (honest UNKNOWN when a probe fails)', class: 0 },
 
-  fs_read: { fn: (a) => v0fs.read({ roots: a?.roots, path: a?.path, maxBytes: a?.maxBytes }), desc: 'Governed file read inside allowed roots (PATH_ESCAPE otherwise)', class: 0 },
+  fs_read: {
+    fn: (a) => {
+      const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+      return v0fs.read({ roots, path: a?.path, maxBytes: a?.maxBytes });
+    },
+    desc: 'Governed file read inside allowed roots (PATH_ESCAPE otherwise)',
+    class: 0,
+  },
   fs_hash: { fn: (a) => v0fs.hash({ roots: a?.roots, path: a?.path }), desc: 'Hash a file (proves rollback) inside allowed roots', class: 0 },
   fs_write: {
     fn: (a) => {

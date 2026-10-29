@@ -70,7 +70,10 @@ async function specialistCatalog() {
     mesh_online: w.mesh_online === true,
     independent_session_adapter: Boolean(adapter.modelFor(id)),
     model_route: adapter.modelFor(id),
-    note: 'Existing worker presence is not a fresh-session lease. A child task is never injected into this worker\'s active mission.',
+    fresh_session: true,
+    session_reuse: 'FORBIDDEN',
+    execution: 'NEW_OPENCODE_PROCESS_NEW_SESSION',
+    note: 'Each child task runs in a NEW opencode process with a NEW session. The worker id is only the approved model-route identity; no existing worker session is reused or injected.',
   }));
 }
 
@@ -263,6 +266,22 @@ export async function create({
   const workspace = root.requested || path.join(WORKSPACE_ROOT, id);
   if (!root.requested) fs.mkdirSync(workspace, { recursive: true });
   const adapterStatus = adapterState(selected.id);
+  // CipherHome-isolated child workspaces get a narrow, pre-authorized tool
+  // policy so a Resident-created task can read/write its own mission files
+  // without an interactive permission prompt. Registered projects outside
+  // CipherHome do not get this default.
+  const taskPermissions = {
+    filesystem: 'WORKSPACE_ONLY',
+    network: 'NONE',
+    tools: 'OPERATOR_APPROVED_ONLY',
+    spending: 'NO_PAID_PROVIDER_WITHOUT_APPROVED_BUDGET',
+    mutation: 'NO_CONCURRENT_MUTATION_OF_ANOTHER_WORKER_TREE',
+    ...permissions,
+  };
+  if ((!root.requested || root.scope === 'CIPHER_HOME') && taskPermissions.auto_approve_tools === undefined) {
+    taskPermissions.auto_approve_tools = true;
+    taskPermissions.policy_source = 'CIPHER_HOME_ISOLATED_WORKSPACE_DEFAULT';
+  }
   const acceptanceList = Array.isArray(acceptance) ? acceptance.map(String).filter(Boolean) : [];
   if (!acceptanceList.length) return { ok: false, error: 'ACCEPTANCE_CRITERIA_REQUIRED' };
   if (acceptanceList.length > 20) return { ok: false, error: 'TOO_MANY_ACCEPTANCE_CRITERIA' };
@@ -279,14 +298,7 @@ export async function create({
     project_root: root.requested,
     workspace,
     workspace_scope: root.scope || 'CIPHER_HOME_ISOLATED',
-    permissions: {
-      filesystem: 'WORKSPACE_ONLY',
-      network: 'NONE',
-      tools: 'OPERATOR_APPROVED_ONLY',
-      spending: 'NO_PAID_PROVIDER_WITHOUT_APPROVED_BUDGET',
-      mutation: 'NO_CONCURRENT_MUTATION_OF_ANOTHER_WORKER_TREE',
-      ...permissions,
-    },
+    permissions: taskPermissions,
     acceptance_criteria: acceptanceList,
     constraints: Array.isArray(constraints) ? constraints.map(String).filter(Boolean).slice(0, 20) : [],
     attribution: { author: selected.id, resident_role: 'orchestrator', not_resident_authored: true },
@@ -328,4 +340,19 @@ export async function cancel(id, reason = 'operator_cancelled') {
   addHistory(task, 'CANCELLED', { reason: String(reason || 'operator_cancelled'), pid: running?.pid ?? null });
   writeTask(task);
   return { ok: true, task };
+}
+
+export async function wait(id, { timeoutMs = 180000, pollMs = 1000 } = {}) {
+  const task = readTask(id);
+  if (!task) return { ok: false, error: 'DELEGATION_NOT_FOUND', id };
+  if (['COMPLETE', 'FAILED', 'CANCELLED'].includes(task.status)) return task;
+  const deadline = Date.now() + Math.max(5000, Math.min(300000, Number(timeoutMs) || 180000));
+  while (Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, Math.max(250, Math.min(5000, Number(pollMs) || 1000))));
+    const t = readTask(id);
+    if (!t) return { ok: false, error: 'DELEGATION_NOT_FOUND', id };
+    if (['COMPLETE', 'FAILED', 'CANCELLED'].includes(t.status)) return t;
+  }
+  const latest = readTask(id);
+  return { ...(latest || task), wait_status: 'TIMEOUT' };
 }
