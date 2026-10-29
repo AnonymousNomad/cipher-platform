@@ -1,7 +1,7 @@
 # CIPHER — CANONICAL PRODUCT COMPLETION LEDGER
 
 **Date:** 2026-10-28
-**Checkpoint:** `4e4fd10` (plus this ledger; exact final SHA in the closing report)
+**Checkpoint:** `2826240` (Helix adapter + RC5 packaging); see exact final report
 **Repository:** `E:\pc-manager`, branch `main`
 **Certified release preserved:** `646c6bfc4447307cb36d8873b42bdf826208daa83243c7c44a47e870b04c590c`
 **Distribution:** not authorized. No public release, no delivery to Barry.

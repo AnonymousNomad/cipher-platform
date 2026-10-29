@@ -2,7 +2,7 @@
 
 **Date:** 2026-10-28/29
 **Repository:** `E:\pc-manager`, branch `main`
-**HEAD at report:** `ca7630a`
+**HEAD at report:** `2826240`
 **Tracked worktree:** clean (`git status --porcelain` shows only preserved untracked evidence/docs)
 **Certified release preserved:** `646c6bfc4447307cb36d8873b42bdf826208daa83243c7c44a47e870b04c590c`
 **Private letter:** `PENDING_OPERATOR_APPROVAL`; hash `b4570345…f233f9a`, 2,895 bytes; not included in any package or screenshot
