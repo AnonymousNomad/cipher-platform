@@ -151,6 +151,45 @@ export function projectStorage(raw, nowMs = Date.now()) {
 // ---- deterministic admission consequence ----------------------------------
 
 export const WORKLOAD_CLASSES = ['READ_LIGHT', 'WRITE_LIGHT', 'WRITE_HEAVY', 'VERIFY_HEAVY', 'BUILD_HEAVY'];
+// Terminal commands are another execution surface for the same storage
+// admission matrix. On a DEGRADED volume only a small read-only allowlist is
+// light; everything else (tests, builds, scripts, package managers, any
+// interpreter invocation that is not an explicit version/help probe) is
+// classified heavy and must not bypass test_execute's preflight.
+const READ_ONLY_WINDOWS = new Set(['dir','ls','type','cat','where','which','echo','ver','pwd','uname']);
+const READ_ONLY_GIT = new Set(['status','log','diff','show','rev-parse']);
+const READ_ONLY_INTERPRETER = new Set(['--version','-v','--help']);
+const READ_ONLY_POWERSHELL = new Set(['get-childitem','get-content','get-item','get-process','get-nettcpconnection','get-date','test-path']);
+
+
+export function terminalWorkload(argv = [], env = 'windows') {
+  const list = Array.isArray(argv) ? argv.map(String) : [];
+  if (list.length === 0) return 'VERIFY_HEAVY';
+  let head = list[0].toLowerCase();
+  let second = (list[1] || '').toLowerCase();
+  if (env === 'powershell' && head === '-command') {
+    head = (list[1] || '').toLowerCase();
+    second = (list[2] || '').toLowerCase();
+  }
+  if (READ_ONLY_POWERSHELL.has(head)) return 'READ_LIGHT';
+  if (head === 'git') return READ_ONLY_GIT.has(second) ? 'READ_LIGHT' : 'VERIFY_HEAVY';
+  if (READ_ONLY_WINDOWS.has(head)) return 'READ_LIGHT';
+  if (['node', 'npm', 'python', 'python3', 'cargo'].includes(head)) {
+    return READ_ONLY_INTERPRETER.has(second) ? 'READ_LIGHT' : 'VERIFY_HEAVY';
+  }
+  return 'VERIFY_HEAVY';
+}
+
+export function terminalAdmission(classification, argv = [], { env = 'windows', approval = false } = {}) {
+  return storageAdmission(classification, terminalWorkload(argv, env), { approval });
+}
+
+export async function terminalPreflight({ cwd, argv, env = 'windows', approval = false, projection = null } = {}) {
+  const workload = terminalWorkload(argv, env);
+  const pre = await execPreflight(cwd || process.cwd(), workload, { approval, projection });
+  return { ...pre, workload, argv: Array.isArray(argv) ? argv.map(String) : [] };
+}
+
 
 // storageAdmission(classification, workloadClass) -> deterministic verdict.
 //   DEGRADED + WRITE_HEAVY / VERIFY_HEAVY / BUILD_HEAVY -> RESTRICTED (needs

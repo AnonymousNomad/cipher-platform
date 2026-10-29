@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { exec } from '../v0/proc.mjs';
+import { execPreflight } from '../v0/storage.mjs';
 
 // Godot is a first-class installed development tool, not a file that merely
 // exists. These capabilities expose a version probe (class 0) and a bounded,
@@ -62,6 +63,8 @@ export async function run({ project, cwd, scene = null, quit_after: quitAfter = 
   try { st = fs.statSync(root); } catch { return { ok: false, error: 'PROJECT_NOT_FOUND', project: root }; }
   if (!st.isDirectory()) return { ok: false, error: 'PROJECT_NOT_A_DIRECTORY', project: root };
   if (!fs.existsSync(path.join(root, 'project.godot'))) return { ok: false, error: 'NOT_A_GODOT_PROJECT', project: root };
+  const storage = await execPreflight(root, 'BUILD_HEAVY');
+  if (!storage.allowed) return { ok: false, error: 'STORAGE_RESTRICTED', project: root, storage_preflight: storage, spawned: false };
   const frames = Math.max(1, Math.min(3600, Number(quitAfter) || 120));
   const argv = ['--headless', '--path', root, '--quit-after', String(frames)];
   if (scene) argv.push('--scene', String(scene));

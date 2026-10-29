@@ -78,6 +78,7 @@ export function engineState() {
 }
 
 let state = engineState();
+let lastStop = null;
 let child = null;
 let timer = null;
 let stopping = false;
@@ -312,7 +313,7 @@ export function startSupervisor() {
 
 function portOwnerPid() {
   try {
-    const r = spawnSync('netstat.exe', ['-ano', '-p', 'TCP'], { windowsHide: true, encoding: 'utf8', timeout: 15000 });
+    const r = spawnSync('netstat.exe', ['-ano', '-p', 'TCP'], { windowsHide: true, encoding: 'utf8', timeout: 3000 });
     const lines = String(r.stdout || '').split(String.fromCharCode(10));
     const line = lines.find((l) => l.includes(':' + ENGINE_PORT + ' ') && l.includes('LISTENING'));
     const pid = line ? Number(line.trim().split(/\s+/).pop()) : 0;
@@ -322,7 +323,7 @@ function portOwnerPid() {
 
 function processImageName(pid) {
   try {
-    const r = spawnSync('tasklist.exe', ['/FI', 'PID eq ' + pid, '/FO', 'CSV', '/NH'], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
+    const r = spawnSync('tasklist.exe', ['/FI', 'PID eq ' + pid, '/FO', 'CSV', '/NH'], { windowsHide: true, encoding: 'utf8', timeout: 2000 });
     return String(r.stdout || '').toLowerCase();
   } catch { return ''; }
 }
@@ -332,12 +333,13 @@ function stopOwnedPid(pid) {
   const image = processImageName(pid);
   if (!image.includes('covert-engine')) return false;
   try {
-    spawnSync('taskkill.exe', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore', timeout: 15000 });
+    spawnSync('taskkill.exe', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore', timeout: 5000 });
     return true;
   } catch { return false; }
 }
 
 export function stopSupervisor() {
+  const started = Date.now();
   stopping = true;
   clearTimeout(timer);
   timer = null;
@@ -346,14 +348,27 @@ export function stopSupervisor() {
   if (child?.pid) pids.add(Number(child.pid));
   const owner = portOwnerPid();
   if (owner) pids.add(owner);
-  // An async taskkill spawned immediately before process.exit can be lost;
-  // use a synchronous, identity-checked stop so no orphan Engine survives.
-  for (const pid of pids) stopOwnedPid(pid);
+  const stopped = [];
+  const failed = [];
+  for (const pid of pids) {
+    if (!pid) continue;
+    if (Date.now() - started > 10000) { failed.push({ pid, reason: 'STOP_DEADLINE' }); continue; }
+    if (stopOwnedPid(pid)) stopped.push(pid);
+    else failed.push({ pid, reason: 'IDENTITY_OR_KILL_FAILED' });
+  }
   child = null;
   state = { ...state, running: false, ready: false, pid: null, reason: 'STOPPED' };
-  return state;
+  lastStop = {
+    started_at: new Date(started).toISOString(),
+    elapsed_ms: Date.now() - started,
+    pids: [...pids],
+    stopped,
+    failed,
+  };
+  return { ...state, stop_evidence: lastStop };
 }
 
+
 export function supervisorState() {
-  return { ...state };
+  return { ...state, stop_evidence: lastStop };
 }

@@ -1,4 +1,5 @@
 import { exec } from './proc.mjs';
+import { terminalPreflight } from './storage.mjs';
 
 // Terminal execution — the ONE place Cipher runs shell commands. Two envs under
 // the SAME workstation identity:
@@ -41,6 +42,14 @@ export async function execute({ env = 'windows', argv, timeoutMs = 30000, cwd } 
   if (!Array.isArray(argv) || argv.length === 0) {
     return { env, kind: meta.kind, argv: [], code: -1, stdout: '', stderr: '', timedOut: false, error: 'EMPTY_ARGV', ms: 0 };
   }
+  // Shared storage-admission boundary: terminal execution cannot bypass the
+  // same matrix that gates test_execute/build_execute. On a DEGRADED volume
+  // only the read-only allowlist is light; tests/builds/scripts are denied
+  // before any child process exists.
+  const storage = await terminalPreflight({ cwd, argv, env });
+  if (!storage.allowed) {
+    return { env, kind: meta.kind, argv: [...argv], code: -1, stdout: '', stderr: '', timedOut: false, error: 'STORAGE_RESTRICTED', storage_preflight: storage, spawned: false, ms: 0 };
+  }
   let file;
   let finalArgv;
   if (env === 'wsl') {
@@ -57,5 +66,5 @@ export async function execute({ env = 'windows', argv, timeoutMs = 30000, cwd } 
     finalArgv = argv.slice(1);
   }
   const r = await exec(file, finalArgv, { timeoutMs, cwd });
-  return { env, kind: meta.kind, argv: env === 'windows' ? argv : finalArgv, ...r };
+  return { env, kind: meta.kind, argv: env === 'windows' ? argv : finalArgv, ...r, storage_preflight: storage, spawned: true };
 }

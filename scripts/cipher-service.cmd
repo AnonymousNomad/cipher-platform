@@ -34,6 +34,12 @@ rem process or listener is authorized. The Engine process owns model load,
 rem context, sampling and lifecycle; llama.dll is an in-process library.
 set CIPHER_RESIDENT_PROVIDER=covert
 
+rem Healthy-volume mission root. Durable Cipher state stays on E:; heavy
+rem verification runs in isolated workspaces on a HEALTHY volume after
+rem capacity admission. Mission evidence is preserved on E: separately.
+set CIPHER_MISSION_ROOT=C:/CipherMissions
+set CIPHER_MISSION_MIN_FREE_BYTES=1073741824
+
 rem Covert Engine LFM3 artifact pin. The certified gate refuses a model whose
 rem loaded SHA-256 does not match this value.
 set CIPHER_MODEL_SHA256=3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4

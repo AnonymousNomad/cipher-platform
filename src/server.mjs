@@ -35,6 +35,29 @@ import { droidSupervisorState, startDroid, stopDroid } from './droid/supervisor.
 import { recentEvidence, record } from './evidence.mjs';
 
 const UI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ui');
+
+function writeShutdownState(step, detail = {}) {
+  try {
+    const stateDir = path.join(CIPHER_HOME, 'state');
+    fs.mkdirSync(stateDir, { recursive: true });
+    fs.writeFileSync(path.join(stateDir, 'shutdown.json'), JSON.stringify({ ts: new Date().toISOString(), step, pid: process.pid, ...detail }, null, 2), 'utf8');
+  } catch { /* shutdown evidence is best-effort; exit still proceeds */ }
+}
+
+async function shutdownCipher() {
+  writeShutdownState('requested');
+  let children = null;
+  try { children = await delegation.cancelAll('cipher_shutdown'); } catch (e) { children = { ok: false, error: String(e?.message || e) }; }
+  writeShutdownState('children_cancelled', { children });
+  let stop = null;
+  try { stop = stopProviderSupervisor(); } catch (e) { stop = { error: String(e?.message || e) }; }
+  writeShutdownState('supervisor_stopped', { stop });
+  try { record('shutdown', { via: 'api/shutdown', graceful: true, children, stop }); } catch { /* best-effort */ }
+  try { journal.writeJournal('Going quiet (operator-requested shutdown).', { event: 'shutdown', children, stop }); } catch { /* best-effort */ }
+  try { fs.unlinkSync(path.join(CIPHER_HOME, 'state', 'cipher.pid')); } catch { /* already gone */ }
+  writeShutdownState('exit', { children, stop });
+  process.exit(0);
+}
 const started = Date.now();
 
 const MIME = {
@@ -501,18 +524,9 @@ async function api(req, res, url) {
   if (p === '/api/shutdown' && req.method === 'POST') {
     await opBody(req);
     sendJson(res, 200, { ok: true, note: 'Cipher recording state and going quiet.' });
-    setTimeout(() => {
-      record('shutdown', { via: 'api/shutdown', graceful: true });
-      journal.writeJournal('Going quiet (operator-requested shutdown).', { event: 'shutdown' });
-      // Stop the provider supervisor with the daemon. Otherwise the llama
-      // child survives an HTTP shutdown and a subsequent daemon boot creates a
-      // second resident model (duplicate RAM/VRAM, split provider state).
-      stopProviderSupervisor();
-      // Clear the PID file the same way the signal path does, so --stop's
-      // PID fallback can never address a dead daemon's stale PID.
-      try { fs.unlinkSync(path.join(CIPHER_HOME, 'state', 'cipher.pid')); } catch { /* already gone */ }
-      process.exit(0);
-    }, 250);
+    const hard = setTimeout(() => { writeShutdownState('forced_exit'); process.exit(0); }, 25000);
+    setTimeout(() => { void shutdownCipher(); }, 250);
+    if (hard.unref) hard.unref();
     return undefined;
   }
 

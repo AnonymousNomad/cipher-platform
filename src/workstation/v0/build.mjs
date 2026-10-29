@@ -47,8 +47,10 @@ function parseCargo(text) {
 }
 
 function parseGeneric(text) {
-  const pass = text.match(/(\d+)\s+passing/);
-  const fail = text.match(/(\d+)\s+failing/);
+  const nodePass = text.match(/pass[ ]+([0-9]+)/i);
+  const nodeFail = text.match(/fail[ ]+([0-9]+)/i);
+  const pass = text.match(/([0-9]+)[ ]+passing/) || nodePass;
+  const fail = text.match(/([0-9]+)[ ]+failing/) || nodeFail;
   if (!pass && !fail) return null;
   return { passed: pass ? Number(pass[1]) : 0, failed: fail ? Number(fail[1]) : 0, ignored: 0 };
 }

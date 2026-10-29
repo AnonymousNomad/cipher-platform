@@ -1,8 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { CIPHER_HOME } from '../config.mjs';
+import { CIPHER_HOME, CIPHER_MISSION_ROOT } from '../config.mjs';
 import { meshState } from '../workstation/v0/mesh.mjs';
+import { storageHealth } from '../workstation/v0/storage.mjs';
 import * as adapter from './opencode-adapter.mjs';
 
 // Child-mission / specialist delegation broker.
@@ -16,6 +17,8 @@ import * as adapter from './opencode-adapter.mjs';
 export const DELEGATION_SCHEMA = 'cipher-delegation/1';
 const DIR = path.join(CIPHER_HOME, 'state', 'delegations');
 const WORKSPACE_ROOT = path.join(CIPHER_HOME, 'workspace', 'delegations');
+const MISSION_ROOT = path.resolve(CIPHER_MISSION_ROOT);
+const MISSION_MIN_FREE_BYTES = Number(process.env.CIPHER_MISSION_MIN_FREE_BYTES || 1024 * 1024 * 1024);
 const active = new Map();
 
 function now() { return new Date().toISOString(); }
@@ -77,9 +80,50 @@ async function specialistCatalog() {
   }));
 }
 
-function projectRootState(projectRoot) {
+export function missionRootAdmission(projection, target, { minFreeBytes = MISSION_MIN_FREE_BYTES } = {}) {
+  const normalized = path.resolve(String(target));
+  if (normalized !== MISSION_ROOT && !normalized.startsWith(MISSION_ROOT + path.sep)) {
+    return { allowed: false, reason: 'MISSION_ROOT_OUTSIDE_CONFIGURED_ROOT' };
+  }
+  if (normalized === MISSION_ROOT) return { allowed: false, reason: 'MISSION_WORKSPACE_REQUIRED_UNDER_ROOT', root: MISSION_ROOT };
+  const letter = (normalized.match(/^([A-Za-z]:)/) || [])[1] || null;
+  if (!letter) return { allowed: false, reason: 'MISSION_ROOT_NOT_ABSOLUTE' };
+  const vol = (projection?.volumes || []).find((v) => String(v.letter).toUpperCase().startsWith(letter.toUpperCase()));
+  if (!vol) return { allowed: false, reason: 'MISSION_ROOT_STORAGE_UNKNOWN', root: MISSION_ROOT };
+  if (vol.classification !== 'HEALTHY') {
+    return { allowed: false, reason: 'MISSION_ROOT_NOT_HEALTHY:' + vol.classification, root: MISSION_ROOT, volume: vol.letter, classification: vol.classification };
+  }
+  const free = Number(vol.free_bytes) || 0;
+  if (free < minFreeBytes) {
+    return { allowed: false, reason: 'MISSION_ROOT_CAPACITY_LOW', root: MISSION_ROOT, volume: vol.letter, free_bytes: free, required_free_bytes: minFreeBytes };
+  }
+  return { allowed: true, scope: 'HEALTHY_MISSION_ROOT', root: MISSION_ROOT, volume: vol.letter, free_bytes: free, required_free_bytes: minFreeBytes };
+}
+
+async function missionRootState(target) {
+  const normalized = path.resolve(String(target));
+  if (normalized !== MISSION_ROOT && !normalized.startsWith(MISSION_ROOT + path.sep)) return null;
+  let proj;
+  try {
+    proj = await storageHealth({ fresh: false });
+    const age = Date.now() - Date.parse(proj?.ts || 0);
+    if (!(age >= 0 && age <= 10 * 60 * 1000)) proj = await storageHealth({ fresh: true });
+  } catch (e) {
+    return { requested: normalized, allowed: false, reason: 'MISSION_ROOT_STORAGE_UNKNOWN', detail: String(e?.message || e) };
+  }
+  const decision = missionRootAdmission(proj, normalized);
+  if (!decision.allowed) return { requested: normalized, ...decision };
+  try { fs.mkdirSync(normalized, { recursive: true }); } catch (e) {
+    return { requested: normalized, allowed: false, reason: 'MISSION_ROOT_CREATE_FAILED', detail: String(e?.message || e) };
+  }
+  return { requested: normalized, ...decision };
+}
+
+async function projectRootState(projectRoot) {
   if (!projectRoot) return { requested: null, allowed: true, reason: 'NO_PROJECT_ROOT; isolated CipherHome workspace will be used' };
   const target = path.resolve(String(projectRoot));
+  const mission = await missionRootState(target);
+  if (mission) return mission;
   const home = path.resolve(CIPHER_HOME);
   let projects = [];
   try {
@@ -260,7 +304,7 @@ export async function create({
   if (!selected) {
     return { ok: false, error: 'SPECIALIST_NOT_AUTHORIZED', detail: `available: ${catalog.map((s) => s.id).join(', ') || 'none'}` };
   }
-  const root = projectRootState(projectRoot);
+  const root = await projectRootState(projectRoot);
   if (!root.allowed) return { ok: false, error: root.reason, project_root: root.requested };
   const id = `child-${crypto.randomUUID()}`;
   const workspace = root.requested || path.join(WORKSPACE_ROOT, id);
@@ -278,7 +322,7 @@ export async function create({
     mutation: 'NO_CONCURRENT_MUTATION_OF_ANOTHER_WORKER_TREE',
     ...permissions,
   };
-  if ((!root.requested || root.scope === 'CIPHER_HOME') && taskPermissions.auto_approve_tools === undefined) {
+  if ((!root.requested || root.scope === 'CIPHER_HOME' || root.scope === 'HEALTHY_MISSION_ROOT') && taskPermissions.auto_approve_tools === undefined) {
     taskPermissions.auto_approve_tools = true;
     taskPermissions.policy_source = 'CIPHER_HOME_ISOLATED_WORKSPACE_DEFAULT';
   }
@@ -340,6 +384,16 @@ export async function cancel(id, reason = 'operator_cancelled') {
   addHistory(task, 'CANCELLED', { reason: String(reason || 'operator_cancelled'), pid: running?.pid ?? null });
   writeTask(task);
   return { ok: true, task };
+}
+
+export async function cancelAll(reason = 'cipher_shutdown') {
+  const ids = [...active.keys()];
+  const results = [];
+  for (const id of ids) {
+    try { results.push(await cancel(id, reason)); }
+    catch (e) { results.push({ ok: false, id, error: String(e?.message || e) }); }
+  }
+  return { ok: true, reason, count: results.length, cancelled: results.filter((r) => r.ok).length, results: results.map((r) => ({ id: r.task?.id ?? r.id ?? null, ok: r.ok })) };
 }
 
 export async function wait(id, { timeoutMs = 180000, pollMs = 1000 } = {}) {

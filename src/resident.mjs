@@ -978,6 +978,12 @@ export async function residentTurn(message, opts = {}) {
       args.specialist = 'glm-zcode';
     }
 
+    // The mission workspace may be on a different healthy volume than
+    // CipherHome. Reads stay inside CipherHome or the operator-named mission
+    // workspace; they do not become a general filesystem grant.
+    if (tool === 'fs_read' && missionMode && (!Array.isArray(args.roots) || args.roots.length === 0)) {
+      args.roots = missionWorkspace ? [CIPHER_HOME, missionWorkspace] : [CIPHER_HOME];
+    }
     if (tool === 'fs_write') {
       const body = typeof args.text === 'string' ? args.text : args.content;
       if (typeof body === 'string') args.text = stripCodeFence(body);

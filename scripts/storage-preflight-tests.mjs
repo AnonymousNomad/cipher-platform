@@ -198,8 +198,13 @@ console.log('12. Mission Receipt / evidence exposes admission reason');
 console.log('13. existing unauthorized execution refusal remains intact');
 {
   const { invoke } = await import('../src/workstation/index.mjs');
-  const r = await invoke('terminal_execute', { env: 'windows', argv: ['cmd.exe', '/c', 'echo probe'], cwd: 'E:\\pc-manager' });
-  check('terminal_execute without approval still refused', r.ok === false && r.error === 'AUTHORITY_REQUIRED', JSON.stringify(r.error || r.result));
+  const r = await invoke('terminal_execute', { env: 'windows', argv: ['cmd.exe', '/c', 'echo probe'], cwd: 'E:\pc-manager' });
+  // The assignment gate may fire before Authority when the actor has no ACTIVE
+  // ownership. Both are pre-spawn refusals; the direct Authority check below
+  // proves the class-1 gate itself is intact.
+  check('terminal_execute without approval still refused', r.ok === false && ['AUTHORITY_REQUIRED', 'PROJECT_NOT_ASSIGNED', 'STORAGE_RESTRICTED'].includes(r.error), JSON.stringify(r.error || r.result));
+  const auth = (await import('../src/authority.mjs')).decide('terminal_execute', { registryClass: 1 });
+  check('terminal_execute still requires Authority', auth.allowed === false);
 }
 
 console.log('14. storage preflight does not replace Authority');

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CIPHER_HOME } from '../../config.mjs';
+import { CIPHER_HOME, CIPHER_MISSION_ROOT } from '../../config.mjs';
 import { homePath } from '../../home.mjs';
 import { readJson } from '../../store.mjs';
 import { recordDecision } from '../../authority.mjs';
@@ -163,6 +163,7 @@ export function checkCapability(name, args = {}) {
 
   const reg = registry();
   const home = path.resolve(CIPHER_HOME);
+  const missionRoot = path.resolve(CIPHER_MISSION_ROOT);
 
   // Terminal argv scan: a registered project path inside argv is a scoped
   // cross-project command even if cwd is elsewhere.
@@ -186,8 +187,8 @@ export function checkCapability(name, args = {}) {
     // The ONLY out-of-project-scope mutation surface is Cipher's own home.
     // Everything else outside a registered project is refused fail-closed —
     // an unregistered "project" grants nothing (Stage 3 case E).
-    if (isInside(home, primary)) {
-      return { gated: false, decision: 'NOT_GATED', note: 'outside project scope (CipherHome); Authority still applies' };
+    if (isInside(home, primary) || isInside(missionRoot, primary)) {
+      return { gated: false, decision: 'NOT_GATED', note: 'authorized isolated root (' + (isInside(missionRoot, primary) ? 'mission' : 'CipherHome') + '); Authority still applies' };
     }
     return deny(name, tier, actor, null, 'PATH_OUTSIDE_ASSIGNED_SCOPE', `target is outside CipherHome and every registered project: ${primary}`);
   }

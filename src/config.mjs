@@ -10,6 +10,11 @@ export const SRC = here;
 
 export const CIPHER_HOME = process.env.CIPHER_HOME || 'E:\\CipherHome';
 
+// Isolated mission workspaces must live on a verified HEALTHY volume. This is
+// deliberately separate from CipherHome: durable Cipher state stays on E:,
+// while heavy verification runs on healthy media with capacity admission.
+export const CIPHER_MISSION_ROOT = process.env.CIPHER_MISSION_ROOT || 'C:/CipherMissions';
+
 // Edition identity is explicit, never inferred from a person's name or machine.
 // A packaged private edition may set CIPHER_EDITION, or leave a marker at
 // CipherHome/state/edition.json so a launcher that predates this field still
