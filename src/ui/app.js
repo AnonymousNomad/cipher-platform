@@ -272,7 +272,7 @@ async function refreshWorkstation() {
     const adbDev = unwrap(adbDevRaw) || {};
     const devices = Array.isArray(adbDev.devices) ? adbDev.devices : [];
     const brow = unwrap(browRaw) || {};
-    const providerLabel = eng?.provider || eng?.system?.service || 'covert-engine';
+    const providerLabel = eng?.runtime_label || eng?.provider || eng?.system?.service || 'covert-engine';
     const providerReady = eng?.ready === true || eng?.supervisor?.ready === true || (eng?.reachable === true && eng?.ready !== false);
     const brain = providerReady
       ? { t: `${providerLabel} ready`, c: 'good' }
@@ -352,7 +352,7 @@ const LOADERS = {
     const adb = unwrap(adbRaw) || {};
     const adbStat = unwrap(adbStatRaw) || {};
     const brow = unwrap(browRaw) || {};
-    const providerLabel = eng.provider || eng.system?.service || 'covert-engine';
+    const providerLabel = eng.runtime_label || eng.provider || eng.system?.service || 'covert-engine';
     const providerReady = eng.ready === true || eng.supervisor?.ready === true || (eng.reachable === true && eng.ready !== false);
     const brain = providerReady
       ? { text: `${providerLabel} ready`, ok: true }

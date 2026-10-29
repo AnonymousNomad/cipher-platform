@@ -43,7 +43,27 @@ export async function providerChat(opts = {}) {
 }
 
 export async function providerHealth() {
-  if (ACTIVE !== 'llama-server') return covertClient.health();
+  if (ACTIVE !== 'llama-server') {
+    const h = await covertClient.health();
+    return {
+      ...h,
+      provider: 'covert-engine',
+      runtime_label: 'Covert Engine · custom ggml planner (certified)',
+      runtime_architecture: {
+        resident: 'Cipher Resident (projection, tool loop, authority/admission)',
+        runtime_adapter: 'certified Covert Engine gate + supervisor',
+        inference_backend: 'Covert Engine custom execution plans over ggml kernels (no llama.cpp runtime)',
+        custom_runtime: {
+          name: 'Covert Engine',
+          active_for_this_model: true,
+          reason: 'The loaded model has a qualified Covert execution plan (Qwen2/LFM2.5 family).',
+        },
+        model_owner: 'Covert Engine process owns model load, token generation, context and KV cache',
+        orchestration_owner: 'Cipher Resident owns tool calls and Resident scheduling; the engine owns inference scheduling',
+        authority_owner: 'Cipher Authority/Admission and the capability registry',
+      },
+    };
+  }
 
   const h = await llamaClient.health();
   const p = await llamaClient.props();
@@ -84,6 +104,20 @@ export async function providerHealth() {
     certified,
     gate_reason: gateReason,
     provider: 'llama-server',
+    runtime_label: 'LFM3 · llama.cpp runtime (certified)',
+    runtime_architecture: {
+      resident: 'Cipher Resident (projection, tool loop, authority/admission)',
+      runtime_adapter: 'certified llama provider gate + supervisor',
+      inference_backend: 'llama.cpp b11946 (llama-server, loopback OpenAI-compatible)',
+      custom_runtime: {
+        name: 'Covert Engine',
+        active_for_this_model: false,
+        reason: 'Covert Engine has qualified custom ggml execution plans for Qwen2 and LFM2.5; it has no LFM3 execution plan, so LFM3 runs on the certified llama.cpp runtime',
+      },
+      model_owner: 'llama-server process owns model load, token generation, context and KV cache',
+      orchestration_owner: 'Cipher Resident owns tool calls, Resident scheduling and request cancellation; llama-server owns inference-internal scheduling',
+      authority_owner: 'Cipher Authority/Admission and the capability registry',
+    },
     reason,
     system: {
       service: 'llama-server',

@@ -549,6 +549,10 @@ async function api(req, res, url) {
   if (p === '/api/audio/devices' && req.method === 'GET') {
     return sendJson(res, 200, await invoke('audio_devices'));
   }
+  if (p === '/api/audio/device' && req.method === 'POST') {
+    const body = await readBody(req);
+    return sendJson(res, 200, await invoke('audio_set_device', { ...body, approval: true }));
+  }
   if (p === '/api/audio/listen' && req.method === 'POST') {
     const body = await readBody(req);
     return sendJson(res, 200, await invoke('audio_listen_once', { ...body, approval: true }));

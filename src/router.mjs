@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { invoke } from './workstation/index.mjs';
 import * as memory from './memory.mjs';
-import { providerGate } from './engine/provider.mjs';
+import { providerGate, providerHealth, providerName } from './engine/provider.mjs';
 import { residentTurn } from './resident.mjs';
 import { summarize as summarizeContract, registeredProjects } from './workstation/v0/awareness.mjs';
 import { CIPHER_HOME, BACKEND_ROOT } from './config.mjs';
@@ -73,7 +73,7 @@ const INTENTS = [
     // terms. It never claims that a model is running or that an external tool
     // or key grants access.
     name: 'model_profile',
-    re: /\b(which model|what model|model (setup|profile|configuration|route|routes)|local model|model (recommendation|onboarding)|what brain|resident model)\b/i,
+    re: /\b(which models?|what models?|models? (setup|profile|configuration|route|routes)|local models?|models? (recommendation|onboarding)|what brain|resident models?|what models? can you run)\b/i,
     run: async () => {
       const p = modelProfileStatus();
       const m = modelProfileBriefing(p);
@@ -92,6 +92,127 @@ const INTENTS = [
       if (m.external_candidates?.length) lines.push(`External candidates: ${m.external_candidates.map((c) => `${c.label} (${c.reason})`).join(', ')}. Presence is not access.`);
       lines.push(`Fallback: ${m.fallback?.status || 'unknown'}. A configured fallback is not a tested fallback until it is exercised.`);
       return { state: 'observant', tool: 'model_profile', reply: lines.join('\n'), data: m };
+    },
+  },
+  {
+    // Self-management: the Resident must describe his own real audio/EARS
+    // state from live capability results, never from a model guess.
+    name: 'audio_self_status',
+    re: /\b(what is your microphone|microphone status|mic status|microphone state|do you have (local )?speech[- ]to[- ]text|speech[- ]to[- ]text|can you hear (me|speech)|ears status|audio status|are your ears (on|working))\b/i,
+    run: async () => {
+      const r = await invoke('audio_status');
+      const a = r.ok ? r.result : null;
+      if (!a) {
+        return { state: 'concerned', tool: 'audio_self_status', reply: `I could not read my own audio state (${r.error || 'unknown'}). I will not guess.`, data: { error: r.error } };
+      }
+      const lines = [
+        `Audio mode: ${a.mode}${a.hot ? ' (hot)' : ''}.`,
+        `Local STT: ${a.stt_available ? `ready via ${a.stt_backend}` : 'not available'} — ${a.reason}.`,
+        `Whisper model: ${a.whisper_model || 'none'}.`,
+        `Capture device: ${a.capture_device || 'not selected (I will auto-pick a real microphone on request)'}.`,
+        'Continuous/hot listening is deliberately not implemented; the microphone opens only for explicit push-to-talk.',
+        'No audio leaves this machine.',
+      ];
+      if (a.recording?.active) lines.push(`Live capture: ${a.recording.phase} for ${Math.round((a.recording.elapsed_ms || 0) / 1000)}s.`);
+      return { state: 'observant', tool: 'audio_self_status', reply: lines.join('\n'), data: a };
+    },
+  },
+  {
+    // Self-management: explain or perform a bounded capture-device change.
+    // A bare "how do I change..." explains; an explicit "set microphone to X"
+    // performs the change through the class-1 capability with the user's own
+    // request as the approval.
+    name: 'microphone_config',
+    re: /\b(how do i change (your|the) microphone|change (your|the) microphone|set (?:your |the )?microphone to (.+)|microphone device|capture device)\b/i,
+    run: async (_m, raw) => {
+      const text = String(raw || '');
+      const setMatch = text.match(/set (?:your |the )?microphone to\s+["“']?([^"”'\n]+)["”']?/i);
+      if (setMatch) {
+        const device = setMatch[1].trim();
+        const devices = await invoke('audio_devices');
+        const list = devices.ok ? devices.result?.devices || [] : [];
+        const target = list.find((d) => d.name.toLowerCase() === device.toLowerCase())
+          || list.find((d) => d.name.toLowerCase().includes(device.toLowerCase()));
+        if (!target) {
+          return {
+            state: 'concerned', tool: 'microphone_config',
+            reply: `I did not find a capture device matching “${device}”. Available devices:\n${list.map((d) => `- ${d.name}`).join('\n') || '(none enumerated)'}`,
+            data: { requested: device, devices: list },
+          };
+        }
+        const r = await invoke('audio_set_device', { device: target.name, approval: true });
+        if (!r.ok) {
+          return { state: 'concerned', tool: 'microphone_config', reply: `I could not set the capture device to “${target.name}”: ${r.error || 'unknown'}. Nothing was changed.`, data: { error: r.error } };
+        }
+        return { state: 'observant', tool: 'microphone_config', reply: `Capture device set to “${target.name}”. The next push-to-talk request will use it.`, data: r.result };
+      }
+      const devices = await invoke('audio_devices');
+      const list = devices.ok ? devices.result?.devices || [] : [];
+      const st = await invoke('audio_status');
+      const current = st.ok ? st.result?.capture_device : null;
+      const lines = [
+        `Current capture device: ${current || 'not selected; I auto-pick a real microphone when you press push-to-talk'}.`,
+        'To change it, tell me “set microphone to <device name>”; that is a class-1 action and I will show the exact device before using it.',
+        list.length ? `Detected devices:\n${list.map((d) => `- ${d.name}`).join('\n')}` : 'No capture devices could be enumerated right now.',
+        'I cannot change Windows microphone privacy or hardware gain; those remain operator settings.',
+      ];
+      return { state: 'observant', tool: 'microphone_config', reply: lines.join('\n'), data: { current, devices: list } };
+    },
+  },
+  {
+    // Self-management: truthful runtime architecture. This must match the
+    // running provider, not a branding preference.
+    name: 'runtime_identity',
+    re: /\b(which engine|what engine|custom runtime|covert runtime|covert engine|llama[- ]?server|llama\.cpp|runtime architecture|inference backend|what runtime)\b/i,
+    run: async () => {
+      const h = await providerHealth();
+      const arch = h.runtime_architecture || {};
+      const lines = [
+        `Active provider: ${h.provider || providerName()} (${h.ready ? 'ready' : `not ready — ${h.reason || 'unknown'}`}).`,
+        `Runtime label: ${h.runtime_label || 'not reported'}.`,
+        `Inference backend: ${arch.inference_backend || 'unknown'}.`,
+        `Custom runtime (Covert Engine): ${arch.custom_runtime?.active_for_this_model ? 'active for this model' : `not active for this model — ${arch.custom_runtime?.reason || 'reason not reported'}`}.`,
+        `Model load/generation/context: ${arch.model_owner || 'unknown'}.`,
+        `Resident/tool orchestration and authority: ${arch.orchestration_owner || 'Cipher Resident'} / ${arch.authority_owner || 'Cipher Authority'}.`,
+      ];
+      if (h.provider === 'llama-server') {
+        lines.push('I will not relabel llama.cpp as “Covert Runtime”: the Covert Engine has no LFM3 execution plan, so the certified llama.cpp runtime is the qualified backend for this model.');
+      }
+      return { state: 'observant', tool: 'runtime_identity', reply: lines.join('\n'), data: { provider: h.provider, runtime_label: h.runtime_label, runtime_architecture: arch, ready: h.ready, certified: h.certified } };
+    },
+  },
+  {
+    // Self-management: honest self-diagnosis across the live subsystems.
+    name: 'self_diagnosis',
+    re: /\b(why isn['’]t this (feature )?working|why is this not working|diagnose yourself|self[- ]diag|what['’]s wrong with you|are you okay)\b/i,
+    run: async () => {
+      const [audio, engine] = await Promise.all([
+        invoke('audio_status'),
+        providerHealth(),
+      ]);
+      const a = audio.ok ? audio.result : null;
+      const profile = modelProfileStatus();
+      const lines = [
+        `Brain: ${engine.provider || providerName()} is ${engine.ready ? 'ready and certified' : `not ready (${engine.reason || 'unknown'})`}.`,
+        `Ears: ${a ? (a.stt_available ? `local STT ready via ${a.stt_backend}; capture device ${a.capture_device || 'auto'}` : `STT unavailable (${a.reason})`) : `unavailable (${audio.error})`}.`,
+        `Model profile: ${profile.status === 'AVAILABLE' ? `revision ${profile.revision}` : `${profile.status}${profile.reason ? ` (${profile.reason})` : ''}`}.`,
+        'If a specific feature is failing, tell me which one; I will inspect that subsystem directly instead of guessing.',
+      ];
+      return { state: 'observant', tool: 'self_diagnosis', reply: lines.join('\n'), data: { audio: a, engine: { provider: engine.provider, ready: engine.ready, reason: engine.reason }, model_profile: profile.status } };
+    },
+  },
+  {
+    // Self-management: what Cipher can configure himself versus what needs the
+    // operator. This is an authority statement, not a capability claim.
+    name: 'configure_for_me',
+    re: /\b(can you configure (this|it) for me|configure this for me|set this up for me|can you set (this|it) up)\b/i,
+    run: async () => {
+      const lines = [
+        'I can change my own, reversible, local settings: audio mode/capture device, voice profile/mute, vision mode, and my model route (with your approval and a restart).',
+        'I cannot grant myself new Authority, change Windows privacy/microphone permissions, install software, purchase anything, or enable Cyber SOP external execution.',
+        'Tell me the exact setting and value; if it is within my authority I will perform it and show the result. If it needs you, I will say exactly what to change.',
+      ];
+      return { state: 'observant', tool: 'configure_for_me', reply: lines.join('\n'), data: { authority: 'bounded self-configuration only' } };
     },
   },
   {
