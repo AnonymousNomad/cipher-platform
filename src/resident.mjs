@@ -342,6 +342,45 @@ export function answerNowStrict(raw) {
   ].join('\n');
 }
 
+// ---- R3i: the answer the turn ALREADY HOLDS --------------------------------
+//
+// MEASURED (live, 9 independent runs of the well-posed technical-diagnosis
+// case): the turn read the directory and the package.json, attempted an
+// unauthorised write, the authority gate refused it, the runtime refused the
+// model's repeat and entered the answer-now recovery - and the model's
+// recovery reply came back EMPTY. The engine had spent the whole completion
+// budget on reasoning and returned no visible content.
+//
+// The runtime read the empty reply as "no answer" and published the pending
+// failure: the refusal of a call the OPERATOR NEVER ASKED FOR. The turn held
+// the evidence the answer needed.
+//
+// This is the instruction for the one bounded re-ask. It is deliberately
+// different from answerNowInstruction:
+//   - it says what is TRUE (the refusals are final; the evidence is already in
+//     the transcript) instead of claiming the tool budget is spent when it is
+//     not;
+//   - it NAMES the observed evidence, because a small model asked to answer
+//     "from what you observed" without being told what that is will re-run a
+//     capability;
+//   - it caps the length. The measured empty reply was a completion that ran
+//     out of budget before it produced visible text, so the ask is for a SHORT
+//     answer - reasoning has to fit in the same budget as the answer.
+export function answerFromObservedInstruction(raw, observed = []) {
+  const seen = observed.length
+    ? observed.map((o) => `  - ${o}`).join('\n')
+    : '  - (nothing was observed yet)';
+  return [
+    `THE OPERATOR ASKED: "${String(raw || '').slice(0, 400)}"`,
+    'You produced no answer. Answer it NOW in plain prose, in at most 120 words.',
+    'Do not call a tool. Do not output JSON. Do not describe your plan, the protocol or the gate.',
+    'Use only what you already observed in this turn:',
+    seen,
+    'Name the specific file, value or cause. If a piece of the answer is still missing, say exactly what is '
+      + 'missing and ask one specific question that would identify it.',
+  ].join('\n');
+}
+
 export function missionProtocol(workspace) {
   const target = workspace || '<the isolated workspace named by the operator>';
   return [
@@ -1181,6 +1220,9 @@ export async function residentTurn(message, opts = {}) {
   // what was rejected, so the evidence shows WHY an answer was not published.
   let pushedClaimCorrection = false;
   let claimRejection = null;
+  // R3i: whether the one bounded re-ask "answer it from what you already
+  // observed" has already been spent this turn.
+  let pushedR3iAnswer = false;
   // R3f: when the runtime DISCARDS a reply, the reply itself is evidence.
   //
   // The operator-facing text stays the failure notice - the discarded wording is
@@ -1253,6 +1295,25 @@ export async function residentTurn(message, opts = {}) {
     if (toolNeed.needs_tool === false) return false;
     return !INFORMATION_REQUEST.test(raw);
   };
+
+  // ---- R3i: the evidence the turn ALREADY HOLDS ----------------------------
+  //
+  // A refusal is a DECISION, not a result: nothing ran, so it contributes no
+  // evidence. Only the calls that returned an observed result do.
+  //
+  // These are the calls an answer can be built from, and the list the re-ask
+  // names so the model does not reach for another capability to get them.
+  const observedCalls = () => toolCalls.filter((c) => c.ok === true);
+  const observedEvidence = () => observedCalls().map((c) => {
+    const args = c.args || {};
+    const where = [args.path, args.repo, args.file, args.dir]
+      .find((v) => typeof v === 'string' && v.length > 0);
+    return where ? `${c.tool} ${String(where)}` : c.tool;
+  });
+  // The governance refusal in this turn, if there is one.
+  const governanceDenial = () => toolCalls.find(
+    (c) => c.ok === false && GOVERNANCE_TOOL_ERROR.test(String(c.error || '')),
+  ) || null;
 
   // ---- R3: the turn's completion evidence ----------------------------------
   //
@@ -1455,7 +1516,35 @@ export async function residentTurn(message, opts = {}) {
           || bareRefusal
           || (claimsCheck && budgetConsumed === 0)
           || unsupported;
-        if (!fabricated && String(cleanReply || '').trim()) {
+        const said = String(cleanReply || '').trim();
+
+        // ---- R3i: a refusal notice must not replace an answer the turn holds --
+        //
+        // MEASURED (live, 9 independent runs of the well-posed technical-
+        // diagnosis case): the turn read the directory and the package.json,
+        // attempted an unauthorised write, the authority gate refused it, the
+        // runtime refused the model's repeat and entered the answer-now
+        // recovery - and the model's recovery reply came back EMPTY. The engine
+        // had spent the whole completion budget on reasoning and returned no
+        // visible content.
+        //
+        // The runtime read the empty reply as "no answer" and published the
+        // pending failure: the refusal of a call the OPERATOR NEVER ASKED FOR.
+        // The turn held the evidence the answer needed.
+        //
+        // A governance refusal is only the answer when it IS what the operator
+        // asked for. When it is a detour on the way to an answer the turn
+        // already holds, the runtime asks ONCE more for that answer, and if the
+        // model still will not answer it publishes a truthful class about the
+        // missing answer - never the refusal.
+        const denial = governanceDenial();
+        const observed = observedEvidence();
+        // The refusal is a detour, not the answer: the operator did not name
+        // that capability, and the turn holds observed evidence the answer can
+        // be built from.
+        const refusalIsDetour = Boolean(denial) && !denialIsTheAnswer(denial) && observed.length > 0;
+
+        if (!fabricated && said) {
           return finish({
             state: toolCalls.length ? 'working' : 'thinking',
             reply: cleanReply,
@@ -1478,6 +1567,18 @@ export async function residentTurn(message, opts = {}) {
             },
           });
         }
+
+        // R3i: the model produced no usable answer and the turn holds the
+        // evidence. Ask once more - bounded, and naming what was observed, so
+        // the answer does not cost another capability call.
+        if (!said && refusalIsDetour && !pushedR3iAnswer && corrections < maxCorrections) {
+          pushedR3iAnswer = true;
+          corrections += 1;
+          messages.push({ role: 'assistant', content: r.reply });
+          messages.push({ role: 'user', content: answerFromObservedInstruction(raw, observed) });
+          continue;
+        }
+
         const failure = pendingFailure || {
           kind: 'ANSWER_RECOVERY_FAILED',
           headline: 'I did not finish that turn: the recovery attempt did not produce an answer I can stand behind.',
@@ -1485,17 +1586,35 @@ export async function residentTurn(message, opts = {}) {
           observed: [`${toolCalls.length} tool call(s) attempted this turn`],
           next: ['ask one narrower question so the turn fits inside the budget'],
         };
+        // R3i: a pending GOVERNANCE refusal that was only a detour must not be
+        // published as the outcome of the turn. The truth is that the answer was
+        // not produced; the refusal itself still stands and is still reported,
+        // because it really happened.
+        const pendingIsGovernanceRefusal = Boolean(denial)
+          && (failure.kind === 'AUTHORITY_REQUIRED' || failure.kind === 'PROJECT_NOT_ASSIGNED');
+        const detoured = !unsupported && pendingIsGovernanceRefusal && refusalIsDetour;
         // R3: the pending failure keeps its ORIGINAL class, and the rejected
         // claim is recorded in the evidence rather than published as an answer.
-        const reported = unsupported
+        const reported = detoured
           ? {
-            ...failure,
-            observed: [
-              ...(failure.observed || []),
-              'the reply asserted a completed action that did not happen; that wording was discarded, not published',
-            ],
-          }
-          : failure;
+              kind: 'ANSWER_NOT_PRODUCED',
+              headline: 'I did not answer that question: the model produced no reply, and the refused call was not the answer you asked for.',
+              cause: ['the model returned no answer after the refused call'],
+              observed: [
+                `${observed.length} observed call(s) this turn: ${observed.map((o) => String(o).split(' ')[0]).join(', ')}`,
+                `${denial.tool} was refused (${denial.error}); that refusal stands and was not the answer to the operator question`,
+              ],
+              next: ['ask the question again, or ask for one specific check so the answer fits in a single turn'],
+            }
+          : unsupported
+            ? {
+              ...failure,
+              observed: [
+                ...(failure.observed || []),
+                'the reply asserted a completed action that did not happen; that wording was discarded, not published',
+              ],
+            }
+            : failure;
         if (unsupported) {
           claimRejection = {
             rejected: 'completion claim without supporting evidence',

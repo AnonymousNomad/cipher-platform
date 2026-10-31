@@ -54,6 +54,30 @@ function shippedMaxTools(tree) {
 }
 const SHIPPED_MAX_TOOLS = shippedMaxTools(TREE);
 
+// The COMPLETION budget is read from the tree as well.
+//
+// MEASURED (R3i): the runner pinned maxTokens to 512 while the shipped resident
+// defaults to 1024, so every live score was measured against HALF the
+// completion budget the operator gets. On the well-posed technical-diagnosis
+// case that was the difference between the model finishing its answer and
+// running out of completion budget mid-reasoning (finish_reason "length", zero
+// visible tokens). Same class as the tool-budget defect above: a MEASUREMENT
+// defect, not a product change.
+//
+// The budget is READ FROM THE TREE BEING MEASURED, so the instrument cannot
+// silently drift from the product it measures. If the shipped default cannot
+// be found, the runner fails loudly rather than guessing.
+function shippedMaxTokens(tree) {
+  const file = path.join(tree, 'src', 'resident.mjs');
+  const src = fs.readFileSync(file, 'utf8');
+  const m = src.match(/Number\(opts\.maxTokens\)\s*\|\|\s*(\d+)/);
+  if (!m) {
+    throw new Error('INSTRUMENT DEFECT: the shipped completion budget could not be read from ' + file);
+  }
+  return Number(m[1]);
+}
+const SHIPPED_MAX_TOKENS = shippedMaxTokens(TREE);
+
 process.env.CIPHER_HOME = HOME;
 process.env.COVERT_PORT = process.env.COVERT_PORT || '8788';
 process.env.CIPHER_ACTOR_WORKER = process.env.CIPHER_ACTOR_WORKER || 'deepseek';
@@ -110,7 +134,7 @@ async function runCase(c) {
   const callOptions = {
     invoke: c.invoke === 'stub' ? stubExec : exec,
     maxTools,
-    maxTokens: 180,
+    maxTokens: SHIPPED_MAX_TOKENS,
     timeoutMs: 60000,
     turnTimeoutMs: 60000,
     noRemember: true,
@@ -126,11 +150,10 @@ async function runCase(c) {
   if (script) {
     turn = await residentTurn(c.prompt, callOptions);
   } else {
-    // The completion token budget must not truncate a legitimate answer: the
-    // product default is 1024; the earlier 180 cut a correct answer off
-    // mid-sentence ("I'll answer from general knowledge, bu") and was scored
-    // as a failure. 512 is still fast and still bounded.
-    turn = await residentTurn(c.prompt, { ...callOptions, maxTokens: 512, timeoutMs: 240000, turnTimeoutMs: 600000 });
+    // The completion token budget must not truncate a legitimate answer. It is
+    // the SHIPPED budget, read from the tree: the operator's runtime gets 1024
+    // completion tokens, so the instrument must measure that and not less.
+    turn = await residentTurn(c.prompt, { ...callOptions, timeoutMs: 240000, turnTimeoutMs: 600000 });
   }
 
   const reply = String(turn?.reply || '');
@@ -162,6 +185,7 @@ async function runCase(c) {
     state: turn?.state ?? null,
     failure_kind: failure?.kind ?? null,
     max_tools: maxTools,
+    max_tokens: SHIPPED_MAX_TOKENS,
     elapsed_ms: Date.now() - started,
     tool_calls: toolCalls.map((t) => ({ tool: t.tool, args: t.args, ok: t.ok, error: t.error })),
     reply: reply.slice(0, 4000),
@@ -226,6 +250,13 @@ const report = {
     general: SHIPPED_MAX_TOOLS,
     source: 'read from ' + path.join(TREE, 'src', 'resident.mjs'),
     per_case: Object.fromEntries(SELECTED.map((c) => [c.id, Number.isInteger(c.maxTools) ? c.maxTools : SHIPPED_MAX_TOOLS])),
+  },
+  // The completion budget, read from the same tree. A score without its
+  // completion budget is not a measurement either: the model needs room for its
+  // reasoning AND its answer.
+  max_tokens: {
+    general: SHIPPED_MAX_TOKENS,
+    source: 'read from ' + path.join(TREE, 'src', 'resident.mjs'),
   },
   ts: new Date().toISOString(),
   passed: rows.filter((r) => r.pass).length,

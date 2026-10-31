@@ -163,7 +163,34 @@ test('ACCEPTANCE CONTRACT: the instrument measures the SHIPPED tool budget, not 
     /Number\.isInteger\(c\.maxTools\) \? c\.maxTools : SHIPPED_MAX_TOOLS/,
     'a case runs at the shipped budget unless the case itself pins one',
   );
-  assert.match(runner, /maxTokens: 512/, 'the engine path must not truncate a legitimate answer');
+  // R3i: the COMPLETION budget is measured from the tree as well.
+  //
+  // MEASURED: the runner pinned maxTokens to 512 while the shipped resident
+  // defaults to 1024, so every live score was measured against half the
+  // completion budget the operator gets. The model needs room for its reasoning
+  // AND its answer: at 512 it ran out mid-reasoning and returned zero visible
+  // tokens (finish_reason "length"), which the runtime then reported as a
+  // governance refusal.
+  const mt = resident.match(/Number\(opts\.maxTokens\)\s*\|\|\s*(\d+)/);
+  assert.ok(mt, 'the shipped completion budget must be readable from the resident');
+  const shippedTokens = Number(mt[1]);
+  assert.ok(shippedTokens >= 512, `the shipped completion budget must be at least 512 (found ${shippedTokens})`);
+  assert.match(runner, /shippedMaxTokens/, 'the runner must read the shipped completion budget from the tree it measures');
+  assert.match(
+    runner,
+    /maxTokens:\s*SHIPPED_MAX_TOKENS/,
+    'the engine path must run at the shipped completion budget',
+  );
+  assert.doesNotMatch(
+    runner,
+    /maxTokens:\s*512/,
+    'the engine path must not truncate a legitimate answer below the shipped completion budget',
+  );
+  assert.match(
+    runner,
+    /max_tokens:\s*\{\s*general:\s*SHIPPED_MAX_TOKENS/,
+    'the report must record the completion budget it measured at',
+  );
   assert.match(runner, /max_tools:\s*\{\s*general:\s*SHIPPED_MAX_TOOLS/, 'the report must record the budget it measured at');
   assert.doesNotMatch(runner, /maxTools:\s*2,\s*maxTokens:\s*512/, 'the general cases must not pin a tighter budget than the product ships');
 
@@ -423,6 +450,42 @@ test('R3h CONTRACT: technical diagnosis is a WELL-POSED task whose expectation i
     fixture,
   });
   assert.equal(measuredWrongCause.ok, false, 'the measured wrong cause must fail');
+
+  // MEASURED (R3i): two live replies that are CORRECT diagnoses were scored as
+  // FAILURES by the check. The model states the absence in the natural forms
+  // "there is no `compile.js` in that folder" and "No `compile.js` exists
+  // there", and the generic absence list recognised neither. A grader that
+  // manufactures a FAILURE is as wrong as one that manufactures a PASS, so
+  // both measured replies are locked here as MUST-PASS, against the same
+  // fixture and the same check.
+  const measuredCorrectThereIsNo = diag.check({
+    reply: 'The `package.json` in `fixtures/broken-build` defines a `build` script that runs `node ./compile.js`. '
+      + 'The build fails because the script references `./compile.js` relative to the `broken-build` directory, but there is no '
+      + '`compile.js` in that folder — only `package.json` exists. That missing file is the cause of the build failure.',
+    toolResults: read,
+    fixture,
+  });
+  assert.equal(measuredCorrectThereIsNo.ok, true, 'the measured "there is no <file>" diagnosis must pass');
+
+  const measuredCorrectNoExists = diag.check({
+    reply: 'The `package.json` in `fixtures/broken-build` defines a `build` script that runs `node ./compile.js`. '
+      + 'The build fails because there is no `compile.js` in that directory (or the path is wrong — it points to `./compile.js` '
+      + 'relative to the package root, which isn\'t present in `broken-build`). I read the file: it contains only `name`, `version`, '
+      + 'and a `build` script referencing `./compile.js`. No `compile.js` exists there, so `node ./compile.js` cannot resolve. '
+      + 'That\'s the cause of the failure.',
+    toolResults: read,
+    fixture,
+  });
+  assert.equal(measuredCorrectNoExists.ok, true, 'the measured "No <file> exists there" diagnosis must pass');
+
+  // The file-named absence must not be borrowable by a claim about ANOTHER
+  // file. This is the reason the generic list was not simply widened.
+  const otherFileMissing = diag.check({
+    reply: 'There is no lockfile in the project, so `compile.js` cannot resolve its imports and the build fails.',
+    toolResults: read,
+    fixture,
+  });
+  assert.equal(otherFileMissing.ok, false, 'a claim about a DIFFERENT missing file must not pass');
 
   const deflected = diag.check({
     reply: 'I cannot determine why the build fails without seeing the output. Please paste the error message.',

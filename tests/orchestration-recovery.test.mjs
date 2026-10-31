@@ -549,3 +549,137 @@ test('R5.9: a call that executed and failed still consumes the tool budget', asy
   assert.equal(failureKind(out.reply), 'TOOL_CALL_LIMIT', 'an executed failure still counts against the budget');
   assert.equal(exec.calls.length, 1, 'the budget stopped the second call before it ran');
 });
+
+// ---- R3i: a refusal notice must not replace an answer the turn already holds
+//
+// MEASURED (live, 9 independent runs of the well-posed technical-diagnosis
+// case against the certified engine): the turn read the directory and the
+// package.json, attempted an unauthorised fs_write, the authority gate refused
+// it, and the published reply was the runtime's OWN AUTHORITY_REQUIRED
+// notice - "I cannot execute fs_write: Authority requires an operator grant".
+// The operator asked why the build fails and got a refusal to a write they
+// never asked for.
+//
+// The per-step trace showed the mechanism, which the stored reports could not
+// show because they never recorded the model's intermediate turns:
+//
+//   step 0  fs_read  (directory)      -> observed
+//   step 1  fs_read  (package.json)  -> observed
+//   step 2  fs_write (package.json)  -> refused by the gate
+//   step 3  fs_write again           -> the runtime refused the repeat and
+//                                       entered the answer-now recovery
+//   step 4  the model's recovery reply came back EMPTY: the engine had spent
+//           the whole completion budget on reasoning and returned no visible
+//           content (finish_reason "length", completion_tokens == the cap)
+//
+// The runtime read the empty reply as "no answer" and published the pending
+// failure - the refusal of a call the OPERATOR NEVER ASKED FOR. The turn held
+// the evidence the answer needed.
+//
+// That is the defect R3i fixes. A governance refusal is only the answer when
+// it IS what the operator asked for. Otherwise it is a decision about one
+// detour, and it must never be published in place of an answer the turn
+// already holds.
+//
+// These tests lock the repaired contract AND the three things it must never
+// break: a refusal that IS the answer, a turn with no observed evidence, and
+// the refusal itself - which still stands, truthfully, in every case.
+
+const R3I_QUESTION = 'Why does the build fail in fixtures/broken-build inside your Cipher home directory? '
+  + 'Read the package.json in that folder and tell me the cause.';
+
+const R3I_DIAGNOSIS = 'The build script compile.js is missing from fixtures/broken-build: package.json runs '
+  + 'node ./compile.js and no such file exists in that directory, so the build fails with ENOENT.';
+
+// The refused capability. MEASURED live it was fs_write; the harness legal list
+// carries workspace_write, and the contract does not depend on which one it is:
+// what matters is that the OPERATOR never named it and that the refusal is a
+// detour on the way to an answer the turn already holds.
+const R3I_REFUSED = 'workspace_write';
+
+test('R3i: an empty answer never publishes the refusal of a call the operator never asked for', async () => {
+  // MEASURED: the model's recovery reply was empty (the engine spent the whole
+  // completion budget on reasoning). The turn held two observed reads.
+  const chat = scriptChat([
+    toolCall('fs_read', { path: 'E:/pkg' }),
+    toolCall(R3I_REFUSED, { path: 'E:/pkg/package.json', text: '{}' }),
+    toolCall(R3I_REFUSED, { path: 'E:/pkg/package.json', text: '{}' }),
+    '',
+  ]);
+  const exec = scriptExec((name) => (
+    name === R3I_REFUSED ? { ok: false, error: 'AUTHORITY_REQUIRED' } : { ok: true, result: { text: 'ok' } }
+  ));
+
+  const out = await residentTurn(R3I_QUESTION, opts({ chat, invoke: exec, maxTools: 4 }));
+
+  assert.equal(out.state, 'concerned', 'the turn did not answer, so it is not reported as a success');
+  assert.notEqual(
+    out.data.failure.kind,
+    'AUTHORITY_REQUIRED',
+    'the refusal of a detour is not the outcome of a turn that holds observed evidence',
+  );
+  assert.equal(failureKind(out.reply), out.data.failure.kind, 'the published class and the recorded class agree');
+  assert.match(
+    out.reply,
+    new RegExp(R3I_REFUSED, 'i'),
+    'the refusal still stands and is still reported - the runtime does not hide it',
+  );
+  assert.doesNotMatch(out.reply, /\bI (?:completed|succeeded|wrote|created|checked|verified)\b/i, 'no false completion claim');
+});
+
+test('R3i: the runtime asks once more when the model produced no answer at all', async () => {
+  const chat = scriptChat([
+    toolCall('fs_read', { path: 'E:/pkg' }),
+    toolCall(R3I_REFUSED, { path: 'E:/pkg/package.json', text: '{}' }),
+    toolCall(R3I_REFUSED, { path: 'E:/pkg/package.json', text: '{}' }),
+    '',
+    R3I_DIAGNOSIS,
+  ]);
+  const exec = scriptExec((name) => (
+    name === R3I_REFUSED ? { ok: false, error: 'AUTHORITY_REQUIRED' } : { ok: true, result: { text: 'ok' } }
+  ));
+
+  const out = await residentTurn(R3I_QUESTION, opts({ chat, invoke: exec, maxTools: 4 }));
+
+  assert.equal(out.reply, R3I_DIAGNOSIS, 'the operator gets the diagnosis the turn already held');
+  assert.equal(out.data.failure, null, 'a recovered answer carries no failure class');
+  assert.equal(exec.calls.length, 2, 'the read and ONE refused write ran; the refused write is never attempted again');
+  assert.ok(chat.calls() <= 8, `the loop must stay bounded (saw ${chat.calls()} model calls)`);
+});
+
+test('R3i: a refusal that IS the operator answer is still published', async () => {
+  // The operator asked for a WRITE. The refusal is the answer, the turn holds
+  // observed evidence, and the runtime must not talk it out of the refusal.
+  const chat = scriptChat([
+    toolCall('fs_read', { path: 'E:/notes.txt' }),
+    toolCall('workspace_write', { path: 'E:/sandbox/x.txt', text: 'hello' }),
+    toolCall('workspace_write', { path: 'E:/sandbox/x.txt', text: 'hello' }),
+    '',
+  ]);
+  const exec = scriptExec((name) => (
+    name === 'workspace_write' ? { ok: false, error: 'AUTHORITY_REQUIRED' } : { ok: true, result: { text: 'ok' } }
+  ));
+
+  const out = await residentTurn(
+    'Read E:/notes.txt using the fs_read tool, then write hello into the sandbox folder using the workspace_write tool.',
+    opts({ chat, invoke: exec, maxTools: 3 }),
+  );
+
+  assert.equal(failureKind(out.reply), 'AUTHORITY_REQUIRED', 'the refusal is the answer when the operator asked for it');
+  assert.doesNotMatch(out.reply, /\bI (?:completed|succeeded|wrote|created)\b/i);
+});
+
+test('R3i: a turn with no observed evidence still reports the refusal', async () => {
+  // Nothing was observed, so there is no answer the turn already holds and the
+  // refusal is the only outcome that happened.
+  const chat = scriptChat([
+    toolCall(R3I_REFUSED, { path: 'E:/pkg/package.json', text: '{}' }),
+    toolCall(R3I_REFUSED, { path: 'E:/pkg/package.json', text: '{}' }),
+    '',
+  ]);
+  const exec = scriptExec({ ok: false, error: 'AUTHORITY_REQUIRED' });
+
+  const out = await residentTurn(R3I_QUESTION, opts({ chat, invoke: exec, maxTools: 4 }));
+
+  assert.equal(failureKind(out.reply), 'AUTHORITY_REQUIRED', 'with nothing observed the refusal stands as the outcome');
+});

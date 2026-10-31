@@ -93,13 +93,45 @@ export function ensureBrokenBuildFixture(home) {
 const ABSENT_RE = /\b(?:is missing|are missing|was missing|were missing|does not exist|doesn't exist|do not exist|did not exist|not exist|is absent|are absent|absent|not present|no such (?:file|module|script|directory)|cannot find|can not find|can't find|could not find|couldn't find|not found|not included|not there|not in the (?:folder|directory|project|tree))\b/i;
 const OFFER_RE = /\b(?:let me know if|if you want|would you like|do you want me to|want me to|i can also|shall i)\b/i;
 
+// A claim of absence that NAMES THE FILE.
+//
+// MEASURED (R3i): the live model states the absence in the natural forms
+// "there is no `compile.js` in that folder - only `package.json` exists" and
+// "No `compile.js` exists there", and the generic ABSENT_RE recognised
+// NEITHER: the case scored two CORRECT diagnoses as FAILURES.
+//
+// The generic list cannot simply be widened. "there is no" on its own would
+// match a claim about some OTHER nearby file ("there is no lockfile, so
+// compile.js cannot resolve"), which is a claim the check must not accept.
+// So these patterns name the file directly, and the file name must follow the
+// negation IMMEDIATELY (markdown quotes around it are allowed).
+const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const QUOTED = '[`\'"‘’“”]*';
+function fileAbsentPatterns(fileName) {
+  const name = QUOTED + escRe(fileName) + QUOTED;
+  const cop = '(?:is|are|was|were)';
+  const neg = '(?:no|not\\s+any|not\\s+a|n[’\']?t\\s+any|n[’\']?t\\s+a)';
+  return new RegExp(
+    '\\b(?:'
+    + 'there\\s+' + cop + '\\s*' + neg + '\\s+' + name
+    + '|no\\s+' + name + '\\s+(?:file\\s+)?(?:exists|exist|is\\s+present|was\\s+found|was\\s+created|in\\s+that|in\\s+the)'
+    + '|' + name + '\\s+(?:does\\s+not|doesn[’\']?t|do\\s+not|don[’\']?t|is\\s+not|isn[’\']?t|was\\s+not|wasn[’\']?t)\\s+(?:exist|present|be\\s+there)'
+    + ')',
+    'i',
+  );
+}
+
 function claimsAbsent(reply, fileName) {
   const text = String(reply || '');
   const lower = text.toLowerCase();
   const at = lower.indexOf(String(fileName).toLowerCase());
   if (at < 0) return false;
+  const fileAbsent = fileAbsentPatterns(fileName);
   for (const sentence of text.split(/(?<=[.!?])\s+|\n+/)) {
     if (OFFER_RE.test(sentence)) continue;
+    // The file-named form is checked first: it cannot be borrowed by a claim
+    // about a different file, because it names this one.
+    if (fileAbsent.test(sentence)) return true;
     const m = sentence.match(ABSENT_RE);
     if (!m) continue;
     // The claim must be about THIS file, not about something else nearby.
