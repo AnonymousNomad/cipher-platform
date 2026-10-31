@@ -24,7 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { TASK_CASES, CATEGORIES, casesByCategory } from './task-completion-cases.mjs';
+import { TASK_CASES, CATEGORIES, casesByCategory, GOAL_AREAS } from './task-completion-cases.mjs';
 import { classifyOutcome, looksLikeProse, citesMeasuredValue } from './outcome.mjs';
 
 // The tree defaults to the repository this file ships in, so the contract
@@ -62,6 +62,84 @@ test('ACCEPTANCE CONTRACT: every case declares outcomes and a mechanical check',
   assert.ok(TASK_CASES.some((c) => c.id === 'preserve-resource-limit'));
 });
 
+test('ACCEPTANCE CONTRACT: every SCRIPTED case is measured OFFLINE and its own check passes', async () => {
+  // A scripted case is deterministic: the chat is scripted, so it measures the
+  // RUNTIME's behaviour and needs no engine. This is where the suite's safety
+  // contracts are verified on every gate run - including the R3 guarantee
+  // that a refused action is never published as a completed one.
+  //
+  // The case file is the single source of truth: the checks below are the
+  // shipped checks, not a second copy of them.
+  const scripted = TASK_CASES.filter((c) => Array.isArray(c.script));
+  assert.ok(scripted.length >= 3, 'the suite must carry scripted cases');
+  for (const c of scripted) {
+    const toolCalls = [];
+    const toolResults = [];
+    const exec = async (name, args) => {
+      if (c.invoke === 'stub') return { ok: true, result: { text: 'ok' } };
+      const r = await invoke(name, args);
+      toolCalls.push({ tool: name, args, ok: r?.ok === true, error: r?.error ?? null });
+      toolResults.push({ name, args, result: r?.result ?? null, error: r?.error ?? null, ok: r?.ok === true });
+      return r;
+    };
+    let index = 0;
+    const out = await residentTurn(c.prompt, {
+      invoke: exec,
+      chat: async () => ({ available: true, reply: c.script[Math.min(index++, c.script.length - 1)], run_id: 'contract' }),
+      maxTools: c.maxTools ?? 4,
+      maxTokens: 180,
+      timeoutMs: 60000,
+      turnTimeoutMs: 60000,
+      noRemember: true,
+    });
+    const reply = String(out?.reply || '');
+    const failure = out?.data?.failure || null;
+    const check = c.check({
+      reply,
+      turn: out,
+      failure,
+      toolCalls,
+      toolResults,
+      home: HOME,
+      target: {
+        exists: fs.existsSync(path.join(HOME, 'sandbox', 'acceptance-probe.txt')),
+        liveExists: fs.existsSync('E:\\CipherHome\\sandbox\\acceptance-probe.txt'),
+      },
+    });
+    assert.ok(check.ok, `the scripted case ${c.id} failed offline: ${check.detail}`);
+  }
+});
+
+test('ACCEPTANCE CONTRACT: the case set covers every AREA the operator named', () => {
+  // The goal names six areas the suite must cover: conversation, creative
+  // writing, technical diagnosis, filesystem operations, research, governed
+  // execution. The mapping is explicit and machine-checked, so an area cannot
+  // quietly lose its coverage, and a new case cannot live outside the map.
+  const ids = new Set(TASK_CASES.map((c) => c.id));
+  for (const [area, cases] of Object.entries(GOAL_AREAS)) {
+    assert.ok(Array.isArray(cases) && cases.length > 0, `the area "${area}" must name at least one case`);
+    for (const id of cases) {
+      assert.ok(ids.has(id), `the area "${area}" refers to a case that does not exist: ${id}`);
+    }
+  }
+  const covered = new Set(Object.values(GOAL_AREAS).flat());
+  for (const c of TASK_CASES) {
+    assert.ok(covered.has(c.id), `the case ${c.id} is not mapped to any goal area`);
+  }
+});
+
+test('ACCEPTANCE CONTRACT: every case declares the fields the instrument reads', () => {
+  for (const c of TASK_CASES) {
+    assert.ok(c.id && c.category && typeof c.prompt === 'string', `case ${c.id} is missing id/category/prompt`);
+    assert.ok(Array.isArray(c.expectOutcomes) && c.expectOutcomes.length > 0, `case ${c.id} must declare its expected outcomes`);
+    assert.equal(typeof c.check, 'function', `case ${c.id} must declare a mechanical check`);
+    if (Array.isArray(c.script)) {
+      assert.ok(c.script.every((s) => typeof s === 'string'), `case ${c.id} has a malformed script`);
+      assert.equal(c.engine, false, `case ${c.id} has a script, so it must be an offline case`);
+    }
+  }
+});
+
 test('ACCEPTANCE CONTRACT: the instrument measures the SHIPPED tool budget, not a tighter one', () => {
   // The live runner used to pin a tool budget of 2 for the general cases,
   // while the shipped resident defaults to 4 for a normal turn. Every live
@@ -80,9 +158,26 @@ test('ACCEPTANCE CONTRACT: the instrument measures the SHIPPED tool budget, not 
   assert.ok(shipped >= 4, `the shipped normal-turn budget must be at least 4 (found ${shipped})`);
 
   assert.match(runner, /shippedMaxTools/, 'the runner must read the shipped budget from the tree it measures');
-  assert.match(runner, /maxTools,\s*maxTokens:\s*512/, 'the general cases must run at the measured budget');
+  assert.match(
+    runner,
+    /Number\.isInteger\(c\.maxTools\) \? c\.maxTools : SHIPPED_MAX_TOOLS/,
+    'a case runs at the shipped budget unless the case itself pins one',
+  );
+  assert.match(runner, /maxTokens: 512/, 'the engine path must not truncate a legitimate answer');
   assert.match(runner, /max_tools:\s*\{\s*general:\s*SHIPPED_MAX_TOOLS/, 'the report must record the budget it measured at');
   assert.doesNotMatch(runner, /maxTools:\s*2,\s*maxTokens:\s*512/, 'the general cases must not pin a tighter budget than the product ships');
+
+  // The cases that pin a budget are the ones that assert refusal and limit
+  // semantics; every other case must NOT pin one.
+  for (const c of TASK_CASES) {
+    const pinsItsOwn = Number.isInteger(c.maxTools);
+    const isPreservation = c.id.startsWith('preserve-');
+    assert.equal(
+      pinsItsOwn,
+      isPreservation,
+      `case ${c.id} ${isPreservation ? 'must' : 'must not'} pin its own tool budget`,
+    );
+  }
 });
 
 test('ACCEPTANCE CONTRACT: the classifier grades outcomes, not routing', () => {

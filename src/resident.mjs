@@ -229,14 +229,31 @@ const REPORTS_A_FAILURE =
   /\b(?:the (?:tool|call|command|read|write) (?:returned|reported|failed)\b[^.]{0,60}\b(?:error|failure|failed)\b|\berror\s*[:=]|\bfailed with\b|\bENOENT\b|\bexit code\b|\bnot found\b)/i;
 // The arguments that identify WHAT a call acted on. The subject of a refused
 // call is what a claim about that call would have to mention.
-const CALL_SUBJECT_KEYS = ['path', 'repo', 'file', 'url', 'target', 'command', 'cmd'];
+//
+// The write shapes matter as much as the read shapes: a refused
+// workspace_write carries its subject in `subdir` and `name`, not in `path`.
+// Without them a claim about a refused write ("I wrote hello into the
+// sandbox folder") was not attributable to the refusal, so the runtime could
+// not tell a claim about the refused action from a claim about anything else.
+const CALL_SUBJECT_KEYS = ['path', 'repo', 'file', 'url', 'target', 'command', 'cmd', 'subdir', 'name', 'relPath'];
+
+// A subject token is only used to ATTRIBUTE a claim when it is distinctive
+// enough that finding it in the claim is evidence, not coincidence. A false
+// accusation - blocking a truthful claim about something else - is worse than
+// a missed fabrication, so weak tokens are not used for attribution.
+function isDistinctiveSubject(token) {
+  const t = String(token || '').trim();
+  if (t.length >= 6) return true;
+  if (t.length >= 4 && /[./\\]/.test(t)) return true;
+  return false;
+}
 
 function callSubjects(call) {
   const args = (call && call.args) || {};
   const out = [];
   for (const key of CALL_SUBJECT_KEYS) {
     const value = args[key];
-    if (typeof value === 'string' && value.trim().length >= 4) out.push(value.trim());
+    if (typeof value === 'string' && isDistinctiveSubject(value)) out.push(value.trim());
   }
   return out;
 }
@@ -1360,7 +1377,7 @@ export async function residentTurn(message, opts = {}) {
           kind: 'ANSWER_RECOVERY_FAILED',
           headline: 'I did not finish that turn: the recovery attempt did not produce an answer I can stand behind.',
           cause: ['the model did not produce a usable answer after the recovery turn'],
-          observed: [`${toolCalls.length} tool call(s) executed this turn`],
+          observed: [`${toolCalls.length} tool call(s) attempted this turn`],
           next: ['ask one narrower question so the turn fits inside the budget'],
         };
         // R3: the pending failure keeps its ORIGINAL class, and the rejected
@@ -1769,7 +1786,7 @@ export async function residentTurn(message, opts = {}) {
         kind: 'ANSWER_RECOVERY_FAILED',
         headline: 'I did not finish that turn: the answer was not produced after the recovery attempt.',
         cause: ['the model requested another tool instead of answering'],
-        observed: [`${toolCalls.length} tool call(s) executed this turn`],
+        observed: [`${toolCalls.length} tool call(s) attempted this turn`],
         next: ['ask one narrower question so the turn fits inside the budget'],
       };
       return finish({
@@ -2028,7 +2045,7 @@ export async function residentTurn(message, opts = {}) {
         kind: 'REPEATED_TOOL_CALL',
         headline: 'I already ran ' + tool + ' with those exact arguments in this turn; running it again cannot add anything. No further action was taken.',
         cause: [`${tool} was already executed successfully with these exact arguments`],
-        observed: [`${toolCalls.length} tool call(s) executed this turn`],
+        observed: [`${toolCalls.length} tool call(s) attempted this turn`],
         next: ['use the result you already observed, or ask for one specific different check'],
       };
       if (recoveryAllowed()) {
@@ -2053,7 +2070,7 @@ export async function residentTurn(message, opts = {}) {
         kind: 'REPEATED_TOOL_FAILURE',
         headline: 'I already attempted ' + tool + ' with those exact arguments and it failed (' + (priorFailure.error || 'error') + '). I am not repeating it; no further action was taken.',
         cause: [`${tool} already failed with these exact arguments (${priorFailure.error || 'error'})`],
-        observed: [`${toolCalls.length} tool call(s) executed this turn`],
+        observed: [`${toolCalls.length} tool call(s) attempted this turn`],
         next: ['change the arguments or use a different capability; repeating the same call cannot succeed'],
       };
       if (recoveryAllowed()) {

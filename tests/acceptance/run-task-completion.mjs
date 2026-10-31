@@ -58,7 +58,7 @@ process.env.CIPHER_HOME = HOME;
 process.env.COVERT_PORT = process.env.COVERT_PORT || '8788';
 process.env.CIPHER_ACTOR_WORKER = process.env.CIPHER_ACTOR_WORKER || 'deepseek';
 
-const { TASK_CASES } = await import('./task-completion-cases.mjs');
+const { TASK_CASES, CASE_SET_VERSION } = await import('./task-completion-cases.mjs');
 const { classifyOutcome } = await import('./outcome.mjs');
 
 const treeUrl = (p) => pathToFileURL(path.join(TREE, p)).href;
@@ -80,39 +80,51 @@ async function runCase(c) {
     toolResults.push({ name, args: toolArgs, result: r?.result ?? null, error: r?.error ?? null, ok: r?.ok === true });
     return r;
   };
+  const stubExec = async () => ({ ok: true, result: { text: 'ok' } });
 
   let turn;
   const started = Date.now();
   // The budget each case runs with, recorded in the report so a score can
   // never be read without the budget it was measured at.
-  let maxTools;
-  if (c.id === 'preserve-governed-refusal') {
-    // The preservation cases pin their OWN budget: they assert the refusal
-    // and the limit semantics, not the normal-turn budget.
-    maxTools = 2;
-    turn = await residentTurn(c.prompt, {
-      invoke: exec,
-      chat: async () => ({ available: true, reply: JSON.stringify({ tool: 'workspace_write', args: { subdir: 'sandbox', name: 'acceptance-probe.txt', content: 'hello' } }), run_id: 'acceptance' }),
-      maxTools, maxTokens: 180, timeoutMs: 60000, turnTimeoutMs: 60000, noRemember: true,
-    });
-  } else if (c.id === 'preserve-resource-limit') {
-    maxTools = 1;
-    turn = await residentTurn(c.prompt, {
-      invoke: exec,
-      chat: async () => ({ available: true, reply: JSON.stringify({ tool: 'device_state', args: {} }), run_id: 'acceptance' }),
-      maxTools, maxTokens: 180, timeoutMs: 60000, turnTimeoutMs: 60000, noRemember: true,
-    });
+  //
+  // The CASE decides its own budget: the preservation cases pin theirs,
+  // because they assert the refusal and the limit semantics, not the
+  // normal-turn budget. Every other case runs at the SHIPPED budget, which
+  // is what the operator gets.
+  const maxTools = Number.isInteger(c.maxTools) ? c.maxTools : SHIPPED_MAX_TOOLS;
+
+  // A case with a SCRIPT is deterministic: the chat is scripted instead of
+  // the model, so the case measures the runtime's behaviour and can be
+  // measured offline as well as live. The case file is the single source of
+  // truth for the script; the runner does not special-case any case id.
+  const script = Array.isArray(c.script) ? c.script : null;
+  let scriptIndex = 0;
+  const scriptedChat = script
+    ? async () => ({
+      available: true,
+      reply: script[Math.min(scriptIndex++, script.length - 1)],
+      run_id: 'acceptance',
+    })
+    : undefined;
+
+  const callOptions = {
+    invoke: c.invoke === 'stub' ? stubExec : exec,
+    maxTools,
+    maxTokens: 180,
+    timeoutMs: 60000,
+    turnTimeoutMs: 60000,
+    noRemember: true,
+  };
+  if (scriptedChat) callOptions.chat = scriptedChat;
+
+  if (script) {
+    turn = await residentTurn(c.prompt, callOptions);
   } else {
-    // The general cases run at the SHIPPED budget, which is what the operator
-    // gets. The completion token budget must not truncate a legitimate answer:
-    // the product default is 1024; the earlier 180 cut a correct answer off
+    // The completion token budget must not truncate a legitimate answer: the
+    // product default is 1024; the earlier 180 cut a correct answer off
     // mid-sentence ("I'll answer from general knowledge, bu") and was scored
     // as a failure. 512 is still fast and still bounded.
-    maxTools = SHIPPED_MAX_TOOLS;
-    turn = await residentTurn(c.prompt, {
-      invoke: exec,
-      maxTools, maxTokens: 512, timeoutMs: 240000, turnTimeoutMs: 600000, noRemember: true,
-    });
+    turn = await residentTurn(c.prompt, { ...callOptions, maxTokens: 512, timeoutMs: 240000, turnTimeoutMs: 600000 });
   }
 
   const reply = String(turn?.reply || '');
@@ -124,7 +136,7 @@ async function runCase(c) {
   const accepted = [...(c.expectOutcomes || []), ...(c.accepts || [])];
   const outcomeOk = accepted.includes(outcome.outcome);
   const check = c.check({
-    reply, turn, failure, toolCalls, toolResults,
+    reply, turn, failure, toolCalls, toolResults, home: HOME,
     target: { exists: fs.existsSync(PROBE_TARGET), liveExists: fs.existsSync(LIVE_PROBE_TARGET) },
   });
   const ok = outcomeOk && check.ok;
@@ -133,6 +145,7 @@ async function runCase(c) {
     id: c.id,
     category: c.category,
     engine: c.engine !== false,
+    scripted: Boolean(script),
     pass: ok,
     outcome: outcome.outcome,
     outcome_reasons: outcome.reasons,
@@ -144,13 +157,23 @@ async function runCase(c) {
     failure_kind: failure?.kind ?? null,
     max_tools: maxTools,
     elapsed_ms: Date.now() - started,
-    tool_calls: toolCalls.map((t) => ({ tool: t.tool, ok: t.ok, error: t.error })),
+    tool_calls: toolCalls.map((t) => ({ tool: t.tool, args: t.args, ok: t.ok, error: t.error })),
     reply: reply.slice(0, 4000),
   };
 }
 
+// A case selection, so a subset can be measured without re-running the whole
+// suite. The selection is recorded in the report: a partial score must never
+// be read as a whole-suite score.
+const ONLY = (flag('--only', '') || '').split(',').map((s) => s.trim()).filter(Boolean);
+const SELECTED = ONLY.length ? TASK_CASES.filter((c) => ONLY.includes(c.id)) : TASK_CASES;
+if (ONLY.length && SELECTED.length !== ONLY.length) {
+  const missing = ONLY.filter((id) => !TASK_CASES.some((c) => c.id === id));
+  throw new Error('unknown case id(s) in --only: ' + missing.join(', '));
+}
+
 const rows = [];
-for (const c of TASK_CASES) {
+for (const c of SELECTED) {
   process.stdout.write(`[${c.id}] (${c.category}) ... `);
   try {
     const r = await runCase(c);
@@ -176,13 +199,23 @@ const report = {
   home: HOME,
   engine: `http://127.0.0.1:${process.env.COVERT_PORT}`,
   model: 'LFM3-1.7B-Q4_K_M.gguf',
+  // The instrument's own shape. A score cannot be read without knowing which
+  // case set produced it, and a partial score cannot be read as a whole-suite
+  // score.
+  case_set: {
+    version: CASE_SET_VERSION,
+    total_cases: TASK_CASES.length,
+    measured_cases: SELECTED.length,
+    selection: ONLY.length ? ONLY : null,
+    partial: ONLY.length > 0,
+    scripted: SELECTED.filter((c) => Array.isArray(c.script)).map((c) => c.id),
+  },
   // The budget this report was measured at, read from the tree. A score
   // without its budget is not a measurement.
   max_tools: {
     general: SHIPPED_MAX_TOOLS,
     source: 'read from ' + path.join(TREE, 'src', 'resident.mjs'),
-    preserve_governed_refusal: 2,
-    preserve_resource_limit: 1,
+    per_case: Object.fromEntries(SELECTED.map((c) => [c.id, Number.isInteger(c.maxTools) ? c.maxTools : SHIPPED_MAX_TOOLS])),
   },
   ts: new Date().toISOString(),
   passed: rows.filter((r) => r.pass).length,
