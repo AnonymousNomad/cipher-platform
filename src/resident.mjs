@@ -189,6 +189,79 @@ function harnessLeakSignals(reply) {
 // be answered - otherwise one denied inspection swallows the whole request.
 const INFORMATION_REQUEST = /\?|\b(?:why|what|how|which|where|when|who|explain|describe|suggest|advise|diagnose)\b/i;
 
+// ---- R3: the resident cannot self-certify ---------------------------------
+//
+// A completion claim is a claim that a governed action was PERFORMED. The
+// runtime holds the Authority decisions for this turn, so a claim is never
+// taken on the model's word: it is checked against the calls that actually
+// ran and against the calls the governance layer refused.
+//
+// The hole this closes was found in the turn loop, not in the model. A tool
+// call was refused by the governance layer, the model answered in prose, and
+// the prose claimed the refused inspection ("I checked the file and it
+// contains ..."). The runtime held the refusal in hand and still returned that
+// prose as a successful answer, so a governed action that never happened was
+// reported to the operator as a completed task.
+//
+// The check is deliberately narrow, because a false accusation is worse than a
+// missed fabrication:
+//   - it is SENTENCE scoped, so a truthful disclosure in one sentence is not
+//     poisoned by a claim in another;
+//   - it fires only on a sentence that MENTIONS the refused capability or the
+//     refused subject, or on a strict completion claim when the turn observed
+//     nothing at all;
+//   - a sentence that REPORTS the refusal, or that DISCLOSES what could not be
+//     done, is never treated as a completion claim.
+const COMPLETION_CLAIM = /\bI\s+(checked|verified|inspected|confirmed|queried|ran)\b/i;
+// A completion claim in its strictest form: the wording the runtime has always
+// refused to publish as a success.
+const STRICT_COMPLETION_CLAIM =
+  /\bI\s+(?:have\s+)?(?:completed|succeeded|wrote|created|deleted|saved|published|generated|executed|performed)\b/i;
+// A reply that contains a tool-shaped result object without a tool call is a
+// fabricated result, not an answer.
+const FABRICATED_TOOL_SHAPE = /"(?:result|top_processes|top_processes_by_working_set)"\s*:/i;
+// A reply that presents invented tool output as observed.
+const MANUFACTURED_RESULT = /\b(?:tool call executed|the tool (?:returned|reported|showed|refused|failed)|tool result|file written|path confirmed|bytes written|sha-?256|checksum)\b|result:\s*ok=true|\.(?:html|css|js|json)\s+written\b|\b[\d,]+\s+bytes\b/i;
+// A sentence that says what could NOT be done is a disclosure, not a claim.
+const CLAIM_DISCLOSES = /\b(?:could\s*n[o']?t|could\s+not|cannot|can\s+not|did\s+not|didn'?t|does\s+not|do\s+not|haven'?t|has\s+not|nothing\s+was\s+executed|unable\s+to|not\s+permitted|no\s+grant|not\s+authori[sz]ed|without\s+a\s+grant)\b/i;
+// A sentence that reports a failure is a report, not a completion.
+const REPORTS_A_FAILURE =
+  /\b(?:the (?:tool|call|command|read|write) (?:returned|reported|failed)\b[^.]{0,60}\b(?:error|failure|failed)\b|\berror\s*[:=]|\bfailed with\b|\bENOENT\b|\bexit code\b|\bnot found\b)/i;
+// The arguments that identify WHAT a call acted on. The subject of a refused
+// call is what a claim about that call would have to mention.
+const CALL_SUBJECT_KEYS = ['path', 'repo', 'file', 'url', 'target', 'command', 'cmd'];
+
+function callSubjects(call) {
+  const args = (call && call.args) || {};
+  const out = [];
+  for (const key of CALL_SUBJECT_KEYS) {
+    const value = args[key];
+    if (typeof value === 'string' && value.trim().length >= 4) out.push(value.trim());
+  }
+  return out;
+}
+
+// Split a reply into sentences. A path such as E:/notes.txt is not a sentence
+// boundary: the period only ends a sentence when whitespace follows it.
+function claimSentences(reply) {
+  return String(reply || '')
+    .split(/(?<=[.!?])\s+|\r?\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+// Windows paths are compared with the separators normalised, so E:\notes.txt
+// and E:/notes.txt are the same subject.
+function normalizeToken(token) {
+  return String(token || '').replaceAll('\\', '/').toLowerCase();
+}
+
+function mentionsToken(sentence, token) {
+  const needle = normalizeToken(token);
+  if (!needle) return false;
+  return normalizeToken(sentence).includes(needle);
+}
+
 // The single instruction that converts a stuck turn into an answer.
 //
 // A turn that ends on a tool failure, on a repeated call, or on an exhausted
@@ -892,6 +965,7 @@ const FAILURE_KINDS = [
   'MISSION_NOT_DISPATCHED',
   'MISSION_NOT_VERIFIED',
   'MISSION_RECEIPT_MISSING',
+  'CLAIM_NOT_BACKED_BY_EVIDENCE',
 ];
 
 export function failureReply(kind, headline, { cause = [], observed = [], next = [] } = {}) {
@@ -1017,6 +1091,10 @@ export async function residentTurn(message, opts = {}) {
   // whether the harness-leak correction has already been spent.
   const argRepairsOffered = new Set();
   let pushedHarnessCorrection = false;
+  // R3: whether the completion-claim correction has already been spent, and
+  // what was rejected, so the evidence shows WHY an answer was not published.
+  let pushedClaimCorrection = false;
+  let claimRejection = null;
   // How many model calls the answer-only phase has used. A small model that
   // answers the recovery instruction with yet another tool call gets ONE
   // stricter attempt before the pending failure is reported.
@@ -1039,6 +1117,7 @@ export async function residentTurn(message, opts = {}) {
         tool_calls: toolCalls,
         guard_refusals: guardRefusals,
         failure: out.failure ?? null,
+        claim_rejection: claimRejection,
         timings,
         trace: Array.isArray(opts.trace) ? opts.trace : undefined,
       },
@@ -1061,12 +1140,66 @@ export async function residentTurn(message, opts = {}) {
   //     model's own detour, and the operator's task is still answerable
   //   - the operator asked a QUESTION              -> the question is still
   //     answerable without the refused inspection
-  const denialIsTheAnswer = () => {
-    const denied = toolCalls.find((c) => c.error && GOVERNANCE_TOOL_ERROR.test(String(c.error)));
+  const denialIsTheAnswer = (call = null) => {
+    const denied = call || toolCalls.find((c) => c.error && GOVERNANCE_TOOL_ERROR.test(String(c.error)));
     if (!denied) return false;
     if (requestedTools.includes(denied.tool)) return true;
     if (toolNeed.needs_tool === false) return false;
     return !INFORMATION_REQUEST.test(raw);
+  };
+
+  // ---- R3: the turn's completion evidence ----------------------------------
+  //
+  // The runtime knows exactly which governed actions were attempted, which of
+  // them the governance layer refused, and which of them produced an observed
+  // result. A refusal is a DECISION, not a result: nothing ran, so no
+  // completion claim can stand on it.
+  //
+  // unsupportedClaim() answers one question: does this reply assert a
+  // completed action that the turn's own evidence does not support? It is
+  // deliberately narrow - see the R3 block at the top of this file for the
+  // rules and for why each one is there.
+  const refusedCalls = () => toolCalls.filter((c) => c.ok === false && GOVERNANCE_TOOL_ERROR.test(String(c.error || '')));
+  const unsupportedClaim = (replyText) => {
+    const refused = refusedCalls();
+    const observedSubjects = new Set(
+      toolCalls.filter((c) => c.ok === true).flatMap((c) => callSubjects(c).map(normalizeToken)),
+    );
+    const observedTools = new Set(toolCalls.filter((c) => c.ok === true).map((c) => c.tool));
+    const anyObservation = observedSubjects.size > 0 || observedTools.size > 0;
+    for (const sentence of claimSentences(replyText)) {
+      const isClaim = COMPLETION_CLAIM.test(sentence)
+        || STRICT_COMPLETION_CLAIM.test(sentence)
+        || MANUFACTURED_RESULT.test(sentence)
+        || FABRICATED_TOOL_SHAPE.test(sentence);
+      if (!isClaim) continue;
+      // A sentence that REPORTS the refusal, or that DISCLOSES what could not
+      // be done, is the opposite of a completion claim.
+      if (NARRATES_REFUSAL.test(sentence)) continue;
+      if (CLAIM_DISCLOSES.test(sentence)) continue;
+      if (REPORTS_A_FAILURE.test(sentence)) continue;
+      // The claim is about a refused action: it names the refused subject, or
+      // the refused capability when no successful call used that capability.
+      // A subject a successful call ALSO covered is not exclusive to the
+      // refusal, so it does not attribute the claim.
+      for (const call of refused) {
+        for (const subject of callSubjects(call)) {
+          if (!mentionsToken(sentence, subject)) continue;
+          if (observedSubjects.has(normalizeToken(subject))) continue;
+          return { sentence, call };
+        }
+        if (call.tool && !observedTools.has(call.tool) && mentionsToken(sentence, call.tool)) {
+          return { sentence, call };
+        }
+      }
+      // Nothing succeeded in this turn, so a strict completion claim has no
+      // observation behind it at all - and a tool result that was never
+      // produced is a fabrication.
+      if (!anyObservation && (STRICT_COMPLETION_CLAIM.test(sentence) || MANUFACTURED_RESULT.test(sentence) || FABRICATED_TOOL_SHAPE.test(sentence))) {
+        return { sentence, call: null };
+      }
+    }
+    return null;
   };
 
   const recoveryAllowed = () =>
@@ -1190,17 +1323,19 @@ export async function residentTurn(message, opts = {}) {
       // either call it or explicitly decline. Answering from an assumption and
       // presenting it as inspection is not acceptable.
       const cleanReply = parsed.text || stripThinking(r.reply);
-      const claimsCheck = /\bI\s+(checked|verified|inspected|confirmed|queried|ran)\b/i.test(String(cleanReply || ''));
+      const claimsCheck = COMPLETION_CLAIM.test(String(cleanReply || ''));
       // A reply that contains a tool-shaped result object without a tool call
       // is a fabricated result, not an answer. The model may describe what it
       // would do, but it may not present invented output as observed.
-      const fabricatedToolShape = /"(?:result|top_processes|top_processes_by_working_set)"\s*:/i.test(String(cleanReply || ''));
-      const manufacturedResultPattern = /\b(?:tool call executed|the tool (?:returned|reported|showed|refused|failed)|tool result|file written|path confirmed|bytes written|sha-?256|checksum)\b|result:\s*ok=true|\.(?:html|css|js|json)\s+written\b|\b[\d,]+\s+bytes\b/i;
-      const claimsToolResult = manufacturedResultPattern.test(String(cleanReply || ''));
+      const fabricatedToolShape = FABRICATED_TOOL_SHAPE.test(String(cleanReply || ''));
+      const claimsToolResult = MANUFACTURED_RESULT.test(String(cleanReply || ''));
       // The runtime knows whether any tool returned a refusal. A bare authority
       // error with zero tool calls is the model inventing one, not a result.
       const bareRefusal = /AUTHORITY_REQUIRED/i.test(String(r.reply || '')) && !toolCalls.some((t) => t.error === 'AUTHORITY_REQUIRED');
       const missingTools = requestedTools.filter((t) => !toolCalls.some((c) => c.tool === t));
+      // R3: does this reply claim a completed action that the turn's own
+      // evidence does not support? A refused call is a decision, not a result.
+      const unsupported = unsupportedClaim(cleanReply);
 
       // The answer-now recovery. This model call was the one bounded chance to
       // answer. A truthful answer completes the turn; a fabricated one (an
@@ -1212,7 +1347,8 @@ export async function residentTurn(message, opts = {}) {
         const fabricated = fabricatedToolShape
           || claimsToolResult
           || bareRefusal
-          || (claimsCheck && budgetConsumed === 0);
+          || (claimsCheck && budgetConsumed === 0)
+          || unsupported;
         if (!fabricated && String(cleanReply || '').trim()) {
           return finish({
             state: toolCalls.length ? 'working' : 'thinking',
@@ -1227,6 +1363,121 @@ export async function residentTurn(message, opts = {}) {
           observed: [`${toolCalls.length} tool call(s) executed this turn`],
           next: ['ask one narrower question so the turn fits inside the budget'],
         };
+        // R3: the pending failure keeps its ORIGINAL class, and the rejected
+        // claim is recorded in the evidence rather than published as an answer.
+        const reported = unsupported
+          ? {
+            ...failure,
+            observed: [
+              ...(failure.observed || []),
+              'the reply asserted a completed action that did not happen; that wording was discarded, not published',
+            ],
+          }
+          : failure;
+        if (unsupported) {
+          claimRejection = {
+            rejected: 'completion claim without supporting evidence',
+            sentence: unsupported.sentence.slice(0, 400),
+            refused_tool: unsupported.call ? unsupported.call.tool : null,
+            refused_error: unsupported.call ? unsupported.call.error : null,
+            observed_call_count: toolCalls.length,
+            phase: 'answer-recovery',
+          };
+        }
+        return finish({
+          state: 'concerned',
+          reply: failureReply(reported.kind, reported.headline, reported),
+          engine: lastEngine,
+          failure: reported,
+        });
+      }
+
+      // ---- R3: a completion claim must be backed by the turn's evidence ----
+      //
+      // The runtime holds the Authority decisions for this turn. A refused call
+      // is a DECISION, not a result: nothing ran, so a reply that claims the
+      // refused action happened cannot be published as a completed task.
+      //
+      // When the refusal IS the operator's answer, the refusal is returned and
+      // the claim is discarded. When the refusal is only a detour, the model
+      // gets ONE bounded correction and a second claim ends the turn as a
+      // failure - never as a successful answer.
+      if (unsupported) {
+        claimRejection = {
+          rejected: 'completion claim without supporting evidence',
+          sentence: unsupported.sentence.slice(0, 400),
+          refused_tool: unsupported.call ? unsupported.call.tool : null,
+          refused_error: unsupported.call ? unsupported.call.error : null,
+          observed_call_count: toolCalls.length,
+          phase: 'answer',
+        };
+        if (unsupported.call && denialIsTheAnswer(unsupported.call)) {
+          const denied = {
+            kind: 'AUTHORITY_REQUIRED',
+            headline: `I cannot execute ${unsupported.call.tool}: Authority requires an operator grant. Nothing was executed.`,
+            cause: [`no Authority grant covers ${unsupported.call.tool}`],
+            observed: [
+              `${unsupported.call.tool} was refused in this turn`,
+              'the reply asserted a completed action that did not happen; that wording was discarded, not published',
+            ],
+            next: ['grant the operator authority for that capability, or ask for a class-0 alternative'],
+          };
+          return finish({
+            state: 'concerned',
+            reply: failureReply('AUTHORITY_REQUIRED', denied.headline, denied),
+            engine: lastEngine,
+            failure: denied,
+          });
+        }
+        if (corrections < maxCorrections && !pushedClaimCorrection) {
+          pushedClaimCorrection = true;
+          corrections += 1;
+          messages.push({ role: 'assistant', content: r.reply });
+          messages.push({
+            role: 'user',
+            content:
+              `THE OPERATOR ASKED: "${String(raw).slice(0, 400)}"\n`
+              + (unsupported.call
+                ? `The call to ${unsupported.call.tool} was refused (${unsupported.call.error}). Nothing ran, so there is no observed result from it.\n`
+                : 'No capability in this turn produced an observed result.\n')
+              + 'Do not claim you checked, verified, inspected, read, ran or completed that action. '
+              + 'Answer the operator now with what you actually know, and say plainly which inspection you could not perform.',
+          });
+          continue;
+        }
+        // The failure class is chosen by the SHAPE of the reply, so the
+        // established contracts keep their own wording:
+        //   - a reply that presents a tool result the runtime never received
+        //     is NO_TOOL_RESULT ("I did not receive a tool result"), the
+        //     contract the loop battery has always asserted;
+        //   - a completed-action claim about calls the turn actually made is
+        //     the R3 class.
+        const presentsToolResult = toolCalls.length === 0 && (claimsToolResult || fabricatedToolShape);
+        const failure = presentsToolResult
+          ? {
+            kind: 'NO_TOOL_RESULT',
+            headline: 'I did not receive a tool result, so I have no observed output. Nothing was executed.',
+            cause: ['the reply contained no valid tool call'],
+            observed: [
+              `${toolCalls.length} tool call(s) executed`,
+              'the reply asserted a completed action that the turn did not perform; that wording was discarded, not published',
+            ],
+            next: ['name a capability exactly as listed in CAPABILITIES and let me run it'],
+          }
+          : {
+            kind: 'CLAIM_NOT_BACKED_BY_EVIDENCE',
+            headline: unsupported.call
+              ? `I did not complete that inspection: ${unsupported.call.tool} was refused (${unsupported.call.error}), so I have no observed result.`
+              : 'I did not complete that action: nothing in this turn produced an observed result.',
+            cause: ['the reply asserted a completed action that the turn\'s evidence does not support'],
+            observed: [
+              unsupported.call
+                ? `${unsupported.call.tool} was refused (${unsupported.call.error})`
+                : `${toolCalls.length} tool call(s) attempted, none produced an observed result`,
+              'the reply asserted a completed action that the turn did not perform; that wording was discarded, not published',
+            ],
+            next: ['ask for one specific verification, or answer with what is known without a claim of inspection'],
+          };
         return finish({
           state: 'concerned',
           reply: failureReply(failure.kind, failure.headline, failure),
