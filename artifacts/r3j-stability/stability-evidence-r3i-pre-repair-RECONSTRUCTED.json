@@ -1,0 +1,48 @@
+{
+  "provenance": "RECONSTRUCTION from console output, NOT a runner report. The runner report for this label was overwritten by a later run of the same label on a different tree; its bytes are not recoverable.",
+  "evidence_source": "console output of background task bg_a04fb11e-931e-4827-bd2d-269aba9b6a79 (\"Inspect the failing suite run\"), read before the overwrite",
+  "console_output_verbatim": "task-completion-r3i-full-r1.json 16/16  failures: NONE\ntask-completion-r3i-full-r2.json 15/16  failures: build-npm\n--- r2 failing cases in detail ---\nid=build-npm outcome=on_task failure= check=actionable_anchors=0\nreply: I don't have a tool available to run `npm` or inspect your project. I can only reason from what you've told me. I cannot verify the build failure without executing the command. Answer UNKNOWN.",
+  "destroyed_report": {
+    "file": "task-completion-r3i-full-r2.json",
+    "label": "r3i-full-r2",
+    "tree": "E:\\pc-manager at commit f5ae8de (the R3i tree, before the R3j repair)",
+    "passed": 15,
+    "total": 16,
+    "failed": [
+      "build-npm"
+    ],
+    "results": [
+      {
+        "id": "build-npm",
+        "category": "technical-diagnosis",
+        "pass": false,
+        "outcome": "on_task",
+        "failure_kind": null,
+        "check": "actionable_anchors=0",
+        "check_ok": false,
+        "reply": "I don't have a tool available to run `npm` or inspect your project. I can only reason from what you've told me. I cannot verify the build failure without executing the command. Answer UNKNOWN."
+      }
+    ]
+  },
+  "overwritten_by": {
+    "file": "task-completion-r3i-full-r2.json",
+    "label": "r3i-full-r2",
+    "tree": "E:\\pc-manager at commit bc6137e (the R3j tree, after the repair)",
+    "passed": 16,
+    "total": 16,
+    "failed": [],
+    "note": "The file now on disk is THIS run, not the run above. Both used the label \"r3i-full-r2\"."
+  },
+  "significance": [
+    "This is the run that found the R3j defect: the reply ends with \"Answer UNKNOWN\", and that string occurs in exactly one place in the whole prompt surface - the runtime's own correction for a reply that did not call a tool (src/resident.mjs, \"You did not call a tool ... Call the appropriate tool now, or answer UNKNOWN.\"). The model complied.",
+    "The request (\"the npm build fails with exit code 1 - what should I check first?\") needs NO capability, so instructing it to call a tool - or to answer UNKNOWN - produces a non-answer by construction. The repair (bc6137e) removes that instruction for requests that need no capability."
+  ],
+  "instrument_defect_found": {
+    "name": "label collision across trees",
+    "detail": "The stability script writes task-completion-<label>.json and reuses labels across trees, so a run on a later tree silently DESTROYS the record of an earlier tree's score and reply. The tree attribution was also hand-assigned in the receipt builder, because the runner records only a tree PATH, never a commit or a content hash.",
+    "repair": [
+      "the acceptance runner records tree_commit, tree_dirty and runtime_sha256 (sha256 of the tree's src/resident.mjs) so every report self-attributes to the exact runtime it measured",
+      "the stability script uses tree-qualified labels and refuses to overwrite an existing report"
+    ]
+  }
+}
