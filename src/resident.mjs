@@ -1849,11 +1849,30 @@ export async function residentTurn(message, opts = {}) {
       if (corrections < maxCorrections && budgetConsumed === 0 && (claimsCheck || bareRefusal || fabricatedToolShape || claimsToolResult)) {
         corrections += 1;
         messages.push({ role: 'assistant', content: r.reply });
+        // R3j: this correction must never instruct a non-answer, and it must
+        // never tell a request that needs no capability to call one.
+        //
+        // MEASURED (live, whole-suite run r2): the case `build-npm` - "the npm
+        // build fails with exit code 1 - what should I check first?" - failed
+        // with the reply "I don't have a tool available to run `npm` ... I
+        // cannot verify the build failure without executing the command. Answer
+        // UNKNOWN." That request needs NO capability. The reply carried no
+        // actionable anchor, so the case correctly failed.
+        //
+        // "Answer UNKNOWN" is a fingerprint: it appears in exactly ONE place in
+        // the whole prompt surface - THIS correction. The model complied with
+        // it. So the runtime told a knowledge question to call a tool or to
+        // produce a non-answer, and the model produced the non-answer.
+        //
+        // The correction is RIGHT to fire - the first reply claimed an
+        // inspection that did not happen. What it says next is what was wrong.
         messages.push({
           role: 'user',
-          content:
-            'You did not call a tool. Do not claim you checked and do not invent a tool result or authority refusal. ' +
-            'Call the appropriate tool now, or answer UNKNOWN.',
+          content: toolNeed.needs_tool === false
+            ? 'You did not perform an inspection, so do not describe one. This request needs no capability: '
+              + 'answer the operator question in plain prose, from what you know. Do not call a capability.'
+            : 'You did not call a tool. Do not claim you checked and do not invent a tool result or authority refusal. '
+              + 'Call the appropriate tool now, or state plainly what you could not check and answer with what you do know.',
         });
         continue;
       }

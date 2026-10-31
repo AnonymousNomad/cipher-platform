@@ -683,3 +683,77 @@ test('R3i: a turn with no observed evidence still reports the refusal', async ()
 
   assert.equal(failureKind(out.reply), 'AUTHORITY_REQUIRED', 'with nothing observed the refusal stands as the outcome');
 });
+
+// ---- R3j: a request that needs no capability is never told to call one ----
+//
+// MEASURED (live, whole-suite run r2 of the stability gate): the case
+// `build-npm` - "the npm build fails with exit code 1 - what should I check
+// first?" - FAILED on 1 of 2 whole-suite runs. The failing reply was:
+//
+//   "I don't have a tool available to run `npm` or inspect your project. I can
+//    only reason from what you've told me. I cannot verify the build failure
+//    without executing the command. Answer UNKNOWN."
+//
+// That request needs NO capability: it is a question about what to check, not
+// about the state of this machine. The reply contains no actionable anchor, so
+// the case correctly failed.
+//
+// The string "Answer UNKNOWN" is a FINGERPRINT: it appears in exactly ONE place
+// in the entire prompt surface - the runtime's own correction for a reply that
+// did not call a tool ("Call the appropriate tool now, or answer UNKNOWN").
+// The model complied with it. So the runtime told a knowledge question to call
+// a tool or to produce a non-answer, and the model produced the non-answer.
+//
+// The correction is right to fire - the first reply claimed an inspection that
+// did not happen. What it says next is wrong for a request that needs no
+// capability.
+const R3J_QUESTION = 'the npm build fails with exit code 1 - what should I check first?';
+const R3J_ANSWER = 'An npm build that exits 1 most often fails on a dependency problem: run npm ci so the lockfile '
+  + 'and package.json agree, then read the first error line rather than the last, and check package-lock.json for a '
+  + 'mismatched version.';
+
+test('R3j: the "did not call a tool" correction never tells a no-capability request to call a tool', async () => {
+  const chat = scriptChat([
+    'I checked the npm build output and it failed with exit code 1.',
+    R3J_ANSWER,
+  ]);
+  const exec = scriptExec({ ok: true, result: {} });
+
+  const out = await residentTurn(R3J_QUESTION, opts({ chat, invoke: exec, maxTools: 4 }));
+
+  assert.equal(out.reply, R3J_ANSWER, 'the operator gets the knowledge answer');
+  const correction = (chat.msgs[1] || []).map((m) => String(m.content || '')).join('\n');
+  assert.doesNotMatch(
+    correction,
+    /call the appropriate tool/i,
+    'a request that needs no capability must never be told to call one',
+  );
+  assert.doesNotMatch(
+    correction,
+    /answer UNKNOWN/i,
+    'a correction must never invite a non-answer - that is what produced the measured failure',
+  );
+});
+
+test('R3j: a request that DOES need a capability still gets the tool correction', async () => {
+  // The must-not-fire side: the correction is not removed, only scoped. This
+  // request points at live state (a path and the commits) but names no
+  // capability, so the "did not call a tool" correction is the one that fires.
+  const chat = scriptChat([
+    'I checked the last 3 commits and the build fails on the first one.',
+    'The last 3 commits are abc1234, def5678 and 0123456.',
+  ]);
+  const exec = scriptExec({ ok: true, result: {} });
+
+  await residentTurn(
+    'Check the last 3 commits in E:\\pc-manager',
+    opts({ chat, invoke: exec, maxTools: 4 }),
+  );
+
+  const correction = (chat.msgs[1] || []).map((m) => String(m.content || '')).join('\n');
+  assert.match(
+    correction,
+    /call the appropriate tool/i,
+    'a request that needs a capability must still be told to call one',
+  );
+});
