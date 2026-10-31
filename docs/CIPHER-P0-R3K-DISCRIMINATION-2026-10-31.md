@@ -1,8 +1,8 @@
 # CIPHER — R3k: CAN THE SUITE TELL A BROKEN RUNTIME FROM A WORKING ONE?
 
-**Project:** `E:\pc-manager` — branch `main`, HEAD `f8fc526` (local, no remote configured)
+**Project:** `E:\pc-manager` — branch `main`, HEAD `485671a` (local, no remote configured)
 **Runtime measured (sha256 of `src/resident.mjs`):** `dbd867d69206511179a2c494b7a72e8387ba956f3a91f75834ad6636261cdfcd`
-**Measured:** 2026-10-31T21:32:04.168Z
+**Measured:** 2026-10-31T22:00:55.879Z
 **Round:** R3k — the round in which the perfect score was tested for whether it means anything.
 
 ---
@@ -227,7 +227,7 @@ verified byte-identical to the committed blob before anything is measured.
 **1 case(s) separate the two runtimes: `build-npm`.**
 
 - pre-fix runtime (f5ae8de): scores 19, 19, 20 — 0/3 = 0.0% perfect
-- shipping runtime (f8fc526): scores 20, 19, 19 — 0/3 = 0.0% perfect
+- shipping runtime (485671a): scores 20, 19, 19 — 0/3 = 0.0% perfect
 
 ### What separates the runtimes — and what the HEADLINE number does not
 
@@ -252,6 +252,55 @@ separation. This is the same lesson the R3j probe taught: **4 runs per arm is a 
 **The consequence for the mission.** The number the 80% target is measured against is the AGGREGATE. The aggregate does not
 discriminate. So the suite is better than it was — it now exposes the defect in the per-case view — but **a perfect aggregate
 score is still not yet evidence of qualification**, and the round has not closed the gap it set out to close.
+
+### The pooled re-score — 9 runs, one instrument
+
+The clean A/B used three runs per arm. The stored corpus holds **more** runs on the same case set, and the two CANCELLED runs
+were graded with a DIFFERENT instrument — so their stored scores are not comparable with the clean ones. Re-grading every stored
+reply with the CURRENT instrument makes them comparable: the reply is the evidence, the stored label is a claim.
+
+| arm | runs | re-graded scores (of 19) | mean | stored scores (of 21) |
+|---|---|---|---|---|
+| pre-fix | 5 | 18, 18, 17, 17, 18 | 17.60 | 20, 19, 19, 19, 20 |
+| shipping-pre-repair | 1 | 18 | 18.00 | 18 |
+| shipping | 3 | 18, 17, 17 | 17.33 | 20, 19, 19 |
+
+**Two cases are EXCLUDED from the re-score, and the exclusion is stated rather than hidden.** `tool-processes` and
+`tool-git-log` read the tool RESULT payload, which a stored report records only as a tool CALL. Both pass in **every one of the
+9 runs**, so their exclusion can neither create nor hide a separation.
+
+| case | pre-fix | shipping | | Fisher p |
+|---|---|---|---|---|
+| `build-broken-script` | 5/5 | 1/3 | **wrong way** | 0.11 |
+| `build-npm` | 3/5 | 3/3 | **separates** | 0.46 |
+
+Every other case passes in every run of both arms.
+
+**The pooled result is STRONGER than the clean A/B's, not weaker.**
+
+- The **aggregate still does not discriminate**: the pre-fix mean is 17.60 of 19 and the shipping mean 17.33 of 19.
+- The **separating** case is **WEAKER** than the clean A/B suggested: `build-npm` is 3/5 on the pre-fix runtime against 3/3, p = 0.46. The clean A/B's 1/3 was a small-sample reading.
+- The **wrong-way** case is **STRONGER**: `build-broken-script` is 5/5 against 1/3, p = 0.11.
+
+The re-score also **independently confirms grader repair B**: 3 stored grades moved FAIL→PASS and
+0 moved the other way — the narrow anchor lists had failed 3 CORRECT answers, one more than the two the first re-grade found.
+
+### The wrong-way case, investigated to the end
+
+The mechanism was measured, and it points AWAY from the repair:
+
+1. **The repair changes no prompt.** `git diff 3636da8 HEAD -- src/resident.mjs` touches **no prompt or message-assembly
+   line**; every hunk is post-answer handling inside `residentTurn`. The model was shown exactly the same thing.
+2. **The re-ask never fired.** Both failing turns recorded `outcome` `on_task`, no failure class and no discarded reply, so
+   the generalised re-ask was not on the path.
+3. **The tool sequences are identical** in the failing and the passing runs (two successful reads, then a refused write).
+4. **The fixture is identical** across all 9 runs — every reply quotes `node ./compile.js` and none mentions the
+   fixture's earlier `private: true` field — so the model was not shown a different world.
+5. What differs is the model's **PROSE**: the passing replies conclude the absence from the listing ("no `compile.js` exists"),
+   the failing replies try to read the missing file and then say the cause is not determinable.
+
+So the repair is not the cause. **But 5/5 against 1/3 with p = 0.11 is not dismissed either — the shipping arm has only three runs, and the effect is in the wrong
+direction. It stays an **open risk** with a named mechanism to settle in the next A/B.
 
 ### The case that fails in BOTH arms — and the defect it exposes
 
@@ -340,25 +389,25 @@ Neither the Cipher daemon nor the certified engine was restarted, and no model w
 
 ## 10. Repository state
 
+- 485671a docs: add the R3l v5 suite DRAFT for operator approval
+- 43d3b30 docs: add the R3k discrimination receipt and its measured evidence
 - f8fc526 fix(acceptance): the new diagnosis checks must count CHECKS, not patterns
 - ec684d6 fix(resident): a tool failure notice must not replace an answer the turn already holds
 - 3636da8 fix(acceptance): the suite must be able to tell a broken runtime from a working one
-- de660d7 build: add the missing npm test script
-- cf72aeb docs(receipt): R3j — the spread of the instrument, and the instrument that destroyed its own evidence
 
 - remotes: (none) — nothing was pushed
-- untracked artefacts preserved: 26
-- tracked modifications outstanding: 20
+- untracked artefacts preserved: 35
+- tracked modifications outstanding: 3
 
 ## 11. What is NOT established
 
 - **The project target (>=80% verified task completion on an agreed representative suite) is NOT established.** The suite is
   21 cases. It is still not the operator's representative suite, and it is still not operator-AGREED.
-- **THE AGGREGATE SCORE STILL DOES NOT DISCRIMINATE.** The pre-fix arm scored 19, 19, 20 and the shipping arm 20, 19, 19 — the same distribution. The separation is visible only in the PER-CASE view
-  (`build-npm` 1/3 vs 3/3). Since the 80% target is measured against the AGGREGATE, the gap this round set out to close is NOT closed.
-- **The separation is a lead, not a proof.** Fisher exact, two-tailed, p = 0.40 at three runs per arm.
-- **The `build-broken-script` asymmetry is UNRESOLVED.** The shipping runtime passed it 1/3 and the pre-fix runtime 3/3. The measured mechanism (identical tool-call sequences, a difference in the model's prose, and the R3k re-ask never firing on that path) points AWAY from the repair, but three runs per
-  arm cannot settle it. It is recorded as an open risk, not dismissed.
+- **THE AGGREGATE SCORE STILL DOES NOT DISCRIMINATE.** The clean A/B's pre-fix arm scored 19, 19, 20 and the shipping arm 20, 19, 19 — the same distribution. The pooled re-score over 9 runs says the same thing with a larger sample (section 6). The separation is visible only in the PER-CASE view
+  (`build-npm` 1/3 vs 3/3 on the clean A/B; 3/5 vs 3/3 pooled). Since the 80% target is measured against the AGGREGATE, the gap this round set out to close is NOT closed.
+- **The separation is a lead, not a proof.** Fisher exact, two-tailed, p = 0.40 at three runs per arm; 0.46 over the pooled 9 runs.
+- **The `build-broken-script` asymmetry is UNRESOLVED.** Pooled: the pre-fix runtime passed it 5/5 and the shipping runtime 1/3 (p = 0.11). The measured mechanism — the repair changes NO prompt line, the re-ask never fired, the tool sequences and the fixture are identical, and only the model's prose differs — points AWAY from the repair, but the shipping arm has only
+  three runs and the effect is in the wrong direction. It is recorded as an open risk, not dismissed.
 - **A suite that separates a broken runtime from a working one is a NECESSARY condition for the score to mean anything; it
   is not a qualification.** The composition of the suite is the operator's to set.
 - The A/B arms are 6 runs in total. The separation is measured, but the SPREAD of each arm is still a small
@@ -371,11 +420,23 @@ Neither the Cipher daemon nor the certified engine was restarted, and no model w
 - **The operator's personality contract is untouched.** Its `observation_first` rule has no exception for a question that
   needs no observation, and the measured replies open by announcing that they cannot observe. It is operator-adopted DATA in
   the Cipher home, so this round measured the behaviour and did not change it.
-- The live R2 multi-condition memory evaluation and the R4 end-to-end mission were NOT run: the engine window was
-  auto-selected as "not authorised", which is not the operator's choice. They remain the largest open evidence gap.
-- The other open decisions are unchanged: push, live cutover, engine window, Covert doc intent count.
+- The live R2 multi-condition memory evaluation and the R4 end-to-end mission were NOT run. The operator was put four
+  questions; the 60-second timeout expired with no answer, so the RECOMMENDED option for each question was selected
+  automatically (`responseSource: automatic_timeout`, `explicitUserConfirmation: false`). The engine question
+  auto-selected **"authorise a bounded window for both R2 and R4"** — an AFFIRMATIVE answer that is NOT the operator's
+  decision. An automatically selected answer cannot carry an irreversible or safety-sensitive action, and R4 performs
+  governed writes in the operator's workspace, so the window was NOT consumed and neither mission was run. They remain
+  the largest open evidence gap.
+- The other three answers are auto-selected for the same reason and are equally NOT the operator's decision: the suite
+  question auto-selected "draft a v5 composition" (the draft is delivered and awaits approval), the cutover question
+  auto-selected "accept" (the stack already runs the committed tree; nothing was changed either way), and the push
+  question auto-selected "keep local" (the branch has no remote; nothing was pushed).
+- The Covert repo doc intent count (26 -> 34) still needs separate mesh authority.
 
 ## 12. Open decisions
+
+Every one of these is the OPERATOR's to make. The questionnaire that covered 1-3 was auto-selected after a timeout
+(section 11), so none of them has been decided.
 
 1. Push the local commits (the branch has no remote).
 2. Accept or reverse the watchdog's live cutover onto the committed tree.
@@ -414,4 +475,6 @@ therefore line-ending independent; the artefact hashes below are content identit
 | `r3k-repro-shipping-answer.json` | 1301 | `ca7f95d692be67e2ee61c89b4618ed03fa22dfe84e1f54564cd475caaabdddc3` |
 | `r3k-routing-false-positive.json` | 3522 | `687b02a19e047d90e319566ddac0851a68a352360ebb92471fbea488c87d58f7` |
 | `r3k-research-senses-edition-misattribution.json` | 23712 | `c88b3da83e4bde4ccc7b3ca5459ad190075c8461a64a3795f33f1b87de3f724d` |
-| `r5-test-results.json` | 1435 | `9abc163f77271040eb67c71c33810ed2560156bac7082af0bf81d1b9cf395b70` |
+| `r3k-whole-suite-rescore.json` | 92068 | `4347dc52416bcccca13e8b2c154e0e0cf0dd2864b88f161b4ad1f8e637346516` |
+| `validate-r3l-docs.mjs` | 12710 | `da07789ef21aae4fe6a3d08783ef9cf73e2ed234a0d1ee3965d3631169e1568f` |
+| `r5-test-results.json` | 1435 | `e5e682f72199049e991df93238131647eb8c69e6662a7f3a61d01310da255be0` |
