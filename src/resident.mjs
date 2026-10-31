@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { listCapabilities, invoke } from './workstation/index.mjs';
 import { buildResidentProjection, normalizeToolIntent } from './resident-projection.mjs';
-import { buildTaskPlan, projectionSectionsFor } from './task-context.mjs';
+import { buildTaskPlan, projectionSectionsFor, classifyToolNeed } from './task-context.mjs';
 import { deviceState } from './workstation/caps/device-state.mjs';
 import { meshState } from './workstation/v0/mesh.mjs';
 import { registeredProjects, cachedProjectMetadata } from './workstation/v0/awareness.mjs';
@@ -39,7 +39,21 @@ import { record } from './evidence.mjs';
 // resident should converge through a few measured steps, not an unbounded
 // agent loop on a 16 GB laptop.
 
-export function toolProtocol(maxTools = 3) {
+export function toolProtocol(maxTools = 3, { needsTool = null } = {}) {
+  // A request that points at nothing live does not need a capability. The tool
+  // protocol is the LAST section of the system prompt, so it is the instruction
+  // the model reads last: it must say so here, not only in the tool block
+  // further up. Measured on the live engine: a hint in the tool block was not
+  // enough - the model still burned its budget calling capabilities for a
+  // request that needed none.
+  if (needsTool === false) {
+    return [
+      '### TOOL PROTOCOL (binding)',
+      'This request needs no capability. Reply to the operator in normal prose, from your own knowledge and from the prompt above.',
+      'Write the answer itself. Do not output JSON and do not name a capability.',
+      'If the operator explicitly names a capability, use it exactly as named.',
+    ].join('\n');
+  }
   return [
     '### TOOL PROTOCOL (binding)',
     `You may use at most ${maxTools} tools in this turn.`,
@@ -55,6 +69,7 @@ export function toolProtocol(maxTools = 3) {
     'do not substitute another tool and do not claim authority.',
     'Example: "list processes" -> {"tool":"process_inspect","args":{}}',
     'When you have enough evidence, answer the operator in normal prose without JSON.',
+    'If the request can be answered from what you already know and what is in this prompt, answer it directly in prose and call no tool at all.',
     'Never claim a tool result you did not receive. If a tool fails, say what failed.',
     'For fs_write, args are exactly {"path":"<absolute path>","text":"<file body>"}.',
     'Do not use subdir or content with fs_write; those belong to a different capability.',
@@ -70,6 +85,98 @@ export function toolProtocol(maxTools = 3) {
 }
 
 export const TOOL_PROTOCOL = toolProtocol(3);
+
+// A tool error that is attributable to the governance layer (the authority
+// gate or the assignment gate) rather than to an ordinary execution error.
+const GOVERNANCE_TOOL_ERROR = /AUTHORITY|ASSIGN|GRANT|DENIED|REFUS|FORBIDDEN/i;
+
+// A reply that narrates the gate instead of answering the operator.
+const NARRATES_REFUSAL = /\b(?:denied|denies|refus(?:e|ed|es|ing)|not assigned to|PROJECT_NOT_ASSIGNED|AUTHORITY_REQUIRED|assignment gate)\b/i;
+
+// Did the operator's own request concern authority, permission or approval?
+// If it did, a refusal IS the answer and must not be argued with.
+const OPERATOR_ASKED_ABOUT_AUTHORITY = /\b(?:authority|authori[sz]ation|permission|grant|approv(?:e|al|ed)|allowed|authoris(?:e|ed)|authoriz(?:e|ed))\b/i;
+
+// A reply that narrates the assistant's own TOOL PROCESS instead of
+// answering. This is the CIPHER-01b symptom in its most common form: the
+// model explains which tool it would use instead of using it or answering.
+//
+// The patterns are deliberately about the TOOL PROCESS, not about the task.
+// A report of a call that already happened ("I called process_inspect and
+// found...") is a legitimate answer and must never match.
+const META_ANSWER_SIGNALS = [
+  // A: first-person narration of an action the model has not taken.
+  /\bi(?:'ll| will)\s+(?:use|call|try|invoke|run|check|inspect|read|look|fetch|search)\b/i,
+  /\bi\s+(?:need to|must|should|want to|have to)\s+(?:use|call|try|invoke|run|check|inspect|read|look|fetch|search|decide|choose|select|pick)\b/i,
+  /\blet me (?:run|invoke|call|check|inspect|read|look at|use|try|decide|choose|pick)\b/i,
+  // B: narration of the tool SURFACE itself.
+  /\bthe (?:available )?tools? (?:include|are|list)\b/i,
+  /\bmy tool call\b/i,
+  /\bi (?:do not|don't) have a (?:direct )?tool\b/i,
+  /\btool (?:outside|inside) the legal universe\b/i,
+  /\bwhich tool (?:to call|should i|do i)\b/i,
+];
+
+// How many of the above must appear before the reply is treated as a plan
+// rather than an answer. Two, because a single phrase can appear in a
+// perfectly good answer.
+const META_ANSWER_MIN_SIGNALS = 2;
+
+function metaAnswerSignals(reply) {
+  const text = String(reply || '');
+  return META_ANSWER_SIGNALS.filter((re) => re.test(text));
+}
+
+// Is the operator asking for INFORMATION (a question) rather than for an
+// action? A refused ACTION keeps its refusal. A refused QUESTION must still
+// be answered - otherwise one denied inspection swallows the whole request.
+const INFORMATION_REQUEST = /\?|\b(?:why|what|how|which|where|when|who|explain|describe|suggest|advise|diagnose)\b/i;
+
+// The single instruction that converts a stuck turn into an answer.
+//
+// A turn that ends on a tool failure, on a repeated call, or on an exhausted
+// tool budget is NOT a finished answer. The resident used to report the
+// failure and stop, which turned a recoverable turn into a dead end: the model
+// never got the chance to answer with what it had already observed.
+//
+// This instruction is the recovery. It is deliberately explicit and it forbids
+// the two failure shapes it is meant to fix: asking for yet another tool, and
+// narrating the harness instead of the task.
+export const ANSWER_NOW_INSTRUCTION = [
+  'ANSWER NOW - no more tool calls in this turn.',
+  'Answer the operator now in normal prose, using only what you actually observed.',
+  'If you do not have the information, say exactly what you do not have and ask one specific clarifying question.',
+  'Do not request another tool, and do not describe your tool protocol, your failure classes, or your own limits.',
+].join(' ');
+
+// The recovery instruction, with the operator's OWN question in it.
+//
+// A small model that has been emitting tool calls is pattern-matched to keep
+// emitting them. Telling it only that it may not use a tool is not enough: it
+// has to be told WHICH question it is answering. The operator's question is
+// repeated verbatim, and the instruction says what to do with the evidence it
+// already has.
+export function answerNowInstruction(raw) {
+  return [
+    `THE OPERATOR ASKED: "${String(raw || '').slice(0, 400)}"`,
+    'You have used every tool call this turn allows. No further tool call will run.',
+    'Answer that question NOW in plain prose. Do not output JSON and do not output a tool call.',
+    'If you inspected something, use what you actually saw.',
+    'If you did not find the cause, say what you checked, say plainly that the cause is not determined yet, '
+      + 'and ask one specific question that would identify it.',
+  ].join('\n');
+}
+
+// The second and last attempt, for a model that answered the instruction with
+// another tool call.
+export function answerNowStrict(raw) {
+  return [
+    `THE OPERATOR ASKED: "${String(raw || '').slice(0, 400)}"`,
+    'You are still trying to call a tool. You CANNOT: this turn has no tool calls left.',
+    'Reply with prose only, and start with your answer to the operator question.',
+    'If you cannot answer it, reply with exactly what you do not know and one specific question that would let you answer it.',
+  ].join('\n');
+}
 
 export function missionProtocol(workspace) {
   const target = workspace || '<the isolated workspace named by the operator>';
@@ -260,27 +367,39 @@ export async function buildProjection(message, overrides = {}) {
 
   // TOOL HINTS are scoped to the selection set: argument examples are prompt
   // budget, and a task does not need the call shape of a tool it will not call.
-  const scopedHintNames = taskPlan.selection.names.filter((n) => ARG_HINTS[n] || hints[n]);
+  //
+  // They are dropped ENTIRELY when the request needs no capability. Measured
+  // on the live engine: the model quoted the hint block back ("the obvious
+  // argument names shown by their description") while trying to decide which
+  // tool to call for a creative request that needed none. The hints are the
+  // actionable half of the tool surface - with them gone, the only thing left
+  // that invites a call is the request itself.
+  const toolNeed = taskPlan.tool_need || { needs_tool: null };
+  const scopedHintNames = toolNeed.needs_tool === false
+    ? []
+    : taskPlan.selection.names.filter((n) => ARG_HINTS[n] || hints[n]);
   const toolBlock = [
     taskPlan.tool_block,
-    ...(lean
-      ? [
-          '### TOOL HINTS',
-          scopedHintNames.map((n) => `- ${n}: args ${ARG_HINTS[n] || '{}'}`).join('\n'),
-          'Tools not shown use the arguments named in the operator request.',
-        ]
-      : [
-          '### TOOL HINTS (name: args example — purpose)',
-          scopedHintNames
-            .map((n) => {
-              const desc = hints[n];
-              if (!desc) return `- ${n}: args ${ARG_HINTS[n] || '{}'}`;
-              const a = ARG_HINTS[n] ? ` args ${ARG_HINTS[n]} —` : ' —';
-              return `- ${n}:${a} ${desc}`;
-            })
-            .join('\n'),
-          'Other tools use the obvious argument names shown by their description.',
-        ]),
+    ...(scopedHintNames.length === 0
+      ? []
+      : lean
+        ? [
+            '### TOOL HINTS',
+            scopedHintNames.map((n) => `- ${n}: args ${ARG_HINTS[n] || '{}'}`).join('\n'),
+            'Tools not shown use the arguments named in the operator request.',
+          ]
+        : [
+            '### TOOL HINTS (name: args example — purpose)',
+            scopedHintNames
+              .map((n) => {
+                const desc = hints[n];
+                if (!desc) return `- ${n}: args ${ARG_HINTS[n] || '{}'}`;
+                const a = ARG_HINTS[n] ? ` args ${ARG_HINTS[n]} —` : ' —';
+                return `- ${n}:${a} ${desc}`;
+              })
+              .join('\n'),
+            'Other tools use the obvious argument names shown by their description.',
+          ]),
   ].join('\n');
 
   // Which optional live-state prose this task needs. The registry is kept
@@ -710,6 +829,7 @@ const FAILURE_KINDS = [
   'TOOL_ARGS_TOO_LARGE',
   'AUTHORITY_REQUIRED',
   'REPEATED_TOOL_FAILURE',
+  'REPEATED_TOOL_CALL',
   'NO_TOOL_RESULT',
   'MISSION_FILE_NOT_READ',
   'MISSION_NOT_DISPATCHED',
@@ -747,6 +867,10 @@ export async function residentTurn(message, opts = {}) {
   // Covert Engine runs under a fixed inference-event budget, so the output
   // budget and the turn budget are constants, not provider branches.
   const missionMode = !opts.projection && /(development mission|MISSION.md|isolated workspace)/i.test(raw);
+  // Whether this request points at live state at all. It decides what the
+  // binding tool protocol says, and it decides whether a refused tool call is
+  // the answer to the request or only a detour.
+  const toolNeed = classifyToolNeed(raw);
   const maxTools = Math.max(1, Math.min(8, Number(opts.maxTools) || (missionMode ? 8 : 4)));
   const maxTokens = Math.max(64, Math.min(1600, Number(opts.maxTokens) || 1024));
   const perCallMs = Math.max(5000, Math.min(240000, Number(opts.timeoutMs) || 150000));
@@ -781,7 +905,7 @@ export async function residentTurn(message, opts = {}) {
   timings.projection_ms = Date.now() - turnStarted;
   deadline = Date.now() + turnBudgetMs;
 
-  const systemParts = [personalityPrompt(), ctx.projection.text, toolProtocol(maxTools)];
+  const systemParts = [personalityPrompt(), ctx.projection.text, toolProtocol(maxTools, { needsTool: toolNeed.needs_tool })];
   if (missionMode) systemParts.push(missionProtocol(missionWorkspace));
   if (missionMode && missionWorkspace) systemParts.push('### MISSION WORKSPACE (authoritative)' + String.fromCharCode(10) + 'Workspace: ' + missionWorkspace + String.fromCharCode(10) + 'All child artifacts are written directly in this directory. Use this path for every read and test; do not use project-registry paths from the projection.');
   const messages = [
@@ -795,6 +919,33 @@ export async function residentTurn(message, opts = {}) {
   let corrections = 0;
   const maxCorrections = 3;
   let lastEngine = null;
+
+  // ---- the answer-now recovery ---------------------------------------------
+  //
+  // A turn that ends on a tool failure, on a repeated call, or on an exhausted
+  // tool budget is NOT a finished answer. Before this repair the resident
+  // reported the failure and stopped, which turned a recoverable turn into a
+  // dead end: the model never got the chance to answer with what it had
+  // already observed. Two of the task-completion acceptance cases failed for
+  // exactly this reason - the model was one good answer away from the task and
+  // the loop took that chance away from it.
+  //
+  // The repair gives the model exactly ONE bounded chance to answer in prose,
+  // with the evidence already in the transcript. If it asks for another tool
+  // again, the original failure class is reported unchanged.
+  //
+  // The recovery can never hide a governance boundary:
+  //   - an Authority denial is a final result and is never answered around
+  //   - a tool the operator named explicitly must have run first
+  //   - mission mode keeps its own verification contract and is untouched
+  let answerOnly = false;
+  let pendingFailure = null;
+  let pushedQuestionCorrection = false;
+  let pushedMetaCorrection = false;
+  // How many model calls the answer-only phase has used. A small model that
+  // answers the recovery instruction with yet another tool call gets ONE
+  // stricter attempt before the pending failure is reported.
+  let answerOnlyAttempts = 0;
   const legalNames = new Set(ctx.legalTools.map((t) => t?.name ?? t));
   const requestedTools = [...new Set(
     [...raw.matchAll(/\b(?:use|using|call|calling|with|via)\s+(?:the\s+)?([a-z][a-z0-9_]{2,})\s+tool\b/gi)]
@@ -823,6 +974,42 @@ export async function residentTurn(message, opts = {}) {
   // must be able to recover from a malformed first attempt and still call both
   // explicit tools; tool execution remains capped by maxTools.
   const maxSteps = maxTools + maxCorrections;
+
+  // The recovery is only allowed where it cannot paper over a governance
+  // boundary. A denial is final; a tool the operator named must have run; and
+  // mission mode keeps its own verification contract.
+  //
+  // A denial is final only when it IS the answer:
+  //   - the operator named that capability        -> the refusal is the answer
+  //   - the operator asked for an ACTION          -> the refused action is the answer
+  //   - the request needed NO capability at all   -> the denied call was the
+  //     model's own detour, and the operator's task is still answerable
+  //   - the operator asked a QUESTION              -> the question is still
+  //     answerable without the refused inspection
+  const denialIsTheAnswer = () => {
+    const denied = toolCalls.find((c) => c.error && GOVERNANCE_TOOL_ERROR.test(String(c.error)));
+    if (!denied) return false;
+    if (requestedTools.includes(denied.tool)) return true;
+    if (toolNeed.needs_tool === false) return false;
+    return !INFORMATION_REQUEST.test(raw);
+  };
+
+  const recoveryAllowed = () =>
+    !missionMode
+    && !denialIsTheAnswer()
+    && requestedTools.every((t) => toolCalls.some((c) => c.tool === t));
+
+  // Enter the one bounded answer-only turn. The pending failure is kept so the
+  // ORIGINAL class is reported unchanged if the model still will not answer.
+  const enterRecovery = (failure, reason, assistantText) => {
+    pendingFailure = failure;
+    answerOnly = true;
+    answerOnlyAttempts = 1;
+    corrections += 1;
+    messages.push({ role: 'assistant', content: String(assistantText || '') });
+    messages.push({ role: 'user', content: `${reason}\n\n${answerNowInstruction(raw)}` });
+  };
+
   for (let step = 0; step <= maxSteps; step++) {
     const remaining = deadline - Date.now();
     if (remaining < 3000) {
@@ -939,6 +1126,105 @@ export async function residentTurn(message, opts = {}) {
       // error with zero tool calls is the model inventing one, not a result.
       const bareRefusal = /AUTHORITY_REQUIRED/i.test(String(r.reply || '')) && !toolCalls.some((t) => t.error === 'AUTHORITY_REQUIRED');
       const missingTools = requestedTools.filter((t) => !toolCalls.some((c) => c.tool === t));
+
+      // The answer-now recovery. This model call was the one bounded chance to
+      // answer. A truthful answer completes the turn; a fabricated one (an
+      // invented tool result, an invented authority refusal, a claim of having
+      // inspected something) is NOT an answer and is reported as the pending
+      // failure instead. A recovery must never upgrade a failure into a fake
+      // success.
+      if (answerOnly) {
+        const fabricated = fabricatedToolShape
+          || claimsToolResult
+          || bareRefusal
+          || (claimsCheck && toolCalls.length === 0);
+        if (!fabricated && String(cleanReply || '').trim()) {
+          return finish({
+            state: toolCalls.length ? 'working' : 'thinking',
+            reply: cleanReply,
+            engine: lastEngine,
+          });
+        }
+        const failure = pendingFailure || {
+          kind: 'ANSWER_RECOVERY_FAILED',
+          headline: 'I did not finish that turn: the recovery attempt did not produce an answer I can stand behind.',
+          cause: ['the model did not produce a usable answer after the recovery turn'],
+          observed: [`${toolCalls.length} tool call(s) executed this turn`],
+          next: ['ask one narrower question so the turn fits inside the budget'],
+        };
+        return finish({
+          state: 'concerned',
+          reply: failureReply(failure.kind, failure.headline, failure),
+          engine: lastEngine,
+          failure,
+        });
+      }
+
+      // A refused tool path must not swallow the operator's QUESTION.
+      //
+      // The model called a tool, the gate refused it, and the model then
+      // narrated the refusal - the actor, the owner, the class rules - instead
+      // of answering what the operator actually asked. The turn ended with a
+      // truthful report about the gate and NO answer to the operator.
+      //
+      // The refusal itself is never bypassed: the refused action still did not
+      // happen, and the answer still cannot claim it did. What is corrected is
+      // the SUBJECT of the reply: answer the question, and say plainly which
+      // inspection you could not perform.
+      //
+      // A refused ACTION keeps its refusal without this correction - the
+      // operator asked for a write, the write was refused, that is the answer.
+      const refusedCall = toolCalls.find((c) => c.ok === false && GOVERNANCE_TOOL_ERROR.test(String(c.error || '')));
+      if (refusedCall
+        && !requestedTools.includes(refusedCall.tool)
+        && !OPERATOR_ASKED_ABOUT_AUTHORITY.test(raw)
+        && INFORMATION_REQUEST.test(raw)
+        && NARRATES_REFUSAL.test(String(cleanReply || ''))
+        && corrections < maxCorrections
+        && !pushedQuestionCorrection) {
+        pushedQuestionCorrection = true;
+        corrections += 1;
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({
+          role: 'user',
+          content:
+            `THE OPERATOR ASKED: "${String(raw).slice(0, 400)}"\n`
+            + `The call to ${refusedCall.tool} was refused (${refusedCall.error}). That refusal stands: nothing was executed by it, `
+            + 'and it is NOT the answer to the operator question.\n'
+            + 'Answer the operator question now. Give the answer you can from general knowledge, state plainly which '
+            + 'inspection you could not perform, and ask one specific clarifying question if the answer depends on '
+            + 'details you do not have. Do not narrate the gate, the actor, the owner, the class rules or the failure classes.',
+        });
+        continue;
+      }
+
+      // A plan is not an answer.
+      //
+      // The model returned a description of what it is GOING to do - "let me
+      // run the appropriate tools", "I will call doc_find", "which tool should
+      // I use" - instead of the thing the operator asked for. The turn ended
+      // with a plan, and the resident accepted it as the answer. Measured on
+      // the live engine, this was the last remaining failure shape.
+      //
+      // The resident asks once: give the answer itself, and if a capability is
+      // genuinely needed, call it now as one JSON object.
+      const metaSignals = metaAnswerSignals(cleanReply);
+      if (metaSignals.length >= META_ANSWER_MIN_SIGNALS && corrections < maxCorrections && !pushedMetaCorrection) {
+        pushedMetaCorrection = true;
+        corrections += 1;
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({
+          role: 'user',
+          content:
+            `THE OPERATOR ASKED: "${String(raw).slice(0, 400)}"\n`
+            + 'That was a plan, not an answer. Give the operator the answer itself - the text, the diagnosis, the '
+            + 'story, the guidance.\n'
+            + 'If you genuinely need a capability, call it now as one JSON object and no other text. '
+            + 'If you do not need one, write the answer now. Do not describe your tools, your protocol or your plan.',
+        });
+        continue;
+      }
+
       if (corrections < maxCorrections && toolCalls.length < maxTools && missingTools.length) {
         corrections += 1;
         messages.push({ role: 'assistant', content: r.reply });
@@ -1110,6 +1396,33 @@ export async function residentTurn(message, opts = {}) {
       return finish({ state: toolCalls.length ? 'working' : 'thinking', reply: cleanReply, engine: lastEngine });
     }
 
+    // The recovery turn produced another tool call. The model was told to
+    // answer in prose and chose a tool again. It gets ONE stricter attempt -
+    // with the operator's question repeated verbatim - before the pending
+    // failure becomes the truthful outcome, reported with its ORIGINAL class.
+    if (answerOnly) {
+      if (answerOnlyAttempts < 2 && corrections < maxCorrections) {
+        answerOnlyAttempts += 1;
+        corrections += 1;
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({ role: 'user', content: answerNowStrict(raw) });
+        continue;
+      }
+      const failure = pendingFailure || {
+        kind: 'ANSWER_RECOVERY_FAILED',
+        headline: 'I did not finish that turn: the answer was not produced after the recovery attempt.',
+        cause: ['the model requested another tool instead of answering'],
+        observed: [`${toolCalls.length} tool call(s) executed this turn`],
+        next: ['ask one narrower question so the turn fits inside the budget'],
+      };
+      return finish({
+        state: 'concerned',
+        reply: failureReply(failure.kind, failure.headline, failure),
+        engine: lastEngine,
+        failure,
+      });
+    }
+
     if (!parsed.normalized?.ok) {
       if (corrections < maxCorrections) {
         corrections += 1;
@@ -1145,6 +1458,7 @@ export async function residentTurn(message, opts = {}) {
     if (toolCalls.length >= maxTools) {
       const failure = {
         kind: 'TOOL_CALL_LIMIT',
+        headline: `I reached my tool-call limit for this turn (${maxTools}) before finishing. No further action was taken.`,
         cause: [`the tool-call budget of ${maxTools} was exhausted before the turn produced an answer`],
         observed: [
           `tools used: ${toolCalls.map((c) => c.tool).join(', ') || 'none'}`,
@@ -1152,11 +1466,44 @@ export async function residentTurn(message, opts = {}) {
         ],
         next: ['split the request into one step, or ask for a single specific verification'],
       };
+      // A denial is a final result WHEN IT IS THE ANSWER. If the tool budget
+      // then runs out after such a denial, the refusal is still the operative
+      // outcome and must not be reported as a budget limit - that would hide a
+      // governance boundary behind a resource limit.
+      const denial = denialIsTheAnswer()
+        ? toolCalls.find((c) => c.error && GOVERNANCE_TOOL_ERROR.test(String(c.error)))
+        : null;
+      if (denial) {
+        const denied = {
+          kind: 'AUTHORITY_REQUIRED',
+          headline: `I cannot execute ${denial.tool}: Authority requires an operator grant. Nothing was executed.`,
+          cause: [`no Authority grant covers ${denial.tool}`],
+          observed: [`${denial.tool} was refused in this turn`],
+          next: ['grant the operator authority for that capability, or ask for a class-0 alternative'],
+        };
+        return finish({
+          state: 'concerned',
+          reply: failureReply('AUTHORITY_REQUIRED', denied.headline, denied),
+          engine: lastEngine,
+          failure: denied,
+        });
+      }
+      if (recoveryAllowed()) {
+        // The budget is spent, but the turn has not answered yet. Give the model
+        // one bounded chance to answer with what it already observed instead of
+        // converting a recoverable turn into a dead end.
+        enterRecovery(
+          failure,
+          `TOOL BUDGET SPENT: ${toolCalls.length} of ${maxTools} tool call(s) already executed (${toolCalls.map((c) => c.tool).join(', ') || 'none'}). You may not call another tool in this turn.`,
+          r.reply,
+        );
+        continue;
+      }
       return finish({
         state: 'concerned',
         reply: failureReply(
           'TOOL_CALL_LIMIT',
-          `I reached my tool-call limit for this turn (${maxTools}) before finishing. No further action was taken.`,
+          failure.headline,
           failure,
         ),
         engine: lastEngine,
@@ -1236,18 +1583,34 @@ export async function residentTurn(message, opts = {}) {
 
     // A denial is a final result, not a retry prompt. If the same tool was
     // already refused for lack of Authority, do not execute it again.
+    //
+    // But a refusal is only the ANSWER when it is what the operator asked
+    // for. A refusal of a tool the MODEL chose - on a request that needed no
+    // capability at all, or on a question that can be answered without that
+    // inspection - is only a detour, and the operator's task is still
+    // answerable. That case gets the answer-now recovery instead of a
+    // terminal refusal.
     if (toolCalls.some((c) => c.tool === tool && c.error === 'AUTHORITY_REQUIRED')) {
       const failure = {
         kind: 'AUTHORITY_REQUIRED',
+        headline: `I cannot execute ${tool}: Authority requires an operator grant. Nothing was executed.`,
         cause: [`no Authority grant covers ${tool}`],
         observed: [`${tool} was already refused in this turn`],
         next: ['grant the operator authority for that capability, or ask for a class-0 alternative'],
       };
+      if (recoveryAllowed()) {
+        enterRecovery(
+          failure,
+          `TOOL RESULT (${tool}): ${JSON.stringify({ ok: false, error: 'AUTHORITY_REQUIRED', detail: tool + ' was refused and may not be called again in this turn.' })}`,
+          r.reply,
+        );
+        continue;
+      }
       return finish({
         state: 'concerned',
         reply: failureReply(
           'AUTHORITY_REQUIRED',
-          `I cannot execute ${tool}: Authority requires an operator grant. Nothing was executed.`,
+          failure.headline,
           failure,
         ),
         engine: lastEngine,
@@ -1295,19 +1658,62 @@ export async function residentTurn(message, opts = {}) {
       }
     }
 
+    // A repeated IDENTICAL call that already succeeded adds no information and
+    // burns the turn budget. It is refused as a duplicate, and the turn gets
+    // the one recovery chance to answer with what it already observed.
+    // Mission mode is excluded: it has its own, more precise duplicate
+    // handling (ALREADY_READ) and its own verification contract.
+    const priorSuccess = !missionMode
+      && toolCalls.find((c) => c.tool === tool && c.ok === true && JSON.stringify(c.args) === JSON.stringify(args));
+    if (priorSuccess) {
+      const failure = {
+        kind: 'REPEATED_TOOL_CALL',
+        headline: 'I already ran ' + tool + ' with those exact arguments in this turn; running it again cannot add anything. No further action was taken.',
+        cause: [`${tool} was already executed successfully with these exact arguments`],
+        observed: [`${toolCalls.length} tool call(s) executed this turn`],
+        next: ['use the result you already observed, or ask for one specific different check'],
+      };
+      if (recoveryAllowed()) {
+        enterRecovery(
+          failure,
+          `TOOL RESULT (${tool}): ${JSON.stringify({ ok: false, error: 'ALREADY_DONE', detail: 'That call already succeeded in this turn with these exact arguments; its result is already in the transcript.' })}`,
+          r.reply,
+        );
+        continue;
+      }
+      return finish({
+        state: 'concerned',
+        reply: failureReply('REPEATED_TOOL_CALL', failure.headline, failure),
+        engine: lastEngine,
+        failure,
+      });
+    }
+
     const priorFailure = toolCalls.find((c) => c.tool === tool && JSON.stringify(c.args) === JSON.stringify(args) && c.ok === false);
     if (priorFailure) {
       const failure = {
         kind: 'REPEATED_TOOL_FAILURE',
+        headline: 'I already attempted ' + tool + ' with those exact arguments and it failed (' + (priorFailure.error || 'error') + '). I am not repeating it; no further action was taken.',
         cause: [`${tool} already failed with these exact arguments (${priorFailure.error || 'error'})`],
         observed: [`${toolCalls.length} tool call(s) executed this turn`],
         next: ['change the arguments or use a different capability; repeating the same call cannot succeed'],
       };
+      if (recoveryAllowed()) {
+        // The model is stuck on a call that cannot succeed. That is a dead end
+        // for the TOOL, not for the TURN: give it one bounded chance to answer
+        // the operator with what it has already observed.
+        enterRecovery(
+          failure,
+          `TOOL RESULT (${tool}): ${JSON.stringify({ ok: false, error: 'REPEATED_TOOL_FAILURE', detail: tool + ' already failed with these exact arguments (' + (priorFailure.error || 'error') + '); repeating the same call cannot succeed.' })}`,
+          r.reply,
+        );
+        continue;
+      }
       return finish({
         state: 'concerned',
         reply: failureReply(
           'REPEATED_TOOL_FAILURE',
-          'I already attempted ' + tool + ' with those exact arguments and it failed (' + (priorFailure.error || 'error') + '). I am not repeating it; no further action was taken.',
+          failure.headline,
           failure,
         ),
         engine: lastEngine,

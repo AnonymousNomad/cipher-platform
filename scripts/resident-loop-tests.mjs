@@ -176,11 +176,25 @@ console.log('Resident loop battery');
 
 // 8. tool-call cap is enforced.
 {
-  const chat = fakeChat(Array.from({ length: 10 }, () => '{"tool":"device_state","args":{}}'));
+  // (a) DISTINCT calls: the cap is the boundary, and it is reported honestly.
+  const chat = fakeChat(Array.from({ length: 10 }, (_, i) => (
+    i % 2 === 0
+      ? '{"tool":"device_state","args":{}}'
+      : '{"tool":"git_status","args":{"path":"E:/x"}}'
+  )));
   const invoke = fakeInvoke({ ok: true, name: 'device_state', result: {} });
   const out = await residentTurn('loop forever', opts(chat, invoke, { maxTools: 2 }));
   check('tool cap is enforced', invoke.calls.length === 2);
-  check('cap is reported honestly', out.state === 'concerned' && /limit/.test(out.reply));
+  check('cap is reported honestly', out.state === 'concerned' && /TOOL_CALL_LIMIT/.test(out.reply));
+
+  // (b) An IDENTICAL repeat is not executed again. R5 made the duplicate
+  // explicit: spending budget on a call that cannot add anything is waste,
+  // so the turn reports the duplicate instead of the budget.
+  const dupChat = fakeChat(Array.from({ length: 10 }, () => '{"tool":"device_state","args":{}}'));
+  const dupInvoke = fakeInvoke({ ok: true, name: 'device_state', result: {} });
+  const dupOut = await residentTurn('loop forever', opts(dupChat, dupInvoke, { maxTools: 2 }));
+  check('identical repeat is not executed twice', dupInvoke.calls.length === 1);
+  check('duplicate is reported honestly', dupOut.state === 'concerned' && /REPEATED_TOOL_CALL/.test(dupOut.reply));
 }
 
 // 9. engine failure is honest and executes nothing.

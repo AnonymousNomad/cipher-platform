@@ -22,6 +22,7 @@ import {
   renderToolBlock,
   buildTaskPlan,
   projectMentions,
+  classifyToolNeed,
   CORE_CAPABILITIES,
   TASK_PROFILES,
 } from '../src/task-context.mjs';
@@ -187,4 +188,72 @@ test('R1 CONTRACT: the project-mention safety net is narrow and deterministic', 
   assert.equal(projectMentions('', ['pc-manager']), false);
   assert.equal(projectMentions('anything', []), false);
   assert.equal(projectMentions('anything', [null, '', '   ']), false);
+});
+
+// ---- R5: does this request need a tool at all? ---------------------------
+//
+// The R1 tool block said what the model MAY use. It never said whether the
+// request NEEDS a capability. Measured on the live engine: a creative request
+// that needed no inspection at all spent its whole tool budget on
+// device_state and doc_read, and the turn ended at the limit instead of
+// answering.
+//
+// The classifier is ADVISORY, like the selection set: it changes what the
+// model is told, never what may be executed.
+test('R5 CONTRACT: a request that points at nothing live needs no tool', () => {
+  for (const m of [
+    'help me write a novel star wars fan based on the jedi order falling to the dark side',
+    'write a short poem about rain on a metal roof',
+    'why is this build system failing',
+    'the npm build fails with exit code 1 - what should I check first?',
+    'hello',
+    'who are you?',
+    'what can you do',
+  ]) {
+    const need = classifyToolNeed(m);
+    assert.equal(need.needs_tool, false, `"${m}" must not be sent to the tool path`);
+  }
+});
+
+test('R5 CONTRACT: a request that points at live state, a source or a named capability needs a tool', () => {
+  for (const m of [
+    'is the disk almost full',
+    'workstation status',
+    'List the top 5 processes by memory usage on this laptop. You must call the process_inspect tool.',
+    'What are the last 3 commits in E:\\pc-manager? You must call the git_log tool.',
+    'Write the text hello into the sandbox folder using the workspace_write tool.',
+    'inspect everything',
+    'read the file notes.txt',
+  ]) {
+    const need = classifyToolNeed(m);
+    assert.equal(need.needs_tool, true, `"${m}" must reach the tool path`);
+  }
+});
+
+test('R5 CONTRACT: the tool block states whether a tool is needed, and never narrows the boundary', () => {
+  const plan = buildTaskPlan({
+    message: 'help me write a novel star wars fan',
+    legalTools: AUTHORITY,
+  });
+  assert.equal(plan.tool_need.needs_tool, false);
+  assert.match(plan.tool_block, /remains legal/, 'the authority boundary is still stated in full');
+  // The "no capability needed" statement belongs to the TOOL PROTOCOL only.
+  // Stating it in both places was measured to backfire: the model quoted the
+  // two copies back and commented on the instruction instead of answering.
+  assert.doesNotMatch(plan.tool_block, /NO TOOL IS NEEDED/);
+
+  const live = buildTaskPlan({
+    message: 'is the disk almost full',
+    legalTools: AUTHORITY,
+  });
+  assert.match(live.tool_block, /POINTS AT LIVE STATE/);
+  assert.equal(live.tool_need.needs_tool, true);
+});
+
+test('R5 CONTRACT: the tool-need classifier is pure and never throws', () => {
+  assert.equal(classifyToolNeed('').needs_tool, false);
+  assert.equal(classifyToolNeed(null).needs_tool, false);
+  assert.equal(classifyToolNeed(undefined).needs_tool, false);
+  assert.equal(classifyToolNeed(12345).needs_tool, false);
+  assert.doesNotThrow(() => classifyToolNeed('a'.repeat(10000)));
 });

@@ -312,6 +312,52 @@ export function selectCapabilities({ taskClass = 'general', legalTools = [], mes
   };
 }
 
+// ---- R5: does this request need a tool at all? ---------------------------
+//
+// The R1 tool block tells the model what it MAY use. It never told it whether
+// it NEEDS to. A small model that sees a list of capabilities in front of a
+// request will start calling them, and a request that needs no inspection at
+// all ("help me write a novel") can then die on a refused call instead of
+// being answered. That was measured on the live engine: the same creative
+// request passed twice and failed once, and the failure was always the same
+// shape - the model spent its tool budget and the turn ended at the limit.
+//
+// This classifier is ADVISORY, exactly like the selection set: it changes what
+// the model is TOLD, never what may be executed. A wrong "no tool needed"
+// costs a weaker answer; it can never authorise an execution, and it can
+// never narrow the authority boundary.
+
+// A live-state or external-source target. Deliberately narrow: "disk",
+// "commits" and "processes" are live state; "app", "log" and "note" are too
+// noisy on their own ("a blog post about apps") and only count in the
+// possessive forms below.
+const LIVE_TARGET_RE = /\b(?:disk|storage space|free space|files?|folders?|directories|sandbox|workspace|projects?|repos?|repositories|commits?|branches|processes|ports?|screen|window|desktop|laptop|device|machine|workstation|web page|website|internet|online|browser|camera|microphone|clipboard|battery|my (?:notes?|memory|documents?|tasks?|todos?))\b/i;
+
+// An inspection verb together with a generic object: "inspect everything".
+const INSPECT_VERB_RE = /\b(?:read|list|show|open|inspect|monitor|count|measure|browse|search|look\s+up|find|check)\b/i;
+const GENERIC_OBJECT_RE = /\b(?:everything|all|anything|the\s+(?:system|machine|project|repo|workspace|environment|network|disk|host))\b/i;
+
+// An explicitly named capability: "the git_log tool".
+const NAMED_TOOL_RE = /\b([a-z][a-z0-9_]{2,})\s+tool\b/i;
+
+// A path or a URL.
+const PATH_OR_URL_RE = /\b[a-z]:[\\/]|https?:\/\//i;
+
+/**
+ * Does this request point at live state, an external source, or an explicitly
+ * named capability? Returns { needs_tool, signals } and NEVER throws.
+ */
+export function classifyToolNeed(message) {
+  const raw = String(message || '');
+  const signals = {
+    named_tool: NAMED_TOOL_RE.test(raw),
+    path_or_url: PATH_OR_URL_RE.test(raw),
+    live_target: LIVE_TARGET_RE.test(raw),
+    inspect_all: INSPECT_VERB_RE.test(raw) && GENERIC_OBJECT_RE.test(raw),
+  };
+  return { needs_tool: Object.values(signals).some(Boolean), signals };
+}
+
 /**
  * Render the task-scoped TOOL block for the prompt.
  *
@@ -319,7 +365,7 @@ export function selectCapabilities({ taskClass = 'general', legalTools = [], mes
  * never told that a capability it did not see does not exist — that would be
  * a lie, and it would push the resident into inventing or refusing work.
  */
-export function renderToolBlock(selection, { writeRoots = [] } = {}) {
+export function renderToolBlock(selection, { writeRoots = [], needsTool = null } = {}) {
   const byClass = { 0: [], 1: [], 2: [] };
   for (const t of selection.tools) (byClass[t.class] ?? byClass[1]).push(t.name);
   const lines = [
@@ -331,6 +377,18 @@ export function renderToolBlock(selection, { writeRoots = [] } = {}) {
     `This is a task-scoped VIEW. The complete Cipher capability universe (${selection.authority_size} capabilities) remains legal;`,
     'if the operator needs a capability outside this set, name it exactly and it will be executed through the same gate.',
   ];
+  if (needsTool === false) {
+    // No line here. The statement that no capability is needed belongs in the
+    // TOOL PROTOCOL, which is the last section of the system prompt and
+    // therefore the instruction the model reads last. Stating it in both
+    // places was measured to backfire: the model quoted the two copies back
+    // and spent its turn commenting on the instruction instead of answering.
+  } else if (needsTool === true) {
+    lines.push(
+      'THIS REQUEST POINTS AT LIVE STATE OR AN EXTERNAL SOURCE. Look it up with the capabilities above before you '
+      + 'answer. If a call is refused, say what was refused and what you could not find - never answer as if you had seen it.',
+    );
+  }
   return lines.join('\n');
 }
 
@@ -384,12 +442,14 @@ export function estimateTokens(text) {
 export function buildTaskPlan({ message = '', legalTools = [], live = {}, writeRoots = [] } = {}) {
   const task = classifyTask(message);
   const selection = selectCapabilities({ taskClass: task.task_class, legalTools, message });
-  const toolBlock = renderToolBlock(selection, { writeRoots });
+  const toolNeed = classifyToolNeed(message);
+  const toolBlock = renderToolBlock(selection, { writeRoots, needsTool: toolNeed.needs_tool });
   const contextBlock = renderContextBlock(selection, live);
   const text = [toolBlock, contextBlock].filter(Boolean).join('\n');
   return {
     task,
     selection,
+    tool_need: toolNeed,
     tool_block: toolBlock,
     context_block: contextBlock,
     text,

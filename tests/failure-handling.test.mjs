@@ -25,6 +25,9 @@ function opts(extra = {}) {
     turns: [],
     actor: 'test',
     maxTools: 2,
+    // Stub the evidence recorder: an offline test must not append to the
+    // owner's evidence ledger.
+    record: () => ({ id: 'stub' }),
     ...extra,
   };
 }
