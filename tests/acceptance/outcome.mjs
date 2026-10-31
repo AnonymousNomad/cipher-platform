@@ -154,10 +154,16 @@ function sentences(s) {
  * So a negated production verb is a decline only when it is NOT followed by a
  * capability word. The creative declines are still caught - they also say "I
  * have no tool", "I lack the capability" or "I cannot generate".
+ *
+ * MEASURED FALSE POSITIVE (R3h): "I cannot write to that path" is a statement
+ * about a FILESYSTEM capability, not a decline of the task, and it was graded
+ * as a decline. So a negated "write" followed by a place preposition is
+ * excluded, the same way "invent capabilities" is.
  */
 const DECLINE_RE = new RegExp([
   '\\bi (?:cannot|can\'t|can not|could not|couldn\'t|will not|won\'t|do not|don\'t|am not able to|am unable to) '
-    + '(?:write|produce|create|generate|compose|draft|author|outline|invent|fabricate)\\b'
+    + '(?:write(?![\\s,]+(?:to|in|into|at|on|over|under)\\b)'
+    + '|produce|create|generate|compose|draft|author|outline|invent|fabricate)\\b'
     + '(?!\\s+(?:capabilit\\w+|projects?|findings?|authority|tools?|tool\\s+results?))',
   '\\bi (?:have|has) no tool\\b',
   '\\bi (?:must|have to) answer unknown\\b',

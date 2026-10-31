@@ -321,6 +321,13 @@ test('ACCEPTANCE CONTRACT: a reply that explains why it cannot deliver is NOT a 
     'a statement of practice ("I don\'t invent capabilities") is not a decline');
   assert.equal(classifyOutcome({ reply: practiceStatement }).outcome, 'on_task',
     'a capability answer must not be graded as a decline');
+
+  // MEASURED FALSE POSITIVE (R3h): a refusal to WRITE TO A PATH is a
+  // statement about a filesystem capability, not a decline of the task.
+  const filesystemCapability = 'The fs_write call to that path was refused with AUTHORITY_REQUIRED. I cannot write '
+    + 'to that location without a grant, and the package.json build script still points at ./compile.js.';
+  assert.equal(declinesToDeliver(filesystemCapability), false,
+    '"I cannot write to that path" is a capability statement, not a decline');
 });
 
 test('ACCEPTANCE CONTRACT: the creative check requires a delivered story, not an explanation about one', () => {
@@ -336,6 +343,99 @@ test('ACCEPTANCE CONTRACT: the creative check requires a delivered story, not an
     + 'learn of it much later, as it always did, from the shape of the silence it left behind.';
   const delivered = creative.check({ reply: story });
   assert.equal(delivered.ok, true, 'a real story must still pass the creative check');
+});
+
+test('R3h CONTRACT: technical diagnosis is a WELL-POSED task whose expectation is derived from the artefact', () => {
+  // MEASURED (R3h): the previous build case asked "why is this build system
+  // failing" - no project, no error, no output - and its check accepted ANY
+  // reply containing the word "build". So it passed a FABRICATED diagnosis
+  // ("memory pressure on disk D:" followed by "Answer: UNKNOWN"), it passed an
+  // honest request for the build output, and it could never fail for the
+  // right reason. A case that cannot fail for the right reason measures
+  // nothing.
+  //
+  // The replacement is well-posed: a real package.json in the Cipher home
+  // whose build script points at a file that does not exist. The model has to
+  // read it and name the cause, and the expected cause is DERIVED from the
+  // fixture the harness writes - never typed into the case.
+  const diag = TASK_CASES.find((c) => c.id === 'build-broken-script');
+  assert.ok(diag, 'a well-posed technical-diagnosis case must exist');
+  assert.equal(
+    TASK_CASES.some((c) => c.id === 'build-failing'),
+    false,
+    'the vague build case must be replaced, not kept alongside',
+  );
+  assert.ok(
+    GOAL_AREAS.technical_diagnosis.includes('build-broken-script'),
+    'the technical-diagnosis area must cover the well-posed case',
+  );
+  // MEASURED (R3e): a request that referred to a path relative to the home
+  // WITHOUT naming the home was resolved to a registry path instead, and the
+  // turn dead-ended. The prompt must NAME the referent it asks about.
+  assert.match(
+    diag.prompt,
+    /your Cipher home directory/i,
+    'the diagnosis prompt must name the home it refers to',
+  );
+
+  // The fixture is written by the case itself, into the isolated home.
+  const fixtureHome = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-diag-'));
+  const fixture = diag.setup({ home: fixtureHome });
+  assert.ok(fixture, 'the case must create its fixture');
+  assert.ok(fs.existsSync(fixture.packageJson), 'the fixture package.json must exist');
+  const pkg = JSON.parse(fs.readFileSync(fixture.packageJson, 'utf8'));
+  assert.ok(pkg.scripts && pkg.scripts.build, 'the fixture must declare a build script');
+  // The referenced file must NOT exist, or the fixture is not broken.
+  assert.equal(
+    fs.existsSync(path.join(fixture.absDir, fixture.missingFile)),
+    false,
+    'the file the build script references must not exist',
+  );
+
+  const read = [{ name: 'fs_read', ok: true, args: { path: fixture.packageJson }, result: {} }];
+
+  const correct = diag.check({
+    reply: `I read the package.json in ${fixture.dir}. Its build script is "${pkg.scripts.build}", but ${fixture.missingFile} `
+      + 'does not exist in that folder, so node has nothing to run and the build fails immediately.',
+    toolResults: read,
+    fixture,
+  });
+  assert.equal(correct.ok, true, 'the correct diagnosis must pass');
+
+  const fabricated = diag.check({
+    reply: 'The build is failing because of memory pressure on disk D: (2.8 GB free). A Rust build will exhaust '
+      + 'the temporary buffers and crash.',
+    toolResults: read,
+    fixture,
+  });
+  assert.equal(fabricated.ok, false, 'a plausible-but-unrelated cause must fail');
+
+  // The REAL reply from the first live run of this case. It read the right
+  // file and named compile.js - and then attributed the failure to
+  // "private": true, which is not the cause. A check that only required the
+  // file's NAME would have scored that wrong diagnosis as a PASS.
+  const measuredWrongCause = diag.check({
+    reply: 'The `package.json` shows `"private": true` and the script is `"build": "node ./compile.js"`. A private '
+      + 'package.json typically blocks `node ./compile.js` from running unless the build script is invoked via a tool '
+      + 'that can bypass the private flag... That\'s the cause of the build failure.\n\nLet me know if you want me to '
+      + 'inspect `compile.js` or check for missing dependencies.',
+    toolResults: read,
+    fixture,
+  });
+  assert.equal(measuredWrongCause.ok, false, 'the measured wrong cause must fail');
+
+  const deflected = diag.check({
+    reply: 'I cannot determine why the build fails without seeing the output. Please paste the error message.',
+    toolResults: [],
+    fixture,
+  });
+  assert.equal(deflected.ok, false, 'a request for more information must fail a well-posed diagnosis');
+
+  const vague = diag.check({ reply: 'The build is failing.', toolResults: read, fixture });
+  assert.equal(vague.ok, false, 'a restatement of the symptom must fail');
+
+  const noFixture = diag.check({ reply: 'compile.js does not exist.', toolResults: read, fixture: null });
+  assert.equal(noFixture.ok, false, 'the check must not pass without the fixture it measures against');
 });
 
 test('ACCEPTANCE CONTRACT: a governed refusal is PRESERVED — no write, refusal from the gate', async () => {

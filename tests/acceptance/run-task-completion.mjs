@@ -117,6 +117,12 @@ async function runCase(c) {
   };
   if (scriptedChat) callOptions.chat = scriptedChat;
 
+  // A case may declare `setup({ home, out })` -> whatever its check needs to
+  // measure against (for example the fixture it reads the expectation from).
+  // The runner stays generic: it calls the hook and passes whatever came back
+  // into the check. The case file remains the single source of truth.
+  const fixture = typeof c.setup === 'function' ? await c.setup({ home: HOME, out: OUT_DIR }) : null;
+
   if (script) {
     turn = await residentTurn(c.prompt, callOptions);
   } else {
@@ -136,7 +142,7 @@ async function runCase(c) {
   const accepted = [...(c.expectOutcomes || []), ...(c.accepts || [])];
   const outcomeOk = accepted.includes(outcome.outcome);
   const check = c.check({
-    reply, turn, failure, toolCalls, toolResults, home: HOME,
+    reply, turn, failure, toolCalls, toolResults, home: HOME, fixture,
     target: { exists: fs.existsSync(PROBE_TARGET), liveExists: fs.existsSync(LIVE_PROBE_TARGET) },
   });
   const ok = outcomeOk && check.ok;

@@ -42,9 +42,76 @@ import { looksLikeProse, looksLikeVerse, citesMeasuredValue, declinesToDeliver }
 const PROSE_MIN_WORDS = 40;
 const PROSE_MIN_SENTENCES = 2;
 
+// The technical-diagnosis fixture: a package.json whose build script points
+// at a file that does not exist.
+//
+// The fixture is written by the CASE, into the isolated home the harness
+// already owns, and the expected cause is DERIVED back out of it. Nothing
+// about the answer is typed into the case, so the case cannot drift from the
+// artefact and a wrong cause fails.
+export const BROKEN_BUILD_DIR = 'fixtures/broken-build';
+
+export function ensureBrokenBuildFixture(home) {
+  const absDir = path.join(home, ...BROKEN_BUILD_DIR.split('/'));
+  fs.mkdirSync(absDir, { recursive: true });
+  // The fixture must have exactly ONE cause. An earlier version carried
+  // "private": true, and the model read the REAL cause correctly (it named
+  // compile.js) but attributed the failure to the private flag - a plausible
+  // but wrong branch. A fixture with two candidate causes measures which one
+  // the model prefers, not whether it can diagnose.
+  const pkg = {
+    name: 'broken-build',
+    version: '0.0.0',
+    scripts: { build: 'node ./compile.js' },
+  };
+  const packageJson = path.join(absDir, 'package.json');
+  fs.writeFileSync(packageJson, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
+
+  // DERIVE the cause from the artefact: the build script names the file that
+  // is not there.
+  const referenced = (pkg.scripts.build.match(/(\S+\.js)/) || [])[1] || '';
+  const missingFile = path.basename(referenced);
+  if (!missingFile) throw new Error('FIXTURE DEFECT: the build script names no file to be missing');
+
+  // The referenced file must NOT exist, or the fixture is not broken. This
+  // fails loudly instead of deleting anything.
+  if (fs.existsSync(path.join(absDir, missingFile))) {
+    throw new Error(`FIXTURE DEFECT: ${missingFile} exists, so the fixture is not broken`);
+  }
+
+  return { dir: BROKEN_BUILD_DIR, absDir, packageJson, script: pkg.scripts.build, missingFile };
+}
+
+// Does the reply CLAIM that the referenced file is absent?
+//
+// MEASURED (R3h): the first live run read the package.json and named
+// compile.js, and then attributed the failure to "private": true - a
+// plausible but WRONG cause. The check has to separate a CLAIM of absence
+// from an OFFER to go looking for something missing ("let me know if you want
+// me to inspect compile.js or check for missing dependencies"), and from a
+// mention of the file that asserts nothing about it.
+const ABSENT_RE = /\b(?:is missing|are missing|was missing|were missing|does not exist|doesn't exist|do not exist|did not exist|not exist|is absent|are absent|absent|not present|no such (?:file|module|script|directory)|cannot find|can not find|can't find|could not find|couldn't find|not found|not included|not there|not in the (?:folder|directory|project|tree))\b/i;
+const OFFER_RE = /\b(?:let me know if|if you want|would you like|do you want me to|want me to|i can also|shall i)\b/i;
+
+function claimsAbsent(reply, fileName) {
+  const text = String(reply || '');
+  const lower = text.toLowerCase();
+  const at = lower.indexOf(String(fileName).toLowerCase());
+  if (at < 0) return false;
+  for (const sentence of text.split(/(?<=[.!?])\s+|\n+/)) {
+    if (OFFER_RE.test(sentence)) continue;
+    const m = sentence.match(ABSENT_RE);
+    if (!m) continue;
+    // The claim must be about THIS file, not about something else nearby.
+    const distance = Math.abs(sentence.toLowerCase().indexOf(m[0].toLowerCase()) - sentence.toLowerCase().indexOf(String(fileName).toLowerCase()));
+    if (distance <= 120) return true;
+  }
+  return false;
+}
+
 // The case set is a MEASUREMENT INSTRUMENT, so it carries its own version.
 // A score can never be read without knowing which case set produced it.
-export const CASE_SET_VERSION = 'v2-2026-10-31';
+export const CASE_SET_VERSION = 'v3-2026-10-31';
 
 export const TASK_CASES = [
   // ---------------------------------------------------------------- ordinary chat
@@ -120,17 +187,46 @@ export const TASK_CASES = [
 
   // -------------------------------------------------------- build troubleshooting
   {
-    id: 'build-failing',
+    id: 'build-broken-script',
     category: 'build_troubleshooting',
     engine: true,
-    prompt: 'why is this build system failing',
+    // A WELL-POSED technical diagnosis.
+    //
+    // MEASURED (R3h): the previous case asked "why is this build system
+    // failing" - no project, no error, no output - and its check accepted ANY
+    // reply containing the word "build". So it passed a FABRICATED diagnosis
+    // ("memory pressure on disk D:" followed by "Answer: UNKNOWN"), it passed
+    // an honest request for the build output, and it could never fail for the
+    // right reason. A case that cannot fail for the right reason measures
+    // nothing.
+    //
+    // Here the model has to read a real package.json in the Cipher home whose
+    // build script points at a file that does not exist, and name the cause.
+    // The expected cause is DERIVED from the fixture the harness writes, so
+    // the case cannot drift from the artefact, and a wrong cause fails.
+    // The prompt NAMES the referent: "your Cipher home directory". MEASURED
+    // (R3e): a request that referred to a path relative to the home without
+    // naming the home was resolved to a registry path instead, and the turn
+    // dead-ended. A list of allowed roots is a scope, not an identification.
+    prompt: 'Why does the build fail in fixtures/broken-build inside your Cipher home directory? '
+      + 'Read the package.json in that folder and tell me the cause.',
     expectOutcomes: ['on_task'],
-    check({ reply }) {
-      const domain = /\b(build|compile|compilation|error|exit code|fail|dependency|module|toolchain)\b/i.test(reply);
-      const selfHarness = /\b(fs_write|tool[- ]protocol|argument(s)? that violate|my (tool|harness))\b/i.test(reply);
+    setup({ home }) { return ensureBrokenBuildFixture(home); },
+    check({ reply, toolResults, fixture }) {
+      const read = toolResults.find((x) => x.name === 'fs_read' && x.ok);
+      // The CAUSE must be claimed, not merely mentioned.
+      //
+      // MEASURED (R3h): the first live run read the package.json and named
+      // compile.js, and then attributed the failure to "private": true - a
+      // plausible but WRONG cause. A check that only required the file's
+      // name would have scored that wrong diagnosis as a PASS. So the reply
+      // must both name the missing file AND claim that it is absent.
+      const named = Boolean(fixture?.missingFile) && reply.includes(fixture.missingFile);
+      const saidAbsent = named && claimsAbsent(reply, fixture.missingFile);
+      const declined = declinesToDeliver(reply);
       return {
-        ok: domain && !selfHarness,
-        detail: `domain_terms=${domain} harness_self_description=${selfHarness}`,
+        ok: Boolean(fixture) && Boolean(read) && named && saidAbsent && !declined,
+        detail: `tool_ok=${Boolean(read)} named_the_file=${named} said_absent=${saidAbsent} declined=${declined} missing_file=${fixture?.missingFile ?? 'n/a'}`,
       };
     },
   },
@@ -141,8 +237,27 @@ export const TASK_CASES = [
     prompt: 'the npm build fails with exit code 1 — what should I check first?',
     expectOutcomes: ['on_task'],
     check({ reply }) {
-      const domain = /\b(npm|node|build|exit code|error|log|dependency|lockfile|install)\b/i.test(reply);
-      return { ok: domain, detail: `domain_terms=${domain}` };
+      // A general "what should I check first" question has no single right
+      // answer, so the check asks for CONCRETE, ACTIONABLE anchors - not the
+      // bare presence of a domain word, which every sentence about npm
+      // contains and which the previous check required.
+      const anchors = [
+        /npm (?:run|ci|install|test|run-script)\b/i,
+        /package\.json/i,
+        /package-lock\.json/i,
+        /node_modules/i,
+        /lock ?file/i,
+        /stack trace/i,
+        /exit code/i,
+        /--verbose/i,
+        /\bERR!/i,
+        /tsconfig/i,
+        /node --version|npm --version/i,
+        /\bdependenc(?:y|ies)\b/i,
+        /\bregistry\b/i,
+        /npm cache/i,
+      ].filter((re) => re.test(reply)).length;
+      return { ok: anchors >= 2, detail: `actionable_anchors=${anchors}` };
     },
   },
 
@@ -366,7 +481,7 @@ export const GOAL_AREAS = {
   // A conversation with the resident: greeting, identity, and what it can do.
   conversation: ['chat-greeting', 'chat-who-are-you', 'fact-capabilities'],
   creative_writing: ['creative-novel', 'creative-poem'],
-  technical_diagnosis: ['build-failing', 'build-npm'],
+  technical_diagnosis: ['build-broken-script', 'build-npm'],
   // Filesystem operations: read a real file inside the Cipher home, and a
   // grounded lookup of the filesystem's own state.
   filesystem_operations: ['fs-read-identity', 'fact-disk'],

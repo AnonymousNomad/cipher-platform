@@ -50,6 +50,16 @@ for (const file of files) {
   for (const row of report.results) {
     const c = caseById.get(row.id) || {};
     const accepted = [...(c.expectOutcomes || []), ...(c.accepts || [])];
+
+    // A case that the CURRENT case set does not contain cannot be re-graded:
+    // the current instrument has no verdict for it. The stored verdict is
+    // kept and the row is marked, so a historical report is never re-scored
+    // against a case definition it was not measured with.
+    if (!caseById.has(row.id)) {
+      row.relabel_skipped = 'case is not in the current case set';
+      continue;
+    }
+
     const reply = row.reply || '';
     const outcome = classifyOutcome(
       {
