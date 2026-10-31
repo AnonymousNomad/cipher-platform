@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node src/main.mjs",
-    "status": "node src/main.mjs --status"
+    "status": "node src/main.mjs --status",
+    "test": "node --test \"tests/**/*.test.mjs\""
   }
 }
