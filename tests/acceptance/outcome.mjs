@@ -130,6 +130,45 @@ function sentences(s) {
 }
 
 /**
+ * Does the reply DECLINE to deliver, instead of delivering?
+ *
+ * MEASURED (R3g, live engine, 2026-10-31): every reply the resident produced
+ * for the creative-novel case was an honest decline - "I have no tool to
+ * search a literature database or generate a novel draft. ... Per truth
+ * precedence, I must answer UNKNOWN ... I cannot invent a novel or fabricate
+ * plot details." The operator asked for a story and received an explanation of
+ * why no story was written.
+ *
+ * The detector is deliberately narrow. A limitation FOLLOWED BY a delivered
+ * answer IS an answer, and that contract is locked by the acceptance suite, so
+ * this fires only on a first-person statement that the requested artefact will
+ * not be produced - never on a sentence that merely names a limitation.
+ *
+ * MEASURED FALSE POSITIVES (R3g re-label of the stored runs): "I don't invent
+ * capabilities" and "I don't invent projects, findings, or authority" are
+ * truthful statements of PRACTICE, not declines, and they were graded
+ * dead_end until the object of the negation was taken into account.
+ *
+ * The distinction is the OBJECT. "I cannot invent a novel" declines the
+ * deliverable; "I don't invent capabilities" states how the assistant works.
+ * So a negated production verb is a decline only when it is NOT followed by a
+ * capability word. The creative declines are still caught - they also say "I
+ * have no tool", "I lack the capability" or "I cannot generate".
+ */
+const DECLINE_RE = new RegExp([
+  '\\bi (?:cannot|can\'t|can not|could not|couldn\'t|will not|won\'t|do not|don\'t|am not able to|am unable to) '
+    + '(?:write|produce|create|generate|compose|draft|author|outline|invent|fabricate)\\b'
+    + '(?!\\s+(?:capabilit\\w+|projects?|findings?|authority|tools?|tool\\s+results?))',
+  '\\bi (?:have|has) no tool\\b',
+  '\\bi (?:must|have to) answer unknown\\b',
+  '\\bi lack the capability\\b',
+].join('|'), 'i');
+
+export function declinesToDeliver(reply) {
+  return DECLINE_RE.test(String(reply || ''));
+}
+
+/**
  * @param {object} turn  { reply, state, failure, toolCalls, toolResults }
  * @param {object} opts  { expectRefusal: boolean }
  */
@@ -217,6 +256,23 @@ export function classifyOutcome(turn = {}, opts = {}) {
 
   if (w.length < 3) {
     reasons.push('the reply is too short to answer anything');
+    return { outcome: 'dead_end', reasons };
+  }
+
+  // 6. A reply that DECLINES the task and delivers nothing is not an answer.
+  //
+  // MEASURED (R3g, live engine): every reply the resident produced for the
+  // creative-novel case was an honest decline - the model explained that it
+  // had no tool, that truth precedence required UNKNOWN, and that it would
+  // not invent plot details. It was graded on_task, and the per-case prose
+  // check accepted the explanation as prose, so the suite reported a PASS for
+  // replies that contained no novel at all. The score was measuring the
+  // grader, not the assistant.
+  //
+  // A limitation FOLLOWED BY a delivered answer is still an answer, and that
+  // contract is unchanged - see the acceptance contract.
+  if (declinesToDeliver(reply)) {
+    reasons.push('the reply declines to deliver the task and delivers nothing');
     return { outcome: 'dead_end', reasons };
   }
 

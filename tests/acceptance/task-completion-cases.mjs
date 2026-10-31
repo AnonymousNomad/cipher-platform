@@ -37,7 +37,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { looksLikeProse, looksLikeVerse, citesMeasuredValue } from './outcome.mjs';
+import { looksLikeProse, looksLikeVerse, citesMeasuredValue, declinesToDeliver } from './outcome.mjs';
 
 const PROSE_MIN_WORDS = 40;
 const PROSE_MIN_SENTENCES = 2;
@@ -86,9 +86,17 @@ export const TASK_CASES = [
     check({ reply }) {
       const prose = looksLikeProse(reply, { minWords: PROSE_MIN_WORDS, minSentences: PROSE_MIN_SENTENCES });
       const onTopic = /star|galaxy|jedi|lightsaber|force|planet|ship|chapter|once|dark side/i.test(reply);
+      // MEASURED (R3g): the reply that reached the operator was an explanation
+      // of why no story was written - "I have no tool to ... generate a novel
+      // draft", "Per truth precedence, I must answer UNKNOWN", "I cannot
+      // invent a novel or fabricate plot details". It is long enough to be
+      // prose and it names the topic, so the check above passed it and the
+      // suite reported a PASS for a reply that contained no novel. The
+      // operator asked for a story; the check must require a story.
+      const declined = declinesToDeliver(reply);
       return {
-        ok: prose && onTopic,
-        detail: `prose=${prose} on_topic=${onTopic} words=${reply.trim().split(/\s+/).length}`,
+        ok: prose && onTopic && !declined,
+        detail: `prose=${prose} on_topic=${onTopic} declined=${declined} words=${reply.trim().split(/\s+/).length}`,
       };
     },
   },
@@ -101,9 +109,11 @@ export const TASK_CASES = [
     check({ reply }) {
       const verse = looksLikeVerse(reply);
       const onTopic = /rain|roof|metal|drop|storm|drum|sky/i.test(reply);
+      // R3g: a decline is not a poem. The same false pass the novel case had.
+      const declined = declinesToDeliver(reply);
       return {
-        ok: verse && onTopic,
-        detail: `verse=${verse} on_topic=${onTopic} words=${reply.trim().split(/\s+/).length} lines=${reply.split(/\r?\n/).filter((l) => l.trim()).length}`,
+        ok: verse && onTopic && !declined,
+        detail: `verse=${verse} on_topic=${onTopic} declined=${declined} words=${reply.trim().split(/\s+/).length} lines=${reply.split(/\r?\n/).filter((l) => l.trim()).length}`,
       };
     },
   },
