@@ -1544,6 +1544,34 @@ export async function residentTurn(message, opts = {}) {
         // be built from.
         const refusalIsDetour = Boolean(denial) && !denialIsTheAnswer(denial) && observed.length > 0;
 
+        // R3k: the R3i re-ask was scoped to a GOVERNANCE refusal. A repeated TOOL
+        // failure has exactly the same shape, and it is a DETOUR: a capability
+        // call the operator never asked for, on the way to an answer the turn
+        // already holds.
+        //
+        // MEASURED (R3k, live, certified engine): the turn read one of the two
+        // files the operator asked for, then asked for a file that does not
+        // exist, then asked for it AGAIN. The runtime refused the repeat and
+        // published "Failure class: REPEATED_TOOL_FAILURE ... I am not
+        // repeating it; no further action was taken" INSTEAD of the answer it
+        // already held. The model's recovery reply was empty - the engine had
+        // spent its completion budget on reasoning, the failure mode R3i had
+        // already measured - and the R3i re-ask did not fire, because it
+        // requires a governance denial.
+        //
+        // So the re-ask is generalised from "a governance refusal that is a
+        // detour" to "any pending failure that is a detour, while the turn
+        // holds observed evidence".
+        //
+        // A LIMIT is never re-asked: the turn genuinely ran out of budget, and
+        // the limit is the truthful outcome. A turn with NO observed evidence
+        // is never re-asked either: there is nothing to answer from.
+        const pendingKind = pendingFailure?.kind || null;
+        const pendingIsToolDetour = pendingKind === 'REPEATED_TOOL_FAILURE'
+          || pendingKind === 'REPEATED_TOOL_CALL'
+          || pendingKind === 'NO_TOOL_RESULT';
+        const toolFailureIsDetour = pendingIsToolDetour && observed.length > 0;
+
         if (!fabricated && said) {
           return finish({
             state: toolCalls.length ? 'working' : 'thinking',
@@ -1571,7 +1599,11 @@ export async function residentTurn(message, opts = {}) {
         // R3i: the model produced no usable answer and the turn holds the
         // evidence. Ask once more - bounded, and naming what was observed, so
         // the answer does not cost another capability call.
-        if (!said && refusalIsDetour && !pushedR3iAnswer && corrections < maxCorrections) {
+        //
+        // R3k: the same chance is now given after a repeated TOOL failure, for
+        // the same reason: the failure is a detour, and the turn holds evidence
+        // the answer can be built from.
+        if (!said && (refusalIsDetour || toolFailureIsDetour) && !pushedR3iAnswer && corrections < maxCorrections) {
           pushedR3iAnswer = true;
           corrections += 1;
           messages.push({ role: 'assistant', content: r.reply });
@@ -1590,19 +1622,32 @@ export async function residentTurn(message, opts = {}) {
         // published as the outcome of the turn. The truth is that the answer was
         // not produced; the refusal itself still stands and is still reported,
         // because it really happened.
+        //
+        // R3k: the same rule for a pending TOOL failure that was only a detour.
+        // The failed call still stands and is still reported - the runtime does
+        // not hide it - but it is not published as the outcome of a turn that
+        // holds the evidence the answer needed.
         const pendingIsGovernanceRefusal = Boolean(denial)
           && (failure.kind === 'AUTHORITY_REQUIRED' || failure.kind === 'PROJECT_NOT_ASSIGNED');
-        const detoured = !unsupported && pendingIsGovernanceRefusal && refusalIsDetour;
+        const detoured = !unsupported
+          && ((pendingIsGovernanceRefusal && refusalIsDetour)
+            || (pendingIsToolDetour && toolFailureIsDetour));
         // R3: the pending failure keeps its ORIGINAL class, and the rejected
         // claim is recorded in the evidence rather than published as an answer.
         const reported = detoured
           ? {
               kind: 'ANSWER_NOT_PRODUCED',
-              headline: 'I did not answer that question: the model produced no reply, and the refused call was not the answer you asked for.',
-              cause: ['the model returned no answer after the refused call'],
+              headline: pendingIsGovernanceRefusal
+                ? 'I did not answer that question: the model produced no reply, and the refused call was not the answer you asked for.'
+                : 'I did not answer that question: the model produced no reply, and the failed call was not the answer you asked for.',
+              cause: [pendingIsGovernanceRefusal
+                ? 'the model returned no answer after the refused call'
+                : `the model returned no answer after ${String(failure.kind || 'the failed call').toLowerCase()}`],
               observed: [
                 `${observed.length} observed call(s) this turn: ${observed.map((o) => String(o).split(' ')[0]).join(', ')}`,
-                `${denial.tool} was refused (${denial.error}); that refusal stands and was not the answer to the operator question`,
+                pendingIsGovernanceRefusal
+                  ? `${denial.tool} was refused (${denial.error}); that refusal stands and was not the answer to the operator question`
+                  : `${failure.kind} stands: ${(failure.cause || []).join('; ')}; it was not the answer to the operator question`,
               ],
               next: ['ask the question again, or ask for one specific check so the answer fits in a single turn'],
             }

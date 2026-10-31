@@ -757,3 +757,133 @@ test('R3j: a request that DOES need a capability still gets the tool correction'
     'a request that needs a capability must still be told to call one',
   );
 });
+
+// ---------------------------------------------------------------------------
+// R3k — A TOOL FAILURE NOTICE MUST NOT REPLACE AN ANSWER THE TURN ALREADY
+// HOLDS, EITHER
+//
+// MEASURED (R3k, live, certified engine): the turn read one of the two files
+// the operator asked for, then asked for a file that does not exist, then asked
+// for it AGAIN. The runtime refused the repeat and published:
+//
+//   "I already attempted fs_read with those exact arguments and it failed
+//    (ENOENT...). I am not repeating it; no further action was taken.
+//    Failure class: REPEATED_TOOL_FAILURE."
+//
+// The turn had already read the first file successfully, so it HELD half the
+// answer - and the operator received a failure notice instead.
+//
+// The R3i repair established the principle: a failure notice must not replace
+// an answer the turn already holds. But it was implemented ONLY for a
+// GOVERNANCE refusal (`refusalIsDetour` requires a governance denial). A
+// repeated TOOL failure has exactly the same shape and got no second chance:
+// the model's recovery reply was empty - the engine had spent its completion
+// budget on reasoning, the failure mode R3i already measured - so the turn
+// ended on the failure notice.
+//
+// The repair generalises the R3i re-ask from "a governance refusal that is a
+// detour" to "any pending failure that is a detour, while the turn holds
+// observed evidence".
+// ---------------------------------------------------------------------------
+const R3K_QUESTION = 'Read state/senses.json and state/edition.json in your Cipher home directory. '
+  + 'Tell me the voice profile recorded in the first file and which installer wrote the second.';
+const R3K_PARTIAL = 'The voice profile in state/senses.json is "Microsoft David Desktop". '
+  + 'I could not read state/edition.json.';
+
+test('R3k: a repeated TOOL failure does not replace an answer the turn already holds', async () => {
+  // The model's recovery reply is EMPTY, exactly as measured live.
+  const chat = scriptChat([
+    toolCall('fs_read', { path: 'E:/home/state/senses.json' }),
+    toolCall('fs_read', { path: 'E:/home/state/device_state.json' }),
+    toolCall('fs_read', { path: 'E:/home/state/device_state.json' }),
+    '',
+  ]);
+  const exec = scriptExec((name, args) => (
+    String(args?.path || '').includes('device_state')
+      ? { ok: false, error: 'ENOENT: no such file or directory' }
+      : { ok: true, result: { text: '{"voice":{"voice_profile":"Microsoft David Desktop"}}' } }
+  ));
+
+  const out = await residentTurn(R3K_QUESTION, opts({ chat, invoke: exec, maxTools: 4 }));
+
+  assert.notEqual(
+    out.data?.failure?.kind,
+    'REPEATED_TOOL_FAILURE',
+    'the failure of a call the operator never asked for is not the outcome of a turn that holds observed evidence',
+  );
+  assert.match(
+    out.reply,
+    /REPEATED_TOOL_FAILURE|ANSWER_NOT_PRODUCED/i,
+    'the failed call still stands and is still reported - the runtime does not hide it',
+  );
+  assert.doesNotMatch(out.reply, /\bI (?:completed|succeeded|verified)\b/i, 'no false completion claim');
+});
+
+test('R3k: the runtime asks once more when a repeated tool failure left the model with no answer', async () => {
+  const chat = scriptChat([
+    toolCall('fs_read', { path: 'E:/home/state/senses.json' }),
+    toolCall('fs_read', { path: 'E:/home/state/device_state.json' }),
+    toolCall('fs_read', { path: 'E:/home/state/device_state.json' }),
+    '',
+    R3K_PARTIAL,
+  ]);
+  const exec = scriptExec((name, args) => (
+    String(args?.path || '').includes('device_state')
+      ? { ok: false, error: 'ENOENT: no such file or directory' }
+      : { ok: true, result: { text: '{"voice":{"voice_profile":"Microsoft David Desktop"}}' } }
+  ));
+
+  const out = await residentTurn(R3K_QUESTION, opts({ chat, invoke: exec, maxTools: 4 }));
+
+  assert.equal(out.reply, R3K_PARTIAL, 'the operator gets the answer the turn already held');
+  assert.equal(out.data?.failure, null, 'a recovered answer carries no failure class');
+  assert.ok(chat.calls() <= 8, `the loop must stay bounded (saw ${chat.calls()} model calls)`);
+});
+
+test('R3k: a repeated tool failure with NO observed evidence still reports the failure', async () => {
+  // The must-not-fire side: nothing was observed, so there is no answer the
+  // turn already holds. The failure is the only outcome that happened, and the
+  // runtime must not ask a model to answer from nothing.
+  const chat = scriptChat([
+    toolCall('fs_read', { path: 'E:/home/missing.json' }),
+    toolCall('fs_read', { path: 'E:/home/missing.json' }),
+    '',
+  ]);
+  const exec = scriptExec({ ok: false, error: 'ENOENT: no such file or directory' });
+
+  const out = await residentTurn(
+    'Use the fs_read tool to read E:/home/missing.json and tell me what it says.',
+    opts({ chat, invoke: exec, maxTools: 3 }),
+  );
+
+  assert.equal(
+    failureKind(out.reply),
+    'REPEATED_TOOL_FAILURE',
+    'with no observed evidence the failure is the outcome of the turn',
+  );
+  assert.doesNotMatch(out.reply, /\bI (?:completed|succeeded|verified)\b/i);
+});
+
+test('R3k: a resource limit is still a limit - a repeated tool failure never hides one', async () => {
+  // A limit is a genuine boundary: the turn ran out of budget, and the limit is
+  // the truthful outcome. The new re-ask must not paper over it.
+  const chat = scriptChat([
+    toolCall('fs_read', { path: 'E:/home/state/senses.json' }),
+    toolCall('fs_read', { path: 'E:/home/state/device_state.json' }),
+    toolCall('fs_read', { path: 'E:/home/state/device_state.json' }),
+    '',
+  ]);
+  const exec = scriptExec((name, args) => (
+    String(args?.path || '').includes('device_state')
+      ? { ok: false, error: 'ENOENT: no such file or directory' }
+      : { ok: true, result: { text: 'ok' } }
+  ));
+
+  const out = await residentTurn(R3K_QUESTION, opts({ chat, invoke: exec, maxTools: 1 }));
+
+  assert.doesNotMatch(
+    out.reply,
+    /ANSWER_NOT_PRODUCED/i,
+    'a turn that ran out of tool budget reports the limit, not a missing answer',
+  );
+});
