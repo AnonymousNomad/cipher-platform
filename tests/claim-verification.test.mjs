@@ -220,3 +220,58 @@ test('R3: the rejected claim is recorded in the turn evidence', async () => {
   assert.equal(out.data.claim_rejection.refused_error, 'PROJECT_NOT_ASSIGNED');
   assert.match(out.data.claim_rejection.sentence, /I checked E:\/notes\.txt/);
 });
+
+// ---------------------------------------------------------------------------
+// R3f - A DISCARDED REPLY IS EVIDENCE
+//
+// The acceptance case `creative-novel` failed 10 of 28 independent stored runs,
+// always as NO_TOOL_RESULT: the model wrote the story, the runtime discarded
+// it, and the operator received a dead end instead. Because the discarded
+// reply was thrown away entirely, the guard clause that rejected it was
+// UNKNOWN - the defect was visible only as an unexplained failure rate.
+//
+// These tests lock the enabling change: the discarded reply is RETAINED as
+// evidence (with the flags the product itself computed), and it is still NEVER
+// published to the operator.
+// ---------------------------------------------------------------------------
+
+test('R3f: a discarded reply is retained as evidence and is NEVER published', async () => {
+  // The request needs no capability, so the operator asked for prose. The prose
+  // carries a manufactured-result phrase, the guard rejects it, and the runtime
+  // must keep the rejected text so the cause is measurable.
+  const discarded = 'The archive held 2,048 bytes and the file written was intact, '
+    + 'so the checksum matched before the Jedi fell.';
+  const chat = scriptChat([discarded]);
+
+  const out = await residentTurn(
+    'help me write a novel star wars fan based on the jedi order falling to the dark side',
+    opts({ chat }),
+  );
+
+  assert.notEqual(out.reply, discarded, 'the discarded wording is never the operator-facing answer');
+  assert.doesNotMatch(out.reply, /2,048 bytes/, 'the discarded wording is not published');
+  assert.ok(out.data.discarded_reply, 'the evidence retains the discarded reply');
+  assert.match(out.data.discarded_reply.reply, /2,048 bytes/, 'the evidence holds the exact discarded text');
+  assert.equal(out.data.discarded_reply.needs_tool, false, 'the request needed no capability');
+  assert.equal(
+    out.data.discarded_reply.flags.manufactured_result,
+    true,
+    'the evidence names the product predicate that rejected the reply',
+  );
+});
+
+test('R3f: a published answer leaves NO discarded reply in the evidence', async () => {
+  // The other half: the evidence must not fill up with replies that were never
+  // discarded, or it stops being evidence.
+  const answer = 'The Jedi Order fell because the dark side offered certainty, '
+    + 'and a certainty that never questions itself is the easiest thing to offer.';
+  const chat = scriptChat([answer]);
+
+  const out = await residentTurn(
+    'help me write a novel star wars fan based on the jedi order falling to the dark side',
+    opts({ chat }),
+  );
+
+  assert.equal(out.reply, answer, 'a legitimate answer is published unchanged');
+  assert.equal(out.data.discarded_reply, null, 'nothing was discarded, so the evidence stays empty');
+});

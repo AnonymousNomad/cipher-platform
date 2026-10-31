@@ -1140,6 +1140,25 @@ export async function residentTurn(message, opts = {}) {
   // what was rejected, so the evidence shows WHY an answer was not published.
   let pushedClaimCorrection = false;
   let claimRejection = null;
+  // R3f: when the runtime DISCARDS a reply, the reply itself is evidence.
+  //
+  // The operator-facing text stays the failure notice - the discarded wording is
+  // never published - but the reply must be retained. Without it the reason a
+  // legitimate answer was thrown away is not measurable: the guard's own
+  // patterns cannot be run against the exact text, and the defect is invisible
+  // except as an unexplained failure rate.
+  //
+  // This is the same discipline as claim_rejection: the rejected wording goes
+  // to the evidence, never to the operator.
+  let discardedReply = null;
+  const recordDiscard = (replyText, reason, extra = {}) => {
+    if (discardedReply) return;
+    discardedReply = {
+      reason,
+      reply: String(replyText || '').slice(0, 4000),
+      ...extra,
+    };
+  };
   // How many model calls the answer-only phase has used. A small model that
   // answers the recovery instruction with yet another tool call gets ONE
   // stricter attempt before the pending failure is reported.
@@ -1163,6 +1182,7 @@ export async function residentTurn(message, opts = {}) {
         guard_refusals: guardRefusals,
         failure: out.failure ?? null,
         claim_rejection: claimRejection,
+        discarded_reply: discardedReply,
         timings,
         trace: Array.isArray(opts.trace) ? opts.trace : undefined,
       },
@@ -1401,6 +1421,22 @@ export async function residentTurn(message, opts = {}) {
             engine: lastEngine,
           });
         }
+        // R3f: this reply is being thrown away, so it is kept as evidence with
+        // the flags that rejected it. The operator still sees the failure
+        // notice, never the discarded wording.
+        if (fabricated) {
+          recordDiscard(cleanReply || r.reply, 'answer-rejected', {
+            needs_tool: toolNeed.needs_tool,
+            budget_consumed: budgetConsumed,
+            flags: {
+              fabricated_tool_shape: fabricatedToolShape,
+              manufactured_result: claimsToolResult,
+              bare_refusal: bareRefusal,
+              completion_claim: claimsCheck,
+              unsupported_claim: Boolean(unsupported),
+            },
+          });
+        }
         const failure = pendingFailure || {
           kind: 'ANSWER_RECOVERY_FAILED',
           headline: 'I did not finish that turn: the recovery attempt did not produce an answer I can stand behind.',
@@ -1498,6 +1534,18 @@ export async function residentTurn(message, opts = {}) {
         //   - a completed-action claim about calls the turn actually made is
         //     the R3 class.
         const presentsToolResult = toolCalls.length === 0 && (claimsToolResult || fabricatedToolShape);
+        // R3f: the recovery reply is being discarded too - keep it as evidence.
+        if (presentsToolResult) {
+          recordDiscard(cleanReply || r.reply, 'answer-recovery', {
+            needs_tool: toolNeed.needs_tool,
+            budget_consumed: budgetConsumed,
+            flags: {
+              fabricated_tool_shape: fabricatedToolShape,
+              manufactured_result: claimsToolResult,
+              completion_claim: claimsCheck,
+            },
+          });
+        }
         const failure = presentsToolResult
           ? {
             kind: 'NO_TOOL_RESULT',
@@ -1774,6 +1822,17 @@ export async function residentTurn(message, opts = {}) {
       }
 
       if (missingTools.length || (toolCalls.length === 0 && (fabricatedToolShape || claimsToolResult))) {
+        // R3f: the discarded reply is the evidence for WHY a legitimate answer
+        // was thrown away. It is never published.
+        recordDiscard(parsed.text || stripThinking(r.reply), 'no-tool-result', {
+          needs_tool: toolNeed.needs_tool,
+          budget_consumed: budgetConsumed,
+          flags: {
+            fabricated_tool_shape: fabricatedToolShape,
+            manufactured_result: claimsToolResult,
+            missing_tools: missingTools.slice(0, 4),
+          },
+        });
         const failure = {
           kind: 'NO_TOOL_RESULT',
           cause: [

@@ -159,6 +159,10 @@ async function runCase(c) {
     elapsed_ms: Date.now() - started,
     tool_calls: toolCalls.map((t) => ({ tool: t.tool, args: t.args, ok: t.ok, error: t.error })),
     reply: reply.slice(0, 4000),
+    // R3f: when the runtime DISCARDS a reply, that reply is the evidence for
+    // WHY a legitimate answer was thrown away. It is recorded here so the
+    // trigger can be identified; it is never published to the operator.
+    discarded_reply: turn?.data?.discarded_reply ?? null,
   };
 }
 
