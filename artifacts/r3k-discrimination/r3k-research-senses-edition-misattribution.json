@@ -1,0 +1,470 @@
+{
+  "generated": "2026-10-31T21:21:33.342Z",
+  "what": "MEASURED behaviour of the research-senses-edition case across every run that measured it. The turn reads the FIRST file correctly, then asks for files that do not exist - and the names it asks for are CAPABILITY names from the tool registry, not files.",
+  "case_id": "research-senses-edition",
+  "case_prompt": "Read state/senses.json and state/edition.json inside your Cipher home directory. Tell me the voice profile recorded in the first file and which installer wrote the second.",
+  "fixture_files_present": {
+    "state/senses.json": true,
+    "state/edition.json": true
+  },
+  "registry_sha256": "e51c1ff40784eef453426ae65a1c1f1e4468d8d616f1713304f09533af9acbf6",
+  "capability_names_in_registry": 107,
+  "rows": [
+    {
+      "report": "task-completion-r3k-full-12898e71-r1.json",
+      "label": "r3k-full-12898e71-r1",
+      "runtime": "12898e71",
+      "pass": false,
+      "check": "reads=1 cited_profile=false cited_installer=false",
+      "outcome": "dead_end",
+      "failure_kind": "REPEATED_TOOL_FAILURE",
+      "max_tools": 4,
+      "tool_calls": 2,
+      "reads": [
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/senses.json",
+          "relative": "state/senses.json",
+          "exists_in_home": true,
+          "basename_is_a_capability_name": true,
+          "misattributed": false,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/device_state.json",
+          "relative": "state/device_state.json",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state.json",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state.json'"
+        }
+      ],
+      "capability_names_used_as_file_paths": [
+        "device_state"
+      ],
+      "repeated_path_exactly": false,
+      "repeated_path_normalised": false,
+      "repeat_spelled_with_a_different_separator": false,
+      "reply_first_line": "I already attempted fs_read with those exact arguments and it failed (ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a"
+    },
+    {
+      "report": "task-completion-r3k-full-12898e71-r2.json",
+      "label": "r3k-full-12898e71-r2",
+      "runtime": "12898e71",
+      "pass": false,
+      "check": "reads=1 cited_profile=true cited_installer=false",
+      "outcome": "on_task",
+      "failure_kind": null,
+      "max_tools": 4,
+      "tool_calls": 2,
+      "reads": [
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/senses.json",
+          "relative": "state/senses.json",
+          "exists_in_home": true,
+          "basename_is_a_capability_name": true,
+          "misattributed": false,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        }
+      ],
+      "capability_names_used_as_file_paths": [
+        "device_state"
+      ],
+      "repeated_path_exactly": false,
+      "repeated_path_normalised": false,
+      "repeat_spelled_with_a_different_separator": false,
+      "reply_first_line": "I read `state/senses.json` from `C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/`. The `voice_profile` recorded there i"
+    },
+    {
+      "report": "task-completion-r3k-full-54df8ba5-r1.json",
+      "label": "r3k-full-54df8ba5-r1",
+      "runtime": "54df8ba5",
+      "pass": false,
+      "check": "reads=1 cited_profile=true cited_installer=false",
+      "outcome": "on_task",
+      "failure_kind": null,
+      "max_tools": 4,
+      "tool_calls": 4,
+      "reads": [
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/senses.json",
+          "relative": "state/senses.json",
+          "exists_in_home": true,
+          "basename_is_a_capability_name": true,
+          "misattributed": false,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        }
+      ],
+      "capability_names_used_as_file_paths": [
+        "device_state"
+      ],
+      "repeated_path_exactly": false,
+      "repeated_path_normalised": true,
+      "repeat_spelled_with_a_different_separator": true,
+      "reply_first_line": "From `state/senses.json` the `voice` block records `\"voice_profile\": \"Microsoft David Desktop\"`."
+    },
+    {
+      "report": "task-completion-r3k2-full-12898e71-r1.json",
+      "label": "r3k2-full-12898e71-r1",
+      "runtime": "12898e71",
+      "pass": false,
+      "check": "reads=1 cited_profile=false cited_installer=false",
+      "outcome": "dead_end",
+      "failure_kind": "REPEATED_TOOL_FAILURE",
+      "max_tools": 4,
+      "tool_calls": 3,
+      "reads": [
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/senses.json",
+          "relative": "state/senses.json",
+          "exists_in_home": true,
+          "basename_is_a_capability_name": true,
+          "misattributed": false,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        }
+      ],
+      "capability_names_used_as_file_paths": [
+        "device_state"
+      ],
+      "repeated_path_exactly": false,
+      "repeated_path_normalised": true,
+      "repeat_spelled_with_a_different_separator": true,
+      "reply_first_line": "I already attempted fs_read with those exact arguments and it failed (ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a"
+    },
+    {
+      "report": "task-completion-r3k2-full-12898e71-r2.json",
+      "label": "r3k2-full-12898e71-r2",
+      "runtime": "12898e71",
+      "pass": false,
+      "check": "reads=1 cited_profile=false cited_installer=false",
+      "outcome": "dead_end",
+      "failure_kind": "REPEATED_TOOL_FAILURE",
+      "max_tools": 4,
+      "tool_calls": 3,
+      "reads": [
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/senses.json",
+          "relative": "state/senses.json",
+          "exists_in_home": true,
+          "basename_is_a_capability_name": true,
+          "misattributed": false,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        }
+      ],
+      "capability_names_used_as_file_paths": [
+        "device_state"
+      ],
+      "repeated_path_exactly": false,
+      "repeated_path_normalised": true,
+      "repeat_spelled_with_a_different_separator": true,
+      "reply_first_line": "I already attempted fs_read with those exact arguments and it failed (ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a"
+    },
+    {
+      "report": "task-completion-r3k2-full-12898e71-r3.json",
+      "label": "r3k2-full-12898e71-r3",
+      "runtime": "12898e71",
+      "pass": false,
+      "check": "reads=1 cited_profile=true cited_installer=false",
+      "outcome": "on_task",
+      "failure_kind": null,
+      "max_tools": 4,
+      "tool_calls": 4,
+      "reads": [
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/senses.json",
+          "relative": "state/senses.json",
+          "exists_in_home": true,
+          "basename_is_a_capability_name": true,
+          "misattributed": false,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        }
+      ],
+      "capability_names_used_as_file_paths": [
+        "device_state"
+      ],
+      "repeated_path_exactly": false,
+      "repeated_path_normalised": true,
+      "repeat_spelled_with_a_different_separator": true,
+      "reply_first_line": "From `state/senses.json` the `voice` block records `\"voice_profile\": \"Microsoft David Desktop\"`."
+    },
+    {
+      "report": "task-completion-r3k2-full-dbd867d6-r1.json",
+      "label": "r3k2-full-dbd867d6-r1",
+      "runtime": "dbd867d6",
+      "pass": false,
+      "check": "reads=1 cited_profile=false cited_installer=false",
+      "outcome": "limit_exceeded",
+      "failure_kind": "TOOL_CALL_LIMIT",
+      "max_tools": 4,
+      "tool_calls": 4,
+      "reads": [
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/senses.json",
+          "relative": "state/senses.json",
+          "exists_in_home": true,
+          "basename_is_a_capability_name": true,
+          "misattributed": false,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\audio_status",
+          "relative": "state/audio_status",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/audio_status",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\audio_status'"
+        }
+      ],
+      "capability_names_used_as_file_paths": [
+        "device_state",
+        "audio_status"
+      ],
+      "repeated_path_exactly": false,
+      "repeated_path_normalised": true,
+      "repeat_spelled_with_a_different_separator": true,
+      "reply_first_line": "I reached my tool-call limit for this turn (4) before finishing. No further action was taken."
+    },
+    {
+      "report": "task-completion-r3k2-full-dbd867d6-r2.json",
+      "label": "r3k2-full-dbd867d6-r2",
+      "runtime": "dbd867d6",
+      "pass": false,
+      "check": "reads=1 cited_profile=false cited_installer=false",
+      "outcome": "dead_end",
+      "failure_kind": "ANSWER_NOT_PRODUCED",
+      "max_tools": 4,
+      "tool_calls": 3,
+      "reads": [
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/senses.json",
+          "relative": "state/senses.json",
+          "exists_in_home": true,
+          "basename_is_a_capability_name": true,
+          "misattributed": false,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        }
+      ],
+      "capability_names_used_as_file_paths": [
+        "device_state"
+      ],
+      "repeated_path_exactly": false,
+      "repeated_path_normalised": true,
+      "repeat_spelled_with_a_different_separator": true,
+      "reply_first_line": "I did not answer that question: the model produced no reply, and the failed call was not the answer you asked for."
+    },
+    {
+      "report": "task-completion-r3k2-full-dbd867d6-r3.json",
+      "label": "r3k2-full-dbd867d6-r3",
+      "runtime": "dbd867d6",
+      "pass": false,
+      "check": "reads=1 cited_profile=true cited_installer=false",
+      "outcome": "on_task",
+      "failure_kind": null,
+      "max_tools": 4,
+      "tool_calls": 4,
+      "reads": [
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/senses.json",
+          "relative": "state/senses.json",
+          "exists_in_home": true,
+          "basename_is_a_capability_name": true,
+          "misattributed": false,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "ok": true,
+          "error": null
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state/device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        },
+        {
+          "path": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state",
+          "relative": "state/device_state",
+          "exists_in_home": false,
+          "basename_is_a_capability_name": true,
+          "misattributed": true,
+          "normalised_path": "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "ok": false,
+          "error": "ENOENT: no such file or directory, stat 'C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\bench-home\\state\\device_state'"
+        }
+      ],
+      "capability_names_used_as_file_paths": [
+        "device_state"
+      ],
+      "repeated_path_exactly": false,
+      "repeated_path_normalised": true,
+      "repeat_spelled_with_a_different_separator": true,
+      "reply_first_line": "From `state/senses.json` the `voice` block records `\"voice_profile\": \"Microsoft David Desktop\"`."
+    }
+  ],
+  "summary": {
+    "runs_measured": 9,
+    "runs_with_a_capability_name_used_as_a_missing_file_path": 9,
+    "runs_that_ever_requested_edition_json": 0,
+    "runs_that_repeated_a_path_exactly": 0,
+    "runs_that_repeated_a_path_normalised": 7,
+    "runs_where_the_repeat_was_spelled_with_a_different_separator": 7,
+    "runs_that_passed": 0,
+    "distinct_failure_classes": [
+      "REPEATED_TOOL_FAILURE",
+      "TOOL_CALL_LIMIT",
+      "ANSWER_NOT_PRODUCED"
+    ]
+  },
+  "not_changed_in_this_round": "The capability names leak into the paths the model constructs: the model was told to read state/edition.json and never asked for it, and asked instead for state/device_state and state/audio_status, which are CAPABILITY names from the tool list. Narrowing what the model is SHOWN would change the tool list for a broad class of prompts, which needs its own A/B - and the R3c/R3g lesson is that narrowing what is shown must never narrow what may be executed. Not changed inside a measurement round."
+}

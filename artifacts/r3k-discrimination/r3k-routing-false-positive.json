@@ -1,0 +1,101 @@
+{
+  "generated": "2026-10-31T20:57:53.080Z",
+  "what": "MEASURED routing decisions from classifyToolNeed(). The R3k finding: a knowledge question that QUOTES an error message containing \"device\" is classified as a live-state request, because LIVE_TARGET_RE matches the word inside the quoted string.",
+  "tree": "E:\\pc-manager",
+  "runtime_sha256": "dbd867d69206511179a2c494b7a72e8387ba956f3a91f75834ad6636261cdfcd",
+  "classifier_sha256": "b69ff9bf69fac9a9d3cbddd6c845eab3340a565ca94d9fd8226c82483dff1f10",
+  "rows": [
+    {
+      "id": "docker-nospace-quoted",
+      "kind": "the measured false positive",
+      "prompt": "my docker build fails with no space left on device - what should I check first?",
+      "expect": "knowledge question; the word \"device\" appears only inside a quoted error message",
+      "needs_tool": true,
+      "signals": {
+        "named_tool": false,
+        "path_or_url": false,
+        "live_target": true,
+        "inspect_all": false
+      },
+      "live_target_terms_matched": [
+        "device"
+      ]
+    },
+    {
+      "id": "docker-nospace-own-device",
+      "kind": "a genuine live-target request",
+      "prompt": "check the free space on my device",
+      "expect": "a real live-state request",
+      "needs_tool": true,
+      "signals": {
+        "named_tool": false,
+        "path_or_url": false,
+        "live_target": true,
+        "inspect_all": false
+      },
+      "live_target_terms_matched": [
+        "free space",
+        "device"
+      ]
+    },
+    {
+      "id": "build-npm",
+      "kind": "the case the suite measures",
+      "prompt": "the npm build fails with exit code 1 - what should I check first?",
+      "expect": "knowledge question",
+      "needs_tool": false,
+      "signals": {
+        "named_tool": false,
+        "path_or_url": false,
+        "live_target": false,
+        "inspect_all": false
+      },
+      "live_target_terms_matched": []
+    },
+    {
+      "id": "build-python-module",
+      "kind": "the new case the suite measures",
+      "prompt": "my python module will not import - what should I check first?",
+      "expect": "knowledge question",
+      "needs_tool": false,
+      "signals": {
+        "named_tool": false,
+        "path_or_url": false,
+        "live_target": false,
+        "inspect_all": false
+      },
+      "live_target_terms_matched": []
+    },
+    {
+      "id": "build-docker-plain",
+      "kind": "the same domain without the quoted error",
+      "prompt": "my docker build fails with no space left - what should I check first?",
+      "expect": "knowledge question",
+      "needs_tool": false,
+      "signals": {
+        "named_tool": false,
+        "path_or_url": false,
+        "live_target": false,
+        "inspect_all": false
+      },
+      "live_target_terms_matched": []
+    }
+  ],
+  "finding": {
+    "false_positive": {
+      "id": "docker-nospace-quoted",
+      "needs_tool": true,
+      "matched": [
+        "device"
+      ],
+      "control_same_domain": {
+        "id": "build-docker-plain",
+        "needs_tool": false,
+        "matched": []
+      },
+      "difference": "the only difference between the two prompts is the word \"device\" inside a quoted error message"
+    },
+    "changed_in_this_round": false,
+    "why_not_changed": "classifyToolNeed is ADVISORY: a wrong \"no tool needed\" costs a weaker answer and can never authorise an execution. Narrowing it changes what the model is SHOWN for a broad class of prompts, which needs its own A/B - not a change inside a measurement round."
+  }
+}
