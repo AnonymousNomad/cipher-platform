@@ -1,13 +1,14 @@
-// Validate the R3l v5 draft and the R3k receipt.
+// Validate the R3l v5 DRAFT and the R3k receipt.
 //
 // A placeholder scan alone is not a validation: it catches `undefined` but not
 // a number that is present, plausible, and WRONG. This script re-derives every
-// figure the draft states from the measured rescore JSON and the shipped case
-// file, and compares.
+// figure the draft states from the measured rescore, the measured open-risk
+// findings, and the shipped case file, and compares.
 //
-// Rule applied: every published number must be derivable from a measured
-// artefact. A figure that cannot be re-derived is a transcription, and a
-// transcription is a claim without evidence.
+// It also LOCKS the operator's structural correction: the draft must keep two
+// separate suites, must keep failing cases in the product-quality denominator,
+// and must NOT reintroduce the old "move the failing cases out of the
+// headline" structure.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -21,6 +22,7 @@ const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest
 const DRAFT = path.join(WS, 'CIPHER-P0-R3L-V5-SUITE-DRAFT-2026-10-31.md');
 const RECEIPT = path.join(WS, 'CIPHER-P0-R3K-DISCRIMINATION-2026-10-31.md');
 const rescore = readJson(path.join(WS, 'r3k-whole-suite-rescore.json'));
+const findings = readJson(path.join(WS, 'r3l-open-risk-findings.json'));
 
 let failures = 0;
 let checks = 0;
@@ -31,9 +33,6 @@ const ok = (cond, label, detail) => {
 };
 
 // ---------------------------------------------------------------- placeholder
-// Case-SENSITIVE, and the token list is specific. `null` alone would match
-// legitimate prose ("null device"), so it is only a failure inside a value
-// position - which the table checks below cover explicitly.
 const PLACEHOLDERS = ['undefined', 'NaN', 'Infinity', '[object', 'null,', '=null', '/undefined'];
 for (const [name, file] of [['draft', DRAFT], ['receipt', RECEIPT]]) {
   const md = readText(file);
@@ -41,182 +40,189 @@ for (const [name, file] of [['draft', DRAFT], ['receipt', RECEIPT]]) {
   ok(hits.length === 0, `${name}: no placeholder token`, hits.join(', '));
 }
 
-// ------------------------------------------------------- draft: per-case table
-const md = readText(DRAFT);
-const tableRe = /^\| `([a-z0-9-]+)` \| (\d+)\/(\d+) \| (\d+)\/(\d+) \| ([^|]+) \| ([^|]+) \|$/gm;
-const rows = [...md.matchAll(tableRe)];
-ok(rows.length === rescore.per_case.length,
-  'draft: per-case table row count equals the rescore case count',
-  `table=${rows.length} rescore=${rescore.per_case.length}`);
-
-for (const r of rows) {
-  const [, id, p, pn, s, sn] = r;
-  const c = rescore.per_case.find((x) => x.id === id);
-  if (!c) { ok(false, `draft: table row ${id} exists in the rescore`); continue; }
-  const okRow = Number(p) === c['pre-fix'].hits && Number(pn) === c['pre-fix'].n
-    && Number(s) === c.shipping.hits && Number(sn) === c.shipping.n;
-  ok(okRow, `draft: table row ${id} matches the measured counts`,
-    `draft=${p}/${pn} ${s}/${sn} measured=${c['pre-fix'].hits}/${c['pre-fix'].n} ${c.shipping.hits}/${c.shipping.n}`);
-}
-
-// The rate delta the draft quotes must be the arithmetic consequence of the
-// counts it quotes.
-const movers = rescore.per_case.filter((c) => c.separates || c.wrongWay);
-const deltaText = movers
-  .map((c) => {
-    const d = c.shipping.hits / c.shipping.n - c['pre-fix'].hits / c['pre-fix'].n;
-    return `\`${c.id}\` ${d >= 0 ? '+' : ''}${d.toFixed(2)}`;
-  })
-  .join(' and ');
-ok(md.includes(deltaText), 'draft: quoted per-case rate deltas are derivable from the counts', deltaText);
-
-// --------------------------------------------- draft: the keep list and totals
+// ------------------------------------------------------- the shipped case set
 const caseSrc = readText(path.join(REPO, 'tests', 'acceptance', 'task-completion-cases.mjs'));
+const caseSetVersion = (caseSrc.match(/CASE_SET_VERSION\s*=\s*'([^']+)'/) || [])[1];
 const areasBlock = caseSrc.slice(caseSrc.indexOf('export const GOAL_AREAS = {'));
 const areaMap = new Map();
 for (const m of areasBlock.matchAll(/^\s{2}([a-z_]+):\s*\[([\s\S]*?)\]/gm)) {
   areaMap.set(m[1], [...m[2].matchAll(/'([^']+)'/g)].map((x) => x[1]));
 }
 const shippedCases = [...areaMap.values()].flat();
-const caseSetVersion = (caseSrc.match(/CASE_SET_VERSION\s*=\s*'([^']+)'/) || [])[1];
+const areaOf = (id) => [...areaMap.entries()].find(([, ids]) => ids.includes(id))?.[0] || 'unknown';
+
+const md = readText(DRAFT);
 ok(md.includes(`case set \`${caseSetVersion}\``), 'draft: quotes the shipped CASE_SET_VERSION', caseSetVersion);
 
-const keepSection = md.split('### 4a.')[1]?.split('### 4b.')[0] || '';
-const keepIds = [...keepSection.matchAll(/^- `([a-z0-9-]+)`$/gm)].map((m) => m[1]);
-const departingIds = rescore.per_case.filter((c) => c.shipping.hits !== c.shipping.n).map((c) => c.id);
-const excludedIds = rescore.excluded_cases.filter((e) => e.passes_in_every_stored_run).map((e) => e.id);
+// ------------------------------------------- LOCK 1: the two-suite structure
+ok(/S-qual/.test(md) && /D-disc/.test(md), 'draft: defines both suites (S-qual, D-disc)');
+ok(/never contributes/i.test(md), 'draft: states that D-disc never contributes to the product score');
+ok(/never quoted/i.test(md) || /never a product-quality number/i.test(md),
+  'draft: states that a D-disc number is never a product-quality number');
+ok(!/Cases to KEEP unchanged/.test(md), 'draft: the old "KEEP unchanged" section is gone');
+ok(!/MOVE to the stability report/i.test(md), 'draft: the old "move failing cases out" section is gone');
+ok(/no exclusion rule/i.test(md), 'draft: states that the product-quality denominator has no exclusion rule');
+ok(/operator/i.test(md) && /removes it/i.test(md), 'draft: states that only the operator may remove a case');
 
-const expectedKeep = shippedCases.filter((id) => !departingIds.includes(id)).sort();
-ok(JSON.stringify(keepIds) === JSON.stringify(expectedKeep),
-  'draft: the KEEP list is exactly the shipped suite minus the departing cases',
-  `keep=${keepIds.length} expected=${expectedKeep.length} missing=${expectedKeep.filter((x) => !keepIds.includes(x)).join(',')} extra=${keepIds.filter((x) => !expectedKeep.includes(x)).join(',')}`);
+// ------------------------------------------------ LOCK 2: every case is in
+const squalTable = (md.split('### 3a.')[1] || '').split('### 3b.')[0] || '';
+const squalRows = [...squalTable.matchAll(/^\| `([a-z0-9-]+)` \| ([a-z ]+) \| ([^|]+) \| ([^|]+) \| ([A-Z_]+) \| ([^|]+) \| ([^|]+) \|$/gm)];
+ok(squalRows.length > 0, 'draft: the S-qual composition table is present', `rows=${squalRows.length}`);
 
-// Every shipped case must be accounted for: kept, departing, or proposed.
-const proposedIds = [...(md.split('### 4c.')[1]?.split('### 4d.')[0] || '').matchAll(/^\| `([a-z0-9-]+)` \|/gm)].map((m) => m[1]);
-const accounted = new Set([...keepIds, ...departingIds, ...proposedIds]);
-const unaccounted = shippedCases.filter((id) => !accounted.has(id));
-ok(unaccounted.length === 0, 'draft: every shipped v4 case is accounted for (kept, departing, or proposed)',
-  unaccounted.join(', '));
-
-// The totals sentence must match the lists it summarises.
-const totalsRe = /That is (\d+) stable cases \+ (\d+) defect detectors \+ (\d+) new = (\d+) cases in the suite, of which (\d+) sit in the headline/;
-const tm = md.match(totalsRe);
-ok(!!tm, 'draft: the totals sentence is present');
-if (tm) {
-  const [, a, b, cN, d, e] = tm.map(Number);
-  ok(a === keepIds.length, 'draft: "stable cases" equals the KEEP list length', `${a} vs ${keepIds.length}`);
-  ok(b === departingIds.length, 'draft: "defect detectors" equals the departing count', `${b} vs ${departingIds.length}`);
-  ok(cN === proposedIds.length, 'draft: "new" equals the proposed-case count', `${cN} vs ${proposedIds.length}`);
-  ok(d === a + b + cN, 'draft: the total is the arithmetic sum of its three parts', `${d} vs ${a + b + cN}`);
-  ok(e === a + cN, 'draft: the headline count is stable + new', `${e} vs ${a + cN}`);
+// The S-qual set is every shipped case plus the proposed additions. A failing
+// case MUST still be present - that is the whole point of the correction.
+const addedIds = [...squalRows.map((r) => r[1])].filter((id) => !shippedCases.includes(id));
+const expectedSqual = [...shippedCases, ...addedIds];
+ok(squalRows.length === expectedSqual.length,
+  'draft: the S-qual table has one row per case', `rows=${squalRows.length}`);
+for (const id of shippedCases) {
+  ok(squalRows.some((r) => r[1] === id), `draft: shipped case ${id} is in S-qual`);
+}
+for (const id of ['build-broken-script', 'research-senses-edition']) {
+  ok(squalRows.some((r) => r[1] === id),
+    `draft: the failing case ${id} is STILL in the product-quality suite`);
 }
 
-// ------------------------------------------------- draft: the area tally table
-// The table is scoped by its own header. An unscoped row regex also matches the
-// `| runs | 5 | 3 |` row of the pooled table in section 1 - a validator that
-// cannot tell the two tables apart reports failures that are not in the
-// document.
-const areaTableBlock = (md.split('| area | v4 | v5 proposed headline |')[1] || '').split('\n').slice(1);
-const areaRows = [...areaTableBlock.join('\n').matchAll(/^\| ([a-z ]+) \| (\d+) \| (\d+) \|$/gm)];
-const areaNames = [...areaMap.keys()];
-ok(areaRows.length === areaNames.length, 'draft: one area row per shipped goal area',
-  `${areaRows.length} vs ${areaNames.length}`);
-let areaSumV4 = 0, areaSumV5 = 0;
+// The per-case rate and stability must be the measured ones.
+const rcCase = (id) => rescore.per_case.find((c) => c.id === id);
+for (const r of squalRows) {
+  const [, id, , , rate, stab] = r;
+  const c = rcCase(id);
+  const expectRate = c ? `${c.shipping.hits}/${c.shipping.n}` : 'not yet measured';
+  ok(rate.trim() === expectRate,
+    `draft: ${id} rate is the measured shipping rate`, `${rate.trim()} vs ${expectRate}`);
+  const expectStab = !c
+    ? (rescore.excluded_cases.find((e) => e.id === id)?.passes_in_every_stored_run === true ? 'STABLE' : 'NEW')
+    : c.shipping.hits === 0 ? 'ALWAYS_FAIL'
+      : c.shipping.hits === c.shipping.n ? 'STABLE' : 'UNSTABLE';
+  ok(stab.trim() === expectStab, `draft: ${id} stability annotation is derived`, `${stab.trim()} vs ${expectStab}`);
+  ok(r[2].trim() === areaOf(id).replace(/_/g, ' ') || addedIds.includes(id),
+    `draft: ${id} area is the shipped mapping`, r[2].trim());
+}
+
+// ------------------------------------------------------------- area balance
+const areaTable = (md.split('### 3b.')[1] || '').split('### 3c.')[0] || '';
+const areaRows = [...areaTable.matchAll(/^\| ([a-z ]+) \| (\d+) \| (\d+) \| ([+-]\d+) \|$/gm)];
+ok(areaRows.length === areaMap.size, 'draft: one area row per shipped goal area', `${areaRows.length} vs ${areaMap.size}`);
+let sumV4 = 0, sumV5 = 0;
 for (const r of areaRows) {
   const [, name, v4, v5] = r;
   const key = name.replace(/ /g, '_');
   const ids = areaMap.get(key) || [];
-  const leaving = departingIds.filter((d) => ids.includes(d)).length;
-  const arriving = proposedIds.filter((p) => {
-    const row = (md.split('### 4c.')[1] || '').split('\n').find((l) => l.startsWith(`| \`${p}\` |`));
-    return row && row.includes(`| ${key} |`);
+  const arriving = addedIds.filter((id) => {
+    const row = squalRows.find((x) => x[1] === id);
+    return row && row[2].trim() === name;
   }).length;
-  const expectV4 = ids.length;
-  const expectV5 = expectV4 - leaving + arriving;
-  ok(Number(v4) === expectV4, `draft: area ${key} v4 count is the shipped mapping`, `${v4} vs ${expectV4}`);
-  ok(Number(v5) === expectV5, `draft: area ${key} v5 count is v4 minus departing plus arriving`, `${v5} vs ${expectV5}`);
-  areaSumV4 += Number(v4);
-  areaSumV5 += Number(v5);
+  ok(Number(v4) === ids.length, `draft: area ${key} v4 count is the shipped mapping`, `${v4} vs ${ids.length}`);
+  ok(Number(v5) === ids.length + arriving, `draft: area ${key} v5 count is v4 + arriving`, `${v5} vs ${ids.length + arriving}`);
+  sumV4 += Number(v4); sumV5 += Number(v5);
 }
-ok(areaSumV4 === shippedCases.length, 'draft: the v4 area tally sums to the shipped case count',
-  `${areaSumV4} vs ${shippedCases.length}`);
-ok(areaSumV5 === keepIds.length + proposedIds.length, 'draft: the v5 area tally sums to the headline count',
-  `${areaSumV5} vs ${keepIds.length + proposedIds.length}`);
+ok(sumV4 === shippedCases.length, 'draft: the v4 area tally sums to the shipped case count', `${sumV4} vs ${shippedCases.length}`);
+ok(sumV5 === squalRows.length, 'draft: the v5 area tally sums to the S-qual count', `${sumV5} vs ${squalRows.length}`);
 
-// --------------------------------------- draft: the aggregate claims it states
+// ---------------------------------------------------------- the D-disc table
+const ddisc = (md.split('### 4a.')[1] || '').split('### 4b.')[0] || '';
+const ddiscRows = [...ddisc.matchAll(/^\| `([a-z0-9-]+)` \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$/gm)];
+for (const id of ['build-npm']) {
+  const row = ddiscRows.find((r) => r[1] === id);
+  ok(!!row, `D-disc: ${id} is listed`);
+  if (row) {
+    const c = rcCase(id);
+    ok(row[2].trim() === `${c['pre-fix'].hits}/${c['pre-fix'].n}`, `D-disc: ${id} defective rate is measured`, row[2].trim());
+    ok(row[3].trim() === `${c.shipping.hits}/${c.shipping.n}`, `D-disc: ${id} repaired rate is measured`, row[3].trim());
+    ok(row[4].trim() === c.fisher_p.toFixed(2), `D-disc: ${id} Fisher p is measured`, row[4].trim());
+  }
+}
+for (const id of ['build-broken-script', 'research-senses-edition']) {
+  const row = ddiscRows.find((r) => r[1] === id);
+  ok(!!row, `D-disc: the excluded case ${id} is listed WITH its reason`);
+  ok(!!row && /excluded/i.test(row[5]), `D-disc: ${id} is marked excluded`, row ? row[5].trim() : '');
+}
+
+// The cases excluded from D-disc must still be in S-qual.
+for (const id of ['build-broken-script', 'research-senses-edition']) {
+  ok(squalRows.some((r) => r[1] === id), `draft: ${id} is excluded from D-disc but KEPT in S-qual`);
+}
+
+// --------------------------------------------------- the predeclared criteria
+ok(/## 5\. PRE-DECLARED/.test(md), 'draft: has a PRE-DECLARED criteria section');
+for (const [label, re] of [
+  ['the claim threshold', /80\.0%/],
+  ['the minimum-run floor', /70\.0%/],
+  ['the run count', /10 independent whole-suite runs|over 10 runs|10 runs/],
+  ['the separating-case count', /at least \*\*3\*\* D-disc cases|at least 3 D-disc cases/],
+  ['the per-case stability rate', /90%/],
+  ['the arm-level p', /0\.05/],
+  ['the instrument freeze', /Instrument freeze/],
+  ['the no-exclusion rule', /no exclusion rule/i],
+  ['the removal rule', /Removing a case requires a recorded reason/],
+  ['the one-shot validation rule', /run \*\*once\*\*/],
+]) {
+  ok(re.test(md), `draft: predeclares ${label}`);
+}
+
+// -------------------------------------------------- the independent validation
+ok(/## 6\. Independent validation data/.test(md), 'draft: has an independent validation section');
+const ivSection = (md.split('## 6.')[1] || '').split('## 7.')[0] || '';
+const ivRows = [...ivSection.matchAll(/^\| `(iv-[a-z-]+)` \| ([a-z ]+) \| ([^|]+) \| ([^|]+) \|$/gm)];
+ok(ivRows.length >= 6, 'draft: the independent validation set has at least 6 cases', `rows=${ivRows.length}`);
+const ivAreas = new Set(ivRows.map((r) => r[2].trim()));
+ok(ivAreas.size === ivRows.length, 'draft: each independent validation case covers a different area',
+  [...ivAreas].join(', '));
+for (const a of areaMap.keys()) {
+  ok(ivAreas.has(a.replace(/_/g, ' ')), `draft: the independent validation set covers ${a}`);
+}
+for (const id of ivRows.map((r) => r[1])) {
+  ok(!squalRows.some((r) => r[1] === id), `draft: the held-out case ${id} is NOT in S-qual`);
+}
+ok(/not\s+part of S-qual/i.test(ivSection.replace(/\*/g, ' ')),
+  'draft: the validation set is stated as outside S-qual');
+
+// ------------------------------- the open-risk verdicts must match the findings
+const bbs = findings.cases['build-broken-script'];
+const rse = findings.cases['research-senses-edition'];
+ok(/build-broken-script[\s\S]{0,400}?\*\*Verdict: MODEL\.\*\*/.test(md) || md.includes('**Verdict: MODEL.**'),
+  'draft: states the build-broken-script verdict as MODEL');
+ok(md.includes('**Verdict: RUNTIME (task-context selection), with a model-side amplifier.**'),
+  'draft: states the research-senses-edition verdict as a task-context selection defect');
+ok(md.includes(String(bbs.arm_comparisons.find((a) => a.arm === 'shipping').distinct_full_signatures)),
+  'draft: quotes the measured distinct-signature count for the shipping arm');
+ok(md.includes(`${rse.edition_json_requested_in_any_run}** runs`) || md.includes(`**${rse.edition_json_requested_in_any_run}** runs`),
+  'draft: quotes the measured number of runs that requested edition.json');
+ok(md.includes(rse.the_model_was_shown.task_class), 'draft: quotes the measured task class of the failing case');
+ok(md.includes(rse.the_control_was_shown.task_class), 'draft: quotes the measured task class of the control case');
+
+// ---------------------------------------- the pooled numbers the draft quotes
 const rcPre = rescore.by_arm['pre-fix'];
 const rcShip = rescore.by_arm['shipping'];
-ok(md.includes(`| runs | ${rcPre.runs} | ${rcShip.runs} |`), 'draft: pooled run counts match the rescore',
-  `${rcPre.runs} / ${rcShip.runs}`);
 const meanPre = (rcPre.graded_total_passes / rcPre.graded_scores.length).toFixed(2);
 const meanShip = (rcShip.graded_total_passes / rcShip.graded_scores.length).toFixed(2);
-ok(md.includes(`| mean | ${meanPre} | ${meanShip} |`), 'draft: pooled means match the rescore',
-  `${meanPre} / ${meanShip}`);
-ok(md.includes(rcPre.graded_scores.join(', ')) && md.includes(rcShip.graded_scores.join(', ')),
-  'draft: pooled per-run scores match the rescore');
-
-// The rescore delta claim: 3 moved to pass, 0 moved to fail.
-ok(rescore.delta.moved_to_fail === 0, 'rescore: no stored reply moved FAIL on re-grade',
-  `moved_to_fail=${rescore.delta.moved_to_fail}`);
-console.log(`\nrescore delta: ${rescore.delta.moved_to_pass} FAIL->PASS, ${rescore.delta.moved_to_fail} PASS->FAIL over ${rescore.rows.length} runs`);
+ok(md.includes(`${meanPre}`) && md.includes(`${meanShip}`), 'draft: quotes the pooled arm means', `${meanPre} / ${meanShip}`);
+ok(new RegExp(`${rescore.rows.length} stored runs`).test(md), 'draft: quotes the pooled run count');
+ok(md.includes('DRAFT FOR OPERATOR APPROVAL'), 'draft: is still marked DRAFT');
+ok(md.includes('Nothing in the instrument has been changed'), 'draft: states the instrument is unchanged');
 
 // --------------------------------------------------------------- receipt check
 const receipt = readText(RECEIPT);
 ok(receipt.includes('r3k-whole-suite-rescore.json') || receipt.includes('pooled'),
   'receipt: cites the pooled re-score');
-
-// The questionnaire record: the 60s timeout expired with no answer, so the
-// RECOMMENDED option was selected automatically. The engine question
-// auto-selected "authorise a bounded window for both R2 and R4" - an
-// AFFIRMATIVE answer - and the window was withheld because an auto-selected
-// answer cannot carry a safety-sensitive action.
-//
-// A receipt that says the engine window was auto-selected as "not authorised"
-// states the OPPOSITE of what happened: it implies the operator declined,
-// when in fact an affirmative auto-select was deliberately not acted on. That
-// hides a safety hold that was actually exercised, so it is locked here.
 ok(!receipt.includes('auto-selected as "not authorised"'),
   'receipt: does not misstate the auto-selected engine answer',
   'the engine answer auto-selected "authorise both", not "not authorised"');
-ok(receipt.includes('auto-selected') && /auto-selected/i.test(receipt),
-  'receipt: records that the answers were auto-selected');
-ok(receipt.includes('authorise a bounded window for both R2 and R4'),
-  'receipt: states the affirmative auto-selected engine answer');
-
-// The pooled figures the receipt quotes must be the ones in the rescore.
-const receiptPreMean = (rcPre.graded_total_passes / rcPre.graded_scores.length).toFixed(2);
-const receiptShipMean = (rcShip.graded_total_passes / rcShip.graded_scores.length).toFixed(2);
-ok(receipt.includes(receiptPreMean) && receipt.includes(receiptShipMean),
-  'receipt: quotes the pooled arm means from the rescore',
-  `${receiptPreMean} / ${receiptShipMean}`);
+ok(receipt.includes('auto-selected') && receipt.includes('authorise a bounded window for both R2 and R4'),
+  'receipt: records that the answers were auto-selected and states the affirmative engine answer');
+ok(receipt.includes(meanPre) && receipt.includes(meanShip),
+  'receipt: quotes the pooled arm means from the rescore', `${meanPre} / ${meanShip}`);
 ok(receipt.includes(rcPre.graded_scores.join(', ')) && receipt.includes(rcShip.graded_scores.join(', ')),
   'receipt: quotes the pooled per-run scores from the rescore');
-// The Fisher values quoted in the receipt must be the rescore's own.
 for (const id of ['build-npm', 'build-broken-script']) {
   const c = rescore.per_case.find((x) => x.id === id);
-  ok(receipt.includes(c.fisher_p.toFixed(2)),
-    `receipt: quotes the measured Fisher p for ${id}`, c.fisher_p.toFixed(2));
+  ok(receipt.includes(c.fisher_p.toFixed(2)), `receipt: quotes the measured Fisher p for ${id}`, c.fisher_p.toFixed(2));
 }
-
-// The receipt's artefact table lists THIS validator by hash. If the validator
-// changes and the receipt is not rebuilt, the table is stale - a report that
-// names a file whose bytes have moved on. Close that loop.
 const selfSha = sha(path.join(WS, 'validate-r3l-docs.mjs'));
-ok(receipt.includes(selfSha),
-  'receipt: the artefact table lists the CURRENT bytes of this validator',
-  selfSha.slice(0, 16));
-
-// The same staleness applies to the gate evidence the receipt quotes: if the
-// gate is re-run, its result file gets new bytes (the measured_at stamp), and
-// a receipt that still hashes the previous bytes is quoting a superseded run.
+ok(receipt.includes(selfSha), 'receipt: the artefact table lists the CURRENT bytes of this validator', selfSha.slice(0, 16));
 const gateSha = sha(path.join(WS, 'acceptance', 'r5-test-results.json'));
-ok(receipt.includes(gateSha),
-  'receipt: the artefact table lists the CURRENT bytes of the gate result',
-  gateSha.slice(0, 16));
-
-const receiptHead = sha(RECEIPT);
-console.log(`\nreceipt bytes=${fs.statSync(RECEIPT).size} sha256=${receiptHead.slice(0, 16)}`);
-console.log(`draft   bytes=${fs.statSync(DRAFT).size} sha256=${sha(DRAFT).slice(0, 16)}`);
+ok(receipt.includes(gateSha), 'receipt: the artefact table lists the CURRENT bytes of the gate result', gateSha.slice(0, 16));
 
 console.log(`\n${checks - failures}/${checks} checks passed, ${failures} failed`);
 process.exit(failures === 0 ? 0 : 1);

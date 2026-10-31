@@ -1,8 +1,8 @@
 # CIPHER — R3k: CAN THE SUITE TELL A BROKEN RUNTIME FROM A WORKING ONE?
 
-**Project:** `E:\pc-manager` — branch `main`, HEAD `485671a` (local, no remote configured)
+**Project:** `E:\pc-manager` — branch `main`, HEAD `e4b7462` (local, no remote configured)
 **Runtime measured (sha256 of `src/resident.mjs`):** `dbd867d69206511179a2c494b7a72e8387ba956f3a91f75834ad6636261cdfcd`
-**Measured:** 2026-10-31T22:00:55.879Z
+**Measured:** 2026-10-31T22:32:57.649Z
 **Round:** R3k — the round in which the perfect score was tested for whether it means anything.
 
 ---
@@ -227,7 +227,7 @@ verified byte-identical to the committed blob before anything is measured.
 **1 case(s) separate the two runtimes: `build-npm`.**
 
 - pre-fix runtime (f5ae8de): scores 19, 19, 20 — 0/3 = 0.0% perfect
-- shipping runtime (485671a): scores 20, 19, 19 — 0/3 = 0.0% perfect
+- shipping runtime (e4b7462): scores 20, 19, 19 — 0/3 = 0.0% perfect
 
 ### What separates the runtimes — and what the HEADLINE number does not
 
@@ -389,15 +389,15 @@ Neither the Cipher daemon nor the certified engine was restarted, and no model w
 
 ## 10. Repository state
 
+- e4b7462 docs: split the v5 evaluation into two suites, and classify the two open risks
+- bb0390d docs: strengthen the R3k finding with a pooled re-score, and correct the record
 - 485671a docs: add the R3l v5 suite DRAFT for operator approval
 - 43d3b30 docs: add the R3k discrimination receipt and its measured evidence
 - f8fc526 fix(acceptance): the new diagnosis checks must count CHECKS, not patterns
-- ec684d6 fix(resident): a tool failure notice must not replace an answer the turn already holds
-- 3636da8 fix(acceptance): the suite must be able to tell a broken runtime from a working one
 
 - remotes: (none) — nothing was pushed
 - untracked artefacts preserved: 35
-- tracked modifications outstanding: 3
+- tracked modifications outstanding: 0
 
 ## 11. What is NOT established
 
@@ -476,5 +476,5 @@ therefore line-ending independent; the artefact hashes below are content identit
 | `r3k-routing-false-positive.json` | 3522 | `687b02a19e047d90e319566ddac0851a68a352360ebb92471fbea488c87d58f7` |
 | `r3k-research-senses-edition-misattribution.json` | 23712 | `c88b3da83e4bde4ccc7b3ca5459ad190075c8461a64a3795f33f1b87de3f724d` |
 | `r3k-whole-suite-rescore.json` | 92068 | `4347dc52416bcccca13e8b2c154e0e0cf0dd2864b88f161b4ad1f8e637346516` |
-| `validate-r3l-docs.mjs` | 12710 | `da07789ef21aae4fe6a3d08783ef9cf73e2ed234a0d1ee3965d3631169e1568f` |
-| `r5-test-results.json` | 1435 | `e5e682f72199049e991df93238131647eb8c69e6662a7f3a61d01310da255be0` |
+| `validate-r3l-docs.mjs` | 13699 | `dc3d6fcab702917844b0fa37715fa5b551f42f8e9e3b0ce70ff2d0107ec89f21` |
+| `r5-test-results.json` | 1435 | `56c5b4769c517d4a88192856c81f379c8d6553450940341a73b68615ad887ad8` |
