@@ -17,6 +17,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
@@ -31,6 +33,71 @@ const OUT_DIR = path.resolve(flag('--out', path.join(os.tmpdir(), 'cipher-accept
 const HOME = path.resolve(flag('--home', path.join(OUT_DIR, 'bench-home')));
 
 const LABEL = flag('--label', 'task-completion');
+
+// ---------------------------------------------------------------------------
+// WHAT WAS MEASURED
+//
+// MEASURED (R3j): a report recorded only the tree PATH. Two runs of the same
+// suite, on two different commits, produced reports that were
+// indistinguishable - so the tree column of the receipt had to be HAND
+// ASSIGNED, and a stability run that reused a label silently OVERWROTE the
+// earlier run's score and reply. The evidence for the defect that started R3j
+// was destroyed by the instrument.
+//
+// A report must therefore say which runtime produced it. Three facts are
+// recorded:
+//   runtime_sha256 - sha256 of the tree's src/resident.mjs. This is the
+//                    GROUND TRUTH: it distinguishes two arms of an A/B even
+//                    when both arms sit under one commit, and it works for a
+//                    tree that is not a git repository at all.
+//   tree_commit    - the tree's HEAD, when the tree is a git work tree.
+//   tree_dirty     - whether that work tree had uncommitted changes, because a
+//                    dirty tree is not the commit it claims to be.
+//
+// A tree that is not a git repository is NOT an error: the A/B harness
+// measures a plain directory copy. It is recorded as null rather than guessed.
+function runtimeSha256(tree) {
+  const file = path.join(tree, 'src', 'resident.mjs');
+  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+
+function gitIn(tree, ...a) {
+  try {
+    return execFileSync('git', ['-C', tree, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return null;
+  }
+}
+
+function treeProvenance(tree) {
+  const commit = gitIn(tree, 'rev-parse', '--short', 'HEAD');
+  const status = gitIn(tree, 'status', '--porcelain');
+  return {
+    runtime_sha256: runtimeSha256(tree),
+    tree_commit: commit || null,
+    tree_dirty: status === null ? null : status.length > 0,
+  };
+}
+
+const PROVENANCE = treeProvenance(TREE);
+
+// The GRADER is part of the measurement.
+//
+// MEASURED (R3i): a check that did not recognise a correct reply scored it a
+// FAILURE, and a check that accepted a non-answer scored it a PASS. A score
+// is therefore a statement about the runtime AND the check that graded it.
+//
+// The case set and the outcome classifier are imported from THIS runner's own
+// directory, so they are the same for every --tree; the A/B varies the
+// runtime only, and holds the grader fixed. Recording the grader's hash makes
+// that explicit and makes a re-graded report distinguishable from an
+// ungraded one.
+function checksSha256() {
+  const files = ['task-completion-cases.mjs', 'outcome.mjs'].map((f) => path.join(HERE, f));
+  const h = crypto.createHash('sha256');
+  for (const f of files) h.update(fs.readFileSync(f)).update('\0');
+  return h.digest('hex');
+}
 
 // The instrument must measure the PRODUCT the operator actually gets.
 //
@@ -230,6 +297,8 @@ for (const r of rows) {
 const report = {
   label: LABEL,
   tree: TREE,
+  // What was measured. Without this a score cannot be attributed to a runtime.
+  ...PROVENANCE,
   home: HOME,
   engine: `http://127.0.0.1:${process.env.COVERT_PORT}`,
   model: 'LFM3-1.7B-Q4_K_M.gguf',
@@ -243,6 +312,12 @@ const report = {
     selection: ONLY.length ? ONLY : null,
     partial: ONLY.length > 0,
     scripted: SELECTED.filter((c) => Array.isArray(c.script)).map((c) => c.id),
+  },
+  // The grader that produced the pass/fail of every row above. A score is a
+  // statement about the runtime AND the check that graded it.
+  grader: {
+    checks_sha256: checksSha256(),
+    source: HERE,
   },
   // The budget this report was measured at, read from the tree. A score
   // without its budget is not a measurement.
@@ -266,6 +341,18 @@ const report = {
 };
 fs.mkdirSync(OUT_DIR, { recursive: true });
 const file = path.join(OUT_DIR, `task-completion-${LABEL}.json`);
+// MEASURED (R3j): a stability run that reused a label OVERWROTE the report of
+// an earlier run on a different tree, destroying the record of the failure
+// that started the round. A report is evidence; overwriting it silently is
+// indistinguishable from never having measured it. Overwrite only on request.
+if (fs.existsSync(file) && !args.includes('--force')) {
+  throw new Error(
+    'INSTRUMENT DEFECT GUARD: the report already exists and would be overwritten: ' + file +
+    '\nThe existing report measured runtime_sha256=' +
+    (() => { try { return JSON.parse(fs.readFileSync(file, 'utf8')).runtime_sha256 || '(none)'; } catch { return '(unreadable)'; } })() +
+    '\nUse a distinct --label, or pass --force to overwrite deliberately.'
+  );
+}
 fs.writeFileSync(file, JSON.stringify(report, null, 2));
 
 console.log('\n=== TASK-COMPLETION ACCEPTANCE ===');
