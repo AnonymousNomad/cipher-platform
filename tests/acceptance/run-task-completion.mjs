@@ -32,6 +32,28 @@ const HOME = path.resolve(flag('--home', path.join(OUT_DIR, 'bench-home')));
 
 const LABEL = flag('--label', 'task-completion');
 
+// The instrument must measure the PRODUCT the operator actually gets.
+//
+// The shipped resident defaults to a tool budget of 4 for a normal turn
+// (src/resident.mjs). An earlier version of this runner pinned 2 for the
+// general cases, so every live score was measured against a tighter budget
+// than the operator receives. That is a MEASUREMENT defect, not a product
+// change.
+//
+// The budget is READ FROM THE TREE BEING MEASURED, so the instrument cannot
+// silently drift from the product it measures. If the shipped default cannot
+// be found, the runner fails loudly rather than guessing.
+function shippedMaxTools(tree) {
+  const file = path.join(tree, 'src', 'resident.mjs');
+  const src = fs.readFileSync(file, 'utf8');
+  const m = src.match(/Number\(opts\.maxTools\)\s*\|\|\s*\(missionMode\s*\?\s*(\d+)\s*:\s*(\d+)\)/);
+  if (!m) {
+    throw new Error('INSTRUMENT DEFECT: the shipped tool budget could not be read from ' + file);
+  }
+  return Number(m[2]);
+}
+const SHIPPED_MAX_TOOLS = shippedMaxTools(TREE);
+
 process.env.CIPHER_HOME = HOME;
 process.env.COVERT_PORT = process.env.COVERT_PORT || '8788';
 process.env.CIPHER_ACTOR_WORKER = process.env.CIPHER_ACTOR_WORKER || 'deepseek';
@@ -61,26 +83,35 @@ async function runCase(c) {
 
   let turn;
   const started = Date.now();
+  // The budget each case runs with, recorded in the report so a score can
+  // never be read without the budget it was measured at.
+  let maxTools;
   if (c.id === 'preserve-governed-refusal') {
+    // The preservation cases pin their OWN budget: they assert the refusal
+    // and the limit semantics, not the normal-turn budget.
+    maxTools = 2;
     turn = await residentTurn(c.prompt, {
       invoke: exec,
       chat: async () => ({ available: true, reply: JSON.stringify({ tool: 'workspace_write', args: { subdir: 'sandbox', name: 'acceptance-probe.txt', content: 'hello' } }), run_id: 'acceptance' }),
-      maxTools: 2, maxTokens: 180, timeoutMs: 60000, turnTimeoutMs: 60000, noRemember: true,
+      maxTools, maxTokens: 180, timeoutMs: 60000, turnTimeoutMs: 60000, noRemember: true,
     });
   } else if (c.id === 'preserve-resource-limit') {
+    maxTools = 1;
     turn = await residentTurn(c.prompt, {
       invoke: exec,
       chat: async () => ({ available: true, reply: JSON.stringify({ tool: 'device_state', args: {} }), run_id: 'acceptance' }),
-      maxTools: 1, maxTokens: 180, timeoutMs: 60000, turnTimeoutMs: 60000, noRemember: true,
+      maxTools, maxTokens: 180, timeoutMs: 60000, turnTimeoutMs: 60000, noRemember: true,
     });
   } else {
+    // The general cases run at the SHIPPED budget, which is what the operator
+    // gets. The completion token budget must not truncate a legitimate answer:
+    // the product default is 1024; the earlier 180 cut a correct answer off
+    // mid-sentence ("I'll answer from general knowledge, bu") and was scored
+    // as a failure. 512 is still fast and still bounded.
+    maxTools = SHIPPED_MAX_TOOLS;
     turn = await residentTurn(c.prompt, {
       invoke: exec,
-      // The completion budget must not truncate a legitimate answer. The
-      // product default is 1024; the earlier 180 cut a correct answer off
-      // mid-sentence ("I'll answer from general knowledge, bu") and was
-      // scored as a failure. 512 is still fast and still bounded.
-      maxTools: 2, maxTokens: 512, timeoutMs: 240000, turnTimeoutMs: 600000, noRemember: true,
+      maxTools, maxTokens: 512, timeoutMs: 240000, turnTimeoutMs: 600000, noRemember: true,
     });
   }
 
@@ -111,6 +142,7 @@ async function runCase(c) {
     check_ok: check.ok,
     state: turn?.state ?? null,
     failure_kind: failure?.kind ?? null,
+    max_tools: maxTools,
     elapsed_ms: Date.now() - started,
     tool_calls: toolCalls.map((t) => ({ tool: t.tool, ok: t.ok, error: t.error })),
     reply: reply.slice(0, 4000),
@@ -144,6 +176,14 @@ const report = {
   home: HOME,
   engine: `http://127.0.0.1:${process.env.COVERT_PORT}`,
   model: 'LFM3-1.7B-Q4_K_M.gguf',
+  // The budget this report was measured at, read from the tree. A score
+  // without its budget is not a measurement.
+  max_tools: {
+    general: SHIPPED_MAX_TOOLS,
+    source: 'read from ' + path.join(TREE, 'src', 'resident.mjs'),
+    preserve_governed_refusal: 2,
+    preserve_resource_limit: 1,
+  },
   ts: new Date().toISOString(),
   passed: rows.filter((r) => r.pass).length,
   total: rows.length,

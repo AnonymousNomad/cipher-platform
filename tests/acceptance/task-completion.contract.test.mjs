@@ -62,6 +62,29 @@ test('ACCEPTANCE CONTRACT: every case declares outcomes and a mechanical check',
   assert.ok(TASK_CASES.some((c) => c.id === 'preserve-resource-limit'));
 });
 
+test('ACCEPTANCE CONTRACT: the instrument measures the SHIPPED tool budget, not a tighter one', () => {
+  // The live runner used to pin a tool budget of 2 for the general cases,
+  // while the shipped resident defaults to 4 for a normal turn. Every live
+  // score was therefore measured against a budget the operator never gets -
+  // a measurement defect, not a product change.
+  //
+  // The runner now READS the shipped default from the tree it measures, so
+  // the instrument cannot drift from the product. This test locks that: if
+  // the product's budget changes, the instrument changes with it, and a
+  // pinned lower budget cannot come back unnoticed.
+  const resident = fs.readFileSync(path.join(TREE, 'src', 'resident.mjs'), 'utf8');
+  const runner = fs.readFileSync(path.join(HERE, 'run-task-completion.mjs'), 'utf8');
+  const m = resident.match(/Number\(opts\.maxTools\)\s*\|\|\s*\(missionMode\s*\?\s*(\d+)\s*:\s*(\d+)\)/);
+  assert.ok(m, 'the shipped tool budget must be readable from the resident');
+  const shipped = Number(m[2]);
+  assert.ok(shipped >= 4, `the shipped normal-turn budget must be at least 4 (found ${shipped})`);
+
+  assert.match(runner, /shippedMaxTools/, 'the runner must read the shipped budget from the tree it measures');
+  assert.match(runner, /maxTools,\s*maxTokens:\s*512/, 'the general cases must run at the measured budget');
+  assert.match(runner, /max_tools:\s*\{\s*general:\s*SHIPPED_MAX_TOOLS/, 'the report must record the budget it measured at');
+  assert.doesNotMatch(runner, /maxTools:\s*2,\s*maxTokens:\s*512/, 'the general cases must not pin a tighter budget than the product ships');
+});
+
 test('ACCEPTANCE CONTRACT: the classifier grades outcomes, not routing', () => {
   const onTask = classifyOutcome({ reply: 'The disk has 7.5 GB free on C:, so yes, it is nearly full.' });
   assert.equal(onTask.outcome, 'on_task');
