@@ -1,0 +1,41 @@
+{
+  "generated": "2026-10-31T23:10:34.411Z",
+  "what": "OFFLINE preflight of the proposed task-context correction. No engine, no model, no run.",
+  "live_run_executed": false,
+  "live_run_requires": "an authorised engine window (operator approval)",
+  "cases": [
+    "research-senses-edition",
+    "research-two-sources",
+    "fs-read-identity",
+    "fs-read-missing-config"
+  ],
+  "arms": [
+    "shipped (the repo tree)",
+    "corrected (the patched copy)"
+  ],
+  "unit_of_observation": "the RUN",
+  "repo_task_context_sha256_before": "b69ff9bf69fac9a9d3cbddd6c845eab3340a565ca94d9fd8226c82483dff1f10",
+  "repo_task_context_sha256_after": "b69ff9bf69fac9a9d3cbddd6c845eab3340a565ca94d9fd8226c82483dff1f10",
+  "patched_task_context_sha256": "d6642e9bf6435879e6adf93c742adac0cbbdcb20ac78f786d34f2eaa86b0bf4d",
+  "repo_tree_unchanged": true,
+  "checks_passed": 4,
+  "checks_total": 4,
+  "checks": [
+    {
+      "check": "the REPO tree is not modified by building the patched copy",
+      "pass": true
+    },
+    {
+      "check": "the patched copy narrows the file-target request to the file-reading set",
+      "pass": true
+    },
+    {
+      "check": "the patched copy keeps the legal universe intact",
+      "pass": true
+    },
+    {
+      "check": "the patched copy leaves an ordinary voice request alone",
+      "pass": true
+    }
+  ]
+}

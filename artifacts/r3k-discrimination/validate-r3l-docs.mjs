@@ -181,16 +181,29 @@ ok(/not\s+part of S-qual/i.test(ivSection.replace(/\*/g, ' ')),
 // ------------------------------- the open-risk verdicts must match the findings
 const bbs = findings.cases['build-broken-script'];
 const rse = findings.cases['research-senses-edition'];
-ok(/build-broken-script[\s\S]{0,400}?\*\*Verdict: MODEL\.\*\*/.test(md) || md.includes('**Verdict: MODEL.**'),
-  'draft: states the build-broken-script verdict as MODEL');
+ok(md.includes('**Verdict: MODEL-OUTPUT VARIABILITY — no causal regression established.**'),
+  'draft: states the build-broken-script verdict as model-output variability with no causal regression established');
 ok(md.includes('**Verdict: RUNTIME (task-context selection), with a model-side amplifier.**'),
   'draft: states the research-senses-edition verdict as a task-context selection defect');
+// The definitive "no regression" claim must be GONE. The mechanism evidence
+// stays; the causal exclusion must not.
+ok(!/It is not a regression/i.test(md), 'draft: no longer declares "it is not a regression"');
+ok(!/is not a shipping regression/i.test(md), 'draft: no longer declares "not a shipping regression"');
+ok(/not established/i.test(md) && /not excluded|equally \*\*not excluded\*\*/i.test(md),
+  'draft: states the causal question is open, not closed');
 ok(md.includes(String(bbs.arm_comparisons.find((a) => a.arm === 'shipping').distinct_full_signatures)),
   'draft: quotes the measured distinct-signature count for the shipping arm');
 ok(md.includes(`${rse.edition_json_requested_in_any_run}** runs`) || md.includes(`**${rse.edition_json_requested_in_any_run}** runs`),
   'draft: quotes the measured number of runs that requested edition.json');
 ok(md.includes(rse.the_model_was_shown.task_class), 'draft: quotes the measured task class of the failing case');
 ok(md.includes(rse.the_control_was_shown.task_class), 'draft: quotes the measured task class of the control case');
+// The leak must be quoted from the measured tool sequence, not described.
+const leakRun = (rse.leak_tool_sequence || [])[0];
+if (leakRun) {
+  ok(leakRun.calls.some((c) => c.path && c.path.includes('device_state')),
+    'draft: the leak sequence is present in the measured findings');
+  ok(md.includes('never attempted'), 'draft: states that the named file was never attempted');
+}
 
 // ---------------------------------------- the pooled numbers the draft quotes
 const rcPre = rescore.by_arm['pre-fix'];
@@ -223,6 +236,78 @@ const selfSha = sha(path.join(WS, 'validate-r3l-docs.mjs'));
 ok(receipt.includes(selfSha), 'receipt: the artefact table lists the CURRENT bytes of this validator', selfSha.slice(0, 16));
 const gateSha = sha(path.join(WS, 'acceptance', 'r5-test-results.json'));
 ok(receipt.includes(gateSha), 'receipt: the artefact table lists the CURRENT bytes of the gate result', gateSha.slice(0, 16));
+
+// ------------------------------------------------- LOCK 3: the R3l corrections
+// The receipt is a PUBLISHED document. The operator required three corrections
+// to be carried by it as well as by the draft, and these checks make each one
+// unregressable: the reclassification, the run-level principal comparison, and
+// the proposed-but-not-applied task-context correction.
+const runLevel = readJson(path.join(WS, 'r3l-run-level-analysis.json'));
+const controls = readJson(path.join(WS, 'r3l-task-context-controls.json'));
+const composition = readJson(path.join(WS, 'r3l-v5-composition.json'));
+const preflight = readJson(path.join(WS, 'r3l-live-control-preflight.json'));
+
+const bbsVerdict = findings.cases['build-broken-script'].verdict;
+ok(receipt.includes(bbsVerdict),
+  'receipt: states the build-broken-script verdict as model-output variability with no causal regression established',
+  bbsVerdict);
+ok(!/the repair is not the cause/i.test(receipt),
+  'receipt: no longer claims the repair is not the cause (a causal exclusion the evidence does not support)');
+ok(/no causal regression is established either way/i.test(receipt),
+  'receipt: states that no causal regression is established either way');
+ok(/causal question is OPEN/i.test(receipt),
+  'receipt: states the causal question is open, not closed');
+
+for (const c of runLevel.comparisons) {
+  const pText = c.exact_permutation_p === 1 ? '1.0' : c.exact_permutation_p.toFixed(4);
+  ok(receipt.includes(pText),
+    `receipt: quotes the run-level exact permutation p for ${c.comparison}`, pText);
+}
+ok(/unit of observation is the RUN/i.test(receipt),
+  'receipt: states that the unit of observation is the RUN');
+ok(/LEADS, not separations/i.test(receipt),
+  'receipt: labels the per-case Fisher p as a lead, not a separation');
+ok(receipt.includes(String(runLevel.ddisc.measured_members.length)),
+  'receipt: states how many D-disc members are measured');
+
+ok(receipt.includes(`${controls.controls_passed}/${controls.controls_total}`),
+  'receipt: quotes the measured control count',
+  `${controls.controls_passed}/${controls.controls_total}`);
+ok(receipt.includes(String(controls.blast_radius_summary.prompts_that_would_change))
+  && receipt.includes(String(controls.blast_radius_summary.shipped_prompts)),
+  'receipt: quotes the measured blast radius',
+  `${controls.blast_radius_summary.prompts_that_would_change}/${controls.blast_radius_summary.shipped_prompts}`);
+ok(receipt.includes(String(controls.legal_universe_size)),
+  'receipt: quotes the measured legal-universe size', String(controls.legal_universe_size));
+ok(/NOT executed/i.test(receipt) && /authorised engine window|authorized engine window/i.test(receipt),
+  'receipt: states the live control is prepared and was NOT executed');
+ok(!fs.existsSync(path.join(WS, 'r3l-live-control-results.json')),
+  'live control: no live run artefact exists, so "not executed" is true');
+ok(preflight.live_run_executed === false && preflight.repo_tree_unchanged === true,
+  'live control: the offline preflight ran no live turn and left the repo tree unchanged');
+ok(receipt.includes(`${preflight.checks_passed}/${preflight.checks_total}`),
+  'receipt: quotes the measured preflight check count',
+  `${preflight.checks_passed}/${preflight.checks_total}`);
+
+ok(receipt.includes(composition.proposed_case_set_version),
+  'receipt: quotes the proposed case set version', composition.proposed_case_set_version);
+ok(receipt.includes(`S-qual of ${composition.squal_denominator_after} cases`),
+  'receipt: quotes the proposed S-qual denominator', String(composition.squal_denominator_after));
+ok(/remains a DRAFT/i.test(receipt),
+  'receipt: states that the composition remains a DRAFT');
+
+// The sidecar must describe the draft that actually exists.
+ok(composition.draft_sha256 === sha(DRAFT),
+  'composition: the sidecar names the CURRENT bytes of the draft', composition.draft_sha256.slice(0, 16));
+
+// The receipt's artefact table must name the CURRENT bytes of every R3l
+// artefact it rests on - the same staleness class this round already caught
+// once, in the other direction.
+for (const name of ['r3l-open-risk-findings.json', 'r3l-run-level-analysis.json',
+  'r3l-task-context-controls.json', 'r3l-v5-composition.json', 'r3l-live-control-preflight.json']) {
+  const h = sha(path.join(WS, name));
+  ok(receipt.includes(h), `receipt: the artefact table lists the CURRENT bytes of ${name}`, h.slice(0, 16));
+}
 
 console.log(`\n${checks - failures}/${checks} checks passed, ${failures} failed`);
 process.exit(failures === 0 ? 0 : 1);

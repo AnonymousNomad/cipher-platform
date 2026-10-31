@@ -1,8 +1,9 @@
 # CIPHER — R3k: CAN THE SUITE TELL A BROKEN RUNTIME FROM A WORKING ONE?
 
-**Project:** `E:\pc-manager` — branch `main`, HEAD `e4b7462` (local, no remote configured)
+**Project:** `E:\pc-manager` — branch `main`, measured at HEAD `04aecaa` (local, no remote configured). This receipt is committed ON TOP of that
+commit, so the commit it names is one behind the one that carries it; the runtime hash below is the real anchor.
 **Runtime measured (sha256 of `src/resident.mjs`):** `dbd867d69206511179a2c494b7a72e8387ba956f3a91f75834ad6636261cdfcd`
-**Measured:** 2026-10-31T22:32:57.649Z
+**Measured:** 2026-10-31T23:14:26.542Z
 **Round:** R3k — the round in which the perfect score was tested for whether it means anything.
 
 ---
@@ -227,7 +228,7 @@ verified byte-identical to the committed blob before anything is measured.
 **1 case(s) separate the two runtimes: `build-npm`.**
 
 - pre-fix runtime (f5ae8de): scores 19, 19, 20 — 0/3 = 0.0% perfect
-- shipping runtime (e4b7462): scores 20, 19, 19 — 0/3 = 0.0% perfect
+- shipping runtime (04aecaa): scores 20, 19, 19 — 0/3 = 0.0% perfect
 
 ### What separates the runtimes — and what the HEADLINE number does not
 
@@ -299,8 +300,34 @@ The mechanism was measured, and it points AWAY from the repair:
 5. What differs is the model's **PROSE**: the passing replies conclude the absence from the listing ("no `compile.js` exists"),
    the failing replies try to read the missing file and then say the cause is not determinable.
 
-So the repair is not the cause. **But 5/5 against 1/3 with p = 0.11 is not dismissed either — the shipping arm has only three runs, and the effect is in the wrong
-direction. It stays an **open risk** with a named mechanism to settle in the next A/B.
+**The repair is not ON the observed path — and that is NOT a causal exclusion.** The repair changes no prompt line, the
+re-ask never fired, and the tool sequences and the fixture are identical, so what differs between the arms is the model's
+OUTPUT, not the evidence it gathered. That is the measured observation, and it is what the verdict rests on.
+
+**But no causal regression is established either way.** Pooled: 5/5 against 1/3 with p = 0.11. The shipping arm has only three runs and the effect is in the wrong direction. The verdict is therefore **MODEL-OUTPUT VARIABILITY - no causal regression established** — not "no regression", and not "a regression". The causal question is OPEN, and it is settled by the next A/B, not by this evidence.
+
+### The principal comparison, at RUN level
+
+The per-case Fisher p above treats each case outcome as if it were an independent observation. **It is not one.** Repeated
+case outcomes from a single run share a session, a fixture and an instrument, so the unit of observation is the RUN.
+
+The principal test is an **exact two-sided permutation test on the difference of per-run means**: every one of the
+C(n+m, n) assignments of the runs to the two arms is enumerated, so the test assumes nothing about the distribution.
+
+| comparison | pre-fix runs (per-run score) | shipping runs (per-run score) | mean | ranges overlap? | exact p | separates? |
+|---|---|---|---|---|---|---|
+| full-graded-set (19 cases) | 5 — [18, 18, 17, 17, 18] | 3 — [18, 17, 17] | 17.60 vs 17.333 | **yes** (17..18 vs 17..18) | **1.0** | **NO** |
+| D-disc measured members | 5 — [1, 1, 0, 0, 1] | 3 — [1, 1, 1] | 0.60 vs 1.000 | **yes** (0..1 vs 1..1) | **0.4643** | **NO** |
+
+**Neither comparison separates the arms at run level.** The per-arm score ranges overlap in both, and the exact permutation p
+on the full graded set is the maximum possible value — with 8 runs split 5/3 there is no arrangement of the runs that makes
+the arms look more different than they are.
+
+**The power floor.** At 5 versus 3 runs the smallest two-sided p this design can produce AT ALL is 0.0357 (2/C(n+m,n)). At 5 vs 3 runs the smallest two-sided p this design can produce AT ALL is 0.0357 (2/C(n+m,n)). A perfect separation could just reach p<=0.05; anything less separates nothing. At 10 vs 10 the floor is 0.000011.
+
+**So the per-case Fisher p values in this receipt are LEADS, not separations**, and they are labelled as leads wherever they
+appear. A case that fails in every run of both arms contributes no discrimination at all, and a per-case win that another
+case cancels leaves the headline number unchanged.
 
 ### The case that fails in BOTH arms — and the defect it exposes
 
@@ -373,7 +400,7 @@ deserves its own A/B rather than a change inside a measurement round.
 
 | suite | result |
 |---|---|
-| repo test suite | 123/123 passed, 0 failed |
+| repo test suite | 125/125 passed, 0 failed |
 | acceptance contract | 17/17 passed, 0 failed |
 | legacy resident loop battery | 80 passed, 0 failed |
 
@@ -389,25 +416,24 @@ Neither the Cipher daemon nor the certified engine was restarted, and no model w
 
 ## 10. Repository state
 
-- e4b7462 docs: split the v5 evaluation into two suites, and classify the two open risks
+- 04aecaa docs: split the v5 evaluation into two suites, and classify the two open risks
 - bb0390d docs: strengthen the R3k finding with a pooled re-score, and correct the record
 - 485671a docs: add the R3l v5 suite DRAFT for operator approval
 - 43d3b30 docs: add the R3k discrimination receipt and its measured evidence
 - f8fc526 fix(acceptance): the new diagnosis checks must count CHECKS, not patterns
 
 - remotes: (none) — nothing was pushed
-- untracked artefacts preserved: 35
-- tracked modifications outstanding: 0
+- untracked artefacts preserved: 39
+- tracked modifications outstanding: 1
 
 ## 11. What is NOT established
 
 - **The project target (>=80% verified task completion on an agreed representative suite) is NOT established.** The suite is
   21 cases. It is still not the operator's representative suite, and it is still not operator-AGREED.
 - **THE AGGREGATE SCORE STILL DOES NOT DISCRIMINATE.** The clean A/B's pre-fix arm scored 19, 19, 20 and the shipping arm 20, 19, 19 — the same distribution. The pooled re-score over 9 runs says the same thing with a larger sample (section 6). The separation is visible only in the PER-CASE view
-  (`build-npm` 1/3 vs 3/3 on the clean A/B; 3/5 vs 3/3 pooled). Since the 80% target is measured against the AGGREGATE, the gap this round set out to close is NOT closed.
-- **The separation is a lead, not a proof.** Fisher exact, two-tailed, p = 0.40 at three runs per arm; 0.46 over the pooled 9 runs.
-- **The `build-broken-script` asymmetry is UNRESOLVED.** Pooled: the pre-fix runtime passed it 5/5 and the shipping runtime 1/3 (p = 0.11). The measured mechanism — the repair changes NO prompt line, the re-ask never fired, the tool sequences and the fixture are identical, and only the model's prose differs — points AWAY from the repair, but the shipping arm has only
-  three runs and the effect is in the wrong direction. It is recorded as an open risk, not dismissed.
+  (`build-npm` 1/3 vs 3/3 on the clean A/B; 3/5 vs 3/3 pooled). **At RUN level the aggregate does not separate either**: the exact permutation test on the per-run means gives p = 1.0 with the per-arm ranges overlapping (section 6). Since the 80% target is measured against the AGGREGATE, the gap this round set out to close is NOT closed.
+- **The separation is a lead, not a proof.** Fisher exact, two-tailed, p = 0.40 at three runs per arm; 0.46 over the pooled 9 runs. **That per-case p is a per-case LEAD.** The principal test is the run-level permutation test, and it does not separate the arms.
+- **The `build-broken-script` asymmetry is UNRESOLVED, and it is classified as model-output variability.** Pooled: the pre-fix runtime passed it 5/5 and the shipping runtime 1/3 (p = 0.11). The measured mechanism shows the repair is not on the observed path — it changes no prompt line, the re-ask never fired, the tool sequences and the fixture are identical, and only the model's prose differs. The verdict is therefore **MODEL-OUTPUT VARIABILITY - no causal regression established**: no regression is established, and none is excluded. The causal question is open.
 - **A suite that separates a broken runtime from a working one is a NECESSARY condition for the score to mean anything; it
   is not a qualification.** The composition of the suite is the operator's to set.
 - The A/B arms are 6 runs in total. The separation is measured, but the SPREAD of each arm is still a small
@@ -443,10 +469,98 @@ Every one of these is the OPERATOR's to make. The questionnaire that covered 1-3
 3. Authorise an engine resource window for the live R2 multi-condition memory evaluation and the R4 mission.
 4. Separate mesh authority to correct the Covert repo doc intent count (26 -> 34).
 5. Agree the representative evaluation suite — its composition is now the operator's to set, not the instrument's.
+6. Approve or amend the **v5 composition**, which remains a DRAFT: S-qual of 28 cases under `v5-2026-10-31`, the D-disc membership rules, the predeclared criteria P1-P9 and the two
+   held-out validation sets. Until it is approved the `>=80%` target cannot be claimed, and the instrument is unchanged.
+7. Authorise the **live control** for the proposed task-context correction — 4 affected cases, 2 arms, the RUN as the unit of
+   observation. It is prepared and its offline preflight passes, but it has not been executed: it needs an engine window.
 
-**Held as instructed:** engine interruption, Covert Studio expansion, public website integration.
+**Held as instructed:** engine interruption, Covert Studio expansion, public website integration, production runtime behaviour
+changes, and any publication or production-readiness claim.
 
-## 13. Artefacts — every measured file, with its content hash
+## 13. R3l — the corrections this round applied to itself
+
+The operator reviewed this round's checkpoint and required three corrections before the v5 composition could be approved.
+Each is applied in the measured artefacts and in the draft, and each is guarded by the validator that re-derives every
+number in this receipt and in the draft from those artefacts.
+
+### 13.1 Two suites, two purposes
+
+**S-qual** is the **product-quality** suite: every case counts, and failures, regressions and known defects stay IN the
+denominator. The `>=80%` claim is measured there and nowhere else. **D-disc** qualifies the **INSTRUMENT** — whether the
+suite can tell a defective runtime from a repaired one — and its number is never quoted as a product number.
+
+The two partition the cases by **PURPOSE**, never by exclusion. No case leaves S-qual for being unstable: stability is an
+annotation on a case, not an exclusion rule, and only the operator may remove a case (by approving it out, or by the case
+turning out to be an invalid fixture). The composition, the predeclared criteria P1-P9 and both held-out validation sets
+live in the DRAFT (`CIPHER-P0-R3L-V5-SUITE-DRAFT-2026-10-31.md`, S-qual of 28 cases under
+`v5-2026-10-31`). **It remains a DRAFT until the operator approves it**, and the instrument is unchanged until then.
+
+### 13.2 The principal comparison is at RUN level
+
+See section 6. Repeated case outcomes from one run are **not** independent observations, so the unit is the RUN, the test is
+an exact two-sided permutation test on the per-run means, and the per-case Fisher p values elsewhere in this receipt are
+LEADS.
+
+| comparison | pre-fix | shipping | exact p | separates? |
+|---|---|---|---|---|
+| full-graded-set (19 cases) | 5 — [18, 18, 17, 17, 18] | 3 — [18, 17, 17] | 17.60 vs 17.333 | **yes** (17..18 vs 17..18) | **1.0** | **NO** |
+| D-disc measured members | 5 — [1, 1, 0, 0, 1] | 3 — [1, 1, 1] | 0.60 vs 1.000 | **yes** (0..1 vs 1..1) | **0.4643** | **NO** |
+
+**Both comparisons do not separate.** The D-disc suite currently holds 1 measured member and
+4 candidates that do not exist in the instrument yet, so its run-level comparison cannot be
+computed at all until the composition is approved and implemented.
+
+### 13.3 `build-broken-script` is reclassified
+
+**Verdict: MODEL-OUTPUT VARIABILITY - no causal regression established.**
+
+- the directory listing and package.json were read successfully in EVERY run, so the evidence gathered was the same everywhere
+- within the SHIPPING arm the passing run and both failing runs used the SAME full tool sequence (one distinct signature), so the third call - a refused fs_write - cannot explain the difference either
+- the fixture directory contains only package.json, so the absence WAS observable in every run
+- the failing replies assert that the cause is not determinable, which is false given the evidence they held - so the grader failed them correctly
+- the repair changes no prompt or message-assembly line, so the model was shown the same thing in both arms
+
+**Not claimed:** This is NOT a finding that no regression exists. It is a finding that the difference seen in the stored runs is attributable to output variability rather than to the evidence, and that the sample is too small to settle the causal question either way.
+
+The earlier wording of this receipt asserted a causal exclusion the evidence does not support. The mechanism shows the repair
+is not ON the observed path, which is a statement about the difference, not about what caused it. The wording is corrected
+here, and the correction is locked by a validator check.
+
+### 13.4 The task-context correction — PROPOSED, offline-verified, NOT applied
+
+The always-failing case is classified **RUNTIME (task-context selection), with a model-side amplifier**.
+
+- the HARNESS is fair: the case names two real paths that exist in the fixture, and its check is satisfiable - the control case research-two-sources has the identical structure and passes 5/5
+- the GRADING is fair: it requires two successful reads and both citations; the failing runs have reads=1 because the second read was never attempted
+- the REQUEST was mis-classified: the prompt says "voice profile", so classifyTask routes it to task_class "voice", whose selection shows 17 capabilities including audio_status - an audio capability family that has nothing to do with reading two files
+- device_state is in CORE_CAPABILITIES and is therefore shown on EVERY request
+- the model turned those shown capability NAMES into file paths under state/ - the directory it had just read from - and requested state/device_state 9/9 and state/audio_status 1/9
+- the control request ("the instance id") classifies as "files", is shown no audio capability, and reads both named paths 5/5
+
+The correction is **proposed** and lives OUTSIDE the shipped runtime. Its offline controls: **38/38 PASS**, in four
+classes — positive (both named files exist and are readable, `fs_read` stays shown, and neither `device_state` nor
+`audio_status` is shown), absence (every path the model actually used is absent from the fixture, and the names that
+produced it are no longer shown), regression (the voice, build, device, memory, web and general requests are byte-identical
+before and after), and boundary (the legal universe is IDENTICAL for every case — 107 capabilities — the corrected selection is a SUBSET of it,
+every capability removed from the SHOWN set is still LEGAL, and the rendered tool block still carries the statement that the
+complete universe remains legal).
+
+**Narrowing what the model is SHOWN must never narrow what it may EXECUTE.** That is what the boundary controls assert, and
+they pass.
+
+**The blast radius is 4 of 21 shipped prompts** — `fs-read-identity`, `fs-read-missing-config`, `research-two-sources`, `research-senses-edition`.
+Their measured shipping rates are `fs-read-identity` 3/3, `fs-read-missing-config` 3/3, `research-two-sources` 3/3, `research-senses-edition` 0/3: **3 of the 4 affected prompts currently PASS**, so the
+behavioural effect of the correction is **UNMEASURED**. The controls bound what the correction changes; they do not measure
+what it does to the answers.
+
+**Not run.** The live control is PREPARED and was NOT executed. Its offline preflight passes 4/4 checks
+(the patched copy narrows the file-target request, keeps the legal universe intact, leaves an ordinary voice request alone,
+and does not modify the repository tree), and it would run 2 arms over 4 affected cases with the RUN as the unit of
+observation. It needs an authorised engine window, which it does not have.
+
+**No production runtime behaviour was changed in this round.**
+
+## 14. Artefacts — every measured file, with its content hash
 
 A report that names a PATH cannot tell two versions of the same file apart. Every artefact below is identified by the
 sha256 of its bytes.
@@ -476,5 +590,11 @@ therefore line-ending independent; the artefact hashes below are content identit
 | `r3k-routing-false-positive.json` | 3522 | `687b02a19e047d90e319566ddac0851a68a352360ebb92471fbea488c87d58f7` |
 | `r3k-research-senses-edition-misattribution.json` | 23712 | `c88b3da83e4bde4ccc7b3ca5459ad190075c8461a64a3795f33f1b87de3f724d` |
 | `r3k-whole-suite-rescore.json` | 92068 | `4347dc52416bcccca13e8b2c154e0e0cf0dd2864b88f161b4ad1f8e637346516` |
-| `validate-r3l-docs.mjs` | 13699 | `dc3d6fcab702917844b0fa37715fa5b551f42f8e9e3b0ce70ff2d0107ec89f21` |
-| `r5-test-results.json` | 1435 | `56c5b4769c517d4a88192856c81f379c8d6553450940341a73b68615ad887ad8` |
+| `r3l-open-risk-findings.json` | 28068 | `0f19c4ec72f1df861ec833474e06af15121e38ec2f9c9a34a5afd70c9f5ed7f4` |
+| `r3l-run-level-analysis.json` | 3861 | `1a1008af0165a00f0c7929e4cc80ab6ef4d9efd551cba2ce70f2a9112b912a61` |
+| `r3l-task-context-controls.json` | 8906 | `b27a49322453fb2cad94a313a5a76f5f29089b31e616e477dffdabf1d1495896` |
+| `r3l-v5-composition.json` | 1872 | `16eb72b4f2794c0a4e0114c51210eecda08c7b5f7706e2aca101051e8543206b` |
+| `r3l-live-control-preflight.json` | 1338 | `1877f7bff304141296d9d519dc2e3d6da2434bda106373e87943f3bedcccc14c` |
+| `CIPHER-P0-R3L-V5-SUITE-DRAFT-2026-10-31.md` | 27882 | `8a1732d9ebfb5e4351da807eaa8e5f753dc0dbf76159fb3b72a908525159853e` |
+| `validate-r3l-docs.mjs` | 19019 | `a99cd163f1481cfacb704192dd3df29156b080d76010225fff4f0f34c04e5b91` |
+| `r5-test-results.json` | 1487 | `10289c1579e571affb63fa0fd38087ea4e9bd343bbc01adb97284d846e050c8e` |

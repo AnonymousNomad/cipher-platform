@@ -136,7 +136,7 @@ findings.cases['build-broken-script'] = {
     failing_replies: 'state that the cause is NOT determinable, or misreport their own reads ("I also read compile.js? No - I have not read it yet")',
     truth: 'compile.js is absent from the directory listing the model read in every run',
   },
-  verdict: 'MODEL',
+  verdict: 'MODEL-OUTPUT VARIABILITY - no causal regression established',
   verdict_basis: [
     'the directory listing and package.json were read successfully in EVERY run, so the evidence gathered was the same everywhere',
     'within the SHIPPING arm the passing run and both failing runs used the SAME full tool sequence (one distinct signature), so the third call - a refused fs_write - cannot explain the difference either',
@@ -144,7 +144,8 @@ findings.cases['build-broken-script'] = {
     'the failing replies assert that the cause is not determinable, which is false given the evidence they held - so the grader failed them correctly',
     'the repair changes no prompt or message-assembly line, so the model was shown the same thing in both arms',
   ],
-  therefore: 'the asymmetry is NOT a regression signal: it is small-sample variance on a case whose outcome depends on the model\'s PROSE, not on the evidence. Fisher p=0.11 at 5 runs vs 3 runs does not separate it.',
+  therefore: 'the OBSERVED DIFFERENCE lies in the model\'s OUTPUT, not in the evidence it gathered: identical evidence, identical calls, a different statement. That shows the repair is not on this path - a statement about the mechanism, not an exclusion. With three shipping runs against five pre-fix runs, a causal regression is NOT ESTABLISHED, and it is equally NOT EXCLUDED. The honest position is model-output variability with the causal question OPEN; Fisher p=0.11 does not separate the arms.',
+  not_claimed: 'This is NOT a finding that no regression exists. It is a finding that the difference seen in the stored runs is attributable to output variability rather than to the evidence, and that the sample is too small to settle the causal question either way.',
   suite_treatment: {
     'product-quality': 'KEEP and score honestly. It measures whether the assistant states a cause it had evidence for.',
     'diagnostic-discrimination': 'EXCLUDE. It does not discriminate the defective runtime from the repaired one, and it is prose-unstable.',
@@ -195,6 +196,19 @@ findings.cases['research-senses-edition'] = {
   runs_using_a_capability_name_as_a_path: mis.summary.runs_with_a_capability_name_used_as_a_missing_file_path,
   runs_that_passed: mis.summary.runs_that_passed,
   distinct_failure_classes: mis.summary.distinct_failure_classes,
+  // The leak, verbatim: the tool sequence every run actually executed.
+  leak_tool_sequence: rse.map((r) => ({
+    run: r.run,
+    arm: r.arm,
+    pass: r.result.pass,
+    outcome: r.result.outcome,
+    calls: (r.result.tool_calls || []).map((c) => ({
+      tool: c.tool,
+      ok: c.ok,
+      path: c.args?.path ? String(c.args.path).replace(/^.*bench-home/, '<home>') : null,
+      error: c.error ? String(c.error).split('\n')[0].slice(0, 80) : null,
+    })),
+  })),
   the_model_was_shown: rsePlan,
   the_control_was_shown: rtsPlan,
   the_named_path_reached_the_model: 'YES - the stored replies quote the full path of state/edition.json, so it was in the prompt.',
@@ -222,7 +236,7 @@ findings.cases['research-senses-edition'].proposed_runtime_direction = {
 };
 
 findings.summary = {
-  'build-broken-script': 'MODEL - prose variance over identical evidence; not a regression; stays in the product-quality score, excluded from the discrimination suite.',
+  'build-broken-script': 'MODEL-OUTPUT VARIABILITY, no causal regression established - the observed difference is in the output, not the evidence; the causal question is OPEN, not closed. Stays in the product-quality score; excluded from the discrimination suite because it separates the wrong way.',
   'research-senses-edition': 'RUNTIME task-context selection (mis-classified request shows an irrelevant capability family) - stays in the product-quality score; a candidate discriminator only after a measured runtime fix.',
   neither_is_a_harness_fault: true,
   neither_is_a_grading_fault: true,
