@@ -368,6 +368,36 @@ export function classifyToolNeed(message) {
 export function renderToolBlock(selection, { writeRoots = [], needsTool = null } = {}) {
   const byClass = { 0: [], 1: [], 2: [] };
   for (const t of selection.tools) (byClass[t.class] ?? byClass[1]).push(t.name);
+
+  // R3c: a request that needs no capability must not be SHOWN a list of them.
+  //
+  // Measured on the live engine at the shipped tool budget: the projection
+  // advertised 14 capability names for "why is this build system failing"
+  // while the binding tool protocol - the last section of the prompt, so the
+  // instruction the model reads last - said the request needs no capability.
+  // The model resolved the contradiction by enumerating the advertised list
+  // and calling three of those names in ONE reply. The runtime fails a
+  // multi-intent reply closed, so nothing ran, and the turn ended as a
+  // capability dump instead of a diagnosis. The same shape appeared in 2 of 3
+  // runs of the same case.
+  //
+  // The names are removed. Two things are deliberately NOT done:
+  //   - the "this request needs no capability" statement is NOT restated here.
+  //     It belongs in the TOOL PROTOCOL, which is read last. Stating it in
+  //     both places was measured to backfire in R5.8: the model quoted the
+  //     two copies back and commented on the instruction instead of answering.
+  //   - the boundary is NOT narrowed. The complete universe remains legal, and
+  //     a capability the operator names explicitly is still executed. A
+  //     request that names one is classified as needing a tool, so it keeps
+  //     the full block.
+  if (needsTool === false) {
+    return [
+      `### TOOLS FOR THIS TASK (task-scoped: ${selection.task_class} - ${selection.label})`,
+      `The complete Cipher capability universe (${selection.authority_size} capabilities) remains legal;`,
+      'if the operator names a capability exactly, it will be executed through the same gate.',
+    ].join('\n');
+  }
+
   const lines = [
     `### TOOLS FOR THIS TASK (task-scoped: ${selection.task_class} — ${selection.label})`,
     `READ (class 0, free): ${byClass[0].join(', ') || '(none)'}`,
@@ -377,13 +407,7 @@ export function renderToolBlock(selection, { writeRoots = [], needsTool = null }
     `This is a task-scoped VIEW. The complete Cipher capability universe (${selection.authority_size} capabilities) remains legal;`,
     'if the operator needs a capability outside this set, name it exactly and it will be executed through the same gate.',
   ];
-  if (needsTool === false) {
-    // No line here. The statement that no capability is needed belongs in the
-    // TOOL PROTOCOL, which is the last section of the system prompt and
-    // therefore the instruction the model reads last. Stating it in both
-    // places was measured to backfire: the model quoted the two copies back
-    // and spent its turn commenting on the instruction instead of answering.
-  } else if (needsTool === true) {
+  if (needsTool === true) {
     lines.push(
       'THIS REQUEST POINTS AT LIVE STATE OR AN EXTERNAL SOURCE. Look it up with the capabilities above before you '
       + 'answer. If a call is refused, say what was refused and what you could not find - never answer as if you had seen it.',

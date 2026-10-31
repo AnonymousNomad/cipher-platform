@@ -250,6 +250,61 @@ test('R5 CONTRACT: the tool block states whether a tool is needed, and never nar
   assert.equal(live.tool_need.needs_tool, true);
 });
 
+// ---- R3c: do not SHOW a request the capabilities it does not need ----------
+//
+// Measured on the live engine at the shipped tool budget: the projection
+// advertised 14 capability names for "why is this build system failing" while
+// the binding tool protocol - read last - said the request needs no
+// capability. The model enumerated the list and called three of those names
+// in ONE reply; the runtime fails a multi-intent reply closed, so nothing
+// ran, and the turn ended as a capability dump instead of a diagnosis. The
+// same shape appeared in 2 of 3 runs of that case.
+//
+// The names are removed for a request that needs none. The boundary is NOT
+// narrowed: the complete universe remains legal and a capability the operator
+// names explicitly is still executed - such a request is classified as
+// needing a tool, so it keeps the full list.
+test('R3c CONTRACT: a request that needs no capability is not SHOWN a list of capabilities', () => {
+  for (const message of [
+    'why is this build system failing',
+    'the npm build fails with exit code 1 - what should I check first?',
+    'help me write a novel star wars fan based on the jedi order falling to the dark side',
+    'write a short poem about rain on a metal roof',
+    'hello',
+  ]) {
+    const plan = buildTaskPlan({ message, legalTools: AUTHORITY });
+    assert.equal(plan.tool_need.needs_tool, false, `"${message}" must not be sent to the tool path`);
+    for (const name of plan.selection.names) {
+      assert.doesNotMatch(
+        plan.tool_block,
+        new RegExp('\\b' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'),
+        `"${name}" must not be advertised for "${message}"`,
+      );
+    }
+    // The truth is kept, and the no-capability statement stays in the tool
+    // protocol only (R5.8 measured that stating it twice backfires).
+    assert.match(plan.tool_block, /remains legal/, 'the boundary is still stated in full');
+    assert.doesNotMatch(plan.tool_block, /NO TOOL IS NEEDED/);
+  }
+});
+
+test('R3c CONTRACT: a request that DOES need a capability keeps the full list', () => {
+  const live = buildTaskPlan({ message: 'is the disk almost full', legalTools: AUTHORITY });
+  assert.equal(live.tool_need.needs_tool, true);
+  assert.match(live.tool_block, /READ \(class 0, free\): \S/, 'the names are still there when a capability is needed');
+  assert.match(live.tool_block, /POINTS AT LIVE STATE/);
+  assert.match(live.tool_block, /remains legal/);
+
+  // A capability the operator NAMES is the escape hatch: it must still be
+  // executable, and the model must still see it.
+  const named = buildTaskPlan({
+    message: 'Show me the last 3 commits using the git_log tool.',
+    legalTools: AUTHORITY,
+  });
+  assert.equal(named.tool_need.needs_tool, true, 'a named capability is a request that needs a tool');
+  assert.match(named.tool_block, /git_log/, 'the named capability is still advertised');
+});
+
 test('R5 CONTRACT: the tool-need classifier is pure and never throws', () => {
   assert.equal(classifyToolNeed('').needs_tool, false);
   assert.equal(classifyToolNeed(null).needs_tool, false);

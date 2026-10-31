@@ -47,7 +47,13 @@ function surfacedNames(toolBlock) {
 }
 
 test('R1 WIRING: the prompt shows a task-scoped tool view, not the complete universe', async () => {
-  const { projection } = await buildProjection('research the Voyager probes and write a report');
+  // A request that points at live state still gets a task-scoped view that
+  // surfaces SOME capabilities - and fewer than the complete universe.
+  //
+  // The request used here is one that needs a capability on purpose. The
+  // no-capability class is a separate contract, below: it shows NO names at
+  // all, which is the R3c repair.
+  const { projection } = await buildProjection('List the top 5 processes by memory usage on this laptop.');
   const block = projection.sections[TOOL_BLOCK_KEY];
   assert.ok(block, 'the task-scoped tool block must be rendered');
   assert.match(block, /task-scoped/i);
@@ -60,6 +66,28 @@ test('R1 WIRING: the prompt shows a task-scoped tool view, not the complete univ
     `the task view must be smaller than the universe (${shown.size} of ${AUTHORITY.length})`,
   );
   for (const n of shown) assert.ok(AUTHORITY_NAMES.has(n), `surfaced "${n}" is not legal`);
+});
+
+test('R3c WIRING: a request that needs no capability is shown NO capability names', async () => {
+  // Measured on the live engine: the projection advertised 14 capability
+  // names for a request that needs none, while the binding tool protocol said
+  // it needed none. The model enumerated the list, called three of the names
+  // in one reply, and the turn ended as a capability dump instead of an
+  // answer. The names are removed for this class - and the boundary is still
+  // stated in full, because removing names must never narrow Authority.
+  const { projection } = await buildProjection('research the Voyager probes and write a report');
+  const block = projection.sections[TOOL_BLOCK_KEY];
+  assert.ok(block, 'the task-scoped tool block must still be rendered');
+  assert.match(
+    block,
+    /complete Cipher capability universe \(107 capabilities\) remains legal/i,
+    'the boundary must still be stated in full for a request that needs no capability',
+  );
+  assert.equal(
+    surfacedNames(block).size,
+    0,
+    'no capability may be advertised for a request that needs none',
+  );
 });
 
 test('R1 WIRING: the prompt never claims that an unseen capability does not exist', async () => {
