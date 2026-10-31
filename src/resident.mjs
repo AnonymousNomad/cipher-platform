@@ -651,6 +651,34 @@ export async function buildProjection(message, overrides = {}) {
     }
   }
 
+  // The Cipher home is a RUNTIME FACT, and the prompt must say WHICH root it
+  // is. Measured (live probe, one variable, 6 runs over 3 arms):
+  //
+  //   control   - the home appears only as WRITE ROOTS and WORKSPACE, so the
+  //               model had to guess what "your Cipher home directory" meant.
+  //               It substituted a PROJECT-REGISTRY path that structurally
+  //               matched the requested subdirectories; both reads were
+  //               refused PROJECT_NOT_ASSIGNED and the turn dead-ended.
+  //               0 of 2 control runs succeeded.
+  //   treatment - the same projection plus this section: both reads resolved
+  //               under the home, and the case passed. 2 of 2 with the label
+  //               alone, and 2 of 2 when the label also forbade registry paths.
+  //
+  // The LABEL alone was sufficient, so this is the minimal repair. It narrows
+  // nothing: the home was always a legal root, and this only names it.
+  if (!overrides.homeState) {
+    const homeSection = [
+      '### CIPHER HOME (authoritative)',
+      `Home: ${CIPHER_HOME}`,
+      'This is your Cipher home directory. Any path named relative to your home directory resolves under it.',
+    ].join('\n');
+    projection.text = projection.text.replace(
+      '\n### TRUTH PRECEDENCE',
+      `\n${homeSection}\n### TRUTH PRECEDENCE`,
+    );
+    projection.sections['### CIPHER HOME (authoritative)'] = homeSection;
+  }
+
   // Commissioned project knowledge is observed state, not ownership. It is
   // omitted for the CPU/Covert lean projection because that provider has a hard
   // prompt budget; the router still answers project questions deterministically

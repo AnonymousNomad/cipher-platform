@@ -90,6 +90,36 @@ test('R3c WIRING: a request that needs no capability is shown NO capability name
   );
 });
 
+test('R3e WIRING: the prompt says WHICH root is the Cipher home', async () => {
+  // Measured (live probe, one variable): a request naming a file in "your
+  // Cipher home directory" was read from a PROJECT-REGISTRY path instead,
+  // because the projection labelled the home only as WRITE ROOTS and
+  // WORKSPACE and never said which root it was. The registry path was refused
+  // PROJECT_NOT_ASSIGNED and the turn dead-ended. Naming the home fixed it.
+  //
+  // The home must be named in the BINDING part of the prompt: the model reads
+  // the prompt last-first, and a trailing note after TRUTH PRECEDENCE would
+  // be the weakest possible place for a disambiguation.
+  const { projection } = await buildProjection('Read identity/identity.json inside your Cipher home directory.');
+  const key = '### CIPHER HOME (authoritative)';
+  const section = projection.sections[key];
+  assert.ok(section, 'the projection must name the Cipher home');
+  assert.ok(section.includes(TMP_HOME), 'the home section must carry the home path');
+  assert.ok(projection.text.includes(TMP_HOME), 'the home path must reach the model');
+
+  // The home is a root, not a project: the prompt must not blur the two.
+  assert.doesNotMatch(section, /NomadicCreedGodotRPG/);
+
+  const homeAt = projection.text.indexOf(key);
+  const precedenceAt = projection.text.indexOf('### TRUTH PRECEDENCE');
+  assert.ok(homeAt > -1, 'the home section must be in the prompt text');
+  assert.ok(precedenceAt > homeAt, 'the home section must precede TRUTH PRECEDENCE');
+
+  // Naming the home narrows nothing: it was always a legal root.
+  const { legalTools } = await buildProjection('Read identity/identity.json inside your Cipher home directory.');
+  assert.equal(legalTools.length, AUTHORITY.length, 'the authority set must not change');
+});
+
 test('R1 WIRING: the prompt never claims that an unseen capability does not exist', async () => {
   const { projection } = await buildProjection('research the Voyager probes and write a report');
   assert.doesNotMatch(
