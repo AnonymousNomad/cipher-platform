@@ -83,8 +83,73 @@ const ENG_DIR = path.join(TMP, 'eng');
 fs.mkdirSync(ENG_DIR, { recursive: true });
 fs.writeFileSync(path.join(ENG_DIR, 'serve'), 'setInterval(() => {}, 1000);\n', 'utf8');
 const DUMMY_EXE = path.join(ENG_DIR, 'covert-engine-lfm3-fake.exe');
-fs.copyFileSync(process.execPath, DUMMY_EXE);
+//
+// A HARD LINK, not a copy.
+//
+// Copying the Node executable made this test cost ~98 MB of the operator's
+// drive on EVERY run, and the fixture was never removed: 71 runs leaked
+// 6.99 GB into the OS temp directory, filled C: to 100%, and stopped the
+// certified engine from serving. A hard link gives the same executable with
+// the same tasklist image name at ZERO disk cost.
+//
+// A hard link cannot cross volumes, so the link source must live on the same
+// volume as the fixture. The copy remains as a last-resort fallback.
+function nodeExeOnVolume(volumeRoot) {
+  const candidates = [];
+  const roots = [
+    path.join(process.env.LOCALAPPDATA || '', 'Programs'),
+    path.join(process.env.ProgramFiles || '', 'nodejs'),
+    'C:\\NomadicLabs\\runtime',
+  ];
+  for (const root of roots) {
+    if (!root) continue;
+    let entries = [];
+    try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch { continue; }
+    for (const e of entries) {
+      const p = path.join(root, e.name, e.isDirectory() ? 'runtime' : '', 'node.exe');
+      try { if (fs.existsSync(p)) candidates.push(p); } catch { /* ignore */ }
+    }
+    const direct = path.join(root, 'node.exe');
+    try { if (fs.existsSync(direct)) candidates.push(direct); } catch { /* ignore */ }
+  }
+  candidates.push(process.execPath);
+  return candidates.find((p) => {
+    try { return path.parse(p).root.toLowerCase() === path.parse(TMP).root.toLowerCase(); }
+    catch { return false; }
+  }) || null;
+}
+
+let dummyCost = 'copy';
+const linkSource = nodeExeOnVolume(path.parse(TMP).root);
+if (linkSource) {
+  try {
+    fs.linkSync(linkSource, DUMMY_EXE);
+    dummyCost = 'hardlink';
+  } catch {
+    // fall through to the copy
+  }
+}
+if (dummyCost === 'copy') {
+  try {
+    fs.copyFileSync(process.execPath, DUMMY_EXE);
+  } catch (e) {
+    // A fixture that cannot be created must fail loudly, not silently.
+    throw new Error('SUPERVISOR OWNERSHIP: the fake engine executable could not be created: ' + e.message);
+  }
+}
 const MISSING_EXE = path.join(TMP, 'absent', 'engine.exe');
+
+// The fixture is removed when the suite ends, so a run leaves nothing behind.
+// The removal retries, because the scenario kills the fake engine just before
+// the suite ends and Windows can hold the file open for a moment afterwards.
+test.after('SUPERVISOR OWNERSHIP: the fixture is removed when the suite ends', () => {
+  try {
+    fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  } catch {
+    // A fixture that cannot be removed must never fail the suite; with a hard
+    // link it costs no disk space anyway.
+  }
+});
 
 // ---- helpers ---------------------------------------------------------------
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
