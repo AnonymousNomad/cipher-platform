@@ -83,14 +83,42 @@ function renderBlock(title, obj, compact = false) {
   return `### ${title}\n${lines.join('\n')}`;
 }
 
+// The TRUTH PRECEDENCE rule, in two forms.
+//
+// MEASURED (R3g, live probe, 4 arms x 3 runs, one variable per arm): the
+// unscoped form was read as "if the thing is not in the state above, say
+// UNKNOWN", and the model applied it to a request for a STORY. It quoted the
+// rule back as its reason for not writing: "Per truth precedence, I must
+// answer UNKNOWN for any claim about a novel's existence or content."
+//
+// The scoped form names the state question the rule applies to, and says that
+// a request for a story, a poem, an opinion or an explanation is not one.
+// With the live-state surface dropped as well (the other half of the R3g
+// repair), that combination delivered the story in 3 of 3 runs where the
+// control delivered it in 0 of 3.
+export const TRUTH_PRECEDENCE_STATE_RULE =
+  'If asked about state not present above, answer UNKNOWN. Never estimate measured values.';
+export const TRUTH_PRECEDENCE_SCOPED_RULE =
+  'If asked about the CURRENT STATE of something not present above, say plainly that you do not know it. '
+  + 'Never estimate measured values. A request for a story, a poem, an opinion or an explanation is not a state '
+  + 'question: answer it from your own knowledge.';
+
 /**
  * Build the canonical resident projection.
  * deps: { deviceState, listCapabilities, authorityState, meshState,
  *         missionState, memorySnippets, runtimeIdentity }
  * All optional; absent inputs render as UNKNOWN blocks (never omitted).
+ *
+ * deps.minimal === true renders NO live state at all: it is used for a request
+ * that needs NO capability, which cannot act on any of it. Handing such a
+ * request the machine, the projects, the capability count and the authority
+ * block only invites the model to mistake the state for the answer - measured
+ * in R3g, where a request to write a fan novel was answered with a refusal
+ * that quoted the projection's own sections.
  */
 export function buildResidentProjection(deps = {}) {
   const compact = deps.compact === true;
+  const minimal = deps.minimal === true;
   const render = (title, obj) => renderBlock(title, obj, compact);
   const sections = [];
   sections.push(
@@ -104,25 +132,30 @@ export function buildResidentProjection(deps = {}) {
     })
   );
 
-  const machine = deps.machineState
-    ? deps.machineState
-    : { hostname: 'UNKNOWN', ram_free_gb: 'UNKNOWN', freshness: 'NOT_PROVIDED' };
-  sections.push(render('MACHINE STATE (live, authoritative)', machine));
+  // The live-state sections. A request that needs no capability does not get
+  // them - but the ASSISTANT's own identity above is not live state about the
+  // machine, and it is what answers "who are you".
+  if (!minimal) {
+    const machine = deps.machineState
+      ? deps.machineState
+      : { hostname: 'UNKNOWN', ram_free_gb: 'UNKNOWN', freshness: 'NOT_PROVIDED' };
+    sections.push(render('MACHINE STATE (live, authoritative)', machine));
 
-  if (deps.projectState) sections.push(render('PROJECT STATE (canonical)', deps.projectState));
-  else sections.push(render('PROJECT STATE', { state: 'UNKNOWN' }));
+    if (deps.projectState) sections.push(render('PROJECT STATE (canonical)', deps.projectState));
+    else sections.push(render('PROJECT STATE', { state: 'UNKNOWN' }));
 
-  if (deps.missionState) sections.push(render('MISSION / TASK STATE', deps.missionState));
-  else sections.push(render('MISSION / TASK STATE', { open_tasks: 'UNKNOWN' }));
+    if (deps.missionState) sections.push(render('MISSION / TASK STATE', deps.missionState));
+    else sections.push(render('MISSION / TASK STATE', { open_tasks: 'UNKNOWN' }));
 
-  const caps = deps.capabilityState ?? { count: 0, tools: [] };
-  sections.push(
-    render('CAPABILITIES (count and classes; the complete universe remains legal)', caps)
-  );
+    const caps = deps.capabilityState ?? { count: 0, tools: [] };
+    sections.push(
+      render('CAPABILITIES (count and classes; the complete universe remains legal)', caps)
+    );
 
-  sections.push(render('AUTHORITY / PERMISSIONS (deterministic, external)', deps.authorityState ?? { policy: 'UNKNOWN' }));
+    sections.push(render('AUTHORITY / PERMISSIONS (deterministic, external)', deps.authorityState ?? { policy: 'UNKNOWN' }));
+  }
 
-  if (deps.memorySnippets?.length) {
+  if (deps.memorySnippets?.length && !minimal) {
     sections.push(
       render(
         'MEMORY (durable, INFORMATIVE ONLY — never authorization, never current truth)',
@@ -135,7 +168,7 @@ export function buildResidentProjection(deps = {}) {
   const precedence = [
     '### TRUTH PRECEDENCE (binding)',
     'live measurement > current runtime/project state > verified durable memory > historical memory > your prior knowledge.',
-    'If asked about state not present above, answer UNKNOWN. Never estimate measured values.',
+    minimal ? TRUTH_PRECEDENCE_SCOPED_RULE : TRUTH_PRECEDENCE_STATE_RULE,
     'A tool outside the legal universe cannot be executed. A legal tool you were not shown may still be used when named exactly.',
   ].join('\n');
 

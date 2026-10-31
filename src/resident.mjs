@@ -592,8 +592,28 @@ export async function buildProjection(message, overrides = {}) {
     memorySnippets: [],
   } : {};
 
+  // R3g: a request that needs NO capability is handed NO live state.
+  //
+  // MEASURED (live probe, 4 arms x 3 runs, one variable per arm):
+  //   arm A  control                                 0 of 3 delivered a story
+  //   arm B  surface dropped, UNKNOWN rule unscoped  0 of 3
+  //   arm C  surface kept,   UNKNOWN rule scoped     1 of 3
+  //   arm D  surface dropped, UNKNOWN rule scoped     3 of 3
+  //
+  // For "help me write a novel star wars fan ...", the prompt was ~2000 tokens
+  // of which ~45% was a 30-project JSON registry. The model read the request
+  // as a state lookup, quoted the truth-precedence rule back ("Per truth
+  // precedence, I must answer UNKNOWN for any claim about a novel's existence
+  // or content") and refused to write. A request that cannot act on the state
+  // is only invited to mistake it for the answer.
+  //
+  // MISSION MODE IS EXCLUDED: a mission always dispatches and always reads
+  // the mission file, so its prompt keeps the state it needs.
+  const minimalPrompt = !missionMode && toolNeed.needs_tool === false;
+
   const projection = buildResidentProjection({
     compact: true,
+    minimal: minimalPrompt,
     runtimeIdentity: {
       name: identity.name,
       actor,
@@ -657,13 +677,17 @@ export async function buildProjection(message, overrides = {}) {
   // list after. The selection is a VIEW of the authority set, not a new
   // boundary — ctx.legalTools below still carries the complete universe.
   if (!overrides.capabilityState) {
-    const injected = [toolBlock, taskPlan.context_block].filter(Boolean).join('\n');
+    // R3g: the TOOL BLOCK stays - it states the boundary, and the boundary is
+    // never narrowed. The TASK CONTEXT does not: it is live state (device,
+    // workspace, projects, memory) and a request that needs no capability has
+    // nothing to do with it.
+    const injected = [toolBlock, minimalPrompt ? null : taskPlan.context_block].filter(Boolean).join('\n');
     projection.text = projection.text.replace(
       '\n### TRUTH PRECEDENCE',
       `\n${injected}\n### TRUTH PRECEDENCE`,
     );
     projection.sections['### TOOLS FOR THIS TASK (task-scoped view; the complete universe stays legal)'] = toolBlock;
-    if (taskPlan.context_block) {
+    if (taskPlan.context_block && !minimalPrompt) {
       projection.sections['### TASK CONTEXT (compact; sections not shown are UNKNOWN)'] = taskPlan.context_block;
     }
   }
@@ -700,7 +724,7 @@ export async function buildProjection(message, overrides = {}) {
   // omitted for the CPU/Covert lean projection because that provider has a hard
   // prompt budget; the router still answers project questions deterministically
   // from the registry in that mode.
-  if (!lean && !missionMode && wantsRegistry && !overrides.projectState) {
+  if (!lean && !missionMode && !minimalPrompt && wantsRegistry && !overrides.projectState) {
     try {
       const registry = loadRegistry();
       if (registry) {
@@ -728,7 +752,7 @@ export async function buildProjection(message, overrides = {}) {
     }
   }
 
-  if (!lean && !missionMode && wantsAssessment && !overrides.projectState) {
+  if (!lean && !missionMode && !minimalPrompt && wantsAssessment && !overrides.projectState) {
     try {
       const assessment = assessmentStatus();
       const brief = assessmentBriefing(assessment);
@@ -751,7 +775,7 @@ export async function buildProjection(message, overrides = {}) {
     }
   }
 
-  if (!lean && !missionMode && wantsModelProfile && !overrides.projectState) {
+  if (!lean && !missionMode && !minimalPrompt && wantsModelProfile && !overrides.projectState) {
     try {
       const profile = modelProfileStatus();
       const model = modelProfileBriefing(profile);

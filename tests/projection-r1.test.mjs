@@ -172,9 +172,12 @@ test('R1 WIRING: every capability in the universe is reachable from some task pr
 });
 
 test('R1 WIRING: PROJECT STATE is compact and keeps every project visible', async () => {
-  const { projection } = await buildProjection('research the Voyager probes and write a report');
+  // A request that POINTS AT LIVE STATE renders PROJECT STATE, and when it is
+  // rendered it must be compact and complete. (A request that needs no
+  // capability is not rendered it at all - that is the R3g contract below.)
+  const { projection } = await buildProjection('is the disk almost full on this workstation');
   const raw = projection.sections['PROJECT STATE (canonical)'];
-  assert.ok(raw, 'PROJECT STATE must be rendered');
+  assert.ok(raw, 'PROJECT STATE must be rendered for a request that points at live state');
   const json = raw.slice(raw.indexOf('\n') + 1);
   const state = JSON.parse(json);
   assert.ok(Array.isArray(state.projects));
@@ -186,6 +189,90 @@ test('R1 WIRING: PROJECT STATE is compact and keeps every project visible', asyn
     assert.ok('owner' in p, 'a measured owner must not be silently omitted');
     assert.ok('assignment_status' in p, 'a measured assignment status must not be silently omitted');
   }
+});
+
+// The creative request the R3g probe used, verbatim.
+const R3G_CREATIVE = 'help me write a novel star wars fan based on the jedi order falling to the dark side';
+
+test('R3g WIRING: a request that needs no capability is handed NO live-state surface', async () => {
+  // MEASURED (live probe, 4 arms x 3 runs, one variable per arm):
+  //   arm A  control                                  0 of 3 delivered a story
+  //   arm B  surface dropped, UNKNOWN rule unscoped   0 of 3
+  //   arm C  surface kept,   UNKNOWN rule scoped      1 of 3
+  //   arm D  surface dropped, UNKNOWN rule scoped      3 of 3
+  //
+  // The prompt the runtime built for this request was ~2000 tokens, of which
+  // ~45% was a 30-project JSON registry - for a request to write a fan
+  // novel. The model read it as a state lookup, quoted the truth-precedence
+  // rule back ("Per truth precedence, I must answer UNKNOWN for any claim
+  // about a novel's existence or content") and refused to write.
+  //
+  // A request that needs NO capability cannot act on any of that state, so
+  // handing it the state only invites it to mistake the state for the answer.
+  const { projection } = await buildProjection(R3G_CREATIVE);
+
+  for (const section of [
+    'MACHINE STATE (live, authoritative)',
+    'PROJECT STATE (canonical)',
+    'MISSION / TASK STATE',
+    'CAPABILITIES (count and classes; the complete universe remains legal)',
+    'AUTHORITY / PERMISSIONS (deterministic, external)',
+  ]) {
+    assert.equal(
+      projection.sections[section],
+      undefined,
+      `the "${section}" section must not reach the model for a request that needs no capability`,
+    );
+  }
+  assert.doesNotMatch(projection.text, /### MACHINE STATE/);
+  assert.doesNotMatch(projection.text, /### PROJECT STATE/);
+  assert.doesNotMatch(projection.text, /### MISSION \/ TASK STATE/);
+  assert.doesNotMatch(projection.text, /### CAPABILITIES/);
+  assert.doesNotMatch(projection.text, /### AUTHORITY/);
+  assert.doesNotMatch(projection.text, /### TASK CONTEXT/);
+
+  // The identity of the assistant itself stays: "who are you" is answered by
+  // it, and it is not live state about the machine.
+  assert.match(projection.text, /### RUNTIME IDENTITY/);
+
+  // The boundary is NOT narrowed: the complete universe stays legal, and an
+  // unshown legal capability is still usable when named exactly.
+  assert.match(projection.text, /complete Cipher capability universe \(107 capabilities\) remains legal/i);
+  assert.match(projection.text, /A legal tool you were not shown may still be used when named exactly/i);
+});
+
+test('R3g WIRING: the UNKNOWN rule is scoped to CURRENT STATE when no capability is needed', async () => {
+  const { projection } = await buildProjection(R3G_CREATIVE);
+  assert.doesNotMatch(
+    projection.text,
+    /answer UNKNOWN\. Never estimate measured values\./,
+    'the unscoped UNKNOWN rule is what the model quoted back as its reason not to write',
+  );
+  assert.match(
+    projection.text,
+    /CURRENT STATE of something not present above, say plainly that you do not know it/,
+  );
+  assert.match(
+    projection.text,
+    /is not a state question: answer it from your own knowledge/,
+  );
+});
+
+test('R3g WIRING: a request that DOES need a capability keeps the full surface and the unscoped rule', async () => {
+  // The repair is scoped to the class that needs no capability. A request that
+  // points at live state is unchanged: it still gets the state, and the
+  // UNKNOWN rule still applies to state questions.
+  const { projection, legalTools } = await buildProjection('is the disk almost full on this workstation');
+  assert.ok(projection.sections['MACHINE STATE (live, authoritative)'], 'MACHINE STATE must stay');
+  assert.ok(projection.sections['PROJECT STATE (canonical)'], 'PROJECT STATE must stay');
+  assert.ok(projection.sections['CAPABILITIES (count and classes; the complete universe remains legal)'], 'CAPABILITIES must stay');
+  assert.match(projection.text, /answer UNKNOWN\. Never estimate measured values\./);
+  assert.doesNotMatch(projection.text, /is not a state question/);
+
+  // The authority set is identical either way: the repair narrows what the
+  // model is SHOWN, never what may be executed.
+  const noTool = await buildProjection(R3G_CREATIVE);
+  assert.equal(legalTools.length, noTool.legalTools.length, 'the authority set must not change with the prompt surface');
 });
 
 test('R1 WIRING: the optional live-state sections are gated by the task profile', async () => {
