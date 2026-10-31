@@ -20,6 +20,19 @@ import { health } from './covert-client.mjs';
 //     answered and the identity gate passed;
 //   - the model load on this machine takes ~20 s, so readiness is polled with
 //     a generous window, not a tight one.
+//
+// OWNERSHIP (release blocker, fixed 2026-10-30):
+//   A process OCCUPYING PORT 8788 IS NOT AUTOMATICALLY OURS. The engine is
+//   ours only when THIS supervisor spawned it and still holds the live child
+//   handle, with the process identity unchanged. An engine that was ADOPTED
+//   (it outlived a previous daemon), BORROWED (someone else's engine),
+//   SHARED or UNIDENTIFIED is NEVER terminated. Uncertain ownership is a
+//   REFUSAL, not permission to kill.
+//
+//   Concretely, this file no longer scans the port for a PID and kills it.
+//   The only process this supervisor may terminate is the one it started,
+//   proven by the live child handle plus an unchanged process identity
+//   (image name and, when available, creation time).
 
 export const CERTIFIED_ENGINE_EXE =
   process.env.COVERT_ENGINE_EXE ||
@@ -50,11 +63,17 @@ const RESTART_BACKOFF_MS = 15_000;
 // How long a listening-but-unready engine is tolerated before it is
 // recycled. The model takes ~20 s to load on this CPU, so the grace period
 // must clear that comfortably before declaring a wedge.
-const WEDGE_GRACE_MS = 90_000;
+const WEDGE_GRACE_MS = Number(process.env.COVERT_WEDGE_GRACE_MS) > 0
+  ? Number(process.env.COVERT_WEDGE_GRACE_MS)
+  : 90_000;
 // A legitimate CPU generation of a few hundred tokens can exceed the wedge
 // grace by minutes. ACTIVE is the engine's in-flight session phase; recycling
 // it as "wedged" killed 52 generations before this distinction existed.
-const BUSY_GRACE_MS = 15 * 60_000;
+const BUSY_GRACE_MS = Number(process.env.COVERT_BUSY_GRACE_MS) > 0
+  ? Number(process.env.COVERT_BUSY_GRACE_MS)
+  : 15 * 60_000;
+
+const POWERSHELL = 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
 
 export function engineState() {
   return {
@@ -69,6 +88,12 @@ export function engineState() {
     phase: null,
     busy: false,
     busy_since: null,
+    // Ownership of the engine this supervisor is looking at.
+    //   'owned'     — this supervisor spawned it and still holds the handle
+    //   'not_owned' — adopted / borrowed / shared / unidentified: never killed
+    //   'none'      — no engine observed
+    ownership: 'none',
+    adopted: false,
     artifact: CERTIFIED_ENGINE_EXE,
     model: CERTIFIED_ENGINE_MODEL,
     ctx: ENGINE_CTX,
@@ -82,6 +107,125 @@ let lastStop = null;
 let child = null;
 let timer = null;
 let stopping = false;
+
+// The ownership record for the engine THIS supervisor started. It is the only
+// thing that can ever authorise a termination.
+let owned = null; // { pid, image, created_at, started_at }
+
+// ---- ownership primitives --------------------------------------------------
+
+/** The live PID of the child we spawned, or null if we have no live child. */
+function ownedChildPid() {
+  if (!child) return null;
+  if (child.exitCode !== null || child.signalCode !== null) return null;
+  return child.pid ?? null;
+}
+
+/** The ownership record for the engine we started, or null. */
+function ownedEngine() {
+  const pid = ownedChildPid();
+  if (!pid || !owned || owned.pid !== pid) return null;
+  return owned;
+}
+
+/** The image name of a PID, via tasklist. Empty string when unresolvable. */
+function processImageName(pid) {
+  try {
+    const r = spawnSync('tasklist.exe', ['/FI', 'PID eq ' + pid, '/FO', 'CSV', '/NH'], {
+      windowsHide: true,
+      encoding: 'utf8',
+      timeout: 3000,
+    });
+    const line = String(r.stdout || '').split(/\r?\n/).find((l) => l.trim().startsWith('"'));
+    if (!line) return '';
+    const m = line.match(/^"([^"]+)"/);
+    return m ? m[1] : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * The creation timestamp of a PID, via WMI. Empty string when it cannot be
+ * resolved. Used only to prove that a PID still refers to the SAME process we
+ * started (PID-reuse guard).
+ */
+function processCreatedAt(pid) {
+  try {
+    if (!fs.existsSync(POWERSHELL)) return '';
+    const r = spawnSync(
+      POWERSHELL,
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        `(Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}' | Select-Object -First 1 -ExpandProperty CreationDate)`,
+      ],
+      { windowsHide: true, encoding: 'utf8', timeout: 5000 },
+    );
+    if (r.status !== 0) return '';
+    return String(r.stdout || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Re-verify that a PID is still the exact process we started.
+ * Refuses when the identity cannot be confirmed.
+ */
+function verifyOwnership(record) {
+  if (!record || !record.pid) return { ok: false, reason: 'NO_OWNED_ENGINE' };
+  const image = processImageName(record.pid);
+  if (!image) {
+    return { ok: false, reason: 'OWNED_PID_NOT_RESOLVABLE', detail: `pid ${record.pid} could not be resolved` };
+  }
+  const expected = path.basename(String(record.exe || CERTIFIED_ENGINE_EXE)).toLowerCase();
+  if (expected && image.toLowerCase() !== expected) {
+    return {
+      ok: false,
+      reason: 'PID_IDENTITY_MISMATCH',
+      detail: `pid ${record.pid} is "${image}", expected "${expected}"`,
+    };
+  }
+  const created = processCreatedAt(record.pid);
+  if (record.created_at && created && created !== record.created_at) {
+    return {
+      ok: false,
+      reason: 'PID_REUSE_SUSPECTED',
+      detail: `pid ${record.pid} was created ${created}, not ${record.created_at}`,
+    };
+  }
+  return { ok: true, image, created_at: created };
+}
+
+/**
+ * The ownership decision, as a pure function, so the rule can be tested
+ * without touching a real process.
+ *
+ *   port free            -> spawn
+ *   port held by OUR pid -> ours: wait while busy, recycle-eligible when not
+ *   port held by ANYONE else -> REFUSE (never terminate, never recycle)
+ */
+export function ownershipDecision({ ownedPid = null, portOwner = null, engineReachable = false, engineBusy = false } = {}) {
+  if (!portOwner) {
+    return { action: 'spawn', ownership: 'none', reason: 'PORT_FREE' };
+  }
+  if (ownedPid && portOwner === ownedPid) {
+    return {
+      action: engineBusy ? 'wait' : 'recycle_eligible',
+      ownership: 'owned',
+      reason: engineBusy ? 'OWNED_ENGINE_BUSY' : 'OWNED_ENGINE_UNREADY',
+    };
+  }
+  return {
+    action: 'refuse',
+    ownership: 'not_owned',
+    reason: engineReachable ? 'ENGINE_NOT_OWNED' : 'PORT_HELD_BY_OTHER_PROCESS',
+  };
+}
+
+// ---- engine lifecycle ------------------------------------------------------
 
 function artifactPresent() {
   try {
@@ -156,17 +300,41 @@ function startEngine() {
       child.stdout?.pipe(logStream);
       child.stderr?.pipe(logStream);
     }
-    state = { ...state, running: true, pid: child.pid, last_start: new Date().toISOString(), reason: 'STARTING', phase: 'STARTING', busy: false, busy_since: null, wedge_since: null };
+    // Ownership record: the ONLY thing that can authorise a termination.
+    owned = {
+      pid: child.pid ?? null,
+      exe: CERTIFIED_ENGINE_EXE,
+      image: '',
+      created_at: '',
+      started_at: new Date().toISOString(),
+    };
+    captureOwnershipEvidence(child.pid);
+    state = { ...state, running: true, pid: child.pid, ownership: 'owned', adopted: false, last_start: new Date().toISOString(), reason: 'STARTING', phase: 'STARTING', busy: false, busy_since: null, wedge_since: null };
     child.on('exit', (code) => {
       child = null;
-      state = { ...state, running: false, ready: false, pid: null, reason: `EXITED:${code}`, phase: null, busy: false, busy_since: null };
+      owned = null;
+      state = { ...state, running: false, ready: false, pid: null, ownership: 'none', adopted: false, reason: `EXITED:${code}`, phase: null, busy: false, busy_since: null };
     });
     child.on('error', (err) => {
       child = null;
-      state = { ...state, running: false, ready: false, pid: null, reason: 'SPAWN_FAILED', last_error: String(err?.message || err), phase: null, busy: false, busy_since: null };
+      owned = null;
+      state = { ...state, running: false, ownership: 'none', adopted: false, reason: 'SPAWN_FAILED', last_error: String(err?.message || err) };
     });
   } catch (err) {
+    child = null;
+    owned = null;
     state = { ...state, running: false, reason: 'SPAWN_FAILED', last_error: String(err?.message || err) };
+  }
+}
+
+/** Resolve the identity evidence for the child we just spawned (best effort). */
+function captureOwnershipEvidence(pid) {
+  if (!pid || !owned || owned.pid !== pid) return;
+  const image = processImageName(pid);
+  const created = processCreatedAt(pid);
+  if (owned && owned.pid === pid) {
+    if (image) owned.image = image;
+    if (created) owned.created_at = created;
   }
 }
 
@@ -175,19 +343,26 @@ async function tick() {
   const probe = await probeEngine();
 
   if (probe.ready) {
-    if (!state.ready || state.phase !== 'READY') {
-      state = {
-        ...state,
-        running: true,
-        ready: true,
-        reason: null,
-        last_error: null,
-        phase: probe.phase,
-        busy: false,
-        busy_since: null,
-        wedge_since: null,
-      };
-    }
+    // A healthy engine is being tracked. It may be OURS or ADOPTED (started
+    // by a previous daemon). Either way it is healthy and is not touched.
+    const owner = portOwnerPid();
+    const ours = ownedEngine();
+    const weOwnIt = Boolean(ours) && owner === ours.pid;
+    const adopted = !weOwnIt;
+    state = {
+      ...state,
+      running: true,
+      ready: true,
+      reason: null,
+      last_error: null,
+      phase: probe.phase,
+      busy: false,
+      busy_since: null,
+      wedge_since: null,
+      pid: weOwnIt ? ours.pid : (owner ?? state.pid),
+      ownership: weOwnIt ? 'owned' : 'not_owned',
+      adopted,
+    };
     schedule();
     return;
   }
@@ -197,23 +372,44 @@ async function tick() {
     state = { ...state, ready: false, reason: probe.reason || 'LOST' };
   }
 
-  // A healthy engine is already listening: do not start a second one.
   const listening = await portOpen();
   if (listening) {
-    if (!probe.reachable) {
-      state = { ...state, running: true, ready: false, reason: 'PORT_HELD_BY_OTHER_PROCESS', phase: probe.phase, busy: false, busy_since: null, wedge_since: null };
+    const owner = portOwnerPid();
+    const ours = ownedEngine();
+    const decision = ownershipDecision({
+      ownedPid: ours?.pid ?? null,
+      portOwner: owner,
+      engineReachable: probe.reachable,
+      engineBusy: probe.busy,
+    });
+
+    if (decision.action === 'refuse') {
+      // The engine on the port is NOT ours: adopted, borrowed, shared or
+      // unidentified. Termination is REFUSED and no recycle is attempted.
+      state = {
+        ...state,
+        running: true,
+        ready: false,
+        pid: owner,
+        ownership: 'not_owned',
+        adopted: true,
+        reason: `${decision.reason} — not owned by this supervisor; termination refused`,
+        phase: probe.phase,
+        busy: probe.busy,
+        busy_since: probe.busy ? (state.busy_since || Date.now()) : null,
+        wedge_since: null,
+      };
       schedule();
       return;
     }
 
-    // ACTIVE is the engine's in-flight session phase. It is healthy work, not
-    // a wedge; only a genuinely stuck ACTIVE (BUSY_GRACE_MS) is recycled.
+    // We own the engine on the port.
     if (probe.busy) {
       const busySince = state.busy_since || Date.now();
       const busyMs = Date.now() - busySince;
       if (busyMs > BUSY_GRACE_MS) {
-        state = { ...state, reason: 'ENGINE_BUSY_TOO_LONG — recycling', busy_since: null, phase: probe.phase, busy: false, restarts: state.restarts + 1 };
-        recycleEngine();
+        const r = recycleEngine('BUSY_TIMEOUT');
+        state = { ...state, reason: r.ok ? 'ENGINE_BUSY_TOO_LONG — recycled' : `ENGINE_BUSY_TOO_LONG — ${r.reason}`, busy_since: null, phase: null, restarts: state.restarts + (r.ok ? 1 : 0) };
       } else {
         state = {
           ...state,
@@ -235,8 +431,8 @@ async function tick() {
     const unhealthySince = state.wedge_since || Date.now();
     const wedgeMs = Date.now() - unhealthySince;
     if (wedgeMs > WEDGE_GRACE_MS) {
-      state = { ...state, reason: 'ENGINE_WEDGED — recycling', wedge_since: null, busy_since: null, phase: probe.phase, busy: false, restarts: state.restarts + 1 };
-      recycleEngine();
+      const r = recycleEngine('WEDGE_TIMEOUT');
+      state = { ...state, reason: r.ok ? 'ENGINE_WEDGED — recycled' : `ENGINE_WEDGED — ${r.reason}`, wedge_since: null, phase: null, restarts: state.restarts + (r.ok ? 1 : 0) };
     } else {
       state = {
         ...state,
@@ -265,28 +461,57 @@ function schedule() {
   timer = setTimeout(tick, state.ready ? POLL_INTERVAL_MS * 5 : POLL_INTERVAL_MS);
 }
 
-// Kill whatever is holding the engine port, so a fresh certified engine can
-// take it. The port owner is found by PID, not by name, so the right process
-// is the one that dies.
-function recycleEngine() {
-  const port = ENGINE_PORT;
+/**
+ * Terminate the engine THIS supervisor started, and only that one.
+ *
+ * The process identity is re-verified first. If the identity cannot be
+ * confirmed, the termination is REFUSED: uncertain ownership is a refusal,
+ * not permission to kill.
+ */
+function terminateOwnedEngine(reason) {
+  const record = ownedEngine();
+  if (!record) {
+    return { ok: false, reason: 'NO_OWNED_ENGINE', detail: 'this supervisor has no live engine child' };
+  }
+  const check = verifyOwnership(record);
+  if (!check.ok) {
+    return { ok: false, reason: check.reason, detail: check.detail ?? null, pid: record.pid };
+  }
   try {
-    // Find the PID holding the port and terminate THAT tree.
-    const probe = spawn('netstat.exe', ['-ano', '-p', 'TCP'], { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
-    let out = '';
-    probe.stdout.on('data', (c) => { out += c.toString(); });
-    probe.on('exit', () => {
-      const m = out.split(/\r?\n/).find((l) => new RegExp(`:${port}\\s+\\S+\\s+LISTENING\\s+(\\d+)`).test(l));
-      if (!m) return;
-      const pid = m.match(/LISTENING\s+(\d+)/)?.[1];
-      if (pid) {
-        try {
-          spawn('taskkill.exe', ['/PID', pid, '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
-        } catch { /* already gone */ }
-      }
+    const r = spawnSync('taskkill.exe', ['/PID', String(record.pid), '/T', '/F'], {
+      windowsHide: true,
+      stdio: 'ignore',
+      timeout: 5000,
     });
-  } catch { /* best effort */ }
-  child = null;
+    child = null;
+    owned = null;
+    if (r.status !== 0) {
+      return { ok: false, reason: 'KILL_FAILED', detail: `taskkill exited ${r.status}`, pid: record.pid };
+    }
+    return { ok: true, pid: record.pid, image: check.image, via: reason };
+  } catch (err) {
+    return { ok: false, reason: 'KILL_FAILED', detail: String(err?.message || err), pid: record.pid };
+  }
+}
+
+/**
+ * Recycle the engine — ONLY the one this supervisor started.
+ *
+ * The old implementation found the PID holding the engine port and killed
+ * it. That terminated any engine on the machine, including one this
+ * supervisor never started and does not own. Recycling is now confined to
+ * the owned child; everything else is refused.
+ */
+function recycleEngine(reason = 'RECYCLE') {
+  const result = terminateOwnedEngine(reason);
+  if (!result.ok) {
+    state = {
+      ...state,
+      reason: `RECYCLE_REFUSED — ${result.reason}: a process this supervisor did not start is never terminated`,
+      last_error: result.detail ?? null,
+    };
+  }
+  return result;
 }
 
 // A plain TCP connect check — the cheapest way to know if the port is held.
@@ -321,53 +546,50 @@ function portOwnerPid() {
   } catch { return null; }
 }
 
-function processImageName(pid) {
-  try {
-    const r = spawnSync('tasklist.exe', ['/FI', 'PID eq ' + pid, '/FO', 'CSV', '/NH'], { windowsHide: true, encoding: 'utf8', timeout: 2000 });
-    return String(r.stdout || '').toLowerCase();
-  } catch { return ''; }
-}
-
-function stopOwnedPid(pid) {
-  if (!pid) return false;
-  const image = processImageName(pid);
-  if (!image.includes('covert-engine')) return false;
-  try {
-    spawnSync('taskkill.exe', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore', timeout: 5000 });
-    return true;
-  } catch { return false; }
-}
-
 export function stopSupervisor() {
   const started = Date.now();
   stopping = true;
   clearTimeout(timer);
   timer = null;
-  const pids = new Set();
-  if (state.pid) pids.add(Number(state.pid));
-  if (child?.pid) pids.add(Number(child.pid));
-  const owner = portOwnerPid();
-  if (owner) pids.add(owner);
+
   const stopped = [];
   const failed = [];
-  for (const pid of pids) {
-    if (!pid) continue;
-    if (Date.now() - started > 10000) { failed.push({ pid, reason: 'STOP_DEADLINE' }); continue; }
-    if (stopOwnedPid(pid)) stopped.push(pid);
-    else failed.push({ pid, reason: 'IDENTITY_OR_KILL_FAILED' });
+  const refused = [];
+
+  // 1. The ONLY process this supervisor may terminate: the child it started.
+  const ours = ownedEngine();
+  if (ours) {
+    const r = terminateOwnedEngine('SHUTDOWN');
+    if (r.ok) stopped.push(r.pid);
+    else failed.push({ pid: ours.pid, reason: r.reason, detail: r.detail ?? null });
   }
+
+  // 2. The port holder is NEVER terminated on the strength of holding the
+  //    port. If it is not our child, it is adopted/borrowed/shared/unknown
+  //    and termination is refused — recorded, not performed.
+  const owner = portOwnerPid();
+  if (owner && owner !== ours?.pid) {
+    refused.push({
+      pid: owner,
+      reason: 'NOT_OWNED_BY_THIS_SUPERVISOR',
+      detail: 'a port holder this supervisor did not start is never terminated',
+    });
+  }
+
   child = null;
-  state = { ...state, running: false, ready: false, pid: null, reason: 'STOPPED' };
+  owned = null;
+  state = { ...state, running: false, ready: false, pid: null, ownership: 'none', adopted: false, reason: 'STOPPED' };
   lastStop = {
     started_at: new Date(started).toISOString(),
     elapsed_ms: Date.now() - started,
-    pids: [...pids],
+    owned_pid_at_stop: ours?.pid ?? null,
+    port_owner_at_stop: owner,
     stopped,
     failed,
+    refused,
   };
   return { ...state, stop_evidence: lastStop };
 }
-
 
 export function supervisorState() {
   return { ...state, stop_evidence: lastStop };

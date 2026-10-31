@@ -15,17 +15,20 @@ import { appendChatTurn } from './session.mjs';
 // model loaded. When a model adapter exists, free-form text falls through to it.
 const NL = String.fromCharCode(10);
 
-const INTENTS = [
+// Exported so the route-classification regression suite can assert against the
+// REAL routing table rather than a parsed copy. Importing this module has no
+// side effects (verified: no owner state is written on import).
+export const INTENTS = [
   {
     name: 'greet',
-    re: /^\s*(hi|hey|hello|yo|good (morning|evening|afternoon))\b/i,
+    re: /^\s*(?:hi|hey|hello|yo|good (?:morning|evening|afternoon))(?:\s+(?:there|friend|chief))?\s*[!.?]*\s*$/i,
     run: async () => ({ state: 'amused', reply: pick(['Hey.', 'Hi. What do you need?', 'Morning.']), }) },
   {
     // First-run project intelligence. These questions are answered from the
     // persistent registry and Initiative evidence, never from a model's guess.
     // No project is mutated by asking.
     name: 'project_intel',
-    re: /\b(what projects (did|have|do) you (find|know|discover)|which projects|what did you find|what have i been working on|what('s| is| was) i (working on|doing)|which repositories? needs? attention|which project needs? my attention|what useful things did you (notice|find)|what did you notice|which tools could improve|what tools (did you find|are available)|what do you recommend i work on|what has changed since (you|your) last scan|tell me what this project is|what is this project|what do you know about (my|this) project)\b/i,
+    re: /\b(what projects (did|have|do) you (find|know|discover)|which projects|what did you find (?:about|in) (?:my|the|this)\b|what have i been working on|what('s| is| was) i (working on|doing)|which repositories? needs? attention|which project needs? my attention|what useful things did you (notice|find)|what did you notice|which tools could improve|what tools (did you find|are available)|what do you recommend i work on|what has changed since (you|your) last scan|tell me what this project is|what is this project|what do you know about (my|this) project)\b/i,
     run: async (_match, raw) => {
       const text = String(raw || '');
       let kind = 'projects';
@@ -49,7 +52,7 @@ const INTENTS = [
     // renders the stored assessment; it never invents personal traits or
     // converts an observation into authority.
     name: 'collaborator_assessment',
-    re: /\b(what have you learned about (me|my work|how i work)|assess (me|my work)|collaborator assessment|what are my (strengths|weaknesses|work habits)|how do i work)\b/i,
+    re: /\b(?:what have you learned about (?:me|my work)|assess (?:me|my work)|collaborator assessment|what are my (?:strengths|weaknesses|work habits))\b|\bhow do i work\b\s*[!.?]*\s*$/i,
     run: async () => {
       const a = assessmentStatus();
       const b = assessmentBriefing(a);
@@ -73,7 +76,7 @@ const INTENTS = [
     // terms. It never claims that a model is running or that an external tool
     // or key grants access.
     name: 'model_profile',
-    re: /\b(which models?|what models?|models? (setup|profile|configuration|route|routes)|local models?|models? (recommendation|onboarding)|what brain|resident models?|what models? can you run)\b/i,
+    re: /\b(?:(?:which|what)\s+models?\s+(?:can you run|do you run|are you using|are (?:available|installed|ready)|should i use|did you pick)\b|models?\s+(?:setup|profile|configuration|route|routes|recommendation|onboarding)\b|(?:your|the resident|resident)\s+models?\b|what\s+brain\b)\b|\b(?:which|what)\s+models?\s*[!.?]*\s*$/i,
     run: async () => {
       const p = modelProfileStatus();
       const m = modelProfileBriefing(p);
@@ -98,7 +101,7 @@ const INTENTS = [
     // Self-management: the Resident must describe his own real audio/EARS
     // state from live capability results, never from a model guess.
     name: 'audio_self_status',
-    re: /\b(what is your microphone|microphone status|mic status|microphone state|do you have (local )?speech[- ]to[- ]text|speech[- ]to[- ]text|can you hear (me|speech)|ears status|audio status|are your ears (on|working))\b/i,
+    re: /\b(?:what is your microphone|your microphone (?:status|state)|mic status|microphone status|microphone state|do you have (?:local )?speech[- ]to[- ]text|your speech[- ]to[- ]text|can you hear (?:me|speech)|ears status|audio status|are your ears (?:on|working))\b/i,
     run: async () => {
       const r = await invoke('audio_status');
       const a = r.ok ? r.result : null;
@@ -123,7 +126,7 @@ const INTENTS = [
     // performs the change through the class-1 capability with the user's own
     // request as the approval.
     name: 'microphone_config',
-    re: /\b(how do i change (your|the) microphone|change (your|the) microphone|set (?:your |the )?microphone to (.+)|microphone device|capture device)\b/i,
+    re: /\b(?:how do i change (?:your|the) microphone|change (?:your|the) microphone|set (?:your |the )?microphone to (.+)|(?:your|the|my) microphone (?:device|status)|capture device (?:list|selection)|(?:list|show|choose|pick|select|switch to)\b[^?]{0,30}\bcapture device\b)\b/i,
     run: async (_m, raw) => {
       const text = String(raw || '');
       const setMatch = text.match(/set (?:your |the )?microphone to\s+["“']?([^"”'\n]+)["”']?/i);
@@ -163,7 +166,7 @@ const INTENTS = [
     // Self-management: truthful runtime architecture. This must match the
     // running provider, not a branding preference.
     name: 'runtime_identity',
-    re: /\b(which engine|what engine|custom runtime|covert runtime|covert engine|llama[- ]?server|llama\.cpp|runtime architecture|inference backend|what runtime)\b/i,
+    re: /\b(?:which|what)\s+(?:engine|runtime)\b|\b(?:custom|covert)\s+(?:runtime|engine)\b|\bruntime architecture\b|\binference backend\b|\brunning\s+llama[- ]?server\b|\bllama[- ]?server\b[^?]{0,30}\b(?:running|used|active|runtime|backend|provider)\b|\bllama\.cpp\b[^?]{0,30}\b(?:running|used|active|runtime|backend|provider)\b/i,
     run: async () => {
       const h = await providerHealth();
       const arch = h.runtime_architecture || {};
@@ -175,16 +178,17 @@ const INTENTS = [
         `Model load/generation/context: ${arch.model_owner || 'unknown'}.`,
         `Resident/tool orchestration and authority: ${arch.orchestration_owner || 'Cipher Resident'} / ${arch.authority_owner || 'Cipher Authority'}.`,
       ];
-      if (h.provider === 'llama-server') {
-        lines.push('I will not relabel llama.cpp as “Covert Runtime”: the Covert Engine has no LFM3 execution plan, so the certified llama.cpp runtime is the qualified backend for this model.');
-      }
+      // CIPHER-03: the retired llama-server provider is not selectable. The
+      // identity above is read from the live engine's own /v1/system, never
+      // from a hardcoded label, so a replaced backend cannot be relabelled.
+      lines.push(`Identity source: ${h.identity_source || 'engine /v1/system'} (service ${h.service_observed || 'not reported'}, build ${h.build_id_observed || 'not reported'}).`);
       return { state: 'observant', tool: 'runtime_identity', reply: lines.join('\n'), data: { provider: h.provider, runtime_label: h.runtime_label, runtime_architecture: arch, ready: h.ready, certified: h.certified } };
     },
   },
   {
     // Self-management: honest self-diagnosis across the live subsystems.
     name: 'self_diagnosis',
-    re: /\b(why isn['’]t this (feature )?working|why is this not working|diagnose yourself|self[- ]diag|what['’]s wrong with you|are you okay)\b/i,
+    re: /\b(?:why (?:is|are) (?:this )?not working for you|why aren['’]?t you working|why isn['’]?t this working for you|diagnose yourself|self[- ]diag|what['’]s wrong with you|are you okay)\b|^\s*why isn['’]?t this (?:feature )?working\s*[!.?]*\s*$/i,
     run: async () => {
       const [audio, engine] = await Promise.all([
         invoke('audio_status'),
@@ -217,7 +221,7 @@ const INTENTS = [
   },
   {
     name: 'helix_memory',
-    re: /\b(helix memory|helix status|memory mirror|helix sidecar)\b/i,
+    re: /\bhelix (?:memory|status|sidecar|mirror)\b|\bhelix\b\s*[!.?]*\s*$/i,
     run: async () => {
       const r = await invoke('helix_status');
       const h = r.ok ? r.result : null;
@@ -238,7 +242,7 @@ const INTENTS = [
     // The Cyber SOP Harness is a separately owned MIT project. This route may
     // inspect it; it cannot execute a SOP, dispatch a tool, or contact a target.
     name: 'cyber_sop_status',
-    re: /\b(cyber[- ]sop|sop harness|cyber harness|security harness)\b/i,
+    re: /\b(?:cyber[- ]sop|sop harness|cyber harness)\b|\bsecurity harness\b\s*[!.?]*\s*$/i,
     run: async () => {
       const s = await cyberSopStatus();
       if (!s.available) {
@@ -259,7 +263,7 @@ const INTENTS = [
     // The Workstation Awareness Contract, in Cipher's own voice. Deterministic:
     // the answer is rendered from the structured contract, not from a prompt.
     name: 'awareness',
-    re: /\b(workstation (state|status|contract)|what do you have access to|what('s| is| are) your (senses|capabilities|awareness)|awareness contract|what can you (see|access|reach))\b/i,
+    re: /\b(?:workstation (?:state|status|contract)|awareness contract)\b|\bwhat do you have access to\b\s*[!.?]*\s*$|\bwhat (?:can you (?:see|access|reach)|['’]s| is| are) your (?:senses|awareness)\b\s*[!.?]*\s*$/i,
     run: async () => {
       const r = await invoke('workstation_contract');
       if (!r.ok) return { state: 'concerned', tool: 'workstation_contract', reply: `I couldn't build my workstation contract: ${r.error || r.result?.error || 'unknown reason'}` };
@@ -271,7 +275,7 @@ const INTENTS = [
     // reassigns. The reply renders real mesh state so a chat answer can be
     // checked against team-state.json directly.
     name: 'workers',
-    re: /\b(worker mesh|who is (working|assigned)|assignments?|handoffs?|worker status|team status)\b/i,
+    re: /\b(?:who is (?:working|assigned)|worker mesh|worker status|team status)\b|\b(?:assignments?|handoffs?)\b[^?]{0,30}\b(?:worker|mesh|team|project|owner|status)\b|\b(?:show|list|report|tell|give|what|which|my|our)\b[^?]{0,30}\b(?:assignments|handoffs)\b/i,
     run: async () => {
       const r = await invoke('worker_mesh_state');
       const m = r.ok ? r.result : null;
@@ -314,7 +318,7 @@ const INTENTS = [
   },
   {
     name: 'device',
-    re: /\b(laptop|computer|machine|system|device|ram|memory usage|disk|storage|cpu|how'?s it running|health)\b/i,
+    re: /\b(?:my|your|the|this)\s+(?:laptop|computer|machine|system|device|pc|workstation)\b[^?]{0,40}?\b(?:state|status|health|healthy|specs?|spec|memory|ram|disk|cpu|storage|space|usage|temperature|uptime|performance|configuration|config|load|condition|doing)\b|\bhow'?s\s+(?:my|your|the)\s+(?:laptop|computer|machine|system|device|pc|workstation)\b|\b(?:how much (?:ram|memory|disk|cpu)\b|my\s+(?:ram|memory|disk|cpu)\s+(?:usage|space|load)\b|free space on\b)|\b(?:is|are)\s+(?:the|my|this)\s+(?:disk|storage|drive|volume)\b[^?]{0,25}\b(?:full|space|free)\b/i,
     run: async () => {
       const r = await invoke('device_state', { fresh: true });
       const d = r.result;
@@ -333,7 +337,7 @@ const INTENTS = [
   },
   {
     name: 'doc_find',
-    re: /\b(find|look for|search for|where is|locate)\b.*\b(document|doc|file|note)\b|^\s*find\s+(.+)/i,
+    re: /\b(?:find|look for|search for|where is|locate)\b[^?]{0,60}\b(?:documents?|docs?|files?|notes?)\b/i,
     run: async (m, raw) => {
       const q = (raw.match(/\bfind\s+(.+)/i)?.[1] || '').replace(/\b(document|doc|file|note)s?\b/gi, '').trim();
       if (!q) return { state: 'curious', reply: 'What should I look for?' };
@@ -372,25 +376,25 @@ const INTENTS = [
   },
   {
     name: 'note',
-    re: /^\s*(note|remember|log)\b[:,]?\s*(.+)/i,
+    re: /^\s*(?:note|remember|log)\b[:,]?\s*(?!\s*into\b)(.+)/i,
     run: async (m) => {
-      const text = m[2];
+      const text = m[1];
       memory.addMemory({ form: 'operator', text, tags: ['note'], source: 'chat' });
       return { state: 'working', tool: 'memory_add', reply: 'Noted.' };
     },
   },
   {
     name: 'task',
-    re: /\b(remind me to|add (a )?task|todo|to-do)\b[:,]?\s*(.+)/i,
+    re: /\b(?:remind me to|add (?:a )?task(?: to (?:my|the) list)?|add (?:a )?todo|create (?:a )?task)\b[:,]?\s*(.+)/i,
     run: async (m) => {
-      const text = m[3];
+      const text = m[1];
       await invoke('task_add', { text, kind: 'reminder' });
       return { state: 'working', tool: 'task_add', reply: `Added: ${text}` };
     },
   },
   {
     name: 'create_doc',
-    re: /^\s*(create|make|write)\b.*\b(document|doc|note|file)\b/i,
+    re: /^\s*(?:create|make|write)\b[^?]{0,40}\b(?:documents?|docs?|notes?|files?)\b[^?]{0,40}\b(?:called|named|with|containing)\b/i,
     run: async (m, raw) => {
       const name = (raw.match(/\b(?:called|named)\s+["']?([^"']+?)["']?(?:\s+with|$)/i)?.[1] || 'note.md').trim();
       const content = raw.match(/\bwith\s+(.+)$/is)?.[1] || '';
@@ -401,7 +405,7 @@ const INTENTS = [
   },
   {
     name: 'look',
-    re: /\b(what am i looking at|what'?s on (my )?screen|look at (my )?screen|see (my )?screen|what do you see)\b/i,
+    re: /\b(?:what am i looking at|what'?s on (?:my )?screen|look at (?:my )?screen|see (?:my )?screen)\b|\bwhat do you see\b\s*[!.?]*\s*$/i,
     run: async (m, raw) => {
       const r = await invoke('vision_inspect_screen', { question: raw });
       if (r.result?.ok) {
@@ -443,7 +447,7 @@ const INTENTS = [
   },
   {
     name: 'tablet',
-    re: /\b(tablet|android|adb)\b/i,
+    re: /\b(?:show|list|check|connect|install|push|get|sync|dump|capture|reboot|pull|open)\b[^?]{0,40}\b(?:tablet|android|adb)\b|\badb\s+(?:devices?|logcat|install|shell|connect|forward|push|pull|reboot)\b|\b(?:my|the)\s+(?:tablet|android\s+(?:device|phone|tablet))\b|\bwhat'?s on\b[^?]{0,20}\b(?:tablet|android|adb)\b|\b(?:tablet|android|adb)\s+(?:status|state|devices?|list)\b/i,
     run: async (m, raw) => {
       if (/\blogs?cat\b/i.test(raw)) {
         const r = await invoke('adb_logcat', { lines: 100 });
@@ -483,9 +487,9 @@ const INTENTS = [
   },
   {
     name: 'web_search',
-    re: /\b(search the web|google|search online|look up|web search)\b[:,]?\s*(.+)/i,
+    re: /^\s*(?:please\s+)?(?:search (?:the )?web|search online|look up|web search|google)\b[:,]?\s*(?!\s*(?:is|are|was|were)\b)(.+)/i,
     run: async (m) => {
-      const q = String(m[2] || '').replace(/^for\s+/i, '').trim();
+      const q = String(m[1] || '').replace(/^for\s+/i, '').trim();
       if (!q) return { state: 'curious', reply: 'What should I search for?' };
       const r = await invoke('browser_search', { query: q });
       return { state: 'working', tool: 'browser_search', reply: r.result?.ok ? `Searching the web for "${q}".` : `Couldn't open the search: ${r.result?.error || r.error}` };
@@ -493,7 +497,7 @@ const INTENTS = [
   },
   {
     name: 'web_read',
-    re: /\b(read|fetch|summarize|summarise)\b.*\b(page|url|link|site|article)\b/i,
+    re: /^\s*(?:please\s+)?(?:read|fetch|summari[sz]e)\b[^?]{0,80}\b(?:https?:\/\/\S+|this (?:page|url|link|site|article)|that (?:page|url|link|site|article))\b/i,
     run: async (m, raw) => {
       const url = raw.match(/(https?:\/\/\S+)/i)?.[1];
       if (!url) return { state: 'curious', reply: 'Give me the URL to read.' };
@@ -506,7 +510,7 @@ const INTENTS = [
   {
     // Journey C — governed project/Git truth, never memory.
     name: 'repo',
-    re: /\b(check|inspect|status of) (this|the) (repo(sitory)?|project)\b|\b(repo|project) status\b|\bcheck (git|the repo)\b/i,
+    re: /\b(?:check|inspect|status of) (?:this|the) (?:repo(?:sitory)?|project)\b|\bcheck git\b|\bgit status\b|\b(?:repo|project) status\b\s*[!.?]*\s*$/i,
     run: async () => {
       // Fast path: project detection + git status only. The full workstation
       // contract also probes processes, ports and storage, which made a simple
@@ -536,7 +540,7 @@ const INTENTS = [
   {
     // Journey D — build-yes/no from detected build system + toolchain truth.
     name: 'build_check',
-    re: /\b(can you build|are you able to build|could you build)\b.*\b(project|this|it)\b|\bbuild (this )?project\b/i,
+    re: /\b(?:can you build|are you able to build|could you build)\b[^?]{0,40}\b(?:projects?|repositor(?:y|ies)|apps?|applications?|codebases?)\b|\bbuild (?:this|the) (?:projects?|repositor(?:y|ies)|apps?|applications?|codebases?)\b/i,
     run: async () => {
       const dirs = registeredProjects().projects;
       if (!dirs.length) return { state: 'concerned', tool: 'workstation_toolchain', reply: 'No registered projects to assess.' };
@@ -612,7 +616,7 @@ const INTENTS = [
     // Storage safety truth: which drives are safe for heavy writes, why a
     // workload is restricted. Deterministic projection — never model belief.
     name: 'storage',
-    re: /\b(which drives? (are )?(safe|healthy)|safe for heavy (writes?|work)|storage (health|status|safety)|is (e:|l:|c:) (safe|degraded|healthy)|why (is|was).*(restricted|blocked|storage))\b/i,
+    re: /\b(?:which drives? (?:are )?(?:safe|healthy)|(?:is|are) (?:the )?(?:drives?|volumes?) (?:safe|degraded|healthy)|safe for heavy (?:writes?|work)|storage (?:health|status|safety)|is (?:e:|l:|c:) (?:safe|degraded|healthy))\b|\bwhy (?:is|was)\b[^?]{0,60}\b(?:restricted|blocked)\b[^?]{0,60}\b(?:storage|drives?|volumes?|writes?)\b/i,
     run: async (m, raw) => {
       const r = await invoke('storage_health');
       if (!r.ok) return { state: 'concerned', tool: 'storage_health', reply: `Storage probe unavailable: ${r.error}` };
@@ -638,7 +642,7 @@ const INTENTS = [
   {
     // Journey A/B/D/G/H — toolchain truth from the machine, not memory.
     name: 'tools',
-    re: /\b(what (development )?tools (do you have|are (available|installed))|what compilers?|toolchain|what can (you )?(compile|build)|is (\w+) installed|which environment)\b/i,
+    re: /\b(?:what (?:development )?tools (?:do you have|are (?:available|installed))|what compilers?|what can (?:you )?(?:compile|build)|is (\w+) installed|which environment|my toolchain|toolchain (?:status|inventory|truth|report|list))\b/i,
     run: async (m, raw) => {
       const r = await invoke('workstation_toolchain');
       if (!r.ok) return { state: 'concerned', tool: 'workstation_toolchain', reply: `Toolchain inventory unavailable: ${r.error}` };
@@ -717,7 +721,7 @@ const INTENTS = [
   },
   {
     name: 'capabilities',
-    re: /\b(what can you do|capabilities|help|commands)\b/i,
+    re: /^\s*(?:what can you do(?: right now| currently| today)?|what are your capabilities|list (?:your )?commands|show (?:me )?(?:your )?capabilities|how do i use you|help|commands|capabilities)\s*[!.?]*\s*$/i,
     run: async () => ({
       state: 'curious',
       reply:
@@ -734,6 +738,23 @@ function pick(a) {
   return a[Math.floor(Math.random() * a.length)];
 }
 
+/**
+ * The intent NAME that would claim this message, or null when it would fall
+ * through to the resident/model.
+ *
+ * This is the pure routing surface: it matches only, it never runs an intent,
+ * so it is safe to call from tests and from diagnostics. It deliberately
+ * mirrors the first-match-wins order of handleMessageInner below.
+ */
+export function matchIntent(message) {
+  const raw = String(message || '').trim();
+  if (!raw) return null;
+  for (const intent of INTENTS) {
+    if (intent.re.test(raw)) return intent.name;
+  }
+  return null;
+}
+
 async function handleMessageInner(message, ctx = {}) {
   const raw = String(message || '').trim();
   if (!raw) return { state: 'idle', reply: '' };
@@ -742,7 +763,13 @@ async function handleMessageInner(message, ctx = {}) {
     const m = raw.match(intent.re);
     if (m) {
       const out = await intent.run(m, raw);
-      memory.addMemory({ form: 'working', text: `O: ${raw}\nC: ${out.reply}`, tags: [intent.name], source: 'chat' });
+      // CIPHER-01b: a deterministic intent reply is not durable memory.
+      // Writing "O: <operator msg>\nC: <canned reply>" into the working form
+      // made every canned answer retrievable into later prompts, so the model
+      // learned the canned replies as exemplars and reproduced them (an owner
+      // request for a novel came back as the capability list). The complete
+      // turn is already preserved verbatim in the session log by
+      // appendChatTurn(); durable memory keeps operator-authored content only.
       return { intent: intent.name, ...out };
     }
   }
@@ -773,11 +800,10 @@ async function handleMessageInner(message, ctx = {}) {
   // tool-intent validation, and execution only through invoke() (assignment
   // gate -> Authority -> Admission). Tool refusals are returned to the model
   // as results, never converted into permission.
-  const actionRequested = /\b(build|create|write|scaffold|implement|repair|generate)\b/i.test(raw);
-  const turnCtx = actionRequested && !ctx.projection && providerName() === 'llama-server'
-    ? { ...ctx, projectionOverrides: { ...(ctx.projectionOverrides || {}), lean: true } }
-    : ctx;
-  const out = await residentTurn(raw, turnCtx);
+  // CIPHER-03: the retired llama-server provider is gone. There is no
+  // provider-name branch left to pick a projection shape; the resident always
+  // uses the certified Covert Engine projection.
+  const out = await residentTurn(raw, ctx);
   return {
     ...out,
     engine_gate: {

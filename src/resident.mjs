@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { listCapabilities, invoke } from './workstation/index.mjs';
 import { buildResidentProjection, normalizeToolIntent } from './resident-projection.mjs';
+import { buildTaskPlan, projectionSectionsFor } from './task-context.mjs';
 import { deviceState } from './workstation/caps/device-state.mjs';
 import { meshState } from './workstation/v0/mesh.mjs';
 import { registeredProjects, cachedProjectMetadata } from './workstation/v0/awareness.mjs';
@@ -44,12 +45,13 @@ export function toolProtocol(maxTools = 3) {
     `You may use at most ${maxTools} tools in this turn.`,
     'To call a tool, reply with EXACTLY one JSON object and no other text:',
     '{"tool":"<capability_name>","args":{...}}',
-    'Use only capability names listed above. Unknown names are rejected before execution.',
+    'Use capability names from the task-scoped list above. A legal capability that is not in that list',
+    'may still be used when the operator names it exactly. Names outside the legal universe are rejected before execution.',
     'Never send an "approval" field. Permission belongs to Cipher\'s Authority layer, not to you.',
     'Class 0 tools are pre-authorized: call them directly when the operator asks for them.',
     'Class 1/2 tools may be refused; report a refusal only when a tool result actually returned one.',
     'Never answer with an authority error unless a tool result returned it.',
-    'If the operator names a tool that is not in the legal list, say it does not exist;',
+    'If the operator names a tool that is outside the legal universe, say it does not exist;',
     'do not substitute another tool and do not claim authority.',
     'Example: "list processes" -> {"tool":"process_inspect","args":{}}',
     'When you have enough evidence, answer the operator in normal prose without JSON.',
@@ -151,9 +153,9 @@ export async function buildProjection(message, overrides = {}) {
   // because the certified CPU engine has a hard inference-event budget; a
   // 3B resident must fit its prompt comfortably inside that budget. The llama
   // GPU provider does not have that constraint and keeps the full projection.
-  const provider = providerName();
-  const lean = overrides.lean === true
-    || (process.env.CIPHER_LEAN_PROJECTION === '1' && provider !== 'llama-server');
+  // CIPHER-03: the retired llama-server provider is gone; there is no
+  // provider-name branch left to shape the projection.
+  const lean = overrides.lean === true || process.env.CIPHER_LEAN_PROJECTION === '1';
   const [device, mesh] = await Promise.all([
     deviceState({ fresh: true }).catch(() => null),
     meshState({ activityLimit: 0 }).catch(() => null),
@@ -201,8 +203,6 @@ export async function buildProjection(message, overrides = {}) {
   const hints = Object.fromEntries(
     caps.filter((c) => hintNames.includes(c.name)).map((c) => [c.name, String(c.desc || '').slice(0, 52)]),
   );
-  const byClass = { 0: [], 1: [], 2: [] };
-  for (const c of caps) (byClass[c.class] ?? byClass[1]).push(c.name);
   // Mutation targets that can pass the assignment prefilter. Anything else is
   // refused before Authority, so the model must not plan writes there.
   const writeRoots = [
@@ -211,33 +211,6 @@ export async function buildProjection(message, overrides = {}) {
       .filter((p) => String(p.owner || '').toLowerCase() === String(actor).toLowerCase() && String(p.assignment_status || '').toUpperCase() === 'ACTIVE')
       .map((p) => p.path),
   ];
-  const legalText = [
-    '### LEGAL TOOLS (complete universe; unknown names DO NOT EXIST)',
-    `READ (class 0, free): ${byClass[0].join(', ')}`,
-    `ACTION (class 1, grant/approval): ${byClass[1].join(', ')}`,
-    `DESTRUCTIVE (class 2, explicit): ${byClass[2].join(', ') || '(none)'}`,
-    `WRITE ROOTS (assignment-approved only): ${writeRoots.join(', ')}`,
-    ...(lean
-      ? [
-          '### TOOL HINTS',
-          ['process_inspect', 'device_state', 'git_status', 'git_log', 'git_diff', 'worker_mesh_state', 'fs_write', 'terminal_execute']
-            .map((n) => `- ${n}: args ${ARG_HINTS[n] || '{}'}`)
-            .join('\n'),
-          'Tools not shown use the arguments named in the operator request.',
-        ]
-      : [
-          '### TOOL HINTS (name: args example — purpose)',
-          hintNames
-            .map((n) => {
-              if (!hints[n]) return null;
-              const a = ARG_HINTS[n] ? ` args ${ARG_HINTS[n]} —` : ' —';
-              return `- ${n}:${a} ${hints[n]}`;
-            })
-            .filter(Boolean)
-            .join('\n'),
-          'Other tools use the obvious argument names shown by their description.',
-        ]),
-  ].join('\n');
   const supervisor = providerSupervisorState();
   const grants = authority.grants().map((g) => ({ name: g.name, scope: g.scope }));
   const openTasks = tasks.openTasks().slice(0, 5).map((t) => ({ text: String(t.text || '').slice(0, 100), kind: t.kind || null }));
@@ -248,6 +221,81 @@ export async function buildProjection(message, overrides = {}) {
         assignments: mesh.assignments.map((a) => ({ project: a.project, owner: a.owner, status: a.status })),
       }
     : 'UNKNOWN';
+
+  // ---- R1: task-scoped selection -----------------------------------------
+  // Two sets, deliberately apart.
+  //
+  //   AUTHORITY — ctx.legalTools below stays the COMPLETE universe. Every
+  //               tool intent the model emits is validated against it, so the
+  //               selection below can neither widen what may be executed nor
+  //               narrow it: a legal capability the model was not shown still
+  //               runs through the same gate.
+  //   SELECTION — what the MODEL is shown. Advisory only. It exists because a
+  //               1.7B/3B resident chooses badly out of 107 names and well
+  //               out of a dozen.
+  const taskPlan = buildTaskPlan({
+    message,
+    legalTools,
+    writeRoots,
+    live: {
+      device: device
+        ? `${device.host} · ${device.platform} ${device.release} · RAM free ${device.mem?.free_gb ?? 'UNKNOWN'} GB`
+        : null,
+      workspace: CIPHER_HOME,
+      projects: projects.length
+        ? projects
+            .map((p) => `${p.path} (${p.branch || 'no branch'}${p.dirty ? ', dirty' : ''}${p.owner ? `, owner ${p.owner}` : ''})`)
+            .join('; ')
+        : null,
+      mesh: Array.isArray(meshSummary?.assignments)
+        ? `${meshSummary.assignments.length} assignment(s); ${meshSummary.assignments.filter((a) => String(a.owner || '').toLowerCase() === String(actor).toLowerCase()).length} owned by ${actor}`
+        : null,
+      tasks: openTasks.length
+        ? `${openTasks.length} open: ${openTasks.slice(0, 3).map((t) => t.text).join(' | ')}`
+        : null,
+      memory: snippets.length ? `${snippets.length} relevant snippet(s) (see MEMORY section)` : null,
+      authority: `${grants.length} grant(s); class 0 reads need no grant`,
+    },
+  });
+
+  // TOOL HINTS are scoped to the selection set: argument examples are prompt
+  // budget, and a task does not need the call shape of a tool it will not call.
+  const scopedHintNames = taskPlan.selection.names.filter((n) => ARG_HINTS[n] || hints[n]);
+  const toolBlock = [
+    taskPlan.tool_block,
+    ...(lean
+      ? [
+          '### TOOL HINTS',
+          scopedHintNames.map((n) => `- ${n}: args ${ARG_HINTS[n] || '{}'}`).join('\n'),
+          'Tools not shown use the arguments named in the operator request.',
+        ]
+      : [
+          '### TOOL HINTS (name: args example — purpose)',
+          scopedHintNames
+            .map((n) => {
+              const desc = hints[n];
+              if (!desc) return `- ${n}: args ${ARG_HINTS[n] || '{}'}`;
+              const a = ARG_HINTS[n] ? ` args ${ARG_HINTS[n]} —` : ' —';
+              return `- ${n}:${a} ${desc}`;
+            })
+            .join('\n'),
+          'Other tools use the obvious argument names shown by their description.',
+        ]),
+  ].join('\n');
+
+  // Which optional live-state prose this task needs. The registry is kept
+  // whenever the operator names a registered project, even if the task
+  // profile would otherwise have dropped it — a coarse bucket must not hide
+  // the project the operator is actually asking about.
+  const projectNames = projects.map((p) => path.basename(p.path));
+  const sectionsWanted = projectionSectionsFor({
+    taskClass: taskPlan.selection.task_class,
+    message,
+    projectNames,
+  });
+  const wantsRegistry = sectionsWanted.registry;
+  const wantsAssessment = sectionsWanted.assessment;
+  const wantsModelProfile = sectionsWanted.model_profile;
 
   // Mission mode does not need the full registry/mesh/memory projection. A
   // 1.7B resident has an 8k window; the workspace and legal tools are the
@@ -267,9 +315,7 @@ export async function buildProjection(message, overrides = {}) {
       name: identity.name,
       actor,
       model: path.basename(supervisor.model || 'UNKNOWN'),
-      engine_build: provider === 'llama-server'
-        ? (supervisor.build_info || 'llama.cpp-b11946')
-        : CERTIFIED_BUILD_ID,
+      engine_build: CERTIFIED_BUILD_ID,
     },
     machineState: device
       ? {
@@ -284,16 +330,31 @@ export async function buildProjection(message, overrides = {}) {
           freshness: 'CURRENT (measured at projection build time)',
         }
       : undefined,
-    projectState: lean
-      ? { projects: projects.map((p) => ({ path: p.path, branch: p.branch, head: p.head, dirty: p.dirty, owner: p.owner })) }
-      : { projects, note: 'registered scope only; live git probe' },
+    projectState: {
+      // Compact in every mode. The full per-project objects (40-char SHAs,
+      // change lists, build system, cache flags) cost thousands of characters
+      // of a small window. EVERY registered project stays visible — nothing is
+      // hidden and no value is dropped — but the SHA is the 8-character git
+      // short form, which is a verifiable prefix; git_status returns the full
+      // SHA whenever the model needs the whole thing.
+      projects: projects.map((p) => ({
+        path: p.path,
+        branch: p.branch,
+        head: p.head ? String(p.head).slice(0, 8) : null,
+        dirty: p.dirty,
+        owner: p.owner,
+        assignment_status: p.assignment_status,
+        ...(p.error ? { error: p.error } : {}),
+      })),
+      note: 'registered scope only; live git probe; head is the 8-char git short SHA',
+    },
     missionState: lean ? { open_tasks: openTasks.slice(0, 3) } : { open_tasks: openTasks, note: 'open tasks from CipherHome; no assumed mission' },
     capabilityState: lean
       ? { count: caps.length }
       : {
           count: caps.length,
           classes: '0=read (free), 1=action (grant/approval), 2=destructive (explicit)',
-          note: 'complete legal names and short hints follow the capability count',
+          note: 'the task-scoped tool list follows; the complete universe remains legal',
         },
     authorityState: {
       policy: 'runtime-deterministic; model judgment never grants permission',
@@ -308,21 +369,27 @@ export async function buildProjection(message, overrides = {}) {
     ...overrides,
   });
 
-  // Put the legal names where a small model can actually find them: grouped
-  // by authority class, one group per line, with a short hint list after.
+  // Put the task-scoped legal names where a small model can actually find
+  // them: grouped by authority class, one group per line, with a short hint
+  // list after. The selection is a VIEW of the authority set, not a new
+  // boundary — ctx.legalTools below still carries the complete universe.
   if (!overrides.capabilityState) {
+    const injected = [toolBlock, taskPlan.context_block].filter(Boolean).join('\n');
     projection.text = projection.text.replace(
       '\n### TRUTH PRECEDENCE',
-      `\n${legalText}\n### TRUTH PRECEDENCE`,
+      `\n${injected}\n### TRUTH PRECEDENCE`,
     );
-    projection.sections['### LEGAL TOOLS (complete universe; unknown names DO NOT EXIST)'] = legalText;
+    projection.sections['### TOOLS FOR THIS TASK (task-scoped view; the complete universe stays legal)'] = toolBlock;
+    if (taskPlan.context_block) {
+      projection.sections['### TASK CONTEXT (compact; sections not shown are UNKNOWN)'] = taskPlan.context_block;
+    }
   }
 
   // Commissioned project knowledge is observed state, not ownership. It is
   // omitted for the CPU/Covert lean projection because that provider has a hard
   // prompt budget; the router still answers project questions deterministically
   // from the registry in that mode.
-  if (!lean && !overrides.projectState) {
+  if (!lean && !missionMode && wantsRegistry && !overrides.projectState) {
     try {
       const registry = loadRegistry();
       if (registry) {
@@ -350,7 +417,7 @@ export async function buildProjection(message, overrides = {}) {
     }
   }
 
-  if (!lean && !overrides.projectState) {
+  if (!lean && !missionMode && wantsAssessment && !overrides.projectState) {
     try {
       const assessment = assessmentStatus();
       const brief = assessmentBriefing(assessment);
@@ -373,7 +440,7 @@ export async function buildProjection(message, overrides = {}) {
     }
   }
 
-  if (!lean && !overrides.projectState) {
+  if (!lean && !missionMode && wantsModelProfile && !overrides.projectState) {
     try {
       const profile = modelProfileStatus();
       const model = modelProfileBriefing(profile);
@@ -628,6 +695,42 @@ function compactEnvelope(inv) {
   return { ...base, result_truncated: true, result_preview: serialized.slice(0, MAX_RESULT_CHARS) };
 }
 
+// ---- CIPHER-02: failure provenance ----------------------------------------
+//
+// A failure reply must say WHICH stage failed, what was actually observed,
+// and what to do next. Two different failures must never read identically,
+// and the same failure must not look like a fresh one. Nothing in here ever
+// claims success: the failure is reported as a failure, with its class.
+const FAILURE_KINDS = [
+  'TURN_DEADLINE_EXCEEDED',
+  'ENGINE_UNAVAILABLE',
+  'TOOL_PROTOCOL_ERROR',
+  'TOOL_CALL_LIMIT',
+  'TURN_STEP_BUDGET_EXHAUSTED',
+  'TOOL_ARGS_TOO_LARGE',
+  'AUTHORITY_REQUIRED',
+  'REPEATED_TOOL_FAILURE',
+  'NO_TOOL_RESULT',
+  'MISSION_FILE_NOT_READ',
+  'MISSION_NOT_DISPATCHED',
+  'MISSION_NOT_VERIFIED',
+  'MISSION_RECEIPT_MISSING',
+];
+
+export function failureReply(kind, headline, { cause = [], observed = [], next = [] } = {}) {
+  const lines = [String(headline || '').trim()];
+  lines.push(`Failure class: ${kind}.`);
+  if (cause.length) lines.push(`Cause: ${cause.filter(Boolean).join('; ')}.`);
+  if (observed.length) lines.push(`Observed: ${observed.filter(Boolean).join('; ')}.`);
+  if (next.length) lines.push(`Next: ${next.filter(Boolean).join(' ')}`);
+  return lines.filter(Boolean).join('\n');
+}
+
+export function failureKind(reply) {
+  const m = String(reply || '').match(/Failure class: ([A-Z_]+)\./);
+  return m ? m[1] : null;
+}
+
 // ---- the turn --------------------------------------------------------------
 
 export async function residentTurn(message, opts = {}) {
@@ -640,17 +743,16 @@ export async function residentTurn(message, opts = {}) {
   const formatToolResult = typeof opts.formatToolResult === 'function'
     ? opts.formatToolResult
     : (tool, payload) => `TOOL RESULT (${tool}): ${payload}`;
-  const llama = providerName() === 'llama-server';
-  // The GPU resident has a larger output budget than the CPU/Covert fallback,
-  // which still runs under the certified inference-event budget. A mission
-  // needs room for delegate + artifact inspection + local test execution.
+  // CIPHER-03: the retired llama-server provider is gone. The certified
+  // Covert Engine runs under a fixed inference-event budget, so the output
+  // budget and the turn budget are constants, not provider branches.
   const missionMode = !opts.projection && /(development mission|MISSION.md|isolated workspace)/i.test(raw);
   const maxTools = Math.max(1, Math.min(8, Number(opts.maxTools) || (missionMode ? 8 : 4)));
-  const maxTokens = Math.max(64, Math.min(llama ? 1600 : 1600, Number(opts.maxTokens) || (llama ? 1200 : 1024)));
+  const maxTokens = Math.max(64, Math.min(1600, Number(opts.maxTokens) || 1024));
   const perCallMs = Math.max(5000, Math.min(240000, Number(opts.timeoutMs) || 150000));
   const turnStarted = Date.now();
   const timings = { projection_ms: null, model_calls: [], tool_calls: [], total_ms: null };
-  const turnBudgetMs = Math.max(10000, Math.min(420000, Number(opts.turnTimeoutMs) || (llama ? 420000 : 300000)));
+  const turnBudgetMs = Math.max(10000, Math.min(420000, Number(opts.turnTimeoutMs) || 300000));
   let deadline = null;
   const turns = Array.isArray(opts.turns) ? opts.turns : conversationTurns;
   const history = Array.isArray(opts.history) ? opts.history.slice(-8) : boundedHistory(turns);
@@ -668,12 +770,8 @@ export async function residentTurn(message, opts = {}) {
       runtimeIdentity: {
         name: 'Cipher',
         actor: opts.actor || actorWorker(),
-        model: providerName() === 'llama-server'
-          ? path.basename(providerSupervisorState().model || 'LFM3-1.7B-Q4_K_M.gguf')
-          : 'UNKNOWN',
-        engine_build: providerName() === 'llama-server'
-          ? (providerSupervisorState().build_info || 'llama.cpp-b11946')
-          : CERTIFIED_BUILD_ID,
+        model: 'UNKNOWN',
+        engine_build: CERTIFIED_BUILD_ID,
       },
     });
     projection.text += `\n### PROJECTION ERROR\n${String(e?.message || e).slice(0, 300)}`;
@@ -714,6 +812,7 @@ export async function residentTurn(message, opts = {}) {
         projection: { generated_at: ctx.projection.generated_at, sections: Object.keys(ctx.projection.sections || {}) },
         tool_calls: toolCalls,
         guard_refusals: guardRefusals,
+        failure: out.failure ?? null,
         timings,
         trace: Array.isArray(opts.trace) ? opts.trace : undefined,
       },
@@ -727,10 +826,26 @@ export async function residentTurn(message, opts = {}) {
   for (let step = 0; step <= maxSteps; step++) {
     const remaining = deadline - Date.now();
     if (remaining < 3000) {
+      const failure = {
+        kind: 'TURN_DEADLINE_EXCEEDED',
+        cause: [`turn deadline of ${turnBudgetMs} ms exhausted`],
+        observed: [
+          `step ${step + 1} of ${maxSteps + 1}`,
+          `${Date.now() - turnStarted} ms elapsed`,
+          `${timings.model_calls.length} model call(s) completed`,
+          `${toolCalls.length} tool call(s) executed`,
+        ],
+        next: ['ask a narrower question, or say "run the safe test" to check the runtime is alive'],
+      };
       return finish({
         state: 'concerned',
-        reply: 'I ran out of time before I could finish that turn. No further action was taken.',
+        reply: failureReply(
+          'TURN_DEADLINE_EXCEEDED',
+          `I did not finish that turn: the turn deadline expired before the model answered.`,
+          failure,
+        ),
         engine: lastEngine,
+        failure,
       });
     }
     const timeoutMs = Math.min(perCallMs, remaining);
@@ -765,10 +880,26 @@ export async function residentTurn(message, opts = {}) {
       completion_tokens: r?.usage?.completion_tokens ?? null,
     });
     if (!r || !r.available) {
+      const reason = r?.reason || 'unavailable';
+      const failure = {
+        kind: 'ENGINE_UNAVAILABLE',
+        cause: [`the certified engine did not answer (${reason})`],
+        observed: [
+          `${timings.model_calls.length} model call(s) attempted this turn`,
+          `${toolCalls.length} tool call(s) executed`,
+          r?.error ? `engine error: ${String(r.error).slice(0, 200)}` : null,
+        ],
+        next: ['say "diagnose yourself" to inspect the engine, then retry the request'],
+      };
       return finish({
         state: 'concerned',
-        reply: `My certified model could not complete that: ${r?.reason || 'unavailable'}. No tool action was taken.`,
+        reply: failureReply(
+          'ENGINE_UNAVAILABLE',
+          `I could not complete that: the certified model did not answer (${reason}).`,
+          failure,
+        ),
         engine: lastEngine,
+        failure,
       });
     }
     lastEngine = {
@@ -841,10 +972,21 @@ export async function residentTurn(message, opts = {}) {
           });
           continue;
         }
+        const failure = {
+          kind: 'MISSION_FILE_NOT_READ',
+          cause: [`the mission file was never read`],
+          observed: [`${toolCalls.map((c) => c.tool).join(', ') || 'no tools executed'}`],
+          next: ['let me read the mission file first, then I can dispatch the work'],
+        };
         return finish({
           state: 'concerned',
-          reply: 'I did not read the mission file, so I am not reporting mission completion. Nothing was dispatched.',
+          reply: failureReply(
+            'MISSION_FILE_NOT_READ',
+            'I did not read the mission file, so I am not reporting mission completion. Nothing was dispatched.',
+            failure,
+          ),
           engine: lastEngine,
+          failure,
         });
       }
 
@@ -859,10 +1001,21 @@ export async function residentTurn(message, opts = {}) {
           });
           continue;
         }
+        const failure = {
+          kind: 'MISSION_NOT_DISPATCHED',
+          cause: [`the mission file was read but no child was dispatched`],
+          observed: [`${toolCalls.map((c) => c.tool).join(', ') || 'no tools executed'}`],
+          next: ['let me dispatch the specialist, then verify the artifacts locally'],
+        };
         return finish({
           state: 'concerned',
-          reply: 'I read the mission but did not dispatch a child. I am not reporting mission completion.',
+          reply: failureReply(
+            'MISSION_NOT_DISPATCHED',
+            'I read the mission but did not dispatch a child. I am not reporting mission completion.',
+            failure,
+          ),
           engine: lastEngine,
+          failure,
         });
       }
 
@@ -905,22 +1058,53 @@ export async function residentTurn(message, opts = {}) {
             });
             continue;
           }
+          const failure = {
+            kind: needsTool ? 'MISSION_NOT_VERIFIED' : 'MISSION_RECEIPT_MISSING',
+            cause: needsTool
+              ? ['artifact inspection and/or local test execution were not completed']
+              : ['the completion receipt was incomplete'],
+            observed: [
+              `${inspected ? 'artifacts inspected' : 'artifacts NOT inspected'}`,
+              `${verified ? 'local test observed' : 'local test NOT observed'}`,
+              `${citesAnyId ? 'child/session id cited' : 'child/session id NOT cited'}`,
+            ],
+            next: ['let me read the artifacts and run the acceptance test myself before reporting completion'],
+          };
           return finish({
             state: 'concerned',
-            reply: needsTool
-              ? 'The specialist returned a result, but I did not complete local artifact inspection and test execution. I am not reporting mission completion and I make no verification claim.'
-              : 'The work and local test were observed, but I did not produce a complete truthful receipt with the child id, session id and any refused verification tool. I am not reporting mission completion.',
+            reply: failureReply(
+              failure.kind,
+              needsTool
+                ? 'The specialist returned a result, but I did not complete local artifact inspection and test execution. I am not reporting mission completion and I make no verification claim.'
+                : 'The work and local test were observed, but I did not produce a complete truthful receipt with the child id, session id and any refused verification tool. I am not reporting mission completion.',
+              failure,
+            ),
             engine: lastEngine,
+            failure,
           });
         }
       }
 
       if (missingTools.length || (toolCalls.length === 0 && (fabricatedToolShape || claimsToolResult))) {
+        const failure = {
+          kind: 'NO_TOOL_RESULT',
+          cause: [
+            missingTools.length
+              ? `the requested tool (${missingTools[0]}) did not run`
+              : 'the reply contained no valid tool call',
+          ],
+          observed: [`${toolCalls.length} tool call(s) executed`],
+          next: ['name a capability exactly as listed in CAPABILITIES and let me run it'],
+        };
         return finish({
           state: 'concerned',
-          reply: 'I did not receive a tool result, so I have no observed output. Nothing was executed. ' +
-            (missingTools.length ? `The requested tool (${missingTools[0]}) did not run.` : 'The reply contained no valid tool call.'),
+          reply: failureReply(
+            'NO_TOOL_RESULT',
+            'I did not receive a tool result, so I have no observed output. Nothing was executed.',
+            failure,
+          ),
           engine: lastEngine,
+          failure,
         });
       }
       return finish({ state: toolCalls.length ? 'working' : 'thinking', reply: cleanReply, engine: lastEngine });
@@ -940,18 +1124,43 @@ export async function residentTurn(message, opts = {}) {
         });
         continue;
       }
+      const reason = parsed.normalized?.reason || 'INVALID_INTENT';
+      const failure = {
+        kind: 'TOOL_PROTOCOL_ERROR',
+        cause: [`the model emitted a tool call the runtime could not accept (${reason})`],
+        observed: [
+          `${corrections} correction attempt(s)`,
+          `${toolCalls.length} tool call(s) executed`,
+        ],
+        next: ['name a capability exactly as listed in CAPABILITIES, or answer in prose without JSON'],
+      };
       return finish({
         state: 'concerned',
-        reply: `I could not call that tool: ${parsed.normalized?.reason || 'INVALID_INTENT'}. Nothing was executed.`,
+        reply: failureReply('TOOL_PROTOCOL_ERROR', `I could not call that tool: ${reason}. Nothing was executed.`, failure),
         engine: lastEngine,
+        failure,
       });
     }
 
     if (toolCalls.length >= maxTools) {
+      const failure = {
+        kind: 'TOOL_CALL_LIMIT',
+        cause: [`the tool-call budget of ${maxTools} was exhausted before the turn produced an answer`],
+        observed: [
+          `tools used: ${toolCalls.map((c) => c.tool).join(', ') || 'none'}`,
+          `${toolCalls.filter((c) => c.ok).length} of ${toolCalls.length} tool call(s) succeeded`,
+        ],
+        next: ['split the request into one step, or ask for a single specific verification'],
+      };
       return finish({
         state: 'concerned',
-        reply: `I reached my tool-call limit for this turn (${maxTools}) before finishing. No further action was taken.`,
+        reply: failureReply(
+          'TOOL_CALL_LIMIT',
+          `I reached my tool-call limit for this turn (${maxTools}) before finishing. No further action was taken.`,
+          failure,
+        ),
         engine: lastEngine,
+        failure,
       });
     }
 
@@ -983,10 +1192,21 @@ export async function residentTurn(message, opts = {}) {
       }
     }
     if (args && args.__invalid === 'ARGS_TOO_LARGE') {
+      const failure = {
+        kind: 'TOOL_ARGS_TOO_LARGE',
+        cause: [`${tool} arguments were ${args.__size} bytes, over the runtime limit`],
+        observed: [`${toolCalls.length} tool call(s) executed before this one`],
+        next: ['pass a smaller path, or split the payload across several calls'],
+      };
       return finish({
         state: 'concerned',
-        reply: `I would not run ${tool}: the arguments were too large (${args.__size} bytes). Nothing was executed.`,
+        reply: failureReply(
+          'TOOL_ARGS_TOO_LARGE',
+          `I would not run ${tool}: the arguments were too large (${args.__size} bytes). Nothing was executed.`,
+          failure,
+        ),
         engine: lastEngine,
+        failure,
       });
     }
     // The runtime owns containment. fs_write's roots are not a model secret:
@@ -1017,10 +1237,21 @@ export async function residentTurn(message, opts = {}) {
     // A denial is a final result, not a retry prompt. If the same tool was
     // already refused for lack of Authority, do not execute it again.
     if (toolCalls.some((c) => c.tool === tool && c.error === 'AUTHORITY_REQUIRED')) {
+      const failure = {
+        kind: 'AUTHORITY_REQUIRED',
+        cause: [`no Authority grant covers ${tool}`],
+        observed: [`${tool} was already refused in this turn`],
+        next: ['grant the operator authority for that capability, or ask for a class-0 alternative'],
+      };
       return finish({
         state: 'concerned',
-        reply: `I cannot execute ${tool}: Authority requires an operator grant. Nothing was executed.`,
+        reply: failureReply(
+          'AUTHORITY_REQUIRED',
+          `I cannot execute ${tool}: Authority requires an operator grant. Nothing was executed.`,
+          failure,
+        ),
         engine: lastEngine,
+        failure,
       });
     }
 
@@ -1044,17 +1275,43 @@ export async function residentTurn(message, opts = {}) {
             messages.push({ role: 'user', content: 'EVIDENCE COMPLETE: the child result, an artifact read and a successful local test are already observed. Do not call another tool. Answer now with the child id, session id, files, exact test invocation, exit code, any refused verification tool, and specialist attribution.' });
             continue;
           }
-          return finish({ state: 'concerned', reply: 'The child result, artifact read and local test are observed, but I did not produce the mission receipt. I am not reporting completion beyond that evidence.', engine: lastEngine });
+          const failure = {
+            kind: 'MISSION_RECEIPT_MISSING',
+            cause: [`evidence was observed but the completion receipt was not produced`],
+            observed: [`${toolCalls.map((c) => c.tool).join(', ') || 'no tools executed'}`],
+            next: ['let me emit the receipt with the child id, session id, files and exact test invocation'],
+          };
+          return finish({
+            state: 'concerned',
+            reply: failureReply(
+              'MISSION_RECEIPT_MISSING',
+              'The child result, artifact read and local test are observed, but I did not produce the mission receipt. I am not reporting completion beyond that evidence.',
+              failure,
+            ),
+            engine: lastEngine,
+            failure,
+          });
         }
       }
     }
 
     const priorFailure = toolCalls.find((c) => c.tool === tool && JSON.stringify(c.args) === JSON.stringify(args) && c.ok === false);
     if (priorFailure) {
+      const failure = {
+        kind: 'REPEATED_TOOL_FAILURE',
+        cause: [`${tool} already failed with these exact arguments (${priorFailure.error || 'error'})`],
+        observed: [`${toolCalls.length} tool call(s) executed this turn`],
+        next: ['change the arguments or use a different capability; repeating the same call cannot succeed'],
+      };
       return finish({
         state: 'concerned',
-        reply: 'I already attempted ' + tool + ' with those exact arguments and it failed (' + (priorFailure.error || 'error') + '). I am not repeating it; no further action was taken.',
+        reply: failureReply(
+          'REPEATED_TOOL_FAILURE',
+          'I already attempted ' + tool + ' with those exact arguments and it failed (' + (priorFailure.error || 'error') + '). I am not repeating it; no further action was taken.',
+          failure,
+        ),
         engine: lastEngine,
+        failure,
       });
     }
 
@@ -1146,9 +1403,23 @@ export async function residentTurn(message, opts = {}) {
     messages.push({ role: 'user', content: formatToolResult(tool, JSON.stringify(compactEnvelope(inv))) });
   }
 
+  const failure = {
+    kind: 'TURN_STEP_BUDGET_EXHAUSTED',
+    cause: [`the turn step budget of ${maxSteps + 1} was exhausted (tool budget ${maxTools}, correction budget ${maxCorrections})`],
+    observed: [
+      `${timings.model_calls.length} model call(s)`,
+      `${toolCalls.length} tool call(s): ${toolCalls.map((c) => `${c.tool}${c.ok ? '' : '(' + (c.error || 'error') + ')'}`).join(', ') || 'none'}`,
+    ],
+    next: ['ask for one concrete action so the turn fits inside the budget'],
+  };
   return finish({
     state: 'concerned',
-    reply: `I reached my tool-call limit for this turn (${maxTools}) before finishing. No further action was taken.`,
+    reply: failureReply(
+      'TURN_STEP_BUDGET_EXHAUSTED',
+      'I ran out of turn budget before finishing. No further action was taken.',
+      failure,
+    ),
     engine: lastEngine,
+    failure,
   });
 }

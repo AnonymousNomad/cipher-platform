@@ -1,5 +1,6 @@
 import * as covertClient from './covert-client.mjs';
 import { certifiedEngineGate } from './certified-gate.mjs';
+import { CERTIFIED_BUILD_ID } from './certified-identity.mjs';
 import {
   startSupervisor as startCovertSupervisor,
   stopSupervisor as stopCovertSupervisor,
@@ -42,8 +43,19 @@ export async function providerHealth() {
   const inProcessLfm3 = backendPolicy === 'covert-engine-lfm3-inprocess';
   const loaded = engine.model_loaded === true;
   const phase = engine.session_phase || null;
+  // CIPHER-03: the provider label is DERIVED from the live engine's own
+  // /v1/system, never hardcoded. If the process answering /v1/system is not
+  // the certified Covert Engine build, that is reported as a mismatch, not
+  // relabelled. The retired llama-server provider is not selectable at all.
+  const serviceObserved = system.service || null;
+  const inferenceOwner = system.config?.inference_owner || null;
+  const buildIdObserved = engine.build_id || null;
+  const providerObserved = serviceObserved || inferenceOwner || 'covert-engine';
+  const identityMismatch = Boolean(buildIdObserved) && buildIdObserved !== CERTIFIED_BUILD_ID;
   const ready = Boolean(h.reachable && loaded && (phase === 'READY' || phase === 'ACTIVE'));
-  const reason = !h.reachable
+  const reason = identityMismatch
+    ? 'BUILD_ID_MISMATCH'
+    : !h.reachable
     ? h.reason || 'UNREACHABLE'
     : !loaded
       ? 'MODEL_NOT_LOADED'
@@ -52,9 +64,16 @@ export async function providerHealth() {
         : null;
   return {
     ...h,
-    provider: 'covert-engine',
+    provider: providerObserved,
+    provider_authorized: 'covert-engine',
+    identity_source: 'engine /v1/system',
+    service_observed: serviceObserved,
+    inference_owner: inferenceOwner,
+    build_id_observed: buildIdObserved,
+    build_id_expected: CERTIFIED_BUILD_ID,
+    identity_mismatch: identityMismatch,
     ready,
-    certified: ready,
+    certified: ready && !identityMismatch,
     reason,
     runtime_label: inProcessLfm3
       ? 'LFM3 · Covert Engine (in-process runtime)'

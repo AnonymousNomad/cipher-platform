@@ -117,7 +117,7 @@ export function buildResidentProjection(deps = {}) {
 
   const caps = deps.capabilityState ?? { count: 0, tools: [] };
   sections.push(
-    render('CAPABILITIES (complete legal universe; unknown tools DO NOT EXIST)', caps)
+    render('CAPABILITIES (count and classes; the complete universe remains legal)', caps)
   );
 
   sections.push(render('AUTHORITY / PERMISSIONS (deterministic, external)', deps.authorityState ?? { policy: 'UNKNOWN' }));
@@ -135,7 +135,8 @@ export function buildResidentProjection(deps = {}) {
   const precedence = [
     '### TRUTH PRECEDENCE (binding)',
     'live measurement > current runtime/project state > verified durable memory > historical memory > your prior knowledge.',
-    'If asked about state not present above, answer UNKNOWN. Never estimate measured values. Unknown tools cannot be executed.',
+    'If asked about state not present above, answer UNKNOWN. Never estimate measured values.',
+    'A tool outside the legal universe cannot be executed. A legal tool you were not shown may still be used when named exactly.',
   ].join('\n');
 
   return {

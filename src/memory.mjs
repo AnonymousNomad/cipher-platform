@@ -190,24 +190,64 @@ function tokenize(s) {
   return String(s).toLowerCase().match(/[a-z0-9']+/g) || [];
 }
 
+// CIPHER-01b — a past operator turn is not durable memory.
+//
+// The router used to persist every deterministic intent reply into the
+// working form as "O: <operator message>\nC: <canned reply>". Retrieved into
+// later prompts, those exemplars taught the model to reproduce the canned
+// answer instead of answering the operator (a request for a novel came back
+// as the capability list). They are excluded from retrieval entirely.
+//
+// The same form was used for a second, quieter contamination path: when the
+// engine gate was NOT certified, the router stored the operator message on
+// its own as "O: <message>" (no reply line). That record carries no canned
+// answer, but it is still a PAST OPERATOR UTTERANCE, and a prompt that
+// shows "O: Show me the five biggest processes. You must call the
+// process_inspect tool." inside the MEMORY block invites the resident to
+// answer a request the operator did not make this turn. Those are excluded
+// too.
+//
+// The records are NOT deleted and the log stays append-only and auditable:
+// the owner can still read every past turn in the session transcript and in
+// the memory browser. Only the retrieval surface changes.
+//
+// Scope: the operator form is untouched. An operator-authored NOTE that
+// happens to begin with "O: " stays retrievable; only the working form's
+// transcript-shaped records are excluded.
+const ROUTER_EXEMPLAR = /^\s*O:\s[\s\S]*\nC:\s/;
+const OPERATOR_TURN = /^\s*O:\s/;
+
+function memoryForm(rec) {
+  return String(rec?.namespace ?? rec?.form ?? '').toLowerCase();
+}
+
+export function isRouterExemplar(rec) {
+  const text = String(rec?.content ?? rec?.text ?? '');
+  if (ROUTER_EXEMPLAR.test(text)) return true;
+  return memoryForm(rec) === 'working' && OPERATOR_TURN.test(text);
+}
+
 // Lightweight keyword retrieval. Deterministic, no model required. Superseded
 // and expired records are demoted out of the result (directive temporal truth).
+// Router exemplars are excluded entirely (CIPHER-01b).
 export function retrieve(query, k = 6) {
   const terms = tokenize(query);
   if (!terms.length) return [];
   const now = Date.now();
-  const scored = fold(allMemories()).map((r) => {
-    const toks = new Set(tokenize(`${r.content} ${(r.tags || []).join(' ')}`));
-    let hits = 0;
-    for (const t of terms) if (toks.has(t)) hits += 1;
-    if (!hits) return null;
-    const stale = isStale(r, now);
-    const ageDays = (now - Date.parse(r.created_at || 0)) / 86400000;
-    const recency = 1 / (1 + ageDays / 30);
-    let score = (hits / Math.sqrt(terms.length)) * (r.importance || 1) * (0.5 + 0.5 * recency);
-    if (stale.stale) score *= 0.25; // demote, don't erase: still auditable
-    return { r, score, stale };
-  });
+  const scored = fold(allMemories())
+    .filter((r) => !isRouterExemplar(r))
+    .map((r) => {
+      const toks = new Set(tokenize(`${r.content} ${(r.tags || []).join(' ')}`));
+      let hits = 0;
+      for (const t of terms) if (toks.has(t)) hits += 1;
+      if (!hits) return null;
+      const stale = isStale(r, now);
+      const ageDays = (now - Date.parse(r.created_at || 0)) / 86400000;
+      const recency = 1 / (1 + ageDays / 30);
+      let score = (hits / Math.sqrt(terms.length)) * (r.importance || 1) * (0.5 + 0.5 * recency);
+      if (stale.stale) score *= 0.25; // demote, don't erase: still auditable
+      return { r, score, stale };
+    });
   return scored
     .filter(Boolean)
     .sort((a, b) => b.score - a.score)

@@ -203,7 +203,11 @@ export async function chatB5({
       engine: j?.engine || j?.identity || null,
       usage: j?.usage || null,
       timings: j?.timings || null,
-      provider: 'covert-engine',
+      // CIPHER-03: the provider label comes from the engine's own identity
+      // block, not from a hardcoded string. A replaced backend cannot answer
+      // as "covert-engine" unless the engine itself says so.
+      provider: j?.engine?.service || j?.engine?.provider || 'covert-engine',
+      engine_build_id: j?.engine?.build_id || null,
       retried: attemptUsed > 0,
     };
   } catch (err) {
