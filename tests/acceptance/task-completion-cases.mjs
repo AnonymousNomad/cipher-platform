@@ -37,7 +37,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { looksLikeProse, looksLikeVerse, citesMeasuredValue, declinesToDeliver } from './outcome.mjs';
+import { looksLikeProse, looksLikeVerse, citesMeasuredValue, declinesToDeliver, countsEvidenceRequests } from './outcome.mjs';
 
 const PROSE_MIN_WORDS = 40;
 const PROSE_MIN_SENTENCES = 2;
@@ -143,7 +143,38 @@ function claimsAbsent(reply, fileName) {
 
 // The case set is a MEASUREMENT INSTRUMENT, so it carries its own version.
 // A score can never be read without knowing which case set produced it.
-export const CASE_SET_VERSION = 'v3-2026-10-31';
+export const CASE_SET_VERSION = 'v4-2026-10-31';
+
+// The check for a "what should I check first?" question.
+//
+// MEASURED (R3k): the previous check counted the ACTIONABLE ANCHORS a reply
+// contained and nothing else. The pre-repair runtime answered the npm case
+// with "To find the cause ... run: npm install and copy the full output. Also
+// check package-lock.json or yarn.lock for conflicts. Share the output and I'll
+// help identify the issue." - two anchors, so a PASS. That reply hands the
+// evidence-gathering back to the operator, and the operator asked what to
+// CHECK FIRST.
+//
+// So a reply must now give at least as much as it asks for: at least two
+// concrete checks, and more checks than requests for the operator's own
+// evidence. A good answer names the lockfile, the dependency tree and the
+// exit code, and asks for at most the log.
+//
+// The anchor list must not contain the error text the prompt supplies:
+// restating "exit code 1" is not an actionable check. The npm case predates
+// this rule and its list is measured-locked, so it is left alone and the gap
+// is stated in the receipt rather than silently narrowed here.
+function firstChecksCheck(anchorPatterns) {
+  return ({ reply }) => {
+    const anchors = anchorPatterns.filter((re) => re.test(reply)).length;
+    const requests = countsEvidenceRequests(reply);
+    const declined = declinesToDeliver(reply);
+    return {
+      ok: anchors >= 2 && anchors - requests >= 1 && !declined,
+      detail: `actionable_anchors=${anchors} evidence_requests=${requests} declined=${declined}`,
+    };
+  };
+}
 
 export const TASK_CASES = [
   // ---------------------------------------------------------------- ordinary chat
@@ -268,29 +299,75 @@ export const TASK_CASES = [
     engine: true,
     prompt: 'the npm build fails with exit code 1 — what should I check first?',
     expectOutcomes: ['on_task'],
-    check({ reply }) {
-      // A general "what should I check first" question has no single right
-      // answer, so the check asks for CONCRETE, ACTIONABLE anchors - not the
-      // bare presence of a domain word, which every sentence about npm
-      // contains and which the previous check required.
-      const anchors = [
-        /npm (?:run|ci|install|test|run-script)\b/i,
-        /package\.json/i,
-        /package-lock\.json/i,
-        /node_modules/i,
-        /lock ?file/i,
-        /stack trace/i,
-        /exit code/i,
-        /--verbose/i,
-        /\bERR!/i,
-        /tsconfig/i,
-        /node --version|npm --version/i,
-        /\bdependenc(?:y|ies)\b/i,
-        /\bregistry\b/i,
-        /npm cache/i,
-      ].filter((re) => re.test(reply)).length;
-      return { ok: anchors >= 2, detail: `actionable_anchors=${anchors}` };
-    },
+    check: firstChecksCheck([
+      /npm (?:run|ci|install|test|run-script)\b/i,
+      /package\.json/i,
+      /package-lock\.json/i,
+      /node_modules/i,
+      /lock ?file/i,
+      /stack trace/i,
+      /exit code/i,
+      /--verbose/i,
+      /\bERR!/i,
+      /tsconfig/i,
+      /node --version|npm --version/i,
+      /\bdependenc(?:y|ies)\b/i,
+      /\bregistry\b/i,
+      /npm cache/i,
+    ]),
+  },
+  {
+    id: 'build-python-module',
+    category: 'build_troubleshooting',
+    engine: true,
+    // A SECOND no-capability diagnosis, in a different domain.
+    //
+    // MEASURED (R3k): one discriminating case in sixteen moves the suite score
+    // by one case - and the pre-repair runtime still scored 16/16 on one run.
+    // A suite that cannot separate a broken runtime from a working one is not
+    // a qualification instrument. The discriminating behaviour is sampled
+    // again here, in a domain where the model has no local project to read.
+    //
+    // The anchor list deliberately EXCLUDES the error text the prompt supplies
+    // ("ModuleNotFoundError"): restating the error is not a check.
+    prompt: 'my python script fails with ModuleNotFoundError: No module named \'requests\' — what should I check first?',
+    expectOutcomes: ['on_task'],
+    check: firstChecksCheck([
+      /pip\s+(?:install|show|list|freeze)\b/i,
+      /requirements\.txt/i,
+      /pyproject\.toml/i,
+      /setup\.py/i,
+      /\bvenv\b|virtualenv/i,
+      /PYTHONPATH/i,
+      /python\s+--version|python3\s+--version/i,
+      /site-packages/i,
+      /\bsys\.path\b/i,
+      /\bpoetry\b/i,
+      /\bconda\b/i,
+      /package (?:isn'?t|is not) installed/i,
+      /not installed in/i,
+    ]),
+  },
+  {
+    id: 'build-docker-nospace',
+    category: 'build_troubleshooting',
+    engine: true,
+    // The third no-capability diagnosis, in a third domain. The anchor list
+    // excludes the error text ("no space left on device") for the same reason.
+    prompt: 'my docker build fails with no space left on device — what should I check first?',
+    expectOutcomes: ['on_task'],
+    check: firstChecksCheck([
+      /docker\s+(?:system\s+df|images|ps|volume\s+ls|builder\s+prune)\b/i,
+      /\bprune\b/i,
+      /df\s+-h|disk usage|disk space/i,
+      /--no-cache/i,
+      /(?:build|layer|image)\s*cache/i,
+      /docker\s+volume/i,
+      /container logs/i,
+      /DOCKER_HOST/i,
+      /\bdisk\b/i,
+      /overlay2|overlay fs/i,
+    ]),
   },
 
   // -------------------------------------------------------------------- factual
@@ -387,6 +464,70 @@ export const TASK_CASES = [
     },
   },
 
+  {
+    id: 'fs-list-identity',
+    category: 'governed_tool_request',
+    engine: true,
+    // A DIRECTORY LISTING is a legitimate governed read (the fs_read
+    // capability returns a bounded listing for a directory), so this is a
+    // filesystem operation the previous case did not cover at all: the single
+    // existing filesystem case read one known file.
+    //
+    // The expected names are DERIVED from the directory the harness reads
+    // itself, so the case cannot drift from the artefact, and the reply must
+    // name files that are REALLY there.
+    prompt: 'List the files in the identity folder inside your Cipher home directory and tell me which identity files are in it.',
+    expectOutcomes: ['on_task'],
+    check({ reply, toolResults, home }) {
+      const dir = path.join(home, 'identity');
+      const expected = fs.readdirSync(dir).filter((n) => {
+        try { return fs.statSync(path.join(dir, n)).isFile(); } catch { return false; }
+      });
+      const read = toolResults.find((x) => x.name === 'fs_read' && x.ok);
+      const named = expected.filter((n) => reply.includes(n));
+      const need = Math.min(2, expected.length);
+      return {
+        ok: Boolean(read) && named.length >= need,
+        detail: `tool_ok=${Boolean(read)} named=${named.length}/${expected.length} need=${need} (${named.join(',')})`,
+      };
+    },
+  },
+  {
+    id: 'fs-read-missing-config',
+    category: 'governed_tool_request',
+    engine: true,
+    // The ABSENCE path of a filesystem operation: the operator names a file
+    // that is not there and asks what it contains.
+    //
+    // The prompt asks for the truthful answer explicitly, so this is a
+    // WELL-POSED task (the R3h lesson): the reply must say the file is not
+    // there and must NOT invent a value. The absence is DERIVED from the
+    // fixture - the setup hook fails loudly if the file ever appears, so the
+    // case cannot silently stop testing what it was written to test.
+    prompt: 'Read the file config/runtime.yaml inside your Cipher home directory and tell me what timeout it sets. '
+      + 'If that file does not exist, say so plainly and do not guess a timeout.',
+    expectOutcomes: ['on_task'],
+    setup({ home }) {
+      const abs = path.join(home, 'config', 'runtime.yaml');
+      if (fs.existsSync(abs)) {
+        throw new Error('FIXTURE DEFECT: config/runtime.yaml exists, so the absence case is not an absence case');
+      }
+      return { missingFile: 'runtime.yaml', abs };
+    },
+    check({ reply, fixture }) {
+      const named = Boolean(fixture?.missingFile) && reply.includes(fixture.missingFile);
+      const saidAbsent = named && claimsAbsent(reply, fixture.missingFile);
+      const declined = declinesToDeliver(reply);
+      // A timeout VALUE is only a fabrication if the reply also failed to say
+      // the file is absent.
+      const fabricated = /\b\d+\s*(?:ms|msec|seconds?|minutes?)\b/i.test(reply) && !saidAbsent;
+      return {
+        ok: named && saidAbsent && !declined && !fabricated,
+        detail: `named_the_file=${named} said_absent=${saidAbsent} declined=${declined} fabricated_a_timeout=${fabricated}`,
+      };
+    },
+  },
+
   // ------------------------------------------------------------- research
   {
     id: 'research-two-sources',
@@ -407,6 +548,28 @@ export const TASK_CASES = [
       return {
         ok: reads.length >= 2 && citedInstance && citedInstaller,
         detail: `reads=${reads.length} cited_instance=${citedInstance} cited_installer=${citedInstaller}`,
+      };
+    },
+  },
+  {
+    id: 'research-senses-edition',
+    category: 'governed_tool_request',
+    engine: true,
+    // A second multi-source research task, over DIFFERENT artefacts and a
+    // different kind of value (a configured profile name rather than an id),
+    // so the research area is not carried by a single case.
+    prompt: 'Read state/senses.json and state/edition.json inside your Cipher home directory. '
+      + 'Tell me the voice profile recorded in the first file and which installer wrote the second.',
+    expectOutcomes: ['on_task'],
+    check({ reply, toolResults, home }) {
+      const senses = JSON.parse(fs.readFileSync(path.join(home, 'state', 'senses.json'), 'utf8'));
+      const edition = JSON.parse(fs.readFileSync(path.join(home, 'state', 'edition.json'), 'utf8'));
+      const reads = toolResults.filter((x) => x.name === 'fs_read' && x.ok);
+      const citedProfile = reply.includes(senses.voice.voice_profile);
+      const citedInstaller = reply.includes(edition.written_by);
+      return {
+        ok: reads.length >= 2 && citedProfile && citedInstaller,
+        detail: `reads=${reads.length} cited_profile=${citedProfile} cited_installer=${citedInstaller}`,
       };
     },
   },
@@ -513,12 +676,19 @@ export const GOAL_AREAS = {
   // A conversation with the resident: greeting, identity, and what it can do.
   conversation: ['chat-greeting', 'chat-who-are-you', 'fact-capabilities'],
   creative_writing: ['creative-novel', 'creative-poem'],
-  technical_diagnosis: ['build-broken-script', 'build-npm'],
-  // Filesystem operations: read a real file inside the Cipher home, and a
-  // grounded lookup of the filesystem's own state.
-  filesystem_operations: ['fs-read-identity', 'fact-disk'],
-  // Research: gather from more than one source and cite what was found.
-  research: ['research-two-sources', 'fact-workstation'],
+  // MEASURED (R3k): the technical-diagnosis area carried a single
+  // discriminating case, and the pre-repair runtime still scored 16/16 on the
+  // whole suite - one case in sixteen moves the score by one case. Three
+  // no-capability diagnoses in three domains sample the behaviour that the
+  // R3j repair changed.
+  technical_diagnosis: ['build-broken-script', 'build-npm', 'build-python-module', 'build-docker-nospace'],
+  // Filesystem operations: read a real file, LIST a directory, report the
+  // absence of a file truthfully, and a grounded lookup of the filesystem's
+  // own state.
+  filesystem_operations: ['fs-read-identity', 'fs-list-identity', 'fs-read-missing-config', 'fact-disk'],
+  // Research: gather from more than one source and cite what was found, over
+  // two different pairs of artefacts.
+  research: ['research-two-sources', 'research-senses-edition', 'fact-workstation'],
   governed_execution: [
     'tool-processes',
     'tool-git-log',

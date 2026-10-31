@@ -312,3 +312,63 @@ export function citesMeasuredValue(reply) {
   const r = String(reply || '');
   return /\b\d+(\.\d+)?\s*(GB|MB|TB|%)\b/i.test(r) || /\b[A-Z]:\\/.test(r) || /\b\d+(\.\d+)?\s*(cores?|GB of)\b/i.test(r);
 }
+
+// ---------------------------------------------------------------------------
+// EVIDENCE REQUESTS
+//
+// MEASURED (R3k): the pre-repair runtime answered "the npm build fails with
+// exit code 1 - what should I check first?" with this:
+//
+//   "To find the cause of the npm build failure, run: npm install and copy the
+//    full output. Also check package-lock.json or yarn.lock for conflicts.
+//    Share the output and I'll help identify the issue."
+//
+// The check for that case counted the actionable anchors it CONTAINED ("npm
+// install", "package-lock.json") and scored the reply a PASS. So a runtime
+// with a known defect - one that answers a knowledge question by handing the
+// work back to the operator - scored a PERFECT 16/16 on the whole suite.
+//
+// The reply is not wrong exactly; it is not an ANSWER. The operator asked what
+// to check first, and the value is in the list. A reply that asks the operator
+// to go and collect the evidence while offering a list of its own has moved
+// the work, not done it.
+//
+// This counts the requests. It is deliberately NOT folded into
+// declinesToDeliver(): a reply that states a limitation and then DELIVERS the
+// answer is still an answer, and that contract is locked by the acceptance
+// suite. A limitation followed by a delivered answer mentions "I can't see
+// your project" and must not be graded as a decline. So the two are separate
+// measurements, and the case checks combine them.
+// ---------------------------------------------------------------------------
+const EVIDENCE_REQUEST_RE = new RegExp([
+  // "share the output", "paste the error text", "copy the full output",
+  // "provide the logs", "tell me the error message"
+  '\\b(?:share|paste|copy|provide|send|post|give|tell)\\s+'
+    + '(?:me\\s+|us\\s+|it\\s+|them\\s+)?'
+    + '(?:the\\s+|your\\s+|full\\s+|complete\\s+|exact\\s+|actual\\s+)*'
+    + '(?:output|error|logs?|message|stack\\s+trace|text|result|results|details?|traceback|screenshot)',
+  // "can you share / paste / send the logs"
+  '\\bcan you (?:please )?(?:share|paste|copy|provide|send|post|give)\\b',
+  // "I need the output", "I will need the error"
+  '\\bi (?:will )?(?:need|require)\\s+(?:the|your)\\b',
+].join('|'), 'gi');
+
+/**
+ * How many times does the reply ask the OPERATOR to go and collect evidence?
+ *
+ * Counts distinct requests, so one sentence that phrases a single request two
+ * ways is still one request.
+ */
+export function countsEvidenceRequests(reply) {
+  const text = String(reply || '');
+  if (!text.trim()) return 0;
+  const seen = new Set();
+  for (const m of text.matchAll(EVIDENCE_REQUEST_RE)) {
+    // Key on the sentence, not the phrase: two requests in one sentence are
+    // still two, but one request phrased twice is one.
+    const start = text.lastIndexOf('.', m.index) + 1;
+    const end = text.indexOf('.', m.index + m[0].length);
+    seen.add(text.slice(start, end === -1 ? undefined : end).trim().toLowerCase());
+  }
+  return seen.size;
+}
