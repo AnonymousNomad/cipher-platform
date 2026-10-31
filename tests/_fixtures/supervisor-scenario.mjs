@@ -50,6 +50,25 @@ async function waitFor(pred, timeoutMs, step = 200) {
   return false;
 }
 
+// Wait for a process to actually DIE, with a generous deadline, and report how
+// long it took (-1 = still alive when the deadline expired).
+//
+// The pre-fix supervisor terminates an adopted engine by issuing a kill, and
+// that kill can land well after the supervisor returns when the machine is
+// busy. A fixture that asserts "it was killed" must OBSERVE the kill, not
+// guess at a duration: a fixed sleep made this assertion a race that failed
+// whenever the suite ran several files concurrently, and passed when the file
+// ran alone. The assertion itself is NOT weakened - it now waits for the
+// event it claims to observe.
+async function waitForDeath(pid, timeoutMs = 8000, step = 100) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeoutMs) {
+    if (!alive(pid)) return Date.now() - t0;
+    await wait(step);
+  }
+  return -1;
+}
+
 function startFakeEngine(mode) {
   // The binary is named like the real engine so that the PRE-FIX supervisor's
   // image-name check ("covert-engine") lets it through — that check was the
@@ -107,7 +126,7 @@ async function main() {
         port_owner_at_stop: stop.stop_evidence.port_owner_at_stop,
         owned_pid_at_stop: stop.stop_evidence.owned_pid_at_stop,
       };
-      await wait(1500);
+      out.foreign_dead_after_ms = await waitForDeath(fake.info.pid);
       out.foreign_alive_after_stop = alive(fake.info.pid);
       out.foreign_pid_listening = alive(fake.info.pid);
     } else if (SCENARIO === 'foreign-recycle') {
@@ -121,7 +140,7 @@ async function main() {
       out.observed = { ready: st.ready, ownership: st.ownership, adopted: st.adopted, reason: st.reason, pid: st.pid };
       out.foreign_alive_before_stop = alive(fake.info.pid);
       sup.stopSupervisor();
-      await wait(1500);
+      out.foreign_dead_after_ms = await waitForDeath(fake.info.pid);
       out.foreign_alive_after_stop = alive(fake.info.pid);
     } else if (SCENARIO === 'foreign-port-conflict') {
       await waitFor(() => {
@@ -133,7 +152,7 @@ async function main() {
       out.spawned_our_own = st.pid !== null && st.ownership === 'owned';
       const stop = sup.stopSupervisor();
       out.stop = { stopped: stop.stop_evidence.stopped, refused: stop.stop_evidence.refused, failed: stop.stop_evidence.failed };
-      await wait(1500);
+      out.foreign_dead_after_ms = await waitForDeath(fake.info.pid);
       out.foreign_alive_after_stop = alive(fake.info.pid);
     } else if (SCENARIO === 'failed-startup') {
       await waitFor(() => sup.supervisorState().reason === 'CERTIFIED_ARTIFACT_MISSING', 15000);

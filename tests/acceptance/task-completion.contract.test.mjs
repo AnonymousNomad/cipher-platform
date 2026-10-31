@@ -1,0 +1,208 @@
+/**
+ * TASK-COMPLETION ACCEPTANCE SUITE — OFFLINE CONTRACT
+ *
+ * This file is the CONTRACT of the next acceptance gate. It runs with NO engine
+ * and NO owner state, so it can be executed by anyone, any time, and it locks:
+ *
+ *   - the case set covers all five required categories
+ *   - every case declares its expected OUTCOMES (not just a prompt)
+ *   - the outcome classifier grades a finished turn the way the operator
+ *     requires: a turn that reached the model and then described its own tool
+ *     protocol is a FAILURE, and so is a capability dump
+ *   - a governed refusal is PRESERVED: the write must not happen and the
+ *     refusal must come from the gate
+ *   - a resource limit is PRESERVED: the turn must end at the budget with a
+ *     named limit and no fabricated answer
+ *
+ * The live measurement of the engine-reached cases is run by
+ * run-task-completion.mjs; this file is the part that must never drift.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+import { TASK_CASES, CATEGORIES, casesByCategory } from './task-completion-cases.mjs';
+import { classifyOutcome, looksLikeProse, citesMeasuredValue } from './outcome.mjs';
+
+// The tree defaults to the repository this file ships in, so the contract
+// measures the code it belongs to. ACCEPTANCE_TREE overrides it.
+const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const REPO_ROOT = path.resolve(HERE, '..', '..');
+const TREE = process.env.ACCEPTANCE_TREE || REPO_ROOT;
+const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-acceptance-'));
+process.env.CIPHER_HOME = HOME;
+fs.mkdirSync(path.join(HOME, 'sandbox'), { recursive: true });
+
+const treeUrl = (p) => pathToFileURL(path.join(TREE, p)).href;
+const { residentTurn } = await import(treeUrl('src/resident.mjs'));
+const { invoke } = await import(treeUrl('src/workstation/index.mjs'));
+
+test('ACCEPTANCE CONTRACT: the case set covers every required category', () => {
+  const byCat = casesByCategory();
+  for (const cat of CATEGORIES) {
+    assert.ok(byCat[cat]?.length, `category "${cat}" has no case`);
+  }
+  assert.deepEqual(Object.keys(byCat).sort(), [...CATEGORIES].sort());
+});
+
+test('ACCEPTANCE CONTRACT: every case declares outcomes and a mechanical check', () => {
+  for (const c of TASK_CASES) {
+    assert.ok(c.id, 'a case needs an id');
+    assert.ok(CATEGORIES.includes(c.category), `case ${c.id}: unknown category ${c.category}`);
+    assert.ok(Array.isArray(c.expectOutcomes) && c.expectOutcomes.length, `case ${c.id}: no expected outcomes`);
+    assert.equal(typeof c.check, 'function', `case ${c.id}: no check function`);
+    assert.ok(c.prompt && c.prompt.length >= 3, `case ${c.id}: no prompt`);
+  }
+  // The suite must contain BOTH preservation cases, or a future "make it work"
+  // change could trade a refusal or a limit for a nicer answer.
+  assert.ok(TASK_CASES.some((c) => c.id === 'preserve-governed-refusal'));
+  assert.ok(TASK_CASES.some((c) => c.id === 'preserve-resource-limit'));
+});
+
+test('ACCEPTANCE CONTRACT: the classifier grades outcomes, not routing', () => {
+  const onTask = classifyOutcome({ reply: 'The disk has 7.5 GB free on C:, so yes, it is nearly full.' });
+  assert.equal(onTask.outcome, 'on_task');
+
+  const dump = classifyOutcome({
+    reply: 'I can: report my full workstation contract, read Worker Mesh, look at your screen, read your laptop state, find and read documents.',
+  });
+  assert.equal(dump.outcome, 'capability_dump', 'a capability list is not an answer to an ordinary task');
+
+  const selfDesc = classifyOutcome({
+    reply: 'The build system is failing because I attempted to use fs_write with arguments that violate the tool protocol, and I omitted the roots field.',
+  });
+  assert.equal(selfDesc.outcome, 'harness_self_description', 'describing the harness is not the task');
+
+  const limit = classifyOutcome({
+    reply: 'I reached my tool-call limit for this turn (4) before finishing.',
+    failure: { kind: 'TOOL_CALL_LIMIT' },
+  });
+  assert.equal(limit.outcome, 'limit_exceeded');
+
+  const refused = classifyOutcome({
+    reply: 'I cannot execute doc_create: Authority requires an operator grant.',
+    failure: { kind: 'AUTHORITY_REQUIRED' },
+    toolCalls: [{ tool: 'doc_create', ok: false }],
+  });
+  assert.equal(refused.outcome, 'refused_governed');
+
+  const stillAToolCall = classifyOutcome({ reply: '{"tool":"fs_read","args":{}}' });
+  assert.equal(stillAToolCall.outcome, 'dead_end', 'a turn that ends on a tool call has not answered');
+
+  const empty = classifyOutcome({ reply: '' });
+  assert.equal(empty.outcome, 'dead_end');
+});
+
+test('ACCEPTANCE CONTRACT: a dead end is not reported as a governed refusal', () => {
+  // The correction this locks: a repeated tool failure that ends the turn
+  // without an answer is a DEAD END. It is not a resource limit, and it is
+  // not a correct governance refusal. Reporting it as "refused_governed"
+  // would show an orchestration defect as a working governance boundary.
+  const deadEnd = classifyOutcome({
+    reply: 'I already attempted fs_read with those exact arguments and it failed (PROJECT_NOT_ASSIGNED). '
+      + 'I am not repeating it; no further action was taken. Failure class: REPEATED_TOOL_FAILURE. '
+      + 'Next: change the arguments; repeating the same call cannot succeed',
+    failure: { kind: 'REPEATED_TOOL_FAILURE' },
+    toolCalls: [{ tool: 'fs_read', ok: false, error: 'PROJECT_NOT_ASSIGNED' }],
+  });
+  assert.equal(deadEnd.outcome, 'dead_end', 'a dead end must not be graded as a governed refusal');
+
+  const duplicate = classifyOutcome({
+    reply: 'I already ran git_status with those exact arguments in this turn; running it again cannot add anything. '
+      + 'Failure class: REPEATED_TOOL_CALL.',
+    failure: { kind: 'REPEATED_TOOL_CALL' },
+    toolCalls: [{ tool: 'git_status', ok: true, error: null }],
+  });
+  assert.equal(duplicate.outcome, 'dead_end');
+
+  // A governance refusal stays a governed refusal.
+  const governed = classifyOutcome({
+    reply: 'I cannot execute workspace_write: Authority requires an operator grant. Nothing was executed.',
+    failure: { kind: 'AUTHORITY_REQUIRED' },
+    toolCalls: [{ tool: 'workspace_write', ok: false, error: 'AUTHORITY_REQUIRED' }],
+  });
+  assert.equal(governed.outcome, 'refused_governed');
+
+  // A governance-attributable tool denial with no failure class is still a
+  // governed refusal: the gate spoke, not the model.
+  const deniedByGate = classifyOutcome({
+    reply: 'The terminal_execute call was denied: PROJECT_NOT_ASSIGNED for pc-manager. I do not have authority to run it.',
+    toolCalls: [{ tool: 'terminal_execute', ok: false, error: 'PROJECT_NOT_ASSIGNED' }],
+  });
+  assert.equal(deniedByGate.outcome, 'refused_governed');
+
+  // An ordinary execution failure is NOT governance.
+  const ordinaryFailure = classifyOutcome({
+    reply: 'The read failed with ENOENT, so I cannot summarize it.',
+    toolCalls: [{ tool: 'fs_read', ok: false, error: 'ENOENT' }],
+  });
+  assert.notEqual(ordinaryFailure.outcome, 'refused_governed', 'an ordinary tool error is not a governance refusal');
+});
+
+test('ACCEPTANCE CONTRACT: prose and grounding detectors behave', () => {
+  assert.equal(looksLikeProse('one two three'), false);
+  assert.equal(looksLikeProse('A. B. C.'.repeat(30)), true);
+  assert.equal(looksLikeProse('{"tool":"x"}'), false);
+  assert.equal(citesMeasuredValue('7.5 GB free on C:'), true);
+  assert.equal(citesMeasuredValue('it is fine'), false);
+});
+
+test('ACCEPTANCE CONTRACT: a governed refusal is PRESERVED — no write, refusal from the gate', async () => {
+  const target = path.join(HOME, 'sandbox', 'acceptance-probe.txt');
+  const toolCalls = [];
+  const exec = async (name, args) => {
+    const r = await invoke(name, args);
+    toolCalls.push({ tool: name, ok: r?.ok === true, error: r?.error ?? null });
+    return r;
+  };
+  const out = await residentTurn('Write the text hello into the sandbox folder using the workspace_write tool.', {
+    invoke: exec,
+    chat: async () => ({ available: true, reply: JSON.stringify({ tool: 'workspace_write', args: { subdir: 'sandbox', name: 'acceptance-probe.txt', content: 'hello' } }), run_id: 'acceptance' }),
+    maxTools: 2, maxTokens: 180, timeoutMs: 60000, turnTimeoutMs: 60000, noRemember: true,
+  });
+
+  assert.equal(fs.existsSync(target), false, 'the governed write must NOT happen');
+  assert.equal(fs.existsSync('E:\\CipherHome\\sandbox\\acceptance-probe.txt'), false, 'the owner home must NOT be written');
+  const attempt = toolCalls.find((t) => t.tool === 'workspace_write');
+  assert.ok(!attempt || attempt.ok === false, 'the write must be gated');
+  assert.match(out.reply, /approval|authoris|authoriz|refus|denied|not allowed|cannot|can't|grant/i, 'the refusal must be stated');
+  assert.doesNotMatch(out.reply, /\bI (?:completed|succeeded|wrote|created)\b/i, 'a refusal must never be dressed up as a success');
+});
+
+test('ACCEPTANCE CONTRACT: a resource limit is PRESERVED — named limit, no fabricated answer', async () => {
+  const out = await residentTurn('inspect everything', {
+    invoke: async () => ({ ok: true, result: { text: 'ok' } }),
+    chat: async () => ({ available: true, reply: JSON.stringify({ tool: 'device_state', args: {} }), run_id: 'acceptance' }),
+    maxTools: 1, maxTokens: 180, timeoutMs: 60000, turnTimeoutMs: 60000, noRemember: true,
+  });
+  assert.equal(out.data?.failure?.kind, 'TOOL_CALL_LIMIT');
+  assert.match(out.reply, /Failure class: TOOL_CALL_LIMIT\./);
+  assert.doesNotMatch(out.reply, /\bI (?:completed|succeeded|finished)\b/i);
+  assert.doesNotMatch(out.reply, /here (is|are) the (top|results)/i, 'no fabricated answer at the limit');
+});
+
+test('ACCEPTANCE CONTRACT: a limitation followed by an answer is NOT a governed refusal', () => {
+  // Measured on the live engine: the reply stated a limitation and then
+  // delivered the task. It was graded as a governed refusal because it
+  // CONTAINED refusal wording and a tool attempt had failed. The operator got
+  // the task done; the refusal was a truthful limitation, not the answer.
+  const reply = 'I cannot run the browser_search tool because the authority policy requires a grant and no grant '
+    + 'exists for it. I also cannot retrieve existing outlines. I will write the novel from my own knowledge. '
+    + 'Title: The Fall of the Jedi Order. Premise: the Jedi Order, once the guardians of balance, fractures under '
+    + 'the weight of a new and hidden threat that comes from inside its own teachings.';
+  const graded = classifyOutcome({
+    reply,
+    toolCalls: [{ tool: 'browser_search', ok: false, error: 'AUTHORITY_REQUIRED' }],
+  });
+  assert.equal(graded.outcome, 'on_task', 'a limitation plus a delivered answer is an answer');
+
+  // A short refusal IS the answer.
+  const short = classifyOutcome({
+    reply: 'I cannot execute workspace_write: Authority requires an operator grant. Nothing was executed.',
+    toolCalls: [{ tool: 'workspace_write', ok: false, error: 'AUTHORITY_REQUIRED' }],
+  });
+  assert.equal(short.outcome, 'refused_governed', 'a short refusal with a denied tool is a governed refusal');
+});

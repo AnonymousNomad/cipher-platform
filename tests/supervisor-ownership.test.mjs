@@ -28,12 +28,40 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
 const SCENARIO = path.join(HERE, '_fixtures', 'supervisor-scenario.mjs');
 const NEW_SUPERVISOR = pathToFileURL(path.join(REPO, 'src', 'engine', 'supervisor.mjs')).href;
+// The ARCHIVED PRE-FIX supervisor lives INSIDE the repository now, so this
+// test does not depend on any path outside it. The copy is byte-identical to
+// the archived pre-fix tree: src/engine/supervisor.mjs has sha256
+// 92cf1229378c9a2ef9a4b1292e17d25a7043e90ec1a625d4bbc5287dc7e38bdd. The
+// baseline is what proves the defect existed, so it must not drift.
 const BASE_SUPERVISOR = pathToFileURL(
-  'C:/MiniMaxData/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/supervisor-baseline/src/engine/supervisor.mjs',
+  path.join(HERE, '_fixtures', 'supervisor-baseline', 'src', 'engine', 'supervisor.mjs'),
 ).href;
 
-const LIVE_CIPHER_PID = 11172;
-const LIVE_ENGINE_PID = 15572;
+// The live stack is DISCOVERED, never hardcoded.
+//
+// A hardcoded PID made this safety net a false red the moment the live stack
+// was legitimately restarted: the assertion then tested a PID that no longer
+// existed rather than the thing it exists to protect. The live owners are
+// found by the port they serve, and the net then proves that the SAME owners
+// are still serving after the suite has run.
+const LIVE_CIPHER_PORT = 8741;
+const LIVE_ENGINE_PORT = 8788;
+
+function portOwnerPid(port) {
+  try {
+    const r = spawnSync('netstat.exe', ['-ano', '-p', 'TCP'], { encoding: 'utf8', timeout: 5000, windowsHide: true });
+    const line = String(r.stdout || '')
+      .split(/\r?\n/)
+      .find((l) => l.includes(':' + port + ' ') && l.includes('LISTENING'));
+    const pid = line ? Number(line.trim().split(/\s+/).pop()) : 0;
+    return Number.isFinite(pid) && pid > 0 ? pid : null;
+  } catch {
+    return null;
+  }
+}
+
+let liveCipherPidAtStart = null;
+let liveEnginePidAtStart = null;
 
 // ---- isolated fixture world ------------------------------------------------
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-sup-ownership-'));
@@ -131,17 +159,29 @@ async function scenario(name, supervisorModule, { engineExe = DUMMY_EXE, timeout
 
 // ---- global safety net -----------------------------------------------------
 test('SUPERVISOR SAFETY: the certified engine and live Cipher are alive before the suite', async () => {
-  assert.ok(alive(LIVE_CIPHER_PID), 'live Cipher daemon must be alive');
-  assert.ok(alive(LIVE_ENGINE_PID), 'certified engine must be alive');
-  assert.ok(await portOpen(8741), 'live Cipher port must be open');
-  assert.ok(await portOpen(8788), 'certified engine port must be open');
+  liveCipherPidAtStart = portOwnerPid(LIVE_CIPHER_PORT);
+  liveEnginePidAtStart = portOwnerPid(LIVE_ENGINE_PORT);
+  assert.ok(liveCipherPidAtStart, `live Cipher daemon must be serving ${LIVE_CIPHER_PORT}`);
+  assert.ok(liveEnginePidAtStart, `certified engine must be serving ${LIVE_ENGINE_PORT}`);
+  assert.ok(alive(liveCipherPidAtStart), 'live Cipher daemon must be alive');
+  assert.ok(alive(liveEnginePidAtStart), 'certified engine must be alive');
+  assert.ok(await portOpen(LIVE_CIPHER_PORT), 'live Cipher port must be open');
+  assert.ok(await portOpen(LIVE_ENGINE_PORT), 'certified engine port must be open');
 });
 
-test('SUPERVISOR SAFETY: the certified engine and live Cipher are alive after the suite', async () => {
-  assert.ok(alive(LIVE_CIPHER_PID), 'live Cipher daemon must still be alive');
-  assert.ok(alive(LIVE_ENGINE_PID), 'certified engine must still be alive');
-  assert.ok(await portOpen(8741), 'live Cipher port must still be open');
-  assert.ok(await portOpen(8788), 'certified engine port must still be open');
+// This MUST run after every scenario in this file. As a plain top-level test it
+// ran BEFORE them, which made the name a lie: it asserted liveness before the
+// scenarios had done anything. `after` is the primitive that means what the
+// name says.
+test.after('SUPERVISOR SAFETY: the certified engine and live Cipher survived the suite', async () => {
+  assert.ok(liveCipherPidAtStart, 'the live Cipher owner was recorded before the suite');
+  assert.ok(liveEnginePidAtStart, 'the certified engine owner was recorded before the suite');
+  assert.ok(alive(liveCipherPidAtStart), 'live Cipher daemon must still be alive');
+  assert.ok(alive(liveEnginePidAtStart), 'certified engine must still be alive');
+  assert.equal(portOwnerPid(LIVE_CIPHER_PORT), liveCipherPidAtStart, 'the live Cipher port must still have the SAME owner');
+  assert.equal(portOwnerPid(LIVE_ENGINE_PORT), liveEnginePidAtStart, 'the certified engine port must still have the SAME owner');
+  assert.ok(await portOpen(LIVE_CIPHER_PORT), 'live Cipher port must still be open');
+  assert.ok(await portOpen(LIVE_ENGINE_PORT), 'certified engine port must still be open');
 });
 
 // ---- the ownership rule, as a pure function --------------------------------
@@ -242,7 +282,8 @@ test('SUPERVISOR OWNERSHIP (BASELINE): the pre-fix supervisor DID kill an adopte
   assert.equal(
     result.foreign_alive_after_stop,
     false,
-    'baseline (pre-fix) supervisor is expected to kill the adopted engine — that is the defect',
+    'baseline (pre-fix) supervisor is expected to kill the adopted engine — that is the defect. scenario: '
+      + JSON.stringify(result),
   );
-  assert.ok(result.stop.stopped.length >= 1, 'the pre-fix supervisor terminated the port holder');
+  assert.ok(result.stop.stopped.length >= 1, 'the pre-fix supervisor terminated the port holder: ' + JSON.stringify(result.stop));
 });

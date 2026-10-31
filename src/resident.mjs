@@ -972,6 +972,20 @@ export async function residentTurn(message, opts = {}) {
   ];
 
   const toolCalls = [];
+  // R5.9: the tool budget bounds WORK, and a call that was rejected before it
+  // executed did no work.
+  //
+  // Measured on the live engine: the model called git_status with no
+  // repository path, the runtime repaired the argument (REPO_REQUIRED ->
+  // ok:true), and the turn then died at TOOL_CALL_LIMIT - because the
+  // REJECTED call had consumed a budget slot. The protocol promises the
+  // repair, and the budget was charging the repair against the very limit it
+  // was supposed to relieve.
+  //
+  // A call that executed and then failed still consumes the budget: it did
+  // work, and it is exactly what the budget exists to bound. Only a call
+  // rejected for a missing required argument is free, and only once per tool.
+  let budgetConsumed = 0;
   const guardRefusals = [];
   let corrections = 0;
   const maxCorrections = 3;
@@ -1198,7 +1212,7 @@ export async function residentTurn(message, opts = {}) {
         const fabricated = fabricatedToolShape
           || claimsToolResult
           || bareRefusal
-          || (claimsCheck && toolCalls.length === 0);
+          || (claimsCheck && budgetConsumed === 0);
         if (!fabricated && String(cleanReply || '').trim()) {
           return finish({
             state: toolCalls.length ? 'working' : 'thinking',
@@ -1317,7 +1331,7 @@ export async function residentTurn(message, opts = {}) {
         continue;
       }
 
-      if (corrections < maxCorrections && toolCalls.length < maxTools && missingTools.length) {
+      if (corrections < maxCorrections && budgetConsumed < maxTools && missingTools.length) {
         corrections += 1;
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
@@ -1328,7 +1342,7 @@ export async function residentTurn(message, opts = {}) {
         });
         continue;
       }
-      if (corrections < maxCorrections && toolCalls.length === 0 && (claimsCheck || bareRefusal || fabricatedToolShape || claimsToolResult)) {
+      if (corrections < maxCorrections && budgetConsumed === 0 && (claimsCheck || bareRefusal || fabricatedToolShape || claimsToolResult)) {
         corrections += 1;
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
@@ -1341,7 +1355,7 @@ export async function residentTurn(message, opts = {}) {
       }
       const missionUnderstood = toolCalls.some((c) => c.tool === 'fs_read' && String(c.args?.path || '').toLowerCase().endsWith('mission.md'));
       if (missionMode && !missionUnderstood) {
-        if (corrections < maxCorrections && toolCalls.length < maxTools) {
+        if (corrections < maxCorrections && budgetConsumed < maxTools) {
           corrections += 1;
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({
@@ -1370,7 +1384,7 @@ export async function residentTurn(message, opts = {}) {
 
       const missionDispatched = toolCalls.some((c) => c.tool === 'delegate_create' && c.ok);
       if (missionMode && missionUnderstood && !missionDispatched) {
-        if (corrections < maxCorrections && toolCalls.length < maxTools) {
+        if (corrections < maxCorrections && budgetConsumed < maxTools) {
           corrections += 1;
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({
@@ -1422,7 +1436,7 @@ export async function residentTurn(message, opts = {}) {
         const needsTool = !inspected || !verified;
         const needsText = !citesAnyId || !disclosesStorage;
         if (needsTool || needsText) {
-          if (corrections < maxCorrections && (!needsTool || toolCalls.length < maxTools)) {
+          if (corrections < maxCorrections && (!needsTool || budgetConsumed < maxTools)) {
             corrections += 1;
             messages.push({ role: 'assistant', content: r.reply });
             messages.push({
@@ -1547,7 +1561,7 @@ export async function residentTurn(message, opts = {}) {
       });
     }
 
-    if (toolCalls.length >= maxTools) {
+    if (budgetConsumed >= maxTools) {
       const failure = {
         kind: 'TOOL_CALL_LIMIT',
         headline: `I reached my tool-call limit for this turn (${maxTools}) before finishing. No further action was taken.`,
@@ -1555,6 +1569,7 @@ export async function residentTurn(message, opts = {}) {
         observed: [
           `tools used: ${toolCalls.map((c) => c.tool).join(', ') || 'none'}`,
           `${toolCalls.filter((c) => c.ok).length} of ${toolCalls.length} tool call(s) succeeded`,
+          `${budgetConsumed} of ${maxTools} budgeted tool call(s) executed`,
         ],
         next: ['split the request into one step, or ask for a single specific verification'],
       };
@@ -1586,7 +1601,7 @@ export async function residentTurn(message, opts = {}) {
         // converting a recoverable turn into a dead end.
         enterRecovery(
           failure,
-          `TOOL BUDGET SPENT: ${toolCalls.length} of ${maxTools} tool call(s) already executed (${toolCalls.map((c) => c.tool).join(', ') || 'none'}). You may not call another tool in this turn.`,
+          `TOOL BUDGET SPENT: ${budgetConsumed} of ${maxTools} budgeted tool call(s) already executed (${toolCalls.map((c) => c.tool).join(', ') || 'none'}). You may not call another tool in this turn.`,
           r.reply,
         );
         continue;
@@ -1907,10 +1922,14 @@ export async function residentTurn(message, opts = {}) {
     // budget is already spent. A governance refusal is NOT a missing argument
     // and is never answered with a retry.
     const missingField = MISSING_ARG_ERRORS[String(entry.error || '').toUpperCase()];
+    // R5.9: a call rejected for a missing required argument executed NOTHING,
+    // so it does not consume the tool budget. Every other outcome - including
+    // an execution that failed - does.
+    if (!missingField) budgetConsumed += 1;
     if (missingField
       && !argRepairsOffered.has(tool)
       && corrections < maxCorrections
-      && toolCalls.length < maxTools) {
+      && budgetConsumed < maxTools) {
       argRepairsOffered.add(tool);
       corrections += 1;
       const shape = ARG_HINTS[tool];

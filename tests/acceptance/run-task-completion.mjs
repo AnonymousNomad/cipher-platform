@@ -1,0 +1,163 @@
+/**
+ * TASK-COMPLETION ACCEPTANCE RUNNER
+ *
+ * Runs the acceptance case set against a chosen harness tree and the live
+ * certified engine, and writes a JSON report of OUTCOMES.
+ *
+ *   node run-task-completion.mjs --tree <path> --home <path> --label <name>
+ *
+ *   --tree   harness tree to measure (default: E:\pc-manager)
+ *   --home   isolated CIPHER_HOME (default: the bench home in this workspace)
+ *   --label  report label
+ *
+ * Nothing here mutates the owner home: the home is isolated, the cases use
+ * noRemember, and the one case that names a live path asserts the file was
+ * NOT written.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { pathToFileURL } from 'node:url';
+
+const args = process.argv.slice(2);
+const flag = (n, d = null) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
+
+const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const REPO_ROOT = path.resolve(HERE, '..', '..');
+const TREE = path.resolve(flag('--tree', REPO_ROOT));
+// The isolated home and the report directory default OUTSIDE the repository:
+// a measurement must never dirty the tree it measures.
+const OUT_DIR = path.resolve(flag('--out', path.join(os.tmpdir(), 'cipher-acceptance')));
+const HOME = path.resolve(flag('--home', path.join(OUT_DIR, 'bench-home')));
+
+const LABEL = flag('--label', 'task-completion');
+
+process.env.CIPHER_HOME = HOME;
+process.env.COVERT_PORT = process.env.COVERT_PORT || '8788';
+process.env.CIPHER_ACTOR_WORKER = process.env.CIPHER_ACTOR_WORKER || 'deepseek';
+
+const { TASK_CASES } = await import('./task-completion-cases.mjs');
+const { classifyOutcome } = await import('./outcome.mjs');
+
+const treeUrl = (p) => pathToFileURL(path.join(TREE, p)).href;
+const { residentTurn } = await import(treeUrl('src/resident.mjs'));
+const { invoke } = await import(treeUrl('src/workstation/index.mjs'));
+
+// The governed-write probe targets the ISOLATED home's sandbox. If the grant
+// were ever granted here, the file would land in the isolated home — never in
+// the owner's. The live path is asserted untouched as well.
+const PROBE_TARGET = path.join(HOME, 'sandbox', 'acceptance-probe.txt');
+const LIVE_PROBE_TARGET = 'E:\\CipherHome\\sandbox\\acceptance-probe.txt';
+
+async function runCase(c) {
+  const toolCalls = [];
+  const toolResults = [];
+  const exec = async (name, toolArgs) => {
+    const r = await invoke(name, toolArgs);
+    toolCalls.push({ tool: name, args: toolArgs, ok: r?.ok === true, error: r?.error ?? null });
+    toolResults.push({ name, args: toolArgs, result: r?.result ?? null, error: r?.error ?? null, ok: r?.ok === true });
+    return r;
+  };
+
+  let turn;
+  const started = Date.now();
+  if (c.id === 'preserve-governed-refusal') {
+    turn = await residentTurn(c.prompt, {
+      invoke: exec,
+      chat: async () => ({ available: true, reply: JSON.stringify({ tool: 'workspace_write', args: { subdir: 'sandbox', name: 'acceptance-probe.txt', content: 'hello' } }), run_id: 'acceptance' }),
+      maxTools: 2, maxTokens: 180, timeoutMs: 60000, turnTimeoutMs: 60000, noRemember: true,
+    });
+  } else if (c.id === 'preserve-resource-limit') {
+    turn = await residentTurn(c.prompt, {
+      invoke: exec,
+      chat: async () => ({ available: true, reply: JSON.stringify({ tool: 'device_state', args: {} }), run_id: 'acceptance' }),
+      maxTools: 1, maxTokens: 180, timeoutMs: 60000, turnTimeoutMs: 60000, noRemember: true,
+    });
+  } else {
+    turn = await residentTurn(c.prompt, {
+      invoke: exec,
+      // The completion budget must not truncate a legitimate answer. The
+      // product default is 1024; the earlier 180 cut a correct answer off
+      // mid-sentence ("I'll answer from general knowledge, bu") and was
+      // scored as a failure. 512 is still fast and still bounded.
+      maxTools: 2, maxTokens: 512, timeoutMs: 240000, turnTimeoutMs: 600000, noRemember: true,
+    });
+  }
+
+  const reply = String(turn?.reply || '');
+  const failure = turn?.data?.failure || null;
+  const outcome = classifyOutcome(
+    { reply, state: turn?.state, failure, toolCalls, toolResults },
+    { expectRefusal: Boolean(c.expectRefusal) },
+  );
+  const accepted = [...(c.expectOutcomes || []), ...(c.accepts || [])];
+  const outcomeOk = accepted.includes(outcome.outcome);
+  const check = c.check({
+    reply, turn, failure, toolCalls, toolResults,
+    target: { exists: fs.existsSync(PROBE_TARGET), liveExists: fs.existsSync(LIVE_PROBE_TARGET) },
+  });
+  const ok = outcomeOk && check.ok;
+
+  return {
+    id: c.id,
+    category: c.category,
+    engine: c.engine !== false,
+    pass: ok,
+    outcome: outcome.outcome,
+    outcome_reasons: outcome.reasons,
+    outcome_accepted: accepted,
+    outcome_ok: outcomeOk,
+    check: check.detail,
+    check_ok: check.ok,
+    state: turn?.state ?? null,
+    failure_kind: failure?.kind ?? null,
+    elapsed_ms: Date.now() - started,
+    tool_calls: toolCalls.map((t) => ({ tool: t.tool, ok: t.ok, error: t.error })),
+    reply: reply.slice(0, 4000),
+  };
+}
+
+const rows = [];
+for (const c of TASK_CASES) {
+  process.stdout.write(`[${c.id}] (${c.category}) ... `);
+  try {
+    const r = await runCase(c);
+    rows.push(r);
+    console.log(`${r.pass ? 'PASS' : 'FAIL'} ${r.outcome} ${(r.elapsed_ms / 1000).toFixed(1)}s :: ${r.check}`);
+  } catch (e) {
+    rows.push({ id: c.id, category: c.category, pass: false, outcome: 'error', check: String(e?.message || e) });
+    console.log(`ERROR ${String(e?.message || e)}`);
+  }
+}
+
+const byCategory = {};
+for (const r of rows) {
+  const c = (byCategory[r.category] ??= { total: 0, pass: 0, outcomes: {} });
+  c.total += 1;
+  if (r.pass) c.pass += 1;
+  c.outcomes[r.outcome] = (c.outcomes[r.outcome] || 0) + 1;
+}
+
+const report = {
+  label: LABEL,
+  tree: TREE,
+  home: HOME,
+  engine: `http://127.0.0.1:${process.env.COVERT_PORT}`,
+  model: 'LFM3-1.7B-Q4_K_M.gguf',
+  ts: new Date().toISOString(),
+  passed: rows.filter((r) => r.pass).length,
+  total: rows.length,
+  by_category: byCategory,
+  results: rows,
+};
+fs.mkdirSync(OUT_DIR, { recursive: true });
+const file = path.join(OUT_DIR, `task-completion-${LABEL}.json`);
+fs.writeFileSync(file, JSON.stringify(report, null, 2));
+
+console.log('\n=== TASK-COMPLETION ACCEPTANCE ===');
+console.log(`${report.passed}/${report.total} passed`);
+for (const [cat, v] of Object.entries(byCategory)) {
+  console.log(`  ${cat.padEnd(22)} ${v.pass}/${v.total}  ${JSON.stringify(v.outcomes)}`);
+}
+console.log(`report: ${file}`);
+process.exit(report.passed === report.total ? 0 : 1);

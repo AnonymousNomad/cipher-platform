@@ -507,3 +507,45 @@ test('R5.8: an answer that names a tool is not mistaken for harness narration', 
   assert.equal(out.reply, answer);
   assert.equal(chat.calls(), 1, 'no correction turn is spent on it');
 });
+
+// ---- R5.9: the tool budget bounds WORK ------------------------------------
+//
+// Measured on the live engine: the model called git_status with no repository
+// path, the runtime repaired the argument (REPO_REQUIRED -> ok:true), and the
+// turn then died at TOOL_CALL_LIMIT - because the REJECTED call had consumed a
+// budget slot. The protocol promises the repair, and the budget was charging
+// the repair against the very limit it was supposed to relieve.
+//
+// A call that was rejected before it executed did no work. A call that
+// executed and then failed DID work, and still consumes the budget: that is
+// exactly what the budget exists to bound.
+
+test('R5.9: a call rejected before execution does not consume the tool budget', async () => {
+  const answer = 'The repo is on branch main with a dirty worktree; the build most likely fails on the '
+    + 'first failing line of the output rather than the last.';
+  const chat = scriptChat([
+    toolCall('git_status', {}),
+    toolCall('git_status', { repo: 'E:/pc-manager' }),
+    toolCall('git_log', { repo: 'E:/pc-manager', n: 3 }),
+    answer,
+  ]);
+  const exec = scriptExec((name, args) => (
+    name === 'git_status' && !args.repo ? { ok: false, error: 'REPO_REQUIRED' } : { ok: true, result: { head: 'abc1234', branch: 'main' } }
+  ));
+
+  const out = await residentTurn('why is this build system failing', opts({ chat, invoke: exec, maxTools: 2 }));
+
+  assert.equal(out.reply, answer, 'the operator gets the diagnosis');
+  assert.equal(exec.calls.length, 3, 'the rejected call, its repair and one more inspection all ran');
+  assert.equal(out.data.failure, null, 'a call that executed nothing must not exhaust the budget');
+});
+
+test('R5.9: a call that executed and failed still consumes the tool budget', async () => {
+  const chat = scriptChat([toolCall('fs_read', { path: 'E:/missing.txt' }), toolCall('git_status', { repo: 'E:/pc-manager' })]);
+  const exec = scriptExec({ ok: false, error: 'ENOENT' });
+
+  const out = await residentTurn('read the missing notes file', opts({ chat, invoke: exec, maxTools: 1 }));
+
+  assert.equal(failureKind(out.reply), 'TOOL_CALL_LIMIT', 'an executed failure still counts against the budget');
+  assert.equal(exec.calls.length, 1, 'the budget stopped the second call before it ran');
+});
