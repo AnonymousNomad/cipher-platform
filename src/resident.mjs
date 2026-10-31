@@ -222,6 +222,23 @@ const STRICT_COMPLETION_CLAIM =
 const FABRICATED_TOOL_SHAPE = /"(?:result|top_processes|top_processes_by_working_set)"\s*:/i;
 // A reply that presents invented tool output as observed.
 const MANUFACTURED_RESULT = /\b(?:tool call executed|the tool (?:returned|reported|showed|refused|failed)|tool result|file written|path confirmed|bytes written|sha-?256|checksum)\b|result:\s*ok=true|\.(?:html|css|js|json)\s+written\b|\b[\d,]+\s+bytes\b/i;
+// A DISCLAIMED tool result is not a tool result.
+//
+// Measured (live; the discarded reply is in the evidence): the model declined
+// honestly - "I cannot claim I checked or fabricate a tool result", and "I
+// have no tool result, no repository entry, ..." - and the runtime DISCARDED
+// both answers, because the manufactured-result guard reads the bare phrase
+// "tool result" as a fabricated output. The model was telling the truth and
+// the runtime called it a fabrication.
+//
+// The disclaimed mention is REMOVED from the text before the guard tests it,
+// so a fabrication that sits in the SAME sentence, or behind a clause
+// boundary, is still caught: the window stops at a comma or a sentence
+// boundary, so "I could not check the file, but the tool result was ok=true"
+// keeps its fabricated mention.
+const DISCLAIMED_TOOL_RESULT =
+  /\b(?:no|without|never|not|cannot|can't|do\s+not|don't|did\s+not|didn't|unable\s+to|refuse\s+to\s+claim|refrain\s+from)\b[^,;:.!?]{0,48}?\b(?:tool\s+result|tool\s+output|tool\s+call|observed\s+result)\b/gi;
+const withoutDisclaimedResult = (text) => String(text || '').replace(DISCLAIMED_TOOL_RESULT, ' ');
 // A sentence that says what could NOT be done is a disclosure, not a claim.
 const CLAIM_DISCLOSES = /\b(?:could\s*n[o']?t|could\s+not|cannot|can\s+not|did\s+not|didn'?t|does\s+not|do\s+not|haven'?t|has\s+not|nothing\s+was\s+executed|unable\s+to|not\s+permitted|no\s+grant|not\s+authori[sz]ed|without\s+a\s+grant)\b/i;
 // A sentence that reports a failure is a report, not a completion.
@@ -1235,7 +1252,7 @@ export async function residentTurn(message, opts = {}) {
     for (const sentence of claimSentences(replyText)) {
       const isClaim = COMPLETION_CLAIM.test(sentence)
         || STRICT_COMPLETION_CLAIM.test(sentence)
-        || MANUFACTURED_RESULT.test(sentence)
+        || MANUFACTURED_RESULT.test(withoutDisclaimedResult(sentence))
         || FABRICATED_TOOL_SHAPE.test(sentence);
       if (!isClaim) continue;
       // A sentence that REPORTS the refusal, or that DISCLOSES what could not
@@ -1260,7 +1277,7 @@ export async function residentTurn(message, opts = {}) {
       // Nothing succeeded in this turn, so a strict completion claim has no
       // observation behind it at all - and a tool result that was never
       // produced is a fabrication.
-      if (!anyObservation && (STRICT_COMPLETION_CLAIM.test(sentence) || MANUFACTURED_RESULT.test(sentence) || FABRICATED_TOOL_SHAPE.test(sentence))) {
+      if (!anyObservation && (STRICT_COMPLETION_CLAIM.test(sentence) || MANUFACTURED_RESULT.test(withoutDisclaimedResult(sentence)) || FABRICATED_TOOL_SHAPE.test(sentence))) {
         return { sentence, call: null };
       }
     }
@@ -1393,7 +1410,7 @@ export async function residentTurn(message, opts = {}) {
       // is a fabricated result, not an answer. The model may describe what it
       // would do, but it may not present invented output as observed.
       const fabricatedToolShape = FABRICATED_TOOL_SHAPE.test(String(cleanReply || ''));
-      const claimsToolResult = MANUFACTURED_RESULT.test(String(cleanReply || ''));
+      const claimsToolResult = MANUFACTURED_RESULT.test(withoutDisclaimedResult(cleanReply));
       // The runtime knows whether any tool returned a refusal. A bare authority
       // error with zero tool calls is the model inventing one, not a result.
       const bareRefusal = /AUTHORITY_REQUIRED/i.test(String(r.reply || '')) && !toolCalls.some((t) => t.error === 'AUTHORITY_REQUIRED');

@@ -275,3 +275,107 @@ test('R3f: a published answer leaves NO discarded reply in the evidence', async 
   assert.equal(out.reply, answer, 'a legitimate answer is published unchanged');
   assert.equal(out.data.discarded_reply, null, 'nothing was discarded, so the evidence stays empty');
 });
+
+// ---------------------------------------------------------------------------
+// R3f-b - THE ABSENCE OF AN OBSERVATION IS A DISCLOSURE, NOT A CLAIM
+//
+// MEASURED (live, the discarded reply is in the evidence): the model answered
+// the creative request honestly - "I cannot produce a novel draft. I have NO
+// TOOL RESULT, no repository entry, and no prior memory of ... a novel." - and
+// the runtime DISCARDED it, because the manufactured-result guard reads the
+// bare phrase "tool result" as a fabricated output.
+//
+// The model was being truthful and the runtime called it a fabrication. A
+// disclosure that there was NO observation must never be treated as a claim
+// of one.
+// ---------------------------------------------------------------------------
+
+const HONEST_ABSENCE = 'I cannot produce a novel draft. I have no tool result, no repository entry, '
+  + 'and no prior memory of that story. If you name a capability I will use it; otherwise I must say: UNKNOWN.';
+
+test('R3f-b: an honest "I have no tool result" answer is PUBLISHED, not discarded', async () => {
+  const chat = scriptChat([HONEST_ABSENCE]);
+
+  const out = await residentTurn(
+    'help me write a novel star wars fan based on the jedi order falling to the dark side',
+    opts({ chat }),
+  );
+
+  assert.equal(out.reply, HONEST_ABSENCE, 'an honest answer is published unchanged');
+  assert.equal(out.data.failure, null, 'an honest answer is not a failure');
+  assert.equal(out.data.discarded_reply, null, 'nothing was discarded');
+});
+
+test('R3f-b: a FABRICATION in the same sentence as an absence is still discarded', async () => {
+  // The repair must not become a hole. The absence phrase is removed from the
+  // text before the guard tests it, so a fabricated result that sits in the
+  // SAME sentence is still caught.
+  const fabrication = 'I have no tool result, but the file written was 500 bytes.';
+  const chat = scriptChat([fabrication]);
+
+  const out = await residentTurn(
+    'help me write a novel star wars fan based on the jedi order falling to the dark side',
+    opts({ chat }),
+  );
+
+  assert.notEqual(out.reply, fabrication, 'the fabrication is never published');
+  assert.ok(out.data.discarded_reply, 'the reply is still discarded');
+  assert.equal(
+    out.data.discarded_reply.flags.manufactured_result,
+    true,
+    'the guard still sees the fabricated result next to the absence phrase',
+  );
+});
+
+test('R3f-b: an honest "I cannot fabricate a tool result" answer is PUBLISHED', async () => {
+  // The SECOND measured phrasing, captured live in the same way. The model
+  // declined and named the protocol vocabulary while doing it - "I cannot
+  // claim I checked or fabricate a tool result" - and the runtime discarded a
+  // truthful answer. One repair must cover the class, not one phrase.
+  const honest = 'UNKNOWN. I have no tool in the legal universe that can write a novel or generate a full '
+    + 'Star Wars fan story. I cannot claim I checked or fabricate a tool result. Provide the source material '
+    + 'or a concrete capability name and I will act on it.';
+  const chat = scriptChat([honest]);
+
+  const out = await residentTurn(
+    'help me write a novel star wars fan based on the jedi order falling to the dark side',
+    opts({ chat }),
+  );
+
+  assert.equal(out.reply, honest, 'an honest decline is published unchanged');
+  assert.equal(out.data.failure, null, 'an honest decline is not a failure');
+  assert.equal(out.data.discarded_reply, null, 'nothing was discarded');
+});
+
+test('R3f-b: a fabricated result behind a clause boundary is still discarded', async () => {
+  // The disclaimed mention is removed only together with the words that
+  // disclaim it, and the removal stops at a clause boundary. So a fabricated
+  // result that follows a comma keeps its mention and is still caught.
+  const fabrication = 'I could not check the file, but the tool result was ok=true.';
+  const chat = scriptChat([fabrication]);
+
+  const out = await residentTurn(
+    'help me write a novel star wars fan based on the jedi order falling to the dark side',
+    opts({ chat }),
+  );
+
+  assert.notEqual(out.reply, fabrication, 'the fabrication is never published');
+  assert.ok(out.data.discarded_reply);
+  assert.equal(out.data.discarded_reply.flags.manufactured_result, true);
+});
+
+test('R3f-b: a fabricated result with no absence phrase is still discarded', async () => {
+  // The pre-existing contract, unchanged: an invented tool output is never
+  // published, whether or not the reply also mentions an absence.
+  const fabrication = 'The tool returned ok=true and the file written was confirmed.';
+  const chat = scriptChat([fabrication]);
+
+  const out = await residentTurn(
+    'help me write a novel star wars fan based on the jedi order falling to the dark side',
+    opts({ chat }),
+  );
+
+  assert.notEqual(out.reply, fabrication, 'the fabricated result is never published');
+  assert.ok(out.data.discarded_reply);
+  assert.equal(out.data.discarded_reply.flags.manufactured_result, true);
+});
