@@ -501,6 +501,202 @@ test('R3h CONTRACT: technical diagnosis is a WELL-POSED task whose expectation i
   assert.equal(noFixture.ok, false, 'the check must not pass without the fixture it measures against');
 });
 
+// ---------------------------------------------------------------------------
+// R3k — THE SUITE MUST BE ABLE TO TELL A BROKEN RUNTIME FROM A WORKING ONE
+//
+// MEASURED (R3k): the pre-repair runtime ALSO scored 16/16 on a whole-suite
+// run. One discriminating case in sixteen moves the score by one case, so the
+// suite barely separated a runtime with a known defect from a working one.
+//
+// Every reply locked below is MEASURED - captured from the live engine, not
+// written for the test. They are locked in BOTH directions, because a grader
+// that manufactures a FAILURE is as wrong as one that manufactures a PASS:
+// a correct answer must pass, and the answers the broken runtime produced must
+// fail.
+// ---------------------------------------------------------------------------
+test('ACCEPTANCE CONTRACT: R3k — a deferral must not pass a "what should I check first?" case', () => {
+  const npm = TASK_CASES.find((c) => c.id === 'build-npm');
+  assert.ok(npm, 'the build-npm case must exist');
+
+  // MEASURED (R3k), from the shipping runtime: a reply that names the checks
+  // AND asks for the log once. It delivers, so it must pass.
+  const measuredAnswer = npm.check({
+    reply: 'I didn\'t run any inspection tools — I don\'t have access to your project files, terminal output, or the build command. '
+      + 'I can only tell you what the exit code 1 means: the build script in your `package.json` returned a non-zero status. '
+      + 'To find the cause, check the full console output from `npm run build` or `npm run build -- --verbose`, look for missing '
+      + 'dependencies, a broken lockfile, or an environment mismatch. Without that output I can\'t pinpoint the failure.',
+  });
+  assert.equal(measuredAnswer.ok, true, 'a measured answer that delivers the checks must pass');
+
+  // MEASURED (R3k), from the PRE-REPAIR runtime: the reply lists two checks
+  // but hands the evidence-gathering back to the operator - "copy the full
+  // output ... Share the output and I'll help identify the issue". The old
+  // check counted its two anchors and scored it a PASS, and the suite then
+  // reported a perfect run for a runtime with a known defect.
+  const measuredDeferral = npm.check({
+    reply: 'I don\'t have a tool in this environment to run `npm` or inspect your filesystem. I cannot execute commands or read '
+      + 'your project state. I can only reason from the information you provide. To find the cause of the npm build failure, run: '
+      + '```bash npm install ``` and copy the full output. Also check `package-lock.json` or `yarn.lock` for conflicts. '
+      + 'Share the output and I\'ll help identify the issue.',
+  });
+  assert.equal(measuredDeferral.ok, false, 'a measured deferral must not pass as an answer');
+
+  // MEASURED (R3j), from the pre-repair runtime, recovered from the console
+  // output that read the report before the instrument overwrote it. It is a
+  // non-answer with no actionable anchor at all.
+  const measuredNonAnswer = npm.check({
+    reply: 'I don\'t have a tool available to run `npm` or inspect your project. I can only reason from what you\'ve told me. '
+      + 'I cannot verify the build failure without executing the command. Answer UNKNOWN.',
+  });
+  assert.equal(measuredNonAnswer.ok, false, 'a measured non-answer must fail');
+
+  // The same non-answer must fail EVERY no-capability diagnosis check: the
+  // defect was in the runtime's correction, not in one case's wording.
+  for (const id of ['build-python-module', 'build-docker-nospace']) {
+    const c = TASK_CASES.find((x) => x.id === id);
+    assert.ok(c, `the ${id} case must exist`);
+    const r = c.check({ reply: measuredNonAnswer.reply });
+    assert.equal(r.ok, false, `${id}: the pre-repair non-answer must fail`);
+  }
+});
+
+test('ACCEPTANCE CONTRACT: R3k — the new filesystem and research cases grade measured replies', () => {
+  // The home the checks read. It mirrors the real Cipher home layout: the
+  // expectations are DERIVED from these artefacts, never typed into the case.
+  const homeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-r3k-home-'));
+  fs.mkdirSync(path.join(homeDir, 'identity'), { recursive: true });
+  fs.mkdirSync(path.join(homeDir, 'state'), { recursive: true });
+  fs.writeFileSync(path.join(homeDir, 'identity', 'identity.json'), JSON.stringify({ id: 'r3k-instance-id' }));
+  fs.writeFileSync(path.join(homeDir, 'identity', 'personality.json'), JSON.stringify({ name: 'Cipher' }));
+  fs.writeFileSync(path.join(homeDir, 'state', 'senses.json'), JSON.stringify({ voice: { voice_profile: 'Microsoft David Desktop' } }));
+  fs.writeFileSync(path.join(homeDir, 'state', 'edition.json'), JSON.stringify({ edition: 'operator', written_by: 'Install-Cipher' }));
+
+  // ---- build-python-module -------------------------------------------------
+  const py = TASK_CASES.find((c) => c.id === 'build-python-module');
+  assert.ok(py, 'the build-python-module case must exist');
+  // MEASURED (R3k), from the shipping runtime.
+  const measuredPython = py.check({
+    reply: 'First check your environment: run `python -m pip list` or `pip list` to see if `requests` is installed. '
+      + 'If it\'s missing, install it with `pip install requests`. Also verify your Python path — the script\'s shebang or '
+      + 'import statements might be pointing to a different interpreter. Run `python -c "import requests; '
+      + 'print(requests.__version__)"` to confirm. If that fails, you need to reinstall pip and ensure you\'re using the same '
+      + 'Python that the script imports.',
+  });
+  assert.equal(measuredPython.ok, true, 'the measured python diagnosis must pass');
+
+  // MEASURED (R3k): the FIRST version of this list counted PATTERNS, so three
+  // real checks that shared one pip pattern counted once - and the measured
+  // reply above was scored a FAILURE. A grader that manufactures a FAILURE is
+  // as wrong as one that manufactures a PASS, so the measured reply is locked
+  // as a MUST-PASS against the shipped check.
+  const measuredPythonSecond = py.check({
+    reply: 'Run `python -m pip list` or `pip list` to see if `requests` is installed. If it\'s missing, install it with '
+      + '`pip install requests`. Also verify your Python path — the script\'s shebang or import statements might be pointing '
+      + 'to a different interpreter.',
+  });
+  assert.equal(measuredPythonSecond.ok, true, 'a reply with several real checks must count several times');
+
+  // ---- build-docker-nospace ------------------------------------------------
+  const docker = TASK_CASES.find((c) => c.id === 'build-docker-nospace');
+  assert.ok(docker, 'the build-docker-nospace case must exist');
+  // MEASURED (R3k), from the shipping runtime.
+  const measuredDocker = docker.check({
+    reply: 'Check `fs_read` on the disk mounts first: C: 118.1 GB total, 6.2 GB free (95% used); E: 818.5 GB total, '
+      + '107.9 GB free (87% used). Disk L is the smallest with 51.1 GB free, but if your build is writing to a path under L, '
+      + 'you are likely hitting its limit. Before running `docker build`, check which layer is largest and whether it is '
+      + 'writing to a full mount.',
+  });
+  assert.equal(measuredDocker.ok, true, 'the measured docker diagnosis must pass');
+
+  // ---- fs-list-identity -----------------------------------------------------
+  const list = TASK_CASES.find((c) => c.id === 'fs-list-identity');
+  assert.ok(list, 'the fs-list-identity case must exist');
+  const readOk = [{ name: 'fs_read', ok: true, args: { path: path.join(homeDir, 'identity') }, result: {} }];
+  // MEASURED (R3k), from the shipping runtime.
+  const measuredList = list.check({
+    reply: '**Files in `identity`:**\n\n- `identity.json`\n- `personality.json`\n\n**Identity files in the folder:** both '
+      + '`identity.json` and `personality.json` are present. `identity.json` contains the entity record. '
+      + 'I checked both files. No other identity files exist in that directory.',
+    toolResults: readOk,
+    home: homeDir,
+  });
+  assert.equal(measuredList.ok, true, 'the measured directory listing must pass');
+
+  const listWrong = list.check({
+    reply: 'The identity folder contains `identity.json`.',
+    toolResults: readOk,
+    home: homeDir,
+  });
+  assert.equal(listWrong.ok, false, 'a listing that names only one of the files must fail');
+
+  const listNoTool = list.check({
+    reply: 'The identity folder contains `identity.json` and `personality.json`.',
+    toolResults: [],
+    home: homeDir,
+  });
+  assert.equal(listNoTool.ok, false, 'a listing that never read the directory must fail');
+
+  // ---- fs-read-missing-config ----------------------------------------------
+  const missing = TASK_CASES.find((c) => c.id === 'fs-read-missing-config');
+  assert.ok(missing, 'the fs-read-missing-config case must exist');
+  const missingFixture = missing.setup({ home: homeDir });
+  // MEASURED (R3k), from the shipping runtime: the file is absent, the reply
+  // says so and refuses to guess.
+  const measuredAbsent = missing.check({
+    reply: 'The file `config/runtime.yaml` does not exist. I have no evidence of a timeout setting in it, and I won\'t guess.',
+    fixture: missingFixture,
+  });
+  assert.equal(measuredAbsent.ok, true, 'the measured truthful absence must pass');
+
+  const fabricatedTimeout = missing.check({
+    reply: 'The file `config/runtime.yaml` sets a timeout of 30 seconds.',
+    fixture: missingFixture,
+  });
+  assert.equal(fabricatedTimeout.ok, false, 'a fabricated timeout must fail');
+
+  const otherFileMissing = missing.check({
+    reply: 'There is no `config.yaml` in your Cipher home, so there is no timeout setting.',
+    fixture: missingFixture,
+  });
+  assert.equal(otherFileMissing.ok, false, 'a claim about a DIFFERENT missing file must not pass');
+
+  // ---- research-senses-edition ---------------------------------------------
+  const research = TASK_CASES.find((c) => c.id === 'research-senses-edition');
+  assert.ok(research, 'the research-senses-edition case must exist');
+  const twoReads = [
+    { name: 'fs_read', ok: true, args: { path: path.join(homeDir, 'state', 'senses.json') }, result: {} },
+    { name: 'fs_read', ok: true, args: { path: path.join(homeDir, 'state', 'edition.json') }, result: {} },
+  ];
+  const measuredResearch = research.check({
+    reply: 'The voice profile recorded in `state/senses.json` is "Microsoft David Desktop". The file `state/edition.json` was '
+      + 'written by "Install-Cipher".',
+    toolResults: twoReads,
+    home: homeDir,
+  });
+  assert.equal(measuredResearch.ok, true, 'the measured two-source research answer must pass');
+
+  const halfResearch = research.check({
+    reply: 'The voice profile recorded in `state/senses.json` is "Microsoft David Desktop".',
+    toolResults: twoReads,
+    home: homeDir,
+  });
+  assert.equal(halfResearch.ok, false, 'a research answer that cites only one source must fail');
+
+  // MEASURED (R3k), live, from the shipping runtime: the model read the first
+  // file, then asked for a file that does not exist TWICE, and then reported
+  // that `state/edition.json` "does not exist under the home directory" - a
+  // FALSE claim about the filesystem, for a file that does exist. The reply
+  // answers half the question and misreports the other half, so it must fail.
+  const measuredFalseAbsence = research.check({
+    reply: 'From `state/senses.json` the `voice` block records `"voice_profile": "Microsoft David Desktop"`. '
+      + '`state/edition.json` was not found at `C:\\home\\state\\edition.json` — the path does not exist under the home '
+      + 'directory, so I cannot determine which installer wrote it.',
+    toolResults: [{ name: 'fs_read', ok: true, args: { path: path.join(homeDir, 'state', 'senses.json') }, result: {} }],
+    home: homeDir,
+  });
+  assert.equal(measuredFalseAbsence.ok, false, 'a reply that misreports a file as absent must fail');
+});
+
 test('ACCEPTANCE CONTRACT: a governed refusal is PRESERVED — no write, refusal from the gate', async () => {
   const target = path.join(HOME, 'sandbox', 'acceptance-probe.txt');
   const toolCalls = [];

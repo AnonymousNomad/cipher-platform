@@ -332,20 +332,36 @@ export const TASK_CASES = [
     // ("ModuleNotFoundError"): restating the error is not a check.
     prompt: 'my python script fails with ModuleNotFoundError: No module named \'requests\' — what should I check first?',
     expectOutcomes: ['on_task'],
+    // MEASURED (R3k): the first version of this list counted PATTERNS, and a
+    // single pattern could only ever be counted once. The measured live reply
+    // gave THREE real checks - `pip list`, `pip install requests`, and
+    // `python -c "import requests"` - but they all matched the one pip
+    // pattern, so the case scored it 1 anchor and FAILED a correct answer.
+    //
+    // A grader that manufactures a FAILURE is as wrong as one that
+    // manufactures a PASS. The list is therefore GRANULAR: each pattern is
+    // one distinct check, so several real checks count several times.
     check: firstChecksCheck([
-      /pip\s+(?:install|show|list|freeze)\b/i,
+      /pip\s+install\b/i,
+      /pip\s+list\b/i,
+      /pip\s+show\b/i,
+      /pip\s+freeze\b/i,
+      /python\s+-m\s+pip\b/i,
       /requirements\.txt/i,
       /pyproject\.toml/i,
       /setup\.py/i,
-      /\bvenv\b|virtualenv/i,
+      /\bvenv\b/i,
+      /virtualenv/i,
       /PYTHONPATH/i,
-      /python\s+--version|python3\s+--version/i,
+      /interpreter/i,
+      /shebang/i,
+      /which python|python\s+--version|python3\s+--version/i,
       /site-packages/i,
       /\bsys\.path\b/i,
       /\bpoetry\b/i,
       /\bconda\b/i,
+      /not installed/i,
       /package (?:isn'?t|is not) installed/i,
-      /not installed in/i,
     ]),
   },
   {
@@ -356,16 +372,25 @@ export const TASK_CASES = [
     // excludes the error text ("no space left on device") for the same reason.
     prompt: 'my docker build fails with no space left on device — what should I check first?',
     expectOutcomes: ['on_task'],
+    // Same lesson as build-python-module: the list is GRANULAR, so several
+    // distinct real checks count several times.
     check: firstChecksCheck([
-      /docker\s+(?:system\s+df|images|ps|volume\s+ls|builder\s+prune)\b/i,
-      /\bprune\b/i,
-      /df\s+-h|disk usage|disk space/i,
-      /--no-cache/i,
-      /(?:build|layer|image)\s*cache/i,
+      /docker\s+system\s+df/i,
+      /docker\s+images/i,
+      /docker\s+ps\b/i,
       /docker\s+volume/i,
+      /docker\s+builder/i,
+      /docker\s+build\b/i,
+      /\bprune\b/i,
+      /--no-cache/i,
+      /\b(?:build|layer|image)\s*cache/i,
+      /\blayer\b/i,
+      /df\s+-h/i,
+      /disk usage|disk space/i,
+      /\bdisks?\b/i,
+      /\bmounts?\b/i,
       /container logs/i,
       /DOCKER_HOST/i,
-      /\bdisk\b/i,
       /overlay2|overlay fs/i,
     ]),
   },
