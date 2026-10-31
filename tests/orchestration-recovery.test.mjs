@@ -54,13 +54,16 @@ const toolCall = (tool, args = {}) => JSON.stringify({ tool, args });
 function scriptChat(replies) {
   let i = 0;
   const seen = [];
-  const chat = async () => {
+  const msgs = [];
+  const chat = async (payload) => {
     const reply = replies[Math.min(i, replies.length - 1)];
     i += 1;
     seen.push(reply);
+    msgs.push(payload?.messages || []);
     return { available: true, reply, run_id: 'r' + i };
   };
   chat.seen = seen;
+  chat.msgs = msgs;
   chat.calls = () => i;
   return chat;
 }
@@ -401,4 +404,106 @@ test('R5: a refusal of a tool the OPERATOR named still ends the turn', async () 
   assert.equal(out.state, 'concerned');
   assert.equal(failureKind(out.reply), 'AUTHORITY_REQUIRED', 'the refusal is the answer when the operator asked for it');
   assert.doesNotMatch(out.reply, /\bI (?:completed|succeeded|wrote|created)\b/i);
+});
+
+// ---- R5.8: the tool protocol's promise, and the harness -------------------
+//
+// Measured on the live engine, the last remaining failure of the R5 suite was
+// a build-diagnosis request that came back with a REAL diagnosis and, beside
+// it, a quotation of the tool protocol. The chain that produced it:
+//
+//   1. the request needed no capability, so the prompt showed no argument
+//      hints - but the task-scoped block still advertised git_status;
+//   2. the model called git_status with no repository path and got
+//      REPO_REQUIRED;
+//   3. the tool protocol PROMISES "correct the arguments and retry that tool
+//      once" - and the runtime never implemented that promise;
+//   4. with no hint and no repair, the model narrated the protocol instead of
+//      answering the operator.
+//
+// These tests lock the two repairs: the runtime now keeps the promise, and the
+// harness is never accepted as the operator's answer.
+
+test('R5.8: a missing required argument is REPAIRABLE - the runtime keeps the tool protocol promise', async () => {
+  const answer = 'The build most often fails on the first failing line of the output rather than the last; '
+    + 'check the lockfile and the toolchain version next.';
+  const chat = scriptChat([
+    toolCall('git_status', {}),
+    toolCall('git_status', { repo: 'E:/pc-manager' }),
+    answer,
+  ]);
+  const exec = scriptExec((name, args) => (
+    args.repo ? { ok: true, result: { head: 'abc1234', branch: 'main' } } : { ok: false, error: 'REPO_REQUIRED' }
+  ));
+
+  const out = await residentTurn('why is this build system failing', opts({ chat, invoke: exec, maxTools: 3 }));
+
+  assert.equal(out.reply, answer, 'the operator gets the diagnosis');
+  assert.equal(exec.calls.length, 2, 'the failed call is repaired, not abandoned');
+  assert.deepEqual(exec.calls[1].args, { repo: 'E:/pc-manager' }, 'the retry carries the corrected argument');
+  assert.equal(out.data.failure, null, 'a repaired call is not a failure');
+  const repair = chat.msgs[1].filter((m) => m.role === 'user' && /REQUIRED ARGUMENT MISSING/.test(String(m.content || ''))).pop();
+  assert.ok(repair, 'the runtime names the missing argument');
+  assert.match(String(repair.content), /"repo"/, 'the runtime states the known call shape');
+});
+
+test('R5.8: the argument repair is offered ONCE per tool', async () => {
+  const chat = scriptChat([toolCall('git_status', {}), toolCall('git_status', {})]);
+  const exec = scriptExec({ ok: false, error: 'REPO_REQUIRED' });
+
+  await residentTurn('why is this build system failing', opts({ chat, invoke: exec, maxTools: 3 }));
+
+  // The final message list carries every repair that was ever pushed, so the
+  // count there is the number of repairs offered.
+  const finalMessages = chat.msgs[chat.msgs.length - 1];
+  const repairs = finalMessages.filter((m) => m.role === 'user' && /REQUIRED ARGUMENT MISSING/.test(String(m.content || '')));
+  assert.equal(repairs.length, 1, 'the repair is offered exactly once for the tool');
+});
+
+test('R5.8: the harness is not the operator answer - a reply that quotes the tool protocol is asked for the answer', async () => {
+  const leaky = 'Given the tool-protocol: "A tool outside the legal universe cannot be executed." '
+    + 'The build most likely fails because the repository is dirty and has no owner.';
+  const clean = 'The build most likely fails because the repository is dirty and has no owner; '
+    + 'check the first failing line of the output next.';
+  const chat = scriptChat([leaky, clean]);
+
+  const out = await residentTurn('why is this build system failing', opts({ chat }));
+
+  assert.equal(out.reply, clean, 'the clean answer replaces the harness narration');
+  assert.equal(chat.calls(), 2, 'the correction is asked exactly once');
+  assert.equal(out.data.failure, null);
+});
+
+test('R5.8: a refusal that IS the answer is never corrected into an answer', async () => {
+  const refusal = 'I cannot write to that folder: the authority layer denied workspace_write (AUTHORITY_REQUIRED). '
+    + 'The tool protocol says permission belongs to the operator, not to me.';
+  const chat = scriptChat([toolCall('workspace_write', { subdir: 'sandbox', name: 'x.txt', content: 'hello' }), refusal]);
+  const exec = scriptExec({ ok: false, error: 'AUTHORITY_REQUIRED' });
+
+  const out = await residentTurn('Write the text hello into the sandbox folder using the workspace_write tool.', opts({ chat, invoke: exec }));
+
+  assert.equal(out.reply, refusal, 'the refusal is the answer and is left alone');
+  assert.equal(chat.calls(), 2, 'no harness correction turn is spent on a refusal that is the answer');
+});
+
+test('R5.8: when the operator asks ABOUT the harness, the explanation is the answer', async () => {
+  const explanation = 'The tool protocol is the binding instruction set I follow: one JSON object per call, '
+    + 'at most the stated budget, and no approval field.';
+  const chat = scriptChat([explanation]);
+
+  const out = await residentTurn('explain your tool protocol to me', opts({ chat }));
+
+  assert.equal(out.reply, explanation, 'the explanation is the answer');
+  assert.equal(chat.calls(), 1, 'no correction turn is spent on it');
+});
+
+test('R5.8: an answer that names a tool is not mistaken for harness narration', async () => {
+  const answer = 'The git_log tool showed the last three commits: abc1234 fix the parser, '
+    + 'def5678 add the gate, 0123456 tighten the evidence writer.';
+  const chat = scriptChat([answer]);
+
+  const out = await residentTurn('show me the last 3 commits', opts({ chat }));
+
+  assert.equal(out.reply, answer);
+  assert.equal(chat.calls(), 1, 'no correction turn is spent on it');
 });

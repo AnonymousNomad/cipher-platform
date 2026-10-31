@@ -127,6 +127,63 @@ function metaAnswerSignals(reply) {
   return META_ANSWER_SIGNALS.filter((re) => re.test(text));
 }
 
+// ---- R5.8: keep the tool protocol's promise, and never answer with the
+// harness.
+//
+// The tool protocol tells the model: "If a tool result says a required
+// argument is missing (REPO_REQUIRED, PATH_REQUIRED, MESSAGE_REQUIRED),
+// correct the arguments and retry that tool once." That promise was NEVER
+// implemented by the runtime. A call that failed for a missing argument simply
+// went into the transcript, and the model - which for that request had been
+// shown no argument hints - narrated the protocol instead of answering the
+// operator.
+//
+// The runtime now keeps the promise: ONE bounded repair per tool, with the
+// missing argument named. An advertised capability becomes callable.
+const MISSING_ARG_ERRORS = {
+  REPO_REQUIRED: 'repo',
+  PATH_REQUIRED: 'path',
+  MESSAGE_REQUIRED: 'message',
+};
+
+// The operator-facing answer must never BE the harness. A reply that quotes
+// the rules it was given is not an answer to the operator's task, even when it
+// also contains a real diagnosis next to the quotation.
+//
+// These signals are about INTERNAL MECHANICS, and they are deliberately not a
+// copy of any acceptance grader: they name phrases that belong to the model's
+// own instructions, not phrases that merely describe a task.
+const HARNESS_LEAK_HARD = [
+  /\btool[-\s]protocol\b/i,
+  /\byour protocol\b/i,
+  /\bsystem prompt\b/i,
+  /\bthe protocol (?:says|states|requires|allows|prohibits|permits|tells)\b/i,
+  /\bper the (?:tool )?protocol\b/i,
+  /\bmy (?:instructions|system prompt|operating rules)\b/i,
+];
+const HARNESS_LEAK_SOFT = [
+  /\bthe resident\b/i,
+  /\bthe harness\b/i,
+  /\btool[- ]call (?:budget|limit)\b/i,
+  /\bargument names? shown by\b/i,
+  /\btool intent\b/i,
+  /\bviolates? the tool\b/i,
+];
+// Two soft signals, because a single phrase can appear in a perfectly good
+// answer ("the resident is running" is legitimate when the operator asked).
+const HARNESS_LEAK_MIN_SOFT = 2;
+
+// Did the operator ASK about the harness? Then describing it IS the answer.
+const OPERATOR_ASKED_ABOUT_HARNESS =
+  /\b(?:tool protocol|your protocol|the harness|your instructions|system prompt|the resident|your rules|your capabilities|your tools|what can you do)\b/i;
+
+function harnessLeakSignals(reply) {
+  const text = String(reply || '');
+  const hard = HARNESS_LEAK_HARD.filter((re) => re.test(text));
+  const soft = HARNESS_LEAK_SOFT.filter((re) => re.test(text));
+  return { hard, soft, leaking: hard.length >= 1 || soft.length >= HARNESS_LEAK_MIN_SOFT };
+}
+
 // Is the operator asking for INFORMATION (a question) rather than for an
 // action? A refused ACTION keeps its refusal. A refused QUESTION must still
 // be answered - otherwise one denied inspection swallows the whole request.
@@ -942,6 +999,10 @@ export async function residentTurn(message, opts = {}) {
   let pendingFailure = null;
   let pushedQuestionCorrection = false;
   let pushedMetaCorrection = false;
+  // R5.8: the tools that already got a one-shot argument repair this turn, and
+  // whether the harness-leak correction has already been spent.
+  const argRepairsOffered = new Set();
+  let pushedHarnessCorrection = false;
   // How many model calls the answer-only phase has used. A small model that
   // answers the recovery instruction with yet another tool call gets ONE
   // stricter attempt before the pending failure is reported.
@@ -1221,6 +1282,37 @@ export async function residentTurn(message, opts = {}) {
             + 'story, the guidance.\n'
             + 'If you genuinely need a capability, call it now as one JSON object and no other text. '
             + 'If you do not need one, write the answer now. Do not describe your tools, your protocol or your plan.',
+        });
+        continue;
+      }
+
+      // The harness is not the operator's answer.
+      //
+      // Measured on the live engine: a request about a failing build came back
+      // with a REAL diagnosis and, beside it, a quotation of the tool
+      // protocol. The operator does not need the rules the model was given -
+      // they need the diagnosis. The resident asks once: the answer, without
+      // the harness.
+      //
+      // It never fires on a refusal that IS the answer, and never when the
+      // operator asked about the harness in the first place.
+      const leak = harnessLeakSignals(cleanReply);
+      if (leak.leaking
+        && !OPERATOR_ASKED_ABOUT_HARNESS.test(raw)
+        && !denialIsTheAnswer()
+        && corrections < maxCorrections
+        && !pushedHarnessCorrection) {
+        pushedHarnessCorrection = true;
+        corrections += 1;
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({
+          role: 'user',
+          content:
+            `THE OPERATOR ASKED: "${String(raw).slice(0, 400)}"\n`
+            + 'Do not answer the operator with the rules you were given, with how the harness works, or with a '
+            + 'quotation of your own instructions. The operator needs the task answered, not the mechanics.\n'
+            + 'Give the answer now in plain prose, using what you already know and what you have observed. If a '
+            + 'capability you tried did not work, say plainly what you could not check and answer without it.',
         });
         continue;
       }
@@ -1806,7 +1898,29 @@ export async function residentTurn(message, opts = {}) {
     } catch { /* evidence is best-effort; the turn result is unaffected */ }
 
     messages.push({ role: 'assistant', content: r.reply });
-    messages.push({ role: 'user', content: formatToolResult(tool, JSON.stringify(compactEnvelope(inv))) });
+    let toolResultText = formatToolResult(tool, JSON.stringify(compactEnvelope(inv)));
+    // R5.8: the tool protocol promises that a missing required argument is
+    // repaired with one corrected retry. The runtime keeps that promise.
+    //
+    // The repair names the missing argument and the tool's known call shape,
+    // it is offered ONCE per tool, and it is never offered when the tool
+    // budget is already spent. A governance refusal is NOT a missing argument
+    // and is never answered with a retry.
+    const missingField = MISSING_ARG_ERRORS[String(entry.error || '').toUpperCase()];
+    if (missingField
+      && !argRepairsOffered.has(tool)
+      && corrections < maxCorrections
+      && toolCalls.length < maxTools) {
+      argRepairsOffered.add(tool);
+      corrections += 1;
+      const shape = ARG_HINTS[tool];
+      toolResultText += '\nREQUIRED ARGUMENT MISSING: ' + tool + ' needs its "' + missingField + '" argument'
+        + (shape ? '; its known call shape is args ' + shape : '')
+        + '. Call it again now as one JSON object with that argument'
+        + ' (when the argument is a path, use a path from the project registry above).'
+        + ' If you cannot supply it, answer the operator in prose without calling a tool.';
+    }
+    messages.push({ role: 'user', content: toolResultText });
   }
 
   const failure = {
