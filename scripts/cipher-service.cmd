@@ -40,9 +40,10 @@ rem capacity admission. Mission evidence is preserved on E: separately.
 set CIPHER_MISSION_ROOT=C:/CipherMissions
 set CIPHER_MISSION_MIN_FREE_BYTES=1073741824
 
-rem Covert Engine LFM3 artifact pin. The certified gate refuses a model whose
-rem loaded SHA-256 does not match this value.
-set CIPHER_MODEL_SHA256=3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4
+rem Covert Engine resident model pin (R3o: Qwen3.5-4B Q4_K_M through the Covert
+rem Engine). The certified gate refuses a model whose loaded SHA-256 does not
+rem match this value.
+set CIPHER_MODEL_SHA256=13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983
 
 rem Keep the legal tool universe and critical argument hints inside the 8192
 rem context; optional project/assessment prose is retrieved on demand.

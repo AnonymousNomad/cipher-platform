@@ -36,19 +36,27 @@ import { health } from './covert-client.mjs';
 
 export const CERTIFIED_ENGINE_EXE =
   process.env.COVERT_ENGINE_EXE ||
-  'E:\\covert-engine-lfm3-runtime\\covert-engine-lfm3.exe';
+  'E:\\covert-engine-qwen35-runtime\\covert-engine-lfm3.exe';
 
-// Production Resident binding: LFM3-1.7B-Q4_K_M through the Covert
+// Production Resident binding (R3o): Qwen3.5-4B-Q4_K_M through the Covert
 // Engine in-process runtime. The Engine owns model load, context, sampling and
 // lifecycle; llama.dll is an in-process compute library, not a server.
-// Model SHA-256: 3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4
+// Model SHA-256: 13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983
 export const CERTIFIED_ENGINE_MODEL =
   process.env.COVERT_ENGINE_MODEL ||
-  'E:/models/lfm3-1.7b/LFM3-1.7B-Q4_K_M.gguf';
+  'E:/models/qwen3.5-4b/Qwen_Qwen3.5-4B-Q4_K_M.gguf';
 
+// The chat template is OPTIONAL. The literal value "embedded" means: pass no
+// --template at all, so the Engine uses the chat template in the model's own
+// GGUF. That template is the model's own artefact; a separate file can drift
+// from it, and for Qwen3.5 the GGUF template is the one that carries the
+// thinking contract.
+//
+// To fall back to the certified LFM3 runtime, set COVERT_ENGINE_EXE,
+// COVERT_ENGINE_MODEL and COVERT_ENGINE_TEMPLATE to that runtime's values.
 export const CERTIFIED_ENGINE_TEMPLATE =
   process.env.COVERT_ENGINE_TEMPLATE ||
-  'E:/models/lfm3-1.7b/chat_template.jinja';
+  'embedded';
 
 // The resident projection (live machine/project/tool/authority state) plus the
 // operator's turn needs more than the old 2048-token window; 2048 produced a
@@ -264,14 +272,22 @@ function startEngine() {
     '--bind', ENGINE_HOST,
     '--port', String(ENGINE_PORT),
     '--model', CERTIFIED_ENGINE_MODEL,
-    '--template', CERTIFIED_ENGINE_TEMPLATE,
+  ];
+  // The template argument is OPTIONAL. "embedded" means the model uses the
+  // chat template in its own GGUF, so no --template is passed at all. This is
+  // the Qwen3.5 path: its GGUF carries the template, and that template carries
+  // the thinking contract.
+  if (CERTIFIED_ENGINE_TEMPLATE !== 'embedded' && CERTIFIED_ENGINE_TEMPLATE !== '') {
+    args.push('--template', CERTIFIED_ENGINE_TEMPLATE);
+  }
+  args.push(
     '--ctx', ENGINE_CTX,
     '--threads', '8',
     '--chunk', '256',
     '--device', 'vulkan',
     '--n-gpu-layers', '99',
     '--token-file', ENGINE_TOKEN_FILE,
-  ];
+  );
   try {
     // The engine's own diagnostics are captured. A daemon that dies without
     // saying why is indistinguishable from one that was never started, and

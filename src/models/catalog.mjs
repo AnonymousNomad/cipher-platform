@@ -120,11 +120,20 @@ export const CATALOG = [
       // 8192 ctx * 8 full-attention layers * 4 KV heads * 256 key/value
       // length * 2 bytes (f16) * 2 (K and V).
       //
-      // R3o LIMITATION: this is the llama.cpp attention-KV figure only. The
-      // Qwen3.5 architecture is HYBRID - it also carries a gated delta-net
-      // recurrent state and a conv state per block. The Covert Engine
-      // adaptation must size those too, so the full resident footprint is
-      // NOT established by this number. Do not read it as the total.
+      // R3o: the HYBRID state is now MEASURED, not assumed. The Qwen3.5
+      // architecture is hybrid - it also carries a gated delta-net recurrent
+      // state and a conv state on top of its attention KV.
+      //
+      // Measured against llama.cpp's OWN allocation report for this model at
+      // ctx 8192 (engine log):
+      //   llama_kv_cache:        size = 256.00 MiB (8192 cells, 8 layers)
+      //   llama_memory_recurrent: size =  50.25 MiB (R 2.25 MiB, S 48.00 MiB)
+      // and the Covert Engine's derived admission estimate reproduces that
+      // total exactly: 321,126,400 bytes.
+      recurrent_bytes: 52690944,
+      state_bytes_total: 321126400,
+      state_measurement_source:
+        'llama.cpp b11946 allocation report (llama_kv_cache size + llama_memory_recurrent size), ctx 8192, cross-checked against the Covert Engine admission estimate',
       kv_bytes: 268435456,
       reserve_bytes: 1073741824,
       recommended_ram_mb: 4096,

@@ -20,24 +20,32 @@ import path from 'node:path';
 
 export const CERTIFICATION_RECORD =
   process.env.COVERT_CERTIFICATION_RECORD ||
-  'E:\\covert-engine-lfm3-runtime\\CERTIFICATION.json';
+  'E:\\covert-engine-qwen35-runtime\\CERTIFICATION.json';
 
 // The engine build id reported by GET /v1/system (`engine.build_id`). The
 // certification record binds this build id to the certified binary below.
+//
+// R3o (2026-11-01): the Covert Engine was adapted to serve Qwen3.5-4B. The
+// build id changes because two different binaries must never be
+// indistinguishable in a receipt.
 export const CERTIFIED_BUILD_ID =
   process.env.COVERT_CERTIFIED_BUILD_ID ||
-  'covert-engine-lfm3-inprocess-b11946-20261028';
+  'covert-engine-lfm3-inprocess-b11946-qwen35-20261101';
 
 // SHA-256 of the certified binary. The certification record binds
 // build_id -> binary_sha256; we re-verify the bytes of the LIVE listener.
 export const CERTIFIED_BINARY_SHA256 =
   process.env.COVERT_CERTIFIED_BINARY_SHA256 ||
-  '512740adb47320b7b99eb3d23d580309f4ecf240de40672fdffa624dfab12594';
+  '83c6bfbbb9e73ffd14f57a1a469e71f076925ff2f056a09c921a82e19a7962ad';
 
 // The certified artifact on disk.
+//
+// The superseded LFM3 runtime is NOT modified: it stays frozen and
+// hand-selectable as the recovery artifact, and its own certification record
+// remains valid at E:\covert-engine-lfm3-runtime\CERTIFICATION.json.
 export const CERTIFIED_ARTIFACT =
   process.env.COVERT_CERTIFIED_ARTIFACT ||
-  'E:\\covert-engine-lfm3-runtime\\covert-engine-lfm3.exe';
+  'E:\\covert-engine-qwen35-runtime\\covert-engine-lfm3.exe';
 
 // Optional model pin. The engine certification binds the runtime, not the
 // resident model; when Cipher binds a specific resident artifact, this pins
