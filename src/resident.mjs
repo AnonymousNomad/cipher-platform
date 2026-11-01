@@ -439,7 +439,11 @@ const ARG_HINTS = {
   git_commit: '{"repo":"<absolute path>","message":"...","add":["<path>"]}',
   build_execute: '{"repo":"<absolute path>"}',
   test_execute: '{"repo":"<absolute path>"}',
-  fs_read: '{"path":"<path inside the Cipher home>"}',
+  // MEASURED (R3o, live Qwen3.5-4B): the model asked for "the full absolute
+  // paths" when the operator had already named the Cipher home and the file
+  // inside it. The placeholder now says the path is RELATIVE TO THE HOME,
+  // because that is the fact the model was missing.
+  fs_read: '{"path":"<path relative to the Cipher home>"}',
   fs_write: '{"roots":["<allowed root>"],"path":"<absolute path>","text":"..."}',
   godot_version: '{}',
   godot_run: '{"project":"<absolute path>","scene":"<optional res:// scene>","quit_after":120}',
@@ -1111,10 +1115,46 @@ export function parseToolMessage(reply, legal = []) {
   const cleaned = stripThinking(raw);
   const xml = parseXmlToolCall(cleaned);
   if (xml) return { kind: 'tool', normalized: normalizeToolIntent(xml, legal), parsed: xml };
+
   let candidate = cleaned;
-  const fence = cleaned.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  if (fence) candidate = fence[1].trim();
-  if (!candidate.startsWith('{')) return { kind: 'answer', text: cleaned };
+  // A JSON tool call WRAPPED in <tool_call> tags.
+  //
+  // MEASURED (R3o, live Qwen3.5-4B, frozen v5 suite): the model emitted a
+  // well-formed <tool_call>{"tool":"fs_read","args":{"path":"fixtures/
+  // broken-build/package.json"}}</tool_call> AFTER a prose preamble. The reply did not
+  // BEGIN with "{", so the strict parser classified the whole turn as an
+  // answer - and the operator received the model's preamble, a refusal to
+  // read the very file it had just tried to read, followed by a raw
+  // tool-call blob. The tool intent was correct and was thrown away.
+  //
+  // The tag is an EXPLICIT DELIMITER, so the intent inside it is unambiguous:
+  // the tagged JSON becomes the candidate and falls through to exactly the
+  // same parsing, normalisation and fail-closed rules as a leading JSON
+  // object. Prose still cannot introduce an undeclared tool call - the call
+  // must be inside the tag - and only a LEGAL capability can execute.
+  const tagged = cleaned.match(/<tool_call>([\s\S]*?)<\/tool_call>/i);
+  if (tagged) {
+    const body = tagged[1].trim();
+    const inner = body.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+    const innerText = inner ? inner[1].trim() : body;
+    if (!innerText.startsWith('{')) return { kind: 'answer', text: cleaned };
+    // The rest of the reply must not carry a SECOND, different tool intent.
+    // That fails closed here exactly as it does for a leading JSON object.
+    const outside = cleaned.slice(0, tagged.index) + cleaned.slice(tagged.index + tagged[0].length);
+    const outsideObj = firstBalancedObject(outside);
+    if (outsideObj) {
+      let obj = null;
+      try { obj = JSON.parse(outsideObj.text); } catch { obj = null; }
+      if (obj && normalizeToolIntent(obj, legal).ok) {
+        return { kind: 'tool', normalized: { ok: false, reason: 'MULTIPLE_TOOL_INTENTS', detail: 'more than one distinct tool intent in one reply' } };
+      }
+    }
+    candidate = innerText;
+  } else {
+    const fence = cleaned.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+    if (fence) candidate = fence[1].trim();
+    if (!candidate.startsWith('{')) return { kind: 'answer', text: cleaned };
+  }
 
   const found = firstBalancedObject(candidate);
   if (!found) {

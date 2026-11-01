@@ -137,6 +137,36 @@ function extractTargets(tier, kind, args) {
   return out;
 }
 
+// A RELATIVE path target is resolved against the SCOPE THE CAPABILITY ITSELF
+// USES - never against the process working directory.
+//
+// MEASURED (R3o, live Qwen3.5-4B, frozen v5 suite): the operator says "inside
+// your Cipher home directory" and the model correctly produced the
+// home-relative path "identity/identity.json". The gate resolved that
+// against the daemon's cwd, found no registered project there, and refused
+// the read with PATH_OUTSIDE_ASSIGNED_SCOPE - BEFORE the capability ever ran.
+// The model was told the file was outside its scope when it was sitting in
+// its own home.
+//
+// For a path-scoped capability the scope is its roots: the roots the caller
+// supplied, or the Cipher home, which is the default root of fs_read. The
+// capability module resolves the same path the same way, so the gate and the
+// capability now agree on what the path means.
+function resolveScopedTarget(kind, args, target) {
+  const raw = String(target ?? '');
+  if (path.isAbsolute(raw)) return path.resolve(raw);
+  if (kind === 'path') {
+    const roots = Array.isArray(args?.roots)
+      ? args.roots.filter((r) => typeof r === 'string' && r.trim())
+      : [];
+    if (roots.length) return path.resolve(String(roots[0]), raw);
+    return path.resolve(CIPHER_HOME, raw);
+  }
+  // Other kinds keep the historical resolution: a relative repo/dir has no
+  // scope the gate can infer, and resolving it against the cwd fails CLOSED.
+  return path.resolve(raw);
+}
+
 function liveState() {
   const state = readJson(TEAM_STATE, null);
   if (!state || !state.assignments || !state.policy) {
@@ -180,7 +210,7 @@ export function checkCapability(name, args = {}) {
     }
   }
 
-  const primary = path.resolve(targets[0]);
+  const primary = resolveScopedTarget(kind, args, targets[0]);
   const proj = projectForPath(primary, reg);
 
   if (!proj) {

@@ -68,7 +68,19 @@ export const TASK_PROFILES = {
     capabilities: [
       // MEASURED (R3o): see the research profile - fs_read leads the READ line.
       'fs_read',
-      'doc_find', 'doc_read', 'workspace_list', 'workspace_read', 'scratchpad_list',
+      // workspace_list and workspace_read are NOT surfaced here. They read the
+      // same CipherHome scope as fs_read, with a home-relative argument shape
+      // and no roots - and MEASURED (R3o, live Qwen3.5-4B) the model chose
+      // them: it listed the identity folder with workspace_list and read
+      // config/app.yaml with workspace_read, both of which SUCCEEDED and were
+      // therefore enough for the model - while the frozen instrument measures
+      // fs_read, the governed read that carries the containment law and the
+      // size/sha evidence. Two capabilities for one job is the defect; the
+      // governed one is now the only home reader on show.
+      //
+      // This changes what the model is SHOWN. Both remain legal, remain
+      // executable, and are still surfaced the moment the operator names one.
+      'doc_find', 'doc_read', 'scratchpad_list',
       'scratchpad_read', 'memory_retrieve',
       'doc_create', 'workspace_write', 'fs_write', 'scratchpad_write',
       'scratchpad_append', 'scratchpad_clear',
@@ -154,6 +166,23 @@ export const TASK_PROFILES = {
       'device_state', 'fs_read', 'memory_retrieve', 'task_list', 'doc_find',
       'browser_fetch', 'git_status', 'worker_mesh_state', 'authority_state',
       'memory_add', 'journal_write', 'task_add', 'doc_create', 'fs_write', 'mission_receipt',
+      // The CipherHome workspace conveniences live HERE, at the END of the
+      // list, and not in the files profile.
+      //
+      // MEASURED (R3o, live Qwen3.5-4B): workspace_list and workspace_read do
+      // exactly what fs_read does inside the Cipher home - list a folder,
+      // read a file - with a home-relative argument shape and no roots. Shown
+      // side by side with fs_read on a file-reading task, the model chose
+      // THEM: it listed the identity folder with workspace_list and read
+      // config/app.yaml with workspace_read. Both SUCCEEDED, so the model had
+      // no reason to try the governed read.
+      //
+      // The R1 WIRING contract requires every capability in the universe to be
+      // reachable from SOME profile - a capability no profile surfaces can
+      // never be shown to the model at all. They are therefore kept here, in
+      // the catch-all profile, LAST, so a request that routes to a specific
+      // profile is shown exactly one home reader: the governed one.
+      'workspace_list', 'workspace_read',
     ],
     context: ['device', 'workspace'],
     projection: ['registry', 'assessment', 'model_profile'],

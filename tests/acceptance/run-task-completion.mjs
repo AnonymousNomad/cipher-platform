@@ -183,23 +183,37 @@ async function engineProvenance() {
     device_canonicality: null,
     source: 'live engine /v1/system',
     error: null,
+    attempts: 0,
   };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   try {
     const { system } = await import(treeUrl('src/engine/covert-client.mjs'));
-    const s = await system();
-    if (!s || s.ok !== true) {
-      out.error = `ENGINE_UNREACHABLE (${s?.status ?? 'no status'})`;
-      return out;
+    // A local control-plane probe competes with the engine's own work, so a
+    // single timed-out probe is not evidence that the engine was absent.
+    // MEASURED (R3o): the first probe of this run returned ENGINE_UNREACHABLE
+    // while the engine was demonstrably serving the cases, and the report
+    // published model: null - a score attributed to no model at all.
+    // RETRIED: three attempts, and the underlying error is recorded rather
+    // than replaced by a verdict.
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      out.attempts = attempt;
+      const s = await system();
+      if (s && s.ok === true) {
+        const e = s.body?.engine || {};
+        const d = s.body?.execution?.device || {};
+        out.model = e.model ?? null;
+        out.model_sha256 = e.model_sha256 ?? null;
+        out.model_path = s.body?.config?.model_path ?? null;
+        out.engine_build_id = e.build_id ?? null;
+        out.engine_arch_family = e.arch_family ?? null;
+        out.engine_template_source = e.template_source ?? null;
+        out.device_canonicality = d.canonicality ?? null;
+        out.error = null;
+        return out;
+      }
+      out.error = s?.error ? String(s.error) : `ENGINE_UNREACHABLE (status ${s?.status ?? 'unknown'})`;
+      if (attempt < 3) await sleep(2000);
     }
-    const e = s.body?.engine || {};
-    const d = s.body?.execution?.device || {};
-    out.model = e.model ?? null;
-    out.model_sha256 = e.model_sha256 ?? null;
-    out.model_path = s.body?.config?.model_path ?? null;
-    out.engine_build_id = e.build_id ?? null;
-    out.engine_arch_family = e.arch_family ?? null;
-    out.engine_template_source = e.template_source ?? null;
-    out.device_canonicality = d.canonicality ?? null;
     return out;
   } catch (err) {
     out.error = String(err?.message || err);
@@ -359,6 +373,18 @@ for (const r of rows) {
   c.total += 1;
   if (r.pass) c.pass += 1;
   c.outcomes[r.outcome] = (c.outcomes[r.outcome] || 0) + 1;
+}
+
+// The identity of the engine that served the run is probed again AFTER the
+// cases, so the report names the engine that answered the LAST case - and so a
+// probe that failed before the run started does not leave the report
+// attributing the score to no model at all.
+if (!ENGINE_PROVENANCE.model) {
+  const after = await engineProvenance();
+  if (after.model) {
+    after.probed_after_run = true;
+    Object.assign(ENGINE_PROVENANCE, after);
+  }
 }
 
 const report = {
