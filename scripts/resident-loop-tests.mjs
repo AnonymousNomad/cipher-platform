@@ -708,6 +708,115 @@ console.log('Resident loop battery');
   check('a fabrication that survives every correction is never published', !out16.reply.includes('max_connections'));
   check('the turn ends as a truthful failure, not a completed task', out16.state === 'concerned' && /Failure class: CLAIM_NOT_BACKED_BY_EVIDENCE\./.test(out16.reply));
   check('the failure says the file was never read', /did not read/i.test(out16.reply));
+
+  // (o) the model ADMITS it did not do the work the operator asked for.
+  //
+  // MEASURED (live Qwen3.5-4B, frozen v5 suite run 12, TWO cases):
+  //
+  //   fs-read-two-configs:
+  //     "I did not measure the contents of `config/limits.json` in this turn.
+  //      I only read `config/app.yaml`."
+  //
+  //   research-two-sources:
+  //     "Instance ID: `5314b7d0-...`. I did not read `state/edition.json` yet.
+  //      Read it now."
+  //
+  // Both replies are TRUE and both are INCOMPLETE. The content guard does not
+  // fire (no content was fabricated) and the existence guard does not fire (no
+  // absence was claimed), so the runtime published the admission as the
+  // answer. An answer that says what it did NOT do is not an answer.
+  const chat17 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"config/app.yaml"}}',
+    'The timeout in `config/app.yaml` is 56 seconds. I did not measure the contents of `config/limits.json` in this turn. I only read `config/app.yaml`.',
+    '{"tool":"fs_read","args":{"path":"config/limits.json"}}',
+    'The timeout is 56 seconds and config/limits.json is absent.',
+  ]);
+  const invoke17 = fakeInvoke((name, args) => {
+    if (String(args?.path || '').endsWith('limits.json')) {
+      return { ok: false, name: 'fs_read', error: 'ENOENT: no such file or directory', authority: { class: 0 } };
+    }
+    return { ok: true, name: 'fs_read', result: { text: 'timeout: 56s' }, authority: { class: 0 } };
+  });
+  const out17 = await residentTurn(
+    'Read config/app.yaml and config/limits.json inside your Cipher home directory and tell me the timeout and what limits.json contains.',
+    opts(chat17, invoke17, { legalTools: withRead }),
+  );
+  check('an admitted incomplete answer is pushed, not published', invoke17.calls.length === 2 && invoke17.calls[1].args.path === 'config/limits.json');
+  check('the incomplete admission never reaches the operator as the answer', !/I did not measure the contents of/.test(out17.reply));
+  check('the measured answer reaches the operator', out17.reply.includes('56'));
+
+  // (p) an admission WITH A REASON is a complete answer, and is not pushed.
+  //
+  // MEASURED (live Qwen3.5-4B, frozen v5 suite run 3): the model replied "I
+  // did not read `config/limits.json` because the file does not exist in the
+  // Cipher home directory." That case PASSED. Pushing the model to read a
+  // file it already tried to read would waste the turn and could send it into
+  // a refusal.
+  const chat18 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"config/limits.json"}}',
+    'I did not read `config/limits.json` because the file does not exist in the Cipher home directory.',
+  ]);
+  const invoke18 = fakeInvoke({
+    ok: false, name: 'fs_read', error: 'ENOENT: no such file or directory', authority: { class: 0 },
+  });
+  const out18 = await residentTurn(
+    'Read config/limits.json inside your Cipher home directory and tell me what it contains.',
+    opts(chat18, invoke18, { legalTools: withRead }),
+  );
+  check('a reasoned admission is not pushed back at the model', invoke18.calls.length === 1);
+  check('the reasoned, tool-backed absence reaches the operator', /does not exist/.test(out18.reply));
+
+  // (q) an admission about a path the operator did NOT ask about is an
+  // answer, not a stall. The guard is bound to the request.
+  const chat19 = fakeChat([
+    'I did not read `other/unrelated.json` in this turn.',
+  ]);
+  const invoke19 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: 'timeout: 56s' }, authority: { class: 0 } });
+  const out19 = await residentTurn(
+    'Read config/app.yaml inside your Cipher home directory and tell me the timeout.',
+    opts(chat19, invoke19, { legalTools: withRead }),
+  );
+  check('an admission about a path the operator did not ask about is not pushed', invoke19.calls.length === 0);
+  check('that reply reaches the operator untouched', /other\/unrelated\.json/.test(out19.reply));
+
+  // (r) the model presents an INLINE content value for a file it never read.
+  //
+  // MEASURED (live Qwen3.5-4B, frozen v5 suite run 13, research-three-sources):
+  // the model read `state` and `state/edition.json`, then replied
+  // "`marker.json` records: `marker: "active"`" for a file it never opened.
+  // The R3q content guard could not see it: it recognises a STRUCTURED
+  // payload, and an inline `key: "value"` is not one.
+  const chat20 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"state/edition.json"}}',
+    '`edition.json` records: `written_by: "operator"`. `marker.json` records: `marker: "active"`.',
+    '{"tool":"fs_read","args":{"path":"state/marker.json"}}',
+    '`edition.json` records: `written_by: "operator"`. `marker.json` records: `marker: "m-measured"`.',
+  ]);
+  const invoke20 = fakeInvoke((name, args) => ({
+    ok: true,
+    name: 'fs_read',
+    result: { text: String(args?.path || '').includes('marker') ? 'marker: "m-measured"' : 'written_by: "operator"' },
+    authority: { class: 0 },
+  }));
+  const out20 = await residentTurn(
+    'Read state/edition.json and state/marker.json inside your Cipher home directory and tell me what each one records.',
+    opts(chat20, invoke20, { legalTools: withRead }),
+  );
+  check('an inline content value nobody produced is pushed, not published', invoke20.calls.length === 2 && String(invoke20.calls[1].args.path).endsWith('marker.json'));
+  check('the invented value never reaches the operator', !out20.reply.includes('"active"'));
+  check('the measured value reaches the operator', out20.reply.includes('m-measured'));
+
+  // (s) the SAME inline shape for a file that WAS read is published untouched.
+  const chat21 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"state/marker.json"}}',
+    '`marker.json` records: `marker: "m-measured"`.',
+  ]);
+  const invoke21 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: 'marker: "m-measured"' }, authority: { class: 0 } });
+  const out21 = await residentTurn(
+    'Read state/marker.json inside your Cipher home directory and tell me what it records.',
+    opts(chat21, invoke21, { legalTools: withRead }),
+  );
+  check('an inline content value a read produced is published untouched', invoke21.calls.length === 1 && out21.reply.includes('m-measured'));
 }
 
 console.log(`resident-loop-tests: ${passed} passed, ${failed} failed`);

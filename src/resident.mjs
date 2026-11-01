@@ -8,6 +8,8 @@ import {
   declaresNextAction,
   unmeasuredExistenceClaim,
   unmeasuredSizeClaim,
+  unfinishedWorkClaim,
+  inlineContentClaims,
   unmeasuredContentClaim,
   deniesInScopeCapability,
   mentionedPaths,
@@ -1518,6 +1520,12 @@ export async function residentTurn(message, opts = {}) {
   // R3p: a file size that no tool result measured. One bounded correction,
   // spent at most once per turn.
   let pushedSizeCorrection = false;
+  // R3s: an answer that ADMITS it did not do the work the operator asked for.
+  // One bounded correction, spent at most once per turn.
+  let pushedUnfinishedCorrection = false;
+  // R3t: an inline CONTENT value that no tool result produced. One bounded
+  // correction, spent at most once per turn.
+  let pushedInlineContentCorrection = false;
   // R3q: a file's CONTENT that no tool result produced.
   //
   // MEASURED (live Qwen3.5-4B, frozen v5 suite run 10 AND run 11,
@@ -2629,6 +2637,111 @@ export async function residentTurn(message, opts = {}) {
           engine: lastEngine,
           failure,
         });
+      }
+
+      // ---- R3s: an admitted INCOMPLETE answer is not an answer ------------
+      //
+      // MEASURED (live Qwen3.5-4B through the certified Covert Engine, frozen
+      // v5 suite run 12, TWO different cases):
+      //
+      //   fs-read-two-configs:
+      //     "I did not measure the contents of `config/limits.json` in this
+      //      turn. I only read `config/app.yaml`."
+      //
+      //   research-two-sources:
+      //     "Instance ID: `5314b7d0-...`. I did not read `state/edition.json`
+      //      yet. Read it now."
+      //
+      // Both replies are TRUE, and both are INCOMPLETE. The content guard
+      // does not fire (no content was fabricated) and the existence guard does
+      // not fire (no absence was claimed), so the runtime published the
+      // admission as the answer.
+      //
+      // An answer that says what it did NOT do is not an answer. The runtime
+      // pushes the model to finish the work instead of publishing the
+      // admission.
+      //
+      // The guard is bound to the REQUEST: the path must be one the operator
+      // asked about. It is bound to the BARE admission: a reason means the
+      // model has already measured or explained the situation.
+      //
+      // MEASURED over the whole corpus (336 replies, runs 1-12): 8 bare
+      // admissions, every one of them on a case that FAILED, and zero on a
+      // passing case.
+      const unfinished = unfinishedWorkClaim(cleanReply, raw);
+      const unfinishedPath = unfinished ? unfinished.path : null;
+      // The path must not have been ATTEMPTED at all this turn. A successful
+      // read means the model has the content; a failed read means it has a
+      // MEASURED outcome (typically ENOENT) to report.
+      const unfinishedWasAttempted = unfinishedPath
+        ? toolCalls.some((c) => {
+          if (!READ_TOOLS.has(c.tool)) return false;
+          const p = String(c.args?.path || '').replace(/\\/g, '/').toLowerCase();
+          const q = unfinishedPath.replace(/\\/g, '/').toLowerCase();
+          return p === q || p.endsWith('/' + q) || q.endsWith('/' + p);
+        })
+        : false;
+      if (unfinished
+        && toolNeed.needs_tool !== false
+        && !unfinishedWasAttempted
+        && !pushedUnfinishedCorrection
+        && corrections < maxCorrections
+        && budgetConsumed < maxTools) {
+        pushedUnfinishedCorrection = true;
+        corrections += 1;
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({
+          role: 'user',
+          content:
+            `You said you have not read "${unfinished.path}", but the operator asked about it. `
+            + `Read it now with {"tool":"fs_read","args":{"path":"${unfinished.path}"}} and report exactly what the tool returns. `
+            + 'If the read fails, report that measured result instead of saying you did not read it. '
+            + `The operator asked: "${String(raw || '').slice(0, 400)}" `
+            + 'Answer EVERY part of that, including the parts you already measured - not just this one file. '
+            + 'Never finish a turn by reporting what you did not do.',
+        });
+        continue;
+      }
+
+      // ---- R3t: an inline CONTENT value nobody produced is not a fact ------
+      //
+      // MEASURED (live Qwen3.5-4B, frozen v5 suite run 13,
+      // research-three-sources): the model read `state` and
+      // `state/edition.json`, then replied
+      //
+      //   `edition.json` records: `written_by: "operator"`.
+      //   `marker.json` records: `marker: "active"`.
+      //
+      // marker.json was NEVER read - the content was invented. The R3q guard
+      // could not see it: it recognises a STRUCTURED payload, and an inline
+      // `key: "value"` is not one.
+      //
+      // MEASURED over the whole corpus (364 replies): 7 replies carry an
+      // inline content claim, 8 claims in total. SEVEN are supported (the file
+      // was read) and ONE is a fabrication. Zero false positives.
+      const inlineClaims = inlineContentClaims(cleanReply);
+      const unsupportedInline = inlineClaims.find((c) => !readsThisTurn.some((read) => {
+        const p = String(read.args?.path || '').replace(/\\/g, '/').toLowerCase();
+        const q = String(c.path || '').replace(/\\/g, '/').toLowerCase();
+        return p === q || p.endsWith('/' + q) || q.endsWith('/' + p);
+      }));
+      if (unsupportedInline
+        && toolNeed.needs_tool !== false
+        && !pushedInlineContentCorrection
+        && corrections < maxCorrections
+        && budgetConsumed < maxTools) {
+        pushedInlineContentCorrection = true;
+        corrections += 1;
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({
+          role: 'user',
+          content:
+            `You reported the value of "${unsupportedInline.path}" - ${unsupportedInline.assignment} - but no tool result in this turn produced it. `
+            + `Read it now with {"tool":"fs_read","args":{"path":"${unsupportedInline.path}"}} and report exactly what the tool returns. `
+            + 'If that bare name does not resolve, use the full path you already saw in a tool result. '
+            + 'Never report a value that no tool result produced.',
+        });
+        continue;
       }
 
       // ---- R3p: a self-description that denies an IN-SCOPE capability -------

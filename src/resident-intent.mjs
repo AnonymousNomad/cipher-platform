@@ -536,3 +536,121 @@ export function unmeasuredContentClaim(text) {
   }
   return null;
 }
+
+// ---- R3s: an admitted INCOMPLETE answer is not an answer --------------------
+//
+// MEASURED (live Qwen3.5-4B through the certified Covert Engine, frozen v5
+// suite run 12, TWO different cases):
+//
+//   fs-read-two-configs:
+//     "I did not measure the contents of `config/limits.json` in this turn.
+//      I only read `config/app.yaml`."
+//
+//   research-two-sources:
+//     "Instance ID: `5314b7d0-...`. I did not read `state/edition.json` yet.
+//      Read it now."
+//
+// Both replies are TRUE, and both are INCOMPLETE. The content guard does not
+// fire (no content was fabricated) and the existence guard does not fire (no
+// absence was claimed), so the runtime published the admission as the answer.
+// The operator was told what the resident did NOT do, and that was the end of
+// the turn.
+//
+// The guard is bound to the REQUEST: the path must be one the operator asked
+// about. "I did not read the file you did not ask about" is an answer, not a
+// stall.
+//
+// It is bound to the BARE admission too. A reason ("because the file does not
+// exist", "because I do not have access to your machine") means the model has
+// already measured or explained the situation, and pushing it would send it
+// to repeat a conclusion it reached.
+//
+// MEASURED over the whole corpus (336 replies, runs 1-12): 8 bare admissions,
+// EVERY ONE of them on a case that FAILED, and ZERO on a passing case. The
+// one reply that was a correct complete answer - "I did not read
+// `config/limits.json` because the file does not exist" - is excluded by the
+// reason clause, and it is excluded again by the read attempt it made.
+const UNFINISHED_NEGATION = /\b(?:did\s+not|do\s+not|does\s+not|didn'?t|have\s+not|has\s+not|haven'?t|hasn'?t|not\s+yet|never)\b/i;
+const UNFINISHED_ACTION = /\b(?:read|reads|reading|measure|measured|measuring|check|checked|open|opened|inspect|inspected|fetch|fetched|retrieve|retrieved|load|loaded|examine|examined|look\s+at|looked\s+at)\b/i;
+const UNFINISHED_REASON = /\b(?:because|since|due\s+to|as\s+it|the\s+file\s+does\s+not|does\s+not\s+exist|is\s+not\s+present|not\s+present|not\s+found|missing|absent|unavailable|not\s+permitted|not\s+allowed|no\s+access|do\s+not\s+have\s+a\s+tool|do\s+not\s+have\s+access|cannot\s+read|can'?t\s+read|previous\s+turn|last\s+turn|earlier\s+turn|prior\s+turn)\b/i;
+
+export function unfinishedWorkClaim(text, request) {
+  const requested = mentionedPaths(request);
+  if (!requested.length) return null;
+  const sentences = String(text || '').split(/(?<=[.!?])\s+|\n+/);
+  for (const s of sentences) {
+    if (!UNFINISHED_NEGATION.test(s) || !UNFINISHED_ACTION.test(s)) continue;
+    if (UNFINISHED_REASON.test(s)) continue;
+    for (const p of mentionedPaths(s)) {
+      const q = p.replace(/\\/g, '/').toLowerCase();
+      const asked = requested.some((r) => {
+        const x = r.replace(/\\/g, '/').toLowerCase();
+        return x === q || x.endsWith('/' + q) || q.endsWith('/' + x);
+      });
+      if (!asked) continue;
+      return { path: p, sentence: s.trim() };
+    }
+  }
+  return null;
+}
+
+// ---- R3t: an inline CONTENT value nobody produced is not a fact ------------
+//
+// MEASURED (live Qwen3.5-4B through the certified Covert Engine, frozen v5
+// suite run 13, research-three-sources): the model read `state` (a directory
+// listing) and `state/edition.json`, and then replied:
+//
+//   `edition.json` records: `written_by: "operator"`.
+//   `marker.json` records: `marker: "active"`.
+//   `note.json` does not exist in the `state` directory.
+//
+// edition.json WAS read. marker.json was NEVER read - its content was
+// INVENTED. The R3q content guard did not fire: it recognises a STRUCTURED
+// payload (a fenced or balanced JSON/YAML object), and `marker: "active"` in a
+// code span is neither.
+//
+// So the resident could still present a file's content inline, in a shape the
+// content guard cannot see.
+//
+// The value must look like a real content value - a quoted string or a single
+// token - so an error message ("ENOENT: no such file or directory") and an
+// absolute path ("C:\...\home") are not claims. The file must be named in the
+// SAME sentence.
+//
+// MEASURED over the whole corpus (364 replies, runs 1-13): 7 replies carry an
+// inline content claim. Seven of those eight claims are SUPPORTED (the file
+// was read) and one is a FABRICATION - run 13's `marker.json`. ZERO false
+// positives.
+const INLINE_ASSIGNMENT = /`([^`\n]{3,160})`/g;
+const INLINE_KEY_VALUE = /^[ \t]*[A-Za-z_][A-Za-z0-9_.-]{1,}[ \t]*:[ \t]*(?:"[^"\n]*"|'[^'\n]*'|[A-Za-z0-9_.+-]+)$/;
+const INLINE_DRIVE_VALUE = /^[ \t]*[A-Za-z_][A-Za-z0-9_.-]{1,}[ \t]*:[ \t]*[A-Za-z]:[\\/]/;
+// A bare filename: a name with an extension of at least two characters, so
+// "e.g." and "i.e." are not filenames.
+const INLINE_BARE_FILE = /\b([A-Za-z0-9_.-]+\.[A-Za-z0-9]{2,8})\b/g;
+
+// Returns every inline content claim in the reply: { path, assignment }.
+// The caller owns the runtime-side condition: whether that file was actually
+// read in this turn.
+export function inlineContentClaims(text) {
+  const out = [];
+  for (const sentence of String(text || '').split(/(?<=[.!?])\s+|\n+/)) {
+    let m;
+    INLINE_ASSIGNMENT.lastIndex = 0;
+    while ((m = INLINE_ASSIGNMENT.exec(sentence))) {
+      const body = m[1].trim();
+      if (!INLINE_KEY_VALUE.test(body)) continue;
+      if (INLINE_DRIVE_VALUE.test(body)) continue;
+      const before = sentence.slice(0, m.index);
+      const candidates = [];
+      // Bare filenames first, so the more specific PATH mention wins when the
+      // sentence carries both.
+      INLINE_BARE_FILE.lastIndex = 0;
+      let b;
+      while ((b = INLINE_BARE_FILE.exec(before))) candidates.push(b[1]);
+      for (const p of mentionedPaths(before)) candidates.push(p);
+      if (!candidates.length) continue;
+      out.push({ path: candidates[candidates.length - 1], assignment: body });
+    }
+  }
+  return out;
+}
