@@ -67,7 +67,10 @@ export const CATALOG = [
     filename_pattern: /lfm3[-_. ]?1[._-]?7b.*q4_k_m.*\.gguf$/i,
     filename: 'LFM3-1.7B-Q4_K_M.gguf',
     expected_bytes: 1099627808,
-    runtime: 'llama.cpp',
+    // R3o: LFM3 is served by the Covert Engine (in-process llama.cpp compute
+    // library, not a standalone llama-server). The runtime field records the
+    // authorized inference RUNTIME, not the compute library underneath it.
+    runtime: 'covert-engine',
     template_filename: 'chat_template.jinja',
     license: LICENSE.LFM_OPEN_1_0,
     resource: { model_bytes: 1099627808, kv_bytes: 201326592, reserve_bytes: 1073741824, recommended_ram_mb: 4096 },
@@ -98,11 +101,13 @@ export const CATALOG = [
   {
     id: 'qwen3.5-4b-q4_k_m',
     family: 'Qwen3.5',
-    display: 'Qwen3.5 4B Q4_K_M (Apache-2.0, llama.cpp Vulkan)',
+    display: 'Qwen3.5 4B Q4_K_M (Apache-2.0, Covert Engine)',
     filename_pattern: /qwen3[._-]?5[-_. ]?4b.*q4_k_m.*\.gguf$/i,
     filename: 'Qwen_Qwen3.5-4B-Q4_K_M.gguf',
     expected_bytes: 3013027808,
-    runtime: 'llama.cpp',
+    // R3o: the authorized runtime is the Covert Engine. The R3n standalone
+    // llama.cpp cutover is reverted - there is no second token source.
+    runtime: 'covert-engine',
     // The chat template is embedded in this GGUF (tokenizer.chat_template),
     // so there is no separate template artifact to pin.
     template_filename: null,
@@ -114,18 +119,43 @@ export const CATALOG = [
       model_bytes: 3013027808,
       // 8192 ctx * 8 full-attention layers * 4 KV heads * 256 key/value
       // length * 2 bytes (f16) * 2 (K and V).
+      //
+      // R3o LIMITATION: this is the llama.cpp attention-KV figure only. The
+      // Qwen3.5 architecture is HYBRID - it also carries a gated delta-net
+      // recurrent state and a conv state per block. The Covert Engine
+      // adaptation must size those too, so the full resident footprint is
+      // NOT established by this number. Do not read it as the total.
       kv_bytes: 268435456,
       reserve_bytes: 1073741824,
       recommended_ram_mb: 4096,
-      // Measured on this workstation: 31-33 tok/s generation on a GTX 1060
-      // (6 GB) via the llama.cpp Vulkan backend, ~3.1 GB VRAM resident.
-      measured_tok_s: 32.7,
+      // MEASURED, not estimated. Source: workspace/r3n-bench-qwen35-4b-nothink.json
+      // (schema cipher-r3n-model-bench/1, 7 operator exchanges, thinking
+      // disabled). Mean predicted tok/s over the 7 cases.
+      measured_tok_s: 31.9,
+      measured_tok_s_min: 31.5,
+      measured_tok_s_max: 32.6,
+      measured_on: 'llama.cpp b11960 Vulkan / GTX 1060 (reference measurement; the Covert Engine adaptation must be measured against this)',
+      measured_tok_s_bare_condition: 32.6,
     },
     expected: {
       model_sha256: '13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983',
       template_sha256: null,
+      // R3o: the Covert Engine build that serves this model does not exist yet,
+      // so its runtime hash is NOT pinned here. Pinning the retired
+      // llama-server hash against a Covert route would be a false identity.
+      runtime_sha256: null,
+      build_info: null,
+    },
+    // Historical artifact of the R3n standalone llama.cpp cutover, which the
+    // operator cancelled on 2026-10-31. Kept for evidence; NOT a runtime pin
+    // for this route.
+    retired_runtime: {
+      kind: 'llama.cpp b11960 standalone llama-server (cancelled R3n cutover)',
+      path: 'E:\\llama-bench\\b11960-vulkan\\llama-server.exe',
       runtime_sha256: '81f65c6681d66099e5d48757aa2c050ba958dc43816e584f0bb4181eb7c910d8',
       build_info: 'b11960',
+      pins: 'E:\\llama-bench\\b11960-vulkan\\pins.json',
+      note: 'Evidence of the cancelled cutover and the source of the 31.9 tok/s reference measurement. Not selectable.',
     },
   },
   {

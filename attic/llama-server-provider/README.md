@@ -1,37 +1,5 @@
 # Retired llama-server provider (archive)
 
-> **R3n (2026-10-31) — RESTORED INTO THE LIVE TREE, WITH REASON.**
-> The five runtime modules below were moved to `src/engine/llama/` and
-> re-pinned to the measured llama.cpp b11960 Vulkan runtime and the
-> Qwen3.5-4B model, because the certified Covert Engine's family set is
-> (lfm3, lfm2, qwen2) and cannot host architecture `qwen35`, and both engine
-> repositories are assigned to another worker on the mesh.
->
-> The reason this path was retired — DUPLICATE MODEL OWNERSHIP — is now a
-> rule rather than a preference: exactly one runtime is started by the
-> daemon, and the provider reports which one owns the tokens from that
-> runtime's own identity.
->
-> What stays here: the LFM3-era certification script and the historical
-> runtime test, plus this record.
-
-
-> **R3n (2026-10-31) — RESTORED INTO THE LIVE TREE, WITH REASON.**
-> The five runtime modules below were moved to `src/engine/llama/` and
-> re-pinned to the measured llama.cpp b11960 Vulkan runtime and the
-> Qwen3.5-4B model, because the certified Covert Engine's family set is
-> (lfm3, lfm2, qwen2) and cannot host architecture `qwen35`, and both engine
-> repositories are assigned to another worker on the mesh.
->
-> The reason this path was retired — DUPLICATE MODEL OWNERSHIP — is now a
-> rule rather than a preference: exactly one runtime is started by the
-> daemon, and the provider reports which one owns the tokens from that
-> runtime's own identity.
->
-> What stays here: the LFM3-era certification script and the historical
-> runtime test, plus this record.
-
-
 These modules implemented the separately certified llama.cpp `llama-server`
 provider that was Cipher's interim LFM3 path on 2026-10-28. They are preserved
 for evidence only.
@@ -52,3 +20,30 @@ Archived files:
 - `scripts/router-llama-runtime-test.mjs`
 
 The corresponding historical evidence remains under `artifacts/` and `docs/`.
+
+## Why these files are back in the archive (R3n -> R3o)
+
+- **Before R3n (2026-10-31):** these modules were archived because Cipher's
+  inference path is the certified Covert Engine and only the Covert Engine.
+  `llama-identity.mjs` is the identity of the runtime as it was when it was
+  live.
+- **R3n (2026-10-31):** the Resident's model moved from the certified Covert
+  Engine's LFM3 to Qwen3.5-4B. The Covert Engine's family set is
+  `(lfm3, lfm2, qwen2)` and cannot host architecture `qwen35`, so the runtime
+  was moved back out of this archive into `src/engine/llama/` and re-pinned.
+  That was the **standalone llama.cpp cutover**.
+- **R3o (2026-10-31, operator directive):** that cutover was **cancelled**.
+  Qwen3.5-4B Q4_K_M stays the locked Resident model and the **Covert Engine
+  stays the required production inference runtime**. The target architecture is
+  `Cipher -> governed Covert Engine -> Qwen3.5-4B -> Vulkan`, never a
+  standalone `llama-server`. The modules returned here to the archive and
+  `src/engine/llama/` no longer exists.
+
+The measured identity of the cancelled R3n runtime is preserved as evidence at
+`artifacts/r3n-cancelled-llama-cutover/llama-identity.r3n-measured.mjs`
+(regenerate it with `scripts/generate-llama-identity.mjs`). It is the source of
+the 31.9 tok/s reference measurement and is **not** selectable.
+
+Automatic model fallback to the certified LFM3 model is **disabled**. The LFM3
+assets stay intact and remain selectable BY HAND as a recovery artifact; a
+model failure is reported, never silently replaced.

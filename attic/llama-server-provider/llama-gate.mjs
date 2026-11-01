@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { exec } from '../../workstation/v0/proc.mjs';
+import { exec } from '../workstation/v0/proc.mjs';
 import { health, props } from './llama-client.mjs';
 import { llamaAdmission } from './llama-admission.mjs';
 import {
@@ -156,7 +156,7 @@ export async function verifyLlamaProvider({ pins = {} } = {}) {
   if (Number(loaded.total_slots) !== 1) {
     return { ...base, reason: 'LLAMA_SLOTS_MISMATCH', observed: loaded.total_slots };
   }
-  if (String(loaded.build_info || '').indexOf(String(P.buildInfo)) === -1) {
+  if (String(loaded.build_info) !== String(P.buildInfo)) {
     return { ...base, reason: 'LLAMA_BUILD_MISMATCH', observed: loaded.build_info };
   }
 
@@ -177,27 +177,17 @@ export async function verifyLlamaProvider({ pins = {} } = {}) {
     return { ...base, reason: 'LLAMA_MODEL_HASH_MISMATCH', observed: modelSha.sha256 };
   }
 
-  // R3n: the chat template is EMBEDDED in the model artifact for this
-  // runtime. There is no separate template file to hash, so the template is
-  // proven by two things instead: the MODEL bytes match their pin (the
-  // template lives inside them), and the running server reports a non-empty
-  // chat template.
-  let tplSha = { ok: true, sha256: null, bytes: 0 };
-  if (P.templatePath) {
-    tplSha = await sha256File(P.templatePath);
-    if (!tplSha.ok) return { ...base, reason: 'LLAMA_TEMPLATE_HASH_MISMATCH', detail: tplSha.error };
-    if (tplSha.sha256 !== P.templateSha256) {
-      return { ...base, reason: 'LLAMA_TEMPLATE_HASH_MISMATCH', observed: tplSha.sha256 };
-    }
-  } else if (typeof loaded.chat_template !== 'string' || loaded.chat_template.length === 0) {
-    return { ...base, reason: 'LLAMA_CHAT_TEMPLATE_ABSENT' };
+  const tplSha = await sha256File(P.templatePath);
+  if (!tplSha.ok) return { ...base, reason: 'LLAMA_TEMPLATE_HASH_MISMATCH', detail: tplSha.error };
+  if (tplSha.sha256 !== P.templateSha256) {
+    return { ...base, reason: 'LLAMA_TEMPLATE_HASH_MISMATCH', observed: tplSha.sha256 };
   }
 
   const cmd = normCmd(info.commandLine);
   const missing = [];
   if (!cmd.includes(norm(P.serverExe))) missing.push('server_exe');
   if (!cmd.includes(norm(P.modelPath))) missing.push('model_path');
-  if (P.templatePath && !cmd.includes(norm(P.templatePath))) missing.push('template_path');
+  if (!cmd.includes(norm(P.templatePath))) missing.push('template_path');
   if (!cmd.includes('--api-key-file')) missing.push('--api-key-file');
   if (!cmd.includes(norm(P.apiKeyFile))) missing.push('api_key_file_path');
   if (!cmd.includes('--jinja')) missing.push('--jinja');

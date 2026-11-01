@@ -65,7 +65,11 @@ async function probeAiTool(spec) {
 }
 
 function configuredModel() {
-  const p = process.env.COVERT_ENGINE_MODEL || process.env.CIPHER_LLAMA_MODEL_PATH;
+  // R3o: the CIPHER_LLAMA_MODEL_PATH fallback is gone with the retired
+  // llama-server provider. The source label names the variable the path
+  // actually came from, so discovery never misreports where it looked.
+  const p = process.env.COVERT_ENGINE_MODEL;
+  const source = 'COVERT_ENGINE_MODEL';
   if (!p) return null;
   try {
     const st = fs.statSync(p);
@@ -73,11 +77,11 @@ function configuredModel() {
       path: p,
       bytes: st.size,
       availability: st.isFile() ? 'AVAILABLE' : 'UNAVAILABLE',
-      source: 'CIPHER_LLAMA_MODEL_PATH',
+      source,
       sha256_verified: false,
     };
   } catch {
-    return { path: p, availability: 'UNAVAILABLE', source: 'CIPHER_LLAMA_MODEL_PATH' };
+    return { path: p, availability: 'UNAVAILABLE', source };
   }
 }
 

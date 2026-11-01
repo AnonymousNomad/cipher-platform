@@ -2,10 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
-import { exec } from '../../workstation/v0/proc.mjs';
+import { exec } from '../workstation/v0/proc.mjs';
 import { health, props } from './llama-client.mjs';
 import { llamaAdmission } from './llama-admission.mjs';
-import { CIPHER_HOME } from '../../config.mjs';
+import { CIPHER_HOME } from '../config.mjs';
 import {
   LLAMA_HOST,
   LLAMA_PORT,
@@ -83,7 +83,7 @@ function ensureApiKey() {
 }
 
 function serverArgs() {
-  const args = [
+  return [
     '-m', LLAMA_MODEL_PATH,
     '--host', LLAMA_HOST,
     '--port', String(LLAMA_PORT),
@@ -92,19 +92,11 @@ function serverArgs() {
     '-t', String(LLAMA_THREADS),
     '-ngl', String(LLAMA_NGL),
     '--jinja',
-  ];
-  // R3n: the Qwen3.5 chat template is EMBEDDED in the GGUF, so no external
-  // template file is passed and none is pinned: the model's own template is
-  // the template, and its identity is pinned by the model SHA-256. Passing an
-  // empty --chat-template-file would override the embedded template with
-  // nothing.
-  if (LLAMA_TEMPLATE_PATH) args.push('--chat-template-file', LLAMA_TEMPLATE_PATH);
-  args.push(
+    '--chat-template-file', LLAMA_TEMPLATE_PATH,
     '--api-key-file', LLAMA_API_KEY_FILE,
     '--no-reasoning-preserve',
     '--no-webui',
-  );
-  return args;
+  ];
 }
 
 async function portPid(port) {

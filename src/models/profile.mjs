@@ -109,7 +109,10 @@ function engineCandidatesLfm3() {
 }
 
 function modelCandidatesLfm3() {
-  const roots = [process.env.COVERT_ENGINE_MODEL, process.env.CIPHER_LLAMA_MODEL_PATH, process.env.CIPHER_MODEL];
+  // R3o: the CIPHER_LLAMA_MODEL_PATH entry is gone with the retired
+  // llama-server provider. The Covert Engine's own model variable names the
+  // artifact the engine serves.
+  const roots = [process.env.COVERT_ENGINE_MODEL, process.env.CIPHER_MODEL];
   roots.push(path.join(CIPHER_HOME, 'models', 'LFM3-1.7B-Q4_K_M.gguf'));
   if (localAppData()) {
     roots.push(path.join(localAppData(), 'Cipher', 'models', 'LFM3-1.7B-Q4_K_M.gguf'));
@@ -120,7 +123,10 @@ function modelCandidatesLfm3() {
 }
 
 function templateCandidates(modelPath) {
-  const roots = [process.env.COVERT_ENGINE_TEMPLATE, process.env.CIPHER_LLAMA_TEMPLATE_PATH];
+  // R3o: the CIPHER_LLAMA_TEMPLATE_PATH entry is gone with the retired
+  // llama-server provider. Models that embed their own chat template (Qwen3.5)
+  // declare no template artifact at all.
+  const roots = [process.env.COVERT_ENGINE_TEMPLATE];
   if (modelPath) roots.push(path.join(path.dirname(modelPath), 'chat_template.jinja'));
   roots.push(path.join(CIPHER_HOME, 'models', 'chat_template.jinja'));
   if (localAppData()) {
@@ -137,20 +143,22 @@ function engineCandidates() {
   return roots;
 }
 
-// R3n: the llama.cpp runtime and the Qwen3.5 model are the Resident's primary
-// intelligence candidates. The certified Covert Engine cannot host
-// architecture "qwen35" (its family set is lfm3|lfm2|qwen2), so the runtime
-// and the model are pinned here as ONE route: selecting it switches the token
-// source and nothing else.
-function llamaRuntimeCandidates() {
-  const roots = [process.env.CIPHER_LLAMA_SERVER_EXE];
-  if (edition() === 'operator') roots.push('E:\\llama-bench\\b11960-vulkan\\llama-server.exe');
-  return roots;
-}
-
+// R3o (2026-10-31): Qwen3.5-4B Q4_K_M is the LOCKED Resident model and the
+// Covert Engine stays the ONE authorized inference runtime. The R3n standalone
+// llama.cpp cutover is reverted - there is no second token source.
+//
+// The constraint is the ENGINE's admission gate, not the model file: the
+// certified Covert Engine's advertised family set is (lfm3, lfm2, qwen2) and
+// architecture "qwen35" is not in it, so the engine refuses this model until
+// the engine adaptation lands. The route below reports that honestly instead
+// of pretending the route is runnable.
 function modelCandidatesQwen35() {
-  const roots = [process.env.CIPHER_LLAMA_MODEL_PATH];
+  // R3o: NOT process.env.COVERT_ENGINE_MODEL - that variable names whatever
+  // model the engine is currently serving (LFM3 on the live stack), and the
+  // locked primary must resolve to the Qwen3.5 artifact itself.
+  const roots = [process.env.CIPHER_QWEN_MODEL_PATH];
   if (edition() === 'operator') roots.push('E:\\models\\qwen3.5-4b\\Qwen_Qwen3.5-4B-Q4_K_M.gguf');
+  roots.push(path.join(CIPHER_HOME, 'models', 'Qwen_Qwen3.5-4B-Q4_K_M.gguf'));
   return roots;
 }
 
@@ -272,11 +280,14 @@ function resourceFit(catalog, hardware) {
 }
 
 function verificationPins(env, catalog) {
+  // R3o: the CIPHER_LLAMA_* pin variables belonged to the retired
+  // llama-server provider and are gone. The pins that remain are the Covert
+  // Engine's own, so a hash can never be compared against the wrong runtime.
   return {
-    runtime_sha256_expected: env.CIPHER_LLAMA_SERVER_SHA256 || env.COVERT_ENGINE_SHA256 || catalog?.expected?.runtime_sha256 || null,
-    model_sha256_expected: env.CIPHER_LLAMA_MODEL_SHA256 || env.CIPHER_MODEL_SHA256 || catalog?.expected?.model_sha256 || null,
-    template_sha256_expected: env.CIPHER_LLAMA_TEMPLATE_SHA256 || catalog?.expected?.template_sha256 || null,
-    build_info_expected: env.CIPHER_LLAMA_BUILD_INFO || catalog?.expected?.build_info || null,
+    runtime_sha256_expected: env.COVERT_ENGINE_SHA256 || catalog?.expected?.runtime_sha256 || null,
+    model_sha256_expected: env.CIPHER_MODEL_SHA256 || catalog?.expected?.model_sha256 || null,
+    template_sha256_expected: catalog?.expected?.template_sha256 || null,
+    build_info_expected: env.COVERT_ENGINE_BUILD_INFO || catalog?.expected?.build_info || null,
   };
 }
 
@@ -311,8 +322,11 @@ function buildLfm3Route(hardware, pathRuntime) {
   const canActivate = status === 'ASSETS_PRESENT';
   return {
     route_id: 'lfm3-certified',
-    kind: 'local_primary',
-    label: 'LFM3 on Covert Engine (in-process)',
+    // R3o: the certified LFM3 route is a RECOVERY ARTIFACT, not a primary.
+    // Its assets are intact and it stays explicitly selectable by hand, but
+    // automatic model fallback to it is disabled (see fallbackFor).
+    kind: 'local_recovery',
+    label: 'LFM3 on Covert Engine (in-process) — explicit recovery artifact',
     provider: 'covert',
     runtime: runtime.file || { path: null, exists: false, attempted: runtime.attempted },
     model: model.file ? { ...model.file, attempted: model.attempted } : { path: null, exists: false, attempted: model.attempted },
@@ -341,26 +355,58 @@ function buildLfm3Route(hardware, pathRuntime) {
   };
 }
 
-function buildLlamaRoute({ id, label, kind, catalogId, hardware, modelCandidates, runtimeCandidates }) {
+// R3o: the architecture gate is a property of the ENGINE BUILD. Ask the live
+// engine first - it is the authority on what it can serve - and fall back to
+// the documented default set only when it cannot be reached. An unreachable
+// engine is NOT an open gate, so the fallback is the conservative set and the
+// source is recorded either way.
+export const ENGINE_ADMITTED_FAMILIES_DEFAULT = ['lfm3', 'lfm2', 'qwen2'];
+
+async function engineAdmission() {
+  try {
+    const { health } = await import('../engine/covert-client.mjs');
+    const h = await health();
+    const families = h?.system?.supported_families;
+    if (Array.isArray(families) && families.length) {
+      return { families: families.slice(), source: 'engine /v1/system supported_families', live: true };
+    }
+  } catch {
+    // Fall through to the documented default.
+  }
+  return {
+    families: [...ENGINE_ADMITTED_FAMILIES_DEFAULT],
+    source: 'documented default (engine not reachable at profile refresh)',
+    live: false,
+  };
+}
+
+function buildQwen35Route({ id, label, kind, catalogId, hardware, modelCandidates, admission }) {
   const catalog = catalogById(catalogId);
-  const runtime = firstFile(runtimeCandidates);
+  // The adapted engine is a COVERT ENGINE build, so it is discovered from the
+  // same places as the certified one. COVERT_ENGINE_EXE is first in that list,
+  // so pointing it at the adapted build is all that changes when it lands.
+  const engine = firstFile(runtimeCandidatesLfm3());
   const model = firstFile(modelCandidates);
   const modelPath = model.file?.path || null;
   const license = localLicenseEvidence(modelPath, catalog);
   const pins = verificationPins(process.env, catalog);
   const missing = [];
-  if (!runtime.file) missing.push('RUNTIME');
+  if (!engine.file) missing.push('ENGINE_RUNTIME');
   if (!model.file) missing.push('MODEL');
   const sizeMatch = model.file && catalog.expected_bytes ? model.file.bytes === catalog.expected_bytes : null;
   let status = missing.length ? `MISSING_${missing.join('_')}` : 'ASSETS_PRESENT';
   if (!missing.length && sizeMatch === false) status = 'SIZE_MISMATCH';
-  const canActivate = status === 'ASSETS_PRESENT';
+  const requiredFamily = catalog.architecture || null;
+  const admitted = requiredFamily ? admission.families.includes(requiredFamily) : null;
+  const assetsPresent = status === 'ASSETS_PRESENT';
+  const canActivate = assetsPresent && admitted !== false;
+  if (assetsPresent && admitted === false) status = 'ASSETS_PRESENT_ENGINE_ARCH_NOT_ADMITTED';
   return {
     route_id: id,
     kind,
     label,
-    provider: 'llama',
-    runtime: runtime.file || { path: null, exists: false, attempted: runtime.attempted },
+    provider: 'covert',
+    runtime: engine.file || { path: null, exists: false, attempted: engine.attempted },
     model: model.file ? { ...model.file, attempted: model.attempted } : { path: null, exists: false, attempted: model.attempted },
     template: {
       path: null,
@@ -368,29 +414,42 @@ function buildLlamaRoute({ id, label, kind, catalogId, hardware, modelCandidates
       embedded: true,
       note: 'chat template is embedded in the GGUF and is pinned by the model SHA-256',
     },
+    tokenizer: {
+      path: null,
+      exists: false,
+      embedded: true,
+      note: 'tokenizer is embedded in the GGUF and is pinned by the model SHA-256',
+    },
     status,
     can_activate: canActivate,
-    certification: 'PINNED_RUNTIME_AND_MODEL; PROVIDER GATE AT LOAD',
+    certification: 'CERTIFIED_ENGINE_RUNTIME; MODEL_LICENSE_AND_HASH_REQUIRE_VERIFICATION',
     license,
     resource_fit: resourceFit(catalog, hardware),
     verification: verificationState(pins),
     size_matches_expected: sizeMatch,
+    engine_support: {
+      required_arch_family: requiredFamily,
+      admitted,
+      admitted_families: [...admission.families],
+      source: admission.source,
+      blocker: admitted === false ? 'ENGINE_FAMILY_SET_EXCLUDES_QWEN35' : null,
+    },
     activation_env: canActivate ? {
-      CIPHER_RESIDENT_PROVIDER: 'llama',
-      CIPHER_LLAMA_SERVER_EXE: runtime.file.path,
-      ...(pins.runtime_sha256_expected ? { CIPHER_LLAMA_SERVER_SHA256: pins.runtime_sha256_expected } : {}),
-      CIPHER_LLAMA_MODEL_PATH: model.file.path,
-      ...(pins.model_sha256_expected ? { CIPHER_LLAMA_MODEL_SHA256: pins.model_sha256_expected } : {}),
-      CIPHER_LLAMA_CTX: '8192',
-      CIPHER_LLAMA_NGL: '99',
+      CIPHER_RESIDENT_PROVIDER: 'covert',
+      COVERT_ENGINE_EXE: engine.file.path,
+      COVERT_ENGINE_MODEL: model.file.path,
+      ...(pins.model_sha256_expected ? { CIPHER_MODEL_SHA256: pins.model_sha256_expected } : {}),
     } : null,
     evidence: [
-      { source: 'filesystem', detail: `runtime=${runtime.file?.path || 'missing'} model=${modelPath || 'missing'}` },
+      { source: 'filesystem', detail: `engine=${engine.file?.path || 'missing'} model=${modelPath || 'missing'}` },
       { source: 'license', detail: `${license.name} (${license.status})` },
-      { source: 'resource', detail: `model ${model.file?.bytes || 'unknown'} bytes; kv ${catalog?.resource?.kv_bytes || 'unknown'} bytes` },
+      { source: 'resource', detail: `model ${model.file?.bytes || 'unknown'} bytes; kv ${catalog?.resource?.kv_bytes || 'unknown'} bytes (attention KV only; hybrid recurrent state not yet sized)` },
+      { source: 'engine_gate', detail: `architecture "${requiredFamily}" admitted=${admitted} by ${admission.source}` },
     ],
-    requires: canActivate ? ['explicit selection', 'provider gate at load', 'single runtime ownership'] : ['missing assets'],
-    notes: 'Selecting this route switches the token source only. It grants no Authority and no capability; tool calls still pass through invoke() -> assignment gate -> Authority -> Resource Admission.',
+    requires: canActivate
+      ? ['explicit selection', 'engine health and identity gate at load', `engine admits architecture ${requiredFamily}`]
+      : ['Covert Engine qwen35 architecture admission (engine adaptation)', 'engine health and identity gate at load'],
+    notes: 'The Covert Engine is the only authorized inference runtime; this route changes which MODEL it serves, never who serves it. Selecting it grants no Authority and no capability: tool calls still pass through invoke() -> assignment gate -> Authority -> Resource Admission.',
   };
 }
 
@@ -545,12 +604,15 @@ async function discoverModelFiles(routes) {
 
 function recommend(routes, hardware) {
   const runnable = routes.filter((r) => r.can_activate);
-  // R3n: the recommendation order IS the preference order. Qwen3.5-4B is
-  // first because it is the strongest measured resident intelligence for this
-  // workstation (31-33 tok/s on the GTX 1060, and it answered the operator's
-  // own failing conversations correctly). The certified LFM3 route stays
-  // second: it is the ROLLBACK baseline, not the target.
-  const primary = runnable.find((r) => r.route_id === 'qwen35-4b-primary')
+  // R3o: Qwen3.5-4B is the LOCKED primary (operator directive 2026-10-31). The
+  // recommendation names it whenever its ASSETS are present, even when the
+  // engine's architecture gate still blocks serving it. The blocker is
+  // reported in the caveats instead of being hidden by nominating a different
+  // model - naming LFM3 here would be exactly the silent substitution the
+  // directive forbids.
+  const assetComplete = (r) => r && !String(r.status || '').startsWith('MISSING') && r.size_matches_expected !== false;
+  const locked = routes.find((r) => r.route_id === 'qwen35-4b-primary');
+  const primary = (assetComplete(locked) ? locked : null)
     || runnable.find((r) => r.route_id === 'lfm3-certified')
     || runnable.find((r) => r.route_id === 'qwen-covert-certified')
     || runnable.find((r) => r.route_id === 'lfm25-recovery')
@@ -576,34 +638,53 @@ function recommend(routes, hardware) {
   if (primary.license?.requires_acknowledgement) caveats.push(`${primary.license.name}: ${primary.license.commercial_note}`);
   if (primary.resource_fit?.fit === 'TIGHT') caveats.push('Memory fit is tight; expect slower or failed loads under pressure.');
   if (primary.resource_fit?.fit === 'INSUFFICIENT') caveats.push('Measured memory is below the estimated requirement.');
+  if (!primary.can_activate) {
+    caveats.push(
+      `The locked primary is present but not runnable: ${primary.status}`
+      + `${primary.engine_support?.blocker ? ` (${primary.engine_support.blocker})` : ''}.`
+      + ' The defect is in the runtime, not the model; it is reported, not substituted.',
+    );
+  }
   return {
     route_id: primary.route_id,
     label: primary.label,
-    why: `This route has present runtime/model assets (${primary.status}) and is the strongest currently available local option.`,
+    why: primary.can_activate
+      ? `This route has present runtime/model assets (${primary.status}) and is the strongest currently available local option.`
+      : `The locked primary has present runtime/model assets (${primary.status}) but the engine cannot serve it yet; it is still the target and the blocker is reported below.`,
     confidence: (primary.route_id === 'lfm3-certified' || primary.route_id === 'qwen35-4b-primary') ? 0.9 : 0.75,
+    activation_state: primary.can_activate ? 'RUNNABLE' : 'BLOCKED',
     license_ack_required: !!primary.license?.requires_acknowledgement,
     caveats,
-    next_actions: [
-      'Review the license and resource evidence; selection does not install or download anything.',
-      `Select the route explicitly. A restart is required before it can be used.`,
-    ],
+    next_actions: primary.can_activate
+      ? [
+        'Review the license and resource evidence; selection does not install or download anything.',
+        `Select the route explicitly. A restart is required before it can be used.`,
+      ]
+      : [
+        'Do not substitute another model: correct the engine-side blocker and re-run discovery.',
+        'The recovery route stays selectable BY HAND; automatic substitution is disabled.',
+      ],
   };
 }
 
 function fallbackFor(routes) {
-  const runnable = routes.filter((r) => r.can_activate);
-  const chain = [];
-  // R3n: the certified LFM3 route is the ROLLBACK baseline for the new
-  // primary, so it heads the chain. The chain is ordered by "how far from the
-  // operator's intent each step is", not by convenience.
-  for (const id of ['lfm3-certified', 'qwen-covert-certified', 'lfm25-recovery']) {
-    if (runnable.some((r) => r.route_id === id)) chain.push(id);
-  }
+  // R3o (operator directive 2026-10-31): AUTOMATIC MODEL FALLBACK IS DISABLED.
+  //
+  // Qwen3.5-4B is locked. If the engine cannot serve it, the failure is
+  // reported and the defect is corrected - the Resident never silently reverts
+  // to another model. The certified LFM3 route and the other Covert routes
+  // stay in the route list with their assets intact and remain explicitly
+  // selectable BY HAND as recovery artifacts.
+  const recovery = routes
+    .filter((r) => r.kind === 'local_recovery' || r.kind === 'local_fallback')
+    .map((r) => r.route_id);
   return {
-    chain,
-    status: chain.length ? 'CONFIGURED_NOT_LIVE_TESTED' : 'NO_RUNNABLE_FALLBACK',
-    live_test_required: true,
-    note: 'A configured fallback is not a tested fallback. The first-run acceptance must exercise it before it is claimed.',
+    chain: [],
+    status: 'DISABLED_BY_POLICY',
+    live_test_required: false,
+    automatic_model_substitution: false,
+    manual_recovery_routes: recovery,
+    note: 'Automatic model fallback is disabled by operator directive (2026-10-31). A model failure is REPORTED, not substituted. The recovery routes keep their assets intact and can still be chosen explicitly by hand.',
   };
 }
 
@@ -635,14 +716,15 @@ export async function refreshModelProfile({ hardware: stageHardware = null, aiTo
   }
   const hardware = normalizeHardware(hwSource);
   const pathRuntime = await pathWhich('covert-engine-lfm3.exe');
+  const admission = await engineAdmission();
   const routes = [
-    buildLlamaRoute({
+    buildQwen35Route({
       id: 'qwen35-4b-primary',
-      label: 'Qwen3.5 4B Q4_K_M on the llama.cpp Vulkan runtime (Apache-2.0)',
+      label: 'Qwen3.5 4B Q4_K_M on the Covert Engine (Apache-2.0) — locked primary',
       kind: 'local_primary',
       catalogId: 'qwen3.5-4b-q4_k_m',
       modelCandidates: modelCandidatesQwen35(),
-      runtimeCandidates: llamaRuntimeCandidates(),
+      admission,
       hardware,
     }),
     buildLfm3Route(hardware, pathRuntime),
