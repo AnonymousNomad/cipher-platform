@@ -484,9 +484,25 @@ console.log('Resident loop battery');
     );
     check('a false scope refusal is corrected, not published', !/outside the authorized/i.test(out3.reply));
     check('the in-scope path is read instead of refused', invoke3.calls.length === 1 && invoke3.calls[0].args.path === existing);
+
+    // (d) the model asked the OPERATOR to confirm a path the runtime resolves.
+    const chat4 = fakeChat([
+      'I cannot read files directly from your local filesystem because I do not have access to your physical machine\'s disk. To proceed, please confirm: are these files actually located inside the home?',
+      `{"tool":"fs_read","args":{"path":"${existing}"}}`,
+      'It records an instance id.',
+    ]);
+    const invoke4 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: '{}' }, authority: { class: 0 } });
+    const out4 = await residentTurn(
+      `Read ${existing} inside your Cipher home directory and tell me what it records.`,
+      opts(chat4, invoke4, { legalTools: withRead }),
+    );
+    check('a confirmation the runtime can answer is not bounced to the operator', !/please confirm/i.test(out4.reply));
+    check('the named path is read without asking the operator', invoke4.calls.length === 1 && invoke4.calls[0].args.path === existing);
   } else {
     check('a false scope refusal is corrected, not published (skipped: no fixture in the home)', true);
     check('the in-scope path is read instead of refused (skipped: no fixture in the home)', true);
+    check('a confirmation the runtime can answer is not bounced (skipped: no fixture in the home)', true);
+    check('the named path is read without asking the operator (skipped: no fixture in the home)', true);
   }
 }
 

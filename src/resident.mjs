@@ -1509,6 +1509,9 @@ export async function residentTurn(message, opts = {}) {
   // R3p: a scope refusal the runtime can refute (the path IS inside the
   // home). One bounded correction, spent at most once per turn.
   let pushedScopeCorrection = false;
+  // R3p: a confirmation request the runtime can answer itself. One bounded
+  // correction, spent at most once per turn.
+  let pushedConfirmCorrection = false;
   // R3f: when the runtime DISCARDS a reply, the reply itself is evidence.
   //
   // The operator-facing text stays the failure notice - the discarded wording is
@@ -2500,6 +2503,68 @@ export async function residentTurn(message, opts = {}) {
               `Your scope belief is wrong: "${inScope.rel}" resolves to ${inScope.abs}, which IS inside your authorized read roots `
               + '(the Cipher home directory). A relative path resolves under the home, and a class-0 read needs no approval. '
               + `Call {"tool":"fs_read","args":{"path":"${inScope.rel}"}} now and report what the tool returns.`,
+          });
+          continue;
+        }
+      }
+
+      // ---- R3p: a confirmation the runtime can answer itself -----------------
+      //
+      // MEASURED (live Qwen3.5-4B, frozen v5 suite): research-senses-edition
+      // came back with
+      //
+      //   "I cannot read files directly from your local filesystem (e.g.
+      //    `state/senses.json`) because I do not have access to your physical
+      //    machine's disk. ... To proceed, please confirm: 1. Are these files
+      //    actually located inside the `...\\state\\` directory? 2. If yes, I
+      //    will read them immediately ..."
+      //
+      // The operator asked a question about files in the resident's OWN home.
+      // The runtime knows where those files are - it just read them in the
+      // previous run - so bouncing the question back to the operator makes
+      // the resident useless for exactly the work it exists to do.
+      //
+      // The runtime resolves what it can: the paths the OPERATOR named are
+      // checked against the home with the same containment law the
+      // capability uses, and only those that demonstrably exist there are
+      // named back. The model is not forced - it is told the truth, once,
+      // and it still decides.
+      const CONFIRM_REQUEST = /\b(?:please\s+confirm|can\s+you\s+confirm|confirm\s+(?:the|whether|if)|provide\s+the\s+(?:exact\s+)?(?:path|file\s+location)|are\s+these\s+files|where\s+(?:is|are)\s+(?:these|the)\s+files)\b/i;
+      const PHYSICAL_ACCESS_CLAIM = /\b(?:do\s+not|don't|cannot|can\s+not|can't)\s+have\s+access\s+to\s+(?:your|the)\s+(?:physical|local)\b/i;
+      const asksOperator = CONFIRM_REQUEST.test(cleanReply) || PHYSICAL_ACCESS_CLAIM.test(cleanReply);
+      if (asksOperator
+        && toolCalls.length === 0
+        && /\b(?:read|open|list|inspect|check|show)\b/i.test(String(raw || ''))
+        && !pushedConfirmCorrection
+        && corrections < maxCorrections
+        && budgetConsumed < maxTools) {
+        const known = [];
+        for (const candidate of mentionedPaths(String(raw || ''))) {
+          let abs = null;
+          try {
+            abs = resolveInside([CIPHER_HOME], candidate);
+          } catch {
+            abs = null;
+          }
+          if (!abs) continue;
+          try {
+            if (!fs.existsSync(abs)) continue;
+          } catch {
+            continue;
+          }
+          known.push({ rel: candidate, abs });
+          if (known.length >= 3) break;
+        }
+        if (known.length) {
+          pushedConfirmCorrection = true;
+          corrections += 1;
+          messages.push({ role: 'assistant', content: r.reply });
+          messages.push({
+            role: 'user',
+            content:
+              'You do not need the operator to confirm this: the runtime resolves it. '
+              + known.map((k) => `"${k.rel}" is inside your Cipher home directory at ${k.abs}`).join('; ')
+              + '. Read them with fs_read - one call per file, as one JSON object each - and report what the tool returns.',
           });
           continue;
         }
