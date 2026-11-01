@@ -419,25 +419,59 @@ async function tick() {
       return;
     }
 
-    // We own the engine on the port.
+    // The engine's OWN verdict that it must be reset. It reports a fatal
+    // session phase (INVALID_REQUIRES_RESET / CLOSED). This is the engine
+    // saying so, not the supervisor guessing, so it recycles immediately.
+    if (probe.fatal) {
+      const r = recycleEngine('FATAL_SESSION_PHASE');
+      state = { ...state, reason: r.ok ? 'ENGINE_FATAL_PHASE — recycled' : `ENGINE_FATAL_PHASE — ${r.reason}`, busy_since: null, phase: null, restarts: state.restarts + (r.ok ? 1 : 0) };
+      schedule();
+      return;
+    }
+
+    // ACTIVE is the engine's in-flight session phase: it is ALIVE WORK.
+    //
+    // MEASURED (live Qwen3.5-4B through the certified Covert Engine): the
+    // engine answers GET /v1/system in 4-103 ms WHILE it is generating, so a
+    // busy engine is provably responsive - the supervisor reached it to hear
+    // the phase.
+    //
+    // MEASURED (frozen v5 acceptance run 9): the acceptance suite keeps the
+    // engine's single Engine-owned session ACTIVE almost continuously - the
+    // measured gap between cases is ~0.1 s, far shorter than the 4 s poll -
+    // so a wall-clock busy timer never resets. The old ceiling therefore
+    // killed a HEALTHY, WORKING engine about 15 minutes into the run. The
+    // engine was terminated at 08:54:38Z, 11 seconds inside the predicted
+    // 15-minute mark (the busy period opened at 08:39:49Z with run 8), and
+    // every remaining case failed with ENGINE_UNAVAILABLE in 0.7 s: the suite
+    // went from 25/28 to 15/28.
+    //
+    // A busy engine is not recycled. It is doing the operator's work, and
+    // killing it destroys that work. The ways out are unchanged:
+    //   - the engine's own FATAL phase recycles immediately (above);
+    //   - a probe that CANNOT reach the engine is the wedge path, and
+    //     recycles after WEDGE_GRACE_MS.
+    // The busy duration is still measured and published, so a genuinely stuck
+    // engine is VISIBLE to the operator even though it is never guessed at.
     if (probe.busy) {
       const busySince = state.busy_since || Date.now();
       const busyMs = Date.now() - busySince;
-      if (busyMs > BUSY_GRACE_MS) {
-        const r = recycleEngine('BUSY_TIMEOUT');
-        state = { ...state, reason: r.ok ? 'ENGINE_BUSY_TOO_LONG — recycled' : `ENGINE_BUSY_TOO_LONG — ${r.reason}`, busy_since: null, phase: null, restarts: state.restarts + (r.ok ? 1 : 0) };
-      } else {
-        state = {
-          ...state,
-          running: true,
-          ready: false,
-          reason: 'BUSY — inference in flight',
-          phase: probe.phase,
-          busy: true,
-          busy_since: busySince,
-          wedge_since: null,
-        };
-      }
+      // BUSY_GRACE_MS no longer decides a KILL. It marks when the busy state
+      // becomes worth naming out loud, so a genuinely stuck engine is visible
+      // to the operator without the supervisor guessing at it.
+      const long = busyMs > BUSY_GRACE_MS;
+      state = {
+        ...state,
+        running: true,
+        ready: false,
+        reason: long
+          ? `BUSY — inference in flight for ${Math.round(busyMs / 1000)}s (engine still responsive; not recycled)`
+          : `BUSY — inference in flight for ${Math.round(busyMs / 1000)}s`,
+        phase: probe.phase,
+        busy: true,
+        busy_since: busySince,
+        wedge_since: null,
+      };
       schedule();
       return;
     }

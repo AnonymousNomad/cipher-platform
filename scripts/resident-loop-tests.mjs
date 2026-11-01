@@ -635,6 +635,29 @@ console.log('Resident loop battery');
   );
   check('an absence a not-found read measured is published, not corrected', invoke13.calls.length === 1);
   check('the tool-backed absence reaches the operator', out13.reply.includes('does not exist'));
+
+  // (l) a bare trailing tool call after a statement of FACT stays prose.
+  //
+  // MEASURED (live Qwen3.5-4B, frozen v5 suite run 8, build-broken-script):
+  // the model read the `fixtures` directory and then wrote a bare tool call
+  // after a statement of fact. The intent and the arguments were right, and
+  // the operator received a raw tool-call blob as the answer.
+  //
+  // It is still NOT executed, deliberately. This shape is structurally
+  // identical to an accidental blob - "The laptop is fine.
+  // {"tool":"device_state","args":{}}" is the same shape - so no reliable
+  // discriminator exists, and prose must not be able to smuggle an action
+  // past the reader. The cost is a documented flake in one
+  // build-troubleshooting case, not a weaker rule.
+  const chat14 = fakeChat([
+    'The `fixtures` directory exists and contains a subdirectory named `broken-build`.\n\n{"tool":"fs_read","args":{"path":"fixtures/broken-build/package.json"}}',
+  ]);
+  const invoke14 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: '{}' }, authority: { class: 0 } });
+  await residentTurn(
+    'Read the package.json in the broken build fixture directory.',
+    opts(chat14, invoke14, { legalTools: withRead }),
+  );
+  check('a bare trailing tool call after a statement of fact stays prose', invoke14.calls.length === 0);
 }
 
 console.log(`resident-loop-tests: ${passed} passed, ${failed} failed`);

@@ -2566,7 +2566,8 @@ export async function residentTurn(message, opts = {}) {
             `You presented the contents of "${contentClaim.path}", but no tool result in this turn produced them. `
             + `Read it now with {"tool":"fs_read","args":{"path":"${contentClaim.path}"}} and report exactly what the tool returns. `
             + 'If the read fails, say the file is not there. '
-            + 'Then answer the operator\'s WHOLE question, including the parts you already measured - not just this one file. '
+            + `The operator asked: "${String(raw || '').slice(0, 400)}" `
+            + 'Answer EVERY part of that, including the parts you already measured - not just this one file. '
             + 'Never present contents that no tool produced.',
         });
         continue;

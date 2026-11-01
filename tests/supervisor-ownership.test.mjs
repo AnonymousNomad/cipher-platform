@@ -286,6 +286,35 @@ test('SUPERVISOR OWNERSHIP: there is exactly one kill path and it targets the ow
   assert.match(src, /NOT_OWNED_BY_THIS_SUPERVISOR/, 'the refusal must be recorded');
 });
 
+// ---- the busy rule, as a structural guard -----------------------------------
+//
+// MEASURED (live Qwen3.5-4B through the certified Covert Engine): the engine
+// answers GET /v1/system in 4-103 ms WHILE it is generating, so a busy engine
+// is provably responsive.
+//
+// MEASURED (frozen v5 acceptance run 9): the acceptance suite keeps the
+// engine's single Engine-owned session ACTIVE almost continuously - the
+// measured gap between cases is ~0.1 s, far shorter than the 4 s poll - so a
+// wall-clock busy timer never resets. The old ceiling killed that HEALTHY,
+// WORKING engine about 15 minutes into the run (terminated 11 seconds inside
+// the predicted mark) and every remaining case failed with ENGINE_UNAVAILABLE
+// in 0.7 s: the suite went from 25/28 to 15/28.
+//
+// A busy engine is doing the operator's work. It is never recycled on a
+// timer. The ways out are the engine's OWN fatal phase and a probe that
+// cannot reach it at all.
+test('SUPERVISOR OWNERSHIP: a busy engine is never recycled on a wall clock', () => {
+  const src = fs.readFileSync(path.join(REPO, 'src', 'engine', 'supervisor.mjs'), 'utf8');
+  assert.doesNotMatch(src, /BUSY_TIMEOUT/, 'a busy engine must not be killed by a timer');
+  assert.doesNotMatch(
+    src,
+    /busyMs\s*>\s*BUSY_GRACE_MS[\s\S]{0,240}?recycleEngine/i,
+    'the busy grace must never decide a kill',
+  );
+  assert.match(src, /FATAL_SESSION_PHASE/, "the engine's own fatal phase must still recycle it");
+  assert.match(src, /WEDGE_TIMEOUT/, 'an engine the probe cannot reach must still be recycled');
+});
+
 // ---- negative scenarios (isolated) ----------------------------------------
 test('SUPERVISOR OWNERSHIP: graceful shutdown does not terminate an adopted engine', async () => {
   const { result } = await scenario('foreign-graceful-shutdown', NEW_SUPERVISOR);

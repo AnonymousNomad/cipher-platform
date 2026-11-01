@@ -222,6 +222,24 @@ export function recoverEmbeddedIntent(reply, legal) {
     const first = found[0];
     // The model's own words must commit to the action, and must not refuse
     // it. Anything else leaves the reply exactly as it was.
+    //
+    // MEASURED (live Qwen3.5-4B, frozen v5 suite run 8, build-broken-script)
+    // and NOT recovered: the model read the `fixtures` directory and then
+    // wrote a bare trailing tool call after a statement of fact - "The
+    // `fixtures` directory exists and contains a subdirectory named
+    // `broken-build`." - with no commitment verb. The intent and the
+    // arguments were right, and the operator received a raw tool-call blob
+    // as the answer.
+    //
+    // It is still not recovered, DELIBERATELY. The original red says a
+    // tool-call object in prose is not a call unless the model's own words
+    // commit to it, and that is a safety property: prose must not be able to
+    // smuggle an action past the reader. The statement-of-fact shape and an
+    // accidental blob are structurally identical - "The laptop is fine.
+    // {"tool":"device_state","args":{}}" is the same shape - so no reliable
+    // discriminator exists, and the strict rule is the safe one. The
+    // consequence is a documented flake in one build-troubleshooting case,
+    // not a change to what prose is allowed to do.
     const verdict = commitmentVerdict(text.slice(0, first.start));
     if (!verdict.ok) return null;
     return { kind: 'tool', normalized: first.norm, parsed: first.obj, adapter: 'embedded-tool-after-prose' };
