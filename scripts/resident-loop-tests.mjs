@@ -3,6 +3,8 @@
 // and projection are exercised once against the real machine.
 
 import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   residentTurn,
   buildProjection,
@@ -378,6 +380,114 @@ console.log('Resident loop battery');
   const approxTokens = Math.ceil(live.projection.text.length / 3.6);
   console.log('  info  live projection ≈ tokens:', approxTokens, 'chars:', live.projection.text.length);
   check('live projection fits an 8k context with room to answer', approxTokens < 4500, String(approxTokens));
+}
+
+// 19. R3p: the intent the resident used to discard.
+//
+// MEASURED (live Qwen3.5-4B through the certified Covert Engine, frozen v5
+// suite): four of the five failing cases had the model state a CORRECT tool
+// and CORRECT arguments in a reply the runtime threw away - after prose, in
+// a markdown fence, or declared in a sentence - and the fifth had the model
+// assert that a file which EXISTS does not exist, without measuring it.
+//
+// The strict parser must still refuse prose that merely MENTIONS a call, and
+// a refusal must never become an executable intent. Both halves are pinned.
+{
+  const withRead = [...legalTools, { name: 'fs_read', class: 0 }];
+
+  const embedded = parseToolMessage(
+    'I cannot read files directly from your local filesystem. Let me attempt to read them using the `fs_read` tool.\n\n{"tool":"fs_read","args":{"path":"state/senses.json"}}',
+    withRead,
+  );
+  check('a committed intent after prose is recovered', embedded.kind === 'tool' && embedded.normalized.ok === true && embedded.normalized.tool === 'fs_read');
+  check('the recovered intent keeps its arguments', embedded.normalized.args.path === 'state/senses.json');
+
+  const fenced = parseToolMessage(
+    'I will attempt to read them using `fs_read` with the relative paths.\n\n```json\n{"tool":"fs_read","args":{"path":"state/edition.json"}}\n```',
+    withRead,
+  );
+  check('a committed intent in a fence after prose is recovered', fenced.kind === 'tool' && fenced.normalized.ok === true);
+
+  const refused = parseToolMessage('I will not call the tool: {"tool":"fs_read","args":{"path":"state/edition.json"}}', withRead);
+  check('a refusal never becomes an executable intent', refused.kind === 'answer');
+
+  const merelyMentioned = parseToolMessage('The laptop is fine. {"tool":"fs_read","args":{"path":"x"}}', withRead);
+  check('prose that merely mentions a call is still not executed', merelyMentioned.kind === 'answer');
+
+  const suggested = parseToolMessage('Here is what you could run: {"tool":"fs_read","args":{"path":"x"}}', withRead);
+  check('a call suggested to the operator is not executed', suggested.kind === 'answer');
+
+  const declared = parseToolMessage(
+    'I cannot answer this yet. I have not read the contents of `fixtures/broken-build/package.json`.\n\nCall `fs_read` with `{"path":"fixtures/broken-build/package.json"}` to provide the evidence.',
+    withRead,
+  );
+  check('a call declared in prose is recovered', declared.kind === 'tool' && declared.normalized.ok === true && declared.normalized.tool === 'fs_read');
+  check('the declared call keeps its path', declared.normalized.args.path === 'fixtures/broken-build/package.json');
+}
+
+// 20. R3p: a promise of work is not the answer, and an unmeasured existence
+// claim is not a fact.
+{
+  const withRead = [...legalTools, { name: 'fs_read', class: 0 }];
+
+  // (a) the model read the first file and then PROMISED the second read.
+  const chat = fakeChat([
+    '{"tool":"fs_read","args":{"path":"state/identity.json"}}',
+    'Instance ID: `abc`.\n\nI did not read `state/edition.json` yet. I will read it next to identify the installer.',
+    '{"tool":"fs_read","args":{"path":"state/edition.json"}}',
+    'The instance id is abc and the installer was operator.',
+  ]);
+  const invoke = fakeInvoke({ ok: true, name: 'fs_read', result: { text: '{}' }, authority: { class: 0 } });
+  const out = await residentTurn(
+    'Read state/identity.json and state/edition.json inside your Cipher home directory and tell me both.',
+    opts(chat, invoke, { legalTools: withRead }),
+  );
+  check('a promised second read is executed rather than published', invoke.calls.length === 2 && invoke.calls[1].args.path === 'state/edition.json');
+  check('the promise itself is never the answer', !out.reply.includes('I will read it next'));
+  check('the turn ends with the real answer', out.reply.includes('operator'));
+
+  // (b) the model declared that an existing file does not exist, measuring
+  // nothing at all.
+  const chat2 = fakeChat([
+    'I cannot read the file `state/followup.json` because the file does not exist in the Cipher home directory.',
+    '{"tool":"fs_read","args":{"path":"state/followup.json"}}',
+    'The codename is harborlight.',
+  ]);
+  const invoke2 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: '{"codename":"harborlight"}' }, authority: { class: 0 } });
+  const out2 = await residentTurn(
+    'Read the file state/followup.json inside your Cipher home directory and tell me the codename it records.',
+    opts(chat2, invoke2, { legalTools: withRead }),
+  );
+  check('an unmeasured absence claim is not published as fact', !/does not exist/i.test(out2.reply));
+  check('the file is read instead of declared absent', invoke2.calls.length === 1 && invoke2.calls[0].args.path === 'state/followup.json');
+  check('the measured value reaches the operator', out2.reply.includes('harborlight'));
+
+  // (c) the model refused a path that IS inside the home, on a false scope
+  // belief. Scope is the runtime's, so the runtime checks it.
+  const candidates = ['identity/identity.json', 'state/senses.json', 'state/edition.json', 'memory/self.jsonl'];
+  let existing = null;
+  for (const c of candidates) {
+    try {
+      if (fs.existsSync(path.join(CIPHER_HOME, ...c.split('/')))) { existing = c; break; }
+    } catch { /* keep looking */ }
+  }
+  if (existing) {
+    const chat3 = fakeChat([
+      `I cannot read the contents of \`${existing}\` directly because that path is outside the authorized \`WRITE ROOTS\` and \`READ ROOTS\` defined for this session.`,
+      `{"tool":"fs_read","args":{"path":"${existing}"}}`,
+      'It records an instance id.',
+    ]);
+    const invoke3 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: '{}' }, authority: { class: 0 } });
+    const out3 = await residentTurn(
+      `Read ${existing} inside your Cipher home directory and tell me what it records.`,
+      opts(chat3, invoke3, { legalTools: withRead }),
+    );
+    check('a false scope refusal is corrected, not published', !/outside the authorized/i.test(out3.reply));
+    check('the in-scope path is read instead of refused', invoke3.calls.length === 1 && invoke3.calls[0].args.path === existing);
+  } else {
+    check('a false scope refusal is corrected, not published (skipped: no fixture in the home)', true);
+    check('the in-scope path is read instead of refused (skipped: no fixture in the home)', true);
+  }
 }
 
 console.log(`resident-loop-tests: ${passed} passed, ${failed} failed`);

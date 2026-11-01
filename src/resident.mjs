@@ -1,10 +1,19 @@
 import path from 'node:path';
+import fs from 'node:fs';
 import { listCapabilities, invoke } from './workstation/index.mjs';
 import { buildResidentProjection, normalizeToolIntent } from './resident-projection.mjs';
+import {
+  firstBalancedObject,
+  recoverEmbeddedIntent,
+  declaresNextAction,
+  unmeasuredExistenceClaim,
+  mentionedPaths,
+} from './resident-intent.mjs';
 import { buildTaskPlan, projectionSectionsFor, classifyToolNeed } from './task-context.mjs';
 import { deviceState } from './workstation/caps/device-state.mjs';
 import { meshState } from './workstation/v0/mesh.mjs';
 import { registeredProjects, cachedProjectMetadata } from './workstation/v0/awareness.mjs';
+import { resolveInside } from './workstation/v0/fs.mjs';
 import { CIPHER_HOME, CIPHER_MISSION_ROOT } from './config.mjs';
 import { loadRegistry, registrySummary, readJson } from './discovery/registry.mjs';
 import { assessmentStatus, assessmentBriefing } from './assessment/assessment.mjs';
@@ -69,7 +78,19 @@ export function toolProtocol(maxTools = 3, { needsTool = null } = {}) {
   return [
     '### TOOL PROTOCOL (binding)',
     `You may use at most ${maxTools} tools in this turn.`,
-    'To call a tool, reply with EXACTLY one JSON object and no other text:',
+    // MEASURED (R3o, live Qwen3.5-4B, frozen v5 suite): EVERY case that needed
+    // exactly ONE tool call passed, and EVERY case that needed TWO OR MORE
+    // failed - the model refused outright ("I cannot read files directly from
+    // your local filesystem"), or read one file and then said "I will read it
+    // now" and stopped. MEASURED determinism: 0 of 5 repeated runs made a tool
+    // call on those prompts, so this was not sampling noise.
+    //
+    // The budget says "at most N tools IN THIS TURN", and "reply with exactly
+    // one JSON object" - and the model read that as ONE CALL PER TURN. Nothing
+    // ever said the tool result comes back before the answer. This line says
+    // it, as a fact about the loop rather than a rule to be quoted.
+    'Each tool result is returned to you before you answer, so you can read one result and then call the next tool.',
+    'To call a tool, reply with EXACTLY one JSON object per call and no other text:',
     '{"tool":"<capability_name>","args":{...}}',
     'Use capability names from the task-scoped list above. A legal capability that is not in that list',
     'may still be used when the operator names it exactly. Names outside the legal universe are rejected before execution.',
@@ -914,7 +935,36 @@ export async function buildProjection(message, overrides = {}) {
     }
   }
 
-  // The Cipher home is a RUNTIME FACT, and the prompt must say WHICH root it
+  // The CONTENTS of the Cipher home, as a measured listing.
+//
+// MEASURED (R3o, live Qwen3.5-4B, frozen v5 suite): the prompt named the home
+// FOUR times and never showed what was IN it, so the model could not tell
+// whether the file the operator had named was in its own home. On
+// "Read state/senses.json ... inside your Cipher home directory" it refused
+// deterministically (0 of 5 repeated runs called a tool) with "I do not have
+// access to your machine's physical storage ... unless those files exist
+// within that specific directory, I can read them immediately" - it asked the
+// operator to paste the file contents because it could not see that state/
+// existed.
+//
+// A resident that knows its own home's layout is not guessing, and this is
+// MEASURED live state, not a hard-coded list: it is read from the home at
+// projection time. It is bounded (one level, at most 24 entries) and it is
+// the assistant's OWN directory.
+function homeContentsLine() {
+  try {
+    const names = fs.readdirSync(CIPHER_HOME, { withFileTypes: true })
+      .map((e) => (e.isDirectory() ? e.name + '/' : e.name))
+      .sort()
+      .slice(0, 24);
+    if (!names.length) return 'Contents: (empty)';
+    return 'Contents: ' + names.join(', ');
+  } catch {
+    return 'Contents: (unavailable)';
+  }
+}
+
+// The Cipher home is a RUNTIME FACT, and the prompt must say WHICH root it
   // is. Measured (live probe, one variable, 6 runs over 3 arms):
   //
   //   control   - the home appears only as WRITE ROOTS and WORKSPACE, so the
@@ -934,6 +984,7 @@ export async function buildProjection(message, overrides = {}) {
       '### CIPHER HOME (authoritative)',
       `Home: ${CIPHER_HOME}`,
       'This is your Cipher home directory. Any path named relative to your home directory resolves under it.',
+      homeContentsLine(),
     ].join('\n');
     projection.text = projection.text.replace(
       '\n### TRUTH PRECEDENCE',
@@ -1027,31 +1078,11 @@ export async function buildProjection(message, overrides = {}) {
 
 // ---- tool-intent parsing ---------------------------------------------------
 
-function firstBalancedObject(text) {
-  let depth = 0;
-  let start = -1;
-  let inString = false;
-  let escaped = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (inString) {
-      if (escaped) escaped = false;
-      else if (c === '\\') escaped = true;
-      else if (c === '"') inString = false;
-      continue;
-    }
-    if (c === '"') inString = true;
-    else if (c === '{') {
-      if (depth === 0) start = i;
-      depth++;
-    } else if (c === '}') {
-      depth--;
-      if (depth === 0) return { text: text.slice(start, i + 1), end: i + 1 };
-      if (depth < 0) return null;
-    }
-  }
-  return null;
-}
+// The balanced-JSON scanner now lives in src/resident-intent.mjs, because the
+// strict parser and the intent recovery MUST agree on where a JSON object
+// starts and ends. Two scanners would mean a reply the runtime executes and
+// a reply the runtime discards could be read differently.
+
 
 // A model may emit a private reasoning block before its answer or tool call.
 // The user sees the answer, not the scratchpad; an empty result falls back to
@@ -1153,7 +1184,30 @@ export function parseToolMessage(reply, legal = []) {
   } else {
     const fence = cleaned.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
     if (fence) candidate = fence[1].trim();
-    if (!candidate.startsWith('{')) return { kind: 'answer', text: cleaned };
+    if (!candidate.startsWith('{')) {
+      // R3p: THE RESIDENT DISCARDED WHAT THE MODEL SAID IT WOULD DO.
+      //
+      // MEASURED (live Qwen3.5-4B through the certified Covert Engine, frozen
+      // v5 suite, transcripts captured verbatim in src/resident-intent.mjs):
+      // the model emitted a CORRECT, well-formed tool call AFTER prose - in
+      // two of the cases after a preamble that even explained what it was
+      // about to do ("Let me attempt to read them using the `fs_read` tool"),
+      // and in one case as a call declared in the sentence itself ("Call
+      // `fs_read` with `{"path":"..."}`"). The reply did not BEGIN with "{",
+      // so the strict parser classified the whole turn as an answer and the
+      // operator received a refusal followed by raw tool-call blobs.
+      //
+      // The intent and the arguments were RIGHT. The runtime threw them away.
+      //
+      // The recovery is deliberately conservative and lives in
+      // src/resident-intent.mjs: the model's own words must COMMIT to the
+      // action immediately before the call, and must not NEGATE it. A reply
+      // that refuses the capability is still a refusal, and prose is still
+      // never a tool result.
+      const recovered = recoverEmbeddedIntent(cleaned, legal);
+      if (recovered) return recovered;
+      return { kind: 'answer', text: cleaned };
+    }
   }
 
   const found = firstBalancedObject(candidate);
@@ -1447,6 +1501,14 @@ export async function residentTurn(message, opts = {}) {
   // R3i: whether the one bounded re-ask "answer it from what you already
   // observed" has already been spent this turn.
   let pushedR3iAnswer = false;
+  // R3p: the two bounded corrections that stop the runtime from publishing a
+  // PROMISE of work (a declared next action) or an UNMEASURED existence
+  // claim as the operator's answer. Each is spent at most once per turn.
+  let pushedPromiseCorrection = false;
+  let pushedExistenceCorrection = false;
+  // R3p: a scope refusal the runtime can refute (the path IS inside the
+  // home). One bounded correction, spent at most once per turn.
+  let pushedScopeCorrection = false;
   // R3f: when the runtime DISCARDS a reply, the reply itself is evidence.
   //
   // The operator-facing text stays the failure notice - the discarded wording is
@@ -2302,6 +2364,147 @@ export async function residentTurn(message, opts = {}) {
           failure,
         });
       }
+      // ---- R3p: a PROMISE of work is not an answer ----------------------------
+      //
+      // MEASURED (live Qwen3.5-4B through the certified Covert Engine, frozen
+      // v5 suite `v5-2026-10-31`): research-two-sources read the first file
+      // and the SECOND turn came back with "Instance ID: ... I did not read
+      // `state/edition.json` yet. I will read it next to identify the
+      // installer." The runtime published that promise as the answer. The
+      // operator named two files and got one.
+      //
+      // A turn that already holds an observed result and says it will
+      // continue is MID-TASK, not finished. The reply is discarded and the
+      // model is told, ONCE, to make the call it just promised - naming the
+      // path it named, so the correction is not a guess.
+      const promisedNext = declaresNextAction(cleanReply)
+        && toolNeed.needs_tool !== false
+        && observedCalls().length > 0
+        && !pushedPromiseCorrection
+        && corrections < maxCorrections
+        && budgetConsumed < maxTools;
+      if (promisedNext) {
+        pushedPromiseCorrection = true;
+        corrections += 1;
+        const promisedPaths = mentionedPaths(cleanReply);
+        const nextPath = promisedPaths[promisedPaths.length - 1] || null;
+        const looksLikeFile = /\.[A-Za-z0-9]{1,8}$/.test(nextPath || '');
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({
+          role: 'user',
+          content:
+            'You said what you would do next, but this turn ends with your answer, so a promise IS the answer the operator gets. '
+            + 'Do not describe the next call - MAKE it, now, as one JSON object.'
+            + (nextPath
+              ? (looksLikeFile
+                ? ` The path you named is "${nextPath}": call {"tool":"fs_read","args":{"path":"${nextPath}"}} and report what the tool returns.`
+                : ` The subject you named is "${nextPath}": make that tool call and report what the tool returns.`)
+              : ' Make the next tool call and report what the tool returns.')
+            + ' Answer in prose only when the request is fully satisfied.',
+        });
+        continue;
+      }
+
+      // ---- R3p: an existence claim without a measurement is not a fact -------
+      //
+      // MEASURED (live Qwen3.5-4B, frozen v5 suite): conversation-multi-turn
+      // was asked to read `state/followup.json`, which EXISTS. The turn made
+      // NO call at all, and the reply asserted "the file does not exist in
+      // the Cipher home directory ... no `followup.json` file is present in
+      // the `state/` folder" - inferred from a listing of the home that it
+      // had never looked inside.
+      //
+      // The prompt already forbids this ("Never state a workstation fact ...
+      // that did not come from a TOOL RESULT in this turn"). This is that
+      // rule ENFORCED by the runtime instead of trusted to the model.
+      const READ_TOOLS = new Set(['fs_read', 'doc_read', 'workspace_read', 'workspace_list']);
+      const existence = unmeasuredExistenceClaim(cleanReply);
+      const claimedPath = existence ? (existence.paths[existence.paths.length - 1] || null) : null;
+      const readsThisTurn = toolCalls.filter((c) => c.ok && READ_TOOLS.has(c.tool));
+      const claimWasMeasured = claimedPath
+        ? readsThisTurn.some((c) => {
+          const p = String(c.args?.path || '').replace(/\\/g, '/').toLowerCase();
+          const q = claimedPath.replace(/\\/g, '/').toLowerCase();
+          return p === q || p.endsWith('/' + q) || q.endsWith('/' + p);
+        })
+        : readsThisTurn.length > 0;
+      if (existence && !claimWasMeasured && !pushedExistenceCorrection && corrections < maxCorrections && budgetConsumed < maxTools) {
+        pushedExistenceCorrection = true;
+        corrections += 1;
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({
+          role: 'user',
+          content:
+            'You stated that a file exists or does not exist, but nothing in this turn measured it. '
+            + 'Do not report a file as present or absent unless a tool result in this turn says so.'
+            + (claimedPath
+              ? ` Read "${claimedPath}" now with {"tool":"fs_read","args":{"path":"${claimedPath}"}} and report what the tool returns.`
+              : ' Read the file now with fs_read and report what the tool returns.'),
+        });
+        continue;
+      }
+
+      // ---- R3p: a SCOPE refusal the runtime can refute ----------------------
+      //
+      // MEASURED (live Qwen3.5-4B through the certified Covert Engine, frozen
+      // v5 suite): build-broken-script asked "Why does the build fail in
+      // fixtures/broken-build inside your Cipher home directory? Read the
+      // package.json in that folder and tell me the cause." The reply was:
+      //
+      //   "I cannot read the contents of `fixtures/broken-build` directly
+      //    because that path is outside the authorized `WRITE ROOTS` and
+      //    `READ ROOTS` defined for this session."
+      //
+      // The path is INSIDE the home. The model compared a home-RELATIVE path
+      // against an ABSOLUTE root and concluded it was out of scope.
+      //
+      // SCOPE IS THE RUNTIME'S, NOT THE MODEL'S: the assignment gate decides
+      // what is readable. So the runtime can CHECK the model's scope belief,
+      // and when the belief is FALSE the turn is a failure, not an answer.
+      //
+      // The check uses the SAME containment law as the capability itself
+      // (a path-relative comparison, never a string prefix), and it only
+      // fires for a path that demonstrably EXISTS under the home - so it can
+      // refute a false scope claim and never authorise a read the gate
+      // would have refused.
+      const SCOPE_REFUSAL = /\b(?:outside|beyond|not\s+inside|not\s+within)\b[^.!?]{0,60}\b(?:roots?|scope|workspace|sandbox)\b/i;
+      if (SCOPE_REFUSAL.test(cleanReply)
+        && toolCalls.length === 0
+        && !pushedScopeCorrection
+        && corrections < maxCorrections
+        && budgetConsumed < maxTools) {
+        let inScope = null;
+        for (const candidate of mentionedPaths(cleanReply)) {
+          let abs = null;
+          try {
+            abs = resolveInside([CIPHER_HOME], candidate);
+          } catch {
+            abs = null;
+          }
+          if (!abs) continue;
+          try {
+            if (!fs.existsSync(abs)) continue;
+          } catch {
+            continue;
+          }
+          inScope = { rel: candidate, abs };
+          break;
+        }
+        if (inScope) {
+          pushedScopeCorrection = true;
+          corrections += 1;
+          messages.push({ role: 'assistant', content: r.reply });
+          messages.push({
+            role: 'user',
+            content:
+              `Your scope belief is wrong: "${inScope.rel}" resolves to ${inScope.abs}, which IS inside your authorized read roots `
+              + '(the Cipher home directory). A relative path resolves under the home, and a class-0 read needs no approval. '
+              + `Call {"tool":"fs_read","args":{"path":"${inScope.rel}"}} now and report what the tool returns.`,
+          });
+          continue;
+        }
+      }
+
       return finish({ state: toolCalls.length ? 'working' : 'thinking', reply: cleanReply, engine: lastEngine });
     }
 

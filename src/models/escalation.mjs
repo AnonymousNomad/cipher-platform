@@ -108,7 +108,19 @@ export function escalationTiers({ hardware = null, routes = [] } = {}) {
 export function escalationInstruction() {
   return [
     '### ESCALATION (binding)',
-    'If the request needs sustained multi-step work, delegate it with delegate_create instead of pretending you can finish it in this turn.',
+    // MEASURED (R3o, live Qwen3.5-4B, frozen v5 suite): EVERY case that needed
+    // exactly ONE tool call passed, and EVERY case that needed TWO OR MORE
+    // failed - deterministically, 0 of 5 repeated runs making a tool call. The
+    // model read "read these two files and tell me both values" as "sustained
+    // multi-step work", took the delegation branch, found no delegate_create in
+    // its task-scoped list, and refused the operator's request in prose.
+    //
+    // Delegation is for sustained work in a WORKSPACE: a project build, a
+    // multi-file implementation, a long task that will not fit in this turn.
+    // Reading a few files in order to answer the operator's question is not
+    // that, and it is done here, now, with the read capability.
+    'Delegate sustained work in a workspace - a project build, a multi-file implementation - with delegate_create.',
+    'Answering a question by reading a few files is not sustained work: read them with the read capability, then answer.',
     'If the request is outside the capabilities you hold, say so plainly and name the capability or the tier that would be needed.',
     'If the request needs a stronger model than this resident has, say that too. "This needs a tier this workstation does not have" is a correct answer.',
     'Never report a delegated, escalated or partial task as complete. Report it as done only when the result is verified.',
