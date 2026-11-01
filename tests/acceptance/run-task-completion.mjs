@@ -156,6 +156,58 @@ const treeUrl = (p) => pathToFileURL(path.join(TREE, p)).href;
 const { residentTurn } = await import(treeUrl('src/resident.mjs'));
 const { invoke } = await import(treeUrl('src/workstation/index.mjs'));
 
+// The MODEL that served this run.
+//
+// MEASURED (R3o): the report hardcoded `model: 'LFM3-1.7B-Q4_K_M.gguf'`, so a
+// run served by Qwen3.5-4B published a report attributing its score to LFM3.
+// A published artefact that names the WRONG runtime is worse than one that
+// names none: the score then reads as evidence about a model that did not
+// serve it, and a reader cannot tell the difference without re-running.
+//
+// The identity is READ FROM THE LIVE ENGINE's own /v1/system, by the same
+// principle as the tool budget and the completion budget above: the
+// instrument cannot silently drift from the product it measures. If the engine
+// cannot be reached the field is recorded as null WITH the reason - never
+// guessed, and never defaulted to a model that may not have served.
+//
+// This is PROVENANCE. It does not touch a case, a check, the denominator or a
+// threshold: the case set and the grader are unchanged.
+async function engineProvenance() {
+  const out = {
+    model: null,
+    model_sha256: null,
+    model_path: null,
+    engine_build_id: null,
+    engine_arch_family: null,
+    engine_template_source: null,
+    device_canonicality: null,
+    source: 'live engine /v1/system',
+    error: null,
+  };
+  try {
+    const { system } = await import(treeUrl('src/engine/covert-client.mjs'));
+    const s = await system();
+    if (!s || s.ok !== true) {
+      out.error = `ENGINE_UNREACHABLE (${s?.status ?? 'no status'})`;
+      return out;
+    }
+    const e = s.body?.engine || {};
+    const d = s.body?.execution?.device || {};
+    out.model = e.model ?? null;
+    out.model_sha256 = e.model_sha256 ?? null;
+    out.model_path = s.body?.config?.model_path ?? null;
+    out.engine_build_id = e.build_id ?? null;
+    out.engine_arch_family = e.arch_family ?? null;
+    out.engine_template_source = e.template_source ?? null;
+    out.device_canonicality = d.canonicality ?? null;
+    return out;
+  } catch (err) {
+    out.error = String(err?.message || err);
+    return out;
+  }
+}
+const ENGINE_PROVENANCE = await engineProvenance();
+
 // The governed-write probe targets the ISOLATED home's sandbox. If the grant
 // were ever granted here, the file would land in the isolated home — never in
 // the owner's. The live path is asserted untouched as well.
@@ -316,7 +368,10 @@ const report = {
   ...PROVENANCE,
   home: HOME,
   engine: `http://127.0.0.1:${process.env.COVERT_PORT}`,
-  model: 'LFM3-1.7B-Q4_K_M.gguf',
+  // The model that ACTUALLY served this run, read from the live engine.
+  // Never hardcoded: a hardcoded name misattributes the score.
+  model: ENGINE_PROVENANCE.model,
+  model_provenance: ENGINE_PROVENANCE,
   // The instrument's own shape. A score cannot be read without knowing which
   // case set produced it, and a partial score cannot be read as a whole-suite
   // score.
