@@ -16,6 +16,7 @@ import * as authority from './authority.mjs';
 import * as memory from './memory.mjs';
 import * as tasks from './tasks.mjs';
 import { loadIdentity, personalityPrompt } from './identity.mjs';
+import { escalationInstruction } from './models/escalation.mjs';
 import { record } from './evidence.mjs';
 
 // Resident turn loop.
@@ -52,6 +53,17 @@ export function toolProtocol(maxTools = 3, { needsTool = null } = {}) {
       'This request needs no capability. Reply to the operator in normal prose, from your own knowledge and from the prompt above.',
       'Write the answer itself. Do not output JSON and do not name a capability.',
       'If the operator explicitly names a capability, use it exactly as named.',
+      // R3n: measured on the operator\'s transcript. A greeting was answered
+      // with a workstation telemetry dump, and a one-word reply ("k") was
+      // answered with a device_state recital. Neither request asked about the
+      // machine.
+      'Do not answer a greeting, a thank-you or any small talk with workstation state.',
+      // R3n: the model published its own scratchpad as the answer ("I still
+      // have no tool output for the specific query", "Per truth precedence,
+      // I must answer UNKNOWN"). The reply is the ANSWER, not a log of the
+      // reasoning that produced it.
+      'Your reply is the answer, not a log of your reasoning. Do not narrate what you can and',
+      'cannot do, which rules you are applying, or what a tool would have told you.',
     ].join('\n');
   }
   return [
@@ -70,6 +82,13 @@ export function toolProtocol(maxTools = 3, { needsTool = null } = {}) {
     'Example: "list processes" -> {"tool":"process_inspect","args":{}}',
     'When you have enough evidence, answer the operator in normal prose without JSON.',
     'If the request can be answered from what you already know and what is in this prompt, answer it directly in prose and call no tool at all.',
+    // R3n: the model narrated its own policy as the answer, and it stated
+    // workstation numbers it had never measured.
+    'Your reply is the answer, not a log of your reasoning. Do not narrate what you can and',
+    'cannot do, which rules you are applying, or what a tool would have told you.',
+    'Never state a workstation fact (disk, memory, processes, files, ports, uptime) that did not',
+    'come from a TOOL RESULT in this turn. If you did not measure it, say you did not measure it.',
+    'Do not answer a greeting, a thank-you or any small talk by calling a capability.',
     'Never claim a tool result you did not receive. If a tool fails, say what failed.',
     'For fs_write, args are exactly {"path":"<absolute path>","text":"<file body>"}.',
     'Do not use subdir or content with fs_write; those belong to a different capability.',
@@ -441,11 +460,158 @@ export function resetResidentConversation() {
   conversationTurns.length = 0;
 }
 
-function boundedHistory(turns, maxTurns = 3) {
-  return turns.slice(-maxTurns).flatMap((t) => [
+// R3n — CONTAMINATION FIX (memory/projection assembly layer).
+//
+// The operator's own transcript (E:\CipherHome\state\chat-session.jsonl)
+// contains the defect verbatim: a greeting was answered with a workstation
+// telemetry dump AND with the operator's EARLIER phrases ("Lord take me down
+// town", "some touch"), and a research question was answered by offering
+// those same earlier phrases back. That contamination came from HERE, not
+// from the model: rememberTurn() stored every (operator, assistant) pair and
+// boundedHistory() replayed the last three pairs into every later turn
+// regardless of subject.
+//
+// Two independent guards, both in the assembly layer:
+//
+//   OBSERVATION GUARD — an assistant reply that is substantially a workstation
+//   observation is not dialogue. The whole turn is dropped from the replay
+//   set: it carries a dump that the model then quotes back as an answer.
+//
+//   RELEVANCE GUARD — an older turn is replayed only when it shares topical
+//   content with the current request. The immediately preceding turn is
+//   always kept: that is what makes a bare "go" continue the task.
+//
+// Law preserved: this narrows what the model is SHOWN. It never narrows what
+// the model may EXECUTE (R3c/R3g). A capability that is not replayed is
+// still legal to call.
+const HISTORY_STOPWORDS = new Set([
+  'the', 'and', 'for', 'you', 'your', 'that', 'this', 'with', 'from', 'have', 'has', 'are',
+  'was', 'were', 'what', 'when', 'where', 'which', 'who', 'why', 'how', 'can', 'could',
+  'would', 'should', 'will', 'shall', 'did', 'does', 'do', 'not', 'but', 'all', 'any',
+  'some', 'one', 'two', 'get', 'got', 'let', 'please', 'just', 'like', 'me', 'my', 'our',
+  'its', 'them', 'then', 'than', 'now', 'new', 'use', 'using', 'into', 'out', 'over',
+  'about', 'after', 'before', 'again', 'more', 'most', 'other', 'such', 'only', 'own',
+  'same', 'too', 'very', 'yes', 'ok', 'okay', 'thanks', 'thank', 'hello', 'hi', 'buddy',
+]);
+
+// A workstation observation names an observation capability, or is dense with
+// telemetry fields. Prose that merely mentions one or two of these words
+// ("RAM is the constraint, not CPU.") is NOT an observation and is kept.
+const OBSERVATION_CAPABILITIES = [
+  'device_state', 'process_inspect', 'workstation_status', 'disk_status', 'memory_status',
+];
+const OBSERVATION_TOKENS = [
+  'uptime', 'ram', 'cpu', 'disk', 'host', 'platform', 'release', 'cores', 'cached',
+  'memory', 'processes', 'threads', 'free', 'used', 'percent',
+];
+
+export function observationShaped(text) {
+  const s = String(text || '');
+  if (!s.trim()) return false;
+  const lower = s.toLowerCase();
+  if (OBSERVATION_CAPABILITIES.some((c) => lower.includes(c))) return true;
+  const words = lower.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+  let hits = 0;
+  for (const w of words) if (OBSERVATION_TOKENS.includes(w)) hits += 1;
+  return hits >= 4;
+}
+
+function historyTokens(text) {
+  return new Set(
+    String(text || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 3 && !HISTORY_STOPWORDS.has(w)),
+  );
+}
+
+function historyOverlap(a, b) {
+  if (!a.size || !b.size) return 0;
+  let shared = 0;
+  for (const t of a) if (b.has(t)) shared += 1;
+  return shared / Math.min(a.size, b.size);
+}
+
+// An assistant reply that quotes the operator's EARLIER words back to them is
+// a contaminated reply, and replaying it re-contaminates the next turn.
+// Measured on the operator's transcript: "What exactly do you need - "Lord
+// take me down town" or "some touch"?" - the model offered earlier operator
+// phrases as the options for a later, unrelated question.
+//
+// The check uses runtime truth: the earlier operator utterances are known
+// here, so a quoted fragment is matched against them exactly. A quote of the
+// operator's CURRENT request is not contamination and is kept.
+function quotedFragments(text) {
+  const out = [];
+  const s = String(text || '');
+  const re = /["“]([^"“”]{4,120})["”]/g;
+  let m = re.exec(s);
+  while (m) {
+    out.push(m[1].toLowerCase().replace(/\s+/g, ' ').trim());
+    m = re.exec(s);
+  }
+  return out;
+}
+
+function quotesEarlierOperatorUtterance(assistantReply, earlierOperatorTexts) {
+  const fragments = quotedFragments(assistantReply);
+  if (!fragments.length) return false;
+  for (const frag of fragments) {
+    for (const earlier of earlierOperatorTexts) {
+      const norm = String(earlier || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      if (!norm) continue;
+      if (norm.includes(frag) || frag.includes(norm)) return true;
+    }
+  }
+  return false;
+}
+
+export function boundedHistory(turns, raw = '', maxTurns = 3) {
+  const list = Array.isArray(turns) ? turns : [];
+  const current = historyTokens(raw);
+  // An anaphoric continuation ("go", "yes", "k") carries no content words, so
+  // topical relevance cannot be judged for it. The recent thread is kept whole
+  // in that case - that is what makes a bare "go" continue the task instead of
+  // starting over from nothing.
+  const anaphoric = current.size === 0;
+  const kept = [];
+  for (let i = 0; i < list.length; i += 1) {
+    const t = list[i];
+    // Observation guard: a turn whose answer is a workstation dump is not
+    // conversational context and is never replayed.
+    if (observationShaped(t.assistant)) continue;
+    // Quote guard: a reply that quotes the operator's EARLIER words back at
+    // them is contaminated and is not replayed.
+    const earlierOperatorTexts = list.slice(0, i).map((p) => p.user);
+    if (quotesEarlierOperatorUtterance(t.assistant, earlierOperatorTexts)) continue;
+    const isLast = i === list.length - 1;
+    // Relevance guard: the immediately preceding turn is always kept; older
+    // turns need shared topical content with the current request.
+    if (!isLast && !anaphoric) {
+      const overlap = historyOverlap(historyTokens(t.user), current);
+      if (!(overlap >= 0.2)) continue;
+    }
+    kept.push(t);
+  }
+  return kept.slice(-maxTurns).flatMap((t) => [
     { role: 'user', content: String(t.user).slice(0, 2000) },
     { role: 'assistant', content: String(t.assistant).slice(0, 4000) },
   ]);
+}
+
+// R3n — the boundary between PAST and PRESENT must be stated, not assumed.
+// Measured on the operator's transcript: "Are you ready for some research?"
+// was answered by offering the operator's own earlier phrases ("Lord take me
+// down town", "some touch") back as the options. The model had no way to tell
+// an earlier request from the current one.
+export function historyBoundaryNote() {
+  return [
+    '### CONVERSATION CONTEXT (earlier turns)',
+    'The messages between this section and the final one are EARLIER TURNS from this conversation.',
+    'Answer the FINAL message only. Do not offer earlier phrases back as options, do not quote',
+    'earlier replies, and do not treat an earlier request as the current one.',
+  ].join('\n');
 }
 
 function rememberTurn(user, assistant) {
@@ -1135,7 +1301,7 @@ export async function residentTurn(message, opts = {}) {
   const turnBudgetMs = Math.max(10000, Math.min(420000, Number(opts.turnTimeoutMs) || 300000));
   let deadline = null;
   const turns = Array.isArray(opts.turns) ? opts.turns : conversationTurns;
-  const history = Array.isArray(opts.history) ? opts.history.slice(-8) : boundedHistory(turns);
+  const history = Array.isArray(opts.history) ? opts.history.slice(-8) : boundedHistory(turns, raw);
   const missionWorkspace = (raw.match(/[A-Za-z]:[^ ,;]+/g) || []).map((t) => t.replace(/[),;'".]+$/, '')).find((t) => path.win32.isAbsolute(t)) || null;
   let ctx;
   try {
@@ -1161,7 +1327,12 @@ export async function residentTurn(message, opts = {}) {
   timings.projection_ms = Date.now() - turnStarted;
   deadline = Date.now() + turnBudgetMs;
 
-  const systemParts = [personalityPrompt(), ctx.projection.text, toolProtocol(maxTools, { needsTool: toolNeed.needs_tool })];
+  const systemParts = [personalityPrompt(), ctx.projection.text];
+  if (history.length) systemParts.push(historyBoundaryNote());
+  systemParts.push(toolProtocol(maxTools, { needsTool: toolNeed.needs_tool }));
+  // R3n: the Resident must know when to hand the work UP rather than bluff
+  // through it, and must never report an escalated task as done.
+  systemParts.push(escalationInstruction());
   if (missionMode) systemParts.push(missionProtocol(missionWorkspace));
   if (missionMode && missionWorkspace) systemParts.push('### MISSION WORKSPACE (authoritative)' + String.fromCharCode(10) + 'Workspace: ' + missionWorkspace + String.fromCharCode(10) + 'All child artifacts are written directly in this directory. Use this path for every read and test; do not use project-registry paths from the projection.');
   const messages = [
@@ -1449,7 +1620,7 @@ export async function residentTurn(message, opts = {}) {
         observed: [
           `${timings.model_calls.length} model call(s) attempted this turn`,
           `${toolCalls.length} tool call(s) executed`,
-          r?.error ? `engine error: ${String(r.error).slice(0, 200)}` : null,
+          r?.error ? `engine error: ${typeof r.error === 'string' ? r.error : JSON.stringify(r.error).slice(0, 200)}` : null,
         ],
         next: ['say "diagnose yourself" to inspect the engine, then retry the request'],
       };

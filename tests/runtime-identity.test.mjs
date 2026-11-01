@@ -1,10 +1,24 @@
 /**
- * CIPHER-03 — STALE RUNTIME IDENTITY
+ * CIPHER-03 — STALE RUNTIME IDENTITY (updated by R3n, 2026-10-31)
  *
- * The provider label must be DERIVED from the live engine's own /v1/system,
- * never hardcoded, and the retired llama-server provider must not be
- * selectable anywhere in the canonical path. The proof is the live engine:
- * whatever the engine says it is, is what Cipher reports.
+ * The provider label must be DERIVED from the live runtime's own identity,
+ * never hardcoded.
+ *
+ * R3n history: the llama-server path was RETIRED, and this file originally
+ * asserted that it was not selectable anywhere in the canonical path. The
+ * operator's model-strategy change (2026-10-31) re-introduced it as a pinned
+ * second runtime, because the certified Covert Engine cannot host
+ * architecture qwen35. The LAW the retirement was protecting is unchanged and
+ * is still asserted below:
+ *
+ *   1. the DEFAULT canonical path is the certified Covert Engine;
+ *   2. a second runtime is reachable only through an explicit selection, never
+ *      by a branch inside the request path;
+ *   3. exactly one runtime owns the tokens at a time;
+ *   4. the reported identity comes from the runtime that actually answered.
+ *
+ * The proof is the live runtime: whatever it says it is, is what Cipher
+ * reports.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -98,10 +112,25 @@ test('CIPHER-03: the live engine is the in-process Covert Engine, not a retired 
   });
 });
 
-test('CIPHER-03: the retired llama-server provider is not selectable in the canonical path', () => {
-  for (const rel of ['src/router.mjs', 'src/resident.mjs', 'src/engine/provider.mjs', 'src/engine/covert-client.mjs']) {
+test('CIPHER-03/R3n: exactly one runtime owns the tokens, and no identity is hardcoded', () => {
+  // The DEFAULT canonical path is unchanged: the certified Covert Engine.
+  // The second runtime exists, but it is reachable ONLY through an explicit
+  // selection, never by a branch inside the request path.
+  assert.equal(providerName(), 'covert-engine');
+
+  // The request-path files must not name a runtime at all: the provider label
+  // is derived from the live runtime's own identity.
+  for (const rel of ['src/router.mjs', 'src/resident.mjs', 'src/engine/covert-client.mjs']) {
     const text = fs.readFileSync(path.join(SRC, rel), 'utf8');
-    assert.doesNotMatch(text, /provider\s*[:=]\s*['"]llama-server['"]/, `${rel} still hardcodes a retired provider label`);
-    assert.doesNotMatch(text, /===\s*['"]llama-server['"]/, `${rel} still branches on a retired provider`);
+    assert.doesNotMatch(text, /provider\s*[:=]\s*['"]llama-server['"]/, `${rel} still hardcodes a runtime label`);
+    assert.doesNotMatch(text, /===\s*['"]llama-server['"]/, `${rel} still branches on a runtime name`);
   }
+
+  // The provider module may switch runtimes, but it may only do so from the
+  // explicit selection variable, and the identity it reports must come from
+  // the runtime it just talked to.
+  const providerText = fs.readFileSync(path.join(SRC, 'src/engine/provider.mjs'), 'utf8');
+  assert.match(providerText, /CIPHER_RESIDENT_PROVIDER/, 'the runtime selection must come from the explicit selection variable');
+  assert.match(providerText, /build_info_observed/, 'the llama runtime identity must be observed from the live runtime');
+  assert.match(providerText, /identity_source:\s*'engine \/v1\/system'/, 'the certified engine identity must still come from the engine itself');
 });

@@ -137,6 +137,23 @@ function engineCandidates() {
   return roots;
 }
 
+// R3n: the llama.cpp runtime and the Qwen3.5 model are the Resident's primary
+// intelligence candidates. The certified Covert Engine cannot host
+// architecture "qwen35" (its family set is lfm3|lfm2|qwen2), so the runtime
+// and the model are pinned here as ONE route: selecting it switches the token
+// source and nothing else.
+function llamaRuntimeCandidates() {
+  const roots = [process.env.CIPHER_LLAMA_SERVER_EXE];
+  if (edition() === 'operator') roots.push('E:\\llama-bench\\b11960-vulkan\\llama-server.exe');
+  return roots;
+}
+
+function modelCandidatesQwen35() {
+  const roots = [process.env.CIPHER_LLAMA_MODEL_PATH];
+  if (edition() === 'operator') roots.push('E:\\models\\qwen3.5-4b\\Qwen_Qwen3.5-4B-Q4_K_M.gguf');
+  return roots;
+}
+
 function covertModelCandidates(kind) {
   if (kind === 'qwen') {
     const roots = [process.env.COVERT_ENGINE_MODEL];
@@ -324,6 +341,59 @@ function buildLfm3Route(hardware, pathRuntime) {
   };
 }
 
+function buildLlamaRoute({ id, label, kind, catalogId, hardware, modelCandidates, runtimeCandidates }) {
+  const catalog = catalogById(catalogId);
+  const runtime = firstFile(runtimeCandidates);
+  const model = firstFile(modelCandidates);
+  const modelPath = model.file?.path || null;
+  const license = localLicenseEvidence(modelPath, catalog);
+  const pins = verificationPins(process.env, catalog);
+  const missing = [];
+  if (!runtime.file) missing.push('RUNTIME');
+  if (!model.file) missing.push('MODEL');
+  const sizeMatch = model.file && catalog.expected_bytes ? model.file.bytes === catalog.expected_bytes : null;
+  let status = missing.length ? `MISSING_${missing.join('_')}` : 'ASSETS_PRESENT';
+  if (!missing.length && sizeMatch === false) status = 'SIZE_MISMATCH';
+  const canActivate = status === 'ASSETS_PRESENT';
+  return {
+    route_id: id,
+    kind,
+    label,
+    provider: 'llama',
+    runtime: runtime.file || { path: null, exists: false, attempted: runtime.attempted },
+    model: model.file ? { ...model.file, attempted: model.attempted } : { path: null, exists: false, attempted: model.attempted },
+    template: {
+      path: null,
+      exists: false,
+      embedded: true,
+      note: 'chat template is embedded in the GGUF and is pinned by the model SHA-256',
+    },
+    status,
+    can_activate: canActivate,
+    certification: 'PINNED_RUNTIME_AND_MODEL; PROVIDER GATE AT LOAD',
+    license,
+    resource_fit: resourceFit(catalog, hardware),
+    verification: verificationState(pins),
+    size_matches_expected: sizeMatch,
+    activation_env: canActivate ? {
+      CIPHER_RESIDENT_PROVIDER: 'llama',
+      CIPHER_LLAMA_SERVER_EXE: runtime.file.path,
+      ...(pins.runtime_sha256_expected ? { CIPHER_LLAMA_SERVER_SHA256: pins.runtime_sha256_expected } : {}),
+      CIPHER_LLAMA_MODEL_PATH: model.file.path,
+      ...(pins.model_sha256_expected ? { CIPHER_LLAMA_MODEL_SHA256: pins.model_sha256_expected } : {}),
+      CIPHER_LLAMA_CTX: '8192',
+      CIPHER_LLAMA_NGL: '99',
+    } : null,
+    evidence: [
+      { source: 'filesystem', detail: `runtime=${runtime.file?.path || 'missing'} model=${modelPath || 'missing'}` },
+      { source: 'license', detail: `${license.name} (${license.status})` },
+      { source: 'resource', detail: `model ${model.file?.bytes || 'unknown'} bytes; kv ${catalog?.resource?.kv_bytes || 'unknown'} bytes` },
+    ],
+    requires: canActivate ? ['explicit selection', 'provider gate at load', 'single runtime ownership'] : ['missing assets'],
+    notes: 'Selecting this route switches the token source only. It grants no Authority and no capability; tool calls still pass through invoke() -> assignment gate -> Authority -> Resource Admission.',
+  };
+}
+
 function buildCovertRoute({ id, label, kind, modelCandidates, tokenizerCandidates: tokenizerPaths, catalogId, hardware }) {
   const catalog = catalogById(catalogId);
   const engine = firstFile(engineCandidates());
@@ -475,7 +545,13 @@ async function discoverModelFiles(routes) {
 
 function recommend(routes, hardware) {
   const runnable = routes.filter((r) => r.can_activate);
-  const primary = runnable.find((r) => r.route_id === 'lfm3-certified')
+  // R3n: the recommendation order IS the preference order. Qwen3.5-4B is
+  // first because it is the strongest measured resident intelligence for this
+  // workstation (31-33 tok/s on the GTX 1060, and it answered the operator's
+  // own failing conversations correctly). The certified LFM3 route stays
+  // second: it is the ROLLBACK baseline, not the target.
+  const primary = runnable.find((r) => r.route_id === 'qwen35-4b-primary')
+    || runnable.find((r) => r.route_id === 'lfm3-certified')
     || runnable.find((r) => r.route_id === 'qwen-covert-certified')
     || runnable.find((r) => r.route_id === 'lfm25-recovery')
     || null;
@@ -504,7 +580,7 @@ function recommend(routes, hardware) {
     route_id: primary.route_id,
     label: primary.label,
     why: `This route has present runtime/model assets (${primary.status}) and is the strongest currently available local option.`,
-    confidence: primary.route_id === 'lfm3-certified' ? 0.9 : 0.75,
+    confidence: (primary.route_id === 'lfm3-certified' || primary.route_id === 'qwen35-4b-primary') ? 0.9 : 0.75,
     license_ack_required: !!primary.license?.requires_acknowledgement,
     caveats,
     next_actions: [
@@ -517,7 +593,10 @@ function recommend(routes, hardware) {
 function fallbackFor(routes) {
   const runnable = routes.filter((r) => r.can_activate);
   const chain = [];
-  for (const id of ['qwen-covert-certified', 'lfm25-recovery']) {
+  // R3n: the certified LFM3 route is the ROLLBACK baseline for the new
+  // primary, so it heads the chain. The chain is ordered by "how far from the
+  // operator's intent each step is", not by convenience.
+  for (const id of ['lfm3-certified', 'qwen-covert-certified', 'lfm25-recovery']) {
     if (runnable.some((r) => r.route_id === id)) chain.push(id);
   }
   return {
@@ -557,6 +636,15 @@ export async function refreshModelProfile({ hardware: stageHardware = null, aiTo
   const hardware = normalizeHardware(hwSource);
   const pathRuntime = await pathWhich('covert-engine-lfm3.exe');
   const routes = [
+    buildLlamaRoute({
+      id: 'qwen35-4b-primary',
+      label: 'Qwen3.5 4B Q4_K_M on the llama.cpp Vulkan runtime (Apache-2.0)',
+      kind: 'local_primary',
+      catalogId: 'qwen3.5-4b-q4_k_m',
+      modelCandidates: modelCandidatesQwen35(),
+      runtimeCandidates: llamaRuntimeCandidates(),
+      hardware,
+    }),
     buildLfm3Route(hardware, pathRuntime),
     buildCovertRoute({
       id: 'qwen-covert-certified',

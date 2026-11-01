@@ -96,6 +96,39 @@ export const CATALOG = [
     },
   },
   {
+    id: 'qwen3.5-4b-q4_k_m',
+    family: 'Qwen3.5',
+    display: 'Qwen3.5 4B Q4_K_M (Apache-2.0, llama.cpp Vulkan)',
+    filename_pattern: /qwen3[._-]?5[-_. ]?4b.*q4_k_m.*\.gguf$/i,
+    filename: 'Qwen_Qwen3.5-4B-Q4_K_M.gguf',
+    expected_bytes: 3013027808,
+    runtime: 'llama.cpp',
+    // The chat template is embedded in this GGUF (tokenizer.chat_template),
+    // so there is no separate template artifact to pin.
+    template_filename: null,
+    license: LICENSE.APACHE_2_0,
+    source_repo: 'https://huggingface.co/bartowski/Qwen_Qwen3.5-4B-GGUF',
+    upstream_repo: 'https://huggingface.co/Qwen/Qwen3.5-4B',
+    architecture: 'qwen35',
+    resource: {
+      model_bytes: 3013027808,
+      // 8192 ctx * 8 full-attention layers * 4 KV heads * 256 key/value
+      // length * 2 bytes (f16) * 2 (K and V).
+      kv_bytes: 268435456,
+      reserve_bytes: 1073741824,
+      recommended_ram_mb: 4096,
+      // Measured on this workstation: 31-33 tok/s generation on a GTX 1060
+      // (6 GB) via the llama.cpp Vulkan backend, ~3.1 GB VRAM resident.
+      measured_tok_s: 32.7,
+    },
+    expected: {
+      model_sha256: '13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983',
+      template_sha256: null,
+      runtime_sha256: '81f65c6681d66099e5d48757aa2c050ba958dc43816e584f0bb4181eb7c910d8',
+      build_info: 'b11960',
+    },
+  },
+  {
     id: 'lfm2.5-1.2b-instruct-q8_0',
     family: 'LFM2.5',
     display: 'LFM2.5 1.2B Instruct Q8_0 (recovery)',

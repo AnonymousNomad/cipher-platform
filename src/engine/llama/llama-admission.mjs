@@ -1,5 +1,5 @@
 import os from 'node:os';
-import { exec } from '../workstation/v0/proc.mjs';
+import { exec } from '../../workstation/v0/proc.mjs';
 import {
   LLAMA_MODEL_BYTES,
   LLAMA_KV_BYTES,
