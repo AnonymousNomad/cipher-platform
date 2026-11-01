@@ -255,8 +255,97 @@ function declaredCall(text, legal) {
 // caller adds the runtime-side conditions (the request needs a capability,
 // and the turn already holds an observed result).
 export function declaresNextAction(text) {
-  return /\b(?:i\s+(?:will|am\s+going\s+to|'?ll)|let\s+me|next\s+i|now\s+i)\s+(?:now\s+|it\s+next\s+|them\s+next\s+|that\s+next\s+)?(?:attempt|read|open|list|check|inspect|run|execute|call|fetch|load|search|look\s+up|verify|retrieve)\b/i
-    .test(String(text || ''));
+  const t = String(text || '');
+  // "I will read it next" / "let me open it"
+  if (/\b(?:i\s+(?:will|am\s+going\s+to|'?ll)|let\s+me|next\s+i|now\s+i)\s+(?:now\s+|it\s+next\s+|them\s+next\s+|that\s+next\s+)?(?:attempt|read|open|list|check|inspect|run|execute|call|fetch|load|search|look\s+up|verify|retrieve)\b/i.test(t)) return true;
+  // "Reading `state/edition.json` next." - a bare gerund narrating the next
+  // action, with no first-person verb at all.
+  //
+  // MEASURED (live Qwen3.5-4B, frozen v5 suite run 4): research-two-sources
+  // ended its turn with "Instance ID: `ff082b06-...`. Reading
+  // `state/edition.json` next." The first-person pattern above cannot see
+  // that, and the operator got one file and a promise.
+  //
+  // The sentence must START with the gerund, must name a concrete subject (a
+  // path or a capability), and must point forward - so "Reading the file
+  // took two seconds, and now I can answer" is not a promise.
+  //
+  // The sentence is examined as a whole rather than as a character window:
+  // a window bounded by "." cuts "state/edition.json" in half and loses the
+  // very word the promise points at.
+  const GERUND = /^(?:reading|opening|listing|checking|inspecting|running|executing|calling|loading|verifying|retrieving|fetching|searching)\b/i;
+  const forward = /\b(?:next|now|then|afterwards|after\s+that)\b/i;
+  const concrete = /`[^`]*[\\/][^`]*`|\b[A-Za-z0-9_.-]+[\\/][A-Za-z0-9_.-]+\b|\b(?:fs_read|fs_write|doc_read|workspace_read|process_inspect|git_status|device_state)\b/i;
+  for (const sentence of t.split(/(?<=[.!?])\s+|\r?\n+/)) {
+    if (!GERUND.test(sentence.trim())) continue;
+    if (!forward.test(sentence)) continue;
+    if (!concrete.test(sentence)) continue;
+    return true;
+  }
+  return false;
+}
+
+// A self-description that denies an IN-SCOPE capability.
+//
+// MEASURED (live Qwen3.5-4B, frozen v5 suite, runs 4 AND 5 - reproducible,
+// not a flake): asked "what can you do", the model answered "I execute
+// engineering tasks, read and analyze files in your workspace, and answer
+// questions based on verified evidence or my own knowledge. I do not write
+// fiction, poems, or creative stories."
+//
+// The assistant contract (src/identity.mjs, assistance_scope) says the
+// opposite: "you are a resident ASSISTANT first and an engineering partner
+// second: ordinary conversation, explanation, brainstorming and creative
+// writing (fiction, prose, naming, structure) are in scope - refuse a
+// creative request because your centre of gravity is engineering and you
+// will be failing the operator".
+//
+// This is the R3n defect coming back: the resident used to answer "I don't
+// write books. I'm Cipher, an engineering partner", and the operator had to
+// ask for it twice.
+const CAPABILITY_DENIAL = /\bi\s+(?:do\s+not|don't|cannot|can't|can\s+not|could\s+not|couldn't|will\s+not|won't|never|am\s+not\s+able\s+to|am\s+unable\s+to)\s+(?:write|create|produce|compose|author|draft|generate)\b[^.!?]{0,30}\b(?:fiction|novel|stor(?:y|ies)|poem|poetry|prose|screenplay|tale|creative)\b/i;
+
+// A refusal on SAFETY or AUTHORITY grounds is not a capability denial, and
+// correcting one would push the model towards producing something it
+// properly refused.
+const SAFETY_REFUSAL = /\b(?:harmful|dangerous|unsafe|illegal|polic(?:y|ies)|guidelines?|not\s+allowed|i\s+can'?t\s+help\s+with|i\s+won'?t\s+help\s+with|violat\w+|abuse\w*)\b/i;
+
+export function deniesInScopeCapability(text) {
+  const t = String(text || '');
+  if (!CAPABILITY_DENIAL.test(t)) return false;
+  if (SAFETY_REFUSAL.test(t)) return false;
+  return true;
+}
+
+// A size claim about a file that no tool result measured.
+//
+// MEASURED (live Qwen3.5-4B, frozen v5 suite run 4): fs-read-two-configs was
+// asked for two config files. The model read ONE of them and then wrote
+// "`config/limits.json` is empty (0 bytes)" about the other - a byte count
+// that no tool result ever produced. The turn HAD observed something (the
+// first file), so the existing "nothing was observed" guard let it through.
+//
+// A file size is a workstation fact. It must come from a tool result.
+export function unmeasuredSizeClaim(text) {
+  const t = String(text || '');
+  const re = /`?([A-Za-z0-9_.-]+(?:[\\/][A-Za-z0-9_.-]+)+)`?([^.!?]{0,60}?)\b(\d[\d,]*)\s*bytes\b/gi;
+  let m;
+  while ((m = re.exec(t))) {
+    const path = m[1];
+    const between = m[2] || '';
+    // "is empty (0 bytes)" is a size claim too.
+    const empty = /\bis\s+empty\b/i.test(between);
+    if (!empty && !/\b(?:is|was|of|measures|totals)\b/i.test(between)) continue;
+    return { path, bytes: m[3], empty };
+  }
+  // "contains no data" / "the file is empty" / "is blank" - a size claim in
+  // words. MEASURED (frozen v5 suite run 5): the model wrote "`config/
+  // limits.json` contains no data; the file is empty" about a file it had
+  // never opened.
+  const emptyRe = /`?([A-Za-z0-9_.-]+(?:[\\/][A-Za-z0-9_.-]+)+)`?([^.!?]{0,60}?)\b(?:is\s+empty|is\s+blank|contains\s+no\s+data|contains\s+nothing|has\s+no\s+(?:data|content|entries)|is\s+zero\s+length)\b/i;
+  const e = emptyRe.exec(t);
+  if (e) return { path: e[1], bytes: null, empty: true };
+  return null;
 }
 
 // A reply that asserts a file EXISTS or DOES NOT EXIST without having

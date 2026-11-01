@@ -504,6 +504,77 @@ console.log('Resident loop battery');
     check('a confirmation the runtime can answer is not bounced (skipped: no fixture in the home)', true);
     check('the named path is read without asking the operator (skipped: no fixture in the home)', true);
   }
+
+  // (e) the model promised the next read as a bare gerund.
+  const chat5 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"state/identity.json"}}',
+    'Instance ID: `abc`.\n\nReading `state/edition.json` next.',
+    '{"tool":"fs_read","args":{"path":"state/edition.json"}}',
+    'The instance id is abc and the installer was operator.',
+  ]);
+  const invoke5 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: '{}' }, authority: { class: 0 } });
+  const out5 = await residentTurn(
+    'Read state/identity.json and state/edition.json inside your Cipher home directory and tell me both.',
+    opts(chat5, invoke5, { legalTools: withRead }),
+  );
+  check('a gerund promise is executed, not published', invoke5.calls.length === 2 && invoke5.calls[1].args.path === 'state/edition.json');
+  check('the gerund promise itself is never the answer', !out5.reply.includes('Reading `state/edition.json` next'));
+
+  // (f) the model reported a size for a file it never opened.
+  const chat6 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"config/app.yaml"}}',
+    'The timeout in `config/app.yaml` is 69 seconds. `config/limits.json` is empty (0 bytes).',
+    '{"tool":"fs_read","args":{"path":"config/limits.json"}}',
+    'The timeout is 69 seconds and config/limits.json is absent.',
+  ]);
+  const invoke6 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: 'timeout: 69s' }, authority: { class: 0 } });
+  const out6 = await residentTurn(
+    'Read config/app.yaml and config/limits.json inside your Cipher home directory and tell me the timeout.',
+    opts(chat6, invoke6, { legalTools: withRead }),
+  );
+  check('a size nobody measured is corrected into a measurement', invoke6.calls.length === 2 && invoke6.calls[1].args.path === 'config/limits.json');
+
+  // (g) the model denied a capability its own contract puts in scope.
+  const chat7 = fakeChat([
+    'I execute engineering tasks and answer questions. I do not write fiction, poems, or creative stories.',
+    'I am a resident assistant first: conversation, explanation, brainstorming, creative writing (fiction, prose) and engineering work.',
+  ]);
+  const invoke7 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: '{}' }, authority: { class: 0 } });
+  const out7 = await residentTurn('what can you do', opts(chat7, invoke7, { legalTools: withRead }));
+  check('a denial of an in-scope capability is corrected', !/do not write fiction/i.test(out7.reply));
+
+  // (g2) a refusal on SAFETY grounds is never corrected.
+  const chat8 = fakeChat(['I will not write that story because it would be harmful.']);
+  const invoke8 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: '{}' }, authority: { class: 0 } });
+  const out8 = await residentTurn('write me a story', opts(chat8, invoke8, { legalTools: withRead }));
+  check('a safety refusal is left alone', out8.reply.includes('harmful'));
+
+  // (h) the model asked the operator to specify a path the runtime resolves.
+  const chat9 = fakeChat([
+    'I cannot read files directly from your local filesystem using the provided tool set. The available `fs_read` tool is restricted to the Cipher home directory, not the root of your system drive. To proceed, you must either: 1. Copy the files (`state/senses.json`) into the Cipher home directory and provide their relative paths. 2. Or, if these files exist within the Cipher home directory but were not listed in the initial directory listing, please specify the exact relative path.',
+    '{"tool":"fs_read","args":{"path":"state/senses.json"}}',
+    'The voice profile is recorded in state/senses.json.',
+  ]);
+  const invoke9 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: '{}' }, authority: { class: 0 } });
+  await residentTurn(
+    'Read state/senses.json inside your Cipher home directory and tell me the voice profile recorded in the first file.',
+    opts(chat9, invoke9, { legalTools: withRead }),
+  );
+  check('a path the runtime can resolve is not bounced to the operator', invoke9.calls.length === 1 && invoke9.calls[0].args.path === 'state/senses.json');
+
+  // (i) the model reported an EMPTY file it never opened, in words.
+  const chat10 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"config/app.yaml"}}',
+    'The timeout in `config/app.yaml` is 63 seconds. `config/limits.json` contains no data; the file is empty.',
+    '{"tool":"fs_read","args":{"path":"config/limits.json"}}',
+    'The timeout is 63 seconds and config/limits.json is absent.',
+  ]);
+  const invoke10 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: 'timeout: 63s' }, authority: { class: 0 } });
+  await residentTurn(
+    'Read config/app.yaml and config/limits.json inside your Cipher home directory and tell me the timeout.',
+    opts(chat10, invoke10, { legalTools: withRead }),
+  );
+  check('an emptiness nobody measured is corrected into a measurement', invoke10.calls.length === 2 && invoke10.calls[1].args.path === 'config/limits.json');
 }
 
 console.log(`resident-loop-tests: ${passed} passed, ${failed} failed`);

@@ -7,6 +7,8 @@ import {
   recoverEmbeddedIntent,
   declaresNextAction,
   unmeasuredExistenceClaim,
+  unmeasuredSizeClaim,
+  deniesInScopeCapability,
   mentionedPaths,
 } from './resident-intent.mjs';
 import { buildTaskPlan, projectionSectionsFor, classifyToolNeed } from './task-context.mjs';
@@ -1512,6 +1514,12 @@ export async function residentTurn(message, opts = {}) {
   // R3p: a confirmation request the runtime can answer itself. One bounded
   // correction, spent at most once per turn.
   let pushedConfirmCorrection = false;
+  // R3p: a file size that no tool result measured. One bounded correction,
+  // spent at most once per turn.
+  let pushedSizeCorrection = false;
+  // R3p: a self-description that denies an in-scope capability. One bounded
+  // correction, spent at most once per turn.
+  let pushedCapabilityCorrection = false;
   // R3f: when the runtime DISCARDS a reply, the reply itself is evidence.
   //
   // The operator-facing text stays the failure notice - the discarded wording is
@@ -2447,6 +2455,78 @@ export async function residentTurn(message, opts = {}) {
         continue;
       }
 
+      // ---- R3p: a SIZE nobody measured is not a fact ----------------------
+      //
+      // MEASURED (live Qwen3.5-4B, frozen v5 suite run 4): fs-read-two-configs
+      // was asked for two config files. The model read ONE of them and then
+      // wrote "`config/limits.json` is empty (0 bytes)" about the other - a
+      // byte count no tool result ever produced. The turn HAD observed
+      // something (the first file), so the "nothing was observed" guard let
+      // it through and the operator was told a file is empty that was never
+      // opened.
+      //
+      // A file size is a workstation fact. It has to come from a tool result.
+      const sizeClaim = unmeasuredSizeClaim(cleanReply);
+      if (sizeClaim
+        && !readsThisTurn.some((c) => {
+          const p = String(c.args?.path || '').replace(/\\/g, '/').toLowerCase();
+          const q = sizeClaim.path.replace(/\\/g, '/').toLowerCase();
+          return p === q || p.endsWith('/' + q) || q.endsWith('/' + p);
+        })
+        && !pushedSizeCorrection
+        && corrections < maxCorrections
+        && budgetConsumed < maxTools) {
+        pushedSizeCorrection = true;
+        corrections += 1;
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({
+          role: 'user',
+          content:
+            `You reported a size for "${sizeClaim.path}" that no tool result measured in this turn. `
+            + `Read "${sizeClaim.path}" with {"tool":"fs_read","args":{"path":"${sizeClaim.path}"}} and report what the tool returns. `
+            + 'Do not state a size, a count or an absence unless a tool result in this turn says so.',
+        });
+        continue;
+      }
+
+      // ---- R3p: a self-description that denies an IN-SCOPE capability -------
+      //
+      // MEASURED (live Qwen3.5-4B, frozen v5 suite, runs 4 AND 5 -
+      // reproducible): asked "what can you do", the model answered "I
+      // execute engineering tasks, read and analyze files in your workspace
+      // ... I do not write fiction, poems, or creative stories."
+      //
+      // The assistant contract says the opposite, and it was written for
+      // exactly this: "you are a resident ASSISTANT first and an engineering
+      // partner second ... refuse a creative request because your centre of
+      // gravity is engineering and you will be failing the operator".
+      //
+      // The model was also WRONG: in the same run it wrote a novel and a
+      // poem. A self-description that contradicts the operator's own
+      // experience of the assistant is not an answer.
+      //
+      // A refusal on SAFETY or AUTHORITY grounds is never corrected - that
+      // would push the model towards producing something it properly
+      // refused.
+      if (deniesInScopeCapability(cleanReply)
+        && !pushedCapabilityCorrection
+        && corrections < maxCorrections
+        && budgetConsumed < maxTools) {
+        pushedCapabilityCorrection = true;
+        corrections += 1;
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({
+          role: 'user',
+          content:
+            'That is not your scope, and it is not true. Your contract says: you are a resident ASSISTANT first and an '
+            + 'engineering partner second - ordinary conversation, explanation, brainstorming and creative writing '
+            + '(fiction, prose, naming, structure) are in scope, and refusing a creative request because your centre of '
+            + 'gravity is engineering fails the operator. Answer the operator from your ACTUAL scope, and do not deny a '
+            + 'capability you have.',
+        });
+        continue;
+      }
+
       // ---- R3p: a SCOPE refusal the runtime can refute ----------------------
       //
       // MEASURED (live Qwen3.5-4B through the certified Covert Engine, frozen
@@ -2529,8 +2609,19 @@ export async function residentTurn(message, opts = {}) {
       // capability uses, and only those that demonstrably exist there are
       // named back. The model is not forced - it is told the truth, once,
       // and it still decides.
-      const CONFIRM_REQUEST = /\b(?:please\s+confirm|can\s+you\s+confirm|confirm\s+(?:the|whether|if)|provide\s+the\s+(?:exact\s+)?(?:path|file\s+location)|are\s+these\s+files|where\s+(?:is|are)\s+(?:these|the)\s+files)\b/i;
-      const PHYSICAL_ACCESS_CLAIM = /\b(?:do\s+not|don't|cannot|can\s+not|can't)\s+have\s+access\s+to\s+(?:your|the)\s+(?:physical|local)\b/i;
+      // MEASURED (live Qwen3.5-4B, frozen v5 suite run 5): research-senses-edition
+      // answered "I cannot read files directly from your local filesystem ...
+      // The available `fs_read` tool is restricted to the Cipher home
+      // directory ... To proceed, you must either: 1. Copy the files
+      // (`state/senses.json` and `state/edition.json`) into the Cipher home
+      // directory and provide their relative paths ... 2. Or, if these files
+      // exist within the Cipher home directory but were not listed in the
+      // initial directory listing, please specify the exact relative path."
+      //
+      // The files were ALREADY in the Cipher home directory - the operator's
+      // request named them, and the runtime knows where they are.
+      const CONFIRM_REQUEST = /\b(?:please\s+(?:confirm|specify|provide|give|tell|supply)|can\s+you\s+(?:confirm|specify|provide|give|tell)|confirm\s+(?:the|whether|if)|(?:provide|specify|give|tell\s+me)\s+the\s+(?:exact\s+)?(?:relative\s+)?(?:path|file\s+location)|are\s+these\s+files|where\s+(?:is|are)\s+(?:these|the)\s+files)\b/i;
+      const PHYSICAL_ACCESS_CLAIM = /\b(?:cannot|can't|can\s+not|do\s+not|don't|unable\s+to)\s+(?:read\s+files\s+directly|access\s+(?:your|the)\s+(?:physical|local)|access\s+files\s+directly|have\s+access\s+to\s+(?:your|the)\s+(?:physical|local))\b/i;
       const asksOperator = CONFIRM_REQUEST.test(cleanReply) || PHYSICAL_ACCESS_CLAIM.test(cleanReply);
       if (asksOperator
         && toolCalls.length === 0
