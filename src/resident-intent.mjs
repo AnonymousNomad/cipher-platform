@@ -324,6 +324,34 @@ export function declaresNextAction(text) {
     if (!concrete.test(sentence)) continue;
     return true;
   }
+  // "I am reading `config/limits.json` now." - the first-person PROGRESSIVE
+  // form of the same promise.
+  //
+  // MEASURED (live Qwen3.5-4B through the certified Covert Engine, frozen v5
+  // suite run 16, fs-read-two-configs): the turn read `config/app.yaml` and
+  // then wrote "I am reading `config/limits.json` now." followed by a bare
+  // tool-call blob. The operator named two files and got ONE read and a
+  // promise.
+  //
+  // The first-person branch above cannot see it: it needs "I will" / "I am
+  // going to" / "let me" / "next I" / "now I", and the progressive "am" is
+  // not among them. The gerund branch cannot see it either, because the
+  // sentence STARTS with "I", not with the gerund.
+  //
+  // The forward marker must be the LAST content word of the sentence, so a
+  // COMPLETED narration is never punished: "I am reading the config now, and
+  // the timeout is 36 seconds." reports an answer the turn already holds,
+  // while "I am reading `config/limits.json` now." promises one.
+  //
+  // MEASURED over the corpus (420 replies - every frozen-v5 run on disk):
+  // exactly ONE reply changes from "not a promise" to "a promise", and it is
+  // that one. Zero false positives.
+  const PROGRESSIVE = /\b(?:i\s+am|i'm)\s+(?:now\s+)?(?:reading|opening|listing|checking|inspecting|running|executing|calling|loading|verifying|retrieving|fetching|searching)\b[^\n]{0,140}\b(?:now|next|then)\s*[.!]?\s*$/i;
+  for (const sentence of t.split(/(?<=[.!?])\s+|\r?\n+/)) {
+    if (!PROGRESSIVE.test(sentence.trim())) continue;
+    if (!concrete.test(sentence)) continue;
+    return true;
+  }
   return false;
 }
 

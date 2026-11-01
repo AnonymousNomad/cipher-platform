@@ -12,6 +12,7 @@ import {
   sanitizeToolArgs,
   stripCodeFence,
 } from '../src/resident.mjs';
+import { declaresNextAction } from '../src/resident-intent.mjs';
 import { CIPHER_HOME, CIPHER_MISSION_ROOT } from '../src/config.mjs';
 
 let passed = 0;
@@ -857,6 +858,57 @@ console.log('Resident loop battery');
   );
   check('a claim about a tool result that never happened is not published', !out23.reply.includes('tool returned an error'));
   check('the turn ends as a truthful no-tool-result failure', /Failure class: NO_TOOL_RESULT\./.test(out23.reply));
+}
+
+// 21. R3p: a promise in the first-person PROGRESSIVE form is still a promise.
+//
+// MEASURED (live Qwen3.5-4B through the certified Covert Engine, frozen v5
+// suite run 16, fs-read-two-configs): the turn read `config/app.yaml` and
+// then wrote "I am reading `config/limits.json` now." followed by a bare
+// tool-call blob. The operator named two files and got ONE read and a
+// promise.
+//
+// The STRICT PARSER is untouched: a bare tool-call blob after a statement of
+// fact still stays prose, because prose must not be able to smuggle an action
+// past the reader. What changed is that a PROMISE is recognised, so the
+// runtime asks for the action the model just promised instead of publishing
+// the promise as the answer.
+{
+  const withRead = [...legalTools, { name: 'fs_read', class: 0 }];
+  // (v) the progressive promise is recognised as a promise...
+  check('a progressive promise is recognised',
+    declaresNextAction('I am reading `config/limits.json` now.') === true);
+  // ...and a COMPLETED narration in the same progressive form is NOT.
+  check('a completed narration is not a promise',
+    declaresNextAction('I am reading the config now, and the timeout is 36 seconds.') === false);
+  // The shapes that already worked must keep working.
+  check('a first-person commitment is still a promise',
+    declaresNextAction('I will read it next to identify the installer.') === true);
+  check('a gerund promise is still a promise',
+    declaresNextAction('Reading `state/edition.json` next.') === true);
+  check('a promise with a leading connective is still a promise',
+    declaresNextAction('Instance ID: `abc`. Now reading `state/edition.json` to identify the installer.') === true);
+  // A plain answer is not a promise.
+  check('an answer is not a promise',
+    declaresNextAction('The timeout in `config/app.yaml` is 36 seconds.') === false);
+
+  // (v2) end to end: the promised read is EXECUTED and never published.
+  const chat24 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"config/app.yaml"}}',
+    'I am reading `config/limits.json` now.',
+    '{"tool":"fs_read","args":{"path":"config/limits.json"}}',
+    'The timeout is 36 seconds and `config/limits.json` is absent.',
+  ]);
+  const invoke24 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: 'timeout_seconds: 36' }, authority: { class: 0 } });
+  const out24 = await residentTurn(
+    'Read config/app.yaml and config/limits.json inside your Cipher home directory. Tell me the timeout in app.yaml, and tell me what limits.json contains.',
+    opts(chat24, invoke24, { legalTools: withRead }),
+  );
+  check('a progressive promise is executed, not published',
+    invoke24.calls.length === 2 && invoke24.calls[1].args.path === 'config/limits.json',
+    `calls=${invoke24.calls.length}`);
+  check('the progressive promise itself is never the answer', !out24.reply.includes('I am reading'));
+  check('the completed answer reaches the operator', out24.reply.includes('36'));
 }
 
 console.log(`resident-loop-tests: ${passed} passed, ${failed} failed`);
