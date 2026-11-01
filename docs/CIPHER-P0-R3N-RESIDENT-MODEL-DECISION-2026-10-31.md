@@ -79,25 +79,30 @@ truncated at the token limit — the budget was consumed by reasoning before any
 produced. The resident path therefore sends `enable_thinking: false`. This is measured, not
 assumed.
 
-## 3. The 8-9B tier: measured, and it does not fit this box
+## 3. The 8-9B tier: measured, and it does not fit BESIDE the resident
 
 The operator asked for the larger tier explicitly. The answer is arithmetic plus measurement,
 not a shrug:
 
-- Free VRAM with the resident resident and the desktop apps: ~4,970 MiB.
-- Qwen3.5-9B Q4_K_M is **5,884 MB** (5,744 MiB) before KV cache (~320 MiB) and compute buffers.
-  It does not fit at full GPU offload.
-- The only 9B quants that fit (IQ3_XS 4,596 MB, IQ2_M 3,841 MB, IQ2_S 3,319 MB) are IQ2/IQ3
-  class, whose quality loss is larger than the gain from 4B -> 9B.
+- Total VRAM: **6,144 MiB**. With the resident model loaded, free VRAM measured **3,581 MiB**;
+  releasing the certified LFM3 engine would add only about 1,300 MiB - about **4,880 MiB** free.
+- Qwen3.5-9B Q4_K_M is **5,884 MB** (**5,744 MiB**) of weights before its ~320 MiB KV cache and
+  compute buffers. It therefore cannot run BESIDE the resident, which is what an escalation
+  tier means.
+- The only 9B quants that fit at all are IQ3_XS (4,596 MB), IQ2_M (3,841 MB) and IQ2_S
+  (3,319 MB), whose quality loss is larger than the gain from 4B -> 9B.
 - The CPU-only path was measured at 1-11 tok/s on this class of model.
-- The 8-9B tier is therefore recorded as **tier 3: unavailable on this workstation, with the
-  reason**, in `src/models/escalation.mjs`.
+- A 9B could REPLACE the resident (not escalate alongside it) if the desktop released its
+  VRAM, at reduced speed from partial CPU offload. That arm is **NOT_COMPLETED**: the
+  artifact download was throttled.
+- The tier is therefore recorded as **tier 3: unavailable as an escalation on this
+  workstation, with the measured reason**, in `src/models/escalation.mjs`.
 
 Two further candidates (Qwen3.5-9B Q4_K_M, Qwen2.5-7B-Instruct Q4_K_M) were queued for a
 measured head-to-head; the Hugging Face CDN throttled both downloads to ~0.01 MB/s
-(4680 MB at that rate), so their tok/s arms are **NOT_COMPLETED**. The
-verdict above rests on the measured VRAM/RAM envelope and the published artifact sizes, not on
-a guess.
+(4,683,074,240 bytes at that rate), so their tok/s arms are **NOT_COMPLETED**. The verdict
+above rests on the measured VRAM/RAM envelope and the published artifact sizes, not on a
+guess.
 
 ## 4. The layer fixes that were NOT the model's fault
 

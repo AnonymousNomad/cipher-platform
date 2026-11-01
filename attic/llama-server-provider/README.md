@@ -16,6 +16,22 @@
 > runtime test, plus this record.
 
 
+> **R3n (2026-10-31) — RESTORED INTO THE LIVE TREE, WITH REASON.**
+> The five runtime modules below were moved to `src/engine/llama/` and
+> re-pinned to the measured llama.cpp b11960 Vulkan runtime and the
+> Qwen3.5-4B model, because the certified Covert Engine's family set is
+> (lfm3, lfm2, qwen2) and cannot host architecture `qwen35`, and both engine
+> repositories are assigned to another worker on the mesh.
+>
+> The reason this path was retired — DUPLICATE MODEL OWNERSHIP — is now a
+> rule rather than a preference: exactly one runtime is started by the
+> daemon, and the provider reports which one owns the tokens from that
+> runtime's own identity.
+>
+> What stays here: the LFM3-era certification script and the historical
+> runtime test, plus this record.
+
+
 These modules implemented the separately certified llama.cpp `llama-server`
 provider that was Cipher's interim LFM3 path on 2026-10-28. They are preserved
 for evidence only.

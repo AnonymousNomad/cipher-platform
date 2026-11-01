@@ -98,7 +98,7 @@ export function escalationTiers({ hardware = null, routes = [] } = {}) {
       available: false,
       mechanism: 'a model route that passes its own Resource Admission',
       unavailable_reason:
-        'MEASURED: this host has 6 GB VRAM with ~1.2 GB held by the desktop, so a 9B Q4_K_M (5,884 MB) cannot sit beside the resident; the Covert Engine cannot host architecture qwen35; and the CPU-only fallback measured 1-11 tok/s.',
+        'MEASURED: this host has 6,144 MiB of VRAM. With the resident model loaded the free VRAM measured 3,581 MiB, and releasing the certified LFM3 engine would add only about 1,300 MiB - about 4,880 MiB - while Qwen3.5-9B Q4_K_M alone is 5,744 MiB of weights before its ~320 MiB KV cache and compute buffers. A 9B therefore cannot run BESIDE the resident, which is what an escalation tier means. It could REPLACE the resident (not escalate alongside it) if the desktop released its VRAM, at reduced speed from partial CPU offload; that arm is NOT_COMPLETED because the artifact download was throttled.',
     },
   ];
 }
