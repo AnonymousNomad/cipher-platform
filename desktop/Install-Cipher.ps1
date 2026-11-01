@@ -144,12 +144,37 @@ function Stop-CipherHost {
 
 function Get-Sha256 {
     param([string]$Path)
-    # A transient read failure on the degraded E: volume must NOT be reported as
-    # "the hash does not match": a failed read and a different file are
-    # different facts, and conflating them produces a false alarm about the
-    # certified build. Retry, then say plainly that the file could not be read.
+    # The hash is computed with .NET DIRECTLY, not with Get-FileHash.
+    #
+    # MEASURED on this workstation: a Windows PowerShell 5.1 child launched
+    # from a PowerShell 7 session inherits a PSModulePath in which the pwsh 7
+    # copy of Microsoft.PowerShell.Utility (7.0.0.0) sits AHEAD of the Windows
+    # PowerShell copy (3.1.0.0). PS 5.1 autoloads the first match, the pwsh 7
+    # module cannot load in PS 5.1, and the autoload FAILS - so Get-FileHash
+    # is reported as "not recognized as the name of a cmdlet" and the cmdlet
+    # never becomes available. The installer then cannot verify ANY artefact,
+    # binds no engine at all, and (before this change) reported the certified
+    # build as "not matching" - a false accusation against the certified
+    # runtime.
+    #
+    # System.Security.Cryptography.SHA256 and System.IO.File live in the
+    # framework itself. They are never subject to module autoloading, so this
+    # works in every host, every PowerShell version, with any PSModulePath.
+    #
+    # A transient read failure on the degraded E: volume must NOT be reported
+    # as "the hash does not match": a failed read and a different file are
+    # different facts. Retry, then say plainly that the file could not be read.
     for ($attempt = 1; $attempt -le 3; $attempt++) {
-        try { return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
+        try {
+            $sha = [System.Security.Cryptography.SHA256]::Create()
+            try {
+                $stream = [System.IO.File]::OpenRead($Path)
+                try { $bytes = $sha.ComputeHash($stream) }
+                finally { $stream.Dispose() }
+            }
+            finally { $sha.Dispose() }
+            return ([System.BitConverter]::ToString($bytes)).Replace('-', '').ToLowerInvariant()
+        }
         catch {
             if ($attempt -eq 3) {
                 Write-Warning "[Cipher] Could not hash $Path after 3 attempts: $($_.Exception.Message)"
