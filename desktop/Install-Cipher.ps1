@@ -144,7 +144,40 @@ function Stop-CipherHost {
 
 function Get-Sha256 {
     param([string]$Path)
-    try { return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() } catch { return $null }
+    # A transient read failure on the degraded E: volume must NOT be reported as
+    # "the hash does not match": a failed read and a different file are
+    # different facts, and conflating them produces a false alarm about the
+    # certified build. Retry, then say plainly that the file could not be read.
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+        try { return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
+        catch {
+            if ($attempt -eq 3) {
+                Write-Warning "[Cipher] Could not hash $Path after 3 attempts: $($_.Exception.Message)"
+                return $null
+            }
+            Start-Sleep -Milliseconds 750
+        }
+    }
+    return $null
+}
+
+# Pick the first candidate that EXISTS and IS the certified artefact.
+#
+# A candidate is ELIGIBLE for AUTOMATIC binding only when it IS the certified
+# artefact. An existing setting that names something else - the frozen LFM3
+# recovery runtime, a standalone llama-server, the LFM3 model - is a
+# hand-selectable choice, never an automatic default.
+function Select-Certified {
+    param([string[]]$Candidates, [scriptblock]$IsCertified)
+    foreach ($c in $Candidates) {
+        if ([string]::IsNullOrWhiteSpace($c)) { continue }
+        if (-not (Test-Path -LiteralPath $c)) { continue }
+        $full = [IO.Path]::GetFullPath($c)
+        try {
+            if (& $IsCertified $full) { return $full }
+        } catch { continue }
+    }
+    return ''
 }
 
 function First-Existing {
@@ -501,6 +534,26 @@ if (-not (Test-Path -LiteralPath $nodePath)) {
 }
 
 # ---- certified runtime/model detection (never invent availability) --------
+#
+# MEASURED (the operator's own upgrade on this workstation): the previous
+# rule was "the first candidate that EXISTS", so the existing settings file
+# won. The operator's settings still named the barry-era install, and the
+# installer bound
+#
+#   EnginePath  = L:\llama-cpp-lfm3\b11946\llama-server.exe
+#   ModelPath   = E:\models\lfm3-1.7b\LFM3-1.7B-Q4_K_M.gguf
+#   TemplatePath= E:\models\lfm3-1.7b\chat_template.jinja
+#
+# The install SUCCEEDED and reported a completely different brain: a
+# standalone llama-server running the frozen LFM3 model. This build exists
+# because the Covert Engine serves Qwen3.5-4B, so an automatic default that
+# points at a llama-server is a silent model swap - the exact defect the
+# operator's directive forbids.
+#
+# The rule is now: a candidate is ELIGIBLE for AUTOMATIC binding only when it
+# IS the certified artefact. The frozen LFM3 runtime and the LFM3 model stay
+# HAND-SELECTABLE - pass -EnginePath / -ModelPath explicitly and they are
+# still bound - but they are never an automatic default.
 $serverCandidates = @()
 if ($EnginePath) { $serverCandidates += $EnginePath }
 $existingServer = Get-Prop $existing 'EnginePath'
@@ -517,7 +570,18 @@ $serverCandidates += @(
 )
 $serverOnPath = Get-Command covert-engine-lfm3.exe -ErrorAction SilentlyContinue
 if ($serverOnPath) { $serverCandidates += $serverOnPath.Source }
-$effectiveServer = First-Existing $serverCandidates
+$effectiveServer = Select-Certified $serverCandidates { param($p) (Get-Sha256 $p) -eq $ExpectedServerSha }
+if (-not $effectiveServer) {
+    # Nothing certified was found. Fall back ONLY to a path the operator named
+    # explicitly. An automatic fallback to a llama-server would be a silent
+    # model swap, so it is refused.
+    if ($EnginePath) {
+        $effectiveServer = $EnginePath
+        Write-Warning "[Cipher] The explicitly chosen engine $effectiveServer is not the certified build; the provider gate will refuse it."
+    } else {
+        Write-Warning '[Cipher] No certified Covert Engine runtime was found. The frozen LFM3 recovery runtime is NOT selected automatically - pass -EnginePath to choose it explicitly.'
+    }
+}
 
 $modelCandidates = @()
 if ($ModelPath) { $modelCandidates += $ModelPath }
@@ -528,7 +592,21 @@ $modelCandidates += @(
     (Join-Path $InstallDir "models\$ExpectedModelFile"),
     'E:\models\qwen3.5-4b\Qwen_Qwen3.5-4B-Q4_K_M.gguf'
 )
-$effectiveModel = First-Existing $modelCandidates
+# The certified model is identified by its name and its exact byte length.
+# The provider gate re-hashes the loaded model at startup, so the installer
+# does not re-read 3 GB here.
+$effectiveModel = Select-Certified $modelCandidates { param($p)
+    if ((Split-Path -Leaf $p) -ine $ExpectedModelFile) { return $false }
+    return ((Get-Item -LiteralPath $p).Length -eq $ExpectedModelBytes)
+}
+if (-not $effectiveModel) {
+    if ($ModelPath) {
+        $effectiveModel = $ModelPath
+        Write-Warning "[Cipher] The explicitly chosen model $effectiveModel is not the certified Qwen3.5-4B artefact; the provider gate will refuse it."
+    } else {
+        Write-Warning '[Cipher] No certified Qwen3.5-4B model was found. The frozen LFM3 recovery model is NOT selected automatically - pass -ModelPath to choose it explicitly.'
+    }
+}
 
 # The chat template is OPTIONAL and MODEL-DEPENDENT.
 #
@@ -578,7 +656,9 @@ $configuredModelSha = if ($modelSha -eq $ExpectedModelSha) { $ExpectedModelSha }
 $configuredTemplateSha = if ($templateSha -and $templateSha -eq $ExpectedTemplateSha) { $ExpectedTemplateSha } else { '' }
 
 if (-not $effectiveServer) {
-    Write-Warning '[Cipher] No Covert Engine runtime detected. Discovery and the UI install, but local inference will report a missing runtime until EnginePath is set.'
+    Write-Warning '[Cipher] No Covert Engine runtime is bound. Discovery and the UI install, but local inference will report a missing runtime until EnginePath is set.'
+} elseif (-not $serverSha) {
+    Write-Warning "[Cipher] Covert Engine at $effectiveServer could NOT be hashed, so it cannot be confirmed as the certified build; the provider gate will refuse it."
 } elseif ($serverSha -ne $ExpectedServerSha) {
     Write-Warning "[Cipher] Covert Engine at $effectiveServer does not match the certified SHA-256; the provider gate will refuse it."
 }
