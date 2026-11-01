@@ -296,14 +296,26 @@ export function declaresNextAction(text) {
   // `state/edition.json` next." The first-person pattern above cannot see
   // that, and the operator got one file and a promise.
   //
-  // The sentence must START with the gerund, must name a concrete subject (a
-  // path or a capability), and must point forward - so "Reading the file
-  // took two seconds, and now I can answer" is not a promise.
+  // The sentence must START with the gerund - or with a CONNECTIVE and then
+  // the gerund - must name a concrete subject (a path or a capability), and
+  // must point forward - so "Reading the file took two seconds, and now I can
+  // answer" is not a promise.
+  //
+  // MEASURED (live Qwen3.5-4B, frozen v5 suite run 14, research-two-sources):
+  // the model read the first file and then wrote "Instance ID: `3a25d989-...`.
+  // Now reading `state/edition.json` to identify the installer." The rule
+  // required the sentence to START with the gerund, so a leading connective
+  // made the promise invisible and the operator got one file and a promise.
+  //
+  // The connective is still part of the SAME opening, the subject must still
+  // be concrete and the sentence must still point forward, so the shape stays
+  // narrow. MEASURED over the corpus (392 replies): exactly ONE reply changes
+  // from "not a promise" to "a promise", and it is that one.
   //
   // The sentence is examined as a whole rather than as a character window:
   // a window bounded by "." cuts "state/edition.json" in half and loses the
   // very word the promise points at.
-  const GERUND = /^(?:reading|opening|listing|checking|inspecting|running|executing|calling|loading|verifying|retrieving|fetching|searching)\b/i;
+  const GERUND = /^(?:(?:now|next|then|and\s+now|also\s+now)\s+)?(?:reading|opening|listing|checking|inspecting|running|executing|calling|loading|verifying|retrieving|fetching|searching)\b/i;
   const forward = /\b(?:next|now|then|afterwards|after\s+that)\b/i;
   const concrete = /`[^`]*[\\/][^`]*`|\b[A-Za-z0-9_.-]+[\\/][A-Za-z0-9_.-]+\b|\b(?:fs_read|fs_write|doc_read|workspace_read|process_inspect|git_status|device_state)\b/i;
   for (const sentence of t.split(/(?<=[.!?])\s+|\r?\n+/)) {

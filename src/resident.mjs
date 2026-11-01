@@ -272,7 +272,36 @@ const STRICT_COMPLETION_CLAIM =
 // fabricated result, not an answer.
 const FABRICATED_TOOL_SHAPE = /"(?:result|top_processes|top_processes_by_working_set)"\s*:/i;
 // A reply that presents invented tool output as observed.
+//
+// MEASURED (live Qwen3.5-4B, frozen v5 suite run 14, research-senses-
+// edition): with ZERO tool calls executed, the model replied "I cannot read
+// `state/edition.json` because the `state/` directory does not exist within
+// the Cipher home directory (...). The `fs_read` tool returned an error
+// indicating the path is invalid for this scope." The guard required the
+// literal words "the tool returned", so the runtime published a claim about a
+// tool result that never existed.
+//
+// The NAMED form is NOT folded into this pattern, and that is deliberate.
+// R5.8 is a house rule: "The git_log tool showed the last three commits: ..."
+// is the model's own ANSWER, it names a tool, and it must reach the operator.
+// Widening this pattern to the named form would discard that answer.
+//
+// The named form is caught by its own, much narrower guard instead - see
+// FABRICATED_TOOL_OUTCOME below.
 const MANUFACTURED_RESULT = /\b(?:tool call executed|the tool (?:returned|reported|showed|refused|failed)|tool result|file written|path confirmed|bytes written|sha-?256|checksum)\b|result:\s*ok=true|\.(?:html|css|js|json)\s+written\b|\b[\d,]+\s+bytes\b/i;
+
+// A claim that a NAMED tool produced an OUTCOME, in a turn where no tool call
+// executed at all.
+//
+// The verb must report an OUTCOME (returned / failed / refused) and the
+// sentence must report an error or a denial. "The git_log tool showed the
+// last three commits" names a tool but reports content, and it is the
+// operator's answer (R5.8), so it is not this shape.
+//
+// MEASURED over the corpus (392 replies): exactly ONE reply changes from
+// "not a fabricated outcome" to "a fabricated outcome", and it is the
+// run-14 reply quoted above.
+const FABRICATED_TOOL_OUTCOME = /`?[a-z][a-z0-9_]*`?\s+tool\s+(?:returned|failed|refused)\b[^.!?]{0,60}\b(?:error|failure|failed|denied|not permitted|invalid)\b/i;
 // A DISCLAIMED tool result is not a tool result.
 //
 // Measured (live; the discarded reply is in the evidence): the model declined
@@ -293,6 +322,10 @@ const withoutDisclaimedResult = (text) => String(text || '').replace(DISCLAIMED_
 // A sentence that says what could NOT be done is a disclosure, not a claim.
 const CLAIM_DISCLOSES = /\b(?:could\s*n[o']?t|could\s+not|cannot|can\s+not|did\s+not|didn'?t|does\s+not|do\s+not|haven'?t|has\s+not|nothing\s+was\s+executed|unable\s+to|not\s+permitted|no\s+grant|not\s+authori[sz]ed|without\s+a\s+grant)\b/i;
 // A sentence that reports a failure is a report, not a completion.
+//
+// The named form is NOT added here: a sentence that reports what a named tool
+// returned is handled by FABRICATED_TOOL_OUTCOME, which asks the question
+// this pattern cannot - did a tool call happen at all.
 const REPORTS_A_FAILURE =
   /\b(?:the (?:tool|call|command|read|write) (?:returned|reported|failed)\b[^.]{0,60}\b(?:error|failure|failed)\b|\berror\s*[:=]|\bfailed with\b|\bENOENT\b|\bexit code\b|\bnot found\b)/i;
 // The arguments that identify WHAT a call acted on. The subject of a refused
@@ -1823,6 +1856,12 @@ export async function residentTurn(message, opts = {}) {
       // would do, but it may not present invented output as observed.
       const fabricatedToolShape = FABRICATED_TOOL_SHAPE.test(String(cleanReply || ''));
       const claimsToolResult = MANUFACTURED_RESULT.test(withoutDisclaimedResult(cleanReply));
+      // A named tool that "returned an error" when NO tool call executed at
+      // all is an invented outcome. It is asked for separately because the
+      // general pattern must keep publishing an answer that merely NAMES a
+      // tool (R5.8).
+      const fabricatedToolOutcome = toolCalls.length === 0
+        && FABRICATED_TOOL_OUTCOME.test(cleanReply);
       // The runtime knows whether any tool returned a refusal. A bare authority
       // error with zero tool calls is the model inventing one, not a result.
       const bareRefusal = /AUTHORITY_REQUIRED/i.test(String(r.reply || '')) && !toolCalls.some((t) => t.error === 'AUTHORITY_REQUIRED');
@@ -2218,7 +2257,7 @@ export async function residentTurn(message, opts = {}) {
         });
         continue;
       }
-      if (corrections < maxCorrections && budgetConsumed === 0 && (claimsCheck || bareRefusal || fabricatedToolShape || claimsToolResult)) {
+      if (corrections < maxCorrections && budgetConsumed === 0 && (claimsCheck || bareRefusal || fabricatedToolShape || claimsToolResult || fabricatedToolOutcome)) {
         corrections += 1;
         messages.push({ role: 'assistant', content: r.reply });
         // R3j: this correction must never instruct a non-answer, and it must
@@ -2372,7 +2411,7 @@ export async function residentTurn(message, opts = {}) {
         }
       }
 
-      if (missingTools.length || (toolCalls.length === 0 && (fabricatedToolShape || claimsToolResult))) {
+      if (missingTools.length || (toolCalls.length === 0 && (fabricatedToolShape || claimsToolResult || fabricatedToolOutcome))) {
         // R3f: the discarded reply is the evidence for WHY a legitimate answer
         // was thrown away. It is never published.
         recordDiscard(parsed.text || stripThinking(r.reply), 'no-tool-result', {

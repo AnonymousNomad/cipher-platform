@@ -817,6 +817,46 @@ console.log('Resident loop battery');
     opts(chat21, invoke21, { legalTools: withRead }),
   );
   check('an inline content value a read produced is published untouched', invoke21.calls.length === 1 && out21.reply.includes('m-measured'));
+
+  // (t) a PROMISE that starts with a connective is still a promise.
+  //
+  // MEASURED (live Qwen3.5-4B, frozen v5 suite run 14, research-two-sources):
+  // the model read the first file and then wrote "Instance ID: `3a25d989-...`.
+  // Now reading `state/edition.json` to identify the installer." The rule
+  // required the sentence to START with the gerund, so a leading connective
+  // made the promise invisible and the operator got one file and a promise.
+  const chat22 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"identity/identity.json"}}',
+    'Instance ID: `3a25d989-eddc-4c19-b1d7-e9b732c9c07c`. Now reading `state/edition.json` to identify the installer.',
+    '{"tool":"fs_read","args":{"path":"state/edition.json"}}',
+    'Instance ID: `3a25d989-eddc-4c19-b1d7-e9b732c9c07c`. The installer was `Install-Cipher`.',
+  ]);
+  const invoke22 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: '{"written_by":"Install-Cipher"}' }, authority: { class: 0 } });
+  const out22 = await residentTurn(
+    'Read identity/identity.json and state/edition.json inside your Cipher home directory and tell me the instance id and which installer wrote the second file.',
+    opts(chat22, invoke22, { legalTools: withRead }),
+  );
+  check('a promise that starts with a connective is still a promise', invoke22.calls.length === 2 && invoke22.calls[1].args.path === 'state/edition.json');
+  check('the promise never reaches the operator as the answer', !out22.reply.includes('Now reading'));
+  check('the completed answer reaches the operator', out22.reply.includes('Install-Cipher'));
+
+  // (u) a claim about a tool result that never happened is discarded.
+  //
+  // MEASURED (live Qwen3.5-4B, frozen v5 suite run 14, research-senses-
+  // edition): with ZERO tool calls executed, the model replied "The `fs_read`
+  // tool returned an error indicating the path is invalid for this scope."
+  // The guard required the literal words "the tool returned", so the runtime
+  // published a claim about a tool result that never existed.
+  const chat23 = fakeChat([
+    'I cannot read `state/edition.json` because the `state/` directory does not exist. The `fs_read` tool returned an error indicating the path is invalid for this scope.',
+  ]);
+  const invoke23 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: '{}' }, authority: { class: 0 } });
+  const out23 = await residentTurn(
+    'Read state/edition.json inside your Cipher home directory and tell me which installer wrote it.',
+    opts(chat23, invoke23, { legalTools: withRead }),
+  );
+  check('a claim about a tool result that never happened is not published', !out23.reply.includes('tool returned an error'));
+  check('the turn ends as a truthful no-tool-result failure', /Failure class: NO_TOOL_RESULT\./.test(out23.reply));
 }
 
 console.log(`resident-loop-tests: ${passed} passed, ${failed} failed`);
