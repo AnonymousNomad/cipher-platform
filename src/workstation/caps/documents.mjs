@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { homePath } from '../../home.mjs';
+import { CIPHER_HOME } from '../../config.mjs';
 import { writeJsonAtomic } from '../../store.mjs';
 
 // Document capability: find / read / create. Bounded, read-mostly.
@@ -16,6 +17,11 @@ const TEXT_EXT = new Set([
 
 function allowedRoots() {
   const home = os.homedir();
+  // The scope of the document capability is the DOCUMENTS AREA, and it says so
+  // exactly. It deliberately does NOT overlap the Cipher home: fs_read is the
+  // capability that reads the home (a file OR a folder), and MEASURED (R3o,
+  // live Qwen3.5-4B) two overlapping read scopes made the model pick one at
+  // random. One scope, one capability, one description.
   const roots = [
     path.join(home, 'Documents'),
     path.join(home, 'Desktop'),
@@ -76,10 +82,31 @@ export async function find({ query = '', limit = 25 } = {}) {
   return { query, roots: allowedRoots(), matches };
 }
 
-export async function read({ file, maxBytes = 200000 } = {}) {
-  if (!file) throw new Error('read requires a file path');
-  const resolved = path.resolve(file);
-  if (!allowedRoots().some((r) => resolved.startsWith(r))) {
+// Containment is checked with a path-relative comparison, not a string prefix.
+// A prefix test treats "E:\CipherHomeEvil" as being inside "E:\CipherHome".
+function isInside(root, candidate) {
+  const rel = path.relative(path.resolve(root), candidate);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+export async function read({ file, path: pathArg, maxBytes = 200000 } = {}) {
+  // The ADVERTISED call shape (ARG_HINTS in src/resident.mjs) is
+  // {"path":"..."}, so `path` is the primary argument name and `file` is kept
+  // as an alias for the existing callers.
+  //
+  // MEASURED (R3o, live Qwen3.5-4B, frozen v5 suite): the advertised shape was
+  // `path` while this function destructured `file`, so a model that called the
+  // tool EXACTLY as advertised was answered "read requires a file path" - and
+  // the bounded repair turn had no error code to fire on, so the turn died on
+  // a file that was sitting in the operator's own home.
+  const target = file ?? pathArg;
+  if (!target) throw new Error('FILE_REQUIRED');
+  // A RELATIVE path is resolved against the CIPHER HOME, not against the
+  // daemon's working directory. The operator says "inside your Cipher home
+  // directory" and produces "identity/identity.json"; that is a home-relative
+  // path, and resolving it against the cwd refused a file that was there.
+  const resolved = path.resolve(CIPHER_HOME, String(target));
+  if (!allowedRoots().some((r) => isInside(r, resolved))) {
     return { ok: false, error: 'OUTSIDE_ALLOWED_ROOTS', path: resolved };
   }
   const st = fs.statSync(resolved);

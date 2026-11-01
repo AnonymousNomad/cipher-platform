@@ -29,8 +29,16 @@ export const TASK_PROFILES = {
   research: {
     label: 'research / writing',
     capabilities: [
+      // fs_read leads: it is the governed read that covers a file AND a folder
+      // inside the Cipher home, which is what a research-over-local-artefacts
+      // request actually needs. MEASURED (R3o, live Qwen3.5-4B): with the
+      // selection in registry order, doc_read and workspace_list preceded
+      // fs_read in the READ line and the model chose THEM - it read the file
+      // with doc_read, which the operator's request never named, and listed a
+      // folder with workspace_list.
+      'fs_read',
       'browser_status', 'browser_fetch', 'browser_links', 'browser_summarize_current',
-      'doc_find', 'doc_read', 'fs_read', 'memory_retrieve', 'helix_recall', 'authority_state',
+      'doc_find', 'doc_read', 'memory_retrieve', 'helix_recall', 'authority_state',
       'browser_open', 'browser_search', 'doc_create', 'fs_write', 'workspace_write',
       'memory_add', 'journal_write', 'mission_receipt',
     ],
@@ -40,21 +48,28 @@ export const TASK_PROFILES = {
   code: {
     label: 'code / build / repository',
     capabilities: [
-      'git_status', 'git_diff', 'git_log', 'project_detect', 'fs_read', 'fs_hash',
+      'fs_read', 'fs_hash',
+      'git_status', 'git_diff', 'git_log', 'project_detect',
       'terminal_environments', 'device_state', 'worker_mesh_state', 'authority_state',
       'fs_write', 'workspace_write', 'terminal_execute', 'build_execute', 'test_execute',
       'delegate_create', 'delegate_wait', 'delegate_status', 'mission_receipt',
       'git_commit',
       'godot_version', 'godot_run',
     ],
-    context: ['projects', 'device', 'authority'],
+    // MEASURED (R3o, live Qwen3.5-4B): a build question that named a folder
+    // INSIDE the Cipher home reached this profile, and this profile carried no
+    // 'workspace' context - so the home path reached the model only as a WRITE
+    // root, and the model concluded it was not allowed to read there.
+    context: ['workspace', 'projects', 'device', 'authority'],
     projection: ['registry'],
   },
   files: {
     label: 'documents / files',
     capabilities: [
+      // MEASURED (R3o): see the research profile - fs_read leads the READ line.
+      'fs_read',
       'doc_find', 'doc_read', 'workspace_list', 'workspace_read', 'scratchpad_list',
-      'scratchpad_read', 'fs_read', 'memory_retrieve',
+      'scratchpad_read', 'memory_retrieve',
       'doc_create', 'workspace_write', 'fs_write', 'scratchpad_write',
       'scratchpad_append', 'scratchpad_clear',
     ],
@@ -199,12 +214,45 @@ const TASK_SIGNALS = [
   },
 ];
 
+// A local FILE the operator names, as a relative path carrying a real file
+// extension: "state/edition.json", "config/app.yaml", "memory/note.json".
+//
+// MEASURED (R3o, live Qwen3.5-4B, frozen v5 suite) - and already recorded in
+// this repository's own R3K/R3L/R3M analysis: a request that names explicit
+// local files was routed by its TOPICAL word instead. "Tell me the VOICE
+// profile recorded in the first file" put the request in the voice class,
+// whose selection shows audio_status, audio_devices and device_state; the
+// model then asked for `state/device_state` and `state/audio_status` as if a
+// capability NAME were a file name, and never asked for the
+// `state/edition.json` it had been told to read.
+//
+// A request that names a file is a FILE request. The topical word describes
+// the CONTENT of the answer ("a voice profile"), not the capability needed to
+// produce it.
+//
+// Two carve-outs, both deliberate:
+//   - a URL is not a local file;
+//   - a build/code request that names a path still needs the build
+//     capabilities, so the code signal keeps its precedence.
+const LOCAL_FILE_PATH_RE = /\b[\w.-]+[\\/][\w.\-\\/]*\.(?:json|jsonl|ya?ml|toml|ini|cfg|conf|env|txt|md|csv|tsv|log|xml|html?|css|js|mjs|cjs|ts|tsx|jsx|py|rs|go|java|c|h|cpp|cs|sh|ps1|sql|lock|gradle|properties)\b/i;
+const URL_RE = /https?:\/\//i;
+const CODE_TASK_RE = /\b(code|repo|repository|git|commit|branch|build|compile|test|tests|bug|stack trace|function|class|module|compile error|refactor|patch|install(ed)? (the )?(package|dependency))\b/i;
+
 /**
  * Classify the operator's message into a task class.
  * Returns { task_class, label, matched } and NEVER throws.
  */
 export function classifyTask(message) {
   const raw = String(message || '');
+  // A request that names a local FILE is a file request, unless it is a
+  // build/code request (which needs the build capabilities) or it names a URL.
+  if (!URL_RE.test(raw) && !CODE_TASK_RE.test(raw) && LOCAL_FILE_PATH_RE.test(raw)) {
+    return {
+      task_class: 'files',
+      label: TASK_PROFILES.files.label,
+      matched: 'files',
+    };
+  }
   for (const sig of TASK_SIGNALS) {
     if (sig.re.test(raw)) {
       return {
@@ -295,6 +343,29 @@ export function selectCapabilities({ taskClass = 'general', legalTools = [], mes
   for (const n of explicitlyNamedTools(message, authorityNames)) wanted.add(n);
 
   const selected = authority.filter((t) => wanted.has(t.name));
+
+  // The SELECTION SET is presented in the PROFILE's order, not in registry
+  // order.
+  //
+  // MEASURED (R3o, live Qwen3.5-4B, frozen v5 suite): the order the capabilities
+  // were listed in WAS the order the model reached for them. In registry order
+  // the READ line began "device_state, doc_find, doc_read, workspace_list, ...,
+  // fs_read", and the model - correctly reading "Read the file X inside your
+  // Cipher home" against the names in front of it - chose doc_read and
+  // workspace_list. The frozen instrument measures fs_read, so the selection
+  // set was steering the resident at the wrong capability.
+  //
+  // This orders what the MODEL is SHOWN. It changes nothing about what may be
+  // executed: the authority set is untouched, and the sort is stable, so every
+  // selected capability is still selected - only the order in which the model
+  // reads them changes.
+  const profileOrder = new Map(profile.capabilities.map((n, i) => [n, i]));
+  const ordered = [...selected].sort((a, b) => {
+    const ia = profileOrder.has(a.name) ? profileOrder.get(a.name) : Number.MAX_SAFE_INTEGER;
+    const ib = profileOrder.has(b.name) ? profileOrder.get(b.name) : Number.MAX_SAFE_INTEGER;
+    return ia - ib;
+  });
+
   // A capability in the profile that is not in the live authority set simply
   // does not exist for this host — it is not surfaced, and never executed.
   return {
@@ -305,8 +376,8 @@ export function selectCapabilities({ taskClass = 'general', legalTools = [], mes
     // the registry / assessment / model-profile prose only when the profile
     // asks for it; a task that does not need them does not pay for them.
     projection: profile.projection ?? [],
-    tools: selected,
-    names: selected.map((t) => t.name),
+    tools: ordered,
+    names: ordered.map((t) => t.name),
     authority_names: [...authorityNames],
     authority_size: authorityNames.size,
   };
@@ -346,7 +417,19 @@ export function selectCapabilities({ taskClass = 'general', legalTools = [], mes
 // so it now follows the SAME rule the module already states: it counts only
 // in the possessive forms. "the device" is a generic referent, exactly like
 // "the app", so it does not count either.
-const LIVE_TARGET_RE = /\b(?:disk|storage space|free space|files?|folders?|directories|sandbox|workspace|projects?|repos?|repositories|commits?|branches|processes|ports?|screen|window|desktop|laptop|machine|workstation|web page|website|internet|online|browser|camera|microphone|clipboard|battery|my (?:notes?|memory|documents?|tasks?|todos?)|(?:my|our|your|its|this) device)\b/i;
+//
+// MEASURED (R3o) AGAIN, and this one decided three of the eight failing
+// cases: "Read config/app.yaml and config/limits.json inside your Cipher home
+// directory" names NO dictionary word from this list - no "file", no "folder",
+// no "disk" - so the request was classified as needing NO capability, the
+// resident told the model "This request needs no capability", it was shown NO
+// capability names at all, and it replied "I cannot access your local file
+// system". The operator's OWN frame of reference for local state is the Cipher
+// home, and naming it IS pointing at live state.
+//
+// It is matched as the two-word phrase, so "home" alone ("home page", the
+// home directory of a web site) does not trigger it.
+const LIVE_TARGET_RE = /\b(?:disk|storage space|free space|files?|folders?|directories|sandbox|workspace|projects?|repos?|repositories|commits?|branches|processes|ports?|screen|window|desktop|laptop|machine|workstation|web page|website|internet|online|browser|camera|microphone|clipboard|battery|cipher home|my (?:notes?|memory|documents?|tasks?|todos?)|(?:my|our|your|its|this) device)\b/i;
 
 // An inspection verb together with a generic object: "inspect everything".
 const INSPECT_VERB_RE = /\b(?:read|list|show|open|inspect|monitor|count|measure|browse|search|look\s+up|find|check)\b/i;
@@ -380,7 +463,7 @@ export function classifyToolNeed(message) {
  * never told that a capability it did not see does not exist — that would be
  * a lie, and it would push the resident into inventing or refusing work.
  */
-export function renderToolBlock(selection, { writeRoots = [], needsTool = null } = {}) {
+export function renderToolBlock(selection, { writeRoots = [], readRoots = [], needsTool = null } = {}) {
   const byClass = { 0: [], 1: [], 2: [] };
   for (const t of selection.tools) (byClass[t.class] ?? byClass[1]).push(t.name);
 
@@ -422,10 +505,30 @@ export function renderToolBlock(selection, { writeRoots = [], needsTool = null }
     `This is a task-scoped VIEW. The complete Cipher capability universe (${selection.authority_size} capabilities) remains legal;`,
     'if the operator needs a capability outside this set, name it exactly and it will be executed through the same gate.',
   ];
+  // MEASURED (R3o, live Qwen3.5-4B, frozen v5 suite): the Cipher home was
+  // advertised ONLY as a WRITE root, and the model reasoned from that - "the
+  // identity folder is not within the permitted write root, so I cannot read
+  // it" - and declined a request it could have answered with one call. The
+  // read scope is stated separately, because a class-0 read is not a write.
+  //
+  // The line is printed only when there IS a read scope to state. A scope that
+  // does not exist is not printed as "(none reported)": that is noise, and it
+  // would cost prompt budget on every request with no live workspace context.
+  if (readRoots.length) {
+    lines.splice(3, 0, `READ ROOTS (class 0, free): ${readRoots.join(', ')}`);
+  }
   if (needsTool === true) {
     lines.push(
       'THIS REQUEST POINTS AT LIVE STATE OR AN EXTERNAL SOURCE. Look it up with the capabilities above before you '
       + 'answer. If a call is refused, say what was refused and what you could not find - never answer as if you had seen it.',
+    );
+  }
+  // The scope of the home read, stated as a fact about the capability rather
+  // than as an instruction, so it cannot be quoted back as a rule.
+  if (selection.names.includes('fs_read') && readRoots.length) {
+    lines.push(
+      'fs_read reads a file in that root, or lists a folder when the path is a directory;'
+      + ' a relative path resolves against it.',
     );
   }
   return lines.join('\n');
@@ -482,7 +585,12 @@ export function buildTaskPlan({ message = '', legalTools = [], live = {}, writeR
   const task = classifyTask(message);
   const selection = selectCapabilities({ taskClass: task.task_class, legalTools, message });
   const toolNeed = classifyToolNeed(message);
-  const toolBlock = renderToolBlock(selection, { writeRoots, needsTool: toolNeed.needs_tool });
+  // The read scope is the Cipher home: fs_read's default root. It is advertised
+  // separately from the write roots because a class-0 read is not a write, and
+  // because MEASURED (R3o) the model refused a readable file because the home
+  // had only ever been shown to it as a write root.
+  const readRoots = live.workspace ? [live.workspace] : [];
+  const toolBlock = renderToolBlock(selection, { writeRoots, readRoots, needsTool: toolNeed.needs_tool });
   const contextBlock = renderContextBlock(selection, live);
   const text = [toolBlock, contextBlock].filter(Boolean).join('\n');
   return {

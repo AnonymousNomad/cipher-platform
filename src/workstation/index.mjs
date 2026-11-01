@@ -40,15 +40,15 @@ import { snapshot } from './v0/snapshot.mjs';
 const REGISTRY = {
   device_state: { fn: (a) => device.deviceState(a), desc: 'Read-only laptop state (cpu/ram/disk/uptime)', class: 0 },
   doc_find: { fn: (a) => documents.find(a), desc: 'Find documents by name across allowed roots', class: 0 },
-  doc_read: { fn: (a) => documents.read(a), desc: 'Read a text document', class: 0 },
+  doc_read: { fn: (a) => documents.read(a), desc: 'Read a text document from your documents area', class: 0 },
   doc_create: { fn: (a) => documents.create(a), desc: 'Create a document in CipherHome/documents', class: 1 },
-  workspace_list: { fn: (a) => workspace.list(a), desc: "List a CipherHome folder", class: 0 },
+  workspace_list: { fn: (a) => workspace.list(a), desc: 'List a folder inside the Cipher home', class: 0 },
   workspace_write: { fn: (a) => workspace.writeFile({ ...a, content: a?.content ?? a?.text }), desc: 'Write a file inside CipherHome', class: 1 },
   workspace_read: {
     fn: (a) => workspace.readFile({
       relPath: a?.relPath ?? a?.rel_path ?? (a?.subdir ? `${a.subdir}/${a.name || ''}` : a?.name),
     }),
-    desc: 'Read a file inside CipherHome',
+    desc: 'Read a file inside the Cipher home',
     class: 0,
   },
   memory_add: { fn: (a) => memory.addMemory(a), desc: 'Store a memory', class: 1 },
@@ -223,7 +223,7 @@ const REGISTRY = {
       const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
       return v0fs.read({ roots, path: a?.path, maxBytes: a?.maxBytes });
     },
-    desc: 'Governed file read inside allowed roots (PATH_ESCAPE otherwise)',
+    desc: 'Read a file or list a folder inside the Cipher home',
     class: 0,
   },
   fs_hash: { fn: (a) => v0fs.hash({ roots: a?.roots, path: a?.path }), desc: 'Hash a file (proves rollback) inside allowed roots', class: 0 },

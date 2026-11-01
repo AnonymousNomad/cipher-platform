@@ -99,7 +99,7 @@ export function toolProtocol(maxTools = 3, { needsTool = null } = {}) {
     'For a large file body, this native XML form is also legal:',
     '<tool_call><function=fs_write><parameter=path>...</parameter><parameter=text>...</parameter></function></tool_call>',
     'If a tool result says a required argument is missing (REPO_REQUIRED, PATH_REQUIRED,',
-    'MESSAGE_REQUIRED), correct the arguments and retry that tool once.',
+    'MESSAGE_REQUIRED, FILE_REQUIRED), correct the arguments and retry that tool once.',
   ].join('\n');
 }
 
@@ -163,6 +163,12 @@ const MISSING_ARG_ERRORS = {
   REPO_REQUIRED: 'repo',
   PATH_REQUIRED: 'path',
   MESSAGE_REQUIRED: 'message',
+  // MEASURED (R3o, live Qwen3.5-4B): doc_read was advertised with a "path"
+  // argument while the capability destructured "file", so the model called it
+  // exactly as advertised and was answered "read requires a file path" - an
+  // error code the repair turn did not know, so the bounded repair never fired
+  // and the turn died on a file that was sitting in the operator's own home.
+  FILE_REQUIRED: 'path',
 };
 
 // The operator-facing answer must never BE the harness. A reply that quotes
@@ -433,17 +439,18 @@ const ARG_HINTS = {
   git_commit: '{"repo":"<absolute path>","message":"...","add":["<path>"]}',
   build_execute: '{"repo":"<absolute path>"}',
   test_execute: '{"repo":"<absolute path>"}',
-  fs_read: '{"path":"<absolute path>"}',
+  fs_read: '{"path":"<path inside the Cipher home>"}',
   fs_write: '{"roots":["<allowed root>"],"path":"<absolute path>","text":"..."}',
   godot_version: '{}',
   godot_run: '{"project":"<absolute path>","scene":"<optional res:// scene>","quit_after":120}',
   delegate_create: '{"objective":"...","specialist":"<worker id>","project_root":"<optional authorized path>","acceptance_criteria":["..."]}',
   delegate_status: '{"id":"child-<uuid>"}',
   delegate_wait: '{"id":"child-<uuid>","timeoutMs":180000}',
-  workspace_write: '{"subdir":"workspace/challenge-a","name":"index.html","content":"..."}',
-  workspace_list: '{"subdir":"workspace/challenge-a"}',
-  workspace_read: '{"relPath":"workspace/challenge-a/index.html"}',
-  doc_read: '{"path":"<absolute path>"}',
+  workspace_write: '{"subdir":"<folder inside the Cipher home>","name":"<file name>","content":"..."}',
+  workspace_list: '{"subdir":"<folder inside the Cipher home>"}',
+  workspace_read: '{"relPath":"<path inside the Cipher home>"}',
+  doc_find: '{"query":"<name fragment>"}',
+  doc_read: '{"path":"<path in your documents area>"}',
   doc_create: '{"name":"...","content":"..."}',
   scratchpad_append: '{"name":"notes.md","text":"..."}',
   terminal_execute: '{"env":"windows|wsl","argv":["..."],"cwd":"<absolute path>"}',
@@ -673,6 +680,12 @@ export async function buildProjection(message, overrides = {}) {
   const hintNames = [
     'device_state', 'workstation_contract', 'workstation_toolchain', 'git_status',
     'worker_mesh_state', 'fs_read',
+    // MEASURED (R3o, live Qwen3.5-4B): the read capabilities had an ARGUMENT
+    // example but no SCOPE, so the model saw "doc_read: args {...}" beside
+    // "fs_read: args {...} — Read a file or list a folder inside the Cipher
+    // home" and had no fact on which to prefer the one the operator's request
+    // named. Each read capability now carries its scope in the hint block.
+    'doc_find', 'doc_read', 'workspace_list', 'workspace_read',
     'terminal_execute', 'test_execute', 'process_inspect',
     'delegate_create', 'delegate_wait',
   ];
@@ -2686,7 +2699,8 @@ export async function residentTurn(message, opts = {}) {
       toolResultText += '\nREQUIRED ARGUMENT MISSING: ' + tool + ' needs its "' + missingField + '" argument'
         + (shape ? '; its known call shape is args ' + shape : '')
         + '. Call it again now as one JSON object with that argument'
-        + ' (when the argument is a path, use a path from the project registry above).'
+        + ' (when the argument is a path, use a path from the project registry above,'
+        + ' or a path relative to the Cipher home for a file in your home).'
         + ' If you cannot supply it, answer the operator in prose without calling a tool.';
     }
     messages.push({ role: 'user', content: toolResultText });

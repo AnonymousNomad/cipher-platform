@@ -41,7 +41,15 @@ export const ENGINE_TOKEN_FILE =
   process.env.COVERT_TOKEN_FILE ||
   path.join(process.env.LOCALAPPDATA || os.homedir(), 'covert-engine', 'token');
 
-export const DEFAULT_MODEL = process.env.CIPHER_MODEL || 'LFM3-1.7B-Q4_K_M';
+// The locked resident model. Qwen3.5-4B Q4_K_M is the primary resident; LFM3
+// stays hand-selectable as a RECOVERY artefact and is never a default.
+//
+// MEASURED (R3o): this default still named 'LFM3-1.7B-Q4_K_M' after the
+// Qwen cutover. Nothing imported it, so it was inert - but a stale default
+// that names the wrong model is exactly the shape of the silent fallback the
+// operator's directive forbids, and it is the value a future caller would
+// inherit. The default now names the LOCKED model.
+export const DEFAULT_MODEL = process.env.CIPHER_MODEL || 'Qwen_Qwen3.5-4B-Q4_K_M';
 
 // The R1 vision organ: the engine-owned, admission-gated CLI (see
 // E:\covert-engine-r1-vision). Every interpret call goes through it; the CLI

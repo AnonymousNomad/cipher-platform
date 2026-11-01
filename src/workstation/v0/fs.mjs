@@ -21,7 +21,23 @@ function isInside(root, candidate) {
 export function resolveInside(roots, target) {
   if (!target) throw mkErr('PATH_REQUIRED');
   if (!Array.isArray(roots) || roots.length === 0) throw mkErr('ROOTS_REQUIRED');
-  const t = path.resolve(String(target));
+  // A RELATIVE path is resolved against the FIRST ALLOWED ROOT, not against the
+  // process working directory.
+  //
+  // MEASURED (R3o, live Qwen3.5-4B, frozen v5 suite): the operator's request
+  // says "inside your Cipher home directory" and the model produced exactly the
+  // right home-RELATIVE path ("identity/identity.json"). This function then
+  // resolved it against the daemon's cwd, so the read was refused with
+  // PATH_ESCAPE and the resident told the operator it could not read a file
+  // that was sitting in its own home. A roots-scoped capability resolves a
+  // relative path against the root it was scoped to.
+  //
+  // The containment check below is UNCHANGED, so this cannot widen access: an
+  // absolute path still has to fall inside one of the allowed roots, and a
+  // relative path still has to fall inside the root it was resolved against.
+  // path.resolve() keeps an absolute second argument absolute, so an explicit
+  // absolute path behaves exactly as before.
+  const t = path.resolve(String(roots[0]), String(target));
   for (const root of roots) {
     const r = path.resolve(String(root));
     if (isInside(r, t)) return t;
