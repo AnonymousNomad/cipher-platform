@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import os from 'node:os';
+import { randomBytes } from 'node:crypto';
 import { ENGINE_HOST, ENGINE_PORT, ENGINE_TOKEN_FILE, CIPHER_HOME } from '../config.mjs';
 import { health } from './covert-client.mjs';
 
@@ -107,6 +108,11 @@ export function engineState() {
     ctx: ENGINE_CTX,
     backend: 'covert-engine-lfm3-inprocess',
     endpoint: `http://${ENGINE_HOST}:${ENGINE_PORT}`,
+    // The engine bearer token: where it lives, and whether THIS supervisor had
+    // to provision it. The value itself is never exposed here.
+    token_file: ENGINE_TOKEN_FILE,
+    token_reason: null,
+    token_provisioned: false,
   };
 }
 
@@ -243,6 +249,53 @@ function artifactPresent() {
   }
 }
 
+/**
+ * The engine's bearer token is CIPHER's credential, and Cipher owns it end to
+ * end: it generates the value, hands it to the engine it starts, and presents
+ * the same value back on every request. The engine only READS the file
+ * (`TOKEN_READ_FAILED`), so a missing token is not a degraded feature - it means
+ * the resident has NO brain at all.
+ *
+ * MEASURED (clean-user verification, 2026-11-01): the freshly packaged backend
+ * started its own engine on an isolated port and the engine refused to start
+ * with "TOKEN_READ_FAILED", because NOTHING in the install path creates that
+ * file. The production token was a leftover written on 2026-10-21 by tooling
+ * outside the installer, so a genuinely clean user would have had no engine at
+ * all while the installed product still looked installed.
+ *
+ * The rule:
+ *   - an existing VALID token is NEVER rotated - a running engine is holding
+ *     that exact value, and rotating it would lock the client out;
+ *   - a missing or invalid token is provisioned ONCE, here, before the spawn;
+ *   - the value is never logged, never echoed and never returned.
+ */
+export function ensureEngineToken(tokenFile = ENGINE_TOKEN_FILE) {
+  try {
+    const existing = fs.readFileSync(tokenFile, 'utf8').trim();
+    if (existing.length >= 16) {
+      return { ok: true, created: false, reason: 'TOKEN_PRESENT', token_file: tokenFile };
+    }
+  } catch {
+    // Missing or unreadable: provision it below.
+  }
+
+  try {
+    fs.mkdirSync(path.dirname(tokenFile), { recursive: true });
+    // 32 random bytes, hex encoded: 64 characters, the same shape as the
+    // existing production token. The engine refuses anything shorter than 16.
+    fs.writeFileSync(tokenFile, randomBytes(32).toString('hex'), { encoding: 'utf8', mode: 0o600 });
+    return { ok: true, created: true, reason: 'TOKEN_PROVISIONED', token_file: tokenFile };
+  } catch (err) {
+    return {
+      ok: false,
+      created: false,
+      reason: 'TOKEN_PROVISION_FAILED',
+      token_file: tokenFile,
+      error: String(err?.message || err),
+    };
+  }
+}
+
 async function probeEngine() {
   const h = await health();
   if (!h || !h.reachable) {
@@ -265,6 +318,15 @@ async function probeEngine() {
 function startEngine() {
   if (!artifactPresent()) {
     state = { ...state, reason: 'CERTIFIED_ARTIFACT_MISSING', last_error: `not found: ${CERTIFIED_ENGINE_EXE}` };
+    return;
+  }
+  // The engine will not start without a bearer token, and Cipher owns that
+  // credential. It is provisioned HERE, once, before the spawn - never assumed
+  // to exist because some earlier tool left a file behind.
+  const token = ensureEngineToken();
+  state = { ...state, token_reason: token.reason, token_provisioned: token.created };
+  if (!token.ok) {
+    state = { ...state, reason: 'ENGINE_TOKEN_UNAVAILABLE', last_error: token.error };
     return;
   }
   const args = [

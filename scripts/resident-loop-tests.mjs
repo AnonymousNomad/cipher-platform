@@ -4,6 +4,7 @@
 
 import assert from 'node:assert';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {
   residentTurn,
@@ -13,6 +14,7 @@ import {
   stripCodeFence,
 } from '../src/resident.mjs';
 import { declaresNextAction } from '../src/resident-intent.mjs';
+import { ensureEngineToken } from '../src/engine/supervisor.mjs';
 import { CIPHER_HOME, CIPHER_MISSION_ROOT } from '../src/config.mjs';
 
 let passed = 0;
@@ -909,6 +911,64 @@ console.log('Resident loop battery');
     `calls=${invoke24.calls.length}`);
   check('the progressive promise itself is never the answer', !out24.reply.includes('I am reading'));
   check('the completed answer reaches the operator', out24.reply.includes('36'));
+}
+
+// 22. The engine bearer token is Cipher's own credential, and Cipher
+//    provisions it.
+//
+// MEASURED (clean-user verification, 2026-11-01): a freshly packaged backend
+// started its own engine on an isolated port and the engine refused to start
+// with "TOKEN_READ_FAILED", because NOTHING in the install path creates the
+// token file. The production token was a leftover written on 2026-10-21 by
+// tooling outside the installer, so a genuinely clean user would have had NO
+// engine at all while the product still looked installed.
+//
+// The rules this block pins:
+//   - a MISSING token is provisioned, and the engine can therefore start;
+//   - a VALID existing token is NEVER rotated, because a running engine is
+//     holding that exact value and rotating it would lock the client out;
+//   - an INVALID token (empty or too short) is replaced, because the engine
+//     refuses anything shorter than 16 characters;
+//   - the token VALUE is never returned by the helper, so it cannot leak into
+//     a state projection, a log line or a receipt.
+{
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-engine-token-'));
+  try {
+    const tokenFile = path.join(tmp, 'engine', 'token');
+
+    // (w1) a missing token is provisioned.
+    const provisioned = ensureEngineToken(tokenFile);
+    check('a missing engine token is provisioned', provisioned.ok && provisioned.created === true && provisioned.reason === 'TOKEN_PROVISIONED');
+    check('the provisioned token file exists', fs.existsSync(tokenFile));
+    const value = fs.readFileSync(tokenFile, 'utf8').trim();
+    check('the provisioned token is long enough for the engine', value.length >= 16, `len=${value.length}`);
+    check('the provisioned token is hex', /^[0-9a-f]+$/.test(value));
+
+    // (w2) the helper never returns the secret itself.
+    check('the helper never returns the token value', !JSON.stringify(provisioned).includes(value));
+
+    // (w3) a VALID token is never rotated.
+    const before = fs.readFileSync(tokenFile, 'utf8');
+    const again = ensureEngineToken(tokenFile);
+    check('an existing valid token is not rotated', again.ok && again.created === false && again.reason === 'TOKEN_PRESENT');
+    check('the existing token is byte-identical after a second call', fs.readFileSync(tokenFile, 'utf8') === before);
+
+    // (w4) an INVALID token is replaced: empty and too short are both unusable.
+    fs.writeFileSync(tokenFile, '');
+    const empty = ensureEngineToken(tokenFile);
+    check('an empty token is replaced', empty.ok && empty.created === true && fs.readFileSync(tokenFile, 'utf8').trim().length >= 16);
+    fs.writeFileSync(tokenFile, 'short');
+    const tooShort = ensureEngineToken(tokenFile);
+    check('a token shorter than 16 characters is replaced', tooShort.ok && tooShort.created === true && fs.readFileSync(tokenFile, 'utf8').trim().length >= 16);
+
+    // (w5) two different installations get two DIFFERENT tokens: the value is
+    // random, not a constant that would make every install share one secret.
+    const other = path.join(tmp, 'other', 'token');
+    ensureEngineToken(other);
+    check('two installs do not share a token', fs.readFileSync(other, 'utf8') !== fs.readFileSync(tokenFile, 'utf8'));
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 }
 
 console.log(`resident-loop-tests: ${passed} passed, ${failed} failed`);
