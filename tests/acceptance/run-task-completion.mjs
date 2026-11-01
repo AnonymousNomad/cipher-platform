@@ -214,13 +214,28 @@ async function runCase(c) {
   // into the check. The case file remains the single source of truth.
   const fixture = typeof c.setup === 'function' ? await c.setup({ home: HOME, out: OUT_DIR }) : null;
 
-  if (script) {
-    turn = await residentTurn(c.prompt, callOptions);
-  } else {
+  // A case may declare `turns` instead of `prompt`: a CONVERSATION whose later
+  // turn depends on an earlier answer. The runtime carries the prior turns
+  // through `opts.history`, so a follow-up is answered in CONTEXT rather than
+  // restarted - and a runtime that cannot carry the history fails the case,
+  // which is the point of measuring it.
+  //
+  // The LAST turn is the one that is graded. The tool calls and results
+  // accumulate across the turns, so a case can assert on the evidence the
+  // whole conversation gathered.
+  const prompts = Array.isArray(c.turns) && c.turns.length ? c.turns : [c.prompt];
+  let history = [];
+  for (const p of prompts) {
     // The completion token budget must not truncate a legitimate answer. It is
     // the SHIPPED budget, read from the tree: the operator's runtime gets 1024
     // completion tokens, so the instrument must measure that and not less.
-    turn = await residentTurn(c.prompt, { ...callOptions, timeoutMs: 240000, turnTimeoutMs: 600000 });
+    const opts = script ? callOptions : { ...callOptions, timeoutMs: 240000, turnTimeoutMs: 600000 };
+    turn = await residentTurn(p, { ...opts, history });
+    history = [
+      ...history,
+      { role: 'user', content: String(p) },
+      { role: 'assistant', content: String(turn?.reply || '') },
+    ];
   }
 
   const reply = String(turn?.reply || '');

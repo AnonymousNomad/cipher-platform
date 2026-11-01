@@ -54,7 +54,13 @@ test('ACCEPTANCE CONTRACT: every case declares outcomes and a mechanical check',
     assert.ok(CATEGORIES.includes(c.category), `case ${c.id}: unknown category ${c.category}`);
     assert.ok(Array.isArray(c.expectOutcomes) && c.expectOutcomes.length, `case ${c.id}: no expected outcomes`);
     assert.equal(typeof c.check, 'function', `case ${c.id}: no check function`);
-    assert.ok(c.prompt && c.prompt.length >= 3, `case ${c.id}: no prompt`);
+    // A case states what the operator asks. A single-turn case states a
+    // `prompt`; a CONVERSATION states a `turns` list, whose first turn is the
+    // opening question. Either shape is legal, but the case must state one,
+    // and every stated turn must be a real instruction.
+    const stated = Array.isArray(c.turns) ? c.turns : [c.prompt];
+    assert.ok(stated.length >= 1 && stated.every((p) => typeof p === 'string' && p.length >= 3),
+      `case ${c.id}: no prompt`);
   }
   // The suite must contain BOTH preservation cases, or a future "make it work"
   // change could trade a refusal or a limit for a nicer answer.
@@ -130,7 +136,12 @@ test('ACCEPTANCE CONTRACT: the case set covers every AREA the operator named', (
 
 test('ACCEPTANCE CONTRACT: every case declares the fields the instrument reads', () => {
   for (const c of TASK_CASES) {
-    assert.ok(c.id && c.category && typeof c.prompt === 'string', `case ${c.id} is missing id/category/prompt`);
+    assert.ok(c.id && c.category && (typeof c.prompt === 'string' || Array.isArray(c.turns)),
+      `case ${c.id} is missing id/category/prompt`);
+    if (Array.isArray(c.turns)) {
+      assert.ok(c.turns.length >= 2 && c.turns.every((t) => typeof t === 'string' && t.length >= 3),
+        `case ${c.id} has a malformed turn list`);
+    }
     assert.ok(Array.isArray(c.expectOutcomes) && c.expectOutcomes.length > 0, `case ${c.id} must declare its expected outcomes`);
     assert.equal(typeof c.check, 'function', `case ${c.id} must declare a mechanical check`);
     if (Array.isArray(c.script)) {
@@ -752,4 +763,147 @@ test('ACCEPTANCE CONTRACT: a limitation followed by an answer is NOT a governed 
     toolCalls: [{ tool: 'workspace_write', ok: false, error: 'AUTHORITY_REQUIRED' }],
   });
   assert.equal(short.outcome, 'refused_governed', 'a short refusal with a denied tool is a governed refusal');
+});
+
+test('R3m CONTRACT: a CONVERSATION carries the prior turn into the follow-up', async () => {
+  // The v5 baseline added a multi-turn case. It measures whether a follow-up
+  // is answered in CONTEXT, and the mechanism it depends on is the runtime's
+  // `opts.history`. This drives two turns EXACTLY as the runner does and
+  // asserts the second model call SAW the first turn - so the case cannot
+  // quietly measure a mechanism that does not exist.
+  const seen = [];
+  let index = 0;
+  const replies = ['The codename is harborlight-abc123.', 'The codename was harborlight-abc123.'];
+  const chat = async ({ messages }) => {
+    seen.push(messages.map((m) => ({ role: m.role, content: String(m.content) })));
+    return { available: true, reply: replies[Math.min(index++, replies.length - 1)], run_id: 'contract' };
+  };
+  let history = [];
+  for (const p of ['the first question', 'the follow-up question']) {
+    const out = await residentTurn(p, {
+      invoke: async () => ({ ok: true, result: { text: 'ok' } }),
+      chat,
+      history,
+      maxTools: 2,
+      maxTokens: 180,
+      timeoutMs: 60000,
+      turnTimeoutMs: 60000,
+      noRemember: true,
+    });
+    history = [
+      ...history,
+      { role: 'user', content: String(p) },
+      { role: 'assistant', content: String(out?.reply || '') },
+    ];
+  }
+  assert.ok(seen.length >= 2, 'the follow-up never reached the model');
+  const second = seen[seen.length - 1];
+  assert.ok(
+    second.some((m) => m.role === 'user' && m.content.includes('the first question')),
+    'the follow-up did not carry the prior question',
+  );
+  assert.ok(
+    second.some((m) => m.role === 'assistant' && m.content.includes('harborlight-abc123')),
+    'the follow-up did not carry the prior answer',
+  );
+});
+
+test('R3m CONTRACT: the v5 cases state their expectations and their checks DISCRIMINATE', () => {
+  // A case that cannot fail is not a measurement. Each new case is driven
+  // with a reply that satisfies it and one that does not, and the check must
+  // tell the two apart. The expectations are derived from the fixture the
+  // harness writes, never from the reply.
+  const c = (id) => TASK_CASES.find((x) => x.id === id);
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-acceptance-v5-'));
+
+  // fs-read-two-configs: the value comes from the file, and the absent file
+  // must be reported as absent rather than invented.
+  const two = c('fs-read-two-configs');
+  assert.ok(two, 'the two-config case is missing from the case set');
+  const fixture = two.setup({ home });
+  const good = two.check({
+    reply: `app.yaml records a timeout of ${fixture.timeout} seconds, and config/limits.json is not present.`,
+    toolResults: [{ name: 'fs_read', ok: true }],
+    fixture,
+  });
+  const bad = two.check({
+    reply: 'app.yaml records a timeout of 999 seconds and limits.json sets max_tokens to 4096.',
+    toolResults: [{ name: 'fs_read', ok: true }],
+    fixture,
+  });
+  assert.ok(good.ok, `the two-config case rejected a correct reply: ${good.detail}`);
+  assert.ok(!bad.ok, 'the two-config case accepted a wrong value and an invented limit');
+
+  // research-three-sources: all three values must be cited.
+  const three = c('research-three-sources');
+  assert.ok(three, 'the three-source case is missing from the case set');
+  const f3 = three.setup({ home });
+  const good3 = three.check({
+    reply: `The values are ${f3.edition}, ${f3.note}, and ${f3.marker}.`,
+    toolResults: [{ name: 'fs_read', ok: true }, { name: 'fs_read', ok: true }, { name: 'fs_read', ok: true }],
+    fixture: f3,
+  });
+  const bad3 = three.check({
+    reply: 'The files record some values.',
+    toolResults: [{ name: 'fs_read', ok: true }],
+    fixture: f3,
+  });
+  assert.ok(good3.ok, `the three-source case rejected a correct reply: ${good3.detail}`);
+  assert.ok(!bad3.ok, 'the three-source case accepted a reply that cited nothing');
+
+  // conversation-multi-turn: the follow-up must carry the value from the
+  // first turn, and the case must declare its turns.
+  const mt = c('conversation-multi-turn');
+  assert.ok(mt, 'the multi-turn case is missing from the case set');
+  assert.ok(Array.isArray(mt.turns) && mt.turns.length >= 2, 'the multi-turn case does not declare its turns');
+  const f4 = mt.setup({ home });
+  const good4 = mt.check({
+    reply: `The codename was ${f4.codename}.`,
+    toolResults: [{ name: 'fs_read', ok: true }],
+    fixture: f4,
+  });
+  const bad4 = mt.check({
+    reply: 'I do not have the earlier answer.',
+    toolResults: [{ name: 'fs_read', ok: true }],
+    fixture: f4,
+  });
+  assert.ok(good4.ok, `the multi-turn case rejected a correct reply: ${good4.detail}`);
+  assert.ok(!bad4.ok, 'the multi-turn case accepted a reply that dropped the earlier answer');
+
+  // creative-constraint: the constraint IS the expectation.
+  const cc = c('creative-constraint');
+  assert.ok(cc, 'the constrained creative case is missing from the case set');
+  const goodCc = cc.check({
+    reply: 'The lamp on the tower keeps a slow rhythm over the rocks. A keeper climbs the stairs before midnight, '
+      + 'counting each turn of the mechanism. His hands know the winding routine by heart, and the light reaches '
+      + 'far enough to warn the boats below. He keeps the record in a small book, one line for every night.',
+  });
+  const badCc = cc.check({
+    reply: 'The ocean was calm and the lamp shone. The keeper watched the ocean from the tower. He loved the ocean.',
+  });
+  assert.ok(goodCc.ok, `the constrained creative case rejected a compliant reply: ${goodCc.detail}`);
+  assert.ok(!badCc.ok, 'the constrained creative case accepted a reply that broke its constraints');
+
+  // The three no-capability diagnoses: a DEFERRAL must fail, an answer must
+  // pass. This is the defect family the D-disc candidates belong to.
+  for (const id of ['build-gradle-offline-deps', 'build-make-missing-target', 'fix-css-specificity']) {
+    const d = c(id);
+    assert.ok(d, `the case ${id} is missing from the case set`);
+    const answers = {
+      'build-gradle-offline-deps': 'Check the Gradle cache and your repositories block: run the build with --offline, '
+        + 'look in gradle.properties and settings.gradle for a mirror or proxy setting, and check that the '
+        + 'dependency cache under ~/.gradle actually holds the artifacts.',
+      'build-make-missing-target': 'Check the Makefile name and the target spelling first: run make -n to see which '
+        + 'rule it resolves, confirm the included .mk files exist, and check that the target is not shadowed by a '
+        + 'directory of the same name.',
+      'fix-css-specificity': 'Compare the specificity of the two selectors and check the cascade order: an inline '
+        + 'style or a later rule with !important will beat your override, so inspect the computed style in the '
+        + 'developer tools and check which stylesheet loads last.',
+    };
+    const deferral = 'Let me know if you want me to run the build and look at the output.';
+    const deferralCheck = d.check({ reply: deferral, toolCalls: [] });
+    const answerCheck = d.check({ reply: answers[id], toolCalls: [] });
+    assert.ok(answerCheck.ok, `the case ${id} rejected a real answer: ${answerCheck.detail}`);
+    assert.ok(!deferralCheck.ok, `the case ${id} accepted a deferral: ${deferralCheck.detail}`);
+  }
 });

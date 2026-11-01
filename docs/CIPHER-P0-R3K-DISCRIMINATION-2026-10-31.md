@@ -1,9 +1,9 @@
 # CIPHER — R3k: CAN THE SUITE TELL A BROKEN RUNTIME FROM A WORKING ONE?
 
-**Project:** `E:\pc-manager` — branch `main`, measured at HEAD `04aecaa` (local, no remote configured). This receipt is committed ON TOP of that
+**Project:** `E:\pc-manager` — branch `main`, measured at HEAD `2c129b0` (local, no remote configured). This receipt is committed ON TOP of that
 commit, so the commit it names is one behind the one that carries it; the runtime hash below is the real anchor.
 **Runtime measured (sha256 of `src/resident.mjs`):** `dbd867d69206511179a2c494b7a72e8387ba956f3a91f75834ad6636261cdfcd`
-**Measured:** 2026-10-31T23:14:26.542Z
+**Measured:** 2026-11-01T01:01:59.074Z
 **Round:** R3k — the round in which the perfect score was tested for whether it means anything.
 
 ---
@@ -228,7 +228,7 @@ verified byte-identical to the committed blob before anything is measured.
 **1 case(s) separate the two runtimes: `build-npm`.**
 
 - pre-fix runtime (f5ae8de): scores 19, 19, 20 — 0/3 = 0.0% perfect
-- shipping runtime (04aecaa): scores 20, 19, 19 — 0/3 = 0.0% perfect
+- shipping runtime (2c129b0): scores 20, 19, 19 — 0/3 = 0.0% perfect
 
 ### What separates the runtimes — and what the HEADLINE number does not
 
@@ -400,8 +400,8 @@ deserves its own A/B rather than a change inside a measurement round.
 
 | suite | result |
 |---|---|
-| repo test suite | 125/125 passed, 0 failed |
-| acceptance contract | 17/17 passed, 0 failed |
+| repo test suite | 136/136 passed, 0 failed |
+| acceptance contract | 19/19 passed, 0 failed |
 | legacy resident loop battery | 80 passed, 0 failed |
 
 The measured replies of the new cases are locked in the contract test in BOTH directions: a correct answer must pass, and the
@@ -410,21 +410,21 @@ answers the broken runtime produced must fail.
 ## 9. The live stack
 
 - port 8741: pid 15512
-- port 8788: pid 20448
+- port 8788: pid 3384
 
 Neither the Cipher daemon nor the certified engine was restarted, and no model was replaced.
 
 ## 10. Repository state
 
+- 2c129b0 fix(backup): the backup CLI could never run, and the gate never covered it
 - 04aecaa docs: split the v5 evaluation into two suites, and classify the two open risks
 - bb0390d docs: strengthen the R3k finding with a pooled re-score, and correct the record
 - 485671a docs: add the R3l v5 suite DRAFT for operator approval
 - 43d3b30 docs: add the R3k discrimination receipt and its measured evidence
-- f8fc526 fix(acceptance): the new diagnosis checks must count CHECKS, not patterns
 
 - remotes: (none) — nothing was pushed
-- untracked artefacts preserved: 39
-- tracked modifications outstanding: 1
+- untracked artefacts preserved: 41
+- tracked modifications outstanding: 6
 
 ## 11. What is NOT established
 
@@ -454,7 +454,8 @@ Neither the Cipher daemon nor the certified engine was restarted, and no model w
   governed writes in the operator's workspace, so the window was NOT consumed and neither mission was run. They remain
   the largest open evidence gap.
 - The other three answers are auto-selected for the same reason and are equally NOT the operator's decision: the suite
-  question auto-selected "draft a v5 composition" (the draft is delivered and awaits approval), the cutover question
+  question auto-selected "draft a v5 composition" (the composition was delivered, and the operator has since APPROVED it
+  on 2026-10-31 — the approval is recorded in this round, not derived from the auto-select), the cutover question
   auto-selected "accept" (the stack already runs the committed tree; nothing was changed either way), and the push
   question auto-selected "keep local" (the branch has no remote; nothing was pushed).
 - The Covert repo doc intent count (26 -> 34) still needs separate mesh authority.
@@ -468,20 +469,33 @@ Every one of these is the OPERATOR's to make. The questionnaire that covered 1-3
 2. Accept or reverse the watchdog's live cutover onto the committed tree.
 3. Authorise an engine resource window for the live R2 multi-condition memory evaluation and the R4 mission.
 4. Separate mesh authority to correct the Covert repo doc intent count (26 -> 34).
-5. Agree the representative evaluation suite — its composition is now the operator's to set, not the instrument's.
-6. Approve or amend the **v5 composition**, which remains a DRAFT: S-qual of 28 cases under `v5-2026-10-31`, the D-disc membership rules, the predeclared criteria P1-P9 and the two
-   held-out validation sets. Until it is approved the `>=80%` target cannot be claimed, and the instrument is unchanged.
+5. Agree the representative evaluation suite — its composition is now the operator's to set, not the instrument's. **Done:
+   the operator APPROVED `v5-2026-10-31` on 2026-10-31 and froze it.**
+6. Authorise the **first v5 measurement** — the frozen instrument has never produced a result, so the `>=80%` target is still
+   unclaimed. It needs an engine window, 28 cases per run, and the run as the unit of observation.
 7. Authorise the **live control** for the proposed task-context correction — 4 affected cases, 2 arms, the RUN as the unit of
    observation. It is prepared and its offline preflight passes, but it has not been executed: it needs an engine window.
 
 **Held as instructed:** engine interruption, Covert Studio expansion, public website integration, production runtime behaviour
 changes, and any publication or production-readiness claim.
 
-## 13. R3l — the corrections this round applied to itself
+## 13. R3m — the operator's decisions, and what this round did about them
 
-The operator reviewed this round's checkpoint and required three corrections before the v5 composition could be approved.
-Each is applied in the measured artefacts and in the draft, and each is guarded by the validator that re-derives every
-number in this receipt and in the draft from those artefacts.
+The operator reviewed this round's checkpoint, required three corrections before the v5 composition could be approved, and
+then approved it. Each correction is applied in the measured artefacts and in the baseline, and each is guarded by the
+validator that re-derives every number in this receipt and in the baseline from those artefacts.
+
+**The v5 composition is APPROVED AND FROZEN.** The approval covers the INSTRUMENT — the composition, the criteria and the
+measurement rules. It is **not** a product-quality result, and no v5 result has been collected.
+
+### 13.0 The four decisions
+
+| decision | what it was | what this round did |
+|---|---|---|
+| **v5 evaluation suite** | APPROVED as the baseline: S-qual of 28 cases, D-disc separate, the `>=80%` mean target and the `>=70%` minimum run, run-level statistics, and both held-out validation sets preserved; the composition and the measurement rules FROZEN before any new result | the composition is re-issued as an APPROVED, FROZEN baseline, the instrument is IMPLEMENTED to match it (28 cases, version and denominator moving together), and the freeze rules are written down |
+| **backup defect** | FIX: the backup enumerated two files twice, and the drill hashed the backup rather than the restored destination | fixed at the source, the restored destination is now hashed, the old backup is preserved and its defect is now visible, and repository/Git-history preservation is a SEPARATE tool |
+| **task-context correction** | QUALIFY BEFORE IMPLEMENTATION | still proposed, still offline-verified, still NOT applied; the live control is prepared and was NOT run |
+| **R2/R4** | REMAIN GATED | neither was run; an automatic selection is not an approval |
 
 ### 13.1 Two suites, two purposes
 
@@ -492,8 +506,9 @@ suite can tell a defective runtime from a repaired one — and its number is nev
 The two partition the cases by **PURPOSE**, never by exclusion. No case leaves S-qual for being unstable: stability is an
 annotation on a case, not an exclusion rule, and only the operator may remove a case (by approving it out, or by the case
 turning out to be an invalid fixture). The composition, the predeclared criteria P1-P9 and both held-out validation sets
-live in the DRAFT (`CIPHER-P0-R3L-V5-SUITE-DRAFT-2026-10-31.md`, S-qual of 28 cases under
-`v5-2026-10-31`). **It remains a DRAFT until the operator approves it**, and the instrument is unchanged until then.
+live in the APPROVED, FROZEN baseline (`CIPHER-P0-R3M-V5-SUITE-BASELINE-2026-10-31.md`, S-qual of 28 cases under
+`v5-2026-10-31`). **The operator approved it on 2026-10-31.** The approval covers the INSTRUMENT; it is not a
+product-quality result, and no v5 result has been collected yet.
 
 ### 13.2 The principal comparison is at RUN level
 
@@ -558,7 +573,67 @@ what it does to the answers.
 and does not modify the repository tree), and it would run 2 arms over 4 affected cases with the RUN as the unit of
 observation. It needs an authorised engine window, which it does not have.
 
-**No production runtime behaviour was changed in this round.**
+### 13.5 The backup defect, and the separation of the two preservations
+
+**MEASURED (the operator's Decision 2):** the previously verified CipherHome backup carried **171 manifest records for 169 unique
+paths**. The duplicates were `state/projects.json` and `state/authority.json`: `BACKUP_DIRS` walks the `state/` subtree and
+`BACKUP_FILES` then named both files again, so each was enumerated twice, and the reported `total_bytes` was inflated by
+the duplicated entries.
+
+**Fixed at the source.** `BACKUP_FILES` is now a **guarantee list**, not a second enumeration: a listed file is recorded only
+if the directory walk did not already capture it. The manifest is keyed by the relative path, so `file_count` and
+`total_bytes` describe the same set of files the records describe. The new backup holds **169 files / 5377375 bytes**, and its drill reports 169 restored files verified.
+
+**The drill hashed the wrong thing.** It verified the files in the BACKUP and then copied them out; it never hashed what it
+wrote. A restore that produced the wrong bytes would still have been reported as verified. The drill now hashes the
+**actual restored destination** — the thing an operator would boot from — and refuses a manifest that names the same path
+twice. The previously verified backup is **PRESERVED**, and the new drill now reports its defect instead of counting it as
+171 verified files: it is **refused** (exit 1), with both duplicate paths named.
+
+**CipherHome state protection is separate from repository and Git-history preservation.** The two answer different questions
+and have different coverage, so they are two tools: `scripts/backup-restore.mjs` protects the OPERATOR STATE (identity,
+memory, journal, state) and `scripts/repo-preserve.mjs` protects the CODE, its HISTORY and the untracked evidence — a git
+bundle of every ref plus the working tree with a hash manifest, and a drill that clones the bundle and hashes the preserved
+files. The branch has **no remote configured**, so that bundle is the only copy of the history outside the degraded volume.
+
+### 13.6 "Repetitive responses" is the task-context defect, measured from its other side
+
+**MEASURED over the preserved evidence:** 142 stored runs and 1194 turns, counting two shapes — the model asking for the SAME file
+twice in one turn, and the reply repeating a sentence.
+
+* **7 turns asked for the same path twice.** Every one of them is `research-senses-edition`, and every one has the
+  same signature: `state/senses.json` → `state/device_state` → `state/device_state`, with a fourth call to
+  `state/audio_status` in one run. The model was shown an irrelevant capability family, turned a capability NAME into a
+  file path, and then asked for it AGAIN.
+* **2 turns repeated a sentence**, both in one candidate report and both the same line — one occurrence, not a class.
+
+So the operator's "unnecessary capability exposure" and "repetitive responses" are **ONE defect with two faces**, and the
+qualification plan is the only way to find out whether the correction removes it. The count above is a BASELINE measured on
+the pre-fix selection; it is not a score, and the corrected arm has not been measured.
+
+### 13.7 The routing false positive is closed, with its control
+
+**MEASURED (R3k):** `LIVE_TARGET_RE` listed `device` in the BARE live-target list, so a live-target word inside
+machine-generated error text matched. The SHIPPED case `build-docker-nospace` — "my docker build fails with no space
+left on device — what should I check first?" — was therefore routed as a **live-state request**, and the model was shown the
+whole capability surface for a question that needs none.
+
+**Fixed by applying the module's OWN stated rule.** The matcher already says that "app", "log" and "note" are "too noisy on
+their own" and count "only in the possessive forms" — `device` is exactly as noisy as those three (a machine says "on
+device", an operator says "my device"), and it had been left in the bare list. It now counts only in the possessive forms.
+**The control is preserved:** "check the free space on my device" is a genuine live-target request and still reaches the tool
+path, and the fix is locked by a test that was RED against the old matcher and GREEN against the new one.
+
+**The boundary is untouched.** `classifyToolNeed` is ADVISORY: it changes what the model is TOLD, never what may be
+executed, and it can never narrow the authority boundary. The legal universe is identical either way.
+
+**Not yet live.** The running daemon loaded its code at start-up, and the `Cipher-Watchdog` scheduled task restarts it
+from the WORKING TREE on recovery — so this change becomes live at the next daemon restart, which the operator controls. It
+has **not** been A/B measured on the engine.
+
+**One production runtime change was made in this round: the routing false-positive fix in §13.7.** The certified engine was
+not touched, the daemon was not restarted, the task-context correction was **NOT** applied, and no other runtime behaviour
+changed.
 
 ## 14. Artefacts — every measured file, with its content hash
 
@@ -593,8 +668,14 @@ therefore line-ending independent; the artefact hashes below are content identit
 | `r3l-open-risk-findings.json` | 28068 | `0f19c4ec72f1df861ec833474e06af15121e38ec2f9c9a34a5afd70c9f5ed7f4` |
 | `r3l-run-level-analysis.json` | 3861 | `1a1008af0165a00f0c7929e4cc80ab6ef4d9efd551cba2ce70f2a9112b912a61` |
 | `r3l-task-context-controls.json` | 8906 | `b27a49322453fb2cad94a313a5a76f5f29089b31e616e477dffdabf1d1495896` |
-| `r3l-v5-composition.json` | 1872 | `16eb72b4f2794c0a4e0114c51210eecda08c7b5f7706e2aca101051e8543206b` |
+| `r3m-v5-composition.json` | 2122 | `dd85d370aa7cdd0cf18c878850c8d7be72c8877e4c33a3ff67c03839b64ba823` |
 | `r3l-live-control-preflight.json` | 1338 | `1877f7bff304141296d9d519dc2e3d6da2434bda106373e87943f3bedcccc14c` |
-| `CIPHER-P0-R3L-V5-SUITE-DRAFT-2026-10-31.md` | 27882 | `8a1732d9ebfb5e4351da807eaa8e5f753dc0dbf76159fb3b72a908525159853e` |
-| `validate-r3l-docs.mjs` | 19019 | `a99cd163f1481cfacb704192dd3df29156b080d76010225fff4f0f34c04e5b91` |
-| `r5-test-results.json` | 1487 | `10289c1579e571affb63fa0fd38087ea4e9bd343bbc01adb97284d846e050c8e` |
+| `r3m-repetitive-responses.json` | 28350 | `f3be9bd3766bc09a5b2015ff5977389d0c95f95bcd0b264ed7899fc8e87ccdfb` |
+| `r3m-backup-verification.json` | 1983 | `f8c5f414bc484a87e6cfc5db61310834743100c27d5ca8e7df1dbd7da2550db9` |
+| `CIPHER-P0-R3M-V5-SUITE-BASELINE-2026-10-31.md` | 30128 | `225ac9f43328571a97a035bb74f3f2893622211d0e8027701ba2596a55b6ca13` |
+| `CIPHER-P0-R3M-TASK-CONTEXT-QUALIFICATION-2026-10-31.md` | 4694 | `94730604915c3f13459e4c75b67700222b9f9a309fe61e1c67ca9b58b54ab16e` |
+| `validate-r3m-docs.mjs` | 22444 | `d003fa49ca0930df80c453f3e0bebeb1de00f83ba5fe99e2dfecc71bb3827a19` |
+| `build-r3m-v5-baseline.mjs` | 44525 | `83ab40ed724de3ee3b2356c90d4911139b935bac90ae0f98682f09f01e462f51` |
+| `measure-repetitive-responses.mjs` | 4936 | `3e6afc4d8c54b0099dfb4687da6e79549a4e35cd0b14541699e245e065ab3bcd` |
+| `build-r3m-qualification-plan.mjs` | 7219 | `6accdfdcf763adcb782b2def914853f3437fd7a551322e31fb8175e851ec9288` |
+| `r5-test-results.json` | 1600 | `b0b491d8bf8895c2fb69780f5fedd64afdf4123ff8758560ef9a971cb79c1480` |

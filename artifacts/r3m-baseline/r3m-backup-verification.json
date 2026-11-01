@@ -1,0 +1,63 @@
+{
+  "generated": "2026-11-01T01:00:55.063Z",
+  "what": "R3m: the backup verification, measured by running the drill. The old backup is PRESERVED and its duplicate enumeration is now REFUSED by the drill.",
+  "tool": "scripts/backup-restore.mjs",
+  "current_backup": {
+    "root": "C:\\CipherBackup\\cipher-backup-2026-11-01T00-32-52-098Z",
+    "manifest_records": 169,
+    "unique_paths": 169,
+    "file_count_field": 169,
+    "total_bytes": 5377375,
+    "drill": {
+      "files_verified": 169,
+      "files_mismatched": 0,
+      "files_missing": 0,
+      "unique_paths": 169,
+      "duplicate_paths": [],
+      "restored_files_verified": 169,
+      "restored_files_mismatched": 0,
+      "restored_files_missing": 0,
+      "identity_match": true,
+      "errors": [],
+      "restored_identity_match": true,
+      "restored_memory_files": 0,
+      "verified": true
+    },
+    "drill_exit": 0
+  },
+  "previous_backup": {
+    "root": "C:\\CipherBackup\\cipher-backup-2026-10-31T22-42-17-868Z",
+    "manifest_records": 171,
+    "unique_paths": 169,
+    "file_count_field": 171,
+    "total_bytes": 5692057,
+    "drill": {
+      "files_verified": 171,
+      "files_mismatched": 0,
+      "files_missing": 0,
+      "unique_paths": 169,
+      "duplicate_paths": [
+        "state/projects.json",
+        "state/authority.json"
+      ],
+      "restored_files_verified": 169,
+      "restored_files_mismatched": 0,
+      "restored_files_missing": 0,
+      "identity_match": true,
+      "errors": [
+        "duplicate manifest paths: state/projects.json, state/authority.json"
+      ],
+      "restored_identity_match": true,
+      "restored_memory_files": 0,
+      "verified": false
+    },
+    "drill_exit": 1,
+    "preserved": true,
+    "note": "PRESERVED, not deleted. The drill now REFUSES it: the manifest enumerates the same path more than once."
+  },
+  "finding": {
+    "duplicate_enumeration_fixed": true,
+    "restored_destination_is_hashed": true,
+    "old_manifest_is_refused": true
+  }
+}

@@ -230,6 +230,41 @@ test('R5 CONTRACT: a request that points at live state, a source or a named capa
   }
 });
 
+test('R3m CONTRACT: a live-target word inside an ERROR MESSAGE is not a live-target request', () => {
+  // MEASURED (R3k): "device" sat in the BARE live-target list, so it matched
+  // inside machine-generated error text. The SHIPPED case
+  // `build-docker-nospace` - "my docker build fails with no space left on
+  // device - what should I check first?" - was therefore classified as a
+  // LIVE-STATE request, and the model was shown the whole capability surface
+  // for a question that needs none.
+  //
+  // The control is the other half of the measurement: "check the free space on
+  // my device" IS a live-target request and must keep reaching the tool path.
+  // A fix that silenced both would be a fix that broke the product.
+  const FALSE_POSITIVE = [
+    'my docker build fails with no space left on device - what should I check first?',
+    'my docker build fails with no space left on the device - what should I check first?',
+    'the build aborted with "no space left on device"',
+  ];
+  for (const m of FALSE_POSITIVE) {
+    const need = classifyToolNeed(m);
+    assert.equal(need.needs_tool, false, `"${m}" must not be sent to the tool path`);
+    assert.equal(need.signals.live_target, false, `"${m}" must not read as a live target`);
+  }
+
+  const GENUINE = [
+    'check the free space on my device',
+    'how much space is left on this device',
+    'list the files on our device',
+    'is my device running out of battery',
+  ];
+  for (const m of GENUINE) {
+    const need = classifyToolNeed(m);
+    assert.equal(need.needs_tool, true, `"${m}" must reach the tool path`);
+    assert.equal(need.signals.live_target, true, `"${m}" must read as a live target`);
+  }
+});
+
 test('R5 CONTRACT: the tool block states whether a tool is needed, and never narrows the boundary', () => {
   const plan = buildTaskPlan({
     message: 'help me write a novel star wars fan',

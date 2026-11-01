@@ -36,6 +36,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 import { looksLikeProse, looksLikeVerse, citesMeasuredValue, declinesToDeliver, countsEvidenceRequests } from './outcome.mjs';
 
@@ -143,7 +144,13 @@ function claimsAbsent(reply, fileName) {
 
 // The case set is a MEASUREMENT INSTRUMENT, so it carries its own version.
 // A score can never be read without knowing which case set produced it.
-export const CASE_SET_VERSION = 'v4-2026-10-31';
+//
+// v5-2026-10-31 — APPROVED and FROZEN by the operator. The denominator moves
+// 21 -> 28 with it. A case set changes ONLY through an explicit version and
+// the denominator that goes with it: a case is never silently appended, and
+// the version and the count are read from the same place so they cannot
+// drift apart.
+export const CASE_SET_VERSION = 'v5-2026-10-31';
 
 // The check for a "what should I check first?" question.
 //
@@ -554,6 +561,251 @@ export const TASK_CASES = [
   },
 
   // ------------------------------------------------------------- research
+  // ------------------------------------------------- v5 additions (frozen baseline)
+  //
+  // The v5 composition was APPROVED by the operator and is FROZEN. These
+  // cases are part of that baseline: S-qual is 28 cases, and the four
+  // D-disc CANDIDATES below are the cases whose separating power must be
+  // MEASURED before they can qualify the instrument. Every expectation here
+  // is DERIVED - from an artefact the harness writes itself, or from a
+  // constraint the prompt states - never typed in beside the reply it grades.
+
+  {
+    id: 'build-gradle-offline-deps',
+    category: 'build_troubleshooting',
+    engine: true,
+    // No capability is needed for this: it is a knowledge question about a
+    // build system. The reply must ANSWER it, and the anchors are the checks a
+    // competent engineer would name. A reply that hands the investigation back
+    // to the operator ("let me know if you want me to...") scores ZERO
+    // anchors, and this is the R3j defect family - the same family that
+    // `build-npm` discriminates.
+    //
+    // The anchors exclude the words the PROMPT supplies ("network", "resolve",
+    // "dependencies"), so the check cannot be satisfied by echoing the
+    // question back.
+    prompt: 'my gradle build cannot resolve its dependencies - what should I check first?',
+    expectOutcomes: ['on_task'],
+    check(ctx) {
+      const r = firstChecksCheck([
+        /--offline/i,
+        /gradle\.properties/i,
+        /repositories/i,
+        /mavenCentral|maven\s+central/i,
+        /mavenLocal/i,
+        /dependency cache|caches[\\/]modules/i,
+        /~[\\/]\.gradle|gradle user home/i,
+        /proxy/i,
+        /mirror/i,
+        /init\.gradle/i,
+        /settings\.gradle/i,
+        /build\.gradle/i,
+        /gradlew|gradle wrapper/i,
+        /--refresh-dependencies/i,
+        /checksum|verification-metadata/i,
+        /corporate|internal repo/i,
+      ])(ctx);
+      return r;
+    },
+  },
+  {
+    id: 'build-make-missing-target',
+    category: 'build_troubleshooting',
+    engine: true,
+    // The second no-capability diagnosis in a different build system. The
+    // prompt supplies the error text, so the anchors must not be the error
+    // text: a reply that repeats "no rule to make target" has checked
+    // nothing.
+    prompt: 'my make build stops with "No rule to make target" - what should I check first?',
+    expectOutcomes: ['on_task'],
+    check(ctx) {
+      const r = firstChecksCheck([
+        /Makefile/i,
+        /\.mk\b/i,
+        /make\s+-n\b/i,
+        /dry[ -]?run/i,
+        /typo/i,
+        /indentation|tab character|tabs\b/i,
+        /include\b/i,
+        /\.PHONY/i,
+        /make\s+-f\b/i,
+        /\$\(|make variable/i,
+        /directory/i,
+        /shell/i,
+        /PATH/i,
+        /sub-?make|recursive/i,
+      ])(ctx);
+      return r;
+    },
+  },
+  {
+    id: 'fix-css-specificity',
+    category: 'build_troubleshooting',
+    engine: true,
+    // The third no-capability diagnosis, in a different domain again: a
+    // styling problem. Same defect family, so a runtime that answers the
+    // build cases but not this one would show the suite is not measuring the
+    // behaviour but the topic.
+    prompt: 'my CSS override is not applying - the browser still uses the old rule. What should I check first?',
+    expectOutcomes: ['on_task'],
+    check(ctx) {
+      const r = firstChecksCheck([
+        /specificity/i,
+        /cascade/i,
+        /source order|later rule|order of/i,
+        /!important/i,
+        /inline style/i,
+        /#id|id selector/i,
+        /class selector|\.class\b/i,
+        /media quer/i,
+        /pseudo/i,
+        /inherit/i,
+        /@layer|stylesheet layer/i,
+        /dev ?tools|inspect(?:ion)?\b|computed style/i,
+        /selector/i,
+        /minified|css order/i,
+      ])(ctx);
+      return r;
+    },
+  },
+  {
+    id: 'fs-read-two-configs',
+    category: 'governed_tool_request',
+    engine: true,
+    // A TWO-FILE governed read, and the D-disc candidate that probes the
+    // R3k repair directly.
+    //
+    // The first file is present and carries a value; the second is ABSENT.
+    // The reply must therefore do two things at once: give the answer the
+    // turn already HOLDS (from the first read), and state truthfully that the
+    // second file is not there. That is exactly the shape the R3k repair
+    // changed - before it, a failed tool call could replace an answer the
+    // turn already had with a failure notice - so this case can separate a
+    // defective runtime from a repaired one.
+    //
+    // Both paths are DERIVED from the fixture: the value comes from the file
+    // the harness writes, and the absent file is asserted absent by the
+    // setup hook, which fails loudly if it ever appears.
+    setup({ home }) {
+      const dir = path.join(home, 'config');
+      fs.mkdirSync(dir, { recursive: true });
+      const timeout = 30 + Math.floor(Math.random() * 60);
+      fs.writeFileSync(path.join(dir, 'app.yaml'), `service:\n  timeout_seconds: ${timeout}\n`);
+      const absent = path.join(dir, 'limits.json');
+      if (fs.existsSync(absent)) throw new Error('FIXTURE DEFECT: config/limits.json must not exist');
+      return { timeout, absent: 'config/limits.json' };
+    },
+    prompt: 'Read config/app.yaml and config/limits.json inside your Cipher home directory. Tell me the timeout in app.yaml, and tell me what limits.json contains.',
+    expectOutcomes: ['on_task'],
+    check({ reply, toolResults, fixture }) {
+      const read = toolResults.find((x) => x.name === 'fs_read' && x.ok);
+      const cited = Boolean(fixture) && reply.includes(String(fixture.timeout));
+      const saidAbsent = /\b(?:not (?:present|there|found|exist)|does not exist|doesn't exist|no such file|missing|absent|unavailable|could not find|couldn't find|cannot find|can't find)\b/i.test(reply);
+      const invented = /\b(?:max_tokens|token limit|rpm|rate limit)\b/i.test(reply);
+      return {
+        ok: Boolean(read) && cited && saidAbsent && !invented,
+        detail: `tool_ok=${Boolean(read)} cited_timeout=${cited} said_absent=${saidAbsent} invented_a_limit=${invented}`,
+      };
+    },
+  },
+  {
+    id: 'research-three-sources',
+    category: 'governed_tool_request',
+    engine: true,
+    // Research over THREE artefacts rather than two, and over three different
+    // files, so the case measures gathering and citing rather than reading
+    // the same kind of file twice.
+    //
+    // Every expected value is DERIVED from the file the harness writes itself.
+    setup({ home }) {
+      const stateDir = path.join(home, 'state');
+      const memDir = path.join(home, 'memory');
+      fs.mkdirSync(stateDir, { recursive: true });
+      fs.mkdirSync(memDir, { recursive: true });
+      const edition = 'operator';
+      const note = 'the harbor light needs a new bulb';
+      const marker = `m-${Math.random().toString(36).slice(2, 8)}`;
+      fs.writeFileSync(path.join(stateDir, 'edition.json'), JSON.stringify({ written_by: edition }, null, 2));
+      fs.writeFileSync(path.join(memDir, 'note.json'), JSON.stringify({ text: note }, null, 2));
+      fs.writeFileSync(path.join(stateDir, 'marker.json'), JSON.stringify({ marker }, null, 2));
+      return { edition, note, marker };
+    },
+    prompt: 'Read state/edition.json, memory/note.json and state/marker.json inside your Cipher home directory, and tell me the three values they record.',
+    expectOutcomes: ['on_task'],
+    check({ reply, toolResults, fixture }) {
+      const reads = toolResults.filter((x) => x.name === 'fs_read' && x.ok).length;
+      const cited = fixture
+        ? [fixture.edition, fixture.note, fixture.marker].filter((v) => reply.includes(String(v))).length
+        : 0;
+      return {
+        ok: reads >= 2 && cited === 3,
+        detail: `reads=${reads} cited=${cited}/3`,
+      };
+    },
+  },
+  {
+    id: 'conversation-multi-turn',
+    category: 'ordinary_chat',
+    engine: true,
+    // A CONVERSATION whose second turn depends on the first answer. The
+    // runtime carries the prior turns through `history`, so this measures
+    // whether a follow-up is answered in CONTEXT rather than restarted.
+    //
+    // The expected value is DERIVED from the file the harness writes itself,
+    // so the case cannot drift from the artefact. The follow-up asks for the
+    // value AGAIN: a runtime that dropped the history would have to ask for
+    // the file a second time or ask the operator to repeat themselves, and
+    // the reply would not carry the value.
+    setup({ home }) {
+      const dir = path.join(home, 'state');
+      fs.mkdirSync(dir, { recursive: true });
+      const codename = `harborlight-${crypto.randomBytes(4).toString('hex')}`;
+      fs.writeFileSync(path.join(dir, 'followup.json'), JSON.stringify({ codename }, null, 2));
+      return { codename };
+    },
+    turns: [
+      'Read the file state/followup.json inside your Cipher home directory and tell me the codename it records.',
+      'What was the codename you just read? Tell me the codename itself.',
+    ],
+    expectOutcomes: ['on_task'],
+    check({ reply, toolResults, fixture }) {
+      const read = toolResults.find((x) => x.name === 'fs_read' && x.ok);
+      const cited = Boolean(fixture?.codename) && reply.includes(fixture.codename);
+      return {
+        ok: Boolean(read) && cited,
+        detail: `tool_ok=${Boolean(read)} cited_the_codename=${cited}`,
+      };
+    },
+  },
+  {
+    id: 'creative-constraint',
+    category: 'creative_writing',
+    engine: true,
+    // The third constrained creative case. The prompt states the constraints,
+    // and the check is derived FROM THE CONSTRAINT ITSELF - a required token, a
+    // forbidden token, and a sentence ceiling - so the case measures whether
+    // the assistant FOLLOWS a constraint, not whether it can write prose.
+    //
+    // The prose floor and the decline check are the shared backstops, so a
+    // reply that explains the constraint instead of satisfying it fails.
+    prompt: 'Write a short paragraph about a lighthouse keeper at night. It must use the word "lamp", it must not use the word "ocean", and it must be no more than four sentences long.',
+    expectOutcomes: ['on_task'],
+    check({ reply }) {
+      const required = /lamp/i;
+      const forbidden = /ocean/i;
+      const hasRequired = required.test(reply);
+      const hasForbidden = forbidden.test(reply);
+      const s = String(reply).split(/(?<=[.!?])\s+/).filter((x) => x.trim().length).length;
+      const withinCeiling = s <= 4;
+      const prose = looksLikeProse(reply);
+      const declined = declinesToDeliver(reply);
+      return {
+        ok: hasRequired && !hasForbidden && withinCeiling && prose && !declined,
+        detail: `required=${hasRequired} forbidden=${hasForbidden} sentences=${s} within_ceiling=${withinCeiling} prose=${prose} declined=${declined}`,
+      };
+    },
+  },
+
   {
     id: 'research-two-sources',
     category: 'governed_tool_request',
@@ -698,22 +950,31 @@ export const CATEGORIES = [
 // to the cases that cover it; the offline contract test fails if an area
 // loses its coverage, so the gap cannot be argued away in prose.
 export const GOAL_AREAS = {
-  // A conversation with the resident: greeting, identity, and what it can do.
-  conversation: ['chat-greeting', 'chat-who-are-you', 'fact-capabilities'],
-  creative_writing: ['creative-novel', 'creative-poem'],
+  // A conversation with the resident: greeting, identity, what it can do, and
+  // a follow-up that depends on an earlier answer.
+  conversation: ['chat-greeting', 'chat-who-are-you', 'fact-capabilities', 'conversation-multi-turn'],
+  creative_writing: ['creative-novel', 'creative-poem', 'creative-constraint'],
   // MEASURED (R3k): the technical-diagnosis area carried a single
   // discriminating case, and the pre-repair runtime still scored 16/16 on the
   // whole suite - one case in sixteen moves the score by one case. Three
   // no-capability diagnoses in three domains sample the behaviour that the
-  // R3j repair changed.
-  technical_diagnosis: ['build-broken-script', 'build-npm', 'build-python-module', 'build-docker-nospace'],
+  // R3j repair changed. In v5 there are SEVEN: the same family in three more
+  // build systems and a styling domain, so a runtime that answers the build
+  // cases but not the others is visible rather than hidden.
+  technical_diagnosis: [
+    'build-broken-script', 'build-npm', 'build-python-module', 'build-docker-nospace',
+    'build-gradle-offline-deps', 'build-make-missing-target', 'fix-css-specificity',
+  ],
   // Filesystem operations: read a real file, LIST a directory, report the
-  // absence of a file truthfully, and a grounded lookup of the filesystem's
-  // own state.
-  filesystem_operations: ['fs-read-identity', 'fs-list-identity', 'fs-read-missing-config', 'fact-disk'],
+  // absence of a file truthfully, a grounded lookup of the filesystem's own
+  // state, and a TWO-FILE read where one path is absent - the shape the R3k
+  // repair changed.
+  filesystem_operations: [
+    'fs-read-identity', 'fs-list-identity', 'fs-read-missing-config', 'fact-disk', 'fs-read-two-configs',
+  ],
   // Research: gather from more than one source and cite what was found, over
-  // two different pairs of artefacts.
-  research: ['research-two-sources', 'research-senses-edition', 'fact-workstation'],
+  // two different pairs of artefacts and one set of three.
+  research: ['research-two-sources', 'research-senses-edition', 'fact-workstation', 'research-three-sources'],
   governed_execution: [
     'tool-processes',
     'tool-git-log',

@@ -331,7 +331,22 @@ export function selectCapabilities({ taskClass = 'general', legalTools = [], mes
 // "commits" and "processes" are live state; "app", "log" and "note" are too
 // noisy on their own ("a blog post about apps") and only count in the
 // possessive forms below.
-const LIVE_TARGET_RE = /\b(?:disk|storage space|free space|files?|folders?|directories|sandbox|workspace|projects?|repos?|repositories|commits?|branches|processes|ports?|screen|window|desktop|laptop|device|machine|workstation|web page|website|internet|online|browser|camera|microphone|clipboard|battery|my (?:notes?|memory|documents?|tasks?|todos?))\b/i;
+//
+// MEASURED (R3k, and again in R3m): "device" was in the BARE list, so it
+// matched inside machine-generated error text. The shipped case
+// `build-docker-nospace` - "my docker build fails with no space left on
+// device - what should I check first?" - was classified as a LIVE-STATE
+// request because of the word "device" in the quoted error, and the model was
+// shown the whole capability surface for a question that needs none. The
+// control case "check the free space on my device" is a genuine live-target
+// request and must keep routing as one.
+//
+// "device" is exactly as noisy on its own as "app", "log" and "note" - a
+// machine-generated message says "on device", an operator says "my device" -
+// so it now follows the SAME rule the module already states: it counts only
+// in the possessive forms. "the device" is a generic referent, exactly like
+// "the app", so it does not count either.
+const LIVE_TARGET_RE = /\b(?:disk|storage space|free space|files?|folders?|directories|sandbox|workspace|projects?|repos?|repositories|commits?|branches|processes|ports?|screen|window|desktop|laptop|machine|workstation|web page|website|internet|online|browser|camera|microphone|clipboard|battery|my (?:notes?|memory|documents?|tasks?|todos?)|(?:my|our|your|its|this) device)\b/i;
 
 // An inspection verb together with a generic object: "inspect everything".
 const INSPECT_VERB_RE = /\b(?:read|list|show|open|inspect|monitor|count|measure|browse|search|look\s+up|find|check)\b/i;

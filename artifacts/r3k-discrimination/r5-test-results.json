@@ -1,8 +1,8 @@
 {
-  "measured_at": "2026-10-31T23:13:42.280Z",
+  "measured_at": "2026-11-01T01:00:31.656Z",
   "node": "E:\\nodejs\\node-v26.4.0-win-x64\\node.exe",
   "repo_suite": {
-    "name": "repo test suite (node --test, 11 files)",
+    "name": "repo test suite (node --test, 13 files)",
     "files": [
       "E:\\pc-manager\\tests\\route-classification.test.mjs",
       "E:\\pc-manager\\tests\\failure-handling.test.mjs",
@@ -14,11 +14,13 @@
       "E:\\pc-manager\\tests\\projection-r1.test.mjs",
       "E:\\pc-manager\\tests\\orchestration-recovery.test.mjs",
       "E:\\pc-manager\\tests\\claim-verification.test.mjs",
-      "E:\\pc-manager\\tests\\backup-cli.test.mjs"
+      "E:\\pc-manager\\tests\\backup-cli.test.mjs",
+      "E:\\pc-manager\\tests\\backup-integrity.test.mjs",
+      "E:\\pc-manager\\tests\\repo-preserve.test.mjs"
     ],
     "status": 0,
-    "tests": 125,
-    "pass": 125,
+    "tests": 136,
+    "pass": 136,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,
@@ -31,8 +33,8 @@
       "E:\\pc-manager\\tests\\acceptance\\task-completion.contract.test.mjs"
     ],
     "status": 0,
-    "tests": 17,
-    "pass": 17,
+    "tests": 19,
+    "pass": 19,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,

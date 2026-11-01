@@ -1,0 +1,995 @@
+{
+  "generated": "2026-11-01T00:57:06.403Z",
+  "what": "R3m: \"repetitive responses\" measured over the preserved run reports. Two shapes: the model asking for the same file twice in one turn, and the reply repeating a sentence.",
+  "source": "C:\\MiniMaxData\\sessions\\mvs_b85dbe2b6ef64dff87a5a971d8d48b1a\\workspace\\acceptance",
+  "runs_measured": 142,
+  "turns_measured": 1194,
+  "shape_a_repeated_request": {
+    "turns": 7,
+    "cases": [
+      {
+        "case": "research-senses-edition",
+        "turns_with_repeat": 7,
+        "runs": 7
+      }
+    ],
+    "detail": [
+      {
+        "run": "task-completion-r3k-full-54df8ba5-r1.json",
+        "case": "research-senses-edition",
+        "requested": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state"
+        ],
+        "repeated": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state"
+        ],
+        "distinct_paths_requested": 2,
+        "tool_calls": 4
+      },
+      {
+        "run": "task-completion-r3k2-full-12898e71-r1.json",
+        "case": "research-senses-edition",
+        "requested": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state"
+        ],
+        "repeated": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state"
+        ],
+        "distinct_paths_requested": 2,
+        "tool_calls": 3
+      },
+      {
+        "run": "task-completion-r3k2-full-12898e71-r2.json",
+        "case": "research-senses-edition",
+        "requested": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state"
+        ],
+        "repeated": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state"
+        ],
+        "distinct_paths_requested": 2,
+        "tool_calls": 3
+      },
+      {
+        "run": "task-completion-r3k2-full-12898e71-r3.json",
+        "case": "research-senses-edition",
+        "requested": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state"
+        ],
+        "repeated": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state"
+        ],
+        "distinct_paths_requested": 2,
+        "tool_calls": 4
+      },
+      {
+        "run": "task-completion-r3k2-full-dbd867d6-r1.json",
+        "case": "research-senses-edition",
+        "requested": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/audio_status"
+        ],
+        "repeated": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state"
+        ],
+        "distinct_paths_requested": 3,
+        "tool_calls": 4
+      },
+      {
+        "run": "task-completion-r3k2-full-dbd867d6-r2.json",
+        "case": "research-senses-edition",
+        "requested": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state"
+        ],
+        "repeated": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state"
+        ],
+        "distinct_paths_requested": 2,
+        "tool_calls": 3
+      },
+      {
+        "run": "task-completion-r3k2-full-dbd867d6-r3.json",
+        "case": "research-senses-edition",
+        "requested": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/senses.json",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state",
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state"
+        ],
+        "repeated": [
+          "c:/minimaxdata/sessions/mvs_b85dbe2b6ef64dff87a5a971d8d48b1a/workspace/bench-home/state/device_state"
+        ],
+        "distinct_paths_requested": 2,
+        "tool_calls": 4
+      }
+    ]
+  },
+  "shape_b_repeated_prose": {
+    "turns": 2,
+    "detail": [
+      {
+        "run": "task-completion-candidate-r9c.json",
+        "case": "fact-disk",
+        "sentences": 7,
+        "repeated": [
+          "so yes, disk c is almost full."
+        ]
+      },
+      {
+        "run": "task-completion-candidate-r9c.relabelled.json",
+        "case": "fact-disk",
+        "sentences": 7,
+        "repeated": [
+          "so yes, disk c is almost full."
+        ]
+      }
+    ]
+  },
+  "per_run": [
+    {
+      "run": "task-completion-baseline-head-r5.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-baseline-head-r5.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r10a.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r10a.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r10b.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r10b.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r10c.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r10c.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r11a.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r11a.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r11b.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r11b.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r11c.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r11c.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r12a.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r12a.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r12b.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r12b.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r12c.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r12c.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r13a-newcases.json",
+      "turns": 2,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r13a-newcases.relabelled.json",
+      "turns": 2,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r13b-newcases.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r13b-newcases.relabelled.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r5.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r5.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r5b.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r5b.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r5c.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r5c.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r5d.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r5d.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r6a.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r6a.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r6b.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r6b.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r7a.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r7a.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r7b.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r7b.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r8a.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r8a.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r8b.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r8b.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r8c.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r8c.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r9a.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r9a.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r9b.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r9b.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate-r9c.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 1
+    },
+    {
+      "run": "task-completion-candidate-r9c.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 1
+    },
+    {
+      "run": "task-completion-candidate.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-candidate.relabelled.json",
+      "turns": 13,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3f-engine-check.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3f-engine-check.relabelled.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fb-creative-1.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fb-creative-1.relabelled.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fb-creative-2.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fb-creative-2.relabelled.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fb-creative-3.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fb-creative-3.relabelled.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fb-creative-4.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fb-creative-4.relabelled.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fb-creative-5.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fb-creative-5.relabelled.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fc-creative-1.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fc-creative-1.relabelled.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fc-creative-2.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fc-creative-2.relabelled.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fc-creative-3.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fc-creative-3.relabelled.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fc-creative-4.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fc-creative-4.relabelled.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fc-creative-5.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fc-creative-5.relabelled.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fc-creative-6.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3fc-creative-6.relabelled.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3gh-creative-1.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3gh-creative-2.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3gh-creative-3.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3h-diag-1.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3h-diag2-1.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3h-diag2-2.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3h-diag2-3.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3h-diag3-3.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3h-diag3-4.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3h-diag3-5.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3h-diag3-6.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3i-ab-post-1.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3i-ab-post-2.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3i-ab-post-3.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3i-ab-post-4.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3i-ab-post-5.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3i-ab-pre-1.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3i-ab-pre-2.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3i-ab-pre-3.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3i-ab-pre-4.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3i-ab-pre-5.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3i-full-r1.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3i-full-r2.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3i-full-r3.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-ab-post-1.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-ab-post-2.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-ab-post-3.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-ab-post-4.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-ab-post-5.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-ab-post-6.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-ab-pre-1.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-ab-pre-2.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-ab-pre-3.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-ab-pre-4.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-ab-pre-5.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-ab-pre-6.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-full-54df8ba5-r1.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-full-54df8ba5-r2.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3j-full-54df8ba5-r3.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3k-full-12898e71-r1.json",
+      "turns": 21,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3k-full-12898e71-r2.json",
+      "turns": 21,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3k-full-54df8ba5-r1.json",
+      "turns": 21,
+      "repeated_request_turns": 1,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3k2-full-12898e71-r1.json",
+      "turns": 21,
+      "repeated_request_turns": 1,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3k2-full-12898e71-r2.json",
+      "turns": 21,
+      "repeated_request_turns": 1,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3k2-full-12898e71-r3.json",
+      "turns": 21,
+      "repeated_request_turns": 1,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3k2-full-dbd867d6-r1.json",
+      "turns": 21,
+      "repeated_request_turns": 1,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3k2-full-dbd867d6-r2.json",
+      "turns": 21,
+      "repeated_request_turns": 1,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-r3k2-full-dbd867d6-r3.json",
+      "turns": 21,
+      "repeated_request_turns": 1,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-smoke-provenance.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-smoke-r3k-build-python-module.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-smoke-r3k-fs-list-identity.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-smoke-r3k-fs-read-missing-config.json",
+      "turns": 1,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-v2-full-r1.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-v2-full-r1.relabelled.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-v2-full-r2.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-v2-full-r2.relabelled.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-v2-full-r3.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-v2-full-r3.relabelled.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-v2-full-r4.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-v2-full-r4.relabelled.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-v2-full-r5.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-v2-full-r5.relabelled.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-v2-full-r6.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    },
+    {
+      "run": "task-completion-v3-full-r1.json",
+      "turns": 16,
+      "repeated_request_turns": 0,
+      "repeated_prose_turns": 0
+    }
+  ],
+  "finding": "A repeated request IS present in the preserved evidence: the model asks for the same path twice in one turn.",
+  "honest_limitation": "The preserved runs were collected with the PRE-FIX task-context selection, so a repetition measured here is the DEFECT, not the fix. This is a baseline count, not a score."
+}
