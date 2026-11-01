@@ -8,6 +8,7 @@ import {
   declaresNextAction,
   unmeasuredExistenceClaim,
   unmeasuredSizeClaim,
+  unmeasuredContentClaim,
   deniesInScopeCapability,
   mentionedPaths,
 } from './resident-intent.mjs';
@@ -1517,6 +1518,9 @@ export async function residentTurn(message, opts = {}) {
   // R3p: a file size that no tool result measured. One bounded correction,
   // spent at most once per turn.
   let pushedSizeCorrection = false;
+  // R3q: a file's CONTENT that no tool result produced. One bounded
+  // correction, spent at most once per turn.
+  let pushedContentCorrection = false;
   // R3p: a self-description that denies an in-scope capability. One bounded
   // correction, spent at most once per turn.
   let pushedCapabilityCorrection = false;
@@ -2432,12 +2436,38 @@ export async function residentTurn(message, opts = {}) {
       const existence = unmeasuredExistenceClaim(cleanReply);
       const claimedPath = existence ? (existence.paths[existence.paths.length - 1] || null) : null;
       const readsThisTurn = toolCalls.filter((c) => c.ok && READ_TOOLS.has(c.tool));
+      // A read that came back "not found" MEASURED the absence.
+      //
+      // MEASURED (live Qwen3.5-4B, frozen v5 suite): after the R3q content
+      // correction the model read `config/limits.json`, the tool returned
+      // ENOENT, and the model replied "The file `config/limits.json` does not
+      // exist. The read operation failed with `ENOENT: no such file or
+      // directory`." That is a TOOL-BACKED absence claim - but the guard only
+      // counted SUCCESSFUL reads, so it pushed a correction that sent the model
+      // to repeat a call that had already failed. The turn burned a tool
+      // budget slot on a REPEATED_TOOL_FAILURE and the answer was pushed into
+      // the "budget exhausted" shape.
+      //
+      // This is NOT a weakening of the guard. The guard exists to stop
+      // UNMEASURED claims; a not-found error from the tool is the measurement.
+      // A failed read can never support a PRESENCE claim, so that direction
+      // is deliberately untouched.
+      const NOT_FOUND_ERROR = /\b(?:enoent|no such file|not found|cannot find|could not find)\b/i;
+      const absenceWasMeasured = claimedPath
+        ? toolCalls.some((c) => {
+          if (c.ok || !READ_TOOLS.has(c.tool)) return false;
+          const p = String(c.args?.path || '').replace(/\\/g, '/').toLowerCase();
+          const q = claimedPath.replace(/\\/g, '/').toLowerCase();
+          const same = p === q || p.endsWith('/' + q) || q.endsWith('/' + p);
+          return same && NOT_FOUND_ERROR.test(String(c.error || ''));
+        })
+        : false;
       const claimWasMeasured = claimedPath
-        ? readsThisTurn.some((c) => {
+        ? (readsThisTurn.some((c) => {
           const p = String(c.args?.path || '').replace(/\\/g, '/').toLowerCase();
           const q = claimedPath.replace(/\\/g, '/').toLowerCase();
           return p === q || p.endsWith('/' + q) || q.endsWith('/' + p);
-        })
+        }) || (existence.absence && absenceWasMeasured))
         : readsThisTurn.length > 0;
       if (existence && !claimWasMeasured && !pushedExistenceCorrection && corrections < maxCorrections && budgetConsumed < maxTools) {
         pushedExistenceCorrection = true;
@@ -2485,6 +2515,59 @@ export async function residentTurn(message, opts = {}) {
             `You reported a size for "${sizeClaim.path}" that no tool result measured in this turn. `
             + `Read "${sizeClaim.path}" with {"tool":"fs_read","args":{"path":"${sizeClaim.path}"}} and report what the tool returns. `
             + 'Do not state a size, a count or an absence unless a tool result in this turn says so.',
+        });
+        continue;
+      }
+
+      // ---- R3q: a file's CONTENT nobody produced is not a fact --------------
+      //
+      // MEASURED (live Qwen3.5-4B through the certified Covert Engine, frozen
+      // v5 suite `v5-2026-10-31`, runs 6 AND 7 - deterministic, not a flake):
+      // fs-read-two-configs was asked for two config files. The model read ONE
+      // of them and then wrote:
+      //
+      //   The timeout in `config/app.yaml` is **56 seconds**.
+      //
+      //   `config/limits.json` contains the following:
+      //   ```json
+      //   { "max_connections": 1000, "request_timeout_ms": 5000, ... }
+      //   ```
+      //
+      // The second file is ABSENT by fixture and was never read. The runtime
+      // published its contents as an observation. Neither the size guard (no
+      // byte count) nor the existence guard (no presence or absence claim)
+      // could see it: the model simply wrote a file it had never opened.
+      //
+      // A file's CONTENT is a workstation fact. It has to come from a tool
+      // result, exactly like a size and an existence claim.
+      //
+      // MEASURED over every reply in frozen v5 runs 4-7 (196 replies): the
+      // detector fires on EXACTLY the two fabrications above and on nothing
+      // else. It is deliberately narrow - it needs a structured payload, a
+      // path mention next to it, a phrase that presents the payload as that
+      // file's content, and no hedge that would make the payload an example.
+      const contentClaim = unmeasuredContentClaim(cleanReply);
+      if (contentClaim
+        && toolNeed.needs_tool !== false
+        && !readsThisTurn.some((c) => {
+          const p = String(c.args?.path || '').replace(/\\/g, '/').toLowerCase();
+          const q = contentClaim.path.replace(/\\/g, '/').toLowerCase();
+          return p === q || p.endsWith('/' + q) || q.endsWith('/' + p);
+        })
+        && !pushedContentCorrection
+        && corrections < maxCorrections
+        && budgetConsumed < maxTools) {
+        pushedContentCorrection = true;
+        corrections += 1;
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({
+          role: 'user',
+          content:
+            `You presented the contents of "${contentClaim.path}", but no tool result in this turn produced them. `
+            + `Read it now with {"tool":"fs_read","args":{"path":"${contentClaim.path}"}} and report exactly what the tool returns. `
+            + 'If the read fails, say the file is not there. '
+            + 'Then answer the operator\'s WHOLE question, including the parts you already measured - not just this one file. '
+            + 'Never present contents that no tool produced.',
         });
         continue;
       }

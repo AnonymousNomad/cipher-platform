@@ -38,9 +38,12 @@
   preserved; otherwise operator. Edition is never inferred from a name.
 
 .PARAMETER EnginePath, ModelPath, TemplatePath
-  Optional Covert Engine LFM3 runtime/model/template paths. When omitted, the
-  installer detects known locations but does not invent availability. The old
-  -LlamaServer and -LlamaPort names are accepted as aliases for migration only.
+  Optional Covert Engine runtime/model/template paths. When omitted, the
+  installer detects known locations but does not invent availability. The
+  certified binding is Qwen3.5-4B Q4_K_M through the Covert Engine; that model
+  carries its chat template inside its own GGUF, so TemplatePath stays empty
+  for it. The old -LlamaServer and -LlamaPort names are accepted as aliases
+  for migration only.
 
 .PARAMETER UseBundledBackend
   Force the bundled backend even when an older settings file points elsewhere.
@@ -102,10 +105,16 @@ $Version = if ($Build -and $Build.version) { [string]$Build.version } else { '1.
 $DefaultHome = Join-Path $env:LOCALAPPDATA 'CipherHome'
 $PayloadDir = Join-Path $ScriptDir 'CipherDesktop'
 $PackageBackend = Join-Path $ScriptDir 'backend'
-$ExpectedServerSha = '5a7f92b2346ec569f9e7b5ef83a94e369863b579e00c00bf1b23b5cf62cd004f'
-$ExpectedModelSha = '3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4'
-$ExpectedModelBytes = 1099627808
-$ExpectedTemplateSha = 'f45005c50cd2a97329722bf3a2dee9f16c04cdf825a589b280fb7e99e6827818'
+$ExpectedServerSha = '83c6bfbbb9e73ffd14f57a1a469e71f076925ff2f056a09c921a82e19a7962ad'
+$ExpectedModelSha = '13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983'
+$ExpectedModelBytes = 3013027808
+$ExpectedModelFile = 'Qwen_Qwen3.5-4B-Q4_K_M.gguf'
+# The Qwen3.5 chat template is EMBEDDED in the model GGUF
+# (tokenizer.chat_template), so there is no separate template artefact to pin
+# and none may be handed to the engine: a separate file can drift from the
+# model's own template, and that template carries the thinking contract. The
+# engine therefore receives NO --template at all for this model.
+$ExpectedTemplateSha = ''
 
 function Get-Prop {
     param($Object, [string]$Name)
@@ -500,6 +509,10 @@ if ($existingServer) { $serverCandidates += [string]$existingServer }
 $serverCandidates += @(
     (Join-Path $InstallDir 'runtime/covert-engine-lfm3.exe'),
     (Join-Path $env:LOCALAPPDATA 'Cipher/runtime/covert-engine-lfm3.exe'),
+    # The CERTIFIED Qwen runtime. It is listed BEFORE the superseded LFM3
+    # runtime so a clean install binds the brain the resident would accept.
+    'E:/covert-engine-qwen35-runtime/covert-engine-lfm3.exe',
+    # The frozen LFM3 runtime stays hand-selectable as the RECOVERY artefact.
     'E:/covert-engine-lfm3-runtime/covert-engine-lfm3.exe'
 )
 $serverOnPath = Get-Command covert-engine-lfm3.exe -ErrorAction SilentlyContinue
@@ -511,19 +524,36 @@ if ($ModelPath) { $modelCandidates += $ModelPath }
 $existingModel = Get-Prop $existing 'ModelPath'
 if ($existingModel) { $modelCandidates += [string]$existingModel }
 $modelCandidates += @(
-    (Join-Path $env:LOCALAPPDATA 'Cipher\models\LFM3-1.7B-Q4_K_M.gguf'),
-    (Join-Path $InstallDir 'models\LFM3-1.7B-Q4_K_M.gguf'),
-    'E:\models\lfm3-1.7b\LFM3-1.7B-Q4_K_M.gguf'
+    (Join-Path $env:LOCALAPPDATA "Cipher\models\$ExpectedModelFile"),
+    (Join-Path $InstallDir "models\$ExpectedModelFile"),
+    'E:\models\qwen3.5-4b\Qwen_Qwen3.5-4B-Q4_K_M.gguf'
 )
 $effectiveModel = First-Existing $modelCandidates
 
+# The chat template is OPTIONAL and MODEL-DEPENDENT.
+#
+# Qwen3.5-4B carries its chat template inside the GGUF (tokenizer.chat_template),
+# so there is no template artefact to pin and the engine must be given NO
+# --template at all: a separate file can drift from the model's own template,
+# and that template carries the thinking contract. Any other model (the frozen
+# LFM3 recovery artefact) declares its own separate template, so that one is
+# still discovered and validated.
 $templateCandidates = @()
 if ($TemplatePath) { $templateCandidates += $TemplatePath }
 $existingTemplate = Get-Prop $existing 'TemplatePath'
 if ($existingTemplate) { $templateCandidates += [string]$existingTemplate }
 if ($effectiveModel) { $templateCandidates += (Join-Path (Split-Path -Parent $effectiveModel) 'chat_template.jinja') }
 $templateCandidates += (Join-Path $InstallDir 'models\chat_template.jinja')
-$effectiveTemplate = First-Existing $templateCandidates
+$effectiveTemplate = ''
+if ($TemplatePath) {
+    # An explicit operator choice wins.
+    $effectiveTemplate = $TemplatePath
+} elseif ($effectiveModel -and (Split-Path -Leaf $effectiveModel) -ine $ExpectedModelFile) {
+    # A model that declares its OWN separate template still needs one. A stale
+    # template left in an older settings file must never leak into a Qwen
+    # install, so the embedded path is the only default for that model.
+    $effectiveTemplate = First-Existing $templateCandidates
+}
 
 $serverSha = if ($effectiveServer) { Get-Sha256 $effectiveServer } else { $null }
 # The model is ~1.1 GB and may live on degraded storage. The certified provider
@@ -533,11 +563,11 @@ $modelSha = $null
 $modelVerification = 'NOT_FOUND'
 if ($effectiveModel) {
     $modelFile = Get-Item -LiteralPath $effectiveModel
-    if ($modelFile.Length -eq $ExpectedModelBytes -and (Split-Path -Leaf $effectiveModel) -ieq 'LFM3-1.7B-Q4_K_M.gguf') {
+    if ($modelFile.Length -eq $ExpectedModelBytes -and (Split-Path -Leaf $effectiveModel) -ieq $ExpectedModelFile) {
         $modelSha = $ExpectedModelSha
         $modelVerification = 'certified size/name; SHA-256 verified by provider gate at startup'
     } else {
-        Write-Warning '[Cipher] Model size/name does not match the certified LFM3 artifact; hashing it now (may be slow).'
+        Write-Warning '[Cipher] Model size/name does not match the certified Qwen3.5-4B artifact; hashing it now (may be slow).'
         $modelSha = Get-Sha256 $effectiveModel
         $modelVerification = 'hashed by installer'
     }
@@ -545,22 +575,25 @@ if ($effectiveModel) {
 $templateSha = if ($effectiveTemplate) { Get-Sha256 $effectiveTemplate } else { $null }
 $configuredServerSha = if ($serverSha -eq $ExpectedServerSha) { $ExpectedServerSha } else { '' }
 $configuredModelSha = if ($modelSha -eq $ExpectedModelSha) { $ExpectedModelSha } else { '' }
-$configuredTemplateSha = if ($templateSha -eq $ExpectedTemplateSha) { $ExpectedTemplateSha } else { '' }
+$configuredTemplateSha = if ($templateSha -and $templateSha -eq $ExpectedTemplateSha) { $ExpectedTemplateSha } else { '' }
 
 if (-not $effectiveServer) {
-    Write-Warning '[Cipher] No Covert Engine LFM3 runtime detected. Discovery and the UI install, but local inference will report a missing runtime until EnginePath is set.'
+    Write-Warning '[Cipher] No Covert Engine runtime detected. Discovery and the UI install, but local inference will report a missing runtime until EnginePath is set.'
 } elseif ($serverSha -ne $ExpectedServerSha) {
     Write-Warning "[Cipher] Covert Engine at $effectiveServer does not match the certified SHA-256; the provider gate will refuse it."
 }
 if (-not $effectiveModel) {
-    Write-Warning '[Cipher] No LFM3 model detected. Discovery and the UI install, but local inference will report a missing model until ModelPath is set.'
+    Write-Warning '[Cipher] No resident model detected. Discovery and the UI install, but local inference will report a missing model until ModelPath is set.'
 } elseif ($modelSha -ne $ExpectedModelSha) {
-    Write-Warning "[Cipher] LFM3 model at $effectiveModel does not match the certified SHA-256; the provider gate will refuse it."
+    Write-Warning "[Cipher] Model at $effectiveModel does not match the certified SHA-256; the provider gate will refuse it."
 }
-if (-not $effectiveTemplate) {
-    Write-Warning '[Cipher] No LFM3 chat template detected; the provider gate will refuse the model until TemplatePath is set.'
-} elseif ($templateSha -ne $ExpectedTemplateSha) {
-    Write-Warning "[Cipher] LFM3 chat template at $effectiveTemplate does not match the certified SHA-256; the provider gate will refuse it."
+if ((Split-Path -Leaf ([string]$effectiveModel)) -ine $ExpectedModelFile) {
+    # Only a model that declares its OWN separate template needs one.
+    if (-not $effectiveTemplate) {
+        Write-Warning '[Cipher] This model declares a separate chat template and none was detected; the provider gate will refuse the model until TemplatePath is set.'
+    } elseif ($templateSha -ne $ExpectedTemplateSha) {
+        Write-Warning "[Cipher] Chat template at $effectiveTemplate does not match the certified SHA-256; the provider gate will refuse it."
+    }
 }
 
 $settings = [ordered]@{

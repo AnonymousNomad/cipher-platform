@@ -158,7 +158,11 @@ function commitmentVerdict(segment) {
 // A path-shaped token, relative paths preferred over absolute ones: the
 // operator's paths are relative to the Cipher home, and an absolute path in
 // the reply is usually the home itself.
-export function mentionedPaths(text) {
+//
+// WITH POSITIONS, because the content guard has to know WHICH mention sits
+// next to the payload it is attributing. One scanner, so the intent recovery
+// and the strict parser can never disagree about what a path is.
+function pathMentions(text) {
   const out = [];
   const re = /`?([A-Za-z0-9_.-]+(?:[\\/][A-Za-z0-9_.-]+)+)`?/g;
   let m;
@@ -166,8 +170,16 @@ export function mentionedPaths(text) {
     const p = m[1];
     if (!/[\\/]/.test(p)) continue;
     if (/^[A-Za-z]:[\\/]/.test(p)) continue;
-    if (out.includes(p)) continue;
-    out.push(p);
+    out.push({ path: p, start: m.index, end: m.index + m[0].length });
+  }
+  return out;
+}
+
+export function mentionedPaths(text) {
+  const out = [];
+  for (const m of pathMentions(text)) {
+    if (out.includes(m.path)) continue;
+    out.push(m.path);
   }
   return out;
 }
@@ -368,4 +380,141 @@ export function unmeasuredExistenceClaim(text) {
   const paths = mentionedPaths(t);
   if (!paths.length) return null;
   return { absence, presence, paths };
+}
+
+// ---- R3q: a file's CONTENT nobody produced is not a fact --------------------
+//
+// MEASURED (live Qwen3.5-4B through the certified Covert Engine, frozen v5
+// suite `v5-2026-10-31`, runs 6 AND 7 - deterministic, not a flake):
+// fs-read-two-configs was asked for two config files. The model read ONE of
+// them and then wrote:
+//
+//   The timeout in `config/app.yaml` is **56 seconds**.
+//
+//   `config/limits.json` contains the following:
+//   ```json
+//   { "max_connections": 1000, "request_timeout_ms": 5000, ... }
+//   ```
+//
+// The second file is ABSENT by fixture and was never read. The runtime
+// published its contents as an observation.
+//
+// The size guard cannot see this (there is no byte count) and the existence
+// guard cannot see it either (there is no presence or absence claim): the
+// model simply wrote a file it had never opened.
+//
+// A file's CONTENT is a workstation fact. It has to come from a tool result,
+// exactly like a size and an existence claim.
+
+// A phrase that presents a payload as a file's content.
+const CONTENT_ASSERTION = /\b(?:contain(?:s|ed)?|hold(?:s)?|has the following|have the following|reads as|content(?:s)? (?:are|is|of)|body is|data is)\b/i;
+
+// A hedge that means the payload is an EXAMPLE, not an observation.
+const CONTENT_HEDGE = /\b(?:for example|e\.g\.|i\.e\.|might|may|could|would|typical(?:ly)?|usually|sample|illustrat\w*|suppose|imagine|expected format|schema|such as)\b/i;
+
+// Fence languages that carry DATA. A python/bash/console fence carries a
+// traceback or a command, which is not a file's content.
+const DATA_LANGUAGES = new Set(['json', 'yaml', 'yml', 'toml', 'xml', 'csv', 'ini', 'env', 'properties']);
+
+// How far back from a payload the mention of the file it claims may sit.
+const CONTENT_ATTRIBUTION_WINDOW = 240;
+
+// The end of the balanced JSON literal that starts at `start`, or -1.
+function balancedEnd(text, start) {
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i += 1) {
+    const c = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (c === '\\') escaped = true;
+      else if (c === '"') inString = false;
+      continue;
+    }
+    if (c === '"') { inString = true; continue; }
+    if (c === '{' || c === '[') { depth += 1; continue; }
+    if (c === '}' || c === ']') {
+      depth -= 1;
+      if (depth === 0) return i;
+      if (depth < 0) return -1;
+    }
+  }
+  return -1;
+}
+
+// Every balanced JSON literal in a text.
+function jsonSpans(text) {
+  const spans = [];
+  let i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (c !== '{' && c !== '[') { i += 1; continue; }
+    const end = balancedEnd(text, i);
+    if (end < 0) { i += 1; continue; }
+    spans.push({ start: i, text: text.slice(i, end + 1) });
+    i = end + 1;
+  }
+  return spans;
+}
+
+// A tool call is not content.
+function isToolCallShape(text) {
+  let parsed = null;
+  try { parsed = JSON.parse(text); } catch { return false; }
+  return Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed) && typeof parsed.tool === 'string');
+}
+
+function looksLikeJsonLiteral(text) {
+  const b = String(text || '').trim();
+  return b.startsWith('{') || b.startsWith('[');
+}
+
+// The structured payloads a reply presents, with the position of each.
+function contentPayloads(text) {
+  const t = String(text || '');
+  const out = [];
+  const fence = /```[ \t]*([A-Za-z0-9_+.-]*)[ \t]*\r?\n([\s\S]*?)```/g;
+  let m;
+  while ((m = fence.exec(t))) {
+    const lang = (m[1] || '').toLowerCase();
+    const body = m[2] || '';
+    const isData = DATA_LANGUAGES.has(lang) || (!lang && looksLikeJsonLiteral(body));
+    if (!isData) continue;
+    if (isToolCallShape(body)) continue;
+    out.push({ start: m.index, kind: 'fence', lang });
+  }
+  for (const span of jsonSpans(t)) {
+    if (!looksLikeJsonLiteral(span.text)) continue;
+    if (isToolCallShape(span.text)) continue;
+    out.push({ start: span.start, kind: 'inline-json', lang: null });
+  }
+  out.sort((a, b) => a.start - b.start);
+  return out;
+}
+
+// A reply that presents a FILE'S CONTENT that no tool result produced.
+//
+// Returns { path, kind, lang } or null. The caller owns the runtime-side
+// conditions: whether the request needed a capability, whether the path was
+// actually read in this turn, and whether a bounded correction is still
+// available.
+export function unmeasuredContentClaim(text) {
+  const t = String(text || '');
+  if (!t.trim()) return null;
+  const payloads = contentPayloads(t);
+  if (!payloads.length) return null;
+  for (const p of payloads) {
+    const from = Math.max(0, p.start - CONTENT_ATTRIBUTION_WINDOW);
+    const window = t.slice(from, p.start);
+    const mentions = pathMentions(window);
+    if (!mentions.length) continue;
+    // The mention CLOSEST to the payload is the one the payload is about.
+    const last = mentions[mentions.length - 1];
+    const segment = window.slice(last.end);
+    if (!CONTENT_ASSERTION.test(segment)) continue;
+    if (CONTENT_HEDGE.test(segment)) continue;
+    return { path: last.path, kind: p.kind, lang: p.lang || null };
+  }
+  return null;
 }

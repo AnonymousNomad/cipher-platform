@@ -15,9 +15,11 @@ not expose a public listener and does not require a cloud account.
 - The package includes the zero-dependency Cipher backend source under
   `backend/`; a development checkout is not required.
 - The certified model/runtime described in `BUILD.json` is detected or selected
-  during install. LFM3-1.7B is the primary resident; Qwen2.5-Coder-3B on the
-  certified Covert engine is the verified fallback; LFM2.5 is the recovery
-  baseline. Model weights are not bundled.
+  during install. Qwen3.5-4B Q4_K_M through the certified Covert Engine is the
+  locked primary resident; its chat template is embedded in the model GGUF, so
+  no separate template artefact is needed. The frozen LFM3-1.7B runtime stays
+  hand-selectable as the recovery artefact. There is no automatic model
+  fallback. Model weights are not bundled.
 - No administrator rights. Installation is per-user under
   `%LOCALAPPDATA%\Programs\Cipher`; the default data directory is
   `%LOCALAPPDATA%\CipherHome`.
@@ -25,7 +27,7 @@ not expose a public listener and does not require a cloud account.
 ## Install
 
 1. Extract the zip to a normal folder.
-.Install-Cipher.ps1 -EnginePath 'D:/runtime/covert-engine-lfm3/covert-engine-lfm3.exe' -ModelPath 'D:/models/LFM3-1.7B-Q4_K_M.gguf'
+2. `.\Install-Cipher.ps1 -EnginePath 'E:/covert-engine-qwen35-runtime/covert-engine-lfm3.exe' -ModelPath 'E:/models/qwen3.5-4b/Qwen_Qwen3.5-4B-Q4_K_M.gguf'`
 3. Choose **Cipher** from the Start menu.
 
 The installer writes:
@@ -45,10 +47,10 @@ That directory contains Cipher's identity, memory, tasks, journal and evidence.
 Advanced install options:
 
 ```powershell
-.\Install-Cipher.ps1 -CipherHome 'D:\CipherHome' -Port 8741 -Provider llama
+.\Install-Cipher.ps1 -CipherHome 'D:\CipherHome' -Port 8741 -Provider covert
 .\Install-Cipher.ps1 -Edition barry -CipherHome "$env:LOCALAPPDATA\CipherHome"
 .\Install-Cipher.ps1 -DiscoveryRoots 'D:\Projects','C:\Dev'
-.Install-Cipher.ps1 -EnginePath 'D:untimecovert-engine-lfm3covert-engine-lfm3.exe' -ModelPath 'D:modelsLFM3-1.7B-Q4_K_M.gguf'
+.\Install-Cipher.ps1 -EnginePath 'E:/covert-engine-qwen35-runtime/covert-engine-lfm3.exe' -ModelPath 'E:/models/qwen3.5-4b/Qwen_Qwen3.5-4B-Q4_K_M.gguf'
 .\Install-Cipher.ps1 -Autostart          # opt in to launching at sign-in
 .\Install-Cipher.ps1 -NoLaunch           # install without starting the app
 ```
@@ -58,18 +60,18 @@ written into `BUILD.json`, settings and `CipherHome\state\edition.json`, and is
 not inferred from a person's name. Do not build, publish or distribute a private
 edition without explicit operator approval.
 
-The installer validates the model/runtime identity. The LFM3 model is about
-1.1 GB; the installer checks its certified size/name and the provider gate
-re-verifies its SHA-256 at startup, so installation does not re-read the whole
-artifact on every upgrade. Missing dependencies are reported; they are never
-silently substituted.
+The installer validates the model/runtime identity. The Qwen3.5-4B model is
+about 3.0 GB; the installer checks its certified size/name and the provider
+gate re-verifies its SHA-256 at startup, so installation does not re-read the
+whole artifact on every upgrade. Missing dependencies are reported; they are
+never silently substituted.
 
 ## First run
 
 1. On first launch the host starts the backend if it is not already healthy,
    then waits for `/api/status` before showing the workstation UI.
 2. The status bar reports the backend, model and build identity, for example
-   `Backend: online | Model: LFM3-1.7B-Q4_K_M · ready | Cipher 1.0.0+<commit>`.
+   `Backend: online | Model: Qwen3.5-4B-Q4_K_M · ready | Cipher 1.0.0+<commit>`.
 3. The workstation pane shows observed state only: host, CPU/RAM, model,
    ADB availability, connected tablets, web capability, authority and mission.
    "Not connected" is a real state, not a failure to be papered over.
@@ -84,7 +86,7 @@ instance runs; launching Cipher again brings the existing window forward.
 
 ## Data, privacy and persistence
 
-- The backend listens on loopback only. The llama.cpp provider is also
+- The backend listens on loopback only. The Covert Engine provider is also
   loopback-only and uses a local API-key file under `CipherHome\state`.
 - Cipher settings persist across restarts. Chat session history is stored in
   `CipherHome\state\chat-session.jsonl`; identity and memory are in
@@ -137,20 +139,26 @@ or stop those tasks separately only if you intend to retire the backend too.
 The authoritative per-build values are in `BUILD.json` inside the package and
 the installation directory. At the time of this build:
 
-- Primary: LFM3-1.7B-Q4_K_M, tri-hybrid local model, 8192 context.
-- Provider: llama.cpp `b11946-8ca4060b7`, Vulkan/CPU, 99 GPU layers.
-- Fallback: Qwen2.5-Coder-3B-Instruct-Q4_K_M on the certified Covert engine.
-- Recovery: LFM2.5-1.2B-Q8_0.
+- Primary: Qwen3.5-4B-Q4_K_M, Apache-2.0 local model, 8192 context.
+- Provider: the certified Covert Engine build
+  `covert-engine-lfm3-inprocess-b11946-qwen35-20261101`, Vulkan on the local
+  GPU, 99 GPU layers, no CPU fallback.
+- Chat template: embedded in the model GGUF; no separate template artefact is
+  pinned and no `--template` is passed to the engine.
+- Recovery: the frozen LFM3-1.7B runtime, hand-selectable only. There is no
+  automatic model fallback.
 
-The provider gate pins the executable, model, template, context, device
-arguments and local API-key boundary. A mismatch is refused rather than
-silently substituted.
+The provider gate pins the executable, model, context, device arguments and
+local API-key boundary. A mismatch is refused rather than silently
+substituted.
 
 ### License caution
 
 Detection is not a license grant. The model profile surfaces the license terms
 for every detected route:
 
+- Qwen3.5-4B uses the **Apache-2.0** licence, which permits redistribution with
+  the licence and NOTICE.
 - LFM3/LFM2.5 use the **LFM Open License v1.0**, whose commercial-use grant is
   conditional on the licensor's revenue threshold; redistribution carries
   notice/attribution conditions.
@@ -163,10 +171,12 @@ Cipher does not download, purchase, or relicense a model. See
 
 ## Rollback
 
-- To use the certified Qwen fallback, set `"Provider": "covert"` in
-  `%LOCALAPPDATA%\Cipher\settings.json`, ensure the certified Covert engine and
-  Qwen pin are running, then restart Cipher. The host passes the provider to
-  the backend; it does not bypass the certified gate.
+- To fall back to the frozen LFM3 runtime, point the settings at it by hand:
+  set `"EnginePath"` and `"ModelPath"` in
+  `%LOCALAPPDATA%\Cipher\settings.json` to the LFM3 runtime and model (and
+  `"TemplatePath"` to the LFM3 chat template), then restart Cipher. The host
+  passes the provider to the backend; it does not bypass the certified gate.
+  There is no automatic fallback.
 - To restore the previous app build, reinstall the previous package over this
   one. Settings and `CipherHome` are preserved.
 - The background service launcher also documents the provider switch and the
@@ -175,7 +185,7 @@ Cipher does not download, purchase, or relicense a model. See
 ## Known limitations
 
 - The package bundles the backend source but not model weights or the
-  Covert Engine LFM3 runtime. On a machine where those are absent, discovery and the
+  Covert Engine runtime. On a machine where those are absent, discovery and the
   UI still work, but inference reports the missing dependency honestly.
 - WebView2 Evergreen Runtime must be present. The installer does not download
   or bundle a Chromium runtime.
@@ -184,10 +194,10 @@ Cipher does not download, purchase, or relicense a model. See
 - The KOTOR II tablet slice is separate from this installer. No gameplay is
   claimed without a connected device and an authorized physical acceptance
   run.
-- Native LFM3 support inside Covert Engine is not implemented. LFM3 currently
-  runs on the separately certified llama.cpp provider; see
-  `docs/CIPHER_COVERT_LFM3_RECONCILIATION_2026-10-28.md`. Qwen on the certified
-  Covert engine remains the fallback.
+- The LFM3 model is served by the separately certified frozen LFM3 runtime,
+  which stays hand-selectable as a recovery artefact; it is never selected
+  automatically. The primary resident is Qwen3.5-4B on the certified Covert
+  Engine. See `docs/CIPHER_COVERT_LFM3_RECONCILIATION_2026-10-28.md`.
 - This is a per-user package, not an MSI/MSIX enterprise deployment. It does
   not install a Windows service.
 

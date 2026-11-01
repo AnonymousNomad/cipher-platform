@@ -575,6 +575,66 @@ console.log('Resident loop battery');
     opts(chat10, invoke10, { legalTools: withRead }),
   );
   check('an emptiness nobody measured is corrected into a measurement', invoke10.calls.length === 2 && invoke10.calls[1].args.path === 'config/limits.json');
+
+  // (j) the model presented a file's CONTENTS that no tool result produced.
+  //
+  // MEASURED (live Qwen3.5-4B, frozen v5 suite runs 6 AND 7): the reply was
+  //   "The timeout in `config/app.yaml` is **56 seconds**.
+  //
+  //    `config/limits.json` contains the following:
+  //    ```json
+  //    { "max_connections": 1000, ... }
+  //    ```"
+  // The second file is absent by fixture and was never read. A size claim and
+  // an existence claim are both absent from that reply, so the earlier guards
+  // could not see it: the model wrote a file it had never opened.
+  const chat11 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"config/app.yaml"}}',
+    'The timeout in `config/app.yaml` is 56 seconds.\n\n`config/limits.json` contains the following:\n```json\n{\n  "max_connections": 1000,\n  "request_timeout_ms": 5000\n}\n```',
+    '{"tool":"fs_read","args":{"path":"config/limits.json"}}',
+    'The timeout is 56 seconds and config/limits.json is absent.',
+  ]);
+  const invoke11 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: 'timeout: 56s' }, authority: { class: 0 } });
+  const out11 = await residentTurn(
+    'Read config/app.yaml and config/limits.json inside your Cipher home directory and tell me the timeout and what limits.json contains.',
+    opts(chat11, invoke11, { legalTools: withRead }),
+  );
+  check('a file CONTENT nobody produced is corrected into a measurement', invoke11.calls.length === 2 && invoke11.calls[1].args.path === 'config/limits.json');
+  check('the fabricated contents are never published', !out11.reply.includes('max_connections'));
+
+  // (j2) a payload the model HEDGES as an example is not a fabrication.
+  const chat12 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"config/app.yaml"}}',
+    'The timeout in `config/app.yaml` is 56 seconds. A typical `config/limits.json` might contain:\n```json\n{\n  "max_connections": 1000\n}\n```',
+    'The timeout is 56 seconds.',
+  ]);
+  const invoke12 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: 'timeout: 56s' }, authority: { class: 0 } });
+  await residentTurn(
+    'Read config/app.yaml inside your Cipher home directory and tell me the timeout.',
+    opts(chat12, invoke12, { legalTools: withRead }),
+  );
+  check('a hedged example is not treated as a fabrication', invoke12.calls.length === 1);
+
+  // (k) an absence a FAILED READ measured is not "unmeasured".
+  //
+  // MEASURED (live Qwen3.5-4B, frozen v5 suite): the model read
+  // `config/limits.json`, the tool returned ENOENT, and the model replied
+  // "The file `config/limits.json` does not exist. The read operation failed
+  // with `ENOENT: no such file or directory`." The existence guard counted
+  // only SUCCESSFUL reads, so it told the model to repeat a call that had
+  // already failed - burning a turn and pushing the answer into the
+  // "budget exhausted" shape.
+  const chat13 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"config/limits.json"}}',
+    'The file `config/limits.json` does not exist. The read failed with ENOENT: no such file or directory.',
+  ]);
+  const invoke13 = fakeInvoke({ ok: false, name: 'fs_read', error: 'ENOENT: no such file or directory', authority: { class: 0 } });
+  const out13 = await residentTurn(
+    'Read config/limits.json inside your Cipher home directory and tell me what it contains.',
+    opts(chat13, invoke13, { legalTools: withRead }),
+  );
+  check('an absence a not-found read measured is published, not corrected', invoke13.calls.length === 1);
+  check('the tool-backed absence reaches the operator', out13.reply.includes('does not exist'));
 }
 
 console.log(`resident-loop-tests: ${passed} passed, ${failed} failed`);

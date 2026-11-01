@@ -92,25 +92,29 @@ $build = [ordered]@{
         untracked_files = $untrackedCount
     }
     model = [ordered]@{
-        id = 'LiquidAI/LFM3-1.7B-GGUF'
+        id = 'bartowski/Qwen_Qwen3.5-4B-GGUF'
         quant = 'Q4_K_M'
-        file = 'LFM3-1.7B-Q4_K_M.gguf'
-        sha256 = '3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4'
-        license = 'LFM Open License v1.0'
-        license_notes = 'Commercial use is conditional on the licensor revenue threshold; redistribution requires license/notice compliance. Not legal advice.'
+        file = 'Qwen_Qwen3.5-4B-Q4_K_M.gguf'
+        sha256 = '13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983'
+        bytes = 3013027808
+        license = 'Apache-2.0'
+        license_notes = 'Apache-2.0 permits redistribution with the licence and NOTICE. Not legal advice.'
         role = 'primary resident'
-        fallback = 'Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf (certified Covert engine; sha256 3da3afe6cf5c674ac195803ea0dd6fee7e1c228c2105c1ce8c66890d1d4ab460)'
-        fallback_license = 'Qwen Research License Agreement (non-commercial without a separate license)'
-        selection_policy = 'Per-collaborator model profile; explicit selection; no automatic download or purchase; weights remain external. Confirm license eligibility before commercial/DoD use.'
+        chat_template = 'EMBEDDED_IN_GGUF (tokenizer.chat_template); no separate template artefact is pinned and no --template is passed to the engine'
+        fallback = 'LFM3-1.7B-Q4_K_M.gguf (frozen certified LFM3 runtime; hand-selectable recovery artefact only, never an automatic fallback)'
+        fallback_license = 'LFM Open License v1.0 - commercial use is conditional on the licensor revenue threshold; redistribution requires licence/notice compliance. Not legal advice.'
+        selection_policy = 'Explicit selection only; no automatic download, purchase or model fallback. Weights remain external. The Qwen3.5-4B binding is locked; the LFM3 artefact is a hand-selectable recovery path.'
     }
     runtime = [ordered]@{
         provider = 'covert-engine-lfm3-in-process'
-        build = 'b11946-8ca4060b7'
+        build = 'covert-engine-lfm3-inprocess-b11946-qwen35-20261101'
         server = 'selected/detected at install; not bundled'
-        server_sha256 = '054b6b3589b8d006a3feb99e399a6790f589d9f65c74a3a72ab71a3c99100db0'
+        server_sha256 = '83c6bfbbb9e73ffd14f57a1a469e71f076925ff2f056a09c921a82e19a7962ad'
         context = 8192
         gpu_layers = 99
-        template_sha256 = 'f45005c50cd2a97329722bf3a2dee9f16c04cdf825a589b280fb7e99e6827818'
+        template_sha256 = $null
+        template_mode = 'embedded in the model GGUF; no --template is passed'
+        acceleration = 'Vulkan (GPU_VULKAN) on the local GPU; no CPU fallback'
         webview2_runtime = '156.0.4314.50 or newer'
     }
     desktop = [ordered]@{
@@ -131,7 +135,7 @@ $build = [ordered]@{
         distribution = 'NOT_APPROVED'
         letter = 'PENDING_OPERATOR_APPROVAL'
     }
-    notes = 'Backend source is bundled under backend/; the Covert Engine LFM3 runtime, model weights and CipherHome are detected or selected and are never bundled. This is a private release candidate pending acceptance, not a released product.'
+    notes = 'Backend source is bundled under backend/; the Covert Engine runtime, model weights and CipherHome are detected or selected and are never bundled. The certified binding is Qwen3.5-4B Q4_K_M served by the certified Covert Engine build (chat template embedded in the GGUF). This is a private release candidate pending acceptance, not a released product.'
 }
 [IO.File]::WriteAllText(
     (Join-Path $PackageDir 'BUILD.json'),
