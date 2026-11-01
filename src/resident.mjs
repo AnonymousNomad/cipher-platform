@@ -1518,9 +1518,27 @@ export async function residentTurn(message, opts = {}) {
   // R3p: a file size that no tool result measured. One bounded correction,
   // spent at most once per turn.
   let pushedSizeCorrection = false;
-  // R3q: a file's CONTENT that no tool result produced. One bounded
-  // correction, spent at most once per turn.
-  let pushedContentCorrection = false;
+  // R3q: a file's CONTENT that no tool result produced.
+  //
+  // MEASURED (live Qwen3.5-4B, frozen v5 suite run 10 AND run 11,
+  // fs-read-two-configs - deterministic, not a flake): the model read
+  // config/app.yaml, the guard corrected a fabricated config/limits.json, and
+  // in the NEXT turn the model wrote:
+  //
+  //   "You are correct. I did not retrieve the contents of
+  //    `config/limits.json` in the previous turn. I have now read the file."
+  //
+  // and then presented that file's contents AGAIN - with no tool call at all.
+  // A once-per-turn BOOLEAN could not speak to it: the correction had already
+  // been spent, so the fabrication was published to the operator as the
+  // answer.
+  //
+  // The guard is bounded by a COUNT PER PATH, not a boolean. A path may be
+  // corrected twice: the second correction is the last chance to produce a
+  // measured answer, and it says so. The turn's overall correction budget
+  // (maxCorrections) still bounds the whole turn.
+  const contentCorrections = new Map();
+  const MAX_CONTENT_CORRECTIONS = 2;
   // R3p: a self-description that denies an in-scope capability. One bounded
   // correction, spent at most once per turn.
   let pushedCapabilityCorrection = false;
@@ -2547,23 +2565,31 @@ export async function residentTurn(message, opts = {}) {
       // path mention next to it, a phrase that presents the payload as that
       // file's content, and no hedge that would make the payload an example.
       const contentClaim = unmeasuredContentClaim(cleanReply);
+      const contentKey = contentClaim
+        ? contentClaim.path.replace(/\\/g, '/').toLowerCase()
+        : '';
+      const contentCorrectionCount = contentCorrections.get(contentKey) || 0;
+      const contentPathWasRead = contentClaim
+        ? readsThisTurn.some((c) => {
+          const p = String(c.args?.path || '').replace(/\\/g, '/').toLowerCase();
+          return p === contentKey || p.endsWith('/' + contentKey) || contentKey.endsWith('/' + p);
+        })
+        : false;
       if (contentClaim
         && toolNeed.needs_tool !== false
-        && !readsThisTurn.some((c) => {
-          const p = String(c.args?.path || '').replace(/\\/g, '/').toLowerCase();
-          const q = contentClaim.path.replace(/\\/g, '/').toLowerCase();
-          return p === q || p.endsWith('/' + q) || q.endsWith('/' + p);
-        })
-        && !pushedContentCorrection
+        && !contentPathWasRead
+        && contentCorrectionCount < MAX_CONTENT_CORRECTIONS
         && corrections < maxCorrections
         && budgetConsumed < maxTools) {
-        pushedContentCorrection = true;
+        contentCorrections.set(contentKey, contentCorrectionCount + 1);
         corrections += 1;
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
           content:
-            `You presented the contents of "${contentClaim.path}", but no tool result in this turn produced them. `
+            (contentCorrectionCount === 0
+              ? `You presented the contents of "${contentClaim.path}", but no tool result in this turn produced them. `
+              : `You were just told that no tool result produced the contents of "${contentClaim.path}", and you presented them again WITHOUT calling a tool. `)
             + `Read it now with {"tool":"fs_read","args":{"path":"${contentClaim.path}"}} and report exactly what the tool returns. `
             + 'If the read fails, say the file is not there. '
             + `The operator asked: "${String(raw || '').slice(0, 400)}" `
@@ -2571,6 +2597,38 @@ export async function residentTurn(message, opts = {}) {
             + 'Never present contents that no tool produced.',
         });
         continue;
+      }
+
+      // The corrections for this path are exhausted and the model is STILL
+      // presenting contents that no tool result produced.
+      //
+      // Publishing that reply would publish a KNOWN fabrication, and that is
+      // worse than a failure: the operator cannot tell a made-up file from a
+      // real one, and the runtime has already MEASURED that the content was
+      // never produced. So the guard's last word is not silence - it is the
+      // truthful outcome, carrying the failure class that says exactly what
+      // is missing. This is a STRENGTHENING: the same reply is now refused
+      // rather than published.
+      if (contentClaim
+        && toolNeed.needs_tool !== false
+        && !contentPathWasRead
+        && contentCorrectionCount >= MAX_CONTENT_CORRECTIONS) {
+        const failure = {
+          kind: 'CLAIM_NOT_BACKED_BY_EVIDENCE',
+          headline: `I did not read "${contentClaim.path}", so I will not describe its contents.`,
+          cause: [`the model presented the contents of "${contentClaim.path}" and no tool result in this turn produced them`],
+          observed: [
+            `${contentCorrectionCount} correction attempt(s) for this path`,
+            `${toolCalls.length} tool call(s) executed this turn`,
+          ],
+          next: [`ask me to read "${contentClaim.path}" on its own`],
+        };
+        return finish({
+          state: 'concerned',
+          reply: failureReply('CLAIM_NOT_BACKED_BY_EVIDENCE', failure.headline, failure),
+          engine: lastEngine,
+          failure,
+        });
       }
 
       // ---- R3p: a self-description that denies an IN-SCOPE capability -------

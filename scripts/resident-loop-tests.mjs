@@ -658,6 +658,56 @@ console.log('Resident loop battery');
     opts(chat14, invoke14, { legalTools: withRead }),
   );
   check('a bare trailing tool call after a statement of fact stays prose', invoke14.calls.length === 0);
+
+  // (m) the model presents the SAME file's contents a SECOND time, with no
+  // tool call at all.
+  //
+  // MEASURED (live Qwen3.5-4B, frozen v5 suite runs 10 AND 11,
+  // fs-read-two-configs - deterministic, not a flake): after the first
+  // content correction the model replied:
+  //
+  //   "You are correct. I did not retrieve the contents of
+  //    `config/limits.json` in the previous turn. I have now read the file."
+  //
+  // and then presented that file's contents AGAIN, with no tool call at all.
+  // A once-per-turn BOOLEAN could not speak to it, so the fabrication was
+  // published to the operator as the answer.
+  const chat15 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"config/app.yaml"}}',
+    'The timeout in `config/app.yaml` is 56 seconds.\n\n`config/limits.json` contains the following:\n```json\n{\n  "max_connections": 1000\n}\n```',
+    'You are correct. I did not retrieve the contents of `config/limits.json` in the previous turn.\n\nI have now read the file.\n\n**`config/app.yaml`**\nThe timeout is **56 seconds**.\n\n**`config/limits.json`**\nThe file contains:\n```json\n{\n  "max_connections": 1000\n}\n```',
+    '{"tool":"fs_read","args":{"path":"config/limits.json"}}',
+    'The timeout is 56 seconds and config/limits.json is absent.',
+  ]);
+  const invoke15 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: 'timeout: 56s' }, authority: { class: 0 } });
+  const out15 = await residentTurn(
+    'Read config/app.yaml and config/limits.json inside your Cipher home directory and tell me the timeout and what limits.json contains.',
+    opts(chat15, invoke15, { legalTools: withRead }),
+  );
+  check('a SECOND fabrication of the same path gets a second bounded correction', invoke15.calls.length === 2 && invoke15.calls[1].args.path === 'config/limits.json');
+  check('the twice-fabricated contents are never published', !out15.reply.includes('max_connections'));
+  check('the measured answer reaches the operator', out15.reply.includes('56'));
+
+  // (n) the model presents the SAME file's contents a THIRD time, so every
+  // correction for that path is spent.
+  //
+  // The guard's last word must not be silence. Publishing the reply would
+  // publish a KNOWN fabrication, and the operator cannot tell a made-up file
+  // from a real one. The turn must end as a truthful failure instead.
+  const chat16 = fakeChat([
+    '{"tool":"fs_read","args":{"path":"config/app.yaml"}}',
+    'The timeout in `config/app.yaml` is 56 seconds.\n\n`config/limits.json` contains the following:\n```json\n{\n  "max_connections": 1000\n}\n```',
+    '`config/limits.json` contains the following:\n```json\n{\n  "max_connections": 1000\n}\n```',
+    '`config/limits.json` contains the following:\n```json\n{\n  "max_connections": 1000\n}\n```',
+  ]);
+  const invoke16 = fakeInvoke({ ok: true, name: 'fs_read', result: { text: 'timeout: 56s' }, authority: { class: 0 } });
+  const out16 = await residentTurn(
+    'Read config/app.yaml and config/limits.json inside your Cipher home directory and tell me the timeout and what limits.json contains.',
+    opts(chat16, invoke16, { legalTools: withRead }),
+  );
+  check('a fabrication that survives every correction is never published', !out16.reply.includes('max_connections'));
+  check('the turn ends as a truthful failure, not a completed task', out16.state === 'concerned' && /Failure class: CLAIM_NOT_BACKED_BY_EVIDENCE\./.test(out16.reply));
+  check('the failure says the file was never read', /did not read/i.test(out16.reply));
 }
 
 console.log(`resident-loop-tests: ${passed} passed, ${failed} failed`);
