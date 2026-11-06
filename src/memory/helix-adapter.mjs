@@ -56,6 +56,18 @@ function isSecretLike(value) {
   return ['password=', 'passwd=', 'api_key=', 'apikey=', 'secret=', 'token='].some((p) => lower.includes(p));
 }
 
+function hasSourceEvidence(value) {
+  if (typeof value === 'string') return value.trim().length > 0;
+  if (Array.isArray(value)) return value.length > 0;
+  return value !== null && typeof value === 'object' && Object.keys(value).length > 0;
+}
+
+function isEvidenceBackedFact(rec) {
+  const type = rec?.type || rec?.kind;
+  const evidence = rec?.provenance ?? rec?.evidence;
+  return type === 'fact' && Number(rec?.confidence) === 1 && hasSourceEvidence(evidence);
+}
+
 function provenanceFor(rec) {
   const evidence = rec.provenance || rec.evidence || null;
   return {
@@ -63,15 +75,20 @@ function provenanceFor(rec) {
     timestamp_ms: Date.parse(rec.created_at || rec.ts || 0) || Date.now(),
     revision: '',
     evidence: evidence == null ? '' : (typeof evidence === 'string' ? evidence : JSON.stringify(evidence)).slice(0, 1000),
-    verified: rec.type === 'fact' || rec.kind === 'fact' || Number(rec.confidence) === 1,
+    verified: isEvidenceBackedFact(rec),
   };
 }
 
 export function toHelixEvent(rec) {
   const o = memoryObject(rec);
-  const kind = KIND[o.type] || KIND[o.kind] || 'decision';
+  const rawKind = o.type || o.kind;
+  const verifiedFact = isEvidenceBackedFact(o);
+  const kind = rawKind === 'fact' && !verifiedFact
+    ? 'observation'
+    : KIND[o.type] || KIND[o.kind] || 'decision';
   const namespace = NAMESPACE[o.namespace] || NAMESPACE[o.form] || 'project';
   if (isSecretLike(o.content)) return { ok: false, error: 'HELIX_SECRET_REJECTED', memory_id: o.memory_id };
+  const provenance = provenanceFor(o);
   return {
     ok: true,
     event: {
@@ -84,9 +101,9 @@ export function toHelixEvent(rec) {
       subject: String(o.subject || o.tags?.[0] || o.memory_id),
       kind,
       payload: String(o.content || ''),
-      provenance: provenanceFor(o),
+      provenance,
       confidence: Number.isFinite(Number(o.confidence)) ? Math.max(0, Math.min(1, Number(o.confidence))) : (kind === 'verified_solution' ? 1 : 0.5),
-      verified: provenanceFor(o).verified,
+      verified: provenance.verified,
     },
   };
 }
