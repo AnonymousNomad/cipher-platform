@@ -1,0 +1,123 @@
+{
+  "at": "2026-11-16T16:14:09.275Z",
+  "baseUrl": "http://127.0.0.1:8742",
+  "total": 19,
+  "passed": 19,
+  "failed": 0,
+  "cases": [
+    {
+      "name": "unauthenticated read is refused",
+      "status": "PASS",
+      "ms": 44,
+      "detail": "401 ACCESS_REQUIRED"
+    },
+    {
+      "name": "a forged bearer is refused",
+      "status": "PASS",
+      "ms": 4,
+      "detail": "401"
+    },
+    {
+      "name": "a malformed bearer is refused",
+      "status": "PASS",
+      "ms": 18,
+      "detail": "401"
+    },
+    {
+      "name": "a native bootstrap issues an operator session",
+      "status": "PASS",
+      "ms": 9,
+      "detail": "cookie issued, csrf=yes"
+    },
+    {
+      "name": "a cookie write without CSRF is refused",
+      "status": "PASS",
+      "ms": 7,
+      "detail": "403 CSRF_REQUIRED"
+    },
+    {
+      "name": "a cookie write with a wrong CSRF is refused",
+      "status": "PASS",
+      "ms": 15,
+      "detail": "403"
+    },
+    {
+      "name": "malformed JSON is refused",
+      "status": "PASS",
+      "ms": 15,
+      "detail": "400 INVALID_JSON"
+    },
+    {
+      "name": "an oversized body is refused",
+      "status": "PASS",
+      "ms": 20,
+      "detail": "413"
+    },
+    {
+      "name": "an empty message is refused",
+      "status": "PASS",
+      "ms": 3,
+      "detail": "400"
+    },
+    {
+      "name": "an unknown route is refused",
+      "status": "PASS",
+      "ms": 4,
+      "detail": "404"
+    },
+    {
+      "name": "12 concurrent turns are served or honestly refused, never corrupted",
+      "status": "PASS",
+      "ms": 5906,
+      "detail": "8 served, 4 honestly refused (TURN_CAPACITY), 5906ms"
+    },
+    {
+      "name": "a deterministic turn is not overwritten by a concurrent turn",
+      "status": "PASS",
+      "ms": 3178,
+      "detail": "both replies intact"
+    },
+    {
+      "name": "concurrent MODEL turns are served, not refused",
+      "status": "PASS",
+      "ms": 11877,
+      "detail": "3/3 concurrent model turns answered"
+    },
+    {
+      "name": "12 rapid sequential turns all complete",
+      "status": "PASS",
+      "ms": 5176,
+      "detail": "12/12, avg=431ms max=545ms total=5175ms"
+    },
+    {
+      "name": "the chat history stays bounded and ordered",
+      "status": "PASS",
+      "ms": 35,
+      "detail": "100 turns, 100 with replies"
+    },
+    {
+      "name": "every recorded turn carries an intent and a truthful state",
+      "status": "PASS",
+      "ms": 19,
+      "detail": "50 turns well-formed"
+    },
+    {
+      "name": "an unknown capability is reported, not faked",
+      "status": "PASS",
+      "ms": 8,
+      "detail": "registry healthy"
+    },
+    {
+      "name": "the engine state is reported truthfully",
+      "status": "PASS",
+      "ms": 95,
+      "detail": "reachable=true"
+    },
+    {
+      "name": "the model route reports its real state",
+      "status": "PASS",
+      "ms": 17,
+      "detail": "profile present"
+    }
+  ]
+}

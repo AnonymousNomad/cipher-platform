@@ -1,0 +1,136 @@
+import http from 'node:http';
+import { HttpAccess, HttpError, AUTH_PROTOCOL, bindPrincipal, requireOperator, validateOrigin, readJsonBody } from './http-access.mjs';
+
+function json(res, status, body) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(body));
+}
+
+// The existing Cipher HTTP service uses this single entry gate. Guests never
+// reach the private router; a future isolated guest adapter must be supplied
+// explicitly and qualified separately from this transport contract.
+export function createAuthenticatedServer({
+  host = '127.0.0.1', port = 0, access = new HttpAccess(),
+  operatorApi, serveStatic, guestChat = null, trustedOrigins = null,
+  secureCookies = false, guestTimeoutMs = 30000,
+} = {}) {
+let guestActive = false;
+// MEASURED (2026-11-16, failure-injection battery): one global boolean refused
+// EVERY concurrent operator turn with a generic 429 SERVICE_BUSY, so Cipher
+// could only ever answer one question at a time. Nothing in the turn path
+// needs that: the execution trace is per-request (AsyncLocalStorage), the
+// chat log is append-only, and the deterministic tool routes never touch the
+// model at all. Operator turns now run with a bounded capacity, and the
+// refusal names the real reason instead of hiding behind SERVICE_BUSY.
+const OPERATOR_TURN_CAPACITY = 8;
+let operatorTurnsActive = 0;
+  const server = http.createServer((req, res) => {
+    const origins = trustedOrigins || ['http://127.0.0.1:' + server.address()?.port,
+      'http://localhost:' + server.address()?.port, 'http://[::1]:' + server.address()?.port];
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    const dispatch = async () => {
+      validateOrigin(req, origins);
+      const url = new URL(req.url, 'http://' + host + ':' + port);
+      if (url.pathname === '/health' && req.method === 'GET') return json(res, 200, { service: 'cipher', auth: AUTH_PROTOCOL });
+      if (!url.pathname.startsWith('/api/')) {
+        res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+        return serveStatic(res, url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\//, ''));
+      }
+      res.setHeader('X-Cipher-Auth', AUTH_PROTOCOL);
+      res.setHeader('X-Cipher-Instance', access.instance);
+      const principal = access.authenticate(req);
+      if (url.pathname === '/api/session' && req.method === 'GET') {
+        return json(res, 200, principal
+          ? { authenticated: true, role: principal.role, csrf: principal.session?.csrf ?? null, expires: principal.session?.expires ?? null }
+          : { authenticated: false });
+      }
+      if (!principal) throw new HttpError(401, 'ACCESS_REQUIRED');
+      access.requireCsrf(req, principal);
+      bindPrincipal(req, principal);
+      if (!['GET', 'HEAD'].includes(req.method)) await readJsonBody(req);
+      if (url.pathname === '/api/session/start' && req.method === 'POST') {
+        if (principal.via !== 'native-bearer') throw new HttpError(403, 'NATIVE_BOOTSTRAP_REQUIRED');
+        if (Object.keys(await readJsonBody(req)).length) throw new HttpError(400, 'INVALID_SESSION_REQUEST');
+        const session = access.issueOperatorSession({ secure: secureCookies });
+        res.setHeader('Set-Cookie', session.cookie);
+        return json(res, 200, { authenticated: true, role: 'operator', csrf: session.csrf, expires: session.expires });
+      }
+      if (url.pathname === '/api/session/logout' && req.method === 'POST') {
+        access.revoke(principal);
+        res.setHeader('Set-Cookie', access.clearCookie(secureCookies));
+        return json(res, 200, { ok: true });
+      }
+      if (principal.role === 'guest') {
+        if (url.pathname === '/api/chat/history' && req.method === 'GET') return json(res, 200, { turns: access.history(principal) });
+        if (url.pathname !== '/api/chat' || req.method !== 'POST') throw new HttpError(403, 'GUEST_ROUTE_DENIED');
+        const body = await readJsonBody(req);
+        if (Object.keys(body).some(k => k !== 'message') || typeof body.message !== 'string' ||
+          !body.message.trim() || body.message.length > 4000) throw new HttpError(400, 'INVALID_MESSAGE');
+        if (typeof guestChat !== 'function') throw new HttpError(503, 'GUEST_SERVICE_NOT_CONFIGURED');
+        if (guestActive) throw new HttpError(429, 'SERVICE_BUSY');
+        access.admitGuest(principal);
+        guestActive = true;
+        const controller = new AbortController();
+        const abort = () => controller.abort();
+        req.on('aborted', abort);
+        res.on('close', () => { if (!res.writableFinished) abort(); });
+        let timer;
+        let timedOut = false;
+        const work = Promise.resolve().then(() => guestChat({
+          message: body.message, history: access.history(principal), maxTokens: 128, signal: controller.signal,
+        }));
+        // Abandoned non-cooperative work retains the slot until it really
+        // stops. Timeouts cannot manufacture spare inference capacity.
+        work.finally(() => { guestActive = false; clearTimeout(timer); }).catch(() => {});
+        const timeout = new Promise((_, reject) => {
+          timer = setTimeout(() => { timedOut = true; abort(); reject(new HttpError(504, 'GUEST_REQUEST_TIMEOUT')); }, guestTimeoutMs);
+        });
+        let result;
+        try { result = await Promise.race([work, timeout]); }
+        catch (error) { throw timedOut ? error : new HttpError(503, 'GUEST_REQUEST_FAILED'); }
+        if (controller.signal.aborted) throw new HttpError(499, 'GUEST_REQUEST_CANCELLED');
+        if (!access.isActive(principal)) throw new HttpError(401, 'SESSION_EXPIRED');
+        if (!result || typeof result.reply !== 'string' || !result.reply.trim() || result.reply.length > 8000) throw new HttpError(503, 'GUEST_RESPONSE_INVALID');
+        access.appendGuest(principal, body.message, result.reply);
+        return json(res, 200, { intent: 'model', state: 'idle', reply: result.reply });
+      }
+      requireOperator(req);
+      if (url.pathname === '/api/chat' && req.method === 'POST') {
+        const body = await readJsonBody(req);
+        if (Object.keys(body).some(k => k !== 'message') || typeof body.message !== 'string' ||
+            !body.message.trim() || body.message.length > 32000) throw new HttpError(400, 'INVALID_MESSAGE');
+        if (operatorTurnsActive >= OPERATOR_TURN_CAPACITY) {
+          res.setHeader('Retry-After', '2');
+          throw new HttpError(429, 'TURN_CAPACITY');
+        }
+        operatorTurnsActive++;
+        try { return await operatorApi(req, res, url); }
+        // Closing the panel is not proof that its tools/model stopped. Keep
+        // the slot until the actual turn settles; no hidden retry/queue.
+        finally { operatorTurnsActive--; }
+      }
+      if (url.pathname === '/api/events') {
+        const unsubscribe = access.observeSession(principal, () => res.end());
+        res.once('close', unsubscribe);
+      }
+      return operatorApi(req, res, url);
+    };
+    dispatch().catch(err => {
+      const status = err instanceof HttpError ? err.status : 500;
+      const code = err instanceof HttpError ? err.code : 'INTERNAL_ERROR';
+      if (status === 500) console.error('[cipher] HTTP request failed; inspect private runtime evidence.');
+      if (!res.headersSent && !res.destroyed) {
+        if ([408, 413, 415].includes(status)) res.setHeader('Connection', 'close');
+        json(res, status, { error: code });
+      }
+    });
+  });
+  server.requestTimeout = 15000;
+  server.headersTimeout = 10000;
+  server.maxHeadersCount = 64;
+  return server;
+}
