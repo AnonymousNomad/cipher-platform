@@ -51,7 +51,27 @@ plus a `Retry-After` header — instead of a generic busy error. Concurrency now
 the refusal names its real reason. `src/http-server.mjs` is an untracked file in this
 repository as of this record; it is committed with the tooling below.
 
-### Known limits of this evidence
+### Measured performance on this host (`scripts/perf-baseline.mjs`, `perf-baseline-20261116.json`)
+
+Real numbers, live daemon, certified Covert Engine, GTX 1060 6 GB / 16 GB RAM. No synthetic
+figures, nothing rounded away.
+
+| Path | n | p50 | max | mean |
+|---|---:|---:|---:|---:|
+| Deterministic tool path (`desktop_apps`, PowerShell UIA) | 10 | 723 ms | 936 ms | 696 ms |
+| Network tool path (`discord_guild_status`, 4 Discord REST reads) | 3 | 1,638 ms | 2,104 ms | 1,757 ms |
+| Model path (free-form question, Qwen3.5-4B on the engine) | 3 | 9,982 ms | 15,788 ms | 11,753 ms |
+
+Engine-reported timings for the model path: **TTFT 560 ms, prompt 7,596 ms for 2,119 prompt
+tokens, decode 1,409 ms, 12.06 tok/s.** The prompt cost dominates a Cipher turn, not the
+decode: the resident prompt is large, so a bigger model will pay for its context first.
+
+Memory across a sustained 35-turn session: RAM free **1.83 → 1.31 GiB**, engine working set
+**119.9 → 169.7 MiB**, VRAM stable (4,762 MiB used / 1,270 MiB free). The host is the
+constraint, not Cipher: at 1.3–1.8 GiB free the machine sits below the 3.5 GiB `HEAVY_CPU`
+lease floor while the operator's other work runs.
+
+## Known limits of this evidence
 
 - The 12-concurrent case deliberately exceeds the capacity: 8 are served and 4 are refused
   with `TURN_CAPACITY`. That is the designed bound, asserted as a contract, not a failure.
