@@ -1,5 +1,6 @@
 import path from 'node:path';
-import { invoke } from './workstation/index.mjs';
+import { PRODUCT_INTRODUCTION } from './identity.mjs';
+import { invoke, invokeOperatorApproved } from './workstation/index.mjs';
 import * as memory from './memory.mjs';
 import { providerGate, providerHealth, providerName } from './engine/provider.mjs';
 import { residentTurn } from './resident.mjs';
@@ -9,20 +10,181 @@ import { groundedAnswer } from './discovery/commission.mjs';
 import { assessmentStatus, assessmentBriefing } from './assessment/assessment.mjs';
 import { modelProfileStatus, modelProfileBriefing } from './models/profile.mjs';
 import { status as cyberSopStatus } from './integrations/cyber-sop.mjs';
-import { appendChatTurn } from './session.mjs';
+import { appendChatTurn, recentChatTurns, residentSessionTurns } from './session.mjs';
+import { buildMarkFacts } from './mark.mjs';
+import {
+  extractApplicationQuery, extractCliDiagnosticRequest, formatApplicationDiagnosis,
+  formatCliDiagnostic, resolveDiagnosticFollowup,
+} from './workstation/v0/application-diagnostics.mjs';
+import { currentExecutionTrace, observedDecisionSummary, withExecutionTraceContext } from './execution-trace.mjs';
 
 // Deterministic intent routing. This is what lets Cipher be useful with NO
 // model loaded. When a model adapter exists, free-form text falls through to it.
 const NL = String.fromCharCode(10);
+
+// Truthful renderers for the deterministic read-only inspections.
+//
+// A renderer may state only what the capability actually returned. A refusal
+// is reported as a refusal with its code; it is never softened, and it is
+// never turned into a claim that the capability does not exist. That claim
+// shape — "I have no fs_read interface" — is exactly what the 2026-11-15 live
+// probe produced and it was false: the registry held 110 working tools.
+function toolReceiptLine(envelope) {
+  const verification = envelope?.verification ?? (envelope?.ok ? 'executed' : 'failed');
+  const authority = envelope?.authority?.via ?? envelope?.authority?.reason ?? 'unknown';
+  return `tool=${envelope?.name ?? 'unknown'} verification=${verification} authority=${authority} timing_ms=${envelope?.timing_ms ?? 'n/a'}`;
+}
+
+function renderDiscordGuildStatus(envelope, raw) {
+  const request = String(raw || '').trim();
+  if (!envelope || envelope.ok !== true || !envelope.result) {
+    const code = envelope?.error ?? 'CAPABILITY_FAILED';
+    const detail = envelope?.detail ? ` (${String(envelope.detail).slice(0, 140)})` : '';
+    return {
+      state: 'concerned',
+      tool: 'discord_guild_status',
+      reply: `I could not read the Discord guild status: ${code}${detail}. Nothing on the server was changed and no message was sent.`,
+      data: { ok: false, error: code, detail: envelope?.detail ?? null, request },
+      failure: {
+        kind: 'DISCORD_STATUS_UNAVAILABLE',
+        observed: [`${code}${detail}`],
+        next: ['check the Cipher Discord bridge credential and its allowlisted guild'],
+      },
+    };
+  }
+  const r = envelope.result;
+  const perms = r.bot?.permissions ?? {};
+  const lines = [
+    `Discord guild status — read-only, allowlisted guild ${r.guild?.id ?? 'unknown'}`,
+    `• Name: ${r.guild?.name || 'unknown'}`,
+    `• Members: ${Number.isFinite(r.guild?.member_count) ? r.guild.member_count : 'not reported'}`,
+    `• Channels: ${r.channel_count ?? 0} (${r.channels_with_topics ?? 0} with a topic)`,
+    `• My bot permissions here: manage_channels=${perms.manage_channels ? 'yes' : 'no'}, manage_messages=${perms.manage_messages ? 'yes' : 'no'}, administrator=${perms.administrator ? 'yes' : 'no'}`,
+  ];
+  const topics = (Array.isArray(r.channels) ? r.channels : []).filter((c) => c.topic_present).slice(0, 6);
+  if (topics.length) {
+    lines.push('• Channel topics observed:');
+    for (const c of topics) lines.push(`  - #${c.name}: ${c.topic}`);
+  }
+  lines.push(toolReceiptLine(envelope));
+  return {
+    state: 'observant',
+    tool: 'discord_guild_status',
+    reply: lines.join('\n'),
+    data: {
+      ok: true,
+      guild: r.guild,
+      channel_count: r.channel_count,
+      channels_with_topics: r.channels_with_topics,
+      bot: r.bot,
+      observed_at: r.observed_at,
+      request,
+    },
+  };
+}
+
+function renderDesktopApps(envelope, raw) {
+  const request = String(raw || '').trim();
+  if (!envelope || envelope.ok !== true || !envelope.result) {
+    const code = envelope?.error ?? 'CAPABILITY_FAILED';
+    const detail = envelope?.detail ? ` (${String(envelope.detail).slice(0, 140)})` : '';
+    return {
+      state: 'concerned',
+      tool: 'desktop_apps',
+      reply: `I could not read the open-application list: ${code}${detail}. Nothing on the desktop was changed.`,
+      data: { ok: false, error: code, detail: envelope?.detail ?? null, request },
+      failure: {
+        kind: 'DESKTOP_APPS_UNAVAILABLE',
+        observed: [`${code}${detail}`],
+        next: ['ask "diagnose yourself" to inspect the desktop inspection path'],
+      },
+    };
+  }
+  const r = envelope.result;
+  const windows = Array.isArray(r.windows) ? r.windows : [];
+  const lines = [`Open applications with a visible window (live read, ${windows.length}):`];
+  for (const w of windows.slice(0, 20)) {
+    lines.push(`• pid ${w.pid} — ${w.process}${w.title ? ` — ${w.title}` : ''}`);
+  }
+  if (windows.length > 20) lines.push(`• … and ${windows.length - 20} more`);
+  lines.push(toolReceiptLine(envelope));
+  return {
+    state: 'observant',
+    tool: 'desktop_apps',
+    reply: lines.join('\n'),
+    data: { ok: true, window_count: windows.length, windows: windows.slice(0, 50), request },
+  };
+}
 
 // Exported so the route-classification regression suite can assert against the
 // REAL routing table rather than a parsed copy. Importing this module has no
 // side effects (verified: no owner state is written on import).
 export const INTENTS = [
   {
+    name: 'product_identity',
+    re: /^\s*(?:(?:hi|hey|hello)[, ]+cipher[, ]+)?(?:who are you|introduce yourself|what(?:'s| is) your name|who (?:made|built|developed|created) you)\s*[!.?]*\s*$/i,
+    run: async () => ({ state: 'observant', reply: PRODUCT_INTRODUCTION }),
+  },
+  {
     name: 'greet',
     re: /^\s*(?:hi|hey|hello|yo|good (?:morning|evening|afternoon))(?:\s+(?:there|friend|chief))?\s*[!.?]*\s*$/i,
     run: async () => ({ state: 'amused', reply: pick(['Hey.', 'Hi. What do you need?', 'Morning.']), }) },
+  {
+    // A KNOWN DETERMINISTIC INSPECTION does not need a model to plan it.
+    //
+    // MEASURED (live, 2026-11-15): "inspect Discord server status" and "use
+    // desktop_apps" both went to the resident model. The model burned its
+    // budget, produced NO tool call, and the reply claimed there was no fs_read
+    // interface at all. The tool backends were fine — the registry had no
+    // Discord surface and the model was asked to invent a plan for a question
+    // with exactly one correct answer.
+    //
+    // These phrases route straight to the bounded first-party capability, under
+    // the SAME assignment gate, Authority decision and audit trail as any
+    // other call. They are not a general natural-language remote-admin shell:
+    // each one names one read-only capability with a fixed shape.
+    name: 'discord_guild_status',
+    re: /\bdiscord\b[^\n]{0,80}\b(?:status|settings|info|state|configuration|overview|administration|channels?|topics?|permissions?|server)\b|\b(?:status|settings|info|state|configuration|overview|administration|channels?|topics?|permissions?|server)\b[^\n]{0,80}\bdiscord\b/i,
+    run: async (_match, raw) => {
+      currentExecutionTrace()?.progress('Routing the Discord status question to the read-only guild inspection.', {
+        stage: 'workflow-selection', status: 'completed',
+      });
+      const envelope = await invoke('discord_guild_status', {});
+      return renderDiscordGuildStatus(envelope, raw);
+    },
+  },
+  {
+    // The same rule for the live desktop read: the open-window list is one
+    // deterministic UIA read, and the operator gets the real PIDs plus an
+    // executed-tool receipt instead of a model summary of a picture it never
+    // saw.
+    name: 'desktop_apps',
+    re: /\b(?:what|which)\s+(?:apps|applications|windows|programs)\s+(?:are|is)\s+(?:open|running|visible)\b|\blist\s+(?:the\s+|my\s+)?(?:open|running|visible)\s+(?:apps|applications|windows|programs)\b|\bshow\s+(?:me\s+)?(?:the\s+|my\s+)?(?:open|running)\s+(?:apps|applications|windows)\b/i,
+    run: async (_match, raw) => {
+      currentExecutionTrace()?.progress('Routing the open-application question to the live desktop inspection.', {
+        stage: 'workflow-selection', status: 'completed',
+      });
+      const envelope = await invoke('desktop_apps', {});
+      return renderDesktopApps(envelope, raw);
+    },
+  },
+  {
+    // A vague invitation to collaborate should move the work forward by
+    // asking for a project identifier. Do not claim the code is unavailable:
+    // Cipher can check its registered project list, then must stay inside the
+    // existing authorized-root and read-tool boundaries.
+    name: 'project_work_intake',
+    re: /^\s*(?:(?:but|and)\s+)?(?:how would you feel (?:like|about)|(?:would|could|can) you (?:help|work with me|be interested in)|(?:if|when) i (?:give|tell) you|i can (?:give|tell) you|can i (?:give|tell) you)\b[\s\S]{0,300}\b(?:project|game|app|website|software|codebase|repository|repo|folder|file|path|location)\b/i,
+    run: async (_match, raw) => {
+      const text = String(raw || '');
+      const isAccessQuestion = /\b(?:location|folder|file|path)\b/i.test(text)
+        && /\b(?:tell|give|look at|pull|read|inspect)\b/i.test(text);
+      const reply = isAccessQuestion
+        ? 'Yes. Give me the project name or folder path. I can check Cipher’s registered project list, then inspect files only within an authorized root using the existing read tools. I will not scan the whole drive. If the project is outside the approved scope, I will tell you exactly what access is missing. I will start read-only and verify the repository state before proposing changes.'
+        : 'Absolutely—I can help with it. What is the game’s name, or where is its project folder? If you only know the name, tell me that first and I can check Cipher’s registered project list. If it is not listed, send the folder path or the specific file path. I will first verify that the location is within my authorized project scope, then inspect read-only and check the repository state before recommending or changing anything.';
+      return { state: 'observant', tool: 'project_work_intake', reply };
+    },
+  },
   {
     // First-run project intelligence. These questions are answered from the
     // persistent registry and Initiative evidence, never from a model's guess.
@@ -123,8 +285,8 @@ export const INTENTS = [
   {
     // Self-management: explain or perform a bounded capture-device change.
     // A bare "how do I change..." explains; an explicit "set microphone to X"
-    // performs the change through the class-1 capability with the user's own
-    // request as the approval.
+    // performs the change through the class-1 capability because this route
+    // is selected directly from the operator's explicit command.
     name: 'microphone_config',
     re: /\b(?:how do i change (?:your|the) microphone|change (?:your|the) microphone|set (?:your |the )?microphone to (.+)|(?:your|the|my) microphone (?:device|status)|capture device (?:list|selection)|(?:list|show|choose|pick|select|switch to)\b[^?]{0,30}\bcapture device\b)\b/i,
     run: async (_m, raw) => {
@@ -143,7 +305,7 @@ export const INTENTS = [
             data: { requested: device, devices: list },
           };
         }
-        const r = await invoke('audio_set_device', { device: target.name, approval: true });
+        const r = await invokeOperatorApproved('audio_set_device', { device: target.name });
         if (!r.ok) {
           return { state: 'concerned', tool: 'microphone_config', reply: `I could not set the capture device to “${target.name}”: ${r.error || 'unknown'}. Nothing was changed.`, data: { error: r.error } };
         }
@@ -166,13 +328,14 @@ export const INTENTS = [
     // Self-management: truthful runtime architecture. This must match the
     // running provider, not a branding preference.
     name: 'runtime_identity',
-    re: /\b(?:which|what)\s+(?:engine|runtime)\b|\b(?:custom|covert)\s+(?:runtime|engine)\b|\bruntime architecture\b|\binference backend\b|\brunning\s+llama[- ]?server\b|\bllama[- ]?server\b[^?]{0,30}\b(?:running|used|active|runtime|backend|provider)\b|\bllama\.cpp\b[^?]{0,30}\b(?:running|used|active|runtime|backend|provider)\b/i,
+    re: /\b(?:which|what)\s+(?:engine|runtime)\b|\b(?:what|which)\s+(?:model|brain)\b[^?]{0,35}\b(?:running|using|active|loaded)\b|\bwhat(?:'s| is)\s+(?:(?:your|the)\s+)?(?:brain|model)\b|\b(?:custom|covert)\s+(?:runtime|engine)\b|\bruntime architecture\b|\binference backend\b|\brunning\s+llama[- ]?server\b|\bllama[- ]?server\b[^?]{0,30}\b(?:running|used|active|runtime|backend|provider)\b|\bllama\.cpp\b[^?]{0,30}\b(?:running|used|active|runtime|backend|provider)\b/i,
     run: async () => {
       const h = await providerHealth();
       const arch = h.runtime_architecture || {};
       const lines = [
         `Active provider: ${h.provider || providerName()} (${h.ready ? 'ready' : `not ready — ${h.reason || 'unknown'}`}).`,
         `Runtime label: ${h.runtime_label || 'not reported'}.`,
+        `Model identity: ${h.model_identity?.label || 'unknown'} (${h.model_identity?.status || 'NOT_REPORTED'}).`,
         `Inference backend: ${arch.inference_backend || 'unknown'}.`,
         `Custom runtime (Covert Engine): ${arch.custom_runtime?.active_for_this_model ? 'active for this model' : `not active for this model — ${arch.custom_runtime?.reason || 'reason not reported'}`}.`,
         `Model load/generation/context: ${arch.model_owner || 'unknown'}.`,
@@ -181,8 +344,8 @@ export const INTENTS = [
       // CIPHER-03: the retired llama-server provider is not selectable. The
       // identity above is read from the live engine's own /v1/system, never
       // from a hardcoded label, so a replaced backend cannot be relabelled.
-      lines.push(`Identity source: ${h.identity_source || 'engine /v1/system'} (service ${h.service_observed || 'not reported'}, build ${h.build_id_observed || 'not reported'}).`);
-      return { state: 'observant', tool: 'runtime_identity', reply: lines.join('\n'), data: { provider: h.provider, runtime_label: h.runtime_label, runtime_architecture: arch, ready: h.ready, certified: h.certified } };
+      lines.push(`Engine identity source: ${h.identity_source || 'engine /v1/system'} (service ${h.service_observed || 'not reported'}; build id ${h.build_id_observed || 'not reported'}, which identifies the engine build rather than the loaded model).`);
+      return { state: 'observant', tool: 'runtime_identity', reply: lines.join('\n'), data: { provider: h.provider, runtime_label: h.runtime_label, model_identity: h.model_identity, runtime_architecture: arch, ready: h.ready, certified: h.certified } };
     },
   },
   {
@@ -317,8 +480,81 @@ export const INTENTS = [
     },
   },
   {
+    // A CLI/TUI failure has a different evidence surface from a Windows app:
+    // check the fixed command profile and interpret only the supplied error.
+    name: 'cli_diagnosis',
+    re: /\bcodex(?:\s+cli)?\b(?=[\s\S]{0,500}\b(?:terminal|command[- ]line|cli|tui|bootstrap|account\s*\/\s*read|workspace routing)\b)(?=[\s\S]{0,500}\b(?:fail(?:ed|ing|ure)?|error|won['’]?t|wouldn['’]?t|will not|doesn['’]?t|does not|can['’]?t|cannot|not\s+(?:launch(?:ing)?|start(?:ing)?|open(?:ing)?)|unable to|crash(?:ed|ing)?)\b)/i,
+    run: async (_match, raw) => {
+      const request = extractCliDiagnosticRequest(raw);
+      if (!request) return { state: 'concerned', tool: 'cli_diagnosis', reply: 'I could not identify a supported CLI target from that request. No command was run.' };
+      currentExecutionTrace()?.progress('The supplied error is from a terminal/TUI startup path. I am checking only the registered Codex CLI identity and fixed --version probe.', { stage: 'cli-diagnosis' });
+      const result = await invoke('cli_inspect', { name: request.name, fresh: true });
+      const execution = {
+        name: result.name, ok: result.ok, authority: result.authority,
+        adapter: result.adapter, verification: result.verification, timing_ms: result.timing_ms,
+      };
+      const probe = result.ok ? result.result : { availability: 'UNKNOWN', error: result.error || 'CLI_PROBE_FAILED' };
+      currentExecutionTrace()?.progress('The bounded CLI probe returned. I am comparing that observation with the supplied startup error; the probe alone cannot prove its root cause.', { stage: 'evidence-review', status: 'completed' });
+      return {
+        state: 'concerned', tool: 'cli_inspect',
+        reply: formatCliDiagnostic(request, probe),
+        data: { command: request.name, observed_stage: request.observedStage, error_code: request.errorCode, probe },
+        execution,
+      };
+    },
+  },
+  {
+    // Application launch questions are a deterministic, read-only diagnosis.
+    // This avoids asking a small local model to invent platform-specific causes
+    // when it has not inspected the app or its Windows error evidence.
+    name: 'application_diagnosis',
+    re: /\b(?:why\s+(?:won['’]?t|wont|doesn['’]?t|doesnt|isn['’]?t|isnt)\s+.{2,80}?\s+(?:launch(?:ing)?|lauch|open(?:ing)?|start(?:ing)?|run(?:ning)?)|(?!i\b|you\b|we\b|they\b|he\b|she\b|it\b|this\b|that\b).{2,80}?\s+(?:won['’]?t|wont|doesn['’]?t|doesnt|isn['’]?t|isnt)\s+(?:launch(?:ing)?|lauch|open(?:ing)?|start(?:ing)?|run(?:ning)?))\b/i,
+    run: async (_match, raw) => {
+      const name = extractApplicationQuery(raw);
+      if (!name) {
+        return {
+          state: 'observant',
+          tool: 'application_diagnosis',
+          reply: 'Which exact Windows application should I inspect? I will check its registration, running state, and bounded recent launch-error evidence without opening or changing it.',
+        };
+      }
+      currentExecutionTrace()?.progress(`Checking ${name} through the bounded read-only Windows application inspector.`, {
+        stage: 'application-diagnosis',
+      });
+      const result = await invoke('application_inspect', { name });
+      const execution = {
+        name: result.name, ok: result.ok, authority: result.authority,
+        adapter: result.adapter, verification: result.verification, timing_ms: result.timing_ms,
+      };
+      if (!result.ok) {
+        return {
+          state: 'concerned',
+          tool: 'application_inspect',
+          reply: `I could not complete the read-only check for ${name} (${result.error || 'UNKNOWN'}). I do not know the cause yet.`,
+          data: { application: name, error: result.error || 'UNKNOWN' },
+          execution,
+        };
+      }
+      return {
+        state: 'observant',
+        tool: 'application_inspect',
+        reply: formatApplicationDiagnosis(name, result.result),
+        data: result.result,
+        execution,
+      };
+    },
+  },
+  {
     name: 'device',
-    re: /\b(?:my|your|the|this)\s+(?:laptop|computer|machine|system|device|pc|workstation)\b[^?]{0,40}?\b(?:state|status|health|healthy|specs?|spec|memory|ram|disk|cpu|storage|space|usage|temperature|uptime|performance|configuration|config|load|condition|doing)\b|\bhow'?s\s+(?:my|your|the)\s+(?:laptop|computer|machine|system|device|pc|workstation)\b|\b(?:how much (?:ram|memory|disk|cpu)\b|my\s+(?:ram|memory|disk|cpu)\s+(?:usage|space|load)\b|free space on\b)|\b(?:is|are)\s+(?:the|my|this)\s+(?:disk|storage|drive|volume)\b[^?]{0,25}\b(?:full|space|free)\b/i,
+    // MEASURED (2026-11-01): "what is my RAM" did NOT match this intent, so
+    // it fell through to the resident, burned TWO model calls (13.4 s), and
+    // still answered "I do not know your RAM" - a workstation fact the house
+    // law says must come from a tool result. One read settles it.
+    //
+    // So the plain question shapes are now matched too. The leading
+    // interrogative is REQUIRED, so "my memory is fuzzy" is still a personal
+    // statement and not a hardware request.
+    re: /\b(?:my|your|the|this)\s+(?:laptop|computer|machine|system|device|pc|workstation)\b[^?]{0,40}?\b(?:state|status|health|healthy|specs?|spec|memory|ram|disk|cpu|storage|space|usage|temperature|uptime|performance|configuration|config|load|condition|doing)\b|\bhow'?s\s+(?:my|your|the)\s+(?:laptop|computer|machine|system|device|pc|workstation)\b|\b(?:how much (?:ram|memory|disk|cpu)\b|how much (?:memory|space|storage)\b|(?:what(?:'s| is| are)?|how much|how many|check|tell me|show)\s+(?:me\s+)?(?:my|the|your)\s+(?:ram|memory|disk|cpu|storage)\b|my\s+(?:ram|memory|disk|cpu)\s+(?:usage|space|load)\b|free space on\b|check\s+(?:my|the)\s+(?:ram|memory|disk|cpu|storage|machine|laptop|system)\b)|\b(?:is|are)\s+(?:the|my|this)\s+(?:disk|storage|drive|volume)\b[^?]{0,25}\b(?:full|space|free)\b/i,
     run: async () => {
       const r = await invoke('device_state', { fresh: true });
       const d = r.result;
@@ -437,11 +673,37 @@ export const INTENTS = [
   },
   {
     name: 'say',
-    re: /^\s*(say|speak|tell me aloud)\b[:,]?\s*(.+)/i,
+    // MEASURED (2026-11-01, operator app): the old rule matched ANY message
+    // that began with "say", so "say what you know about the forge" was
+    // hijacked into a speech request and the operator's actual question was
+    // never answered. A three-word regex was swallowing real questions.
+    //
+    // "Say X" is still a speech request - the accepted route case "say hello
+    // to everyone" proves that, and that assertion is not being weakened.
+    // What separates the two is that "say <question>" is a QUESTION: the
+    // rest of the sentence is an interrogative or a request for information,
+    // and a question must be answered rather than spoken.
+    //
+    // So the rule fires for "speak", "tell me aloud", "read aloud", "say this
+    // aloud", and for a bare "say X" whose X is NOT a question.
+    //
+    // "Say X" on its own is also a normal request for an answer - and the
+    // model can still speak it, because voice_speak is a registered
+    // capability the resident may call.
+    re: /^\s*(?:(?:speak|tell me aloud|read aloud|say (?:this|it) aloud)\b|say\b(?!\s*[,;:]?\s+(?:what|why|how|when|where|who|whom|whose|which|whether|if|is|are|was|were|do|does|did|can|could|will|would|should|has|have|had|tell|give|show|explain|describe|list|write|summari[sz]e|translate|define|compare|calculate|compute|find|check|remind)\b))[:,]?\s*(.+?)\s*[.!]?\s*$/i,
     run: async (m) => {
-      const text = m[2];
+      const text = m[1];
       const r = await invoke('voice_speak', { text });
-      if (!r.result?.ok) return { state: 'concerned', tool: 'voice_speak', reply: `I couldn't speak: ${r.result?.error || r.error}` };
+      if (!r.result?.ok) {
+        // The SPEAKING failed; the words still have value. The operator gets
+        // the content AND the honest reason it could not be spoken. A failed
+        // delivery must never swallow the message.
+        return {
+          state: 'concerned',
+          tool: 'voice_speak',
+          reply: `🔊 ${text}\n\n(I could not speak it aloud: ${r.result?.error || r.error})`,
+        };
+      }
       return { state: 'speaking', tool: 'voice_speak', reply: `🔊 ${text}` };
     },
   },
@@ -568,12 +830,11 @@ export const INTENTS = [
     name: 'safe_test',
     re: /\brun the safe test\b|\brun (your|the) (regression|self-?test)\b/i,
     run: async () => {
-      const r = await invoke('terminal_execute', {
+      const r = await invokeOperatorApproved('terminal_execute', {
         env: 'windows',
         argv: [process.execPath, '-e', "const assert=require('node:assert');assert.strictEqual(2+2,4);console.log('CIPHER_SAFE_TEST_OK')"],
         cwd: path.join(CIPHER_HOME, 'sandbox'),
         timeoutMs: 60000,
-        approval: true,
       });
       if (!r.ok) return { state: 'concerned', tool: 'terminal_execute', reply: `Safe test could not run: ${r.error}` };
       const out = (r.result.stdout || '') + (r.result.stderr || '');
@@ -683,12 +944,12 @@ export const INTENTS = [
   },
   {
     // Operator-originated, bounded proof that the governed execution path can
-    // run a real child process in Cipher's own sandbox. The HTTP/chat intent
-    // supplies approval; the assignment gate still runs first.
+    // run a real child process in Cipher's own sandbox. This exact command is
+    // deterministically matched from the operator's request; assignment first.
     name: 'sandbox_test',
     re: /\brun the sandbox self-test\b|\bsandbox self-?test\b/i,
     run: async () => {
-      const r = await invoke('terminal_execute', {
+      const r = await invokeOperatorApproved('terminal_execute', {
         env: 'windows',
         argv: [
           process.execPath,
@@ -697,7 +958,6 @@ export const INTENTS = [
         ],
         cwd: path.join(CIPHER_HOME, 'sandbox'),
         timeoutMs: 30000,
-        approval: true,
       });
       if (!r.ok) {
         return {
@@ -759,9 +1019,16 @@ async function handleMessageInner(message, ctx = {}) {
   const raw = String(message || '').trim();
   if (!raw) return { state: 'idle', reply: '' };
 
+  currentExecutionTrace()?.progress('Reading the request and matching it to an available Cipher workflow.', {
+    stage: 'request-routing',
+  });
+
   for (const intent of INTENTS) {
     const m = raw.match(intent.re);
     if (m) {
+      currentExecutionTrace()?.progress(`Selected the ${intent.name.replaceAll('_', ' ')} workflow.`, {
+        stage: 'workflow-selection', status: 'completed',
+      });
       const out = await intent.run(m, raw);
       // CIPHER-01b: a deterministic intent reply is not durable memory.
       // Writing "O: <operator msg>\nC: <canned reply>" into the working form
@@ -777,6 +1044,22 @@ async function handleMessageInner(message, ctx = {}) {
   // Free-form text falls through to the resident brain — but only through the
   // CERTIFIED Covert Engine. The gate is checked BEFORE the chat call so an
   // uncertified or replaced binary can never answer as Cipher's brain.
+  const inspection = resolveDiagnosticFollowup(raw, recentChatTurns(8));
+  if (inspection) {
+    const diagnostic = INTENTS.find(intent => intent.name === (inspection.kind === 'cli' ? 'cli_diagnosis' : 'application_diagnosis'));
+    currentExecutionTrace()?.progress(`Resuming the recent ${inspection.kind} diagnosis from its saved request and collecting a fresh read-only observation.`, {
+      stage: 'diagnostic-follow-up',
+    });
+    const out = await diagnostic.run(null, inspection.message);
+    return {
+      intent: inspection.kind === 'cli' ? 'cli_diagnosis' : 'application_diagnosis',
+      ...out,
+      reply: `I reran only the read-only ${inspection.kind} check. I did not repair anything.\n${out.reply}`,
+    };
+  }
+  currentExecutionTrace()?.progress('Checking the certified local inference route before asking the resident model.', {
+    stage: 'model-admission',
+  });
   const gate = await providerGate();
   if (!gate.certified) {
     memory.addMemory({ form: 'working', text: `O: ${raw}`, tags: ['unrouted'], source: 'chat' });
@@ -803,7 +1086,13 @@ async function handleMessageInner(message, ctx = {}) {
   // CIPHER-03: the retired llama-server provider is gone. There is no
   // provider-name branch left to pick a projection shape; the resident always
   // uses the certified Covert Engine projection.
-  const out = await residentTurn(raw, ctx);
+  // The UI session is the canonical conversational thread. The Resident's
+  // model-only in-memory history omits deterministic inspections and disappears
+  // on restart. Keep its relevance/observation guards, with no grant restoration.
+  const out = await residentTurn(raw, {
+    ...ctx,
+    turns: Array.isArray(ctx.turns) ? ctx.turns : residentSessionTurns(4),
+  });
   return {
     ...out,
     engine_gate: {
@@ -819,13 +1108,36 @@ async function handleMessageInner(message, ctx = {}) {
 // Every turn is recorded in the local, bounded chat session log after the
 // answer is produced. This is UI continuity, not identity or authorization.
 export async function handleMessage(message, ctx = {}) {
-  const out = await handleMessageInner(message, ctx);
+  const executionTrace = ctx.executionTrace || null;
+  const out = await withExecutionTraceContext(executionTrace, () => handleMessageInner(message, ctx));
+  // Every turn that produces an answer leaves a mark, including the ones the
+  // router answered itself and the ones the engine refused. A turn with no
+  // engine behind it says "no measurements" rather than carrying a number
+  // nobody measured.
+  if (out && !out.mark) {
+    try { out.mark = buildMarkFacts(out); } catch { /* a missing mark never fails a turn */ }
+  }
+  if (executionTrace) {
+    executionTrace.add('route.completed', {
+      intent: out?.intent ?? 'unknown',
+      state: out?.state ?? 'unknown',
+      hasFailure: Boolean(out?.failure),
+    });
+    const summary = observedDecisionSummary({ intent: out?.intent || 'unknown', events: executionTrace.events });
+    executionTrace.setDecisionSummary(summary);
+    executionTrace.add('decision.summary', { source: 'observed-execution-events', text: summary });
+    out.execution_trace = executionTrace.complete({
+      status: out?.failure ? 'completed-with-failure' : 'completed',
+    });
+  }
   try {
     appendChatTurn({
       operator: String(message || ''),
       reply: out?.reply ?? '',
       intent: out?.intent ?? null,
       state: out?.state ?? null,
+      mark: out?.mark ?? null,
+      execution_trace: out?.execution_trace ?? null,
     });
   } catch { /* session continuity is best-effort; the answer stands */ }
   return out;

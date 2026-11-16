@@ -7,13 +7,16 @@ import * as helix from '../memory/helix-adapter.mjs';
 import * as tasks from '../tasks.mjs';
 import * as journal from '../journal.mjs';
 import * as delegation from '../delegation/broker.mjs';
+import { LOCAL_HELPER_PROJECT_FILE_BYTES, localHelperAuditArgs } from '../delegation/local-helper.mjs';
 import * as vision from '../capabilities/vision.mjs';
 import * as voice from '../capabilities/voice.mjs';
 import * as audio from '../capabilities/audio.mjs';
 import * as camera from '../capabilities/camera.mjs';
 import * as desktop from '../capabilities/desktop.mjs';
+import * as discord from '../capabilities/discord.mjs';
 import * as adb from '../capabilities/adb.mjs';
 import * as godot from './caps/godot.mjs';
+import { currentExecutionTrace, executeTracedTool, withExecutionTraceContext } from '../execution-trace.mjs';
 import { CIPHER_HOME } from '../config.mjs';
 import * as browser from '../capabilities/browser.mjs';
 import { organs, tts } from '../engine/admission.mjs';
@@ -26,6 +29,7 @@ import * as v0fs from './v0/fs.mjs';
 import * as v0git from './v0/git.mjs';
 import * as v0build from './v0/build.mjs';
 import * as v0runtime from './v0/runtime.mjs';
+import { inspectApplication } from './v0/application-diagnostics.mjs';
 import * as v0mesh from './v0/mesh.mjs';
 import * as awareness from './v0/awareness.mjs';
 import { attachCovertVeritas } from '../covert/veritas-bridge.mjs';
@@ -87,7 +91,7 @@ const REGISTRY = {
       const created = await delegation.create({
         ...input,
         objective,
-        specialist: pick('specialist', 'delegate_name', 'worker', 'specialist_id') || (projectRoot ? 'glm-zcode' : null),
+        specialist: pick('specialist', 'delegate_name', 'worker', 'specialist_id'),
         project_root: projectRoot,
         acceptance_criteria: acceptance,
         constraints,
@@ -104,7 +108,41 @@ const REGISTRY = {
       }
       return created;
     },
-    desc: 'Create an isolated child mission for an authorized specialist, wait for completion, and return its evidence',
+    desc: 'Create an explicitly selected external specialist task; local advisory roles use local_helper_create',
+    class: 1,
+  },
+  local_helper_create: {
+    fn: (a) => delegation.createLocalHelper({
+        role: a?.role,
+        objective: a?.objective,
+        context: a?.context ?? '',
+        project_root: a?.project_root ?? null,
+        evidence_paths: a?.evidence_paths,
+        acceptance_criteria: a?.acceptance_criteria,
+        constraints: a?.constraints,
+      }, {
+        readEvidence: async ({ projectRoot, paths, signal } = {}) => withExecutionTraceContext(null, async () => {
+          if (signal?.aborted) return { ok: false, error: 'CANCELLED' };
+          const before = await invoke('git_status', { repo: projectRoot });
+          if (before?.ok !== true) return { ok: false, error: before?.error || 'PROJECT_STATUS_READ_FAILED' };
+          const files = [];
+          for (const filePath of paths || []) {
+            if (signal?.aborted) return { ok: false, error: 'CANCELLED' };
+            const response = await invoke('fs_read', {
+              roots: [projectRoot],
+              path: filePath,
+              maxBytes: LOCAL_HELPER_PROJECT_FILE_BYTES,
+              rejectSymlinks: true,
+            });
+            if (response?.ok !== true) return { ok: false, error: response?.error || 'PROJECT_FILE_READ_FAILED', path: filePath };
+            files.push({ path: filePath, response });
+          }
+          const after = await invoke('git_status', { repo: projectRoot });
+          if (after?.ok !== true) return { ok: false, error: after?.error || 'PROJECT_STATUS_READ_FAILED' };
+          return { ok: true, before, files, after };
+        }),
+      }),
+    desc: 'Queue one bounded same-model advisory helper. Optional source sharing reads only up to three operator-selected files through existing assignment and read-only Authority gates; the helper itself has no tools, filesystem, network, external-provider access, or memory',
     class: 1,
   },
   delegate_status: { fn: (a) => delegation.status(a?.id), desc: 'Read one child mission record', class: 0 },
@@ -191,6 +229,7 @@ const REGISTRY = {
   // Awareness reads are class 0. OS execution that changes state is class 1.
   workstation_snapshot: { fn: (a) => snapshot(a || {}), desc: 'Fixed-shape workstation snapshot (machine/dev/projects/runtime/governance)', class: 0 },
   workstation_toolchain: { fn: (a) => toolchain.toolchainInventory(a || {}), desc: 'CipherToolchainInventory — real installed-tool record (path/version/health/authority per tool)', class: 0 },
+  cli_inspect: { fn: (a) => v0env.inspectDevTool(a?.name, { fresh: a?.fresh !== false }), desc: 'Read-only path and fixed version probe for a registered CLI; no arbitrary command or arguments', class: 0 },
   storage_health: { fn: (a) => storage.storageHealth(a || {}), desc: 'Live storage-health projection (disks/volumes/mapping/classification/evidence)', class: 0 },
   storage_admission: {
     fn: (a) => {
@@ -206,7 +245,7 @@ const REGISTRY = {
   },
   workstation_toolbus_reconcile: {
     fn: (a) => toolchain.reconcileToolBus(a?.inventory ?? null, Object.keys(REGISTRY)),
-    desc: 'Capability-family → registry reconciliation (WORKING/PARTIAL/INSTALLED_NOT_REGISTERED/MISSING)',
+    desc: 'Capability-family wiring reconciliation; registration is not workflow qualification',
     class: 0,
   },
   workstation_contract: { fn: (a) => awareness.contract(a || {}), desc: 'Full Workstation Awareness Contract (machine/tools/projects/senses/mesh/persistence/governance with explicit availability)', class: 0 },
@@ -221,7 +260,7 @@ const REGISTRY = {
   fs_read: {
     fn: (a) => {
       const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
-      return v0fs.read({ roots, path: a?.path, maxBytes: a?.maxBytes });
+      return v0fs.read({ roots, path: a?.path, maxBytes: a?.maxBytes, rejectSymlinks: a?.rejectSymlinks === true });
     },
     desc: 'Read a file or list a folder inside the Cipher home',
     class: 0,
@@ -250,11 +289,23 @@ const REGISTRY = {
   test_execute: { fn: (a) => v0build.test(a || {}), desc: 'Run the project tests with parsed pass/fail summary', class: 1 },
 
   process_inspect: { fn: () => v0runtime.processes(), desc: 'Top processes by working set (real list)', class: 0 },
+  application_inspect: { fn: (a) => inspectApplication(a?.name), desc: 'Read-only Windows application registration, process state, and bounded recent launch-error signatures; never launches or changes the app', class: 0 },
   port_inspect: { fn: () => v0runtime.ports(), desc: 'Listening TCP ports', class: 0 },
   engine_inspect: { fn: () => v0runtime.engine(), desc: 'Covert Engine runtime truth from /v1/system only', class: 0 },
   authority_state: { fn: () => snapshotAuthority(), desc: 'Authority/Admission projection (grants/denials/pending)', class: 0 },
 
   mission_receipt: { fn: (a) => receipt.missionReceipt(a || {}), desc: 'Write a Mission Receipt to the evidence ledger', class: 1 },
+
+  // The Cipher Field Unit had NO Discord surface at all: an operator asking
+  // for Discord state could only reach the model, and the model could only
+  // invent an answer. This is the read-only, allowlisted, first-party
+  // inspection of the ONE guild the bridge is allowed to act in. It cannot
+  // post, edit, moderate, invite or grant roles.
+  discord_guild_status: {
+    fn: (a) => discord.guildStatus(a || {}),
+    desc: 'Read-only public-safe status of the allowlisted Discord guild (settings, channel topics, own bot permissions)',
+    class: 0,
+  },
 };
 
 export function listCapabilities() {
@@ -266,7 +317,7 @@ function snapshotAuthority() {
   return v0runtime.authorityState();
 }
 
-export async function invoke(name, args = {}) {
+async function invokeCapability(name, args = {}, { operatorApproved = false } = {}) {
   const cap = REGISTRY[name];
   if (!cap) return { ok: false, error: 'UNKNOWN_CAPABILITY', name };
 
@@ -287,10 +338,15 @@ export async function invoke(name, args = {}) {
     };
   }
 
-  // Authority is the gate between intent and effect. Reads (class 0) pass.
-  // Actions (class 1/2) require an explicit approval or a standing grant.
-  const approval = args && typeof args === 'object' ? args.approval : null;
-  const decision = authority.decide(name, { registryClass: cap.class, approval });
+  // Authority is the gate between intent and effect. Model-supplied arguments
+  // are never approval. Only trusted operator entry points (authenticated
+  // operator routes or exact deterministic commands from an operator chat)
+  // may call invokeOperatorApproved; standing grants remain owned by
+  // Authority itself.
+  const decision = authority.decide(name, {
+    registryClass: cap.class,
+    approval: operatorApproved ? true : null,
+  });
   if (!decision.allowed) {
     return {
       ok: false,
@@ -366,10 +422,38 @@ export async function invoke(name, args = {}) {
   // without a receipt" law). Reads stay quiet to avoid ledger noise.
   if (cap.class >= 1) {
     try {
-      envelope.receipt_id = receipt.writeReceipt({ name, args, envelope });
+      envelope.receipt_id = receipt.writeReceipt({
+        name,
+        args: name === 'local_helper_create' ? localHelperAuditArgs(args) : args,
+        envelope,
+      });
     } catch {
       /* receipt is best-effort; never blocks the action result */
     }
   }
   return envelope;
+}
+
+// The chat trace follows every workstation capability call made by a
+// deterministic route or the Resident. It observes the existing Authority
+// result; it does not grant, alter, retry, or suppress execution.
+export async function invoke(name, args = {}) {
+  const trace = currentExecutionTrace();
+  const safeArgs = args && typeof args === 'object' && !Array.isArray(args)
+    ? Object.fromEntries(Object.entries(args).filter(([key]) => key !== 'approval'))
+    : args;
+  const traceArgs = name === 'local_helper_create' ? localHelperAuditArgs(safeArgs) : safeArgs;
+  return executeTracedTool(trace, name, traceArgs, () => invokeCapability(name, safeArgs));
+}
+
+// Trusted entry for a separately established explicit operator action. Do not
+// pass approval in tool arguments: the approval decision is carried out of
+// band and cannot be manufactured by the Resident model or a request payload.
+export async function invokeOperatorApproved(name, args = {}) {
+  const trace = currentExecutionTrace();
+  const safeArgs = args && typeof args === 'object' && !Array.isArray(args)
+    ? Object.fromEntries(Object.entries(args).filter(([key]) => key !== 'approval'))
+    : args;
+  const traceArgs = name === 'local_helper_create' ? localHelperAuditArgs(safeArgs) : safeArgs;
+  return executeTracedTool(trace, name, traceArgs, () => invokeCapability(name, safeArgs, { operatorApproved: true }));
 }

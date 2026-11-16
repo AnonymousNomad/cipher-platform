@@ -22,8 +22,18 @@
 // matching was tightened. Every intent in the table must appear here.
 // ---------------------------------------------------------------------------
 export const EXPLICIT = [
+  { intent: 'product_identity', prompt: 'who are you' },
   { intent: 'greet', prompt: 'hello' },
   { intent: 'greet', prompt: 'good morning' },
+  { intent: 'discord_guild_status', prompt: 'inspect Discord server status' },
+  { intent: 'discord_guild_status', prompt: 'what is the status of our Discord guild?' },
+  { intent: 'desktop_apps', prompt: 'what apps are open' },
+  { intent: 'desktop_apps', prompt: 'list the open windows' },
+  { intent: 'project_work_intake', prompt: "How would you feel like helping work on and improve a web based video game that I've been building?" },
+  { intent: 'project_work_intake', prompt: 'But I can tell you the location of the project for you to look at and you can pull the file right?' },
+  { intent: 'application_diagnosis', prompt: "MiniMax Code won't launch. Will you figure out why?" },
+  { intent: 'cli_diagnosis', prompt: 'Codex will not launch in terminal: TUI bootstrap account/read workspace routing discovery failed (code -32603).' },
+  { intent: 'runtime_identity', prompt: 'Which model are you running?' },
 
   { intent: 'project_intel', prompt: 'what projects did you find' },
   { intent: 'project_intel', prompt: 'which project needs my attention' },
@@ -42,6 +52,8 @@ export const EXPLICIT = [
 
   { intent: 'runtime_identity', prompt: 'what runtime architecture are you using' },
   { intent: 'runtime_identity', prompt: 'which engine are you using' },
+  { intent: 'runtime_identity', prompt: 'what model are you running' },
+  { intent: 'runtime_identity', prompt: "what's your brain" },
 
   { intent: 'self_diagnosis', prompt: 'diagnose yourself' },
   { intent: 'self_diagnosis', prompt: 'are you okay' },
@@ -62,6 +74,8 @@ export const EXPLICIT = [
   { intent: 'device', prompt: "what's my laptop state" },
   { intent: 'device', prompt: 'how much disk space do I have' },
   { intent: 'device', prompt: "what's my ram usage" },
+  { intent: 'application_diagnosis', prompt: "why won't MiniMax Code launch?" },
+  { intent: 'application_diagnosis', prompt: 'minimax code wont lauch will you figure out why?' },
 
   { intent: 'doc_find', prompt: 'find my tax document' },
   { intent: 'doc_find', prompt: 'where is my passport file' },
@@ -130,9 +144,20 @@ export const EXPLICIT = [
 // `kind` documents what the old table used to hijack it with.
 // ---------------------------------------------------------------------------
 export const ORDINARY = [
+  { prompt: 'I enjoy playing web-based video games with friends.', kind: 'project_work_intake' },
+  { prompt: "I won't launch into a story without checking the facts", kind: 'application_diagnosis' },
+  { prompt: 'Codex CLI is available in my terminal and I want to learn its commands.', kind: 'cli_diagnosis' },
+  { prompt: 'Hey, buddy!', kind: 'greet' },
+  { prompt: 'Did you actually check?', kind: 'follow_up' },
   // --- live owner turns that were hijacked ---------------------------------
   { prompt: 'help me write a novel star wars fan based', kind: 'capabilities', live: true },
   { prompt: 'why is this build system failing', kind: 'device', live: true },
+  // MEASURED (2026-11-01, operator app): "say ..." used to be swallowed by the
+  // speech intent, so this question was never answered. It is pinned here so
+  // the hijack cannot come back. The speech request "say hello to everyone"
+  // remains an EXPLICIT case in its own right - both must hold.
+  { prompt: 'say what you know about the forge', kind: 'say', live: true },
+  { prompt: 'say tell me about the star forge', kind: 'say', live: true },
 
   // --- greet --------------------------------------------------------------
   { prompt: 'hey, can you help me with a python script', kind: 'greet' },

@@ -98,18 +98,37 @@ test('AUTOMATIC MODEL FALLBACK IS DISABLED - a failure is reported, never substi
   assert.equal(f.automatic_model_substitution, false);
 });
 
-test('RECOVERY ARTIFACTS: the certified LFM3 route keeps its assets and stays hand-selectable', () => {
+test('RECOVERY ARTIFACTS: the certified LFM3 route stays present, hand-selectable and HONEST', () => {
   const r = route('lfm3-certified');
   assert.ok(r, 'the recovery route is missing');
   assert.equal(r.provider, 'covert');
   assert.equal(r.kind, 'local_recovery', 'LFM3 is a recovery artifact, not a primary');
-  assert.equal(r.can_activate, true);
-  assert.equal(r.activation_env.CIPHER_RESIDENT_PROVIDER, 'covert');
-  assert.equal(r.activation_env.COVERT_ENGINE_MODEL, 'E:\\models\\lfm3-1.7b\\LFM3-1.7B-Q4_K_M.gguf');
   assert.ok(
     profile.fallback.manual_recovery_routes.includes('lfm3-certified'),
     'the recovery route must still be listed as hand-selectable',
   );
+
+  // The LFM3 weights were removed on operator instruction (2026-11-16) when
+  // the workstation was cleaned down to the two models that are actually
+  // used: the Cipher production Qwen3.5-4B and the North Mini Code research
+  // checkpoint. The route MUST report that truthfully. A route that still
+  // claims it can activate a model that is not on disk is exactly the false
+  // claim this project forbids; a route that quietly disappears is the other
+  // half of the same failure.
+  const modelOnDisk = fs.existsSync('E:\\models\\lfm3-1.7b\\LFM3-1.7B-Q4_K_M.gguf');
+  if (modelOnDisk) {
+    assert.equal(r.can_activate, true);
+    assert.equal(r.activation_env.CIPHER_RESIDENT_PROVIDER, 'covert');
+    assert.equal(r.activation_env.COVERT_ENGINE_MODEL, 'E:\\models\\lfm3-1.7b\\LFM3-1.7B-Q4_K_M.gguf');
+  } else {
+    assert.equal(r.can_activate, false, 'a route whose model is gone must not claim it can activate');
+    assert.equal(r.activation_env, null, 'no activation env may be produced for a missing model');
+    assert.match(r.status, /MISSING/, `the route must report its missing asset, got ${r.status}`);
+    assert.ok(
+      r.requires.includes('missing assets'),
+      `the route must say what is missing, got ${JSON.stringify(r.requires)}`,
+    );
+  }
 });
 
 test('the recommendation names the LOCKED primary and reports its blocker', () => {

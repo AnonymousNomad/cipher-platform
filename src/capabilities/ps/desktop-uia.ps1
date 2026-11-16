@@ -1,4 +1,4 @@
-# Cipher desktop UIA helper — structured Windows UI Automation (read-first).
+﻿# Cipher desktop UIA helper â€” structured Windows UI Automation (read-first).
 # Modes: apps | inspect | find | read | invoke | setvalue | wait
 # Output: single JSON object on stdout. Errors are JSON, never silent.
 param(
@@ -13,8 +13,22 @@ param(
   [int]$TimeoutMs = 5000
 )
 $ErrorActionPreference = 'Stop'
+# Window titles are real user-visible text and routinely contain non-ASCII
+# characters ("MicrosoftÂ® Edge", "Branch Â· â€¦"). MEASURED (2026-11-16): a
+# window title came back as "Microsoft? Edge" when the helper ran under the
+# daemon, and clean when it ran in an interactive console â€” the console code
+# page, not the script, decided the bytes. The helper therefore writes its
+# JSON as explicit UTF-8 bytes straight to the standard output stream, which
+# is the only encoding path that does not depend on a console being attached.
+function Write-JsonOut($obj) {
+  $json = $obj | ConvertTo-Json -Depth 8 -Compress
+  $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
+  $stdout = [Console]::OpenStandardOutput()
+  $stdout.Write($bytes, 0, $bytes.Length)
+  $stdout.Flush()
+}
 function Out-Json($obj) { $obj | ConvertTo-Json -Depth 8 -Compress }
-function Fail($code, $detail) { Write-Output (Out-Json @{ ok = $false; error = $code; detail = $detail }); exit 0 }
+function Fail($code, $detail) { Write-JsonOut ( @{ ok = $false; error = $code; detail = $detail }); exit 0 }
 
 try {
   Add-Type -AssemblyName UIAutomationClient -ErrorAction Stop
@@ -79,7 +93,7 @@ switch ($Mode) {
       if ($p.MainWindowHandle -eq [IntPtr]::Zero) { continue }
       $list += @{ pid = $p.Id; process = $p.ProcessName; title = $p.MainWindowTitle }
     }
-    Write-Output (Out-Json @{ ok = $true; capability = 'uia'; windows = $list })
+    Write-JsonOut ( @{ ok = $true; capability = 'uia'; windows = $list })
   }
   'inspect' {
     $w = Find-Window
@@ -99,12 +113,12 @@ switch ($Mode) {
         }
       }
     }
-    Write-Output (Out-Json @{ ok = $true; capability = 'uia'; window = (El-Info $w 0); elements = $out; count = $out.Count })
+    Write-JsonOut ( @{ ok = $true; capability = 'uia'; window = (El-Info $w 0); elements = $out; count = $out.Count })
   }
   'find' {
     $w = Find-Window
     $t = Find-Target $w
-    Write-Output (Out-Json @{ ok = $true; capability = 'uia'; element = (El-Info $t 0) })
+    Write-JsonOut ( @{ ok = $true; capability = 'uia'; element = (El-Info $t 0) })
   }
   'read' {
     $w = Find-Window
@@ -124,7 +138,7 @@ switch ($Mode) {
         } catch { $value = $t.Current.Name; $pattern_read = 'name-fallback' }
       }
     }
-    Write-Output (Out-Json @{ ok = $true; capability = 'uia'; element = (El-Info $t 0); value = $value; pattern = $pattern_read })
+    Write-JsonOut ( @{ ok = $true; capability = 'uia'; element = (El-Info $t 0); value = $value; pattern = $pattern_read })
   }
   'invoke' {
     $w = Find-Window
@@ -132,7 +146,7 @@ switch ($Mode) {
     try {
       $ip = $t.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
       $ip.Invoke()
-      Write-Output (Out-Json @{ ok = $true; capability = 'uia'; invoked = (El-Info $t 0) })
+      Write-JsonOut ( @{ ok = $true; capability = 'uia'; invoked = (El-Info $t 0) })
     } catch { Fail 'PATTERN_UNSUPPORTED' "element does not support InvokePattern: $($_.Exception.Message)" }
   }
   'setvalue' {
@@ -142,7 +156,7 @@ switch ($Mode) {
     try {
       $vp = $t.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
       $vp.SetValue($Value)
-      Write-Output (Out-Json @{ ok = $true; capability = 'uia'; set = (El-Info $t 0); value = $Value })
+      Write-JsonOut ( @{ ok = $true; capability = 'uia'; set = (El-Info $t 0); value = $Value })
     } catch { Fail 'PATTERN_UNSUPPORTED' "element does not support ValuePattern: $($_.Exception.Message)" }
   }
   'wait' {
@@ -151,7 +165,7 @@ switch ($Mode) {
       if ($Pid2 -gt 0) {
         $cond = New-Object System.Windows.Automation.PropertyCondition($auto::ProcessIdProperty, $Pid2)
         $w = $auto::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Children, $cond)
-        if ($w) { Write-Output (Out-Json @{ ok = $true; capability = 'uia'; window = (El-Info $w 0); waited_ms = $TimeoutMs }); exit 0 }
+        if ($w) { Write-JsonOut ( @{ ok = $true; capability = 'uia'; window = (El-Info $w 0); waited_ms = $TimeoutMs }); exit 0 }
       } else { Fail 'NO_TARGET' 'provide Pid2' }
       Start-Sleep -Milliseconds 200
     }

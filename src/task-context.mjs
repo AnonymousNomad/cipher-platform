@@ -3,8 +3,8 @@
  *
  * Two sets, deliberately kept apart:
  *
- *   AUTHORITY SET — the complete legal capability universe (107 capabilities
- *                   today). UNCHANGED by this module. Every tool intent the
+ *   AUTHORITY SET — the complete legal capability universe, counted from the
+ *                   live registry. UNCHANGED by this module. Every tool intent the
  *                   model emits is validated against it, and invoke() still
  *                   applies the assignment gate, Authority and Admission.
  *
@@ -51,8 +51,9 @@ export const TASK_PROFILES = {
       'fs_read', 'fs_hash',
       'git_status', 'git_diff', 'git_log', 'project_detect',
       'terminal_environments', 'device_state', 'worker_mesh_state', 'authority_state',
+      'cli_inspect',
       'fs_write', 'workspace_write', 'terminal_execute', 'build_execute', 'test_execute',
-      'delegate_create', 'delegate_wait', 'delegate_status', 'mission_receipt',
+      'local_helper_create', 'delegate_create', 'delegate_wait', 'delegate_status', 'mission_receipt',
       'git_commit',
       'godot_version', 'godot_run',
     ],
@@ -100,7 +101,7 @@ export const TASK_PROFILES = {
   device: {
     label: 'workstation / device state',
     capabilities: [
-      'device_state', 'workstation_toolchain', 'workstation_snapshot', 'workstation_env',
+      'device_state', 'application_inspect', 'cli_inspect', 'workstation_toolchain', 'workstation_snapshot', 'workstation_env',
       'workstation_hardware', 'process_inspect', 'port_inspect', 'storage_health',
       'storage_admission', 'engine_inspect', 'authority_state',
       'workstation_contract', 'workstation_capabilities', 'workstation_toolbus_reconcile',
@@ -154,11 +155,22 @@ export const TASK_PROFILES = {
     label: 'worker mesh / delegation',
     capabilities: [
       'worker_mesh_state', 'delegate_status', 'delegate_wait', 'delegate_list',
-      'delegate_summary', 'task_list',
+      'delegate_summary', 'local_helper_create', 'task_list',
       'worker_mesh_report', 'delegate_create', 'delegate_cancel', 'task_add', 'mission_receipt',
     ],
     context: ['mesh', 'tasks'],
     projection: ['registry'],
+  },
+  discord: {
+    // The Cipher Field Unit's one read-only Discord surface. It is a
+    // SELECTION aid like every other profile: it changes what the model is
+    // shown, never what may be executed.
+    label: 'discord guild (read-only)',
+    capabilities: [
+      'discord_guild_status', 'device_state', 'authority_state',
+    ],
+    context: ['device'],
+    projection: [],
   },
   general: {
     label: 'general assistance',
@@ -202,6 +214,14 @@ export const CORE_CAPABILITIES = [
 // applies.
 const TASK_SIGNALS = [
   {
+    // Before everything else: a Discord request is a Discord request. The
+    // 'code' signal below would otherwise capture "discord bot code" and show
+    // the model a source-code surface instead of the one read-only guild
+    // inspection that actually answers it.
+    class: 'discord',
+    re: /\b(discord|guild|cipher field unit)\b/i,
+  },
+  {
     class: 'android',
     re: /\b(android|adb|tablet|phone|play store)\b/i,
   },
@@ -215,7 +235,7 @@ const TASK_SIGNALS = [
   },
   {
     class: 'workers',
-    re: /\b(worker|mesh|delegate|delegat\w+|mission|handoff|assignment)\b/i,
+    re: /\b(worker|mesh|delegate|delegat\w+|subagents?|sub-agents?|helpers?|mission|handoff|assignment)\b/i,
   },
   {
     class: 'code',
@@ -470,6 +490,11 @@ const NAMED_TOOL_RE = /\b([a-z][a-z0-9_]{2,})\s+tool\b/i;
 // A path or a URL.
 const PATH_OR_URL_RE = /\b[a-z]:[\\/]|https?:\/\//i;
 
+// A short evidence challenge refers to the preceding task even without naming
+// its target again. It needs observation, not the no-tools conversation protocol.
+// This changes model guidance only; Authority still decides every execution.
+const VERIFICATION_FOLLOWUP_RE = /^\s*(?:did\s+you|have\s+you)\s+(?:(?:actually|really|already|just)\s+)?(?:check(?:ed)?|inspect(?:ed)?|verif(?:y|ied)|test(?:ed)?)\b/i;
+
 /**
  * Does this request point at live state, an external source, or an explicitly
  * named capability? Returns { needs_tool, signals } and NEVER throws.
@@ -481,6 +506,7 @@ export function classifyToolNeed(message) {
     path_or_url: PATH_OR_URL_RE.test(raw),
     live_target: LIVE_TARGET_RE.test(raw),
     inspect_all: INSPECT_VERB_RE.test(raw) && GENERIC_OBJECT_RE.test(raw),
+    verification_followup: VERIFICATION_FOLLOWUP_RE.test(raw),
   };
   return { needs_tool: Object.values(signals).some(Boolean), signals };
 }
