@@ -27,6 +27,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { homePath } from './home.mjs';
+import { CIPHER_HOME, CIPHER_MISSION_ROOT } from './config.mjs';
 import { appendJsonl, readJsonl } from './store.mjs';
 import { handleMessage } from './router.mjs';
 import { ExecutionTrace } from './execution-trace.mjs';
@@ -49,6 +50,18 @@ const RETRYABLE_FAILURES = new Set([
 function now() { return new Date().toISOString(); }
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+/**
+ * The roots the model is actually authorised to write in. The resident roots
+ * every file capability at BOTH of these, and the model is told the truth
+ * rather than left to guess - a guess it gets wrong costs a whole attempt.
+ */
+export function writeRoots() {
+  const roots = [];
+  try { roots.push(CIPHER_HOME); } catch { /* the home is always set */ }
+  try { if (CIPHER_MISSION_ROOT) roots.push(CIPHER_MISSION_ROOT); } catch { /* optional */ }
+  return roots;
+}
 
 /* ---------------- the store ---------------- */
 
@@ -217,6 +230,11 @@ function buildAttemptMessage(goal, attempt, prior) {
     lines.push(`  ${goal.workspace}`);
     lines.push('Every file you create for this goal must be written under that exact');
     lines.push('directory. Do not use a bare file name - write the full path.');
+    // The model otherwise GUESSES at its write roots and refuses the work it
+    // is actually authorised to do. It is told the truth instead.
+    lines.push('');
+    lines.push(`YOUR AUTHORISED WRITE ROOTS (you may write in these and nowhere else):`);
+    for (const root of writeRoots()) lines.push(`  ${root}`);
   }
   if (goal.acceptance?.length) {
     lines.push('');

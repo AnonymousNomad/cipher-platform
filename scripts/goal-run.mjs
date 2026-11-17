@@ -115,6 +115,12 @@ for (const f of fs.readdirSync(workspace)) {
   console.log(`    ${f}  ${st.size} bytes`);
 }
 
-const met = goal.status === 'done' && goal.attempts.every((a) => a.verdict === 'MET');
+// The goal is met when the goal itself says so AND its FINAL attempt was
+// verified. Earlier attempts may legitimately have failed - that is what
+// retries are for, and a failed attempt is evidence, not a verdict.
+const finalAttempt = goal.attempts[goal.attempts.length - 1];
+const met = goal.status === 'done'
+  && finalAttempt?.verdict === 'MET'
+  && (finalAttempt.checks || []).every((c) => c.status === 'VERIFIED');
 console.log(met ? '\n  GOAL MET - verified against the filesystem.' : '\n  GOAL NOT MET.');
 process.exit(met ? 0 : 1);
