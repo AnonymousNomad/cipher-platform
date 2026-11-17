@@ -573,6 +573,32 @@ async function api(req, res, url) {
       supervisor: providerSupervisorState(),
     });
   }
+  // HOLD: stop supervising the engine without stopping the daemon. The
+  // platform stays up - the UI, the authority, the memory and the operator's
+  // session all keep working - and the brain is honestly reported as absent
+  // rather than being restarted into a loop that saturates the disk.
+  if (p === '/api/engine/hold' && req.method === 'POST') {
+    await opBody(req);
+    stopProviderSupervisor();
+    return sendJson(res, 200, {
+      ok: true,
+      held: true,
+      note: 'the brain is parked. The platform stays up and the engine will not be restarted until it is released.',
+      provider: providerName(),
+      supervisor: providerSupervisorState(),
+    });
+  }
+  if (p === '/api/engine/release' && req.method === 'POST') {
+    await opBody(req);
+    startProviderSupervisor();
+    return sendJson(res, 200, {
+      ok: true,
+      held: false,
+      note: 'the brain is being brought back.',
+      provider: providerName(),
+      supervisor: providerSupervisorState(),
+    });
+  }
 
   // --------------------------------------------------------------- droid
   // The droid overlay is a VIEW of daemon state and a TRANSPORT for input.

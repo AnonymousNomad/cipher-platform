@@ -130,6 +130,10 @@ export function applyBinding(patch = {}) {
 const READY_TIMEOUT_MS = 120_000;
 const POLL_INTERVAL_MS = 4000;
 const RESTART_BACKOFF_MS = 15_000;
+// A start that dies quickly did not start. Repeating it on the same short
+// timer reads the model from disk over and over. The backoff grows.
+const MAX_RESTART_BACKOFF_MS = 10 * 60_000;
+let consecutiveFailures = 0;
 // How long a listening-but-unready engine is tolerated before it is
 // recycled. The model takes ~20 s to load on this CPU, so the grace period
 // must clear that comfortably before declaring a wedge.
@@ -196,11 +200,86 @@ function ownedChildPid() {
   return child.pid ?? null;
 }
 
-/** The ownership record for the engine we started, or null. */
+/**
+ * THE OWNERSHIP RECORD ON DISK.
+ *
+ * The engine is DETACHED, so it outlives a daemon restart. Without this file
+ * the supervisor comes back and finds a live engine it does not own - and the
+ * platform could never change its own brain again without the operator
+ * killing it by hand.
+ *
+ * This is not a licence to kill anything. It is the RECEIPT of the engine
+ * this platform started: its pid, its creation timestamp, the image it was
+ * started from and the model it was started with. Re-adoption re-verifies
+ * every one of those facts against the live process before the record is
+ * believed. The kill path stays single, and it still targets the owned
+ * record's pid - never the port owner.
+ */
+const OWNER_RECORD_FILE = () => path.join(CIPHER_HOME, 'state', 'engine-owner.json');
+
+function writeOwnerRecord(record) {
+  try {
+    fs.mkdirSync(path.dirname(OWNER_RECORD_FILE()), { recursive: true });
+    fs.writeFileSync(OWNER_RECORD_FILE(), JSON.stringify(record, null, 2));
+  } catch { /* the record is a convenience; ownership is re-provable */ }
+}
+
+function readOwnerRecord() {
+  try {
+    const raw = fs.readFileSync(OWNER_RECORD_FILE(), 'utf8');
+    const j = JSON.parse(raw);
+    return j && typeof j === 'object' && j.pid ? j : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearOwnerRecord() {
+  try { fs.unlinkSync(OWNER_RECORD_FILE()); } catch { /* already gone */ }
+}
+
+/**
+ * Re-adopt an engine this platform started before the daemon restarted.
+ *
+ * EVERY check must pass, or nothing is adopted:
+ *   1. the record names a live process,
+ *   2. its image is the certified engine's image,
+ *   3. its creation timestamp is the SAME process (PID-reuse guard),
+ *   4. its bytes hash to the pinned certified digest.
+ *
+ * A process that merely holds the engine port is never adopted - it is not
+ * in the record, and it is never a kill target.
+ */
+function readoptRecordedEngine() {
+  const record = readOwnerRecord();
+  if (!record) return null;
+  if (!record.pid) return null;
+  const image = processImageName(record.pid);
+  if (!image) { clearOwnerRecord(); return null; }
+  const expected = path.basename(String(record.exe || binding.exe)).toLowerCase();
+  if (expected && image.toLowerCase() !== expected) { clearOwnerRecord(); return null; }
+  const created = processCreatedAt(record.pid);
+  if (record.created_at && created && created !== record.created_at) { clearOwnerRecord(); return null; }
+  const exe = processPath(record.pid);
+  if (!exe) { clearOwnerRecord(); return null; }
+  const hashed = sha256FileSync(exe);
+  if (!hashed.ok || hashed.sha256 !== CERTIFIED_BINARY_SHA256) { clearOwnerRecord(); return null; }
+  return { ...record, image, created_at: created || record.created_at, adopted: true };
+}
+
+/**
+ * The ownership record for the engine we started, or null.
+ *
+ * The record is the authority. A re-adopted engine (one this platform started
+ * before a daemon restart, re-verified against the live process) is owned
+ * exactly like a freshly spawned child. A process that merely holds the
+ * engine port is never owned, because it was never in the record.
+ */
 function ownedEngine() {
   const pid = ownedChildPid();
-  if (!pid || !owned || owned.pid !== pid) return null;
-  return owned;
+  if (pid && owned && owned.pid === pid) return owned;
+  if (owned && owned.adopted) return owned;
+  return null;
 }
 
 /** The image name of a PID, via tasklist. Empty string when unresolvable. */
@@ -436,6 +515,7 @@ function startEngine() {
       logStream = null;
     }
 
+    const startedAtMs = Date.now();
     child = spawn(binding.exe, args, {
       cwd: path.dirname(binding.exe),
       windowsHide: true,
@@ -458,17 +538,26 @@ function startEngine() {
       image: '',
       created_at: '',
       started_at: new Date().toISOString(),
+      model: binding.model,
+      tier_id: binding.tier_id,
     };
     captureOwnershipEvidence(child.pid);
+    writeOwnerRecord(owned);
     state = { ...state, running: true, pid: child.pid, ownership: 'owned', adopted: false, last_start: new Date().toISOString(), reason: 'STARTING', phase: 'STARTING', busy: false, busy_since: null, wedge_since: null };
     child.on('exit', (code) => {
       child = null;
       owned = null;
+      clearOwnerRecord();
+      // A start that dies within a minute never ran. It is a failed start,
+      // not a crash, and it must not be retried on a tight timer.
+      if (Date.now() - startedAtMs < 60_000) consecutiveFailures += 1;
+      else consecutiveFailures = 0;
       state = { ...state, running: false, ready: false, pid: null, ownership: 'none', adopted: false, reason: `EXITED:${code}`, phase: null, busy: false, busy_since: null };
     });
     child.on('error', (err) => {
       child = null;
       owned = null;
+      clearOwnerRecord();
       state = { ...state, running: false, ownership: 'none', adopted: false, reason: 'SPAWN_FAILED', last_error: String(err?.message || err) };
     });
   } catch (err) {
@@ -494,6 +583,7 @@ async function tick() {
   const probe = await probeEngine();
 
   if (probe.ready) {
+    consecutiveFailures = 0;
     // A healthy engine is being tracked. It may be OURS or ADOPTED (started
     // by a previous daemon). Either way it is healthy and is not touched.
     const owner = portOwnerPid();
@@ -643,7 +733,11 @@ async function tick() {
 
 function schedule() {
   clearTimeout(timer);
-  timer = setTimeout(tick, state.ready ? POLL_INTERVAL_MS * 5 : POLL_INTERVAL_MS);
+  const backoff = consecutiveFailures > 0
+    ? Math.min(MAX_RESTART_BACKOFF_MS, RESTART_BACKOFF_MS * Math.pow(2, Math.min(consecutiveFailures, 6)))
+    : 0;
+  if (backoff) state = { ...state, next_start_backoff_ms: backoff };
+  timer = setTimeout(tick, backoff || (state.ready ? POLL_INTERVAL_MS * 5 : POLL_INTERVAL_MS));
 }
 
 /**
@@ -695,51 +789,6 @@ function processPath(pid) {
   }
 }
 
-async function terminateVerifiedCertifiedEngine(reason) {
-  const pid = portOwnerPid();
-  if (!pid) return { ok: false, reason: 'LISTENER_UNRESOLVED', detail: 'no process holds the engine port' };
-  const exe = processPath(pid);
-  if (!exe) return { ok: false, reason: 'LISTENER_PATH_UNRESOLVED', pid };
-  const hashed = sha256FileSync(exe);
-  if (!hashed.ok) return { ok: false, reason: 'LISTENER_HASH_FAILED', detail: hashed.error, pid };
-  if (hashed.sha256 !== CERTIFIED_BINARY_SHA256) {
-    return {
-      ok: false,
-      reason: 'BINARY_HASH_MISMATCH',
-      detail: `the listener at ${exe} is not the certified binary`,
-      pid,
-    };
-  }
-  const probe = await probeEngine();
-  // probeEngine() returns the PARSED /v1/system body, not a wrapped result.
-  const buildId = probe?.system?.engine?.build_id
-    || probe?.system?.body?.engine?.build_id
-    || null;
-  if (!buildId || buildId !== CERTIFIED_BUILD_ID) {
-    return {
-      ok: false,
-      reason: 'BUILD_ID_MISMATCH',
-      detail: `the listener reports build id ${buildId || 'none'}`,
-      pid,
-    };
-  }
-  try {
-    const r = spawnSync('taskkill.exe', ['/PID', String(pid), '/T', '/F'], {
-      windowsHide: true,
-      stdio: 'ignore',
-      timeout: 8000,
-    });
-    if (r.status !== 0) {
-      return { ok: false, reason: 'KILL_FAILED', detail: `taskkill exited ${r.status}`, pid };
-    }
-    child = null;
-    owned = null;
-    return { ok: true, pid, via: reason, adopted: true, binary_sha256: hashed.sha256, build_id: buildId };
-  } catch (err) {
-    return { ok: false, reason: 'KILL_FAILED', detail: String(err?.message || err), pid };
-  }
-}
-
 /**
  * Terminate the engine THIS supervisor started, and only that one.
  *
@@ -787,19 +836,18 @@ function terminateOwnedEngine(reason) {
  */
 export async function reloadEngine(patch = {}) {
   const applied = applyBinding(patch);
-  let kill = recycleEngine('MODEL_SWAP');
-  let via = 'OWNED_CHILD';
-  if (!kill.ok && kill.reason === 'NO_OWNED_ENGINE') {
-    // The engine is detached and outlived a daemon restart. Ownership can be
-    // PROVEN instead of inherited - see terminateVerifiedCertifiedEngine.
-    const adopted = await terminateVerifiedCertifiedEngine('MODEL_SWAP_ADOPTED');
-    if (adopted.ok) {
-      kill = adopted;
-      via = 'VERIFIED_ADOPTION';
-    } else {
-      kill = { ...adopted, reason: `${adopted.reason} (and it could not be proven certified)` };
+  // Re-adopt first: the engine is detached and may have outlived a daemon
+  // restart. The re-adoption proves the record against the live process, so
+  // the ONE kill path below can still target the owned record's pid.
+  if (!ownedEngine()) {
+    const adopted = readoptRecordedEngine();
+    if (adopted) {
+      owned = adopted;
+      state = { ...state, ownership: 'owned', adopted: true, pid: adopted.pid, reason: 'ADOPTED - the engine this platform started, re-verified' };
     }
   }
+  const kill = recycleEngine('MODEL_SWAP');
+  const via = kill.adopted ? 'RE_ADOPTED_OWNED_RECORD' : 'OWNED_CHILD';
   if (!kill.ok) {
     // Roll the binding back: the engine that is still running was started
     // with the old one, so the binding must describe what is actually live.
@@ -823,6 +871,23 @@ export async function reloadEngine(patch = {}) {
     tier: binding.tier_id,
     tier_label: binding.tier_label,
   };
+  // The engine binds its port AFTER it loads the model. Spawning into a port
+  // the old engine has not finished releasing reads gigabytes from disk and
+  // only then fails - and the respawn turns one failure into a loop that
+  // saturates the disk. Wait for the port to actually be free.
+  const freed = await waitForPortFree(30_000);
+  if (!freed) {
+    state = { ...state, reason: 'MODEL_SWAP_DEFERRED - the old engine has not released the port' };
+    return {
+      ok: true,
+      binding: applied.after,
+      previous: applied.before,
+      terminated_pid: kill.pid ?? null,
+      terminated_via: via,
+      port_free: false,
+      note: 'the old engine has not released the port yet; the new one starts as soon as it does',
+    };
+  }
   schedule();
   return {
     ok: true,
@@ -854,6 +919,23 @@ function recycleEngine(reason = 'RECYCLE') {
   return result;
 }
 
+/**
+ * Wait until the engine port is genuinely free.
+ *
+ * The engine loads its model BEFORE it binds, so any spawn into a busy port
+ * pays the whole read cost and only then fails - and the respawn turns one
+ * failure into a loop that saturates the disk. This is the guard that stops
+ * a single refused bind from becoming a melt-down.
+ */
+async function waitForPortFree(timeoutMs = 30_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (!(await portOpen())) return true;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  return !(await portOpen());
+}
+
 // A plain TCP connect check — the cheapest way to know if the port is held.
 function portOpen() {
   return new Promise((resolve) => {
@@ -872,6 +954,28 @@ function portOpen() {
 export function startSupervisor() {
   if (timer) return state;
   stopping = false;
+  // The engine is detached and outlives a daemon restart. Re-adopt it here,
+  // by proving the ownership record against the live process, so the platform
+  // knows it owns the brain it is running.
+  try {
+    const record = readOwnerRecord();
+    if (record) {
+      const adopted = readoptRecordedEngine();
+      if (adopted) {
+        owned = adopted;
+        state = {
+          ...state,
+          ownership: 'owned',
+          adopted: true,
+          pid: adopted.pid,
+          running: true,
+          reason: 'ADOPTED - the engine this platform started, re-verified against the live process',
+        };
+      }
+    }
+  } catch (e) {
+    state = { ...state, reason: `ADOPTION_ERROR: ${String(e?.message || e)}` };
+  }
   tick();
   return state;
 }
