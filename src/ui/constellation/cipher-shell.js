@@ -294,6 +294,10 @@ function setActivity(name) {
   display('presence-heading', s.heading);
   display('footer-mode', mode.toUpperCase() + ' / ' + s.label);
   orb.setState(s.orb); orb.setCadence(s.cadence); orb.pulse(s.cadence);
+  // The orb is glass at rest and takes the colour of the work while it runs.
+  const ALPHA = { idle: 0.34, sleeping: 0.26, working: 0.86, thinking: 0.9, observant: 0.78, concerned: 0.74 };
+  const el = document.querySelector('.orb-visual');
+  if (el) el.style.setProperty('--orb-alpha', String(ALPHA[s.orb] ?? 0.6));
   const sel = $('#activity-select');
   if (sel && [...sel.options].some((o) => o.value === name)) sel.value = name;
   if (mode === 'work') updateGrants(name);

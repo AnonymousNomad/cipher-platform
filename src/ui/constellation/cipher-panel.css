@@ -268,3 +268,13 @@ body[data-view="memory"][data-lens="closed"] .memory-lens{animation:none}
 .pending-no:hover{background:rgba(255,114,89,.12)!important}
 .pending-note{font:7.5px var(--mono);letter-spacing:.1em;color:var(--ok);margin-top:5px}
 .pending-note.bad{color:var(--hot)}
+/* ---- THE ORB: near-clear at rest, colour and motion while it works ----
+   The intent is an instrument, not a mascot. At rest it is almost glass; when
+   the resident is doing something it takes the colour of WHAT it is doing
+   (violet = reasoning, indigo = writing, green = verifying, amber = trouble)
+   and turns - so motion and colour both mean "live work", never decoration. */
+.orb-visual canvas{opacity:var(--orb-alpha,.46);transition:opacity .6s ease}
+.orb-halo{opacity:.32;transition:opacity .6s ease}
+body:not([data-activity="idle"]) .orb-visual canvas{animation:orb-spin var(--tempo) linear infinite}
+@keyframes orb-spin{to{transform:rotate(360deg)}}
+body[data-activity="idle"] .orb-visual canvas{animation:none}

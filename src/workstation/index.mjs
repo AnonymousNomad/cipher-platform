@@ -26,6 +26,7 @@ import * as assignmentGate from './v0/assignment.mjs';
 import * as v0env from './v0/env.mjs';
 import * as v0term from './v0/terminal.mjs';
 import * as v0fs from './v0/fs.mjs';
+import * as v0fsops from './v0/fs-ops.mjs';
 import * as v0patch from './v0/patch.mjs';
 import * as v0search from './v0/search.mjs';
 import * as v0git from './v0/git.mjs';
@@ -305,6 +306,49 @@ const REGISTRY = {
       desc: 'Search file CONTENTS inside allowed roots (literal or regex, bounded)',
       class: 0,
     },
+    // ---- ORGANISING: move, quarantine, restore, purge. Quarantine NEVER unlinks;
+    //      only purge is irreversible, and it is class 2. ----
+    fs_move: {
+      fn: (a) => {
+        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        return v0fsops.move({ roots, from: a?.from ?? a?.path, to: a?.to, overwrite: a?.overwrite === true });
+      },
+      desc: 'Move a file inside allowed roots (reports sha256 before and after)',
+      class: 1,
+    },
+    fs_quarantine: {
+      fn: (a) => {
+        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        return v0fsops.quarantine({ roots, path: a?.path, reason: a?.reason ?? null, label: a?.label ?? null });
+      },
+      desc: 'Move a file to quarantine - NEVER deletes it, and returns how to restore it',
+      class: 1,
+    },
+    fs_restore: {
+      fn: (a) => {
+        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        return v0fsops.restore({ roots, id: a?.id ?? null, quarantinePath: a?.quarantine_path ?? null, to: a?.to ?? null });
+      },
+      desc: 'Restore a quarantined file to where it came from',
+      class: 1,
+    },
+    fs_quarantine_list: {
+      fn: (a) => {
+        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        return v0fsops.listQuarantine({ roots });
+      },
+      desc: 'List every quarantined file and how to restore it',
+      class: 0,
+    },
+    fs_purge: {
+      fn: (a) => {
+        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        return v0fsops.purge({ roots, id: a?.id ?? null, quarantinePath: a?.quarantine_path ?? null });
+      },
+      desc: 'IRREVERSIBLY delete a quarantined file (explicit approval required)',
+      class: 2,
+    },
+
     fs_find: {
       fn: (a) => {
         const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
