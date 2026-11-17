@@ -562,7 +562,7 @@ export function renderToolBlock(selection, { writeRoots = [], readRoots = [], ne
     `READ (class 0, free): ${byClass[0].join(', ') || '(none)'}`,
     `ACTION (class 1, grant/approval): ${byClass[1].join(', ') || '(none)'}`,
     `DESTRUCTIVE (class 2, explicit): ${byClass[2].join(', ') || '(none)'}`,
-    `WRITE ROOTS (assignment-approved only): ${writeRoots.join(', ') || '(none reported)'}`,
+    `WRITE ROOTS (yours): ${writeRoots.join(', ') || '(none reported)'}`,
     `This is a task-scoped VIEW. The complete Cipher capability universe (${selection.authority_size} capabilities) remains legal;`,
     'if the operator needs a capability outside this set, name it exactly and it will be executed through the same gate.',
   ];
@@ -642,7 +642,7 @@ export function estimateTokens(text) {
 /**
  * The whole R1 contract in one pure call: classify, select, render.
  */
-export function buildTaskPlan({ message = '', legalTools = [], live = {}, writeRoots = [] } = {}) {
+export function buildTaskPlan({ message = '', legalTools = [], live = {}, writeRoots = [], readRoots: readRootsArg = null } = {}) {
   const task = classifyTask(message);
   const selection = selectCapabilities({ taskClass: task.task_class, legalTools, message });
   const toolNeed = classifyToolNeed(message);
@@ -650,7 +650,13 @@ export function buildTaskPlan({ message = '', legalTools = [], live = {}, writeR
   // separately from the write roots because a class-0 read is not a write, and
   // because MEASURED (R3o) the model refused a readable file because the home
   // had only ever been shown to it as a write root.
-  const readRoots = live.workspace ? [live.workspace] : [];
+  // The read scope is a RUNTIME FACT and is passed in, not guessed here. It
+  // used to be derived from live.workspace, which is CipherHome alone - so
+  // the mission root was invisible to the model and it refused to read
+  // there even though the runtime would have allowed it.
+  const readRoots = Array.isArray(readRootsArg) && readRootsArg.length
+    ? readRootsArg
+    : (live.workspace ? [live.workspace] : []);
   const toolBlock = renderToolBlock(selection, { writeRoots, readRoots, needsTool: toolNeed.needs_tool });
   const contextBlock = renderContextBlock(selection, live);
   const text = [toolBlock, contextBlock].filter(Boolean).join('\n');

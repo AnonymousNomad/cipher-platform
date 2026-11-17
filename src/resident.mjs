@@ -21,6 +21,7 @@ import { meshState } from './workstation/v0/mesh.mjs';
 import { registeredProjects, cachedProjectMetadata } from './workstation/v0/awareness.mjs';
 import { resolveInside } from './workstation/v0/fs.mjs';
 import { CIPHER_HOME, CIPHER_MISSION_ROOT } from './config.mjs';
+import { runtimeWriteRoots, runtimeReadRoots, visibleRoots } from './runtime-roots.mjs';
 import { loadRegistry, registrySummary, readJson } from './discovery/registry.mjs';
 import { assessmentStatus, assessmentBriefing } from './assessment/assessment.mjs';
 import { modelProfileStatus, modelProfileBriefing } from './models/profile.mjs';
@@ -29,6 +30,7 @@ import { CERTIFIED_BUILD_ID } from './engine/certified-identity.mjs';
 import { providerChat, providerName, providerSupervisorState } from './engine/provider.mjs';
 import * as authority from './authority.mjs';
 import * as memory from './memory.mjs';
+import { openPending } from './pending.mjs';
 import * as tasks from './tasks.mjs';
 import { loadIdentity, personalityPrompt } from './identity.mjs';
 import { operatingProfilePrompt } from './operating-profile.mjs';
@@ -495,6 +497,26 @@ export function missionProtocol(workspace) {
 // describes what a tool does; this states how it must be called, which is the
 // other half of "the workstation exposes how to invoke it" (doctrine: tool
 // authority and evidence). Kept short; it is prompt budget, not documentation.
+
+/**
+ * A short, honest summary of the arguments an action would run with.
+ *
+ * The operator sees this in the approval request, so it must NOT hide the
+ * path or the size of what is about to happen - but it must also not dump a
+ * whole file's contents into a panel.
+ */
+function describeToolArgs(args) {
+  if (!args || typeof args !== 'object') return 'no arguments';
+  const parts = [];
+  for (const [k, v] of Object.entries(args)) {
+    if (v === null || v === undefined) continue;
+    const s = typeof v === 'string' ? v : JSON.stringify(v);
+    if (s === undefined || s === null) continue;
+    parts.push(`${k}=${s.length > 120 ? s.slice(0, 117) + '...' : s}`);
+  }
+  return parts.length ? parts.join(', ') : 'no arguments';
+}
+
 const ARG_HINTS = {
   device_state: '{"fresh":true}',
   process_inspect: '{}',
@@ -795,12 +817,17 @@ export async function buildProjection(message, overrides = {}) {
   );
   // Mutation targets that can pass the assignment prefilter. Anything else is
   // refused before Authority, so the model must not plan writes there.
-  const writeRoots = [
-    CIPHER_HOME,
-    ...projects
-      .filter((p) => String(p.owner || '').toLowerCase() === String(actor).toLowerCase() && String(p.assignment_status || '').toUpperCase() === 'ACTIVE')
-      .map((p) => p.path),
-  ];
+  // THE SCOPE THE MODEL IS SHOWN IS THE SCOPE THE RUNTIME ENFORCES.
+  // They were two different lists, produced in two different places, and
+  // they disagreed: the model was told (CipherHome, black-vector) while
+  // the runtime permitted (CipherHome, CipherMissions). A model told the
+  // wrong scope refuses legal work and attempts illegal work.
+  const assignedProjectRoots = projects
+    .filter((p) => String(p.owner || '').toLowerCase() === String(actor).toLowerCase() && String(p.assignment_status || '').toUpperCase() === 'ACTIVE')
+    .map((p) => p.path);
+  const visible = visibleRoots(assignedProjectRoots);
+  const writeRoots = visible.all;
+  const readRoots = runtimeReadRoots();
   const supervisor = providerSupervisorState();
   const grants = authority.grants().map((g) => ({ name: g.name, scope: g.scope }));
   const openTasks = tasks.openTasks().slice(0, 5).map((t) => ({ text: String(t.text || '').slice(0, 100), kind: t.kind || null }));
@@ -827,6 +854,7 @@ export async function buildProjection(message, overrides = {}) {
     message,
     legalTools,
     writeRoots,
+    readRoots,
     live: {
       device: device
         ? `${device.host} · ${device.platform} ${device.release} · RAM free ${device.mem?.free_gb ?? 'UNKNOWN'} GB`
@@ -1593,6 +1621,8 @@ export async function residentTurn(message, opts = {}) {
   ];
 
   const toolCalls = [];
+  // Which tools already have an open approval request in THIS turn.
+  const approvalsOpened = new Map();
   // R5.9: the tool budget bounds WORK, and a call that was rejected before it
   // executed did no work.
   //
@@ -1751,8 +1781,20 @@ export async function residentTurn(message, opts = {}) {
       private_reasoning_observed: privateReasoningObserved,
       data,
     };
-    // The mark is computed from the finished turn's own measurements, so it
+    // THE MARK is computed from the finished turn's own measurements, so it
     // is the same fact set the operator sees and the session log carries.
+    //
+    // If the gate refused a step the OPERATOR'S REQUEST needed, there is an
+    // approval waiting for them. The turn does not simply stop - it says so,
+    // and it carries the request ids so the surface can show them.
+    if (approvalsOpened.size) {
+      const names = [...approvalsOpened.keys()].join(', ');
+      data.pending_approvals = [...approvalsOpened.entries()].map(([tool, id]) => ({ tool, id }));
+      const text = String(reply.reply || '');
+      if (!/\bapprov/i.test(text)) {
+        reply.reply = `${text}\n\nI need your approval to run ${names}. The request is open in WAITING ON YOU with the exact arguments - approve it there and the work continues.`;
+      }
+    }
     const mark = buildMarkFacts(reply);
     if (out.reply && !opts.noRemember) rememberTurn(raw, out.reply, mark);
     return { ...reply, mark };
@@ -3343,6 +3385,54 @@ export async function residentTurn(message, opts = {}) {
           failure: denied,
         });
       }
+
+      // THE TURN WAITS FOR THE OPERATOR INSTEAD OF DYING.
+      //
+      // A refusal that is not the answer is not the end of the work. The
+      // operator asked for something, the platform needs permission for one
+      // step of it, and the honest move is to OPEN THE REQUEST and say so -
+      // not to make the operator re-type the whole thing to try again.
+      //
+      // The approval carries the tool and the arguments the request was
+      // actually made with, so approving it runs exactly what was proposed
+      // and nothing else.
+      const blocked = toolCalls.find((c) => c.error && GOVERNANCE_TOOL_ERROR.test(String(c.error)));
+      if (blocked) {
+        try {
+          const summary = describeToolArgs(blocked.args);
+          const rec = openPending({
+            kind: 'approval',
+            question: `Approve ${blocked.tool}?`,
+            capability: blocked.tool,
+            args: blocked.args,
+            args_summary: summary,
+            reason: 'AUTHORITY_REQUIRED',
+            context: { run_id: opts?.run_id ?? null, tool: blocked.tool, error: String(blocked.error || '') },
+          });
+          const failure = {
+            kind: 'AUTHORITY_REQUIRED',
+            headline: `I need your approval to run ${blocked.tool}.`,
+            cause: [`no Authority grant covers ${blocked.tool}`],
+            observed: [`${blocked.tool} was refused in this turn`, `approval request ${rec.id} is open`],
+            next: ['approve the request in WAITING ON YOU and the work continues', `the request carries: ${summary}`],
+            pending_id: rec.id,
+            capability: blocked.tool,
+          };
+          return finish({
+            state: 'concerned',
+            reply: failureReply(
+              'AUTHORITY_REQUIRED',
+              `I need your approval to run ${blocked.tool}. I have opened the request in WAITING ON YOU with the exact arguments (${summary}) - approve it there and the work continues. Nothing was executed yet.`,
+              failure,
+            ),
+            engine: lastEngine,
+            failure,
+            pending_id: rec.id,
+          });
+        } catch {
+          /* If the queue cannot record it, fall through to the plain refusal. */
+        }
+      }
       if (recoveryAllowed()) {
         // The budget is spent, but the turn has not answered yet. Give the model
         // one bounded chance to answer with what it already observed instead of
@@ -3415,7 +3505,7 @@ export async function residentTurn(message, opts = {}) {
     // default to Cipher's own home when the model omits them. The assignment
     // gate has already rejected any target outside CipherHome/projects.
     if (tool === 'fs_write' && (!Array.isArray(args.roots) || args.roots.length === 0)) {
-      args.roots = [CIPHER_HOME, CIPHER_MISSION_ROOT];
+      args.roots = runtimeWriteRoots();
     }
     // Mission mode has one authorized specialist route. A model that guesses
     // a language name instead of the worker id is corrected here, with the
@@ -3429,7 +3519,7 @@ export async function residentTurn(message, opts = {}) {
     // CipherHome. Reads stay inside CipherHome or the operator-named mission
     // workspace; they do not become a general filesystem grant.
     if (tool === 'fs_read' && (!Array.isArray(args.roots) || args.roots.length === 0)) {
-      args.roots = [CIPHER_HOME, CIPHER_MISSION_ROOT];
+      args.roots = runtimeReadRoots();
     }
     if (tool === 'fs_write') {
       const body = typeof args.text === 'string' ? args.text : args.content;
@@ -3654,6 +3744,40 @@ export async function residentTurn(message, opts = {}) {
       timing_ms: inv?.timing_ms ?? null,
     };
     toolCalls.push(entry);
+    // THE GATE REFUSED A STEP THE OPERATOR'S REQUEST NEEDED.
+    //
+    // The model still receives the refusal as a tool result - it may adapt.
+    // But the OPERATOR also gets a request to approve, carrying the exact
+    // capability and the exact arguments, so approving it runs what was
+    // proposed and nothing else. Without this the operator has to re-type
+    // the whole request to try again.
+    if (entry.error === 'AUTHORITY_REQUIRED' && !approvalsOpened.has(tool)) {
+      // The operator's request needed this step: they named the capability,
+      // or they named it in the message at all. A refusal of a tool the
+      // MODEL chose on its own is a detour, not something to ask about.
+      const mentioned = new RegExp(`\\b${tool.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(raw);
+      const needed = requestedTools.includes(tool) || mentioned;
+      if (needed) {
+        try {
+          const summary = describeToolArgs(entry.args);
+          const rec = openPending({
+            kind: 'approval',
+            question: `Approve ${tool}?`,
+            capability: tool,
+            args: entry.args,
+            args_summary: summary,
+            reason: 'AUTHORITY_REQUIRED',
+            context: { tool, error: String(entry.error || '') },
+          });
+          approvalsOpened.set(tool, rec.id);
+          currentExecutionTrace()?.progress(`Opened an approval request for ${tool}. The operator can approve it in WAITING ON YOU.`, {
+            stage: 'authority-approval',
+          });
+        } catch {
+          /* If the queue cannot record it, the refusal still reports honestly. */
+        }
+      }
+    }
     try {
       recordTool('resident_tool', {
         tool,

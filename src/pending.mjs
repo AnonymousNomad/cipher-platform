@@ -65,7 +65,7 @@ export function pendingCount() {
  * kind: 'question' | 'approval'
  */
 export function openPending({
-  kind = 'question', question = null, capability = null, args_summary = null,
+  kind = 'question', question = null, capability = null, args = null, args_summary = null,
   run_id = null, options = null, reason = null, envelope = null, context = null,
 } = {}) {
   const open = listPending({ status: 'open', limit: OPEN_CAP + 1 });
@@ -82,6 +82,10 @@ export function openPending({
     created_at: now(),
     question: question ?? null,
     capability: capability ?? null,
+    // The arguments the APPROVED action will run with. They come from the
+    // record, never from the operator's approval request - so approving a
+    // pending action cannot smuggle in different arguments.
+    args: args ?? null,
     args_summary: args_summary ?? null,
     run_id: run_id ?? null,
     options: options ?? null,
@@ -97,6 +101,40 @@ export function openPending({
  * Decide a suspended thing.
  * decision: 'approved' | 'denied' | 'answered' | 'expired'
  */
+/**
+ * Make a value safe to store in the append-only ledger.
+ *
+ * A capability result can carry anything the runtime produced, including
+ * circular references. `JSON.stringify` throws on those, and the ledger is
+ * append-only: a record that cannot be written is a decision that cannot be
+ * recorded, which is worse than recording a bounded summary.
+ *
+ * Cycles become "[circular]", functions become "[function]", and depth and
+ * breadth are bounded so a large result cannot bloat the ledger.
+ */
+export function jsonSafe(value, seen = new WeakSet(), depth = 0) {
+  if (value === null || value === undefined) return value ?? null;
+  const t = typeof value;
+  if (t === 'string' || t === 'number' || t === 'boolean') return value;
+  if (t === 'function') return '[function]';
+  if (t === 'bigint') return value.toString();
+  if (t === 'symbol') return '[symbol]';
+  if (depth > 6) return '[depth limit]';
+  if (seen.has(value)) return '[circular]';
+  seen.add(value);
+  if (Array.isArray(value)) {
+    const out = value.slice(0, 200).map((v) => jsonSafe(v, seen, depth + 1));
+    if (value.length > 200) out.push(`[+${value.length - 200} more]`);
+    return out;
+  }
+  if (value instanceof Error) return { name: value.name, message: value.message };
+  const out = {};
+  for (const [k, v] of Object.entries(value)) {
+    out[k] = jsonSafe(v, seen, depth + 1);
+  }
+  return out;
+}
+
 export function decidePending(id, { decision, by = 'operator', reason = null, answer = null, result = null } = {}) {
   const current = getPending(id);
   if (!current) { const e = new Error('PENDING_NOT_FOUND'); e.code = 'PENDING_NOT_FOUND'; throw e; }
@@ -119,7 +157,27 @@ export function decidePending(id, { decision, by = 'operator', reason = null, an
     decided_by: by,
     reason: reason ?? null,
     answer: answer ?? null,
-    result: result ?? null,
+    result: result === null || result === undefined ? null : jsonSafe(result),
+  };
+  appendJsonl(LEDGER(), rec);
+  return rec;
+}
+
+/**
+ * Record the OUTCOME of an approved action on an already-decided record.
+ *
+ * The decision and the result are two moments: the operator decides, then the
+ * action runs. Recording the result must not try to decide the record a
+ * second time - that would be a second decision, and it throws.
+ */
+export function recordResult(id, result, { by = 'operator' } = {}) {
+  const current = getPending(id);
+  if (!current) { const e = new Error('PENDING_NOT_FOUND'); e.code = 'PENDING_NOT_FOUND'; throw e; }
+  const rec = {
+    ...current,
+    result: result === null || result === undefined ? null : jsonSafe(result),
+    result_at: now(),
+    result_by: by,
   };
   appendJsonl(LEDGER(), rec);
   return rec;

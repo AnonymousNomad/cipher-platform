@@ -444,8 +444,13 @@ async function api(req, res, url) {
     // never from this request: the operator cannot inject either.
     const { invokeOperatorApproved } = await import('./workstation/index.mjs');
     const result = await invokeOperatorApproved(rec.capability, rec.args || {});
-    pending.decidePending(rec.id, { decision: 'approved', by: 'operator', result });
-    return sendJson(res, 200, { pending: pending.getPending(rec.id), result });
+    // The record was ALREADY decided (approved). Recording the outcome is a
+    // second write, not a second decision.
+    pending.recordResult(rec.id, result);
+    // The RAW result can carry a circular reference, which JSON.stringify
+    // refuses - and a failed response after a successful action is a lie
+    // about the action. The safe projection is what is returned.
+    return sendJson(res, 200, { pending: pending.getPending(rec.id), result: pending.jsonSafe(result) });
   }
 
   // GOAL MODE - set an objective and Cipher keeps working until it is met.

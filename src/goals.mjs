@@ -45,7 +45,15 @@ const RETRYABLE_FAILURES = new Set([
   'ENGINE_UNAVAILABLE',
   'ENGINE_BUSY',
   'MODEL_UNAVAILABLE',
+  // AUTHORITY_REQUIRED is the same kind of wait: the platform opened an
+  // APPROVAL REQUEST and the goal cannot proceed until the operator decides.
+  // That is not a failure of the goal and it must not consume its budget.
+  'AUTHORITY_REQUIRED',
 ]);
+
+// A human takes minutes, not seconds. The wait for an approval is longer
+// than the wait for a cold engine.
+const AUTHORITY_BACKOFF_MS = 30_000;
 
 function now() { return new Date().toISOString(); }
 
@@ -322,18 +330,27 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
     const failureKind = out?.failure?.kind || null;
     if (failureKind && RETRYABLE_FAILURES.has(failureKind)) {
       defers += 1;
+      const waitingOnOperator = failureKind === 'AUTHORITY_REQUIRED';
       attempt.verdict = 'DEFERRED';
-      attempt.summary = `the engine was not available (${failureKind}); the goal waited for it`;
+      attempt.summary = waitingOnOperator
+        ? 'the platform needs the operator to approve one step; the goal is waiting'
+        : `the engine was not available (${failureKind}); the goal waited for it`;
       attempt.deferred_at = now();
+      attempt.pending_id = out?.failure?.pending_id ?? out?.pending_id ?? null;
       goal.attempts.push(attempt);
       saveGoal(goal);
       if (onProgress) { try { onProgress(goal); } catch { /* progress must never break the loop */ } }
       if (defers > (budget.max_defers ?? 12)) {
         goal.status = 'exhausted';
-        goal.stopped_reason = `the engine stayed unavailable after ${defers} waits`;
+        goal.stopped_reason = waitingOnOperator
+          ? 'the operator did not approve the step this goal was waiting on'
+          : `the engine stayed unavailable after ${defers} waits`;
         break;
       }
-      const backoffMs = Math.min(30000, 5000 * Math.pow(1.6, defers - 1));
+      // A human takes minutes, not seconds.
+      const backoffMs = waitingOnOperator
+        ? AUTHORITY_BACKOFF_MS
+        : Math.min(30000, 5000 * Math.pow(1.6, defers - 1));
       await sleep(backoffMs);
       continue;
     }

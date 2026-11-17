@@ -26,6 +26,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 
 const PLAYWRIGHT_CORE = process.env.CIPHER_PLAYWRIGHT_CORE
   || 'E:/nodejs/node-v26.4.0-win-x64/node_modules/@playwright/cli/node_modules/playwright-core';
@@ -67,7 +68,7 @@ export function browserAvailable() {
 }
 
 async function ensureSession({ headless = true } = {}) {
-  if (session) return session;
+  if (session) { session.touchedAt = Date.now(); return session; }
   const avail = browserAvailable();
   if (!avail.ok) throw mkErr('BROWSER_UNAVAILABLE', { detail: avail.detail, ...avail });
   const { chromium: cr } = { chromium: chromium() };
@@ -84,16 +85,105 @@ async function ensureSession({ headless = true } = {}) {
   page.on('pageerror', (e) => { console_.push({ type: 'pageerror', text: String(e?.message || e).slice(0, 500) }); });
   page.on('request', (r) => { network.push({ method: r.method(), url: r.url().slice(0, 400), type: r.resourceType() }); });
   page.on('response', (r) => { network.push({ method: 'RESPONSE', url: r.url().slice(0, 400), status: r.status() }); });
-  session = { browser, context, page, console: console_, network };
+  session = { browser, context, page, console: console_, network, touchedAt: Date.now(), startedAt: Date.now() };
   return session;
+}
+
+/**
+ * Kill the browser PROCESS TREE.
+ *
+ * MEASURED (2026-11-17): `browser.close()` alone left FOUR orphaned Edge
+ * processes holding 2.2 GB of the operator's 16 GB. That was the single
+ * biggest cause of the laptop lagging, and it also killed a background
+ * download when Windows started terminating processes under the pressure.
+ *
+ * On Windows, Edge's renderer, GPU and utility processes outlive a soft
+ * browser close. The tree is terminated by PID, and only after the PID has
+ * been verified to be an Edge process - never by name, never by killing
+ * whatever else happens to be on the machine.
+ */
+function killBrowserTree(browser) {
+  let pid = null;
+  try { pid = browser?.process?.()?.pid ?? null; } catch { /* not available */ }
+  if (!pid) return { ok: false, reason: 'NO_PID' };
+  // Verify the image before terminating: this must never touch a process
+  // that is not the browser we started.
+  try {
+    const r = spawnSync('tasklist.exe', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], {
+      windowsHide: true, encoding: 'utf8', timeout: 5000,
+    });
+    const line = String(r.stdout || '').split(/\r?\n/).find((l) => l.trim().startsWith('"'));
+    const image = line ? (line.match(/^"([^"]+)"/) || [])[1] : '';
+    if (!image || !/msedge|chrome/i.test(image)) {
+      return { ok: false, reason: 'IMAGE_NOT_A_BROWSER', image };
+    }
+  } catch (err) {
+    return { ok: false, reason: 'IMAGE_CHECK_FAILED', detail: String(err?.message || err) };
+  }
+  try {
+    const r = spawnSync('taskkill.exe', ['/PID', String(pid), '/T', '/F'], {
+      windowsHide: true, stdio: 'ignore', timeout: 15000,
+    });
+    return { ok: r.status === 0, pid, status: r.status };
+  } catch (err) {
+    return { ok: false, reason: 'KILL_FAILED', detail: String(err?.message || err), pid };
+  }
 }
 
 export async function closeSession() {
   if (!session) return { ok: true, closed: false, note: 'no session was open' };
   const s = session;
   session = null;
+  let tree = { ok: false, reason: 'NOT_ATTEMPTED' };
   try { await s.browser.close(); } catch { /* the browser may already be gone */ }
-  return { ok: true, closed: true, console_messages: s.console.length, network_events: s.network.length };
+  // The soft close can leave the tree behind. Terminate it.
+  tree = killBrowserTree(s.browser);
+  return {
+    ok: true,
+    closed: true,
+    console_messages: s.console.length,
+    network_events: s.network.length,
+    process_tree: tree,
+  };
+}
+
+/**
+ * Reap a session that nobody is using.
+ *
+ * A browser left open is a browser eating the operator's RAM. The session is
+ * closed after the idle window, and the tree is terminated with it.
+ */
+export function reapIdleSession({ idleMs = 5 * 60 * 1000 } = {}) {
+  if (!session) return { ok: true, reaped: false };
+  if (Date.now() - (session.touchedAt || 0) < idleMs) return { ok: true, reaped: false };
+  const s = session;
+  session = null;
+  try { s.browser.close().catch(() => {}); } catch { /* ignore */ }
+  const tree = killBrowserTree(s.browser);
+  return { ok: true, reaped: true, process_tree: tree };
+}
+
+// If the daemon dies while a browser is open, the tree must not survive it.
+if (typeof process !== 'undefined' && typeof process.on === 'function') {
+  const reap = () => {
+    if (!session) return;
+    const s = session;
+    session = null;
+    try { killBrowserTree(s.browser); } catch { /* ignore */ }
+  };
+  process.on('exit', reap);
+  process.on('SIGINT', reap);
+  process.on('SIGTERM', reap);
+}
+
+// The idle reaper runs on its own. A browser left open is a browser eating
+// the operator's RAM, and it must be reclaimed whether or not anybody asks
+// for another page.
+if (typeof setInterval === 'function' && typeof setInterval === 'function') {
+  const timer = setInterval(() => {
+    try { reapIdleSession(); } catch { /* the reaper must never throw */ }
+  }, 60_000);
+  if (typeof timer?.unref === 'function') timer.unref();
 }
 
 /** Navigate and report what actually happened. */
