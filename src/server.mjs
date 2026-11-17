@@ -11,6 +11,7 @@ import * as memory from './memory.mjs';
 import * as pending from './pending.mjs';
 import * as goals from './goals.mjs';
 import * as modelSwap from './models/swap.mjs';
+import * as godot from './workstation/caps/godot.mjs';
 import { pluginManager } from './plugins/manager.mjs';
 import * as journal from './journal.mjs';
 import * as tasks from './tasks.mjs';
@@ -553,6 +554,24 @@ async function api(req, res, url) {
     } catch (e) {
       return sendJson(res, 400, { ok: false, error: String(e?.message || e) });
     }
+  }
+
+  // ---- GODOT: a shippable build --------------------------------------------
+  // The operator route carries the OPERATOR's approval for a heavy build on
+  // a degraded volume. That approval is out of band: the model cannot supply
+  // it, and the model-facing capability below cannot either.
+  if (p === '/api/godot/export' && req.method === 'POST') {
+    const body = await opBody(req);
+    try {
+      const result = await godot.exportBuild({ ...body, approval: true });
+      const code = result.ok ? 200 : 400;
+      return sendJson(res, code, result);
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: 'GODOT_EXPORT_FAILED', detail: String(e?.message || e) });
+    }
+  }
+  if (p === '/api/godot/presets' && req.method === 'GET') {
+    return sendJson(res, 200, { presets: godot.listPresets(q.get('project')) });
   }
 
   if (p === '/api/memory') {

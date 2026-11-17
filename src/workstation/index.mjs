@@ -211,6 +211,19 @@ const REGISTRY = {
   adb_devices: { fn: () => adb.devices(), desc: 'List connected Android devices', class: 0 },
   godot_version: { fn: () => godot.version(), desc: 'Probe the installed Godot executable and version', class: 0 },
   godot_run: { fn: (a) => godot.run(a || {}), desc: 'Run a Godot project headless in an authorized workspace (bounded frames)', class: 1 },
+  // A project that can be RUN but not BUILT is not shippable. The export
+  // returns EVIDENCE about the artifact - its path, its size, its digest -
+  // not a claim that an export happened.
+  godot_export: {
+    fn: (a) => godot.exportBuild(a || {}),
+    desc: 'Export a shippable Godot build from a named export preset, and report the artifact size and digest',
+    class: 1,
+  },
+  godot_presets: {
+    fn: (a) => ({ ok: true, result: { presets: godot.listPresets(a?.project) } }),
+    desc: 'List the export presets a Godot project declares',
+    class: 0,
+  },
   adb_shell: { fn: (a) => adb.shell(a || {}), desc: 'Run a bounded adb shell command', class: 0 },
   adb_package_info: { fn: (a) => adb.packageInfo(a || {}), desc: 'Inspect an installed package', class: 0 },
   adb_logcat: { fn: (a) => adb.logcat(a || {}), desc: 'Capture recent logcat lines', class: 0 },

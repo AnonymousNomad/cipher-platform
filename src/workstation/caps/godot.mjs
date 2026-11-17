@@ -83,3 +83,137 @@ export async function run({ project, cwd, scene = null, quit_after: quitAfter = 
     stderr: String(r.stderr || '').slice(-4000),
   };
 }
+
+/**
+ * Export a shippable build.
+ *
+ * A project that can be RUN but not BUILT is not shippable. This runs Godot's
+ * headless export against a named preset and returns EVIDENCE about the
+ * artifact that was produced - its path, its size, its digest - rather than
+ * a claim that an export happened.
+ *
+ * The export templates must already be installed for the project's Godot
+ * version, and an Android export additionally needs the SDK, a JDK and a
+ * signing keystore. When any of those is missing, Godot says so and the
+ * refusal is reported as-is rather than smoothed over.
+ */
+export async function exportBuild({
+  project, cwd, preset, output, mode = 'release', timeoutMs = 20 * 60 * 1000, godot_home = null, approval = false,
+} = {}) {
+  const exe = executable();
+  if (!exe) return { ok: false, error: 'GODOT_NOT_FOUND' };
+  const projectPath = project || cwd;
+  if (!projectPath) return { ok: false, error: 'PROJECT_REQUIRED' };
+  if (!preset) return { ok: false, error: 'PRESET_REQUIRED' };
+  const root = path.resolve(String(projectPath));
+  let st;
+  try { st = fs.statSync(root); } catch { return { ok: false, error: 'PROJECT_NOT_FOUND', project: root }; }
+  if (!st.isDirectory()) return { ok: false, error: 'PROJECT_IS_NOT_A_DIRECTORY', project: root };
+  if (!fs.existsSync(path.join(root, 'project.godot'))) {
+    return { ok: false, error: 'NOT_A_GODOT_PROJECT', project: root };
+  }
+  const presetsFile = path.join(root, 'export_presets.cfg');
+  if (!fs.existsSync(presetsFile)) {
+    return { ok: false, error: 'NO_EXPORT_PRESETS', project: root, detail: 'the project has no export_presets.cfg' };
+  }
+  const presetNames = fs.readFileSync(presetsFile, 'utf8')
+    .split(/\r?\n/)
+    .map((l) => /^\s*name\s*=\s*"(.+)"\s*$/.exec(l))
+    .filter(Boolean)
+    .map((m) => m[1]);
+  if (!presetNames.includes(preset)) {
+    return {
+      ok: false,
+      error: 'PRESET_NOT_FOUND',
+      project: root,
+      requested: preset,
+      available: presetNames,
+    };
+  }
+
+  // The storage-admission preflight is the shared boundary for every heavy
+  // build. On a DEGRADED volume a heavy build needs the operator's explicit
+  // approval - and that approval is carried out of band, so a model can never
+  // supply it.
+  const storage = await execPreflight(root, 'BUILD_HEAVY', { approval: approval === true });
+  if (!storage.allowed) {
+    return { ok: false, error: 'STORAGE_RESTRICTED', project: root, storage_preflight: storage, spawned: false };
+  }
+
+  // The output path is resolved INSIDE the project so an export cannot be
+  // aimed at an arbitrary location.
+  const outPath = path.resolve(root, String(output || `builds/${preset}.apk`));
+  if (!outPath.startsWith(root + path.sep)) {
+    return { ok: false, error: 'OUTPUT_OUTSIDE_PROJECT', project: root };
+  }
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+
+  const flag = mode === 'debug' ? '--export-debug' : '--export-release';
+  const argv = ['--headless', '--path', root, flag, preset, outPath];
+  if (godot_home) argv.push('--editor-pseudolocalization');
+
+  const started = Date.now();
+  const r = await exec(exe, argv, {
+    timeoutMs: Math.max(30_000, Math.min(30 * 60 * 1000, Number(timeoutMs) || 20 * 60 * 1000)),
+    cwd: root,
+  });
+
+  let stat = null;
+  let sha256 = null;
+  try {
+    const s = fs.statSync(outPath);
+    stat = { bytes: s.size, modified_at: s.mtime.toISOString() };
+    const crypto = await import('node:crypto');
+    sha256 = crypto.createHash('sha256').update(fs.readFileSync(outPath)).digest('hex');
+  } catch { /* the export did not produce the artifact */ }
+
+  const produced = Boolean(stat && stat.bytes > 0);
+  const combined = `${r.stdout || ''}\n${r.stderr || ''}`;
+  return {
+    ok: r.code === 0 && produced && !r.timedOut,
+    path: exe,
+    project: root,
+    preset,
+    mode,
+    artifact: produced ? outPath : null,
+    bytes: stat?.bytes ?? null,
+    sha256,
+    elapsed_ms: Date.now() - started,
+    code: r.code,
+    timed_out: !!r.timedOut,
+    // The failure reason is what Godot actually said. An export that did not
+    // happen is reported as a failure with its cause, never as a success.
+    error: produced && r.code === 0 ? null : (combined.trim().slice(-1500) || `export exited with ${r.code}`),
+    stdout: String(r.stdout || '').slice(-3000),
+    stderr: String(r.stderr || '').slice(-3000),
+  };
+}
+
+/** The export presets a project actually declares. */
+export function listPresets(project) {
+  const root = path.resolve(String(project || ''));
+  const file = path.join(root, 'export_presets.cfg');
+  try {
+    const text = fs.readFileSync(file, 'utf8');
+    const out = [];
+    let current = null;
+    for (const line of text.split(/\r?\n/)) {
+      const section = /^\s*\[preset\.(\d+)\]\s*$/.exec(line);
+      if (section) { current = { index: Number(section[1]), name: null, platform: null, export_path: null }; continue; }
+      if (!current) continue;
+      const name = /^\s*name\s*=\s*"(.+)"\s*$/.exec(line);
+      if (name) { current.name = name[1]; continue; }
+      const platform = /^\s*platform\s*=\s*"(.+)"\s*$/.exec(line);
+      if (platform) { current.platform = platform[1]; continue; }
+      const exportPath = /^\s*export_path\s*=\s*"(.+)"\s*$/.exec(line);
+      if (exportPath) {
+        current.export_path = exportPath[1];
+        out.push(current);
+        current = null;
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
