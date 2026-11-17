@@ -69,6 +69,7 @@ export const TASK_PROFILES = {
   files: {
     label: 'documents / files',
     capabilities: [
+      'fs_purge',
       'fs_move', 'fs_quarantine', 'fs_restore', 'fs_quarantine_list',
       'git_fetch', 'git_stash', 'git_worktree', 'git_cherry_pick', 'git_revert',
       'fs_patch', 'fs_create',
