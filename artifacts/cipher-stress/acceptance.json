@@ -1,0 +1,100 @@
+{
+  "schema": "cipher.acceptance/1",
+  "generated_at": "2026-11-17T14:17:13.857Z",
+  "results": [
+    {
+      "name": "website",
+      "stages": {
+        "scope": {
+          "path": "C:\\CipherMissions\\runs\\run-mwkru1nt-7a1169"
+        },
+        "ask": {
+          "ms": 156538,
+          "tools": [],
+          "state": "concerned",
+          "intent": "model",
+          "usage": {
+            "prompt_tokens": 6240,
+            "completion_tokens": 46,
+            "total_tokens": 6286
+          },
+          "reply_chars": 276,
+          "reply_head": "I did not receive a tool result, so I have no observed output. Nothing was executed. Failure class: NO_TOOL_RESULT. Cause: the requested tool (fs_write) did not run. Observed: 0 tool call(s) executed."
+        },
+        "build": {
+          "files": 0,
+          "names": [],
+          "bytes": 0
+        },
+        "serve": {
+          "skipped": "nothing was built"
+        },
+        "check": {
+          "skipped": "nothing to serve"
+        },
+        "teardown": {
+          "processes_killed": 0,
+          "residual": 0,
+          "port_free": true,
+          "directory_gone": true,
+          "ok": true
+        }
+      },
+      "ok": false,
+      "verdict": {
+        "built": false,
+        "served": false,
+        "checked": false,
+        "played": true,
+        "reclaimed": true
+      }
+    },
+    {
+      "name": "boat-game",
+      "stages": {
+        "scope": {
+          "path": "C:\\CipherMissions\\runs\\run-mwkrxf0d-2b2592"
+        },
+        "ask": {
+          "ms": 156025,
+          "tools": [],
+          "state": "concerned",
+          "intent": "model",
+          "usage": {
+            "prompt_tokens": 6212,
+            "completion_tokens": 49,
+            "total_tokens": 6261
+          },
+          "reply_chars": 276,
+          "reply_head": "I did not receive a tool result, so I have no observed output. Nothing was executed. Failure class: NO_TOOL_RESULT. Cause: the requested tool (fs_write) did not run. Observed: 0 tool call(s) executed."
+        },
+        "build": {
+          "files": 0,
+          "names": [],
+          "bytes": 0
+        },
+        "serve": {
+          "skipped": "nothing was built"
+        },
+        "check": {
+          "skipped": "nothing to serve"
+        },
+        "teardown": {
+          "processes_killed": 0,
+          "residual": 0,
+          "port_free": true,
+          "directory_gone": true,
+          "ok": true
+        }
+      },
+      "ok": false,
+      "verdict": {
+        "built": false,
+        "served": false,
+        "checked": false,
+        "played": false,
+        "reclaimed": true
+      }
+    }
+  ]
+}

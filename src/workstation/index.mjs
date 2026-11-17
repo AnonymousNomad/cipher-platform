@@ -19,6 +19,7 @@ import * as godot from './caps/godot.mjs';
 import { currentExecutionTrace, executeTracedTool, withExecutionTraceContext } from '../execution-trace.mjs';
 import { CIPHER_HOME } from '../config.mjs';
 import * as browser from '../capabilities/browser.mjs';
+import * as browserdev from '../capabilities/browser-dev.mjs';
 import { organs, tts } from '../engine/admission.mjs';
 import * as authority from '../authority.mjs';
 import * as assignmentGate from './v0/assignment.mjs';

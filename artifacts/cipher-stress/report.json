@@ -1,6 +1,6 @@
 {
   "schema": "cipher.stress-report/1",
-  "generated_at": "2026-11-17T13:31:39.106Z",
+  "generated_at": "2026-11-17T14:19:42.219Z",
   "host": "NEURO-MIRROR",
   "node": "v26.4.0",
   "totals": {
@@ -14,7 +14,7 @@
       "name": "search: find content in a real tree",
       "required": true,
       "ok": true,
-      "ms": 17,
+      "ms": 91,
       "detail": {
         "matches": 2,
         "files_with_hits": 2,
@@ -26,7 +26,7 @@
       "name": "search: regex, case sensitivity and generated-tree skipping",
       "required": true,
       "ok": true,
-      "ms": 104,
+      "ms": 64,
       "detail": {
         "insensitive": 2,
         "sensitive": 1,
@@ -51,7 +51,7 @@
       "name": "edit: exact-context patch applies and returns a diff",
       "required": true,
       "ok": true,
-      "ms": 19,
+      "ms": 21,
       "detail": {
         "before": "1bf749c32e",
         "after": "7cea14b94d",
@@ -63,9 +63,9 @@
       "name": "edit: a patch leaves a receipt",
       "required": true,
       "ok": true,
-      "ms": 9,
+      "ms": 11,
       "detail": {
-        "receipt_id": "40e5a2f8-3af",
+        "receipt_id": "6b7ae4aa-0f1",
         "verification": "executed",
         "authority_via": "explicit_approval"
       },
@@ -75,7 +75,7 @@
       "name": "edit: create a new file, never overwrite one",
       "required": true,
       "ok": true,
-      "ms": 15,
+      "ms": 18,
       "detail": {
         "created": true,
         "second_attempt_refused_with": "FILE_EXISTS"
@@ -86,7 +86,7 @@
       "name": "git: status and diff against a REGISTERED project",
       "required": true,
       "ok": true,
-      "ms": 1177,
+      "ms": 1112,
       "detail": {
         "project": "NomadicCreedGodotRPG",
         "branch": "main",
@@ -110,9 +110,9 @@
       "name": "run scope: serve on a port and reclaim it completely",
       "required": true,
       "ok": true,
-      "ms": 1332,
+      "ms": 1314,
       "detail": {
-        "port": 53385,
+        "port": 57387,
         "killed": 1,
         "residual": 0,
         "released": true
@@ -123,7 +123,7 @@
       "name": "engine: the certified resident answers a real question",
       "required": true,
       "ok": true,
-      "ms": 2755,
+      "ms": 2955,
       "detail": {
         "build": null,
         "answer": "17 times 23 is 391."
@@ -134,11 +134,11 @@
       "name": "memory: a provenance record carries model, run and why",
       "required": true,
       "ok": true,
-      "ms": 5,
+      "ms": 6,
       "detail": {
-        "provenance_records": 8,
+        "provenance_records": 18,
         "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
-        "run": "run-gemma4-1794922",
+        "run": "run-gemma4-1794925",
         "why": "Evidence-based explanation: no workstation inspection o"
       },
       "error": null
@@ -158,10 +158,10 @@
       "name": "discord: report the truth about what the bridge can do",
       "required": false,
       "ok": true,
-      "ms": 1823,
+      "ms": 1901,
       "detail": {
         "outcome": "OK",
-        "result": "{\"ok\":true,\"capability\":\"discord_guild_status\",\"observed_at\":\"2026-11-17T13:31:39.081Z\",\"source\":\"di"
+        "result": "{\"ok\":true,\"capability\":\"discord_guild_status\",\"observed_at\":\"2026-11-17T14:19:42.190Z\",\"source\":\"di"
       },
       "error": null
     },
@@ -169,7 +169,7 @@
       "name": "BOUND: reading outside the allowed roots is refused",
       "required": true,
       "ok": true,
-      "ms": 4,
+      "ms": 5,
       "detail": {
         "refused": true
       },
@@ -179,7 +179,7 @@
       "name": "BOUND: an ambiguous patch is refused, not guessed",
       "required": true,
       "ok": true,
-      "ms": 8,
+      "ms": 14,
       "detail": {
         "refused_with": "FIND_AMBIGUOUS"
       },
@@ -189,7 +189,7 @@
       "name": "BOUND: a stale plan cannot overwrite newer work",
       "required": true,
       "ok": true,
-      "ms": 11,
+      "ms": 9,
       "detail": {
         "refused_with": "FILE_CHANGED_SINCE_READ"
       },
@@ -199,7 +199,7 @@
       "name": "BOUND: an unknown capability is refused by name",
       "required": true,
       "ok": true,
-      "ms": 1,
+      "ms": 0,
       "detail": {
         "refused_with": "UNKNOWN_CAPABILITY"
       },

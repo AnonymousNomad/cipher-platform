@@ -516,7 +516,26 @@ const ARG_HINTS = {
   // inside it. The placeholder now says the path is RELATIVE TO THE HOME,
   // because that is the fact the model was missing.
   fs_read: '{"path":"<path relative to the Cipher home>"}',
-  fs_write: '{"roots":["<allowed root>"],"path":"<absolute path>","text":"..."}',
+  // The runtime OWNS the allowed roots. Asking the model for them was a
+  // dead end: the model cannot know them, so it asked the operator, and the
+  // turn died with the file never written. The shape names only what the
+  // model can actually supply.
+  fs_write: '{"path":"<absolute path inside the Cipher home>","text":"..."}',
+  fs_patch: '{"path":"<absolute path inside the Cipher home>","edits":[{"find":"<exact text to replace>","replace":"<new text>"}]}',
+  fs_create: '{"path":"<absolute path inside the Cipher home>","text":"..."}',
+  fs_move: '{"from":"<absolute path>","to":"<absolute path>"}',
+  fs_quarantine: '{"path":"<absolute path>","reason":"<why>"}',
+  fs_restore: '{"id":"<quarantine id>"}',
+  fs_quarantine_list: '{}',
+  browser_open: '{"url":"http://127.0.0.1:PORT/"}',
+  browser_eval: '{"expression":"document.title"}',
+  browser_click: '{"selector":"#id"}',
+  browser_type: '{"selector":"#id","text":"..."}',
+  browser_keys: '{"key":"Enter"}',
+  browser_snapshot: '{}',
+  browser_evidence: '{}',
+  browser_screenshot: '{"path":"screenshot.png"}',
+  browser_close: '{}',
   godot_version: '{}',
   godot_run: '{"project":"<absolute path>","scene":"<optional res:// scene>","quit_after":120}',
   local_helper_create: '{"objective":"...","role":"cipher-local-planner|cipher-local-reviewer|cipher-local-debug-analyst","context":"<optional supplied evidence>","project_root":"<optional exact registered project root>","evidence_paths":["<up to three operator-selected relative paths>"],"acceptance_criteria":["..."]}',
@@ -1266,6 +1285,42 @@ export function parseToolMessage(reply, legal = []) {
   } else {
     const fence = cleaned.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
     if (fence) candidate = fence[1].trim();
+    // A tool call written as a FENCED JSON block WITH PROSE AROUND IT.
+    //
+    // MEASURED (live engine, direct /v1/chat): the model returns
+    //   ```json
+    //   {"tool":"fs_write","args":{...}}
+    //   ```
+    // followed by a paragraph explaining the call. The fence regex above
+    // is anchored with ^ and $, so it only matched a fence that was the
+    // ENTIRE reply. A correct, legal call wrapped in a fence and followed
+    // by an explanation was therefore classified as an ANSWER and thrown
+    // away - the turn then failed with NO_TOOL_RESULT and the file was
+    // never written. The fence is an explicit delimiter, exactly like the
+    // <tool_call> tag above, so the intent inside it is unambiguous.
+    if (!candidate.startsWith('{')) {
+      const anyFence = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+      if (anyFence) {
+        const inner = anyFence[1].trim();
+        if (inner.startsWith('{')) {
+          let obj = null;
+          try { obj = JSON.parse(inner); } catch { obj = null; }
+          if (obj && normalizeToolIntent(obj, legal).ok) {
+            // the rest of the reply must not carry a SECOND, different intent
+            const outside = cleaned.slice(0, anyFence.index) + cleaned.slice(anyFence.index + anyFence[0].length);
+            const outsideObj = firstBalancedObject(outside);
+            if (outsideObj) {
+              let other = null;
+              try { other = JSON.parse(outsideObj.text); } catch { other = null; }
+              if (other && normalizeToolIntent(other, legal).ok) {
+                return { kind: 'tool', normalized: { ok: false, reason: 'MULTIPLE_TOOL_INTENTS', detail: 'more than one distinct tool intent in one reply' } };
+              }
+            }
+            return { kind: 'tool', normalized: normalizeToolIntent(obj, legal), parsed: obj };
+          }
+        }
+      }
+    }
     if (!candidate.startsWith('{')) {
       // R3p: THE RESIDENT DISCARDED WHAT THE MODEL SAID IT WOULD DO.
       //
@@ -1987,6 +2042,7 @@ export async function residentTurn(message, opts = {}) {
       prompt_tokens: r?.usage?.prompt_tokens ?? null,
       completion_tokens: r?.usage?.completion_tokens ?? null,
     });
+    const parsedForTrace = parseToolMessage(r?.reply ?? '', ctx.legalTools);
     trace('model.call.completed', {
       step,
       available: r?.available === true,
@@ -1996,6 +2052,15 @@ export async function residentTurn(message, opts = {}) {
       completion_tokens: r?.usage?.completion_tokens ?? null,
       answer_streamed: r?.streamed === true,
       user_facing_reasoning_summary: Boolean(reasoningSummary),
+      // WHAT THE MODEL ACTUALLY SAID, and what the runtime made of it.
+      // Without this the evidence cannot explain WHY a turn ended with no
+      // tool executed - the reply itself is the evidence, and a discarded
+      // wording that is not recorded is an invisible failure.
+      reply_head: String(r?.reply ?? '').slice(0, 1600),
+      parsed_kind: parsedForTrace.kind,
+      parsed_tool: parsedForTrace.kind === 'tool' ? parsedForTrace.normalized?.tool ?? null : null,
+      parsed_ok: parsedForTrace.kind === 'tool' ? parsedForTrace.normalized?.ok ?? null : null,
+      parsed_reason: parsedForTrace.kind === 'tool' ? parsedForTrace.normalized?.reason ?? null : null,
     });
     const priorReasoning = executionTrace?.reasoning || {};
     const reasoningSummarySupported = r?.reasoning_summary_supported === true
