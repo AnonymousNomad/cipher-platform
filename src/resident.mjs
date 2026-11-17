@@ -1790,8 +1790,12 @@ export async function residentTurn(message, opts = {}) {
     if (approvalsOpened.size) {
       const names = [...approvalsOpened.keys()].join(', ');
       data.pending_approvals = [...approvalsOpened.entries()].map(([tool, id]) => ({ tool, id }));
+      // R5.8: when the refusal IS the answer, the reply is left EXACTLY as the
+      // model gave it. The approval request is still open and still shown in
+      // WAITING ON YOU - an affordance, not a rewritten answer.
+      const refusalIsTheAnswer = denialIsTheAnswer();
       const text = String(reply.reply || '');
-      if (!/\bapprov/i.test(text)) {
+      if (!refusalIsTheAnswer && !/\bapprov/i.test(text)) {
         reply.reply = `${text}\n\nI need your approval to run ${names}. The request is open in WAITING ON YOU with the exact arguments - approve it there and the work continues.`;
       }
     }

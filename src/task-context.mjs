@@ -42,6 +42,11 @@ export const TASK_PROFILES = {
       'doc_find', 'doc_read', 'memory_retrieve', 'helix_recall', 'authority_state',
       'browser_open', 'browser_search', 'doc_create', 'fs_write', 'workspace_write',
       'memory_add', 'journal_write', 'mission_receipt',
+      // The plugin surface: the free local extension ecosystem.
+      'plugin_list', 'plugin_presets', 'plugin_install', 'plugin_scaffold', 'plugin_execute',
+      // plugin_trust is class 2: the model may NAME it, but only the
+      // operator can decide a trust. Naming it opens an approval request.
+      'plugin_trust',
     ],
     context: ['workspace', 'documents', 'web'],
     projection: [],
@@ -57,7 +62,7 @@ export const TASK_PROFILES = {
       'fs_write', 'workspace_write', 'terminal_execute', 'build_execute', 'test_execute',
       'local_helper_create', 'delegate_create', 'delegate_wait', 'delegate_status', 'mission_receipt',
       'git_commit',
-      'godot_version', 'godot_run',
+      'godot_version', 'godot_run', 'godot_presets', 'godot_export',
     ],
     // MEASURED (R3o, live Qwen3.5-4B): a build question that named a folder
     // INSIDE the Cipher home reached this profile, and this profile carried no
@@ -99,7 +104,14 @@ export const TASK_PROFILES = {
     label: 'web',
     capabilities: [
       'browser_status', 'browser_fetch', 'browser_links', 'browser_summarize_current',
-      'browser_open', 'browser_search',
+      'browser_open', 'browser_search', 'browser_show',
+      // The REAL browser controls: open a page in a controlled session, click
+      // it, type into it, read the rendered DOM, collect the console and
+      // network evidence, and photograph the result. This is what proves a
+      // build works rather than that it compiles.
+      'browser_click', 'browser_type', 'browser_keys',
+      'browser_eval', 'browser_snapshot', 'browser_evidence', 'browser_screenshot',
+      'browser_close',
     ],
     context: ['web'],
     projection: [],
