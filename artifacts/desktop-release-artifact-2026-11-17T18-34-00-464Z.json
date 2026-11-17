@@ -1,0 +1,83 @@
+{
+  "schema": "cipher-release-receipt/1",
+  "artifact": "E:/pc-manager/desktop/dist/Cipher-1.0.0-win-x64.zip",
+  "bytes": 89651532,
+  "sha256": "818c0a174fd69eb4ffe69521d7473652638b568e032504195d9c2d58cf9a68e5",
+  "measured_at": "2026-11-17T18:34:00.462Z",
+  "method": "SHA-256 of the artifact bytes; every staged backend file compared to the live source by content hash; BUILD.json read from inside the archive",
+  "build": {
+    "product": "Cipher",
+    "version": "1.0.0",
+    "backend": "0.1.0",
+    "source": {
+      "repo": "pc-manager",
+      "branch": "feature/plum-circuit-r5-hands",
+      "commit": "c475d3efe84afc8c4e32f6b91dcff3f6a72816d2",
+      "dirty": true,
+      "untracked_files": 1
+    },
+    "model": {
+      "id": "bartowski/Qwen_Qwen3.5-4B-GGUF",
+      "quant": "Q4_K_M",
+      "file": "Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983",
+      "bytes": 3013027808,
+      "license": "Apache-2.0",
+      "license_notes": "Apache-2.0 permits redistribution with the licence and NOTICE. Not legal advice.",
+      "role": "primary resident",
+      "chat_template": "EMBEDDED_IN_GGUF (tokenizer.chat_template); no separate template artefact is pinned and no --template is passed to the engine",
+      "fallback": "LFM3-1.7B-Q4_K_M.gguf (frozen certified LFM3 runtime; hand-selectable recovery artefact only, never an automatic fallback)",
+      "fallback_license": "LFM Open License v1.0 - commercial use is conditional on the licensor revenue threshold; redistribution requires licence/notice compliance. Not legal advice.",
+      "selection_policy": "Explicit selection only; no automatic download, purchase or model fallback. Weights remain external. The Qwen3.5-4B binding is locked; the LFM3 artefact is a hand-selectable recovery path."
+    },
+    "runtime": {
+      "provider": "covert-engine-lfm3-in-process",
+      "build": "covert-engine-lfm3-inprocess-b11946-qwen35-20261101",
+      "server": "selected/detected at install; not bundled",
+      "server_sha256": "83c6bfbbb9e73ffd14f57a1a469e71f076925ff2f056a09c921a82e19a7962ad",
+      "context": 8192,
+      "gpu_layers": 99,
+      "template_sha256": null,
+      "template_mode": "embedded in the model GGUF; no --template is passed",
+      "acceleration": "Vulkan (GPU_VULKAN) on the local GPU; no CPU fallback",
+      "webview2_runtime": "156.0.4314.50 or newer"
+    },
+    "desktop": {
+      "framework": "WinForms + WebView2 (self-contained win-x64)",
+      "single_instance": true,
+      "installer": "Install-Cipher.ps1",
+      "edition": "operator",
+      "host_payload": "PREBUILT_RESOURCE_ADMITTED_PAYLOAD",
+      "backend_bundled": true,
+      "default_data_dir": "%LOCALAPPDATA%\\\\CipherHome",
+      "data_policy": "CipherHome preserved on uninstall unless -DeleteUserData is explicit"
+    },
+    "built_at": "2026-11-17T18:27:38.0963032Z",
+    "edition": "operator",
+    "backend_verification": {
+      "source_files": 157,
+      "staged_files": 157,
+      "missing": [],
+      "mismatch": [],
+      "extra": [],
+      "verified": true,
+      "method": "SHA-256 per file, staged tree against the source tree"
+    },
+    "release": {
+      "status": "PRIVATE_RELEASE_CANDIDATE_PENDING_ACCEPTANCE",
+      "channel": "private-barry",
+      "distribution": "NOT_APPROVED",
+      "letter": "PENDING_OPERATOR_APPROVAL"
+    },
+    "notes": "Backend source is bundled under backend/; the Covert Engine runtime, model weights and CipherHome are detected or selected and are never bundled. The certified binding is Qwen3.5-4B Q4_K_M served by the certified Covert Engine build (chat template embedded in the GGUF). This is a private release candidate pending acceptance, not a released product."
+  },
+  "backend_verification": {
+    "source_files": 157,
+    "staged_files": 157,
+    "missing": [],
+    "mismatch": [],
+    "extra": [],
+    "verified": true
+  },
+  "status": "BACKEND_MATCHES_SOURCE"
+}

@@ -66,12 +66,50 @@ Copy-Item -LiteralPath $NodeExe -Destination (Join-Path $PackageDir 'runtime\nod
 # Bundle the zero-dependency backend source so a clean install does not need a
 # development checkout at E:\pc-manager. Model weights and CipherHome remain
 # external and are never packaged.
+#
+# THE DIRECTORY IS REPLACED, NOT MERGED. Copy-Item -Recurse into an existing
+# destination MERGES: a file deleted from src/ survives in the package, and a
+# stale copy of a changed file is silently kept. MEASURED (2026-11-17): the
+# staged backend held 109 files against a 157-file source - 48 MISSING and 34
+# DIVERGED - and a release receipt certified it byte-identical. That is how a
+# package ships a backend that is two months behind and a receipt that lies.
 $backendTarget = Join-Path $PackageDir 'backend'
+if (Test-Path -LiteralPath $backendTarget) {
+    Remove-Item -LiteralPath $backendTarget -Recurse -Force
+}
 New-Item -ItemType Directory -Force -Path $backendTarget | Out-Null
 Copy-Item -LiteralPath (Join-Path $Repo 'src') -Destination $backendTarget -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $Repo 'package.json') -Destination $backendTarget -Force
 if (Test-Path -LiteralPath (Join-Path $Repo 'README.md')) {
     Copy-Item -LiteralPath (Join-Path $Repo 'README.md') -Destination (Join-Path $backendTarget 'README.md') -Force
+}
+
+# ---- VERIFY THE STAGED BACKEND AGAINST THE SOURCE --------------------------
+# The receipt is EARNED, not asserted. Every staged file is compared to its
+# source by content hash, every source file must be present, and a build that
+# cannot prove the package carries the source it claims REFUSES TO FINISH.
+$stagedSrc = Join-Path $backendTarget 'src'
+$sourceSrc = Join-Path $Repo 'src'
+$sourceFiles = @(Get-ChildItem -LiteralPath $sourceSrc -Recurse -File | Where-Object { $_.FullName -notmatch '[\\/]node_modules[\\/]' })
+$stagedFiles = @(Get-ChildItem -LiteralPath $stagedSrc -Recurse -File)
+$stagedByRel = @{}
+foreach ($f in $stagedFiles) { $stagedByRel[$f.FullName.Substring($stagedSrc.Length + 1)] = $f }
+$missing = @()
+$mismatch = @()
+foreach ($f in $sourceFiles) {
+    $rel = $f.FullName.Substring($sourceSrc.Length + 1)
+    if (-not $stagedByRel.ContainsKey($rel)) { $missing += $rel; continue }
+    $a = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash
+    $b = (Get-FileHash -LiteralPath $stagedByRel[$rel].FullName -Algorithm SHA256).Hash
+    if ($a -ne $b) { $mismatch += $rel }
+}
+$extra = @($stagedByRel.Keys | Where-Object {
+    $p = Join-Path $sourceSrc $_
+    -not (Test-Path -LiteralPath $p)
+})
+Write-Host ("[Cipher] Backend verification: {0} source files, {1} missing, {2} diverged, {3} extra" -f $sourceFiles.Count, $missing.Count, $mismatch.Count, $extra.Count)
+if ($missing.Count -gt 0 -or $mismatch.Count -gt 0) {
+    throw "The staged backend does not match the source. missing=$($missing -join ',') diverged=$($mismatch -join ',')"
 }
 
 $commit = (& git -C $Repo rev-parse HEAD).Trim()
@@ -129,6 +167,15 @@ $build = [ordered]@{
     }
     built_at = (Get-Date).ToUniversalTime().ToString('o')
     edition = $Edition
+    backend_verification = [ordered]@{
+        source_files = $sourceFiles.Count
+        staged_files = $stagedFiles.Count
+        missing = @($missing)
+        mismatch = @($mismatch)
+        extra = @($extra)
+        verified = (($missing.Count -eq 0) -and ($mismatch.Count -eq 0))
+        method = 'SHA-256 per file, staged tree against the source tree'
+    }
     release = [ordered]@{
         status = 'PRIVATE_RELEASE_CANDIDATE_PENDING_ACCEPTANCE'
         channel = 'private-barry'
