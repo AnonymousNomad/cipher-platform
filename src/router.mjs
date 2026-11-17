@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { PRODUCT_INTRODUCTION } from './identity.mjs';
-import { invoke, invokeOperatorApproved } from './workstation/index.mjs';
+import { invoke, invokeOperatorApproved, listCapabilities } from './workstation/index.mjs';
 import * as memory from './memory.mjs';
 import * as pending from './pending.mjs';
 import { providerGate, providerHealth, providerName } from './engine/provider.mjs';
@@ -744,8 +744,8 @@ export const INTENTS = [
     name: 'web_open',
     re: /^\s*open\s+(https?:\/\/\S+)/i,
     run: async (m) => {
-      const r = await invoke('browser_open', { url: m[1] });
-      return { state: 'working', tool: 'browser_open', reply: r.result?.ok ? `Opened ${m[1]}.` : `Couldn't open that: ${r.result?.error || r.error}` };
+      const r = await invoke('browser_show', { url: m[1] });
+      return { state: 'working', tool: 'browser_show', reply: r.result?.ok ? `Opened ${m[1]}.` : `Couldn't open that: ${r.result?.error || r.error}` };
     },
   },
   {
@@ -1007,6 +1007,25 @@ function pick(a) {
  * so it is safe to call from tests and from diagnostics. It deliberately
  * mirrors the first-match-wins order of handleMessageInner below.
  */
+/**
+ * Does the message name a legal capability by name?
+ *
+ * The names are matched as WHOLE WORDS, so "browser_open" is recognised and
+ * "browser_opener" is not. A capability named in the request is the
+ * operator's instruction, and it outranks a keyword workflow.
+ */
+export function namesLegalCapability(raw) {
+  const text = String(raw || '');
+  if (!text) return null;
+  const words = text.toLowerCase().match(/[a-z][a-z0-9_]{2,79}/g) || [];
+  if (!words.length) return null;
+  const legal = new Set(listCapabilities().map((c) => c.name));
+  for (const w of words) {
+    if (legal.has(w)) return w;
+  }
+  return null;
+}
+
 export function matchIntent(message) {
   const raw = String(message || '').trim();
   if (!raw) return null;
@@ -1023,6 +1042,26 @@ async function handleMessageInner(message, ctx = {}) {
   currentExecutionTrace()?.progress('Reading the request and matching it to an available Cipher workflow.', {
     stage: 'request-routing',
   });
+
+  // AN EXPLICITLY NAMED CAPABILITY WINS OVER A KEYWORD INTENT.
+  //
+  // MEASURED (2026-11-17): "Open https://example.com in the controlled
+  // browser session with browser_open, then read the page title with
+  // browser_snapshot" was swallowed by the web_open KEYWORD intent, which
+  // opened the operator's browser and never let the model drive the tool it
+  // was asked to drive.
+  //
+  // The operator naming a capability IS the instruction. A keyword that
+  // happens to appear in the same sentence does not get to overrule it.
+  // Every other intent still works exactly as before - this only defers when
+  // a legal capability is named by name.
+  const namedCapability = namesLegalCapability(raw);
+  if (namedCapability) {
+    currentExecutionTrace()?.progress(`The request names the ${namedCapability} capability, so it goes to the resident model rather than a keyword workflow.`, {
+      stage: 'workflow-selection', status: 'completed',
+    });
+    return residentTurn(raw, ctx);
+  }
 
   for (const intent of INTENTS) {
     const m = raw.match(intent.re);

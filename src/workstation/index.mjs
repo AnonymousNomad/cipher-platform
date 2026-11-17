@@ -1,5 +1,5 @@
-import * as device from './caps/device-state.mjs';
-import * as documents from './caps/documents.mjs';
+import path from 'node:path';
+import * as device from './caps/device-state.mjs';import * as documents from './caps/documents.mjs';
 import * as workspace from './caps/workspace.mjs';
 import * as scratchpad from './caps/scratchpad.mjs';
 import * as memory from '../memory.mjs';
@@ -224,11 +224,101 @@ const REGISTRY = {
 
   // Browser / research. Open+search are visible actions (1); reads are 0.
   browser_status: { fn: () => browser.status(), desc: 'Browser capability status', class: 0 },
-  browser_open: { fn: (a) => browser.open(a || {}), desc: 'Open a URL in the default browser', class: 1 },
+  // browser_show opens a URL in the OPERATOR'S OWN visible browser - what a
+  // person means by "open this for me". The controlled, scriptable session
+  // is browser_open below, and it is the one the model uses for work.
+  browser_show: { fn: (a) => browser.open(a || {}), desc: 'Open a URL in the operator\'s visible browser', class: 1 },
   browser_search: { fn: (a) => browser.search(a || {}), desc: 'Open a web search', class: 1 },
   browser_fetch: { fn: (a) => browser.fetchPage(a || {}), desc: 'Fetch and read a web page as text', class: 0 },
   browser_links: { fn: (a) => browser.links(a || {}), desc: 'Extract links from a page', class: 0 },
   browser_summarize_current: { fn: () => browser.summarizeCurrent(), desc: 'Summarize the current live tab (needs CDP)', class: 0 },
+
+  // ---- REAL BROWSER CONTROL ------------------------------------------------
+  //
+  // The browser_* capabilities above open and read URLs. These drive a REAL
+  // browser: the Edge driver already on disk (playwright-core is present, so
+  // nothing is installed). They open pages, click, type, read the rendered
+  // DOM, collect console and network evidence, and take screenshots.
+  //
+  // This is the capability that can PROVE a build works rather than merely
+  // that it compiles: click the button, watch the DOM change, keep the
+  // screenshot, keep the console log.
+  //
+  // THE NAMES MATTER. The resident's argument hints already told the model
+  // to call browser_click, browser_type, browser_keys, browser_eval,
+  // browser_snapshot, browser_evidence, browser_screenshot and
+  // browser_close - and none of them EXISTED. The model was instructed to
+  // call tools that were not in the registry, which is why an operator
+  // grant for them was refused with INVALID_GRANT. The registry now matches
+  // what the model is told, exactly.
+  //
+  // browser_open is the CONTROLLED session - the one the model uses for
+  // work. The operator's visible browser is browser_show (above), so there
+  // is only ONE obvious way for the model to open a page, and it is the one
+  // that can then be clicked, read and photographed.
+  //
+  // THE NAMES MATTER. The resident's argument hints already told the model
+  // to call browser_click, browser_type, browser_keys, browser_eval,
+  // browser_snapshot, browser_evidence, browser_screenshot and
+  // browser_close - and none of them EXISTED. The model was instructed to
+  // call tools that were not in the registry, which is why an operator
+  // grant for them was refused with INVALID_GRANT. The registry now matches
+  // what the model is told, exactly.
+  //
+  // Reads are class 0. Actions that are visible to the operator (a window
+  // opening, a click, a keystroke, a file written) are class 1 and need a
+  // grant. Nothing here is class 2 - none of it destroys anything.
+  browser_open: {
+    fn: (a) => browserdev.open(a || {}),
+    desc: 'Open a URL in a controlled real browser session and report the response',
+    class: 1,
+  },
+  browser_click: {
+    fn: (a) => browserdev.click(a || {}),
+    desc: 'Click an element in the controlled browser session',
+    class: 1,
+  },
+  browser_type: {
+    fn: (a) => browserdev.type(a || {}),
+    desc: 'Type text into an element in the controlled browser session',
+    class: 1,
+  },
+  browser_keys: {
+    fn: (a) => browserdev.keys(a || {}),
+    desc: 'Press keys in the controlled browser session',
+    class: 1,
+  },
+  browser_eval: {
+    fn: (a) => browserdev.evaluate(a || {}),
+    desc: 'Evaluate JavaScript in the controlled browser page and read the result',
+    class: 1,
+  },
+  browser_snapshot: {
+    fn: (a) => browserdev.snapshot(a || {}),
+    desc: 'Read the rendered DOM of the controlled browser page',
+    class: 0,
+  },
+  browser_evidence: {
+    fn: (a) => browserdev.evidence(a || {}),
+    desc: 'Read console and network evidence from the controlled browser session',
+    class: 0,
+  },
+  browser_screenshot: {
+    fn: (a) => browserdev.screenshot({
+      ...(a || {}),
+      // Screenshots are rooted in the platform's own evidence area. The
+      // driver refuses a path outside its roots; this is where that root is.
+      roots: [path.join(CIPHER_HOME, 'state', 'screenshots')],
+      path: a?.path || a?.target || 'screenshot.png',
+    }),
+    desc: 'Capture a screenshot of the controlled browser into the evidence area',
+    class: 1,
+  },
+  browser_close: {
+    fn: () => browserdev.closeSession(),
+    desc: 'Close the controlled browser session',
+    class: 1,
+  },
 
   // ---- V0 Workstation tool bus (awareness + OS execution) ----------------
   // Awareness reads are class 0. OS execution that changes state is class 1.
