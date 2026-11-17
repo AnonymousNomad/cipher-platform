@@ -100,17 +100,24 @@ export const ROSTER = [
     params_label: '12B (Fable5 x Composer 2.5 v2, tau2 3.5x)',
     quant: 'Q3_K_M',
     bytes: 6087086624,
-    sha256: null,
+    sha256: 'db66c1ab1eced5c89de37689addc8d37242d9815d82c4ddc571a9bd4b834691e',
     licence: 'Apache-2.0',
     upstream: 'yuxinlu1/gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2-GGUF',
     placement: {
       n_gpu_layers: 99,
-      cpu_tensor: 'per_layer_token_embd.weight',
-      ctx: 8192,
+      cpu_tensor: 'token_embd.weight',
+      ctx: 2048,
       threads: 8,
     },
     measured: null,
     certified: false,
+    // MEASURED (2026-11-17): the file is complete and its digest matches
+    // HuggingFace's own hash for it. The PLACEMENT is the open question: on
+    // this 6 GB card the 12B at Q3_K_M cannot be resident - a full-GPU load
+    // with ctx 4096 was MEASURED to fail with a Vulkan OOM (a 754 MB device
+    // allocation failed). It needs a partial offload, and that placement is
+    // not yet proven here. The tier is offered, and it is honest about it.
+    placement_status: 'NOT_PROVEN - the full-GPU placement was measured to OOM',
     // Why this one: the author's card reports tau2-bench telecom rising from
     // ~15% (base gemma-4-12B) to ~55% for this build, and describes the
     // difference as "the base model tends to give up early and hands the

@@ -19,7 +19,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync, spawn } from 'node:child_process';
 
 const ENGINE = 'E:/covert-engine-gemma4-runtime/covert-engine-lfm3.exe';
 const DLL = 'E:/covert-engine-gemma4-runtime/llama.dll';
@@ -28,12 +28,12 @@ const MODEL = 'E:/models/gemma4-12b/gemma4-v2-Q3_K_M.gguf';
 const PORT = 8791;
 
 const CANDIDATES = [
-  { name: 'full GPU, embedding on the host', n_gpu_layers: 99, cpu_tensor: 'per_layer_token_embd.weight', ctx: 4096 },
-  { name: 'full GPU, embedding on the host, smaller context', n_gpu_layers: 99, cpu_tensor: 'per_layer_token_embd.weight', ctx: 2048 },
-  { name: 'half the layers on the card', n_gpu_layers: 24, cpu_tensor: 'per_layer_token_embd.weight', ctx: 4096 },
-  { name: 'a third of the layers on the card', n_gpu_layers: 16, cpu_tensor: 'per_layer_token_embd.weight', ctx: 4096 },
-  { name: 'a quarter of the layers on the card', n_gpu_layers: 12, cpu_tensor: 'per_layer_token_embd.weight', ctx: 4096 },
-  { name: 'a quarter of the layers, smaller context', n_gpu_layers: 12, cpu_tensor: 'per_layer_token_embd.weight', ctx: 2048 },
+  { name: 'full GPU, embedding on the host, half context', n_gpu_layers: 99, cpu_tensor: 'per_layer_token_embd.weight', ctx: 2048 },
+  { name: 'half the layers on the card, 4k context', n_gpu_layers: 24, cpu_tensor: 'per_layer_token_embd.weight', ctx: 4096 },
+  { name: 'a third of the layers on the card, 4k context', n_gpu_layers: 16, cpu_tensor: 'per_layer_token_embd.weight', ctx: 4096 },
+  { name: 'a quarter of the layers on the card, 4k context', n_gpu_layers: 12, cpu_tensor: 'per_layer_token_embd.weight', ctx: 4096 },
+  { name: 'a quarter of the layers, 2k context', n_gpu_layers: 12, cpu_tensor: 'per_layer_token_embd.weight', ctx: 2048 },
+  { name: 'a fifth of the layers, 2k context', n_gpu_layers: 10, cpu_tensor: 'per_layer_token_embd.weight', ctx: 2048 },
 ];
 
 function portOpen() {
