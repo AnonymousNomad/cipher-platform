@@ -11,6 +11,7 @@ import * as memory from './memory.mjs';
 import * as pending from './pending.mjs';
 import * as goals from './goals.mjs';
 import * as modelSwap from './models/swap.mjs';
+import { pluginManager } from './plugins/manager.mjs';
 import * as journal from './journal.mjs';
 import * as tasks from './tasks.mjs';
 import {
@@ -498,6 +499,60 @@ async function api(req, res, url) {
     goals.startGoal(id);
     bus.publish({ type: 'goal', goal_id: id, phase: 'started', objective: goal.objective });
     return sendJson(res, 202, { goal: goals.getGoal(id), started: true });
+  }
+
+  // ---- PLUGINS --------------------------------------------------------------
+  // The free local extension surface. Listing and installing are ordinary
+  // operations; TRUSTING a plugin is an operator decision and cannot carry a
+  // standing grant, so it is taken through the operator route only.
+  if (p === '/api/plugins' && req.method === 'GET') {
+    const mgr = pluginManager();
+    await mgr.load();
+    return sendJson(res, 200, { plugins: mgr.list(), presets: mgr.presets() });
+  }
+  if (p === '/api/plugins/install' && req.method === 'POST') {
+    const body = await opBody(req);
+    try {
+      const mgr = pluginManager();
+      await mgr.load();
+      const list = await mgr.installBuiltIn(body?.id);
+      return sendJson(res, 200, { ok: true, plugins: list });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: String(e?.message || e) });
+    }
+  }
+  if (p === '/api/plugins/scaffold' && req.method === 'POST') {
+    const body = await opBody(req);
+    try {
+      const mgr = pluginManager();
+      await mgr.load();
+      const list = await mgr.scaffold(body?.id);
+      return sendJson(res, 200, { ok: true, plugins: list });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: String(e?.message || e) });
+    }
+  }
+  if (p === '/api/plugins/trust' && req.method === 'POST') {
+    const body = await opBody(req);
+    try {
+      const mgr = pluginManager();
+      await mgr.load();
+      const list = await mgr.setTrust(body?.id, body?.trusted === true);
+      return sendJson(res, 200, { ok: true, plugins: list });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: String(e?.message || e) });
+    }
+  }
+  if (p === '/api/plugins/execute' && req.method === 'POST') {
+    const body = await opBody(req);
+    try {
+      const mgr = pluginManager();
+      await mgr.load();
+      const result = await mgr.execute(body?.id, body?.payload || {}, { workspace: body?.workspace ?? null });
+      return sendJson(res, 200, { ok: true, result });
+    } catch (e) {
+      return sendJson(res, 400, { ok: false, error: String(e?.message || e) });
+    }
   }
 
   if (p === '/api/memory') {

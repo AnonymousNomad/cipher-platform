@@ -20,6 +20,7 @@ import { currentExecutionTrace, executeTracedTool, withExecutionTraceContext } f
 import { CIPHER_HOME, CIPHER_MISSION_ROOT } from '../config.mjs';
 import * as browser from '../capabilities/browser.mjs';
 import * as browserdev from '../capabilities/browser-dev.mjs';
+import * as plugins from '../plugins/manager.mjs';
 import { organs, tts } from '../engine/admission.mjs';
 import * as authority from '../authority.mjs';
 import * as assignmentGate from './v0/assignment.mjs';
@@ -317,6 +318,47 @@ const REGISTRY = {
   browser_close: {
     fn: () => browserdev.closeSession(),
     desc: 'Close the controlled browser session',
+    class: 1,
+  },
+
+  // ---- PLUGINS --------------------------------------------------------------
+  //
+  // The free local extension surface. A plugin is not trusted because it
+  // exists: it is trusted because the OPERATOR said so, and even then it
+  // runs inside Node's permission-model sandbox with exactly the grants its
+  // manifest declared.
+  //
+  // plugin_trust is class 2 on purpose: a trust decision must be made by the
+  // operator, one at a time. It cannot carry a standing grant, so the model
+  // can never grant a plugin permission.
+  plugin_list: {
+    fn: () => plugins.pluginManager().list().then((list) => ({ ok: true, result: { plugins: list } })),
+    desc: 'List the installed plugins and whether each is trusted',
+    class: 0,
+  },
+  plugin_presets: {
+    fn: () => plugins.pluginManager().presets().then((presets) => ({ ok: true, result: { presets } })),
+    desc: 'List the plugin presets available to install',
+    class: 0,
+  },
+  plugin_install: {
+    fn: (a) => plugins.pluginManager().installBuiltIn(a?.id).then((list) => ({ ok: true, result: { plugins: list } })),
+    desc: 'Install a built-in plugin into the local plugin folder. It still needs the operator\'s trust before it can run.',
+    class: 1,
+  },
+  plugin_scaffold: {
+    fn: (a) => plugins.pluginManager().scaffold(a?.id).then((list) => ({ ok: true, result: { plugins: list } })),
+    desc: 'Create a plugin folder from a preset template. It still needs the operator\'s trust before it can run.',
+    class: 1,
+  },
+  plugin_trust: {
+    fn: (a) => plugins.pluginManager().setTrust(a?.id, a?.trusted === true).then((list) => ({ ok: true, result: { plugins: list } })),
+    desc: 'Trust or untrust a plugin. The operator decides this one at a time.',
+    class: 2,
+  },
+  plugin_execute: {
+    fn: (a) => plugins.pluginManager().execute(a?.id, a?.payload || {}, { workspace: a?.workspace ?? null }),
+    desc: 'Run a trusted plugin inside its sandbox and return its JSON answer',
     class: 1,
   },
 
