@@ -44,6 +44,9 @@ function opts(extra = {}) {
     actor: 'test',
     maxTools: 2,
     record: () => ({ id: 'stub' }),
+    // A harness must not open approval requests in the operator's LIVE
+    // pending queue.
+    pendingQueue: false,
     ...extra,
   };
 }

@@ -28,5 +28,9 @@ export function ensureHome() {
 }
 
 export function homePath(...parts) {
-  return path.join(CIPHER_HOME, ...parts);
+  // The home is read at CALL time, not captured at import. A harness that
+  // redirects CIPHER_HOME must not write into the operator's LIVE state -
+  // and a daemon whose home is changed at runtime must follow it.
+  const home = process.env.CIPHER_HOME || CIPHER_HOME;
+  return path.join(home, ...parts);
 }

@@ -3773,7 +3773,8 @@ export async function residentTurn(message, opts = {}) {
     // capability and the exact arguments, so approving it runs what was
     // proposed and nothing else. Without this the operator has to re-type
     // the whole request to try again.
-    if (entry.error === 'AUTHORITY_REQUIRED' && !approvalsOpened.has(tool)) {
+    if (entry.error === 'AUTHORITY_REQUIRED' && !approvalsOpened.has(tool)
+      && opts.pendingQueue !== false) {
       // The operator's request needed this step: they named the capability,
       // or they named it in the message at all. A refusal of a tool the
       // MODEL chose on its own is a detour, not something to ask about.
