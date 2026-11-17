@@ -1,0 +1,248 @@
+// THE ROSTER - three models, three jobs, one 6 GB card.
+//
+// WHY THREE, AND WHY THESE THREE
+// ==============================
+// A single resident cannot be both fast and deep. Measured on this machine,
+// the resident (Gemma 4 E4B) is quick but unreliable at the thing the
+// operator actually needs: it writes to the wrong directory, repeats a tool
+// call until it gives up, and hands the problem back to a human. That is
+// exactly the failure the operator cannot afford.
+//
+// So the roster is split by JOB, not by version:
+//
+//   CIPHER    - the RESIDENT. Always loaded, answers instantly, owns the
+//               tool surface and the conversation. Never leaves.
+//   CIPHER DEEP - the REASONER. Loaded on demand for hard multi-step work
+//               (diagnose -> fix -> verify), architecture and planning.
+//   CIPHER FORGE - the BUILDER. Loaded on demand for writing and editing
+//               code, where a second family is an independent second opinion.
+//
+// THE HARD CONSTRAINT (measured, not assumed)
+// ==========================================
+// The Covert Engine admits exactly two model families. Its own binary says
+// it: "only the qualified families (qwen35, gemma4) are admitted", and the
+// string table in the shipped executable contains gemma4, qwen35, lfm2, lfm3
+// and nothing else that a candidate could use.
+//
+//   - North-Mini-Code-1.0-UD (cohere2moe, 10.48 GB, 500K ctx, MiniMax-Code
+//     lineage) is the most interesting model on this disk and CANNOT be
+//     served: "cohere2moe" is absent from the engine binary. It would need
+//     a llama.cpp architecture port, not a model swap.
+//   - Qwen2.5-Coder-3B (qwen2) is likewise absent, despite the model
+//     catalogue still listing it as covert-engine servable. That entry is
+//     stale and is corrected here.
+//
+// Only gemma4 and qwen35 models are offered. Everything else is refused with
+// a reason, before anything is loaded.
+//
+// THE CARD
+// ========
+// 6 GB of VRAM and 16 GB of RAM. ONE model is resident at a time. A swap is
+// therefore an ENGINE RELOAD, not an addition: the operator's daemon, the
+// authority, the memory and the UI all stay up; only the brain is replaced.
+//
+// The resident is deliberately small enough to leave headroom for the
+// operator's own applications. That is why the resident is the 4.97 GiB E4B
+// and not the 6.5 GiB official 12B.
+//
+// HONESTY RULE
+// ============
+// A tier is not "ready" because a file exists. `measured` is filled in by
+// the comparison battery (scripts/model-compare.mjs). A tier with no
+// measurement is reported as UNVERIFIED, and the UI says so.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { readCertificationRecord } from './certification.mjs';
+
+export const ROSTER_SCHEMA = 'cipher-model-roster/1';
+
+// The engine admits these families and refuses the rest.
+export const ADMITTED_ARCHITECTURES = ['gemma4', 'qwen35'];
+
+export const ROSTER = [
+  {
+    id: 'cipher',
+    label: 'Cipher',
+    tier: 'resident',
+    job: 'The resident. Every conversation, every ordinary tool call. It never leaves the card.',
+    file: 'E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf',
+    arch: 'gemma4',
+    params_label: 'E4B (7.5B total, effective 4B)',
+    quant: 'Q4_K_M',
+    bytes: 5335289696,
+    sha256: 'f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc',
+    licence: 'gemma-4 community licence (heretic uncensored derivative)',
+    placement: {
+      n_gpu_layers: 99,
+      cpu_tensor: 'per_layer_token_embd.weight',
+      ctx: 8192,
+      threads: 8,
+    },
+    // MEASURED on this machine, 2026-11-16/17:
+    measured: {
+      load_ms: 254477,
+      vram_mib: 2868,
+      cpu_mapped_mib: 2205,
+      note: 'the per-layer token embedding (2205 MiB) is pinned to the host so the transformer layers fit the 6 GB card',
+    },
+    certified: true,
+    verified_on: '2026-11-16',
+    role_note: 'uncensored by design: this is the operator\'s own machine and refusals are a cost, not a feature',
+  },
+  {
+    id: 'cipher-deep',
+    label: 'Cipher Deep',
+    tier: 'deep',
+    job: 'The reasoner. Loaded on demand for diagnose -> fix -> verify work, planning and architecture.',
+    file: 'E:/models/gemma4-12b/gemma4-v2-Q3_K_M.gguf',
+    arch: 'gemma4',
+    params_label: '12B (Fable5 x Composer 2.5 v2, tau2 3.5x)',
+    quant: 'Q3_K_M',
+    bytes: 6087086624,
+    sha256: null,
+    licence: 'Apache-2.0',
+    upstream: 'yuxinlu1/gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2-GGUF',
+    placement: {
+      n_gpu_layers: 99,
+      cpu_tensor: 'per_layer_token_embd.weight',
+      ctx: 8192,
+      threads: 8,
+    },
+    measured: null,
+    certified: false,
+    // Why this one: the author's card reports tau2-bench telecom rising from
+    // ~15% (base gemma-4-12B) to ~55% for this build, and describes the
+    // difference as "the base model tends to give up early and hands the
+    // problem off to a human; v2 keeps going". That is precisely the
+    // behaviour the operator is missing.
+    evidence: 'author-reported tau2-bench telecom ~55% vs ~15% for the base 12B; NOT yet measured locally',
+    role_note: 'the agentic tier - the one that keeps working instead of handing the problem back',
+  },
+  {
+    id: 'cipher-forge',
+    label: 'Cipher Forge',
+    tier: 'forge',
+    job: 'The builder and the second opinion. Loaded on demand for writing and editing code.',
+    file: 'E:/models/qwen3.5-4b/Qwen_Qwen3.5-4B-Q4_K_M.gguf',
+    arch: 'qwen35',
+    params_label: '4B',
+    quant: 'Q4_K_M',
+    bytes: 3013027808,
+    sha256: null,
+    licence: 'Apache-2.0',
+    upstream: 'Qwen/Qwen3.5-4B',
+    placement: {
+      n_gpu_layers: 99,
+      cpu_tensor: '',
+      ctx: 8192,
+      threads: 8,
+    },
+    measured: null,
+    certified: false,
+    evidence: 'Apache-2.0, 2.81 GB so it loads fast and leaves the card alone; a DIFFERENT family from the resident, which makes its judgement independent rather than self-consistent',
+    role_note: 'small, quick, independent - used to check the resident and the reasoner rather than to lead',
+  },
+];
+
+// Alternatives that are real files on this disk but are NOT roster entries.
+// They are listed so the operator can see what was considered and why it was
+// not chosen, instead of wondering whether it was forgotten.
+export const CONSIDERED = [
+  {
+    file: 'E:/models/north-mini-code/North-Mini-Code-1.0-UD-Q2_K_XL.gguf',
+    label: 'North-Mini-Code 1.0 UD',
+    arch: 'cohere2moe',
+    bytes: 10483793728,
+    excluded_because: 'the engine binary has no cohere2moe architecture - it cannot be served at all',
+    interesting_because: 'MiniMax-Code lineage, 500K context, 128-expert MoE, with its own battery-gated agent roadmap',
+  },
+  {
+    file: 'E:/models/gemma4-12b/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf',
+    label: 'Gemma 4 12B Uncensored (HauhauCS)',
+    arch: 'gemma4',
+    bytes: 4441902742,
+    excluded_because: 'a strong alternative for the DEEP tier, and smaller than it (4.14 GiB vs 5.28 GiB); it is a balanced merge of the BASE 12B, which the author card puts at ~15% on tau2, so it does not carry the agentic training',
+    interesting_because: 'uncensored, better quant, fits the card more easily - held as the fallback if the deep tier measures badly',
+  },
+  {
+    file: 'E:/models/gemma4-12b/gemma-4-12b-it-qat-q4_0.gguf',
+    label: 'Gemma 4 12B official Q4_0',
+    arch: 'gemma4',
+    bytes: 6975879296,
+    excluded_because: '6.50 GiB leaves no headroom on a 6 GB card alongside the operator\'s own applications',
+    interesting_because: 'the safety-aligned upstream of the deep tier',
+  },
+  {
+    file: 'E:/models/qwen25-coder-3b/Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf',
+    label: 'Qwen2.5-Coder 3B Instruct',
+    arch: 'qwen2',
+    bytes: 1929903360,
+    excluded_because: 'the engine binary has no qwen2 architecture; the model catalogue entry that claims it is covert-engine servable is STALE',
+    interesting_because: 'small and quick; the licence was also research-only, which is the wrong licence for the operator\'s commercial work',
+  },
+];
+
+/* -------------------------------------------------------------------------- */
+
+export function rosterEntry(id) {
+  return ROSTER.find((r) => r.id === id) || null;
+}
+
+export function fileExists(file) {
+  try { return fs.statSync(file).isFile(); } catch { return false; }
+}
+
+/**
+ * The admission check for a swap. Everything that can be proven BEFORE a
+ * 254-second model load is proven here, so a swap never fails halfway.
+ */
+export function admitTier(id) {
+  const tier = rosterEntry(id);
+  if (!tier) {
+    return { ok: false, error: 'UNKNOWN_TIER', detail: `no roster tier named "${id}"` };
+  }
+  if (!ADMITTED_ARCHITECTURES.includes(tier.arch)) {
+    return { ok: false, error: 'ARCHITECTURE_NOT_ADMITTED', detail: `the engine admits ${ADMITTED_ARCHITECTURES.join(' and ')} only; ${tier.arch} is not one of them` };
+  }
+  if (!fileExists(tier.file)) {
+    return { ok: false, error: 'MODEL_FILE_MISSING', detail: `not found: ${tier.file}` };
+  }
+  let size = 0;
+  try { size = fs.statSync(tier.file).size; } catch { /* handled below */ }
+  if (tier.bytes && size !== tier.bytes) {
+    return { ok: false, error: 'MODEL_SIZE_MISMATCH', detail: `expected ${tier.bytes} bytes, found ${size} - the file is incomplete or is not this artefact` };
+  }
+  return { ok: true, tier, size };
+}
+
+export function rosterView(activeId) {
+  // The verification label comes from the CERTIFICATION RECORD, not from a
+  // flag in this file. A tier that was measured and pinned is CERTIFIED; a
+  // tier nobody has measured is UNVERIFIED. The two must never disagree -
+  // and the record is the one that was written after the measurement.
+  const record = readCertificationRecord();
+  return ROSTER.map((t) => {
+    const present = fileExists(t.file);
+    let size = 0;
+    try { size = fs.statSync(t.file).size; } catch { /* not present */ }
+    const cert = record?.tiers?.[t.id] || null;
+    const battery = cert?.probes?.length
+      ? `${cert.probes.filter((p) => p.pass).length}/${cert.probes.length}`
+      : null;
+    let verification = 'UNVERIFIED';
+    if (cert?.verdict === 'CERTIFIED') verification = battery ? 'MEASURED' : 'CERTIFIED';
+    else if (t.certified && t.measured) verification = 'MEASURED';
+    return {
+      ...t,
+      present,
+      bytes_on_disk: size,
+      ready: present && (!t.bytes || size === t.bytes),
+      active: t.id === activeId,
+      verification,
+      battery,
+      certified_at: cert?.certified_at ?? null,
+      measured: cert?.probes ? cert.probes : t.measured,
+    };
+  });
+}

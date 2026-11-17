@@ -10,6 +10,7 @@ import {
   CERTIFIED_MODEL_SHA256,
   readCertification,
 } from './certified-identity.mjs';
+import { certifiedDigests } from '../models/certification.mjs';
 
 // Certified Engine identity gate.
 //
@@ -91,6 +92,9 @@ export async function verifyCertifiedEngine({ port = ENGINE_PORT } = {}) {
     binary_sha256_expected: CERTIFIED_BINARY_SHA256,
     certification: rec,
   };
+  // Which certified brain is answering - filled in when the loaded model's
+  // digest is verified against the pinned resident or the certified roster.
+  let modelTie = null;
 
   if (!readToken()) {
     return { ...base, reason: 'NO_TOKEN' };
@@ -115,12 +119,19 @@ export async function verifyCertifiedEngine({ port = ENGINE_PORT } = {}) {
   // otherwise a different brain could answer under the same engine identity.
   // /v1/system exposes only the file name, so the authoritative hash comes
   // from /v1/models.loaded.
+  //
+  // THE ROSTER. With more than one certified brain, the pin is a SET: the
+  // resident's own pinned digest, plus every digest that has been certified
+  // in the model certification record. The check is NOT looser - an
+  // uncertified artifact still fails - but a brain we certified by measurement
+  // is allowed to answer under Cipher's identity instead of being refused.
   let observedModelSha = null;
   let modelFileName = sys.body?.engine?.model ?? null;
-  if (CERTIFIED_MODEL_SHA256) {
+  const rosterDigests = certifiedDigests();
+  if (CERTIFIED_MODEL_SHA256 || rosterDigests.size > 0) {
     const m = await engineModels();
     const loaded = m?.ok ? m.body?.loaded ?? null : null;
-    observedModelSha = loaded?.sha256 || loaded?.model_sha256 || null;
+    observedModelSha = loaded?.sha256 || loaded?.model_sha256 || loaded?.artifact_sha256 || null;
     modelFileName = loaded?.file_name || modelFileName;
     if (!observedModelSha) {
       return {
@@ -131,7 +142,10 @@ export async function verifyCertifiedEngine({ port = ENGINE_PORT } = {}) {
         model_sha256_expected: CERTIFIED_MODEL_SHA256,
       };
     }
-    if (observedModelSha !== CERTIFIED_MODEL_SHA256) {
+    const observed = String(observedModelSha).toLowerCase();
+    const isResidentPin = Boolean(CERTIFIED_MODEL_SHA256) && observed === String(CERTIFIED_MODEL_SHA256).toLowerCase();
+    const rosterTier = rosterDigests.get(observed) || null;
+    if (!isResidentPin && !rosterTier) {
       return {
         ...base,
         reason: 'MODEL_HASH_MISMATCH',
@@ -139,8 +153,15 @@ export async function verifyCertifiedEngine({ port = ENGINE_PORT } = {}) {
         model: modelFileName,
         model_sha256_expected: CERTIFIED_MODEL_SHA256,
         model_sha256_observed: observedModelSha,
+        certified_roster_digests: [...rosterDigests.keys()],
       };
     }
+    // Which brain answered is part of the receipt, not an aside.
+    modelTie = {
+      tier_id: rosterTier?.tier_id ?? (isResidentPin ? 'cipher' : null),
+      label: rosterTier?.label ?? (isResidentPin ? 'Cipher (resident)' : null),
+      via: rosterTier ? 'CERTIFIED_ROSTER' : 'CERTIFIED_RESIDENT_PIN',
+    };
   }
 
   const pid = port ? await listenerPid(port) : null;
@@ -180,6 +201,8 @@ export async function verifyCertifiedEngine({ port = ENGINE_PORT } = {}) {
     model_file_name: modelFileName,
     model_sha256_expected: CERTIFIED_MODEL_SHA256,
     model_sha256_observed: observedModelSha,
+    model_tie: modelTie,
+    certified_roster_tiers: [...certifiedDigests().values()].map((t) => t.tier_id),
     session_phase: sys.body?.engine?.session_phase ?? null,
     device_canonicality: sys.body?.execution?.device?.canonicality ?? null,
     loopback_only: sys.body?.loopback_only ?? null,

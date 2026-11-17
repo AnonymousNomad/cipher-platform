@@ -14,6 +14,7 @@ import { probeBackend as probeBackendImpl, decideBoot } from './boot-guard.mjs';
 import { CIPHER_HOME, HOST, PORT } from './config.mjs';
 import { providerHealth, startProviderSupervisor, stopProviderSupervisor } from './engine/provider.mjs';
 import { buildRegistry } from './workshop/registry.mjs';
+import { applyPersistedSelection } from './models/swap.mjs';
 import { readHttpToken } from './http-credential.mjs';
 
 const args = new Set(process.argv.slice(2));
@@ -185,6 +186,21 @@ async function boot() {
   // The certified engine is Cipher's brain. The supervisor starts it and keeps
   // exactly one certified instance alive; it reports honestly when the brain
   // is not yet ready rather than pretending.
+  //
+  // The ROSTER's selection is applied BEFORE the supervisor starts anything,
+  // so the engine's FIRST load already uses the tier the operator chose.
+  // Otherwise every boot would load the resident and then immediately throw
+  // it away to load the chosen model - two 254-second loads instead of one.
+  try {
+    const selection = applyPersistedSelection();
+    if (selection.applied) {
+      record('boot', { roster_tier: selection.tier, roster_label: selection.label, roster_model: selection.model });
+    } else if (selection.reason && selection.requested && selection.requested !== 'cipher') {
+      record('boot', { roster_tier_fallback: selection.requested, reason: selection.reason, detail: selection.detail });
+    }
+  } catch (e) {
+    record('boot', { roster_selection_error: String(e?.message || e) });
+  }
   startProviderSupervisor();
 
   const h = await providerHealth();

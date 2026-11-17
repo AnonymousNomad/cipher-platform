@@ -3,9 +3,10 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import os from 'node:os';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHash } from 'node:crypto';
 import { ENGINE_HOST, ENGINE_PORT, ENGINE_TOKEN_FILE, CIPHER_HOME } from '../config.mjs';
 import { health } from './covert-client.mjs';
+import { CERTIFIED_BUILD_ID, CERTIFIED_BINARY_SHA256 } from './certified-identity.mjs';
 
 // Engine supervisor.
 //
@@ -74,6 +75,58 @@ export const ENGINE_LLAMA_DLL =
 
 export const ENGINE_CTX = String(process.env.COVERT_ENGINE_CTX || '8192');
 
+// ---- THE LIVE BINDING ------------------------------------------------------
+//
+// The engine's model, placement and context are NOT baked into this process.
+// They are a BINDING that can be replaced while the daemon stays up.
+//
+// This is what makes a three-model roster possible on one 6 GB card: the
+// daemon, the authority, the memory, the tool surface and the UI all survive
+// a model swap. Only the engine's brain is replaced.
+//
+// The values below are the CERTIFIED binding - the one that is proven to run
+// on this machine. A swap replaces them only after the roster has proved the
+// artefact exists, its architecture is admitted by the engine, and its
+// placement fits the card.
+const binding = {
+  exe: CERTIFIED_ENGINE_EXE,
+  model: CERTIFIED_ENGINE_MODEL,
+  template: CERTIFIED_ENGINE_TEMPLATE,
+  cpu_tensor: ENGINE_CPU_TENSOR,
+  llama_dll: ENGINE_LLAMA_DLL,
+  ctx: ENGINE_CTX,
+  n_gpu_layers: 99,
+  threads: 8,
+  tier_id: 'cipher',
+  tier_label: 'Cipher (resident)',
+};
+
+const BINDING_KEYS = ['exe', 'model', 'template', 'cpu_tensor', 'llama_dll', 'ctx', 'n_gpu_layers', 'threads', 'tier_id', 'tier_label'];
+
+export function currentBinding() {
+  return { ...binding };
+}
+
+/**
+ * Change the binding. This does NOT start anything: it only changes what the
+ * NEXT engine start will use. The swap path applies the patch and then asks
+ * the supervisor to recycle, so a half-applied binding never runs.
+ */
+export function applyBinding(patch = {}) {
+  const before = { ...binding };
+  for (const key of BINDING_KEYS) {
+    if (patch[key] === undefined || patch[key] === null) continue;
+    if (key === 'n_gpu_layers' || key === 'threads') {
+      const n = Number(patch[key]);
+      if (Number.isFinite(n) && n > 0) binding[key] = Math.floor(n);
+      continue;
+    }
+    const v = String(patch[key]).trim();
+    if (v) binding[key] = v;
+  }
+  return { before, after: { ...binding } };
+}
+
 const READY_TIMEOUT_MS = 120_000;
 const POLL_INTERVAL_MS = 4000;
 const RESTART_BACKOFF_MS = 15_000;
@@ -111,9 +164,9 @@ export function engineState() {
     //   'none'      — no engine observed
     ownership: 'none',
     adopted: false,
-    artifact: CERTIFIED_ENGINE_EXE,
-    model: CERTIFIED_ENGINE_MODEL,
-    ctx: ENGINE_CTX,
+    artifact: binding.exe,
+    model: binding.model,
+    ctx: String(binding.ctx),
     backend: 'covert-engine-lfm3-inprocess',
     endpoint: `http://${ENGINE_HOST}:${ENGINE_PORT}`,
     // The engine bearer token: where it lives, and whether THIS supervisor had
@@ -202,7 +255,7 @@ function verifyOwnership(record) {
   if (!image) {
     return { ok: false, reason: 'OWNED_PID_NOT_RESOLVABLE', detail: `pid ${record.pid} could not be resolved` };
   }
-  const expected = path.basename(String(record.exe || CERTIFIED_ENGINE_EXE)).toLowerCase();
+  const expected = path.basename(String(record.exe || binding.exe)).toLowerCase();
   if (expected && image.toLowerCase() !== expected) {
     return {
       ok: false,
@@ -251,7 +304,7 @@ export function ownershipDecision({ ownedPid = null, portOwner = null, engineRea
 
 function artifactPresent() {
   try {
-    return fs.existsSync(CERTIFIED_ENGINE_EXE);
+    return fs.existsSync(binding.exe);
   } catch {
     return false;
   }
@@ -325,7 +378,7 @@ async function probeEngine() {
 
 function startEngine() {
   if (!artifactPresent()) {
-    state = { ...state, reason: 'CERTIFIED_ARTIFACT_MISSING', last_error: `not found: ${CERTIFIED_ENGINE_EXE}` };
+    state = { ...state, reason: 'CERTIFIED_ARTIFACT_MISSING', last_error: `not found: ${binding.exe}` };
     return;
   }
   // The engine will not start without a bearer token, and Cipher owns that
@@ -341,21 +394,21 @@ function startEngine() {
     'serve',
     '--bind', ENGINE_HOST,
     '--port', String(ENGINE_PORT),
-    '--model', CERTIFIED_ENGINE_MODEL,
+    '--model', binding.model,
   ];
   // The template argument is OPTIONAL. "embedded" means the model uses the
   // chat template in its own GGUF, so no --template is passed at all. This is
   // the Qwen3.5 path: its GGUF carries the template, and that template carries
   // the thinking contract.
-  if (CERTIFIED_ENGINE_TEMPLATE !== 'embedded' && CERTIFIED_ENGINE_TEMPLATE !== '') {
-    args.push('--template', CERTIFIED_ENGINE_TEMPLATE);
+  if (binding.template !== 'embedded' && binding.template !== '') {
+    args.push('--template', binding.template);
   }
   args.push(
-    '--ctx', ENGINE_CTX,
-    '--threads', '8',
+    '--ctx', String(binding.ctx),
+    '--threads', String(binding.threads),
     '--chunk', '256',
     '--device', 'vulkan',
-    '--n-gpu-layers', '99',
+    '--n-gpu-layers', String(binding.n_gpu_layers),
     '--token-file', ENGINE_TOKEN_FILE,
   );
   // MODEL PLACEMENT (R5, 2026-11-16). Gemma 4 E4B carries a 262144-row
@@ -364,11 +417,11 @@ function startEngine() {
   // tensor to the host leaves 3.02 GB in VRAM and the model fits. The
   // admission gate charges the host-resident part, so the gate and the
   // loader cannot disagree.
-  const cpuTensor = ENGINE_CPU_TENSOR.trim();
+  const cpuTensor = binding.cpu_tensor.trim();
   if (cpuTensor) args.push('--cpu-tensor', cpuTensor);
   // The llama.cpp runtime library is named explicitly so the engine never has
   // to guess which copy beside it is the certified one.
-  const llamaDll = ENGINE_LLAMA_DLL.trim();
+  const llamaDll = binding.llama_dll.trim();
   if (llamaDll) args.push('--llama-dll', llamaDll);
   try {
     // The engine's own diagnostics are captured. A daemon that dies without
@@ -383,8 +436,8 @@ function startEngine() {
       logStream = null;
     }
 
-    child = spawn(CERTIFIED_ENGINE_EXE, args, {
-      cwd: path.dirname(CERTIFIED_ENGINE_EXE),
+    child = spawn(binding.exe, args, {
+      cwd: path.dirname(binding.exe),
       windowsHide: true,
       // Detached: the engine is a long-lived service, not a child of the
       // daemon's shell. If the daemon's own launcher is killed, the brain
@@ -401,7 +454,7 @@ function startEngine() {
     // Ownership record: the ONLY thing that can authorise a termination.
     owned = {
       pid: child.pid ?? null,
-      exe: CERTIFIED_ENGINE_EXE,
+      exe: binding.exe,
       image: '',
       created_at: '',
       started_at: new Date().toISOString(),
@@ -594,6 +647,100 @@ function schedule() {
 }
 
 /**
+ * VERIFIED ADOPTION.
+ *
+ * The engine is DETACHED: it survives a daemon restart. So after any restart
+ * the supervisor no longer owns the process that is holding the engine port,
+ * and a model swap would be refused forever - the platform could never change
+ * its own brain again without the operator manually killing it.
+ *
+ * The way out is not to weaken ownership. It is to PROVE ownership.
+ *
+ * Ownership of an inherited engine is established, not assumed, when:
+ *   1. the process holding the engine port resolves to a real executable,
+ *   2. the BYTES of that executable hash to the pinned certified SHA-256, and
+ *   3. the engine it is serving reports the pinned certified build id.
+ *
+ * Three independent facts, one of them a hash of the live process image. If
+ * any of them fails to verify, the termination is REFUSED - the same refusal
+ * as before. Nothing here weakens the rule that an unproven process is never
+ * killed; it adds a second, stronger way to earn the proof.
+ */
+function sha256FileSync(file) {
+  try {
+    const buf = fs.readFileSync(file);
+    return { ok: true, sha256: createHash('sha256').update(buf).digest('hex') };
+  } catch (err) {
+    return { ok: false, error: String(err?.message || err) };
+  }
+}
+
+function processPath(pid) {
+  try {
+    if (!fs.existsSync(POWERSHELL)) return '';
+    const r = spawnSync(
+      POWERSHELL,
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        `(Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}' | Select-Object -First 1 -ExpandProperty ExecutablePath)`,
+      ],
+      { windowsHide: true, encoding: 'utf8', timeout: 8000 },
+    );
+    if (r.status !== 0) return '';
+    return String(r.stdout || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+async function terminateVerifiedCertifiedEngine(reason) {
+  const pid = portOwnerPid();
+  if (!pid) return { ok: false, reason: 'LISTENER_UNRESOLVED', detail: 'no process holds the engine port' };
+  const exe = processPath(pid);
+  if (!exe) return { ok: false, reason: 'LISTENER_PATH_UNRESOLVED', pid };
+  const hashed = sha256FileSync(exe);
+  if (!hashed.ok) return { ok: false, reason: 'LISTENER_HASH_FAILED', detail: hashed.error, pid };
+  if (hashed.sha256 !== CERTIFIED_BINARY_SHA256) {
+    return {
+      ok: false,
+      reason: 'BINARY_HASH_MISMATCH',
+      detail: `the listener at ${exe} is not the certified binary`,
+      pid,
+    };
+  }
+  const probe = await probeEngine();
+  // probeEngine() returns the PARSED /v1/system body, not a wrapped result.
+  const buildId = probe?.system?.engine?.build_id
+    || probe?.system?.body?.engine?.build_id
+    || null;
+  if (!buildId || buildId !== CERTIFIED_BUILD_ID) {
+    return {
+      ok: false,
+      reason: 'BUILD_ID_MISMATCH',
+      detail: `the listener reports build id ${buildId || 'none'}`,
+      pid,
+    };
+  }
+  try {
+    const r = spawnSync('taskkill.exe', ['/PID', String(pid), '/T', '/F'], {
+      windowsHide: true,
+      stdio: 'ignore',
+      timeout: 8000,
+    });
+    if (r.status !== 0) {
+      return { ok: false, reason: 'KILL_FAILED', detail: `taskkill exited ${r.status}`, pid };
+    }
+    child = null;
+    owned = null;
+    return { ok: true, pid, via: reason, adopted: true, binary_sha256: hashed.sha256, build_id: buildId };
+  } catch (err) {
+    return { ok: false, reason: 'KILL_FAILED', detail: String(err?.message || err), pid };
+  }
+}
+
+/**
  * Terminate the engine THIS supervisor started, and only that one.
  *
  * The process identity is re-verified first. If the identity cannot be
@@ -604,8 +751,7 @@ function terminateOwnedEngine(reason) {
   const record = ownedEngine();
   if (!record) {
     return { ok: false, reason: 'NO_OWNED_ENGINE', detail: 'this supervisor has no live engine child' };
-  }
-  const check = verifyOwnership(record);
+  }  const check = verifyOwnership(record);
   if (!check.ok) {
     return { ok: false, reason: check.reason, detail: check.detail ?? null, pid: record.pid };
   }
@@ -624,6 +770,68 @@ function terminateOwnedEngine(reason) {
   } catch (err) {
     return { ok: false, reason: 'KILL_FAILED', detail: String(err?.message || err), pid: record.pid };
   }
+}
+
+/**
+ * Replace the engine's BRAIN without taking the daemon down.
+ *
+ * This is the operation that makes a model roster possible. The daemon, the
+ * authority, the memory, the tool surface and the operator's UI all keep
+ * running; only the engine is recycled and restarted with the new binding.
+ *
+ * The swap is deliberately NOT atomic-and-silent: it reports what it changed,
+ * whether the old engine was actually terminated, and the binding the next
+ * engine will use. A refusal (an engine this supervisor does not own) is
+ * reported as a refusal and the binding is rolled back, because running with
+ * a binding that was never applied is worse than not swapping at all.
+ */
+export async function reloadEngine(patch = {}) {
+  const applied = applyBinding(patch);
+  let kill = recycleEngine('MODEL_SWAP');
+  let via = 'OWNED_CHILD';
+  if (!kill.ok && kill.reason === 'NO_OWNED_ENGINE') {
+    // The engine is detached and outlived a daemon restart. Ownership can be
+    // PROVEN instead of inherited - see terminateVerifiedCertifiedEngine.
+    const adopted = await terminateVerifiedCertifiedEngine('MODEL_SWAP_ADOPTED');
+    if (adopted.ok) {
+      kill = adopted;
+      via = 'VERIFIED_ADOPTION';
+    } else {
+      kill = { ...adopted, reason: `${adopted.reason} (and it could not be proven certified)` };
+    }
+  }
+  if (!kill.ok) {
+    // Roll the binding back: the engine that is still running was started
+    // with the old one, so the binding must describe what is actually live.
+    const rolled = applyBinding(applied.before);
+    state = {
+      ...state,
+      reason: `MODEL_SWAP_REFUSED — ${kill.reason}: the running engine was not started by this supervisor`,
+      last_error: kill.detail ?? null,
+    };
+    return {
+      ok: false,
+      reason: kill.reason,
+      detail: kill.detail ?? null,
+      binding: rolled.after,
+      rolled_back: true,
+    };
+  }
+  state = {
+    ...state,
+    reason: 'MODEL_SWAP - the engine is reloading with the new binding',
+    tier: binding.tier_id,
+    tier_label: binding.tier_label,
+  };
+  schedule();
+  return {
+    ok: true,
+    binding: applied.after,
+    previous: applied.before,
+    terminated_pid: kill.pid ?? null,
+    terminated_via: via,
+    note: 'the engine is reloading; the daemon and the operator UI are unaffected',
+  };
 }
 
 /**

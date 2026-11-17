@@ -71,7 +71,19 @@
           <span class="eyebrow" id="chat-eyebrow">CONVERSATION / LIVE LOCAL SERVICE</span>
           <h1 id="chat-title">Cipher <em>conversation</em></h1>
         </div>
-        <div class="chat-pills" id="chat-pills"><span class="pill">SESSION <b id="cipher-auth-state">CHECKING</b></span><button class="thinking-control" type="button" id="thinking-toggle" disabled aria-pressed="false" title="Querying model thinking support">THINKING STATUS</button><span class="pill">MODEL <b id="cipher-model-name">UNVERIFIED</b></span><span class="pill reason-availability" id="thinking-status" title="Reasoning summaries depend on model support">CHECKING REASONING</span></div>
+        <div class="chat-pills" id="chat-pills"><span class="pill">SESSION <b id="cipher-auth-state">CHECKING</b></span><button class="thinking-control" type="button" id="thinking-toggle" disabled aria-pressed="false" title="Querying model thinking support">THINKING STATUS</button><button type="button" class="pill model-pill" id="model-picker-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="model-picker" title="Choose which brain answers">MODEL <b id="cipher-model-name">UNVERIFIED</b><span class="chev" aria-hidden="true">&#9662;</span></button><span class="pill reason-availability" id="thinking-status" title="Reasoning summaries depend on model support">CHECKING REASONING</span></div>
+        <div class="model-picker" id="model-picker" role="dialog" aria-label="Model roster" hidden>
+          <div class="model-picker-head">
+            <span class="eyebrow">MODEL ROSTER / ONE CARD, THREE JOBS</span>
+            <button type="button" class="model-picker-close" id="model-picker-close" aria-label="Close the model roster">&#10005;</button>
+          </div>
+          <p class="model-picker-note" id="model-picker-note">One model is resident at a time. Swapping replaces the engine's brain; the daemon, the authority, the memory and this screen all stay up.</p>
+          <div class="model-list" id="model-list"></div>
+          <details class="model-considered" id="model-considered-wrap">
+            <summary>MODELS CONSIDERED AND NOT OFFERED</summary>
+            <div id="model-considered"></div>
+          </details>
+        </div>
       </div>
 
       <div class="thread-viewport" id="thread-viewport">

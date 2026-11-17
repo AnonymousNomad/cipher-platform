@@ -9,6 +9,8 @@ import { gamesCatalog, gamesAdapter } from './games/catalog.mjs';
 import { loadIdentity, updateIdentity } from './identity.mjs';
 import * as memory from './memory.mjs';
 import * as pending from './pending.mjs';
+import * as goals from './goals.mjs';
+import * as modelSwap from './models/swap.mjs';
 import * as journal from './journal.mjs';
 import * as tasks from './tasks.mjs';
 import {
@@ -362,6 +364,22 @@ async function api(req, res, url) {
     }
   }
 
+  // ---------------------------------------------------------- the roster
+  // Three models, three jobs, one card. A swap replaces the engine's brain
+  // and leaves the daemon, the authority, the memory and the UI running.
+  if (p === '/api/models' && req.method === 'GET') {
+    return sendJson(res, 200, modelSwap.modelRosterStatus());
+  }
+  if (p === '/api/models/swap' && req.method === 'POST') {
+    const body = await opBody(req);
+    const result = await modelSwap.swapToTier(body?.tier_id || body?.id, { actor: body?.actor || 'operator' });
+    if (!result.ok) {
+      return sendJson(res, 400, { ok: false, error: result.error, detail: result.detail ?? null });
+    }
+    bus.publish({ type: 'model', phase: 'swapping', tier: result.tier.id, label: result.tier.label });
+    return sendJson(res, 202, { ok: true, ...result });
+  }
+
   // ------------------------------------------------------ Cyber SOP Harness
   // Inspection only. No SOP/tool execution, no target contact, no harness
   // secret/data import. The execute route exists solely to refuse truthfully.
@@ -412,6 +430,8 @@ async function api(req, res, url) {
       decision: body?.decision, by: body?.by || 'operator',
       reason: body?.reason ?? null, answer: body?.answer ?? null,
     });
+    return sendJson(res, 200, { pending: rec });
+  }
   if (p === '/api/pending/execute' && req.method === 'POST') {
     const body = await readBody(req);
     const rec = pending.getPending(body?.id);
@@ -426,7 +446,58 @@ async function api(req, res, url) {
     return sendJson(res, 200, { pending: pending.getPending(rec.id), result });
   }
 
-    return sendJson(res, 200, { pending: rec });
+  // GOAL MODE - set an objective and Cipher keeps working until it is met.
+  // The goal is verified against the filesystem and the evidence ledger, not
+  // against the model's claim that it is finished.
+  if (p === '/api/goals') {
+    if (req.method === 'GET') {
+      const status = q.get('status') || 'all';
+      const list = goals.listGoals({ status, limit: Number(q.get('limit')) || 50 });
+      return sendJson(res, 200, { count: list.length, goals: list });
+    }
+    if (req.method === 'POST') {
+      const body = await opBody(req);
+      try {
+        const goal = goals.createGoal({
+          objective: body?.objective,
+          acceptance: Array.isArray(body?.acceptance) ? body.acceptance : [],
+          workspace: body?.workspace || null,
+          budget: body?.budget || {},
+          title: body?.title || null,
+        });
+        bus.publish({ type: 'goal', goal_id: goal.id, phase: 'created', objective: goal.objective });
+        return sendJson(res, 201, { goal });
+      } catch (e) {
+        return sendJson(res, 400, { error: e.code || 'GOAL_CREATE_FAILED', message: String(e.message || e) });
+      }
+    }
+  }
+  if (p.startsWith('/api/goals/') && req.method === 'GET') {
+    const id = decodeURIComponent(p.slice('/api/goals/'.length).split('/')[0]);
+    const goal = goals.getGoal(id);
+    if (!goal) return sendJson(res, 404, { error: 'GOAL_NOT_FOUND' });
+    return sendJson(res, 200, { goal });
+  }
+  if (p.startsWith('/api/goals/') && p.endsWith('/stop') && req.method === 'POST') {
+    const id = decodeURIComponent(p.slice('/api/goals/'.length, -'/stop'.length));
+    try {
+      const goal = goals.stopGoal(id, { reason: 'stopped by operator' });
+      bus.publish({ type: 'goal', goal_id: id, phase: 'stopped' });
+      return sendJson(res, 200, { goal });
+    } catch (e) {
+      return sendJson(res, 404, { error: e.code || 'GOAL_NOT_FOUND' });
+    }
+  }
+  if (p.startsWith('/api/goals/') && p.endsWith('/run') && req.method === 'POST') {
+    const id = decodeURIComponent(p.slice('/api/goals/'.length, -'/run'.length));
+    const goal = goals.getGoal(id);
+    if (!goal) return sendJson(res, 404, { error: 'GOAL_NOT_FOUND' });
+    if (goal.status === 'running') return sendJson(res, 200, { goal, already_running: true });
+    // The loop runs in the BACKGROUND: the operator gets an answer now and
+    // watches the goal progress instead of holding a request open for 30 min.
+    goals.startGoal(id);
+    bus.publish({ type: 'goal', goal_id: id, phase: 'started', objective: goal.objective });
+    return sendJson(res, 202, { goal: goals.getGoal(id), started: true });
   }
 
   if (p === '/api/memory') {

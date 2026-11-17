@@ -4,6 +4,7 @@
  * Thinking is a published execution trace or user-facing summary ONLY.
  */
 import { jget, jpost, authenticatedFetch, openEventStream } from './http-client.js';
+import { initModelPicker, setModelPickerCsrf } from './cipher-models.js';
 
 const $=selector=>document.querySelector(selector);
 const thread=$('#thread'),viewport=$('#thread-viewport'),input=$('#composer-input');
@@ -220,6 +221,9 @@ async function connectSession(){
     const session=await jget('/api/session');
     if(!session?.authenticated||session?.role!=='operator'||!session?.csrf)throw new Error('OPERATOR_SESSION_REQUIRED');
     csrf=session.csrf;authorized=true;setConnection('LIVE · LOCAL CIPHER',true);
+    // The model roster picker is part of the conversation surface: it needs
+    // the operator's CSRF before it may ask the daemon to change the brain.
+    setModelPickerCsrf(session.csrf);
     await loadHistory();
     await loadState();
     await refreshThinking();
@@ -351,4 +355,5 @@ window.__cipherChat={
   setDraft:value=>{input.value=String(value);autosize();updateControls();saveDraft();}
 };
 restoreDraft();updateControls();
+initModelPicker({ csrfToken: csrf });
 void connectSession();
