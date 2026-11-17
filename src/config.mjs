@@ -28,6 +28,13 @@ function readEditionMarker() {
   }
 }
 const REQUESTED_EDITION = String(process.env.CIPHER_EDITION || readEditionMarker() || 'operator').toLowerCase();
+// Production identity and the lean projection are the DEFAULTS, not
+// launcher-only settings: the documented `npm start` path used to run
+// the actor as glm-zcode with a full projection, and the resident
+// behaved materially worse under it.
+export const CIPHER_PRODUCTION = String(process.env.CIPHER_PRODUCTION || '1');
+export const CIPHER_LEAN_PROJECTION = String(process.env.CIPHER_LEAN_PROJECTION || '1');
+
 export const CIPHER_EDITION = ['operator', 'barry'].includes(REQUESTED_EDITION) ? REQUESTED_EDITION : 'operator';
 export const CIPHER_COLLABORATOR_ID =
   process.env.CIPHER_COLLABORATOR_ID || (CIPHER_EDITION === 'barry' ? 'barry' : 'operator');

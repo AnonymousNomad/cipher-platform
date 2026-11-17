@@ -79,7 +79,11 @@ export const CERTIFIED_ARTIFACT =
 // its SHA-256 so a model swap cannot pass as the same brain. Unset means "no
 // model pin" (the runtime gate still applies).
 export const CERTIFIED_MODEL_SHA256 =
-  process.env.CIPHER_MODEL_SHA256 || null;
+  process.env.CIPHER_MODEL_SHA256 ||
+  // The default is the certified resident's own digest. With it null, the
+  // documented `npm start` path serves a model the gate cannot verify, and
+  // the resident runs uncertified - which is exactly what happened.
+  'f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc';
 
 // The closure token the certification record carries. Recorded in receipts so
 // a receipt states WHICH certified basis it was taken under.

@@ -37,7 +37,7 @@ import { health } from './covert-client.mjs';
 
 export const CERTIFIED_ENGINE_EXE =
   process.env.COVERT_ENGINE_EXE ||
-  'E:\\covert-engine-qwen35-runtime\\covert-engine-lfm3.exe';
+  'E:\\covert-engine-gemma4-runtime\\covert-engine-lfm3.exe';
 
 // Production Resident binding (R3o): Qwen3.5-4B-Q4_K_M through the Covert
 // Engine in-process runtime. The Engine owns model load, context, sampling and
@@ -45,7 +45,7 @@ export const CERTIFIED_ENGINE_EXE =
 // Model SHA-256: 13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983
 export const CERTIFIED_ENGINE_MODEL =
   process.env.COVERT_ENGINE_MODEL ||
-  'E:/models/qwen3.5-4b/Qwen_Qwen3.5-4B-Q4_K_M.gguf';
+  'E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf';
 
 // The chat template is OPTIONAL. The literal value "embedded" means: pass no
 // --template at all, so the Engine uses the chat template in the model's own
@@ -64,6 +64,14 @@ export const CERTIFIED_ENGINE_TEMPLATE =
 // hard CONTEXT_EXCEEDED before the model could answer. 8192 costs ~100 MB of
 // KV for the 1.2B incumbent and leaves room for the tool loop. Overridable so
 // a constrained host can fall back without a code edit.
+// The placement and the runtime library are part of the binding, not
+// optional extras: without them `npm start` puts a 4.97 GiB model on a
+// 6 GB card with no headroom, and the engine cannot find its own dll.
+export const ENGINE_CPU_TENSOR =
+  String(process.env.COVERT_ENGINE_CPU_TENSOR || 'per_layer_token_embd.weight');
+export const ENGINE_LLAMA_DLL =
+  String(process.env.COVERT_ENGINE_LLAMA_DLL || 'E:\\covert-engine-gemma4-runtime\\llama.dll');
+
 export const ENGINE_CTX = String(process.env.COVERT_ENGINE_CTX || '8192');
 
 const READY_TIMEOUT_MS = 120_000;
@@ -356,11 +364,11 @@ function startEngine() {
   // tensor to the host leaves 3.02 GB in VRAM and the model fits. The
   // admission gate charges the host-resident part, so the gate and the
   // loader cannot disagree.
-  const cpuTensor = String(process.env.COVERT_ENGINE_CPU_TENSOR || '').trim();
+  const cpuTensor = ENGINE_CPU_TENSOR.trim();
   if (cpuTensor) args.push('--cpu-tensor', cpuTensor);
   // The llama.cpp runtime library is named explicitly so the engine never has
   // to guess which copy beside it is the certified one.
-  const llamaDll = String(process.env.COVERT_ENGINE_LLAMA_DLL || '').trim();
+  const llamaDll = ENGINE_LLAMA_DLL.trim();
   if (llamaDll) args.push('--llama-dll', llamaDll);
   try {
     // The engine's own diagnostics are captured. A daemon that dies without

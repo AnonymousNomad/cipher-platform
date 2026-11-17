@@ -17,7 +17,7 @@ import * as discord from '../capabilities/discord.mjs';
 import * as adb from '../capabilities/adb.mjs';
 import * as godot from './caps/godot.mjs';
 import { currentExecutionTrace, executeTracedTool, withExecutionTraceContext } from '../execution-trace.mjs';
-import { CIPHER_HOME } from '../config.mjs';
+import { CIPHER_HOME, CIPHER_MISSION_ROOT } from '../config.mjs';
 import * as browser from '../capabilities/browser.mjs';
 import * as browserdev from '../capabilities/browser-dev.mjs';
 import { organs, tts } from '../engine/admission.mjs';
@@ -264,7 +264,11 @@ const REGISTRY = {
 
   fs_read: {
     fn: (a) => {
-      const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+      // Cipher owns TWO areas: its durable home and its mission workspace.
+// A run scope lives in the mission root, so a capability rooted at the
+// home alone cannot write into it - which is where the acceptance
+// battery builds. Both are Cipher's own, so both are allowed.
+const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME, CIPHER_MISSION_ROOT];
       return v0fs.read({ roots, path: a?.path, maxBytes: a?.maxBytes, rejectSymlinks: a?.rejectSymlinks === true });
     },
     desc: 'Read a file or list a folder inside the Cipher home',
@@ -285,7 +289,11 @@ const REGISTRY = {
     //     only the bytes it names, refuses to guess, and returns a diff. ---
     fs_patch: {
       fn: (a) => {
-        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        // Cipher owns TWO areas: its durable home and its mission workspace.
+// A run scope lives in the mission root, so a capability rooted at the
+// home alone cannot write into it - which is where the acceptance
+// battery builds. Both are Cipher's own, so both are allowed.
+const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME, CIPHER_MISSION_ROOT];
         return v0patch.applyEdits({ roots, path: a?.path, edits: a?.edits, expected_sha256: a?.expected_sha256, dryRun: a?.dryRun === true });
       },
       desc: 'Apply EXACT-CONTEXT edits to a file (atomic, all-or-nothing, refuses ambiguity, returns a diff)',
@@ -293,7 +301,11 @@ const REGISTRY = {
     },
     fs_create: {
       fn: (a) => {
-        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        // Cipher owns TWO areas: its durable home and its mission workspace.
+// A run scope lives in the mission root, so a capability rooted at the
+// home alone cannot write into it - which is where the acceptance
+// battery builds. Both are Cipher's own, so both are allowed.
+const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME, CIPHER_MISSION_ROOT];
         return v0patch.createFile({ roots, path: a?.path, text: a?.text ?? a?.content ?? '' });
       },
       desc: 'Create a NEW file inside allowed roots (never overwrites an existing one)',
@@ -301,7 +313,11 @@ const REGISTRY = {
     },
     fs_search: {
       fn: (a) => {
-        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        // Cipher owns TWO areas: its durable home and its mission workspace.
+// A run scope lives in the mission root, so a capability rooted at the
+// home alone cannot write into it - which is where the acceptance
+// battery builds. Both are Cipher's own, so both are allowed.
+const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME, CIPHER_MISSION_ROOT];
         return v0search.search({ roots, root: a?.root, pattern: a?.pattern, regex: a?.regex === true, caseSensitive: a?.caseSensitive === true, maxResults: a?.maxResults, glob: a?.glob, include_generated: a?.include_generated === true });
       },
       desc: 'Search file CONTENTS inside allowed roots (literal or regex, bounded)',
@@ -311,7 +327,11 @@ const REGISTRY = {
     //      only purge is irreversible, and it is class 2. ----
     fs_move: {
       fn: (a) => {
-        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        // Cipher owns TWO areas: its durable home and its mission workspace.
+// A run scope lives in the mission root, so a capability rooted at the
+// home alone cannot write into it - which is where the acceptance
+// battery builds. Both are Cipher's own, so both are allowed.
+const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME, CIPHER_MISSION_ROOT];
         return v0fsops.move({ roots, from: a?.from ?? a?.path, to: a?.to, overwrite: a?.overwrite === true });
       },
       desc: 'Move a file inside allowed roots (reports sha256 before and after)',
@@ -319,7 +339,11 @@ const REGISTRY = {
     },
     fs_quarantine: {
       fn: (a) => {
-        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        // Cipher owns TWO areas: its durable home and its mission workspace.
+// A run scope lives in the mission root, so a capability rooted at the
+// home alone cannot write into it - which is where the acceptance
+// battery builds. Both are Cipher's own, so both are allowed.
+const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME, CIPHER_MISSION_ROOT];
         return v0fsops.quarantine({ roots, path: a?.path, reason: a?.reason ?? null, label: a?.label ?? null });
       },
       desc: 'Move a file to quarantine - NEVER deletes it, and returns how to restore it',
@@ -327,7 +351,11 @@ const REGISTRY = {
     },
     fs_restore: {
       fn: (a) => {
-        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        // Cipher owns TWO areas: its durable home and its mission workspace.
+// A run scope lives in the mission root, so a capability rooted at the
+// home alone cannot write into it - which is where the acceptance
+// battery builds. Both are Cipher's own, so both are allowed.
+const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME, CIPHER_MISSION_ROOT];
         return v0fsops.restore({ roots, id: a?.id ?? null, quarantinePath: a?.quarantine_path ?? null, to: a?.to ?? null });
       },
       desc: 'Restore a quarantined file to where it came from',
@@ -335,7 +363,11 @@ const REGISTRY = {
     },
     fs_quarantine_list: {
       fn: (a) => {
-        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        // Cipher owns TWO areas: its durable home and its mission workspace.
+// A run scope lives in the mission root, so a capability rooted at the
+// home alone cannot write into it - which is where the acceptance
+// battery builds. Both are Cipher's own, so both are allowed.
+const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME, CIPHER_MISSION_ROOT];
         return v0fsops.listQuarantine({ roots });
       },
       desc: 'List every quarantined file and how to restore it',
@@ -343,7 +375,11 @@ const REGISTRY = {
     },
     fs_purge: {
       fn: (a) => {
-        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        // Cipher owns TWO areas: its durable home and its mission workspace.
+// A run scope lives in the mission root, so a capability rooted at the
+// home alone cannot write into it - which is where the acceptance
+// battery builds. Both are Cipher's own, so both are allowed.
+const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME, CIPHER_MISSION_ROOT];
         return v0fsops.purge({ roots, id: a?.id ?? null, quarantinePath: a?.quarantine_path ?? null });
       },
       desc: 'IRREVERSIBLY delete a quarantined file (explicit approval required)',
@@ -352,7 +388,11 @@ const REGISTRY = {
 
     fs_find: {
       fn: (a) => {
-        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        // Cipher owns TWO areas: its durable home and its mission workspace.
+// A run scope lives in the mission root, so a capability rooted at the
+// home alone cannot write into it - which is where the acceptance
+// battery builds. Both are Cipher's own, so both are allowed.
+const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME, CIPHER_MISSION_ROOT];
         return v0search.findFiles({ roots, root: a?.root, pattern: a?.pattern, maxResults: a?.maxResults, include_generated: a?.include_generated === true });
       },
       desc: 'Find files by NAME inside allowed roots (glob)',
