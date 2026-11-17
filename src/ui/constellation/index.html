@@ -125,6 +125,11 @@
           <div class="resource-rows" id="resource-rows"></div>
         </section>
 
+      <section class="panel-block pending-block" aria-label="Waiting on the operator">
+        <div class="block-head"><span>WAITING ON YOU</span><span class="sim-tag" id="pending-count">NONE</span></div>
+        <div class="pending-list" id="pending-list"></div>
+      </section>
+
         <section class="panel-block work-block" id="work-block" hidden aria-label="Live work status">
         <div class="block-head"><span id="task-name">WORKSPACE / REGISTERED TASKS</span><span class="sim-tag">READ ONLY</span></div>
         <ol class="task-steps" id="task-steps" aria-label="Active task list"></ol>
@@ -224,6 +229,7 @@
 <noscript><p class="noscript-note">Cipher requires JavaScript to render the authenticated local application.</p></noscript>
 <script type="module" src="./cipher-chat.js"></script>
 <script type="module" src="./cipher-resources.js"></script>
+  <script type="module" src="./cipher-pending.js"></script>
   <script type="module" src="./cipher-shell.js"></script>
 </body>
 </html>

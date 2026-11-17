@@ -243,3 +243,28 @@ body[data-view="memory"][data-lens="closed"] .memory-lens{animation:none}
 /* the core is translucent so the field reads THROUGH it */
 .orb-visual canvas{opacity:.84}
 .orb-halo{opacity:.45}
+
+/* ---- PENDING: what is waiting on the operator ---- */
+.pending-block .block-head{margin-bottom:2px}
+.pending-list{display:flex;flex-direction:column;gap:6px}
+.pending-empty{font:8px var(--mono);letter-spacing:.16em;color:var(--faint);padding:8px 2px}
+.pending-item{border:1px solid rgba(100,205,224,.16);background:rgba(7,26,36,.5);padding:7px 8px}
+.pending-item[data-kind="approval"]{border-color:rgba(255,174,46,.28)}
+.pending-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.pending-kind{font:7px var(--mono);letter-spacing:.16em;color:var(--tone)}
+.pending-item[data-kind="approval"] .pending-kind{color:var(--warn)}
+.pending-cap{font:9px var(--mono);color:var(--ink)}
+.pending-run{font:7px var(--mono);color:var(--faint);margin-left:auto}
+.pending-q{font:11px/1.5 var(--sans);color:var(--body);margin-bottom:4px}
+.pending-args{font:8.5px var(--mono);color:var(--muted);margin-bottom:3px;word-break:break-word}
+.pending-reason{font:7.5px var(--mono);letter-spacing:.1em;color:var(--faint)}
+.pending-hint{font:7px var(--mono);letter-spacing:.12em;color:var(--faint);margin-top:5px}
+.pending-actions{display:flex;gap:6px;margin-top:7px}
+.pending-actions button{flex:1;background:transparent;border:1px solid var(--dimline);color:var(--body);
+  font:7.5px var(--mono);letter-spacing:.15em;padding:5px 0;cursor:pointer}
+.pending-yes{border-color:rgba(91,228,188,.45)!important;color:#8ff0c8!important}
+.pending-yes:hover{background:rgba(91,228,188,.14)!important}
+.pending-no{border-color:rgba(255,114,89,.4)!important;color:#ffb4a4!important}
+.pending-no:hover{background:rgba(255,114,89,.12)!important}
+.pending-note{font:7.5px var(--mono);letter-spacing:.1em;color:var(--ok);margin-top:5px}
+.pending-note.bad{color:var(--hot)}

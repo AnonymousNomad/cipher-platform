@@ -412,6 +412,20 @@ async function api(req, res, url) {
       decision: body?.decision, by: body?.by || 'operator',
       reason: body?.reason ?? null, answer: body?.answer ?? null,
     });
+  if (p === '/api/pending/execute' && req.method === 'POST') {
+    const body = await readBody(req);
+    const rec = pending.getPending(body?.id);
+    if (!rec) return sendJson(res, 404, { error: 'PENDING_NOT_FOUND' });
+    if (rec.kind !== 'approval' || !rec.capability) return sendJson(res, 400, { error: 'NOT_AN_APPROVAL' });
+    if (rec.status !== 'approved') return sendJson(res, 409, { error: 'NOT_APPROVED' });
+    // The capability and its arguments come from the PENDING RECORD,
+    // never from this request: the operator cannot inject either.
+    const { invokeOperatorApproved } = await import('./workstation/index.mjs');
+    const result = await invokeOperatorApproved(rec.capability, rec.args || {});
+    pending.decidePending(rec.id, { decision: 'approved', by: 'operator', result });
+    return sendJson(res, 200, { pending: pending.getPending(rec.id), result });
+  }
+
     return sendJson(res, 200, { pending: rec });
   }
 

@@ -29,6 +29,7 @@ import * as v0fs from './v0/fs.mjs';
 import * as v0patch from './v0/patch.mjs';
 import * as v0search from './v0/search.mjs';
 import * as v0git from './v0/git.mjs';
+import * as v0gitw from './v0/git-write.mjs';
 import * as v0build from './v0/build.mjs';
 import * as v0runtime from './v0/runtime.mjs';
 import { inspectApplication } from './v0/application-diagnostics.mjs';
@@ -320,6 +321,25 @@ const REGISTRY = {
   git_status: { fn: (a) => v0git.status(a || {}), desc: 'Real repo HEAD/branch/status/remote', class: 0 },
   git_diff: { fn: (a) => v0git.diff(a || {}), desc: 'Repo diff (optionally staged / a single path)', class: 0 },
   git_log: { fn: (a) => v0git.log(a || {}), desc: 'Recent commit history', class: 0 },
+    // ---- the git WRITE surface: branch, switch, push, pull, stash, cherry-pick,
+    //      revert, worktrees, and a reviewable one-path diff. ----
+    git_branch: { fn: (a) => (a?.create ? v0gitw.createBranch(a) : v0gitw.branch(a)), desc: 'List branches, or create one', class: 1 },
+    git_checkout: { fn: (a) => v0gitw.checkout(a), desc: 'Switch branch or commit (git refuses a dirty tree unless forced)', class: 2 },
+    git_push: { fn: (a) => v0gitw.push(a), desc: 'Push to the remote (never force unless asked)', class: 2 },
+    git_pull: { fn: (a) => v0gitw.pull(a), desc: 'Pull (fast-forward only unless merge is asked for)', class: 2 },
+    git_fetch: { fn: (a) => v0gitw.fetch(a), desc: 'Fetch remote refs (prune optional)', class: 1 },
+    git_stash: { fn: (a) => v0gitw.stash(a), desc: 'Stash list/push/pop/drop', class: 1 },
+    git_cherry_pick: { fn: (a) => v0gitw.cherryPick(a), desc: 'Cherry-pick commits', class: 2 },
+    git_revert: { fn: (a) => v0gitw.revert(a), desc: 'Revert a commit (no editor)', class: 2 },
+    git_worktree: { fn: (a) => v0gitw.worktree(a), desc: 'List / add / remove a git worktree', class: 1 },
+    git_diff_path: { fn: (a) => v0gitw.diffPath(a), desc: 'Reviewable unified diff for ONE path', class: 0 },
+    // ---- implemented but previously UNREGISTERED: these four existed and were
+    //      never reachable from the model. ----
+    git_worktree_list: { fn: (a) => v0git.worktrees(a || {}), desc: 'List this repo\'s worktrees', class: 0 },
+    git_upstream: { fn: (a) => v0git.upstream(a || {}), desc: 'The configured upstream for a branch', class: 0 },
+    git_secret_scan: { fn: (a) => v0git.trackedSecretFiles(a || {}), desc: 'Scan TRACKED files for secret-shaped content', class: 0 },
+    git_status_fast: { fn: (a) => v0git.statusFast(a || {}), desc: 'Fast repo status (bounded)', class: 0 },
+
   git_commit: { fn: (a) => v0git.commit(a || {}), desc: 'Stage paths and commit', class: 2 },
 
   build_execute: { fn: (a) => v0build.build(a || {}), desc: 'Run the project build (cargo/npm/gradle/cmake) with parsed exit code', class: 1 },

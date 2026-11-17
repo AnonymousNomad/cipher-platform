@@ -29,6 +29,7 @@ export const TASK_PROFILES = {
   research: {
     label: 'research / writing',
     capabilities: [
+      'git_upstream', 'git_secret_scan', 'git_worktree_list', 'git_status_fast',
       // fs_read leads: it is the governed read that covers a file AND a folder
       // inside the Cipher home, which is what a research-over-local-artefacts
       // request actually needs. MEASURED (R3o, live Qwen3.5-4B): with the
@@ -48,6 +49,7 @@ export const TASK_PROFILES = {
   code: {
     label: 'code / build / repository',
     capabilities: [
+      'git_branch', 'git_checkout', 'git_push', 'git_pull', 'git_diff_path',
       'fs_read', 'fs_hash',
       'git_status', 'git_diff', 'git_log', 'project_detect',
       'terminal_environments', 'device_state', 'worker_mesh_state', 'authority_state',
@@ -67,6 +69,7 @@ export const TASK_PROFILES = {
   files: {
     label: 'documents / files',
     capabilities: [
+      'git_fetch', 'git_stash', 'git_worktree', 'git_cherry_pick', 'git_revert',
       'fs_patch', 'fs_create',
       // MEASURED (R3o): see the research profile - fs_read leads the READ line.
       'fs_read',
