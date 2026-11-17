@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { COVERT_VISION_EXE } from '../config.mjs';
+import { CERTIFIED_ENGINE_MODEL } from './supervisor.mjs';
 
 // Model admission. Cipher is ONE persistent system; the models are replaceable
 // organs (brain / eyes / ears+voice). This laptop cannot hold them all at once
@@ -15,26 +16,6 @@ function has(p) {
   } catch {
     return false;
   }
-}
-
-// Where candidate local model artifacts may live.
-const MODEL_DIRS = ['L:\\models', 'L:\\', 'E:\\models', 'E:\\CipherHome\\models'];
-
-function findModel(matchers) {
-  for (const dir of MODEL_DIRS) {
-    if (!has(dir)) continue;
-    let entries = [];
-    try {
-      entries = fs.readdirSync(dir);
-    } catch {
-      continue;
-    }
-    for (const name of entries) {
-      const lower = name.toLowerCase();
-      if (matchers.some((m) => lower.includes(m))) return `${dir}\\${name}`;
-    }
-  }
-  return null;
 }
 
 // The verified R1 vision organ (Stage 1 closure): InternVL3-2B Q4_K_M behind
@@ -63,7 +44,7 @@ export function tts() {
 }
 
 export function organs() {
-  const brainModel = findModel(['lfm2.5-2.6b', 'lfm2.5']);
+  const brainModel = String(CERTIFIED_ENGINE_MODEL || '').split(/[\\/]/).pop() || null;
   const audioRuntime = has('C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe');
   const whisperAdmitted = WHISPER_MODELS.some((p) => has(p));
 
@@ -85,9 +66,16 @@ export function organs() {
       };
 
   return {
-    brain: brainModel
-      ? { admitted: false, model: brainModel, reason: 'NO_BRAIN_SURFACE', note: 'Brain routed via certified Covert Engine post-B5 governed /v1/chat; inference via EngineHost::Chat. Covert Engine Resource Admission remains authoritative for inference runtime resources.' }
-      : { admitted: false, model: null, reason: 'NO_BRAIN_MODEL', note: 'No LFM2.5-2.6B GGUF found locally; Cipher still works via deterministic routing.' },
+    brain: {
+      // The certified Covert Engine owns resident-brain lifecycle and
+      // per-request admission. This synchronous inventory cannot assert live
+      // readiness; engine_inspect/providerHealth owns that truth.
+      admitted: null,
+      availability: brainModel ? 'ENGINE_MANAGED' : 'UNCONFIGURED',
+      model: brainModel,
+      reason: brainModel ? 'ENGINE_MANAGED_ADMISSION_NOT_EVALUATED' : 'ENGINE_MODEL_UNCONFIGURED',
+      note: 'The certified Covert Engine owns the resident model and enforces Resource Admission per request. Use engine_inspect for live model identity and readiness; this inventory does not claim inference is currently admitted.',
+    },
     vision,
     audio: {
       admitted: whisperAdmitted,
@@ -107,5 +95,8 @@ export function plan(need) {
   const o = organs();
   const target = o[need];
   if (!target) return { ok: false, error: 'UNKNOWN_ORGAN', need };
+  if (target.admitted === null && target.availability === 'ENGINE_MANAGED') {
+    return { ok: false, error: 'ENGINE_MANAGED_ADMISSION_REQUIRED', need, organ: target };
+  }
   return { ok: target.admitted, need, organ: target, evictable: ORGANS.filter((x) => x !== need) };
 }

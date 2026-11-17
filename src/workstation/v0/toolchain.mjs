@@ -461,8 +461,8 @@ export async function toolchainInventory({ fresh = false } = {}) {
 // ---- Tool-bus reconciliation ----------------------------------------------
 //
 // Maps capability families to the workstation REGISTRY entries that own them
-// (src/workstation/index.mjs) and classifies the wiring state. A family is
-// WORKING when its owning capabilities exist and its tool probe is AVAILABLE.
+// (src/workstation/index.mjs) and classifies wiring, not workflow qualification.
+// Neither a version probe nor adapter registration proves a working workflow.
 
 const FAMILY_MAP = [
   { family: 'filesystem.read', caps: ['fs_read', 'doc_read', 'workspace_read', 'scratchpad_read'], tools: [] },
@@ -501,31 +501,32 @@ export function reconcileToolBus(inventory, registeredCaps = []) {
   return {
     schema: 'cipher-toolbus-reconciliation/1',
     ts: NOW(),
+    inventory_available: !!inventory?.tools,
     families: FAMILY_MAP.map((f) => {
-      const toolStates = f.tools.map((t) => inventory.tools[t]?.availability ?? 'UNKNOWN');
+      const toolStates = f.tools.map((t) => inventory?.tools?.[t]?.availability ?? 'UNKNOWN');
       const toolsReady = f.tools.length > 0 && toolStates.every((s) => s === 'AVAILABLE');
-      const toolsMissing = f.tools.length > 0 && toolStates.some((s) => s === 'UNAVAILABLE' || s === 'UNKNOWN');
+      const missingCaps = f.caps.filter((c) => !capNames.has(c));
       let state;
       const capsRegistered = f.caps.length > 0 && f.caps.every((c) => capNames.has(c));
       if (!f.caps.length && !f.tools.length) state = 'MISSING';
-      else if (!f.caps.length && toolsReady) state = 'INSTALLED_NOT_REGISTERED';
-      else if (capsRegistered && f.tools.length && toolStates.every((st) => st === 'UNAVAILABLE' || st === 'UNKNOWN')) state = 'REGISTERED_BUT_BROKEN';
-      else if (toolsReady || f.tools.length === 0) state = 'WORKING';
-      else if (toolsMissing) state = 'PARTIAL';
-      else state = 'WORKING';
-      if (f.caps.length && !capsRegistered && !f.note) {
-        // registered under different names — record which are missing
-      }
+      else if (!capsRegistered) state = toolsReady ? 'INSTALLED_NOT_REGISTERED'
+        : f.caps.some((c) => capNames.has(c)) ? 'PARTIAL' : 'MISSING';
+      else if (!f.tools.length || toolsReady) state = 'REGISTERED_NOT_QUALIFIED';
+      else if (toolStates.some((s) => s === 'UNKNOWN')) state = 'UNKNOWN';
+      else if (toolStates.every((s) => s === 'UNAVAILABLE')) state = 'REGISTERED_BUT_BROKEN';
+      else state = 'PARTIAL';
       return {
         family: f.family,
         capabilities: f.caps,
         tools: f.tools,
         tool_states: Object.fromEntries(f.tools.map((t, i) => [t, toolStates[i]])),
         state,
+        qualification: 'NOT_EVALUATED',
+        missing_capabilities: missingCaps,
         caps_registered: f.caps.length ? f.caps.map((c) => capNames.has(c)) : null,
         note: f.note ?? null,
       };
     }),
-    classification_vocabulary: ['WORKING', 'PARTIAL', 'REGISTERED_BUT_BROKEN', 'INSTALLED_NOT_REGISTERED', 'MISSING', 'NOT_APPLICABLE'],
+    classification_vocabulary: ['REGISTERED_NOT_QUALIFIED', 'UNKNOWN', 'PARTIAL', 'REGISTERED_BUT_BROKEN', 'INSTALLED_NOT_REGISTERED', 'MISSING', 'NOT_APPLICABLE'],
   };
 }

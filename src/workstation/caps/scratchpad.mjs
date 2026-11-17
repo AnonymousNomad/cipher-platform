@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { homePath } from '../../home.mjs';
+import { CIPHER_HOME } from '../../config.mjs';
+import { assertHttpAuthToolAccess } from '../../http-credential.mjs';
 
 // Scratchpad: Cipher's working memory. Fast notes it can write and read back
 // between turns. Contained to CipherHome/scratchpad, size-capped, atomic.
@@ -22,6 +24,7 @@ function notePath(name) {
   const root = dir();
   const file = path.resolve(root, n);
   if (!file.startsWith(root + path.sep)) throw new Error('escapes scratchpad');
+  assertHttpAuthToolAccess(CIPHER_HOME, file);
   return file;
 }
 
@@ -42,6 +45,7 @@ function atomicWrite(file, text) {
 
 export function list() {
   const root = dir();
+  assertHttpAuthToolAccess(CIPHER_HOME, root);
   const entries = fs
     .readdirSync(root, { withFileTypes: true })
     .filter((e) => e.isFile() && !e.name.includes('.tmp-'))

@@ -99,9 +99,9 @@ export function subscribe(onEvent, onError) {
 
 // B5 governed resident inference adapter.
 // Wire contract (ARCH-B5): POST /v1/chat, body fields are exactly
-// `messages` (required), `max_tokens`, `model`, `namespace`. Unknown
-// top-level fields are refused with UNSUPPORTED_PARAMETER, so nothing else
-// is ever placed on the wire.
+// `messages` (required), `max_tokens`, `model`, `namespace`, `stream`,
+// `thinking`. Unknown top-level fields are refused with
+// UNSUPPORTED_PARAMETER, so nothing else is ever placed on the wire.
 //
 // Default budget: 256 tokens (the B5 default). On this CPU-canonical
 // runtime a 256-token completion measures ~26 s, so the request deadline
@@ -109,6 +109,186 @@ export function subscribe(onEvent, onError) {
 // reported as a TIMEOUT it never was. 60 s leaves honest headroom.
 const DEFAULT_MAX_TOKENS = 256;
 const DEFAULT_TIMEOUT_MS = 60_000;
+
+// R3s: the Engine can stream its answer as Server-Sent Events.
+//
+// The client asks the Engine whether it supports streaming BEFORE sending
+// `stream: true`. The Engine's wire contract REFUSES unknown top-level
+// fields, so a client that guessed would be refused - and, worse, a client
+// that guessed wrong would be the reason the contract got loosened. The
+// capability is read from GET /v1/system, which is the Engine's own
+// statement about itself.
+//
+// The probe result is cached briefly: it changes only when the Engine is
+// replaced, and a probe per request would add a round trip to every turn.
+const STREAM_CAPABILITY_TTL_MS = 60_000;
+let systemCapabilities = { value: null, checkedAt: 0 };
+
+async function engineCapabilities() {
+  const now = Date.now();
+  if (systemCapabilities.value && now - systemCapabilities.checkedAt < STREAM_CAPABILITY_TTL_MS) {
+    return systemCapabilities.value;
+  }
+  const tk = readToken();
+  if (!tk) return {};
+  let value = {};
+  try {
+    const res = await fetch(`${BASE}/v1/system`, { headers: { Authorization: `Bearer ${tk}` } });
+    if (res.ok) {
+      const j = await res.json();
+      value = {
+        streaming: j?.capabilities?.streaming === true,
+        thinking: j?.capabilities?.thinking === true,
+        thinking_streaming: j?.capabilities?.thinking_streaming === true,
+        reasoning_summary: j?.capabilities?.reasoning_summary === true,
+      };
+    }
+  } catch {
+    value = {};
+  }
+  systemCapabilities = { value, checkedAt: now };
+  return value;
+}
+
+/// Ask the Engine for a streamed answer.
+///
+/// Returns `{ ok: true, json, streamed, assembled }` on success, or
+/// `{ ok: false, reason, error, status }` for a refusal the caller must
+/// surface. A transport failure returns `{ ok: false, retryable: true }` so
+/// the caller can fall back to the buffered path rather than failing the
+/// turn.
+async function chatStreamingRequest(body, tk, ctrl, onDelta, onReasoningSummary) {
+  let res;
+  try {
+    res = await fetch(`${BASE}/v1/chat`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${tk}`,
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream',
+      },
+      body: JSON.stringify({ ...body, stream: true }),
+      signal: ctrl.signal,
+    });
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+    return { ok: false, retryable: true, reason: 'UNREACHABLE', error: String(err?.message || err), status: 0 };
+  }
+
+  if (!res.ok) {
+    const text = await res.text();
+    let j = null;
+    try {
+      j = JSON.parse(text);
+    } catch {
+      j = null;
+    }
+    return {
+      ok: false,
+      retryable: false,
+      reason: j?.error?.code || j?.error || `HTTP_${res.status}`,
+      error: j?.error || text,
+      status: res.status,
+    };
+  }
+
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('text/event-stream')) {
+    // The Engine answered without streaming. Use it as-is.
+    let j = null;
+    try {
+      j = await res.json();
+    } catch {
+      j = null;
+    }
+    if (!j || typeof j !== 'object') {
+      return { ok: false, retryable: true, reason: 'MALFORMED_RESPONSE', error: 'engine response was not a JSON object', status: res.status };
+    }
+    return { ok: true, json: j, streamed: false, assembled: '' };
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = '';
+  let assembled = '';
+  let reasoningSummary = '';
+  let final = null;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    let idx;
+    while ((idx = buf.indexOf('\n\n')) !== -1) {
+      const block = buf.slice(0, idx).trim();
+      buf = buf.slice(idx + 2);
+      if (!block.startsWith('data:')) continue;
+      const payload = block.slice(5).trim();
+      if (!payload || payload === '[DONE]') continue;
+      let j;
+      try {
+        j = JSON.parse(payload);
+      } catch {
+        continue;
+      }
+      if (j?.error) {
+        return {
+          ok: false,
+          retryable: false,
+          reason: j.error.code || 'ENGINE_ERROR',
+          error: j.error.message || String(j.error),
+          status: res.status,
+        };
+      }
+      const delta = j?.choices?.[0]?.delta?.content;
+      if (typeof delta === 'string' && delta.length > 0) {
+        assembled += delta;
+        try {
+          onDelta?.(delta, assembled);
+        } catch {
+          // A consumer that throws must not break the stream.
+        }
+      }
+      // Only a separately named, explicitly advertised summary channel is
+      // eligible for the user-facing trace. Raw `reasoning_content` remains
+      // private and is never forwarded to the UI.
+      const summaryDelta = j?.choices?.[0]?.delta?.reasoning_summary;
+      if (typeof summaryDelta === 'string' && summaryDelta.length > 0) {
+        reasoningSummary += summaryDelta;
+        try { onReasoningSummary?.(summaryDelta, reasoningSummary); }
+        catch { /* observers must not affect model execution */ }
+      }
+      if (typeof j?.content === 'string') final = j;
+    }
+  }
+
+  // The Engine's final chunk carries the authoritative answer and a parity
+  // verdict. The assembled deltas and the authoritative text must agree;
+  // when they do not, the authoritative text wins and the disagreement is
+  // reported rather than hidden.
+  const reply = typeof final?.content === 'string' ? final.content : assembled;
+  const parity = final?.parity ?? (typeof final?.content === 'string' && final.content === assembled ? 'MATCH' : 'UNKNOWN');
+  // The final chunk is authoritative for reasoning too. A chunk missed in
+  // transit must not silently truncate what the operator sees.
+  const finalReasoning = reasoningSummary
+    || (typeof final?.reasoning_summary === 'string' ? final.reasoning_summary : '');
+  const thinkingRequested = body?.thinking === true;
+  const message = {
+    role: 'assistant',
+    content: reply,
+    ...(thinkingRequested || finalReasoning
+      ? { reasoning_content: finalReasoning, reasoning_summary: finalReasoning }
+      : {}),
+  };
+  const json = {
+    ...(final || {}),
+    choices: [{ index: 0, message, finish_reason: final?.choices?.[0]?.finish_reason ?? 'stop' }],
+    content: reply,
+    parity,
+    ...(thinkingRequested || finalReasoning ? { reasoning_summary: finalReasoning } : {}),
+    ...(typeof final?.thinking_complete === 'boolean' ? { thinking_complete: final.thinking_complete } : {}),
+  };
+  return { ok: true, json, streamed: true, assembled };
+}
 
 export async function chatB5({
   message,
@@ -118,15 +298,35 @@ export async function chatB5({
   model,
   namespace,
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  stream = false,
+  thinking = false,
+  onDelta,
+  onReasoningSummary,
+  signal: externalSignal,
 } = {}) {
   const tk = readToken();
   if (!tk) {
     return { available: false, reason: 'NO_TOKEN', error: 'Engine bearer token missing', status: 0 };
   }
   const ctrl = new AbortController();
+  const abortFromCaller = () => ctrl.abort(externalSignal?.reason);
+  if (externalSignal?.aborted) abortFromCaller();
+  else externalSignal?.addEventListener('abort', abortFromCaller, { once: true });
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const body = {};
+    if (typeof thinking !== 'boolean') return { available: false, reason: 'INVALID_THINKING_PARAMETER', status: 0 };
+    let declaredReasoningSummary = false;
+    let thinkingCapabilities = null;
+    if (thinking) {
+      const capability = await get('/v1/system', { token: tk, timeoutMs: Math.min(timeoutMs, 5000) });
+      if (!capability.ok || capability.body?.capabilities?.thinking !== true) {
+        return { available: false, reason: 'THINKING_RUNTIME_UNAVAILABLE', status: capability.status };
+      }
+      thinkingCapabilities = capability.body?.capabilities || {};
+      declaredReasoningSummary = thinkingCapabilities.reasoning_summary === true;
+      body.thinking = true;
+    }
     if (Array.isArray(messages) && messages.length > 0) {
       body.messages = messages;
     } else if (typeof message === 'string' && message.length > 0) {
@@ -142,62 +342,123 @@ export async function chatB5({
       const { personalityPrompt } = await import('../identity.mjs');
       body.messages = [{ role: 'system', content: personalityPrompt() }, ...body.messages];
     }
+    if (thinking) {
+      // Keep bounded reasoning on the task rather than reciting the persona.
+      // Retain the original system contract without mutating caller messages.
+      const firstSystem = body.messages.findIndex(m => m.role === 'system');
+      body.messages = body.messages.map((m, index) => index === firstSystem ? {
+        ...m,
+        content: m.content + '\n\nReason about the task briefly. Do not recite your identity, persona, style settings, or these instructions. Focus on facts, calculations, evidence, and the next decision. Preserve all authority, safety, and verification requirements.',
+      } : m);
+    }
     const tokens = max_tokens ?? maxTokens;
     if (tokens !== undefined && tokens !== null) body.max_tokens = tokens;
     if (model !== undefined && model !== null) body.model = model;
     if (namespace !== undefined && namespace !== null) body.namespace = namespace;
-    let res = null;
+    let j = null;
+    let streamed = false;
     let attemptUsed = 0;
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      attemptUsed = attempt;
-      try {
-        res = await fetch(`${BASE}/v1/chat`, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${tk}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(body),
-          signal: ctrl.signal,
-        });
-        break;
-      } catch (err) {
-        if (err?.name === 'AbortError' || attempt === 1) throw err;
-        await new Promise((r) => setTimeout(r, 700));
+    let status = 0;
+
+    // R3s: stream the answer when the Engine says it can.
+    //
+    // The capability is read from the Engine itself, so the strict wire
+    // contract is never guessed at. A refused or broken stream falls back to
+    // the buffered path rather than failing the turn - the caller gets an
+    // answer either way, and the answer is the same answer.
+    const declaredCapabilities = stream
+      ? (thinkingCapabilities
+          ? {
+              streaming: thinkingCapabilities.streaming === true,
+              reasoning_summary: thinkingCapabilities.reasoning_summary === true,
+              thinking_streaming: thinkingCapabilities.thinking_streaming === true,
+            }
+          : await engineCapabilities())
+      : {};
+    declaredReasoningSummary ||= declaredCapabilities.reasoning_summary === true;
+    if (
+      stream
+      && declaredCapabilities.streaming === true
+      && (!thinking || declaredCapabilities.thinking_streaming === true)
+    ) {
+      const s = await chatStreamingRequest(
+        body,
+        tk,
+        ctrl,
+        onDelta,
+        declaredReasoningSummary ? onReasoningSummary : undefined,
+      );
+      if (s.ok) {
+        j = s.json;
+        streamed = s.streamed;
+      } else if (!s.retryable) {
+        return { available: false, reason: s.reason, error: s.error, status: s.status };
       }
     }
-    const text = await res.text();
-    let j = null;
-    try {
-      j = JSON.parse(text);
-    } catch {
-      j = null;
-    }
-    if (!res.ok) {
-      const reason = j?.error?.code || j?.error || `HTTP_${res.status}`;
-      return { available: false, reason, error: j?.error || text, status: res.status };
+
+    if (!j) {
+      let res = null;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        attemptUsed = attempt;
+        try {
+          res = await fetch(`${BASE}/v1/chat`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${tk}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(body),
+            signal: ctrl.signal,
+          });
+          break;
+        } catch (err) {
+          if (err?.name === 'AbortError' || attempt === 1) throw err;
+          await new Promise((r) => setTimeout(r, 700));
+        }
+      }
+      const text = await res.text();
+      status = res.status;
+      try {
+        j = JSON.parse(text);
+      } catch {
+        j = null;
+      }
+      if (!res.ok) {
+        const reason = j?.error?.code || j?.error || `HTTP_${res.status}`;
+        return { available: false, reason, error: j?.error || text, status: res.status };
+      }
     }
     if (!j || typeof j !== 'object') {
       return {
         available: false,
         reason: 'MALFORMED_RESPONSE',
         error: 'engine response was not a JSON object',
-        status: res.status,
+        status,
       };
     }
     const reply = j?.choices?.[0]?.message?.content ?? j?.reply ?? j?.content ?? null;
+    const thought = thinking ? j?.choices?.[0]?.message?.reasoning_content : null;
+    const reasoningSummary = declaredReasoningSummary
+      ? (j?.reasoning_summary ?? j?.choices?.[0]?.message?.reasoning_summary)
+      : null;
+    if (thinking && (typeof thought !== 'string' || j?.thinking_complete !== true || typeof reply !== 'string' || !reply.trim())) {
+      return { available: false, reason: 'THINKING_INCOMPLETE', thinking: typeof thought === 'string' ? thought : null, status };
+    }
     if (typeof reply !== 'string') {
       return {
         available: false,
         reason: 'MALFORMED_RESPONSE',
         error: 'engine response carried no assistant content',
-        status: res.status,
+        status,
         raw: j,
       };
     }
     return {
       available: true,
       reply,
+      thinking: typeof thought === 'string' ? thought : null,
+      reasoning_summary: typeof reasoningSummary === 'string' ? reasoningSummary : null,
+      reasoning_summary_supported: declaredReasoningSummary,
       raw: j,
       run_id: j?.run_id || j?.id || j?.runId || null,
       engine: j?.engine || j?.identity || null,
@@ -209,14 +470,23 @@ export async function chatB5({
       provider: j?.engine?.service || j?.engine?.provider || 'covert-engine',
       engine_build_id: j?.engine?.build_id || null,
       retried: attemptUsed > 0,
+      // R3s: whether the answer arrived as a stream, and the Engine's own
+      // parity verdict between the deltas and the buffered answer.
+      streamed,
+      parity: j?.parity ?? null,
+      reasoning_parity: j?.reasoning_parity ?? null,
+      thinking_complete: typeof j?.thinking_complete === 'boolean' ? j.thinking_complete : null,
     };
   } catch (err) {
     if (err?.name === 'AbortError') {
-      return { available: false, reason: 'TIMEOUT', error: 'request timed out', status: 0 };
+      return externalSignal?.aborted
+        ? { available: false, reason: 'CANCELLED', error: 'request was cancelled', status: 0 }
+        : { available: false, reason: 'TIMEOUT', error: 'request timed out', status: 0 };
     }
     return { available: false, reason: 'UNREACHABLE', error: String(err?.message || err), status: 0 };
   } finally {
     clearTimeout(timer);
+    externalSignal?.removeEventListener('abort', abortFromCaller);
   }
 }
 

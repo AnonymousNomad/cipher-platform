@@ -1,6 +1,7 @@
 import * as covertClient from './covert-client.mjs';
 import { certifiedEngineGate } from './certified-gate.mjs';
 import { CERTIFIED_BUILD_ID } from './certified-identity.mjs';
+import { describeEngineRuntime, loadedModelIdentity } from './runtime-description.mjs';
 import {
   startSupervisor as startCovertSupervisor,
   stopSupervisor as stopCovertSupervisor,
@@ -40,7 +41,9 @@ export async function providerHealth() {
   const engine = system.engine || {};
   const device = system.execution?.device || {};
   const backendPolicy = device.backend_policy || null;
-  const inProcessLfm3 = backendPolicy === 'covert-engine-lfm3-inprocess';
+  const inProcess = backendPolicy === 'covert-engine-lfm3-inprocess';
+  const modelIdentity = loadedModelIdentity(system);
+  const runtimeDescription = describeEngineRuntime(system);
   const loaded = engine.model_loaded === true;
   const phase = engine.session_phase || null;
   // CIPHER-03: the provider label is DERIVED from the live engine's own
@@ -75,19 +78,20 @@ export async function providerHealth() {
     ready,
     certified: ready && !identityMismatch,
     reason,
-    runtime_label: inProcessLfm3
-      ? 'LFM3 · Covert Engine (in-process runtime)'
-      : 'Covert Engine · certified local runtime',
+    // Backend/build lineage is not the model identity. Never label this as
+    // LFM3 merely because the qualified executable descends from that lane.
+    runtime_label: runtimeDescription.label,
+    model_identity: modelIdentity,
     runtime_architecture: {
       resident: 'Cipher Resident (projection, tool loop, authority/admission)',
       runtime_adapter: 'certified Covert Engine gate + supervisor',
-      inference_backend: inProcessLfm3
-        ? 'Covert Engine process hosting LFM3 through an in-process llama.cpp compute library (llama.dll); no llama-server and no external inference server'
-        : 'Covert Engine execution plans over its linked ggml backend',
+      inference_backend: inProcess
+        ? `${runtimeDescription.inferenceBackend}; no llama-server or external inference server`
+        : runtimeDescription.inferenceBackend,
       custom_runtime: {
         name: 'Covert Engine',
         active_for_this_model: true,
-        reason: inProcessLfm3
+        reason: inProcess
           ? 'Covert Engine owns model load, context, sampling, lifecycle and the API; llama.cpp is an in-process compute library dependency'
           : 'The loaded model has a qualified Covert execution plan',
       },

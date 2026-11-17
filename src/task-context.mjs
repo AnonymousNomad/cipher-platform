@@ -67,6 +67,7 @@ export const TASK_PROFILES = {
   files: {
     label: 'documents / files',
     capabilities: [
+      'fs_patch', 'fs_create',
       // MEASURED (R3o): see the research profile - fs_read leads the READ line.
       'fs_read',
       // workspace_list and workspace_read are NOT surfaced here. They read the
@@ -205,7 +206,7 @@ export const TASK_PROFILES = {
 // truthfully and to decline. Without this a task-scoped prompt could make the
 // model blind to the very tools it needs to say "I cannot".
 export const CORE_CAPABILITIES = [
-  'device_state', 'fs_read', 'memory_retrieve', 'authority_state', 'worker_mesh_state',
+  'device_state', 'fs_read', 'fs_search', 'fs_find', 'memory_retrieve', 'authority_state', 'worker_mesh_state',
 ];
 
 // Deterministic task classification. This is a SELECTION AID, never a router:

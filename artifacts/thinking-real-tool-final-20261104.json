@@ -1,0 +1,100 @@
+{
+  "kind": "REAL_READ_ONLY_TOOL_NO_MODEL_INFERENCE",
+  "ok": true,
+  "error": null,
+  "trace": {
+    "schema": "cipher.execution-trace/1",
+    "id": "a0e14e09-03f8-49b0-ab7c-803a59733d35",
+    "createdAt": "2026-11-05T02:12:44.762Z",
+    "status": "completed",
+    "model": {
+      "provider": null,
+      "name": null,
+      "build": null
+    },
+    "reasoning": {
+      "capability": "unknown",
+      "userFacingSummary": false,
+      "privateReasoningObserved": false,
+      "disclosure": "summary-only"
+    },
+    "decisionSummary": "Evidence-based explanation\n\ncli_inspect was used to check the registered command-line application and its version: returned successfully. Observed reported version: codex-cli 0.166.0; version probe exit code: 0.\n\nVerification boundary: a successful tool return is evidence of that operation only. It does not by itself establish a diagnosis, repair, or independent verification.",
+    "droppedEventCount": 0,
+    "events": [
+      {
+        "id": "296f6fd5-5450-4f46-8604-02ac79d5cea2",
+        "at": "2026-11-05T02:12:44.765Z",
+        "kind": "progress.update",
+        "data": {
+          "message": "Requesting cli_inspect through Cipher's existing authorization and resource checks.",
+          "stage": "tool-execution",
+          "status": "running"
+        }
+      },
+      {
+        "id": "c7c2f288-7475-47d4-be99-e3575ad3e82e",
+        "at": "2026-11-05T02:12:44.765Z",
+        "kind": "tool.execution.started",
+        "data": {
+          "tool": "cli_inspect",
+          "args": {
+            "name": "codex"
+          },
+          "status": "awaiting-authority-and-execution"
+        }
+      },
+      {
+        "id": "ba66eb67-4e35-4c20-9f40-5d7480f2ec18",
+        "at": "2026-11-05T02:12:45.665Z",
+        "kind": "progress.update",
+        "data": {
+          "message": "cli_inspect returned. Cipher is reviewing the observed result.",
+          "stage": "tool-execution",
+          "status": "completed"
+        }
+      },
+      {
+        "id": "35eff93e-76cc-4e70-bbc9-9f0543f979ab",
+        "at": "2026-11-05T02:12:45.666Z",
+        "kind": "tool.execution.completed",
+        "data": {
+          "tool": "cli_inspect",
+          "args": {
+            "name": "codex"
+          },
+          "ok": true,
+          "error": null,
+          "authority": {
+            "class": 0,
+            "via": "read"
+          },
+          "assignment": null,
+          "receipt_id": null,
+          "timing_ms": 276,
+          "result": {
+            "key": "codex",
+            "availability": "AVAILABLE",
+            "path": "C:\\NomadicLabs\\runtime\\node-v26.4.0-win-x64\\codex.cmd",
+            "version": "codex-cli 0.166.0",
+            "error": null,
+            "probe_exit_code": 0,
+            "probe_error": null,
+            "probe_output_present": true
+          },
+          "detail": null,
+          "admission": null,
+          "verification": "executed"
+        }
+      },
+      {
+        "id": "c58fe8e7-c041-4e0a-92cc-33d7a4b3b705",
+        "at": "2026-11-05T02:12:45.666Z",
+        "kind": "turn.completed",
+        "data": {
+          "status": "completed"
+        }
+      }
+    ]
+  },
+  "presentationUpdatedAt": "2026-11-05T02:15:36.564Z"
+}

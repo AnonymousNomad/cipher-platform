@@ -23,6 +23,7 @@
       </div>
       <nav id="deck-nav" aria-label="Control deck"></nav>
       <div class="topmeta">
+        <a id="constellation-preview" href="/constellation/index.html" title="GLM Glacial Constellation interface - live chat, preview controls" style="color:#a9e5ef;text-decoration:none;font-size:12px;padding:7px 10px;border:1px solid #32626c;border-radius:8px;">NEW CIPHER UI</a>
         <span id="link-state" class="pill" data-state="offline" title="Connection to Cipher's daemon">
           <i aria-hidden="true"></i><span id="link-text">connecting</span>
         </span>
@@ -181,6 +182,7 @@
         <button id="commission-recommended" class="commission-primary">Recommended setup</button>
         <button id="commission-customize">Customize</button>
         <button id="commission-start" hidden>Start with these roots</button>
+        <button id="commission-later">Not now</button>
       </div>
       <div id="commission-progress" class="commission-progress" hidden>
         <div class="commission-bar"><i id="commission-bar"></i></div>
@@ -211,5 +213,13 @@
   </aside>
 
   <script type="module" src="/app.js"></script>
+  <aside id="context-review" hidden role="dialog" aria-modal="true" aria-labelledby="context-title">
+    <div class="context-sheet">
+      <h2 id="context-title">Review before asking Cipher</h2>
+      <p>This material stays on this computer. No file has been read and no action has been authorized. Add it to your draft, then press Send when ready.</p>
+      <textarea id="context-preview" aria-label="Incoming material" readonly></textarea>
+      <div><button id="context-add">Add to draft</button><button id="context-discard">Discard</button></div>
+    </div>
+  </aside>
 </body>
 </html>

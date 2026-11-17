@@ -1,0 +1,127 @@
+{
+  "generated_at": "2026-10-28T23:49:56.378Z",
+  "base": "http://127.0.0.1:8791",
+  "checks": [
+    {
+      "name": "surface workbench renders",
+      "ok": true,
+      "detail": "8 chars"
+    },
+    {
+      "name": "surface projects renders",
+      "ok": true,
+      "detail": "8 chars"
+    },
+    {
+      "name": "surface suggestions renders",
+      "ok": true,
+      "detail": "8 chars"
+    },
+    {
+      "name": "surface assessment renders",
+      "ok": true,
+      "detail": "8 chars"
+    },
+    {
+      "name": "surface model renders",
+      "ok": true,
+      "detail": "138 chars"
+    },
+    {
+      "name": "surface cyber renders",
+      "ok": true,
+      "detail": "8 chars"
+    },
+    {
+      "name": "surface journal renders",
+      "ok": true,
+      "detail": "17 chars"
+    },
+    {
+      "name": "surface scratchpad renders",
+      "ok": true,
+      "detail": "68 chars"
+    },
+    {
+      "name": "surface memories renders",
+      "ok": true,
+      "detail": "8 chars"
+    },
+    {
+      "name": "surface tasks renders",
+      "ok": true,
+      "detail": "8 chars"
+    },
+    {
+      "name": "letter surface is hidden for operator edition",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "deck home renders",
+      "ok": true,
+      "detail": "575 chars"
+    },
+    {
+      "name": "deck body renders",
+      "ok": true,
+      "detail": "568 chars"
+    },
+    {
+      "name": "deck mind renders",
+      "ok": true,
+      "detail": "665 chars"
+    },
+    {
+      "name": "deck hands renders",
+      "ok": true,
+      "detail": "95 chars"
+    },
+    {
+      "name": "deck missions renders",
+      "ok": true,
+      "detail": "1017 chars"
+    },
+    {
+      "name": "deck memory renders",
+      "ok": true,
+      "detail": "261 chars"
+    },
+    {
+      "name": "deck shield renders",
+      "ok": true,
+      "detail": "686 chars"
+    },
+    {
+      "name": "deck games renders",
+      "ok": true,
+      "detail": "641 chars"
+    },
+    {
+      "name": "deck settings renders",
+      "ok": true,
+      "detail": "816 chars"
+    },
+    {
+      "name": "deck MIND reports local STT as ready",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "deck MIND no longer claims no local STT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "deck SETTINGS no longer claims STT absent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no console/page/request errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": []
+}

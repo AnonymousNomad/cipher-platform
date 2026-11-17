@@ -1,0 +1,113 @@
+{
+  "kind": "ACTUAL_RUNNING_OPERATOR_API",
+  "started": "2026-11-05T02:29:47.251Z",
+  "status": "BLOCKED",
+  "turns": [
+    {
+      "message": "Hey, buddy!",
+      "elapsedMs": 30170,
+      "reply": "Hey there. How can I help you today?",
+      "intent": "model",
+      "failure": null,
+      "engineGate": {
+        "certified": true,
+        "reason": "CERTIFIED"
+      },
+      "trace": {
+        "schema": "cipher.execution-trace/1",
+        "id": "b14028e6-7d90-4e5b-93eb-5a6e683e2a40",
+        "createdAt": "2026-11-05T02:29:47.452Z",
+        "status": "completed",
+        "model": {
+          "provider": "covert-engine",
+          "name": "Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+          "build": "covert-engine-inprocess-b11946-qwen35-thinking-candidate-r3-20261103"
+        },
+        "reasoning": {
+          "capability": "no-summary-channel-declared",
+          "userFacingSummary": false,
+          "privateReasoningObserved": false,
+          "disclosure": "summary-only"
+        },
+        "decisionSummary": "Observed: no tool execution event was recorded for this model response. This is an execution summary, not private model reasoning.",
+        "droppedEventCount": 0,
+        "events": [
+          {
+            "id": "4d0717ec-54e4-4e9a-8a2b-64b1ca3f5789",
+            "at": "2026-11-05T02:29:47.490Z",
+            "kind": "turn.started",
+            "data": {
+              "status": "accepted"
+            }
+          },
+          {
+            "id": "aca75020-3785-4370-b6f5-e211860e227a",
+            "at": "2026-11-05T02:29:51.403Z",
+            "kind": "model.call.started",
+            "data": {
+              "step": 0,
+              "streamingRequested": true
+            }
+          },
+          {
+            "id": "a051527a-2654-4165-b22a-c4897f87f87e",
+            "at": "2026-11-05T02:30:17.451Z",
+            "kind": "model.call.completed",
+            "data": {
+              "step": 0,
+              "available": true,
+              "reason": null,
+              "duration_ms": 26047,
+              "prompt_tokens": "<redacted>",
+              "completion_tokens": "<redacted>",
+              "answer_streamed": true,
+              "user_facing_reasoning_summary": false
+            }
+          },
+          {
+            "id": "dd59d509-8d81-4d45-8f84-1ab33aad582c",
+            "at": "2026-11-05T02:30:17.451Z",
+            "kind": "model.reasoning_capability",
+            "data": {
+              "provider": "covert-engine",
+              "summaryChannelDeclared": false,
+              "summaryObserved": false,
+              "privateReasoningObserved": false,
+              "disclosure": "summary-only"
+            }
+          },
+          {
+            "id": "1d51ce55-e071-4c51-b480-a364febd8fbe",
+            "at": "2026-11-05T02:30:17.510Z",
+            "kind": "route.completed",
+            "data": {
+              "intent": "model",
+              "state": "observant",
+              "hasFailure": false
+            }
+          },
+          {
+            "id": "074e9f02-7512-4c73-a3e4-47f85168fe0a",
+            "at": "2026-11-05T02:30:17.510Z",
+            "kind": "decision.summary",
+            "data": {
+              "source": "observed-execution-events",
+              "text": "Observed: no tool execution event was recorded for this model response. This is an execution summary, not private model reasoning."
+            }
+          },
+          {
+            "id": "0ebd1567-e124-4cd3-855c-94e2919bfb3b",
+            "at": "2026-11-05T02:30:17.510Z",
+            "kind": "turn.completed",
+            "data": {
+              "status": "completed"
+            }
+          }
+        ]
+      },
+      "timings": null
+    }
+  ],
+  "error": "ENGINE_NOT_OWNED_IDLE_CERTIFIED",
+  "finished": "2026-11-05T02:30:17.639Z"
+}

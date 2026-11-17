@@ -5,14 +5,26 @@ import { CIPHER_HOME, CIPHER_MISSION_ROOT } from '../config.mjs';
 import { meshState } from '../workstation/v0/mesh.mjs';
 import { storageHealth } from '../workstation/v0/storage.mjs';
 import * as adapter from './opencode-adapter.mjs';
+import {
+  buildLocalProjectEvidence,
+  isLocalHelper,
+  localHelperRoles,
+  runLocalHelper,
+  validateLocalHelperEvidencePaths,
+  validateLocalHelperPayload,
+} from './local-helper.mjs';
+import { assertNoSymlinkPath } from '../workstation/v0/fs.mjs';
+import {
+  projectDelegationRuntimeOwner,
+  readDelegationSnapshot,
+} from '../continuity/delegation-snapshot.mjs';
 
 // Child-mission / specialist delegation broker.
 //
-// A child task is always a NEW session in a NEW process with a NEW workspace.
-// It never resumes, attaches to, or injects work into an existing worker
-// session. A task is only marked DISPATCHED/RUNNING after the adapter emits a
-// real session id. Completion stores the specialist's own result; the Resident
-// remains the orchestrator and is not credited with the specialist's work.
+// Delegations are either a fresh, tool-free local Resident context or a fresh
+// OpenCode process/session. They never resume, attach to, or inject work into
+// an existing worker session. Local helper output uses the same model and is
+// advisory; OpenCode output remains specialist-attributed and separately gated.
 
 export const DELEGATION_SCHEMA = 'cipher-delegation/1';
 const DIR = path.join(CIPHER_HOME, 'state', 'delegations');
@@ -47,6 +59,19 @@ function addHistory(task, event, detail = null) {
 }
 
 function adapterState(specialist = null) {
+  if (specialist && isLocalHelper(specialist)) {
+    return {
+      available: true,
+      specialist,
+      model: null,
+      model_policy: 'CURRENT_CERTIFIED_RESIDENT_MODEL',
+      provider: 'covert-engine',
+      fresh_context: true,
+      separate_model: false,
+      tools: 'NONE',
+      reason: 'LOCAL_RESIDENT_CONTEXT_ADAPTER',
+    };
+  }
   const st = adapter.status();
   const model = specialist ? adapter.modelFor(specialist) : null;
   return {
@@ -66,7 +91,7 @@ async function specialistCatalog() {
   let mesh = null;
   try { mesh = await meshState({ activityLimit: 0 }); } catch { mesh = null; }
   const workers = mesh?.workers || {};
-  return Object.entries(workers).map(([id, w]) => ({
+  const workerCatalog = Object.entries(workers).map(([id, w]) => ({
     id,
     display_name: w.displayName || id,
     status: w.status || 'UNKNOWN',
@@ -78,6 +103,9 @@ async function specialistCatalog() {
     execution: 'NEW_OPENCODE_PROCESS_NEW_SESSION',
     note: 'Each child task runs in a NEW opencode process with a NEW session. The worker id is only the approved model-route identity; no existing worker session is reused or injected.',
   }));
+  const workerIds = new Set(workerCatalog.map((entry) => entry.id.toLowerCase()));
+  const localCatalog = localHelperRoles().filter((entry) => !workerIds.has(entry.id.toLowerCase()));
+  return [...localCatalog, ...workerCatalog];
 }
 
 export function missionRootAdmission(projection, target, { minFreeBytes = MISSION_MIN_FREE_BYTES } = {}) {
@@ -137,23 +165,152 @@ async function projectRootState(projectRoot) {
   return { requested: target, allowed: false, reason: 'PROJECT_OUTSIDE_AUTHORIZED_SCOPE' };
 }
 
+function registeredProjectRootState(projectRoot) {
+  if (typeof projectRoot !== 'string' || !projectRoot.trim() || !path.isAbsolute(projectRoot.trim())) {
+    return { requested: null, allowed: false, reason: 'REGISTERED_PROJECT_ROOT_REQUIRED' };
+  }
+  const target = path.resolve(projectRoot.trim());
+  let saved;
+  try { saved = JSON.parse(fs.readFileSync(path.join(CIPHER_HOME, 'state', 'projects.json'), 'utf8')); }
+  catch { return { requested: target, allowed: false, reason: 'PROJECT_REGISTRY_UNAVAILABLE' }; }
+  const projects = Array.isArray(saved?.projects) ? saved.projects : [];
+  const normalizedTarget = target.toLowerCase();
+  const match = projects.map((entry) => {
+    const projectPath = typeof entry === 'string' ? entry : entry?.path;
+    const name = typeof entry === 'string' ? path.basename(entry) : entry?.name;
+    return typeof projectPath === 'string' && projectPath.trim()
+      ? { path: path.resolve(projectPath), name: String(name || path.basename(projectPath)) }
+      : null;
+  }).filter(Boolean).find((entry) => entry.path.toLowerCase() === normalizedTarget);
+  if (!match) return { requested: target, allowed: false, reason: 'PROJECT_ROOT_NOT_REGISTERED_EXACTLY' };
+  try {
+    assertNoSymlinkPath(target);
+    if (!fs.statSync(target).isDirectory()) return { requested: target, allowed: false, reason: 'PROJECT_ROOT_NOT_DIRECTORY' };
+  } catch (error) {
+    return { requested: target, allowed: false, reason: error?.code || 'PROJECT_ROOT_UNAVAILABLE' };
+  }
+  return { requested: target, allowed: true, scope: 'REGISTERED_PROJECT', project: match.path, project_name: match.name };
+}
+
 export async function list() {
   ensureDir();
   let names = [];
   try { names = fs.readdirSync(DIR).filter((n) => /^child-[a-f0-9-]{36}\.json$/i.test(n)); } catch { names = []; }
   const tasks = names.map((n) => {
     try { return JSON.parse(fs.readFileSync(path.join(DIR, n), 'utf8')); } catch { return null; }
-  }).filter(Boolean);
+  }).filter(Boolean).map(reconcileLocalTask);
   tasks.sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
   return { schema: DELEGATION_SCHEMA, count: tasks.length, tasks };
 }
 
+// Continuity inspection must not use list()/status()/summary(): those APIs can
+// reconcile persisted task state. This projection reads bounded task facts and
+// the broker's in-memory owner handles only. It never resumes, retries, or
+// infers verified completion.
+export function readOnlySnapshot(options = {}) {
+  const safeOptions = options && typeof options === 'object' ? options : {};
+  const runtimeOwners = Object.create(null);
+  const observedAt = now();
+  for (const [taskId, owner] of active.entries()) {
+    runtimeOwners[taskId] = projectDelegationRuntimeOwner(taskId, owner, observedAt);
+  }
+  return readDelegationSnapshot({
+    directory: safeOptions.directory || DIR,
+    limit: safeOptions.limit,
+    maxFileBytes: safeOptions.maxFileBytes,
+    runtimeOwners,
+    now: Date.parse(observedAt),
+  });
+}
+
 export async function status(id) {
-  const task = readTask(id);
+  const task = reconcileLocalTask(readTask(id));
   if (!task) return { ok: false, error: 'DELEGATION_NOT_FOUND', id };
   task.runtime = active.has(id)
-    ? { active: true, pid: active.get(id).pid, model: active.get(id).model }
+    ? { active: true, pid: active.get(id).pid ?? null, model: active.get(id).model ?? null, model_policy: active.get(id).model_policy ?? null, kind: active.get(id).kind || 'opencode' }
     : { active: false };
+  return task;
+}
+
+// Project only the local-helper fields needed by the operator UI. In
+// particular, never return supplied context or runtime/process identifiers.
+export function localHelperTaskView(task) {
+  if (!task || !isLocalHelper(task.specialist?.id)) return null;
+  return {
+    id: String(task.id || ''),
+    status: String(task.status || 'UNKNOWN'),
+    objective: String(task.objective || ''),
+    role: {
+      id: String(task.specialist.id),
+      display_name: String(task.specialist.display_name || task.specialist.id),
+    },
+    created_at: task.created_at || null,
+    updated_at: task.updated_at || null,
+    completed_at: task.completed_at || null,
+    dispatch_status: String(task.dispatch_status || 'UNKNOWN'),
+    project: typeof task.project_name === 'string' ? task.project_name : null,
+    evidence_files: Array.isArray(task.project_evidence)
+      ? task.project_evidence.slice(0, 3).map((file) => ({
+          path: String(file.path || ''),
+          bytes: Number.isSafeInteger(file.bytes) ? file.bytes : null,
+          sha256: /^[a-f0-9]{64}$/i.test(String(file.sha256 || '')) ? file.sha256 : null,
+          sha256_scope: file.sha256_scope === 'COMPLETE_FILE' || file.sha256_scope === 'READ_PREFIX' ? file.sha256_scope : 'UNKNOWN',
+          sha256_bytes: Number.isSafeInteger(file.sha256_bytes) ? file.sha256_bytes : null,
+          truncated: file.truncated === true,
+        }))
+      : [],
+    git_identity: task.project_git_identity && typeof task.project_git_identity === 'object'
+      ? {
+          head: /^[a-f0-9]{40,64}$/i.test(String(task.project_git_identity.head || '')) ? task.project_git_identity.head : null,
+          branch: String(task.project_git_identity.branch || '').slice(0, 120),
+          dirty: task.project_git_identity.dirty === true,
+          tracked_changes: Number.isSafeInteger(task.project_git_identity.tracked_changes) ? task.project_git_identity.tracked_changes : null,
+          untracked: Number.isSafeInteger(task.project_git_identity.untracked) ? task.project_git_identity.untracked : null,
+          changes: Number.isSafeInteger(task.project_git_identity.changes) ? task.project_git_identity.changes : null,
+        }
+      : null,
+    context_bytes: Number.isSafeInteger(task.context_bytes) ? task.context_bytes : null,
+    context_sha256: /^[a-f0-9]{64}$/i.test(String(task.context_sha256 || '')) ? task.context_sha256 : null,
+    result: task.result && typeof task.result.text === 'string'
+      ? { text: task.result.text, sha256: task.result.sha256 || null }
+      : null,
+    engine: task.engine && typeof task.engine === 'object' ? task.engine : null,
+    usage: task.usage && typeof task.usage === 'object' ? task.usage : null,
+    error: task.error || null,
+    verification: task.verification && typeof task.verification === 'object'
+      ? task.verification
+      : null,
+    history: Array.isArray(task.history)
+      ? task.history.slice(-20).map((entry) => ({ ts: entry.ts || null, event: String(entry.event || 'UNKNOWN') }))
+      : [],
+  };
+}
+
+export async function localHelperList(limit = 12) {
+  const boundedLimit = Math.max(1, Math.min(50, Number(limit) || 12));
+  const tasks = await list();
+  return tasks.tasks
+    .filter((task) => isLocalHelper(task.specialist?.id))
+    .slice(0, boundedLimit)
+    .map(localHelperTaskView);
+}
+
+export async function localHelperStatus(id) {
+  const task = await status(id);
+  if (!task || task.ok === false || !isLocalHelper(task.specialist?.id)) return null;
+  return localHelperTaskView(task);
+}
+
+function reconcileLocalTask(task) {
+  if (!task || !isLocalHelper(task.specialist?.id) || active.has(task.id)) return task;
+  if (!['QUEUED', 'PENDING', 'PENDING_RESOURCE_ADMISSION', 'RUNNING'].includes(task.status)) return task;
+  const priorStatus = task.status;
+  task.status = 'FAILED';
+  task.dispatch_status = 'LOCAL_CONTEXT_NOT_REPLAYED';
+  task.error = priorStatus === 'RUNNING' ? 'LOCAL_HELPER_INTERRUPTED' : 'LOCAL_HELPER_CONTEXT_UNAVAILABLE';
+  task.error_detail = null;
+  addHistory(task, 'LOCAL_CONTEXT_NOT_REPLAYED', { previous_status: priorStatus, reason: 'helper context is intentionally not persisted; inspection never retries or replays it' });
+  writeTask(task);
   return task;
 }
 
@@ -174,14 +331,177 @@ export async function summary() {
       independent_session: true,
       resume_existing_session: false,
       routes: adapters,
-      law: 'A child task is created in a new process/new session with an isolated workspace. It is never injected into an active worker mission.',
+      law: 'OpenCode child tasks use a new process/session. Their directory is a working directory, not an OS sandbox; review permissions before dispatch.',
     },
+    local_helpers: localHelperRoles().map((role) => ({
+      id: role.id,
+      display_name: role.display_name,
+      provider: role.provider,
+      model_policy: role.model_policy,
+      execution: role.execution,
+      tools: role.tools,
+      filesystem: role.filesystem,
+      network: role.network,
+      memory: role.memory,
+      separate_model: false,
+      qualification: 'IMPLEMENTED_NOT_LIVE_QUALIFIED',
+    })),
   };
 }
 
-async function startDispatch(id) {
+async function startLocalDispatch(id, { context = '', readEvidence = null, runHelper = runLocalHelper } = {}) {
   const task = readTask(id);
   if (!task || !['QUEUED', 'PENDING'].includes(task.status)) return;
+  if (active.size > 0) {
+    task.status = 'FAILED';
+    task.dispatch_status = 'LOCAL_HELPER_NOT_ADMITTED';
+    task.error = 'LOCAL_HELPER_BUSY';
+    addHistory(task, 'RESOURCE_ADMISSION_DENIED', { reason: task.error });
+    writeTask(task);
+    return;
+  }
+
+  const controller = new AbortController();
+  const run = { kind: 'local-resident', pid: null, child: null, model: null, model_policy: 'CURRENT_CERTIFIED_RESIDENT_MODEL', controller };
+  active.set(id, run);
+  task.status = 'RUNNING';
+  task.dispatch_status = 'LOCAL_RESIDENT_CONTEXT_RUNNING';
+  task.adapter = adapterState(task.specialist?.id);
+  addHistory(task, 'LOCAL_CONTEXT_STARTED', { role: task.specialist?.id, tools: 'NONE' });
+  writeTask(task);
+
+  try {
+    let suppliedContext = context;
+    if (Array.isArray(task.evidence_paths) && task.evidence_paths.length) {
+      if (typeof readEvidence !== 'function') {
+        task.status = 'FAILED';
+        task.dispatch_status = 'PROJECT_EVIDENCE_READER_UNAVAILABLE';
+        task.error = 'PROJECT_EVIDENCE_READER_UNAVAILABLE';
+        addHistory(task, 'PROJECT_EVIDENCE_FAILED', { error: task.error });
+        writeTask(task);
+        return;
+      }
+      addHistory(task, 'PROJECT_EVIDENCE_READ_STARTED', {
+        project: task.project_name,
+        files: task.evidence_paths,
+        capabilities: ['git_status', 'fs_read'],
+        model_calls: 0,
+      });
+      const captured = await readEvidence({
+        projectRoot: task.project_root,
+        paths: task.evidence_paths,
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      if (captured?.ok !== true) {
+        task.status = 'FAILED';
+        task.dispatch_status = captured?.error || 'PROJECT_EVIDENCE_READ_FAILED';
+        task.error = captured?.error || 'PROJECT_EVIDENCE_READ_FAILED';
+        addHistory(task, 'PROJECT_EVIDENCE_FAILED', { error: task.error, path: captured?.path || null });
+        writeTask(task);
+        return;
+      }
+      const evidence = buildLocalProjectEvidence({
+        project: task.project_name,
+        paths: task.evidence_paths,
+        ...(captured || {}),
+      });
+      if (!evidence.ok) {
+        task.status = 'FAILED';
+        task.dispatch_status = evidence.error;
+        task.error = evidence.error;
+        addHistory(task, 'PROJECT_EVIDENCE_FAILED', { error: evidence.error, path: evidence.path || null });
+        writeTask(task);
+        return;
+      }
+      suppliedContext = [String(context || '').trim(), evidence.context].filter(Boolean).join('\n\n');
+      const bounded = validateLocalHelperPayload({
+        objective: task.objective,
+        context: suppliedContext,
+        acceptance_criteria: task.acceptance_criteria,
+        constraints: task.constraints,
+      });
+      if (!bounded.ok) {
+        task.status = 'FAILED';
+        task.dispatch_status = bounded.error;
+        task.error = bounded.error;
+        addHistory(task, 'PROJECT_EVIDENCE_FAILED', { error: bounded.error });
+        writeTask(task);
+        return;
+      }
+      task.project_evidence = evidence.files;
+      task.context_bytes = Buffer.byteLength(suppliedContext, 'utf8');
+      task.context_sha256 = crypto.createHash('sha256').update(suppliedContext).digest('hex');
+      task.project_git_identity = evidence.git;
+      addHistory(task, 'PROJECT_EVIDENCE_CAPTURED', {
+        project: evidence.project,
+        git: evidence.git,
+        files: evidence.files,
+        context_bytes: evidence.context_bytes,
+        context_sha256: evidence.context_sha256,
+        raw_contents_persisted: false,
+      });
+      writeTask(task);
+    }
+
+    const outcome = await runHelper({ ...task, context: suppliedContext }, { signal: controller.signal });
+    const latest = readTask(id);
+    if (!latest) return;
+    if (latest.status === 'CANCELLED' || controller.signal.aborted || outcome?.error === 'CANCELLED') {
+      latest.status = 'CANCELLED';
+      latest.dispatch_status = 'LOCAL_CONTEXT_CANCELLED';
+      latest.error = 'CANCELLED';
+      addHistory(latest, 'CANCELLED', { reason: 'local inference aborted' });
+    } else if (outcome?.ok === true) {
+      const text = String(outcome.text || '');
+      latest.status = 'COMPLETE';
+      latest.dispatch_status = 'LOCAL_ADVISORY_RESULT_RECEIVED';
+      latest.completed_at = now();
+      latest.result = {
+        text,
+        session_id: null,
+        sha256: crypto.createHash('sha256').update(text).digest('hex'),
+      };
+      latest.engine = outcome.engine;
+      latest.usage = outcome.timings;
+      latest.verification = {
+        result_received: Boolean(text.trim()),
+        tool_calls: 0,
+        tools_available: false,
+        memory_write: false,
+        attribution: outcome.attribution,
+        note: 'This is same-model advisory output in a fresh context. Cipher must independently verify any factual claim before acting.',
+      };
+      addHistory(latest, 'LOCAL_ADVISORY_COMPLETED', { result_bytes: text.length, result_sha256: latest.result.sha256 });
+    } else {
+      latest.status = 'FAILED';
+      latest.dispatch_status = 'LOCAL_HELPER_FAILED';
+      latest.error = outcome?.error || 'LOCAL_HELPER_FAILED';
+      latest.error_detail = null;
+      addHistory(latest, 'LOCAL_HELPER_FAILED', { error: latest.error });
+    }
+    writeTask(latest);
+  } catch (error) {
+    const latest = readTask(id);
+    if (!latest) return;
+    latest.status = controller.signal.aborted ? 'CANCELLED' : 'FAILED';
+    latest.dispatch_status = controller.signal.aborted ? 'LOCAL_CONTEXT_CANCELLED' : 'LOCAL_HELPER_FAILED';
+    latest.error = controller.signal.aborted ? 'CANCELLED' : 'LOCAL_HELPER_FAILED';
+    latest.error_detail = null;
+    addHistory(latest, latest.status, { error: latest.error });
+    writeTask(latest);
+  } finally {
+    active.delete(id);
+  }
+}
+
+async function startDispatch(id, localInput = {}) {
+  const task = readTask(id);
+  if (!task || !['QUEUED', 'PENDING'].includes(task.status)) return;
+  if (isLocalHelper(task.specialist?.id)) {
+    await startLocalDispatch(id, localInput);
+    return;
+  }
   const st = adapterState(task.specialist?.id);
   if (!st.available) {
     task.status = 'PENDING';
@@ -293,36 +613,67 @@ export async function create({
   acceptance_criteria: acceptance = [],
   constraints = [],
   permissions = {},
-} = {}) {
+  context = '',
+  evidence_paths: evidencePathsInput = undefined,
+} = {}, { localHelperCapability = false, readEvidence = null, runHelper = runLocalHelper } = {}) {
   const body = String(objective || '').trim();
   if (!body) return { ok: false, error: 'OBJECTIVE_REQUIRED' };
   if (body.length > 4000) return { ok: false, error: 'OBJECTIVE_TOO_LONG' };
   const specialistId = String(specialist || '').trim();
   if (!specialistId) return { ok: false, error: 'SPECIALIST_REQUIRED' };
+  if (isLocalHelper(specialistId) && !localHelperCapability) return { ok: false, error: 'LOCAL_HELPER_REQUIRES_NARROW_CAPABILITY' };
+  if (localHelperCapability && !isLocalHelper(specialistId)) return { ok: false, error: 'LOCAL_HELPER_ROLE_REQUIRED' };
   const catalog = await specialistCatalog();
   const selected = catalog.find((s) => s.id.toLowerCase() === specialistId.toLowerCase());
   if (!selected) {
     return { ok: false, error: 'SPECIALIST_NOT_AUTHORIZED', detail: `available: ${catalog.map((s) => s.id).join(', ') || 'none'}` };
   }
-  const root = await projectRootState(projectRoot);
+  const localHelper = isLocalHelper(selected.id);
+  if (localHelper && Object.keys(permissions || {}).length > 0) {
+    return { ok: false, error: 'LOCAL_HELPER_PERMISSION_OVERRIDE_UNSUPPORTED' };
+  }
+  if (localHelper && typeof context !== 'string') {
+    return { ok: false, error: 'LOCAL_HELPER_CONTEXT_MUST_BE_TEXT' };
+  }
+  if (!localHelper && typeof context === 'string' && context.length > 0) {
+    return { ok: false, error: 'EXTERNAL_CONTEXT_REQUIRES_SEPARATE_DISCLOSURE' };
+  }
+  if (localHelper) {
+    const validation = validateLocalHelperPayload({ objective: body, context, acceptance_criteria: acceptance, constraints });
+    if (!validation.ok) return validation;
+  }
+  let evidencePaths = [];
+  if (localHelper && projectRoot) {
+    const evidenceValidation = validateLocalHelperEvidencePaths(evidencePathsInput);
+    if (!evidenceValidation.ok) return evidenceValidation;
+    if (typeof readEvidence !== 'function') return { ok: false, error: 'PROJECT_EVIDENCE_READER_UNAVAILABLE' };
+    evidencePaths = evidenceValidation.paths;
+  } else if (localHelper && Array.isArray(evidencePathsInput) && evidencePathsInput.length) {
+    return { ok: false, error: 'PROJECT_ROOT_REQUIRED_FOR_EVIDENCE_PATHS' };
+  }
+  const root = localHelper
+    ? (projectRoot ? registeredProjectRootState(projectRoot) : { requested: null, allowed: true, reason: 'NO_PROJECT_EVIDENCE_REQUESTED' })
+    : await projectRootState(projectRoot);
   if (!root.allowed) return { ok: false, error: root.reason, project_root: root.requested };
   const id = `child-${crypto.randomUUID()}`;
-  const workspace = root.requested || path.join(WORKSPACE_ROOT, id);
-  if (!root.requested) fs.mkdirSync(workspace, { recursive: true });
+  const workspace = localHelper ? null : (root.requested || path.join(WORKSPACE_ROOT, id));
+  if (!localHelper && !root.requested) fs.mkdirSync(workspace, { recursive: true });
   const adapterStatus = adapterState(selected.id);
   // CipherHome-isolated child workspaces get a narrow, pre-authorized tool
   // policy so a Resident-created task can read/write its own mission files
   // without an interactive permission prompt. Registered projects outside
   // CipherHome do not get this default.
-  const taskPermissions = {
-    filesystem: 'WORKSPACE_ONLY',
-    network: 'NONE',
-    tools: 'OPERATOR_APPROVED_ONLY',
-    spending: 'NO_PAID_PROVIDER_WITHOUT_APPROVED_BUDGET',
-    mutation: 'NO_CONCURRENT_MUTATION_OF_ANOTHER_WORKER_TREE',
-    ...permissions,
-  };
-  if ((!root.requested || root.scope === 'CIPHER_HOME' || root.scope === 'HEALTHY_MISSION_ROOT') && taskPermissions.auto_approve_tools === undefined) {
+  const taskPermissions = localHelper
+    ? { execution: 'ADVISORY_ONLY', filesystem: 'NONE', network: 'NONE', tools: 'NONE', memory: 'NONE' }
+    : {
+        filesystem: 'WORKSPACE_ONLY',
+        network: 'NONE',
+        tools: 'OPERATOR_APPROVED_ONLY',
+        spending: 'NO_PAID_PROVIDER_WITHOUT_APPROVED_BUDGET',
+        mutation: 'NO_CONCURRENT_MUTATION_OF_ANOTHER_WORKER_TREE',
+        ...permissions,
+      };
+  if (!localHelper && (!root.requested || root.scope === 'CIPHER_HOME' || root.scope === 'HEALTHY_MISSION_ROOT') && taskPermissions.auto_approve_tools === undefined) {
     taskPermissions.auto_approve_tools = true;
     taskPermissions.policy_source = 'CIPHER_HOME_ISOLATED_WORKSPACE_DEFAULT';
   }
@@ -341,23 +692,33 @@ export async function create({
     specialist: selected,
     project_root: root.requested,
     workspace,
-    workspace_scope: root.scope || 'CIPHER_HOME_ISOLATED',
+    workspace_scope: localHelper
+      ? (projectRoot ? 'LOCAL_READ_ONLY_OPERATOR_SELECTED_PROJECT_EVIDENCE' : 'LOCAL_READ_ONLY_SUPPLIED_CONTEXT')
+      : (root.scope || 'CIPHER_HOME_ISOLATED'),
     permissions: taskPermissions,
     acceptance_criteria: acceptanceList,
     constraints: Array.isArray(constraints) ? constraints.map(String).filter(Boolean).slice(0, 20) : [],
-    attribution: { author: selected.id, resident_role: 'orchestrator', not_resident_authored: true },
+    attribution: localHelper
+      ? { author: selected.id, resident_role: 'parent_verifier', shared_model: true, independent_model: false }
+      : { author: selected.id, resident_role: 'orchestrator', not_resident_authored: true },
     adapter: adapterStatus,
     result: null,
     verification: null,
     history: [],
   };
-  addHistory(task, 'CREATED', { adapter_available: adapterStatus.available, model: adapterStatus.model });
+  if (localHelper) {
+    task.project_name = root.project_name || null;
+    task.evidence_paths = evidencePaths;
+    task.context_bytes = Buffer.byteLength(context, 'utf8');
+    task.context_sha256 = crypto.createHash('sha256').update(context).digest('hex');
+  }
+  addHistory(task, 'CREATED', { adapter_available: adapterStatus.available, model: adapterStatus.model, local_helper: localHelper });
   if (!adapterStatus.available) addHistory(task, 'DISPATCH_PENDING', adapterStatus.reason);
   writeTask(task);
   if (adapterStatus.available) {
     // Return the queued task immediately; the child runs independently and the
     // task file is updated as the session is acknowledged and completed.
-    startDispatch(id).catch((e) => {
+    startDispatch(id, localHelper ? { context, readEvidence, runHelper } : '').catch((e) => {
       const t = readTask(id);
       if (!t) return;
       t.status = 'FAILED';
@@ -370,6 +731,31 @@ export async function create({
   return { ok: true, task: readTask(id) || task };
 }
 
+// A separate Authority surface makes a standing local-helper grant incapable
+// of authorizing the legacy external OpenCode execution route.
+export async function createLocalHelper({
+  role,
+  objective,
+  context = '',
+  project_root: projectRoot = null,
+  evidence_paths: evidencePaths = undefined,
+  acceptance_criteria: acceptance = [],
+  constraints = [],
+} = {}, { readEvidence = null, runHelper = runLocalHelper } = {}) {
+  const selectedRole = String(role || '').trim();
+  if (!isLocalHelper(selectedRole)) return { ok: false, error: 'LOCAL_HELPER_ROLE_UNAVAILABLE' };
+  return create({
+    specialist: selectedRole,
+    objective,
+    context,
+    project_root: projectRoot,
+    evidence_paths: evidencePaths,
+    acceptance_criteria: acceptance,
+    constraints,
+    permissions: {},
+  }, { localHelperCapability: true, readEvidence, runHelper });
+}
+
 export async function cancel(id, reason = 'operator_cancelled') {
   const task = readTask(id);
   if (!task) return { ok: false, error: 'DELEGATION_NOT_FOUND', id };
@@ -377,7 +763,8 @@ export async function cancel(id, reason = 'operator_cancelled') {
     return { ok: true, task, note: 'terminal_state_unchanged' };
   }
   const running = active.get(id);
-  if (running?.pid) adapter.cancel(running.pid);
+  if (running?.kind === 'local-resident') running.controller?.abort(new Error('local helper cancelled'));
+  else if (running?.pid) adapter.cancel(running.pid);
   task.status = 'CANCELLED';
   task.dispatch_status = 'CANCELLED';
   task.cancelled_at = now();
@@ -397,13 +784,13 @@ export async function cancelAll(reason = 'cipher_shutdown') {
 }
 
 export async function wait(id, { timeoutMs = 180000, pollMs = 1000 } = {}) {
-  const task = readTask(id);
+  const task = reconcileLocalTask(readTask(id));
   if (!task) return { ok: false, error: 'DELEGATION_NOT_FOUND', id };
   if (['COMPLETE', 'FAILED', 'CANCELLED'].includes(task.status)) return task;
   const deadline = Date.now() + Math.max(5000, Math.min(300000, Number(timeoutMs) || 180000));
   while (Date.now() < deadline) {
     await new Promise((r) => setTimeout(r, Math.max(250, Math.min(5000, Number(pollMs) || 1000))));
-    const t = readTask(id);
+    const t = reconcileLocalTask(readTask(id));
     if (!t) return { ok: false, error: 'DELEGATION_NOT_FOUND', id };
     if (['COMPLETE', 'FAILED', 'CANCELLED'].includes(t.status)) return t;
   }

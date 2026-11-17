@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { CIPHER_HOME } from '../../config.mjs';
+import { assertHttpAuthToolAccess } from '../../http-credential.mjs';
 
 // Cipher's own workspace: read/write inside CipherHome only.
 export { CIPHER_HOME };
@@ -16,6 +17,7 @@ function isInside(root, candidate) {
 export async function list({ subdir = '' } = {}) {
   const dir = path.resolve(path.join(CIPHER_HOME, subdir));
   if (!isInside(CIPHER_HOME, dir)) throw new Error('escapes CipherHome');
+  assertHttpAuthToolAccess(CIPHER_HOME, dir);
   let entries = [];
   try {
     entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -44,8 +46,9 @@ export async function writeFile({ subdir, name, content = '' } = {}) {
   if (!name) throw new Error('writeFile requires a name');
   const dir = path.resolve(path.join(CIPHER_HOME, subdir || 'scratchpad'));
   if (!isInside(CIPHER_HOME, dir)) throw new Error('escapes CipherHome');
-  fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, String(name).replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_'));
+  assertHttpAuthToolAccess(CIPHER_HOME, file);
+  fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(file, String(content));
   return { ok: true, path: file };
 }
@@ -55,6 +58,7 @@ export async function readFile({ relPath } = {}) {
   if (!isInside(CIPHER_HOME, file)) {
     return { ok: false, error: 'NOT_FOUND_OR_ESCAPES' };
   }
+  assertHttpAuthToolAccess(CIPHER_HOME, file);
   // A missing file is an honest NOT_FOUND, not an unhandled stat error.
   let stat;
   try {

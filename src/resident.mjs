@@ -1,6 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { listCapabilities, invoke } from './workstation/index.mjs';
+import { currentExecutionTrace, executeTracedTool } from './execution-trace.mjs';
 import { buildResidentProjection, normalizeToolIntent } from './resident-projection.mjs';
 import {
   firstBalancedObject,
@@ -30,8 +31,13 @@ import * as authority from './authority.mjs';
 import * as memory from './memory.mjs';
 import * as tasks from './tasks.mjs';
 import { loadIdentity, personalityPrompt } from './identity.mjs';
+import { operatingProfilePrompt } from './operating-profile.mjs';
+import { thinkingEnabled } from './thinking.mjs';
+import { bus } from './events.mjs';
 import { escalationInstruction } from './models/escalation.mjs';
+import { buildMarkFacts } from './mark.mjs';
 import { record } from './evidence.mjs';
+import { developerWayPrompt } from './doctrine/developer-way.mjs';
 
 // Resident turn loop.
 //
@@ -114,6 +120,9 @@ export function toolProtocol(maxTools = 3, { needsTool = null } = {}) {
     'cannot do, which rules you are applying, or what a tool would have told you.',
     'Never state a workstation fact (disk, memory, processes, files, ports, uptime) that did not',
     'come from a TOOL RESULT in this turn. If you did not measure it, say you did not measure it.',
+    'For technical troubleshooting, inspect the relevant system evidence before naming a root cause. Never invent an OS, package, driver, dependency, file path, command, or error.',
+    'Separate observed evidence from hypotheses. If the available evidence does not identify the cause, say UNKNOWN and ask for the exact error or the next safe observation.',
+    'Use commands only for the platform reported by this workstation in the current turn; never suggest sudo or Linux paths for a Windows-only problem.',
     'Do not answer a greeting, a thank-you or any small talk by calling a capability.',
     'Never claim a tool result you did not receive. If a tool fails, say what failed.',
     'For fs_write, args are exactly {"path":"<absolute path>","text":"<file body>"}.',
@@ -122,6 +131,9 @@ export function toolProtocol(maxTools = 3, { needsTool = null } = {}) {
     'If the operator assigns a multi-file project build in a workspace, do not implement it with fs_write or terminal_execute yourself.',
     'Use delegate_create with a fresh approved specialist, project_root=<workspace>, and acceptance_criteria; then use delegate_wait; then verify with test_execute or the appropriate local tool.',
     'Never use an existing worker session. Do not claim specialist work as your own.',
+    'When the operator asks for a helper, subagent, second pass, planning aid, or review, call delegate_summary to inspect the current catalog before choosing.',
+    'For supplied-evidence planning, review, or diagnosis, use local_helper_create with role cipher-local-planner, cipher-local-reviewer, or cipher-local-debug-analyst. Wait for its result. These are fresh, tool-free contexts of the SAME local Resident model, not independent models or corroboration; pass only context the operator authorized and verify the result yourself. The operator may also explicitly select one registered project root and up to three relative file paths in the Missions helper form; only those files may be read through the existing read-only Authority and assignment checks. Never infer extra file paths or send project evidence to an external specialist implicitly.',
+    'Do not use an external specialist route unless the operator explicitly requests that route and accepts the data-sharing boundary. Never send project context to an external route implicitly.',
     'For a large file body, this native XML form is also legal:',
     '<tool_call><function=fs_write><parameter=path>...</parameter><parameter=text>...</parameter></function></tool_call>',
     'If a tool result says a required argument is missing (REPO_REQUIRED, PATH_REQUIRED,',
@@ -486,6 +498,7 @@ export function missionProtocol(workspace) {
 const ARG_HINTS = {
   device_state: '{"fresh":true}',
   process_inspect: '{}',
+  cli_inspect: '{"name":"codex","fresh":true}',
   port_inspect: '{}',
   engine_inspect: '{}',
   workstation_toolchain: '{}',
@@ -506,7 +519,8 @@ const ARG_HINTS = {
   fs_write: '{"roots":["<allowed root>"],"path":"<absolute path>","text":"..."}',
   godot_version: '{}',
   godot_run: '{"project":"<absolute path>","scene":"<optional res:// scene>","quit_after":120}',
-  delegate_create: '{"objective":"...","specialist":"<worker id>","project_root":"<optional authorized path>","acceptance_criteria":["..."]}',
+  local_helper_create: '{"objective":"...","role":"cipher-local-planner|cipher-local-reviewer|cipher-local-debug-analyst","context":"<optional supplied evidence>","project_root":"<optional exact registered project root>","evidence_paths":["<up to three operator-selected relative paths>"],"acceptance_criteria":["..."]}',
+  delegate_summary: '{}',
   delegate_status: '{"id":"child-<uuid>"}',
   delegate_wait: '{"id":"child-<uuid>","timeoutMs":180000}',
   workspace_write: '{"subdir":"<folder inside the Cipher home>","name":"<file name>","content":"..."}',
@@ -684,8 +698,12 @@ export function historyBoundaryNote() {
   ].join('\n');
 }
 
-function rememberTurn(user, assistant) {
-  conversationTurns.push({ user: String(user).slice(0, 2000), assistant: String(assistant).slice(0, 4000) });
+function rememberTurn(user, assistant, mark = null) {
+  conversationTurns.push({
+    user: String(user).slice(0, 2000),
+    assistant: String(assistant).slice(0, 4000),
+    mark: mark || null,
+  });
   while (conversationTurns.length > 4) conversationTurns.shift();
 }
 
@@ -750,7 +768,7 @@ export async function buildProjection(message, overrides = {}) {
     // named. Each read capability now carries its scope in the hint block.
     'doc_find', 'doc_read', 'workspace_list', 'workspace_read',
     'terminal_execute', 'test_execute', 'process_inspect',
-    'delegate_create', 'delegate_wait',
+    'delegate_summary', 'local_helper_create', 'delegate_create', 'delegate_wait',
   ];
   const hints = Object.fromEntries(
     caps.filter((c) => hintNames.includes(c.name)).map((c) => [c.name, String(c.desc || '').slice(0, 52)]),
@@ -1136,6 +1154,32 @@ export function stripThinking(text) {
   return cleaned || raw.trim();
 }
 
+// The reasoning block, kept SEPARATE from the answer.
+//
+// The model emits its scratchpad before its answer, and stripThinking()
+// removes it from the published reply. That removal is right for the answer
+// and wrong for the operator, who asked to be able to read the reasoning.
+//
+// So the reasoning is EXTRACTED here and carried ALONGSIDE the answer instead
+// of being thrown away.
+//
+// Display-only by construction: this function changes nothing about what
+// stripThinking() returns, so the published answer is byte-identical to what
+// it was before. The R3i scar - reasoning consuming the whole completion
+// budget and leaving an EMPTY reply - is exactly why the reasoning must never
+// be allowed to feed the answer.
+export function extractThinking(text) {
+  const raw = String(text ?? '');
+  const blocks = [];
+  const re = /<think>([\s\S]*?)<\/think>|<\|thinking\|>([\s\S]*?)<\|\/thinking\|>/gi;
+  let m;
+  while ((m = re.exec(raw)) !== null) {
+    const body = String(m[1] ?? m[2] ?? '').trim();
+    if (body) blocks.push(body);
+  }
+  return blocks.join('\n\n').trim();
+}
+
 // Some model templates wrap a file body in a Markdown fence. The fence is
 // presentation, not file content; strip only a single balanced outer fence.
 export function stripCodeFence(text) {
@@ -1425,8 +1469,11 @@ export async function residentTurn(message, opts = {}) {
   if (!raw) return { intent: 'model', state: 'idle', reply: '' };
 
   const chat = opts.chat || providerChat;
+  const requestThinking = thinkingEnabled();
   const exec = opts.invoke || invoke;
   const recordTool = opts.record || record;
+  const executionTrace = opts.executionTrace || null;
+  const trace = (kind, data) => executionTrace?.add(kind, data);
   const formatToolResult = typeof opts.formatToolResult === 'function'
     ? opts.formatToolResult
     : (tool, payload) => `TOOL RESULT (${tool}): ${payload}`;
@@ -1472,7 +1519,10 @@ export async function residentTurn(message, opts = {}) {
   timings.projection_ms = Date.now() - turnStarted;
   deadline = Date.now() + turnBudgetMs;
 
-  const systemParts = [personalityPrompt(), ctx.projection.text];
+  // The Developer's Way is the primary decision doctrine. Personality shapes
+  // the delivery; the doctrine, live projection and deterministic gates govern
+  // observation, tool choice, claims and execution.
+  const systemParts = [developerWayPrompt({ needsTool: toolNeed.needs_tool }), personalityPrompt(), operatingProfilePrompt(), ctx.projection.text];
   if (history.length) systemParts.push(historyBoundaryNote());
   systemParts.push(toolProtocol(maxTools, { needsTool: toolNeed.needs_tool }));
   // R3n: the Resident must know when to hand the work UP rather than bluff
@@ -1502,6 +1552,10 @@ export async function residentTurn(message, opts = {}) {
   // rejected for a missing required argument is free, and only once per tool.
   let budgetConsumed = 0;
   const guardRefusals = [];
+  const recordGuardRefusal = (refusal) => {
+    guardRefusals.push(refusal);
+    trace('tool.execution.blocked', refusal);
+  };
   let corrections = 0;
   const maxCorrections = 3;
   let lastEngine = null;
@@ -1606,30 +1660,46 @@ export async function residentTurn(message, opts = {}) {
   // answers the recovery instruction with yet another tool call gets ONE
   // stricter attempt before the pending failure is reported.
   let answerOnlyAttempts = 0;
+  // The model's reasoning for THIS turn, kept for the operator's reasoning
+  // channel. It is never part of the published answer.
+  let privateReasoningObserved = false;
   const legalNames = new Set(ctx.legalTools.map((t) => t?.name ?? t));
   const requestedTools = [...new Set(
     [...raw.matchAll(/\b(?:use|using|call|calling|with|via)\s+(?:the\s+)?([a-z][a-z0-9_]{2,})\s+tool\b/gi)]
       .map((m) => m[1]),
   )].filter((t) => legalNames.has(t));
-  const delegationRequested = new RegExp('(development mission|fresh child session|specialist assistance|specialist work)', 'i').test(raw) && legalNames.has('delegate_create');
+  const delegationRequested = new RegExp('(development mission|fresh child session|specialist assistance|specialist work|subagents?|sub-agents?|helpers?|second pass)', 'i').test(raw)
+    && (legalNames.has('delegate_create') || legalNames.has('local_helper_create'));
 
   const finish = (out) => {
-    if (out.reply && !opts.noRemember) rememberTurn(raw, out.reply);
     timings.total_ms = Date.now() - turnStarted;
-    return {
+    const data = {
+      projection: { generated_at: ctx.projection.generated_at, sections: Object.keys(ctx.projection.sections || {}) },
+      tool_calls: toolCalls,
+      guard_refusals: guardRefusals,
+      failure: out.failure ?? null,
+      claim_rejection: claimRejection,
+      discarded_reply: discardedReply,
+      timings,
+      trace: Array.isArray(opts.trace) ? opts.trace : undefined,
+    };
+    const reply = {
       intent: 'model',
       ...out,
-      data: {
-        projection: { generated_at: ctx.projection.generated_at, sections: Object.keys(ctx.projection.sections || {}) },
-        tool_calls: toolCalls,
-        guard_refusals: guardRefusals,
-        failure: out.failure ?? null,
-        claim_rejection: claimRejection,
-        discarded_reply: discardedReply,
-        timings,
-        trace: Array.isArray(opts.trace) ? opts.trace : undefined,
-      },
+      // finish returns a completed synchronous turn. Do not leave the UI
+      // claiming that model generation is still active after its final reply.
+      state: out.state === 'thinking' && out.reply && !out.failure ? 'observant' : out.state,
+      // Raw model reasoning is never returned to the UI or stored in the
+      // conversation. The execution trace carries observed actions and, only
+      // when explicitly provided by the engine, a separate user-facing summary.
+      private_reasoning_observed: privateReasoningObserved,
+      data,
     };
+    // The mark is computed from the finished turn's own measurements, so it
+    // is the same fact set the operator sees and the session log carries.
+    const mark = buildMarkFacts(reply);
+    if (out.reply && !opts.noRemember) rememberTurn(raw, out.reply, mark);
+    return { ...reply, mark };
   };
 
   // Corrections consume model calls, not tool executions. A multi-tool request
@@ -1792,7 +1862,54 @@ export async function residentTurn(message, opts = {}) {
     const callMaxTokens = estimatedPrompt
       ? Math.max(128, Math.min(maxTokens, ctxLimit - estimatedPrompt - 64))
       : maxTokens;
-    const r = await chat({ messages, maxTokens: callMaxTokens, timeoutMs });
+    // R3s: ask the Engine to stream, and publish what arrives.
+    //
+    // The Engine answers a streamed request with the same bytes as a
+    // buffered one - that is a contract the Engine proves with a parity
+    // field - so the live text is a DRAFT of the answer, not a second
+    // answer. The turn's authoritative reply still comes back through the
+    // normal return path and replaces the draft.
+    //
+    // `onDelta` is optional: the Engine refuses `stream: true` only when it
+    // does not advertise the capability, and the client falls back to the
+    // buffered path on its own. Nothing here depends on the stream
+    // arriving.
+    trace('progress.update', {
+      message: 'The certified model call is starting. No tool action has run in this step.',
+      stage: 'model-inference', status: 'running',
+    });
+    trace('model.call.started', { step, streamingRequested: true });
+    const onDelta = (text) => {
+      try {
+        bus.publish({ type: 'model.delta', text, step });
+      } catch {
+        // A subscriber that throws must never break a turn.
+      }
+    };
+    const onReasoningSummary = (text) => {
+      if (typeof text === 'string' && text) trace('model.reasoning_summary.delta', { text });
+    };
+    const r = await chat({
+      messages,
+      maxTokens: callMaxTokens,
+      timeoutMs,
+      stream: true,
+      thinking: requestThinking,
+      onDelta,
+      onReasoningSummary,
+    });
+    trace('progress.update', {
+      message: 'The model response returned. Cipher is checking it against the observed tool and execution results.',
+      stage: 'evidence-review', status: 'running',
+    });
+    const rThinking = typeof r?.thinking === 'string' ? r.thinking : extractThinking(r?.reply ?? '');
+    if (rThinking) privateReasoningObserved = true;
+    const reasoningSummary = typeof r?.reasoning_summary === 'string' ? r.reasoning_summary : null;
+    executionTrace?.setModel({
+      provider: r?.provider ?? r?.engine?.provider ?? 'Covert Engine',
+      name: r?.engine?.model?.file_name ?? r?.engine?.model?.name ?? null,
+      build: r?.engine?.build_id ?? r?.engine_build_id ?? null,
+    });
     timings.model_calls.push({
       step,
       ms: Date.now() - callStarted,
@@ -1801,6 +1918,46 @@ export async function residentTurn(message, opts = {}) {
       prompt_tokens: r?.usage?.prompt_tokens ?? null,
       completion_tokens: r?.usage?.completion_tokens ?? null,
     });
+    trace('model.call.completed', {
+      step,
+      available: r?.available === true,
+      reason: r?.reason ?? null,
+      duration_ms: Date.now() - callStarted,
+      prompt_tokens: r?.usage?.prompt_tokens ?? null,
+      completion_tokens: r?.usage?.completion_tokens ?? null,
+      answer_streamed: r?.streamed === true,
+      user_facing_reasoning_summary: Boolean(reasoningSummary),
+    });
+    const priorReasoning = executionTrace?.reasoning || {};
+    const reasoningSummarySupported = r?.reasoning_summary_supported === true
+      || String(priorReasoning.capability || '').startsWith('declared-summary-channel');
+    const userFacingSummaryObserved = Boolean(reasoningSummary) || priorReasoning.userFacingSummary === true;
+    executionTrace?.setReasoning({
+      capability: reasoningSummarySupported
+        ? (userFacingSummaryObserved ? 'declared-summary-channel-observed' : 'declared-summary-channel-empty')
+        : privateReasoningObserved
+          ? 'private-reasoning-suppressed'
+          : 'no-summary-channel-declared',
+      userFacingSummary: userFacingSummaryObserved,
+      privateReasoningObserved,
+      disclosure: 'summary-only',
+    });
+    trace('model.reasoning_capability', {
+      provider: r?.provider ?? r?.engine?.provider ?? 'Covert Engine',
+      summaryChannelDeclared: reasoningSummarySupported,
+      summaryObserved: Boolean(reasoningSummary),
+      privateReasoningObserved,
+      disclosure: 'summary-only',
+    });
+    if (reasoningSummary) trace('model.reasoning_summary.completed', { text: reasoningSummary });
+    if (r?.reason === 'THINKING_INCOMPLETE') {
+      return finish({
+        state: 'concerned',
+        reply: 'Thinking ended before a complete answer was produced. You can inspect the partial execution trace or switch to Instant.',
+        engine: lastEngine,
+        failure: { kind: 'THINKING_INCOMPLETE', observed: ['The engine did not return complete reasoning and a usable final answer.'], next: ['Switch to Instant or retry with an appropriate output budget.'] },
+      });
+    }
     if (!r || !r.available) {
       const reason = r?.reason || 'unavailable';
       const failure = {
@@ -3129,7 +3286,7 @@ export async function residentTurn(message, opts = {}) {
     // a language name instead of the worker id is corrected here, with the
     // correction recorded, rather than spending turns on a known refusal.
     if (missionMode && tool === 'delegate_create' && typeof args.specialist === 'string' && args.specialist !== 'glm-zcode') {
-      guardRefusals.push({ tool, error: 'SPECIALIST_CORRECTED', detail: 'specialist ' + args.specialist + ' is not authorized for this mission; glm-zcode is the authorized route' });
+      recordGuardRefusal({ tool, error: 'SPECIALIST_CORRECTED', detail: 'specialist ' + args.specialist + ' is not authorized for this mission; glm-zcode is the authorized route' });
       args.specialist = 'glm-zcode';
     }
 
@@ -3289,7 +3446,7 @@ export async function residentTurn(message, opts = {}) {
       const dispatched = toolCalls.some((c) => c.tool === 'delegate_create' && c.ok);
       if (!dispatched && !readPath.endsWith('mission.md')) {
         const refusal = { tool, error: 'DELEGATION_REQUIRED', detail: 'Artifacts do not exist before the child runs. Read MISSION.md, then dispatch the child; do not probe for output files first.' };
-        guardRefusals.push(refusal);
+        recordGuardRefusal(refusal);
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({ role: 'user', content: 'TOOL RESULT (' + tool + '): ' + JSON.stringify({ ok: false, ...refusal }) });
         continue;
@@ -3300,11 +3457,11 @@ export async function residentTurn(message, opts = {}) {
           const base = path.basename(String(args.path || ''));
           const artifacts = ['package.json', 'sum.js', 'sum.test.mjs', 'MISSION.md'];
           if (missionWorkspace && artifacts.includes(base)) {
-            guardRefusals.push({ tool, error: 'PATH_REDIRECTED', detail: 'child-* is not a directory; redirected ' + base + ' to the mission workspace' });
+            recordGuardRefusal({ tool, error: 'PATH_REDIRECTED', detail: 'child-* is not a directory; redirected ' + base + ' to the mission workspace' });
             args.path = path.join(missionWorkspace, base);
           } else {
             const refusal = { tool, error: 'NO_CHILD_OUTPUT_DIRECTORY', detail: 'The child writes directly in the mission workspace. Read package.json, sum.js or sum.test.mjs at ' + (missionWorkspace || '<workspace>') + '; there is no child-* subdirectory.' };
-            guardRefusals.push(refusal);
+            recordGuardRefusal(refusal);
             messages.push({ role: 'assistant', content: r.reply });
             messages.push({ role: 'user', content: 'TOOL RESULT (' + tool + '): ' + JSON.stringify({ ok: false, ...refusal }) });
             continue;
@@ -3315,7 +3472,7 @@ export async function residentTurn(message, opts = {}) {
       const alreadyRead = toolCalls.find((c) => c.tool === 'fs_read' && c.ok && String(c.args?.path || '').toLowerCase() === readPath);
       if (alreadyRead) {
         const refusal = { tool, error: 'ALREADY_READ', detail: 'That file was already read successfully; do not repeat it. Use the observed content or proceed to the next mission step.' };
-        guardRefusals.push(refusal);
+        recordGuardRefusal(refusal);
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({ role: 'user', content: 'TOOL RESULT (' + tool + '): ' + JSON.stringify({ ok: false, ...refusal }) });
         continue;
@@ -3324,22 +3481,30 @@ export async function residentTurn(message, opts = {}) {
 
     if (missionMode && tool === 'delegate_create' && !toolCalls.some((c) => c.tool === 'fs_read' && String(c.args?.path || '').toLowerCase().endsWith('mission.md'))) {
       const refusal = { tool, error: 'MISSION_READ_REQUIRED', detail: 'Read MISSION.md with fs_read before delegating so you understand the assignment you are dispatching.' };
-      guardRefusals.push(refusal);
+      recordGuardRefusal(refusal);
       messages.push({ role: 'assistant', content: r.reply });
       messages.push({ role: 'user', content: 'TOOL RESULT (' + tool + '): ' + JSON.stringify({ ok: false, ...refusal }) });
       continue;
     }
 
-    if (delegationRequested && !toolCalls.some((c) => c.tool === 'delegate_create') && ['fs_write', 'workspace_write', 'terminal_execute', 'build_execute', 'test_execute'].includes(tool)) {
+    if (delegationRequested && !toolCalls.some((c) => ['delegate_create', 'local_helper_create'].includes(c.tool)) && ['fs_write', 'workspace_write', 'terminal_execute', 'build_execute', 'test_execute'].includes(tool)) {
       const refusal = { tool, error: 'DELEGATION_REQUIRED', detail: 'This is a development mission. Use delegate_create with project_root and acceptance_criteria, then delegate_wait, then verify with the appropriate local tool.' };
-      guardRefusals.push(refusal);
+      recordGuardRefusal(refusal);
       messages.push({ role: 'assistant', content: r.reply });
       messages.push({ role: 'user', content: `TOOL RESULT (${tool}): ${JSON.stringify({ ok: false, ...refusal })}` });
       continue;
     }
 
     const toolStarted = Date.now();
-    const inv = await exec(tool, args);
+    // The workstation boundary records production calls centrally, including
+    // deterministic router paths. Injected test adapters have no such
+    // boundary, so trace them here without duplicating production events.
+    const traceLocally = executionTrace && (
+      typeof opts.invoke === 'function' || currentExecutionTrace() !== executionTrace
+    );
+    const inv = traceLocally
+      ? await executeTracedTool(executionTrace, tool, args, () => exec(tool, args))
+      : await exec(tool, args);
     timings.tool_calls.push({ tool, ms: Date.now() - toolStarted, ok: inv?.ok === true, error: inv?.error ?? null });
     const entry = {
       tool,
@@ -3354,7 +3519,6 @@ export async function residentTurn(message, opts = {}) {
       timing_ms: inv?.timing_ms ?? null,
     };
     toolCalls.push(entry);
-
     try {
       recordTool('resident_tool', {
         tool,

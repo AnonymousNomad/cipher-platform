@@ -61,6 +61,32 @@ export function memoryObject(rec = {}) {
     kind: rec.type || rec.kind || 'note',
     ts: rec.created_at || rec.ts || created,
     evidence: rec.provenance || rec.evidence || null,
+    // --- the provenance wire --------------------------------------------
+    // Added 2026-11-16. A memory record that cannot name the turn that
+    // produced it is an assertion with no evidence, and the memory
+    // constellation cannot honestly draw a cause without it. These fields
+    // answer: WHO did it (actor), WITH WHAT (tool), UNDER WHICH MODEL
+    // (model), and WHY (why), tied to the exact run (origin.run_id) and
+    // the exact execution trace (origin.trace_id) that produced it.
+    //
+    // Old records simply carry nulls - nothing is fabricated, and nothing
+    // already written changes meaning.
+    origin: {
+      run_id: rec.origin?.run_id ?? null,
+      trace_id: rec.origin?.trace_id ?? null,
+    },
+    actor: rec.actor ?? null,
+    tool: rec.tool ?? null,
+    model: {
+      provider: rec.model?.provider ?? null,
+      name: rec.model?.name ?? null,
+      build: rec.model?.build ?? null,
+    },
+    why: rec.why ?? null,
+    receipt_id: rec.receipt_id ?? null,
+    // 'provenance' records are the audit trail of turns. They are never
+    // recalled into a prompt (see retrieve()).
+    record_class: rec.record_class || 'note',
   };
 }
 
@@ -95,6 +121,14 @@ export function addMemory({
   expires_at = null,
   supersedes = null,
   consolidation_state = 'none',
+  // provenance wire
+  origin = null,
+  actor = null,
+  tool = null,
+  model = null,
+  why = null,
+  receipt_id = null,
+  record_class = 'note',
 } = {}) {
   if (!FORMS.includes(form)) form = 'working';
   if (!text) throw new Error('memory text required');
@@ -120,6 +154,20 @@ export function addMemory({
     evidence_refs: evidence,
     owner_editable: true,
     consolidation_state: CONSOLIDATION_STATES.includes(consolidation_state) ? consolidation_state : 'none',
+    origin: {
+      run_id: origin?.run_id ?? null,
+      trace_id: origin?.trace_id ?? null,
+    },
+    actor: actor ?? null,
+    tool: tool ?? null,
+    model: {
+      provider: model?.provider ?? null,
+      name: model?.name ?? null,
+      build: model?.build ?? null,
+    },
+    why: why ?? null,
+    receipt_id: receipt_id ?? null,
+    record_class: record_class || 'note',
   };
   appendJsonl(fileFor(form), rec);
   return memoryObject(rec);
@@ -236,6 +284,9 @@ export function retrieve(query, k = 6) {
   const now = Date.now();
   const scored = fold(allMemories())
     .filter((r) => !isRouterExemplar(r))
+    // Provenance records are an audit trail of turns, not knowledge. They
+    // answer "what happened"; they must never answer "what should I know".
+    .filter((r) => r.record_class !== 'provenance')
     .map((r) => {
       const toks = new Set(tokenize(`${r.content} ${(r.tags || []).join(' ')}`));
       let hits = 0;

@@ -22,7 +22,7 @@ rem Runs as the standard user, never elevated.
 setlocal
 set NODE_EXE=E:\nodejs\node-v26.4.0-win-x64\node.exe
 set APP_DIR=E:\pc-manager
-set API=http://127.0.0.1:8741/api/status
+set API=http://127.0.0.1:8741/health
 rem Production actor identity: the daemon acts as 'cipher', not 'glm-zcode'.
 rem Development/commissioning shells do NOT set this and default to glm-zcode.
 rem ACTOR IDENTITY != MODEL IDENTITY: the Resident brain is LFM3 through Covert Engine;
@@ -40,17 +40,35 @@ rem capacity admission. Mission evidence is preserved on E: separately.
 set CIPHER_MISSION_ROOT=C:/CipherMissions
 set CIPHER_MISSION_MIN_FREE_BYTES=1073741824
 
-rem Covert Engine resident model pin (R3o: Qwen3.5-4B Q4_K_M through the Covert
-rem Engine). The certified gate refuses a model whose loaded SHA-256 does not
-rem match this value.
-set CIPHER_MODEL_SHA256=13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983
+rem Covert Engine resident model pin (R5, 2026-11-16): Gemma 4 E4B Ultra
+rem Uncensored Heretic Q4_K_M. The certified gate refuses a model whose loaded
+rem SHA-256 does not match this value, so this pin IS the resident contract.
+rem The previous Qwen3.5-4B pin (13c16f42...) is preserved by the frozen
+rem recovery runtime's own certification record.
+set CIPHER_MODEL_SHA256=f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc
+
+rem The certified Gemma engine and the resident model it serves. The engine
+rem renders Gemma's own turn format byte-for-byte, so NO --template is passed
+rem and the model's embedded template is the one that is used.
+set COVERT_ENGINE_EXE=E:\covert-engine-gemma4-runtime\covert-engine-lfm3.exe
+set COVERT_ENGINE_MODEL=E:\models\gemma4-e4b\gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf
+set COVERT_ENGINE_TEMPLATE=embedded
+set COVERT_ENGINE_LLAMA_DLL=E:\covert-engine-gemma4-runtime\llama.dll
+
+rem PLACEMENT. Gemma 4 E4B carries a 262144-row per-layer embedding table of
+rem 2205 MiB beside only 2290 MiB of transformer layers. Offloading everything
+rem overflows the 6 GB card; pinning that one tensor to the host leaves
+rem 3.02 GB in VRAM and the model fits. The admission gate charges the
+rem host-resident part, so the gate and the loader cannot disagree.
+set COVERT_ENGINE_CPU_TENSOR=per_layer_token_embd.weight
+set COVERT_ENGINE_CTX=8192
 
 rem Keep the legal tool universe and critical argument hints inside the 8192
 rem context; optional project/assessment prose is retrieved on demand.
 set CIPHER_LEAN_PROJECTION=1
 
 rem ---- 1. already healthy? -------------------------------------------------
-powershell -NoProfile -NonInteractive -Command "try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 -Uri '%API%'; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }"
+powershell -NoProfile -NonInteractive -Command "try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 -Uri '%API%'; $b = $r.Content | ConvertFrom-Json; if ($r.StatusCode -eq 200 -and $b.service -eq 'cipher' -and $b.auth -eq 'session-v1') { exit 0 } else { exit 1 } } catch { exit 1 }"
 if %errorlevel%==0 (
   echo [cipher-service] daemon already healthy; nothing to do.
   exit /b 0

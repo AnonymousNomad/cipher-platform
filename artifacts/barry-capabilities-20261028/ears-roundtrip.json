@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-10-28T20:12:02.167Z",
+  "capture_device": "Stereo Mix (Realtek High Definition Audio)",
+  "backend": "whisper.cpp-cli",
+  "listen_ok": true,
+  "transcript_present": true,
+  "transcript_chars": 19,
+  "transcript_content": "(crickets chirping)",
+  "resident_received": true,
+  "console_errors": [],
+  "note": "Known non-speech test clip, captured through Stereo Mix and transcribed locally; no cloud egress."
+}

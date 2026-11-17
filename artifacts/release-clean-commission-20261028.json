@@ -1,0 +1,113 @@
+﻿{
+    "identity":  "05e5120f-1e5e-466c-bba0-77e74830602a",
+    "home":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\CipherHome-ReleaseTest",
+    "memory":  {
+                   "self":  1,
+                   "operator":  0,
+                   "relationship":  0,
+                   "working":  0,
+                   "device":  0,
+                   "sensory":  0
+               },
+    "registry":  {
+                     "commissioned":  true,
+                     "schema":  "cipher-project-registry/1",
+                     "legacy":  false,
+                     "generated_at":  "2026-10-28T17:13:23.202Z",
+                     "roots":  [
+                                   "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-fixtures"
+                               ],
+                     "projects":  7,
+                     "repositories":  7,
+                     "dirty":  1,
+                     "ahead":  0,
+                     "missing":  0,
+                     "relationships":  1,
+                     "scan":  {
+                                  "directories_scanned":  8,
+                                  "projects_found":  7,
+                                  "max_depth":  4,
+                                  "max_directories":  2500,
+                                  "max_projects":  150,
+                                  "time_budget_ms":  45000,
+                                  "truncated":  false,
+                                  "truncated_reason":  null,
+                                  "policy":  "read-only bounded traversal; no writes; no secrets read"
+                              },
+                     "changes":  {
+                                     "added":  [
+                                                   {
+                                                       "name":  "repo-secret",
+                                                       "path":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-fixtures\\repo-secret"
+                                                   },
+                                                   {
+                                                       "name":  "repo-clean",
+                                                       "path":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-fixtures\\repo-clean"
+                                                   },
+                                                   {
+                                                       "name":  "repo-broken-build",
+                                                       "path":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-fixtures\\repo-broken-build"
+                                                   },
+                                                   {
+                                                       "name":  "worktree-alt",
+                                                       "path":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-fixtures\\worktree-alt"
+                                                   },
+                                                   {
+                                                       "name":  "worktree-main",
+                                                       "path":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-fixtures\\worktree-main"
+                                                   },
+                                                   {
+                                                       "name":  "repo-no-upstream",
+                                                       "path":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-fixtures\\repo-no-upstream"
+                                                   },
+                                                   {
+                                                       "name":  "repo-dirty",
+                                                       "path":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-fixtures\\repo-dirty"
+                                                   }
+                                               ],
+                                     "moved":  [
+
+                                               ],
+                                     "missing":  [
+
+                                                 ],
+                                     "head_changed":  [
+
+                                                      ],
+                                     "branch_changed":  [
+
+                                                        ],
+                                     "dirty_changed":  [
+
+                                                       ]
+                                 }
+                 },
+    "project_names":  [
+                          "repo-broken-build",
+                          "repo-clean",
+                          "repo-dirty",
+                          "repo-no-upstream",
+                          "repo-secret",
+                          "worktree-alt",
+                          "worktree-main"
+                      ],
+    "findings":  {
+                     "total":  7,
+                     "by_priority":  {
+                                         "HIGH":  3,
+                                         "MEDIUM":  3,
+                                         "LOW":  1
+                                     },
+                     "projects_considered":  7,
+                     "repositories_considered":  7
+                 },
+    "rules":  [
+                  "DIRTY_WORKTREE",
+                  "BROKEN_BUILD_REFERENCE",
+                  "TRACKED_CREDENTIAL_REFERENCE",
+                  "NO_UPSTREAM",
+                  "NO_UPSTREAM",
+                  "MULTIPLE_WORKTREES",
+                  "AI_TOOL_UNINTEGRATED"
+              ]
+}

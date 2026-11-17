@@ -10,9 +10,11 @@ import { sync as syncHelix } from './memory/helix-adapter.mjs';
 import { writeJournal } from './journal.mjs';
 import { record } from './evidence.mjs';
 import { startServer } from './server.mjs';
-import { CIPHER_HOME, PORT } from './config.mjs';
+import { probeBackend as probeBackendImpl, decideBoot } from './boot-guard.mjs';
+import { CIPHER_HOME, HOST, PORT } from './config.mjs';
 import { providerHealth, startProviderSupervisor, stopProviderSupervisor } from './engine/provider.mjs';
 import { buildRegistry } from './workshop/registry.mjs';
+import { readHttpToken } from './http-credential.mjs';
 
 const args = new Set(process.argv.slice(2));
 
@@ -22,9 +24,11 @@ const pidFile = () => path.join(CIPHER_HOME, 'state', 'cipher.pid');
 // daemon record its own state (journal + evidence) before exiting; the PID
 // kill is the fallback when the daemon is not answering. Never kills by name.
 async function stopDaemon() {
+  const token = readHttpToken(CIPHER_HOME);
   const graceful = new Promise((resolve) => {
     const req = http.request(
-      { host: '127.0.0.1', port: PORT, path: '/api/shutdown', method: 'POST', timeout: 4000 },
+      { host: '127.0.0.1', port: PORT, path: '/api/shutdown', method: 'POST', timeout: 4000,
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) } },
       (res) => {
         res.resume();
         resolve(res.statusCode === 200);
@@ -32,7 +36,7 @@ async function stopDaemon() {
     );
     req.on('error', () => resolve(false));
     req.on('timeout', () => { req.destroy(); resolve(false); });
-    req.end();
+    req.end('{}');
   });
   const viaApi = await graceful;
   if (viaApi) {
@@ -102,39 +106,81 @@ async function boot() {
   const pidAlive = (pid) => {
     try { process.kill(Number(pid), 0); return true; } catch (e) { return e?.code === 'EPERM'; }
   };
-  const matchingBackendAnswers = async () => {
+  const lockHolder = () => {
     try {
-      const res = await fetch(`http://${HOST}:${PORT}/api/status`, { signal: AbortSignal.timeout(1800) });
-      if (!res.ok) return false;
-      const body = await res.json();
-      return String(body?.home || '').toLowerCase() === String(CIPHER_HOME).toLowerCase();
-    } catch { return false; }
+      return { pid: fs.readFileSync(lockPath, 'utf8').trim(), ageMs: Date.now() - fs.statSync(lockPath).mtimeMs };
+    } catch { return { pid: null, ageMs: Number.POSITIVE_INFINITY }; }
   };
-  try {
-    fs.writeFileSync(lockPath, String(process.pid), { flag: 'wx' });
-  } catch {
-    let holder = null;
-    let lockAgeMs = Number.POSITIVE_INFINITY;
+  const ownsLock = () => {
+    try { return fs.readFileSync(lockPath, 'utf8').trim() === String(process.pid); } catch { return false; }
+  };
+  const removeLock = () => {
+    // Only the owner may remove the lock. A daemon that lost the race must
+    // never delete the winner's lock on its way out.
+    if (!ownsLock()) return;
+    try { fs.unlinkSync(lockPath); } catch { /* already gone */ }
+  };
+
+  // The probe and the decision it feeds live in src/boot-guard.mjs: the part
+  // of the boot that must be PROVABLE is pure and tested there rather than
+  // inline here.
+
+  // The PORT is the mutex. Only one daemon can bind it, so the daemon that
+  // binds it is the daemon. The lock file is a recovery hint for a daemon
+  // that was hard-killed; it is written by the owner after the bind and
+  // removed by the owner only.
+  //
+  // MEASURED (R4a): the previous guard asked the incumbent whether it was
+  // alive before deciding to reclaim the lock, but (a) it referenced HOST
+  // without importing it, so the probe threw a ReferenceError and every
+  // answer was "nobody is there", and (b) its 1800 ms budget could not
+  // survive a busy daemon. A HEALTHY backend was therefore judged dead, the
+  // lock was reclaimed, the bind collided with EADDRINUSE and the daemon
+  // exited 1 - which the desktop app reports as "Cipher is not working".
+  //
+  // The slow work now happens AFTER the bind, so only one daemon ever loads
+  // the engine and the others fail fast on the bind instead of hanging
+  // before it.
+  let url = null;
+  for (let attempt = 1; ; attempt++) {
     try {
-      holder = fs.readFileSync(lockPath, 'utf8').trim();
-      lockAgeMs = Date.now() - fs.statSync(lockPath).mtimeMs;
-    } catch { /* unreadable */ }
-    // A live holder is respected while it is still booting (short grace) or
-    // while its configured API answers with the same home. A reused PID on a
-    // stale lock must not wedge the home forever.
-    if (holder && pidAlive(holder) && lockAgeMs < 120000) {
-      console.log(`[cipher] another daemon is starting (pid ${holder}); exiting.`);
-      process.exit(0);
+      ({ url } = await startServer());
+      break;
+    } catch (err) {
+      if (err?.code !== 'EADDRINUSE') throw err;
+      const probe = await probeBackendImpl({ host: HOST, port: PORT, home: CIPHER_HOME, bearer: readHttpToken(CIPHER_HOME), requireAuth: true });
+      const decision = decideBoot({ probe, host: HOST, port: PORT, home: CIPHER_HOME, attempt, maxAttempts: 3 });
+      if (decision.action === 'attach') {
+        console.log(decision.message);
+        // This loser owns no listener/model. Let pending native HTTP handles
+        // finish closing rather than forcing process exit during their teardown.
+        process.exitCode = 0;
+        return;
+      }
+      if (decision.action === 'retry') {
+        console.log(decision.message);
+        continue;
+      }
+      console.error(decision.message);
+      process.exitCode = 1;
+      return;
     }
-    if (holder && await matchingBackendAnswers()) {
-      console.log(`[cipher] another daemon already serves this home (pid ${holder}); exiting.`);
-      process.exit(0);
-    }
-    // Stale lock from a hard-killed daemon (or a reused PID): reclaim it.
-    console.log(`[cipher] stale lock from pid ${holder || 'unknown'}; reclaiming.`);
-    try { fs.writeFileSync(lockPath, String(process.pid)); } catch { /* raced loser exits below */ }
   }
-  const removeLock = () => { try { fs.unlinkSync(lockPath); } catch { /* already gone */ } };
+
+  // We own the port. Now, and only now, we own the lock. A lock left behind
+  // by a live pid means the pid was reused: we hold the port, so we take the
+  // lock and say so.
+  const previous = lockHolder();
+  if (previous.pid && previous.pid !== String(process.pid) && pidAlive(previous.pid)) {
+    console.log(`[cipher] took the lock from pid ${previous.pid} (it does not hold ${HOST}:${PORT}).`);
+  }
+  try {
+    fs.writeFileSync(lockPath, String(process.pid));
+  } catch { /* non-fatal: the port is the real mutex */ }
+  // The HTTP listener can accept a shutdown request before the remaining boot
+  // work completes. Install ownership-checked cleanup now so an early exit
+  // cannot strand this lock.
+  process.on('exit', removeLock);
 
   // The certified engine is Cipher's brain. The supervisor starts it and keeps
   // exactly one certified instance alive; it reports honestly when the brain
@@ -143,8 +189,6 @@ async function boot() {
 
   const h = await providerHealth();
   record('boot', { engine_reachable: h.reachable, engine_reason: h.reason || null });
-
-  const { url } = await startServer();
 
   // The capability registry is measured with real probes, which takes about
   // half a minute. It is warmed in the BACKGROUND so the control deck has
@@ -189,5 +233,4 @@ async function boot() {
   // block every future boot. The lock is therefore liveness-checked, not
   // trusted blindly: on EEXIST the winner verifies the recorded pid is still
   // running before refusing; a dead holder's lock is reclaimed.
-  process.on('exit', () => removeLock());
 }

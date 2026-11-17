@@ -129,7 +129,12 @@ if (rect) {
   //   - the core is clearly brighter than the background (it is drawn),
   //   - the corner is close to the background (nothing opaque is painted),
   //   - the three samples differ (alpha varies => per-pixel transparency).
-  const core = { x: rect.left + Math.round(rect.w / 2), y: rect.top + Math.round(rect.h / 2) };
+  // The redesigned droid's illuminated sensor sits above the torso center.
+  // Sample that documented feature rather than the intentionally dark chest.
+  const core = {
+    x: rect.left + Math.round(rect.w / 2),
+    y: rect.top + Math.round(rect.h / 2) - Math.round(rect.h * (41 / 216)),
+  };
   const corner = { x: rect.left + 4, y: rect.top + 4 };
   // Compare the corner against a point OUTSIDE the window on the SAME
   // diagonal, so both sample the same part of the wallpaper. Comparing to a
@@ -150,12 +155,32 @@ $b.Dispose()
   const [cs, ks, os] = probe.split('|');
   const lum = (s) => { const [r, g, b] = s.split(',').map(Number); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const coreL = lum(cs), cornerL = lum(ks), outL = lum(os);
-  check('droid core is drawn (bright)', coreL > 45, `core=${cs} lum=${coreL.toFixed(1)}`);
+  check('droid sensor eye is drawn (bright)', coreL > 45, `eye=${cs} lum=${coreL.toFixed(1)}`);
   check('droid empty corner shows the background (not an opaque plate)', Math.abs(cornerL - outL) < 40, `corner=${ks} bg=${os} delta=${(cornerL - outL).toFixed(1)}`);
   const varied = Math.abs(coreL - cornerL) > 12;
   check('droid alpha varies across the window (per-pixel transparency)', varied, `core=${coreL.toFixed(1)} corner=${cornerL.toFixed(1)} bg=${outL.toFixed(1)}`);
+  if (process.env.CIPHER_DROID_SCREENSHOT) {
+    const screenshotPath = path.resolve(process.env.CIPHER_DROID_SCREENSHOT);
+    fs.mkdirSync(path.dirname(screenshotPath), { recursive: true });
+    const encodedPath = Buffer.from(screenshotPath, 'utf8').toString('base64');
+    ps(`
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Drawing
+$target = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${encodedPath}'))
+$cropHeight = [Math]::Min(${rect.h}, 160)
+$image = New-Object System.Drawing.Bitmap(${rect.w}, $cropHeight)
+$graphics = [System.Drawing.Graphics]::FromImage($image)
+$graphics.CopyFromScreen(${rect.left}, ${rect.top}, 0, 0, $image.Size)
+$graphics.Dispose()
+$image.Save($target, [System.Drawing.Imaging.ImageFormat]::Png)
+$image.Dispose()
+Write-Output 'DROID_WINDOW_CROP_SAVED'
+`);
+    const stat = fs.statSync(screenshotPath);
+    check('cropped droid visual evidence saved', stat.size > 1000, `${screenshotPath}; ${stat.size} bytes`);
+  }
 } else {
-  check('droid core is drawn (bright)', false, 'no window to sample');
+  check('droid sensor eye is drawn (bright)', false, 'no window to sample');
 }
 
 // 6 — the droid reflects the daemon's real state

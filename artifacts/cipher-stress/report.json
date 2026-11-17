@@ -1,0 +1,209 @@
+{
+  "schema": "cipher.stress-report/1",
+  "generated_at": "2026-11-17T05:27:39.564Z",
+  "host": "NEURO-MIRROR",
+  "node": "v26.4.0",
+  "totals": {
+    "tasks": 17,
+    "pass": 17,
+    "warn": 0,
+    "fail": 0
+  },
+  "results": [
+    {
+      "name": "search: find content in a real tree",
+      "required": true,
+      "ok": true,
+      "ms": 27,
+      "detail": {
+        "matches": 2,
+        "files_with_hits": 2,
+        "verification": "executed"
+      },
+      "error": null
+    },
+    {
+      "name": "search: regex, case sensitivity and generated-tree skipping",
+      "required": true,
+      "ok": true,
+      "ms": 63,
+      "detail": {
+        "insensitive": 2,
+        "sensitive": 1,
+        "skipped": 0,
+        "included": 1
+      },
+      "error": null
+    },
+    {
+      "name": "read: read a file and hash it",
+      "required": true,
+      "ok": true,
+      "ms": 13,
+      "detail": {
+        "bytes": 6,
+        "sha256": "5891b5b522d5",
+        "scope": "COMPLETE_FILE"
+      },
+      "error": null
+    },
+    {
+      "name": "edit: exact-context patch applies and returns a diff",
+      "required": true,
+      "ok": true,
+      "ms": 24,
+      "detail": {
+        "before": "1bf749c32e",
+        "after": "7cea14b94d",
+        "receipt": "yes"
+      },
+      "error": null
+    },
+    {
+      "name": "edit: a patch leaves a receipt",
+      "required": true,
+      "ok": true,
+      "ms": 20,
+      "detail": {
+        "receipt_id": "3dd66bf2-d7a",
+        "verification": "executed",
+        "authority_via": "explicit_approval"
+      },
+      "error": null
+    },
+    {
+      "name": "edit: create a new file, never overwrite one",
+      "required": true,
+      "ok": true,
+      "ms": 30,
+      "detail": {
+        "created": true,
+        "second_attempt_refused_with": "FILE_EXISTS"
+      },
+      "error": null
+    },
+    {
+      "name": "git: status and diff against a REGISTERED project",
+      "required": true,
+      "ok": true,
+      "ms": 707,
+      "detail": {
+        "project": "NomadicCreedGodotRPG",
+        "branch": "main",
+        "diff_bytes": 0
+      },
+      "error": null
+    },
+    {
+      "name": "test: run a real test suite through the capability bus",
+      "required": false,
+      "ok": true,
+      "ms": 12,
+      "detail": {
+        "refused_with": "PROJECT_NOT_ASSIGNED",
+        "detail": "assignment status PARKED (no ACTIVE owner)",
+        "note": "reported honestly"
+      },
+      "error": null
+    },
+    {
+      "name": "run scope: serve on a port and reclaim it completely",
+      "required": true,
+      "ok": true,
+      "ms": 1983,
+      "detail": {
+        "port": 52351,
+        "killed": 1,
+        "residual": 0,
+        "released": true
+      },
+      "error": null
+    },
+    {
+      "name": "engine: the certified resident answers a real question",
+      "required": true,
+      "ok": true,
+      "ms": 3054,
+      "detail": {
+        "build": null,
+        "answer": "17 times 23 is 391."
+      },
+      "error": null
+    },
+    {
+      "name": "memory: a provenance record carries model, run and why",
+      "required": true,
+      "ok": true,
+      "ms": 6,
+      "detail": {
+        "provenance_records": 1,
+        "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "run": "run-gemma4-1794889",
+        "why": "Evidence-based explanation: no workstation inspection o"
+      },
+      "error": null
+    },
+    {
+      "name": "projects: the dirty-worktree watch is live",
+      "required": false,
+      "ok": true,
+      "ms": 1,
+      "detail": {
+        "projects": 30,
+        "dirty": 0
+      },
+      "error": null
+    },
+    {
+      "name": "discord: report the truth about what the bridge can do",
+      "required": false,
+      "ok": true,
+      "ms": 2614,
+      "detail": {
+        "outcome": "OK",
+        "result": "{\"ok\":true,\"capability\":\"discord_guild_status\",\"observed_at\":\"2026-11-17T05:27:39.536Z\",\"source\":\"di"
+      },
+      "error": null
+    },
+    {
+      "name": "BOUND: reading outside the allowed roots is refused",
+      "required": true,
+      "ok": true,
+      "ms": 7,
+      "detail": {
+        "refused": true
+      },
+      "error": null
+    },
+    {
+      "name": "BOUND: an ambiguous patch is refused, not guessed",
+      "required": true,
+      "ok": true,
+      "ms": 9,
+      "detail": {
+        "refused_with": "FIND_AMBIGUOUS"
+      },
+      "error": null
+    },
+    {
+      "name": "BOUND: a stale plan cannot overwrite newer work",
+      "required": true,
+      "ok": true,
+      "ms": 11,
+      "detail": {
+        "refused_with": "FILE_CHANGED_SINCE_READ"
+      },
+      "error": null
+    },
+    {
+      "name": "BOUND: an unknown capability is refused by name",
+      "required": true,
+      "ok": true,
+      "ms": 0,
+      "detail": {
+        "refused_with": "UNKNOWN_CAPABILITY"
+      },
+      "error": null
+    }
+  ]
+}

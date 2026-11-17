@@ -4,7 +4,7 @@
  * The pure selection contract lives in tests/task-context.test.mjs. This file
  * asserts what the LIVE prompt builder actually does with it:
  *
- *   - the model is shown a TASK-SCOPED tool view, not the 107-name universe
+ *   - the model is shown a TASK-SCOPED tool view, not the complete universe
  *   - the prompt never tells the model that an unseen capability does not exist
  *   - the AUTHORITY SET is NOT narrowed: buildProjection still returns the
  *     complete legal universe, and a legal-but-unsurfaced capability still
@@ -31,6 +31,10 @@ const { TASK_PROFILES, CORE_CAPABILITIES } = await import('../src/task-context.m
 
 const AUTHORITY = listCapabilities().map((c) => ({ name: c.name, class: c.class }));
 const AUTHORITY_NAMES = new Set(AUTHORITY.map((t) => t.name));
+const FULL_UNIVERSE_CLAIM = new RegExp(
+  `complete Cipher capability universe \\(${AUTHORITY.length} capabilities\\) remains legal`,
+  'i',
+);
 
 const TOOL_BLOCK_KEY = '### TOOLS FOR THIS TASK (task-scoped view; the complete universe stays legal)';
 
@@ -57,7 +61,7 @@ test('R1 WIRING: the prompt shows a task-scoped tool view, not the complete univ
   const block = projection.sections[TOOL_BLOCK_KEY];
   assert.ok(block, 'the task-scoped tool block must be rendered');
   assert.match(block, /task-scoped/i);
-  assert.match(block, /complete Cipher capability universe \(107 capabilities\) remains legal/i);
+  assert.match(block, FULL_UNIVERSE_CLAIM);
 
   const shown = surfacedNames(block);
   assert.ok(shown.size > 0, 'the task view must surface some capabilities');
@@ -80,7 +84,7 @@ test('R3c WIRING: a request that needs no capability is shown NO capability name
   assert.ok(block, 'the task-scoped tool block must still be rendered');
   assert.match(
     block,
-    /complete Cipher capability universe \(107 capabilities\) remains legal/i,
+    FULL_UNIVERSE_CLAIM,
     'the boundary must still be stated in full for a request that needs no capability',
   );
   assert.equal(
@@ -237,7 +241,7 @@ test('R3g WIRING: a request that needs no capability is handed NO live-state sur
 
   // The boundary is NOT narrowed: the complete universe stays legal, and an
   // unshown legal capability is still usable when named exactly.
-  assert.match(projection.text, /complete Cipher capability universe \(107 capabilities\) remains legal/i);
+  assert.match(projection.text, FULL_UNIVERSE_CLAIM);
   assert.match(projection.text, /A legal tool you were not shown may still be used when named exactly/i);
 });
 

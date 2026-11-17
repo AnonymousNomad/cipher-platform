@@ -1,0 +1,127 @@
+{
+  "kind": "ACTUAL_RUNNING_OPERATOR_API",
+  "started": "2026-11-05T02:31:08.455Z",
+  "status": "RESPONSES_RECORDED_REQUIRES_REVIEW",
+  "turns": [
+    {
+      "message": "Did you actually check?",
+      "elapsedMs": 2229,
+      "reply": "I reran the read-only Windows inspection just now.\nRead-only Windows check for MiniMax Code (observed 2026-11-05T02:31:10.7506728Z).\nStart menu: registered as MiniMax Code.\nInstalled registration: MiniMax Code 3.1.10.\nProcess: no matching process was running at inspection.\nRecent Windows application events: no matching crash/hang records were returned for the lookback window.\nApplication log: no bounded diagnostic log was found beside the registered application.\nCause: UNKNOWN. The registration and process snapshot do not explain why the application failed to open.\nThis inspection did not launch or modify the application.",
+      "intent": "application_verification",
+      "failure": null,
+      "engineGate": null,
+      "trace": {
+        "schema": "cipher.execution-trace/1",
+        "id": "625d6b03-6302-4c81-9187-d6bd4470692e",
+        "createdAt": "2026-11-05T02:31:08.722Z",
+        "status": "completed",
+        "model": {
+          "provider": null,
+          "name": null,
+          "build": null
+        },
+        "reasoning": {
+          "capability": "unknown",
+          "userFacingSummary": false,
+          "privateReasoningObserved": false,
+          "disclosure": "summary-only"
+        },
+        "decisionSummary": "Observed execution: application_inspect: returned success. Tool proposals are routed through the existing execution and authorization path. Tool success is not an independent verification claim. This summary reports observed events, not private model reasoning.",
+        "droppedEventCount": 0,
+        "events": [
+          {
+            "id": "808af319-5429-467d-94cc-c8dbb0116c14",
+            "at": "2026-11-05T02:31:08.722Z",
+            "kind": "turn.started",
+            "data": {
+              "status": "accepted"
+            }
+          },
+          {
+            "id": "73ab88cb-c010-49d9-8d30-8c7dc00da3e8",
+            "at": "2026-11-05T02:31:08.726Z",
+            "kind": "tool.execution.started",
+            "data": {
+              "tool": "application_inspect",
+              "args": {
+                "name": "MiniMax Code"
+              },
+              "status": "awaiting-authority-and-execution"
+            }
+          },
+          {
+            "id": "17899f33-eac7-4bf0-89b1-75ba9bf1b96f",
+            "at": "2026-11-05T02:31:10.835Z",
+            "kind": "tool.execution.completed",
+            "data": {
+              "tool": "application_inspect",
+              "args": {
+                "name": "MiniMax Code"
+              },
+              "ok": true,
+              "error": null,
+              "authority": {
+                "class": 0,
+                "via": "read"
+              },
+              "assignment": null,
+              "receipt_id": null,
+              "timing_ms": 2109,
+              "result": {
+                "availability": "AVAILABLE",
+                "application": "MiniMax Code",
+                "observed_at": "2026-11-05T02:31:10.7506728Z",
+                "start_menu": "[depth limited]",
+                "installations": "[depth limited]",
+                "running_processes": "[depth limited]",
+                "recent_events": "[depth limited]",
+                "app_log": "[depth limited]"
+              },
+              "detail": null,
+              "admission": null,
+              "verification": "executed"
+            }
+          },
+          {
+            "id": "a056394c-486b-4747-a04b-bcdeeea0ada5",
+            "at": "2026-11-05T02:31:10.835Z",
+            "kind": "route.completed",
+            "data": {
+              "intent": "application_verification",
+              "state": "observant",
+              "hasFailure": false
+            }
+          },
+          {
+            "id": "7c365701-da26-467e-bdd5-21df312116fc",
+            "at": "2026-11-05T02:31:10.835Z",
+            "kind": "decision.summary",
+            "data": {
+              "source": "observed-execution-events",
+              "text": "Observed execution: application_inspect: returned success. Tool proposals are routed through the existing execution and authorization path. Tool success is not an independent verification claim. This summary reports observed events, not private model reasoning."
+            }
+          },
+          {
+            "id": "8d1dab0b-b04e-475e-a066-d982c0738775",
+            "at": "2026-11-05T02:31:10.835Z",
+            "kind": "turn.completed",
+            "data": {
+              "status": "completed"
+            }
+          }
+        ]
+      },
+      "timings": null
+    }
+  ],
+  "admission": {
+    "checkedAt": "2026-11-05T02:31:08.605Z",
+    "ready": true,
+    "certified": true,
+    "ownership": "owned",
+    "busy": false,
+    "phase": "READY",
+    "activeDelegations": 0
+  },
+  "finished": "2026-11-05T02:31:10.838Z"
+}

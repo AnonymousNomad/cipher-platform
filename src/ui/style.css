@@ -274,12 +274,23 @@ html, body {
   display: grid;
   place-items: center;
   min-height: 0;
+  pointer-events: none;
 }
 
 #orb {
   width: min(46vh, 44vw, 420px);
   height: min(46vh, 44vw, 420px);
   display: block;
+}
+
+/* Keep the existing presence inside its grid row on short windows. The
+   decorative canvas must not cover conversation text or capture its clicks. */
+@supports (width: 1cqh) {
+  #presence { container-type: size; }
+  #orb {
+    width: min(100cqh, 100cqw, 46vh, 44vw, 420px);
+    height: min(100cqh, 100cqw, 46vh, 44vw, 420px);
+  }
 }
 
 /* The halo the orb casts into the water — pure atmosphere, no content. */
@@ -967,3 +978,268 @@ html, body {
 .recipe { font-size: 12.5px; color: var(--ink-dim); margin: 7px 0; line-height: 1.5; }
 .recipe b { color: var(--cold); font-weight: 500; }
 
+/* ------------------------------------------- bounded local advisory helpers */
+.local-helper-panel {
+  margin: 0 0 24px;
+  padding: 16px;
+  border: 1px solid rgba(127, 212, 230, 0.2);
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(13, 31, 43, 0.78), rgba(5, 13, 20, 0.7));
+}
+.local-helper-panel > h3 { margin-top: 0 !important; }
+.local-helper-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 14px; margin: 14px 0 18px; }
+.local-helper-form > label { display: grid; gap: 5px; color: var(--ink-dim); font-size: 11px; letter-spacing: 0.04em; }
+.local-helper-form input:not([type="checkbox"]), .local-helper-form select,
+.local-helper-form textarea {
+  width: 100%; min-width: 0; color: var(--cold); font: inherit; font-size: 12px;
+  padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background: rgba(3, 8, 14, 0.55); outline: none;
+}
+.local-helper-form input:focus, .local-helper-form select:focus, .local-helper-form textarea:focus {
+  border-color: rgba(127, 212, 230, 0.65); box-shadow: 0 0 0 2px rgba(127, 212, 230, 0.08);
+}
+.local-helper-form select { width: 100%; color: var(--cold); font: inherit; font-size: 12px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; background: #0a1721; }
+.local-helper-form textarea { resize: vertical; line-height: 1.5; }
+.local-helper-consent { grid-column: 1 / -1; display: flex !important; grid-template-columns: auto 1fr; align-items: start; gap: 8px !important; }
+.local-helper-consent input { margin: 2px 0 0; accent-color: var(--arctic); }
+.local-helper-start, .local-helper-stop {
+  justify-self: start; color: var(--cold); background: rgba(31, 138, 146, 0.19);
+  border: 1px solid rgba(127, 212, 230, 0.35); border-radius: 6px;
+  padding: 8px 13px; font: inherit; font-size: 11px; cursor: pointer;
+}
+.local-helper-start:hover, .local-helper-stop:hover { border-color: var(--arctic); }
+.local-helper-start:disabled, .local-helper-stop:disabled { opacity: 0.55; cursor: wait; }
+.local-helper-status { grid-column: 1 / -1; min-height: 1.3em; margin: 0; color: var(--arctic); font-size: 11px; }
+.local-helper-history { display: grid; gap: 8px; }
+.local-helper-task { min-width: 0; padding: 11px; border: 1px solid var(--line-soft); border-radius: 7px; background: rgba(2, 8, 14, 0.42); }
+.local-helper-task header { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--cold); font-size: 12px; }
+.local-helper-task p { margin: 7px 0; color: var(--ink-dim); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.local-helper-task details { margin-top: 7px; }
+.local-helper-task summary { color: var(--arctic); cursor: pointer; font-size: 11px; }
+.local-helper-task pre { max-height: 280px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; padding: 9px; border-radius: 5px; background: rgba(0, 0, 0, 0.24); color: var(--ink-dim); font: 11px/1.5 ui-monospace, Consolas, monospace; }
+.local-helper-stop { margin-top: 7px; }
+@media (max-width: 640px) {
+  .local-helper-panel { padding: 12px; }
+  .local-helper-form { grid-template-columns: 1fr; }
+  .local-helper-consent, .local-helper-status { grid-column: auto; }
+}
+
+/* ------------------------------------------------- reasoning + turn inspector */
+.thinktoggle {
+  background: transparent; border: 1px solid rgba(127, 212, 230, 0.22);
+  color: var(--ink-dim); border-radius: 999px; padding: 6px 11px;
+  font-family: inherit; font-size: 11.5px; cursor: pointer; white-space: nowrap;
+  transition: color var(--fast) var(--ease), border-color var(--fast) var(--ease);
+}
+.thinktoggle:hover { color: var(--arctic); border-color: rgba(127, 212, 230, 0.5); }
+.thinktoggle[aria-pressed="true"] { color: var(--cold); border-color: rgba(127, 212, 230, 0.55); }
+
+.thinking-block {
+  margin: 2px 0 8px; padding: 8px 11px;
+  border-left: 2px solid rgba(127, 212, 230, 0.28);
+  background: rgba(10, 26, 38, 0.5); border-radius: 0 8px 8px 0;
+}
+.thinking-block summary {
+  cursor: pointer; font-size: 11.5px; color: var(--ink-faint);
+  letter-spacing: 0.04em; list-style: none;
+}
+.thinking-block summary::-webkit-details-marker { display: none; }
+.thinking-block summary::before { content: '▸ '; }
+.thinking-block[open] summary::before { content: '▾ '; }
+.thinking-block pre {
+  margin: 8px 0 0; white-space: pre-wrap; word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px; line-height: 1.55; color: var(--ink-dim);
+  max-height: 340px; overflow-y: auto;
+}
+
+/* Live draft from the local model. It is replaced by the authoritative reply
+   when the turn completes, so it is marked as provisional rather than styled
+   as a finished answer. */
+.msg.streaming {
+  opacity: 0.92;
+  border-left: 2px solid var(--ink-dim);
+}
+.msg.streaming::after {
+  content: ' ▍';
+  color: var(--ink-dim);
+  animation: cursor-blink 1s steps(2, start) infinite;
+}
+@keyframes cursor-blink {
+  to { visibility: hidden; }
+}
+
+/* ------------------------------------------------------------- the pulse */
+/* The arrival rate of the draft, measured in the browser from the bytes that
+   land. A thin sparkline of the last ~6 seconds of delivery. It is a
+   measurement of DELIVERY, and it says so. */
+.pulse {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -2px 0 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: rgba(6, 20, 32, 0.42);
+}
+.pulse-spark {
+  width: 132px;
+  height: 15px;
+  overflow: visible;
+}
+.pulse-line {
+  fill: none;
+  stroke: var(--arctic);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+.pulse-text {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------- the mark */
+/* The turn's measured cost, its tools and its fingerprint. The sigil is a
+   fingerprint of the measurements - the same work always draws the same
+   mark - and it is not a signature or a security claim.
+
+   The class is 'markcard', not 'mark': '.mark' is already the header logo,
+   and reusing it would have rewritten the logo's geometry. */
+.markcard {
+  align-self: flex-start;
+  max-width: 78%;
+  margin: 6px 0 4px;
+  padding: 7px 12px 8px;
+  border: 1px solid rgba(127, 212, 230, 0.16);
+  border-left: 2px solid rgba(127, 212, 230, 0.42);
+  border-radius: 0 9px 9px 0;
+  background: linear-gradient(150deg, rgba(16, 48, 71, 0.36), rgba(6, 20, 32, 0.5));
+}
+.markcard summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 11.5px;
+  letter-spacing: 0.035em;
+  color: var(--ink-dim);
+}
+.markcard summary::-webkit-details-marker { display: none; }
+.markcard summary:hover { color: var(--ink); }
+.sigil {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 0 6px rgba(127, 212, 230, 0.22));
+}
+.markcard-line {
+  font-variant-numeric: tabular-nums;
+}
+.markcard-facts {
+  margin: 9px 0 2px;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--line-soft);
+  display: grid;
+  gap: 4px 14px;
+  font-size: 11.5px;
+}
+.markcard-facts > div {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+.markcard-facts dt {
+  color: var(--ink-faint);
+  letter-spacing: 0.05em;
+}
+.markcard-facts dd {
+  margin: 0;
+  color: var(--ink-dim);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  word-break: break-word;
+}
+
+
+/* Native/browser intake is a review sheet, never an automatic chat submit. */
+#context-review:not([hidden]) { position: fixed; inset: 0; z-index: 130; display: grid; place-items: center; background: #020814dc; padding: 20px; }
+.context-sheet { width: min(720px, 100%); max-height: 90vh; overflow: auto; padding: 24px; border: 1px solid #54717d; background: #0b1926; color: #e5e9e8; }
+.context-sheet p { line-height: 1.6; }
+#context-preview { display: block; width: 100%; box-sizing: border-box; min-height: 210px; max-height: 45vh; padding: 12px; margin: 16px 0; color: #e5e9e8; background: #030d17; border: 1px solid #54717d; resize: vertical; }
+.context-sheet button { padding: 10px 18px; margin-right: 10px; cursor: pointer; }
+
+/* Thinking is an evidence trace, not a transcript of private
+   model chain-of-thought. Details stay native and keyboard-operable. */
+.execution-trace {
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-left: 2px solid rgba(127, 212, 230, 0.42);
+  border-radius: 3px;
+  background: rgba(6, 16, 26, 0.78);
+  color: var(--ink-dim);
+  font-size: 12px;
+}
+.execution-trace > summary,
+.trace-activity > summary,
+.trace-event > summary {
+  cursor: pointer;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.execution-trace > summary { font-weight: 600; letter-spacing: 0.025em; }
+.trace-summary-copy,
+.trace-model-capability,
+.trace-model-identity,
+.trace-model-summary,
+.trace-omitted {
+  margin: 8px 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.trace-summary-copy { color: var(--ink); white-space: pre-wrap; }
+.trace-activity { margin-top: 9px; }
+.trace-model-capability,
+.trace-model-identity,
+.trace-model-summary-label,
+.trace-omitted { color: var(--ink-faint); font-size: 11px; }
+.trace-model-summary { white-space: pre-wrap; color: var(--ink-dim); }
+.trace-events { display: grid; gap: 5px; margin-top: 9px; }
+.trace-progress {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 7px;
+  border-top: 1px solid var(--line-soft);
+  padding: 7px 2px 3px;
+  color: var(--ink-dim);
+  line-height: 1.5;
+}
+.trace-progress time { color: var(--ink-faint); font-size: 10px; white-space: nowrap; }
+.trace-progress-stage { color: var(--cold); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+.trace-progress-message { overflow-wrap: anywhere; }
+.trace-progress-completed .trace-progress-stage::before { content: '✓ '; }
+.trace-progress-blocked .trace-progress-stage::before,
+.trace-progress-failed .trace-progress-stage::before { content: '· '; }
+.trace-event { border-top: 1px solid var(--line-soft); padding-top: 5px; }
+.trace-event > summary { color: var(--ink-dim); font-size: 11px; }
+.trace-event pre {
+  max-height: 260px;
+  overflow: auto;
+  margin: 7px 0 2px;
+  padding: 9px;
+  border: 1px solid var(--line-soft);
+  background: rgba(1, 8, 14, 0.68);
+  color: var(--ink-dim);
+  font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -109,6 +109,87 @@ export function getProjects({ q = null } = {}) {
   };
 }
 
+function safeObservedAt(value) {
+  if (typeof value !== 'string' || !value.trim() || !Number.isFinite(Date.parse(value))) return null;
+  return value;
+}
+
+function safeCount(value) {
+  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
+function projectGitSnapshot(project) {
+  const git = project?.git;
+  const observedAt = safeObservedAt(project?.provenance?.observed_at)
+    || safeObservedAt(project?.last_grounded)
+    || null;
+  if (!observedAt) {
+    return { gitState: 'UNKNOWN', branch: null, head: null, trackedChanges: null, untracked: null, observedAt: null };
+  }
+  if (git?.repo === false) {
+    return { gitState: 'NOT_A_REPOSITORY', branch: null, head: null, trackedChanges: null, untracked: null, observedAt };
+  }
+  if (git?.availability !== 'AVAILABLE') {
+    return { gitState: 'UNKNOWN', branch: null, head: null, trackedChanges: null, untracked: null, observedAt };
+  }
+  const dirty = typeof git.dirty === 'boolean' ? git.dirty : null;
+  const head = typeof git.head === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(git.head)
+    ? git.head
+    : null;
+  return {
+    gitState: dirty === true ? 'DIRTY' : dirty === false && head ? 'CLEAN' : 'UNKNOWN',
+    branch: typeof git.branch === 'string' ? git.branch.slice(0, 160) : null,
+    head,
+    trackedChanges: safeCount(git.tracked_changes),
+    untracked: safeCount(git.untracked),
+    observedAt,
+  };
+}
+
+/**
+ * Return only bounded, provenance-stamped repository metadata from an existing
+ * commissioning snapshot. This is not a live Git query and deliberately omits
+ * project paths, remotes, file names, and registry internals.
+ */
+export function projectStatusSnapshot(registry, { limit = 30 } = {}) {
+  if (!registry || !Array.isArray(registry.projects)) {
+    return {
+      schema: 'cipher-project-status-snapshot/1',
+      ok: false,
+      source: 'commissioned project registry snapshot',
+      snapshotAt: null,
+      projectCount: null,
+      displayedCount: 0,
+      truncated: false,
+      missingCount: null,
+      projects: [],
+    };
+  }
+  const maxItems = Math.min(50, Math.max(1, Number.isSafeInteger(limit) ? limit : 30));
+  const sourceProjects = registry.projects;
+  const selected = sourceProjects.slice(0, maxItems);
+  return {
+    schema: 'cipher-project-status-snapshot/1',
+    ok: true,
+    source: 'commissioned project registry snapshot',
+    snapshotAt: safeObservedAt(registry.generated_at),
+    projectCount: sourceProjects.length,
+    displayedCount: selected.length,
+    truncated: sourceProjects.length > selected.length,
+    missingCount: Array.isArray(registry.missing) ? registry.missing.length : null,
+    projects: selected.map((project, index) => ({
+      name: typeof project?.name === 'string' && project.name.trim()
+        ? project.name.slice(0, 120)
+        : `Project ${index + 1}`,
+      ...projectGitSnapshot(project),
+    })),
+  };
+}
+
+export function getProjectStatusSnapshot() {
+  return projectStatusSnapshot(loadRegistry());
+}
+
 export function getInitiative() {
   const initiative = readJson(INITIATIVE_PATH, null);
   if (initiative) return initiative;

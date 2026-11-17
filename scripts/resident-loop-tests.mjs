@@ -103,6 +103,9 @@ console.log('Resident loop battery');
   check('projection is in the system prompt', system.content.includes('### RUNTIME IDENTITY') && system.content.includes('### CAPABILITIES'));
   check('tool protocol is in the system prompt', system.content.includes('TOOL PROTOCOL') && system.content.includes('Never send an "approval" field'));
   check('truth precedence is in the system prompt', system.content.includes('TRUTH PRECEDENCE'));
+  check('Developer\'s Way is in the actual Resident system prompt', system.content.includes('THE DEVELOPER\'S WAY — PRIMARY OPERATING DOCTRINE'));
+  check('workstation evidence outranks model belief', system.content.includes('DO NOT MENTALLY SIMULATE WHAT THE WORKSTATION CAN PROVE.') && system.content.includes('Live workstation evidence outranks memory, prompt history and model belief.'));
+  check('execution remains gated outside personality', system.content.includes('all execution remains subject to the existing assignment, Authority, Resource Admission and verification gates'));
   check('projection metadata is returned', out.data?.projection?.sections?.length === 3);
 }
 

@@ -1,0 +1,111 @@
+[
+  {
+    "operator": "Hey, buddy!",
+    "mark": {
+      "fingerprint": "cd770f39",
+      "summary": "15.6 tok/s · 2058→10 tok · ttft 0.22s · turn 27.0s",
+      "model": "Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "build": "covert-engine-inprocess-b11946-qwen35-thinking-candidate-r3-20261103",
+      "run": "run-qwen35-1793845817395",
+      "usage": {
+        "prompt_tokens": 2058,
+        "completion_tokens": 10,
+        "total_tokens": 2068
+      },
+      "engine_timings": {
+        "tokens_per_sec": "<redacted>",
+        "ttft_ms": 221.4695,
+        "prompt_ms": 13337.657200000001,
+        "decode_ms": 642.0346999999999
+      },
+      "calls": [
+        {
+          "step": 0,
+          "ms": 26047,
+          "prompt_tokens": 2058,
+          "completion_tokens": 10,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "tools": [],
+      "total_ms": 27027
+    },
+    "traceId": "b14028e6-7d90-4e5b-93eb-5a6e683e2a40"
+  },
+  {
+    "operator": "MiniMax Code won't launch. Will you figure out why?",
+    "mark": {
+      "fingerprint": "37db7ef7",
+      "summary": "no measurements",
+      "model": null,
+      "build": null,
+      "run": null,
+      "usage": {
+        "prompt_tokens": "<redacted>",
+        "completion_tokens": "<redacted>",
+        "total_tokens": "<redacted>"
+      },
+      "engine_timings": {
+        "tokens_per_sec": "<redacted>",
+        "ttft_ms": null,
+        "prompt_ms": null,
+        "decode_ms": null
+      },
+      "calls": [],
+      "tools": [],
+      "total_ms": 0
+    },
+    "traceId": "adfaf63a-88b5-4f53-9842-aed83ac43319"
+  },
+  {
+    "operator": "Did you actually check?",
+    "mark": {
+      "fingerprint": "37db7ef7",
+      "summary": "no measurements",
+      "model": null,
+      "build": null,
+      "run": null,
+      "usage": {
+        "prompt_tokens": "<redacted>",
+        "completion_tokens": "<redacted>",
+        "total_tokens": "<redacted>"
+      },
+      "engine_timings": {
+        "tokens_per_sec": "<redacted>",
+        "ttft_ms": null,
+        "prompt_ms": null,
+        "decode_ms": null
+      },
+      "calls": [],
+      "tools": [],
+      "total_ms": 0
+    },
+    "traceId": "625d6b03-6302-4c81-9187-d6bd4470692e"
+  },
+  {
+    "operator": "Which model are you running?",
+    "mark": {
+      "fingerprint": "37db7ef7",
+      "summary": "no measurements",
+      "model": null,
+      "build": null,
+      "run": null,
+      "usage": {
+        "prompt_tokens": "<redacted>",
+        "completion_tokens": "<redacted>",
+        "total_tokens": "<redacted>"
+      },
+      "engine_timings": {
+        "tokens_per_sec": "<redacted>",
+        "ttft_ms": null,
+        "prompt_ms": null,
+        "decode_ms": null
+      },
+      "calls": [],
+      "tools": [],
+      "total_ms": 0
+    },
+    "traceId": "8b474f5e-21bd-4649-a365-6a91c1c2b09b"
+  }
+]

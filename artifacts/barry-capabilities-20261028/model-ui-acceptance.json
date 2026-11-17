@@ -1,0 +1,187 @@
+{
+  "generated_at": "2026-10-28T20:38:31.824Z",
+  "checks": [
+    {
+      "name": "model profile starts NOT_READY",
+      "ok": true,
+      "detail": "NOT_READY"
+    },
+    {
+      "name": "model discovery completes",
+      "ok": true,
+      "detail": "AVAILABLE"
+    },
+    {
+      "name": "LFM3 primary route is detected",
+      "ok": true,
+      "detail": "lfm3-certified"
+    },
+    {
+      "name": "license evidence is present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fallback is configured but not falsely live-tested",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "external key is candidate only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "credential value is not serialized",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restricted route refuses selection without acknowledgement",
+      "ok": true,
+      "detail": "LICENSE_ACKNOWLEDGEMENT_REQUIRED"
+    },
+    {
+      "name": "UI shows license, resource fit and route status",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI shows no credential value",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI verification compares pinned hashes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI selection records restart-required state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no browser console/page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "selection is persisted locally",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "selection env contains paths only",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "profile": {
+    "status": "AVAILABLE",
+    "revision": 2,
+    "recommendation": {
+      "route_id": "lfm3-certified",
+      "label": "Certified LFM3 on llama.cpp",
+      "why": "This route has present runtime/model assets (ASSETS_PRESENT) and is the strongest currently available local option.",
+      "confidence": 0.9,
+      "license_ack_required": true,
+      "caveats": [
+        "LFM Open License v1.0: Commercial use is licensed only for entities at or below the license revenue threshold; above it, a separate license is required."
+      ],
+      "next_actions": [
+        "Review the license and resource evidence; selection does not install or download anything.",
+        "Select the route explicitly. A restart is required before it can be used."
+      ]
+    },
+    "fallback": {
+      "chain": [
+        "qwen-covert-certified"
+      ],
+      "status": "CONFIGURED_NOT_LIVE_TESTED",
+      "live_test_required": true,
+      "note": "A configured fallback is not a tested fallback. The first-run acceptance must exercise it before it is claimed."
+    },
+    "selected_route": {
+      "route_id": "lfm3-certified",
+      "label": "Certified LFM3 on llama.cpp",
+      "provider": "llama",
+      "selected_at": "2026-10-28T20:38:30.184Z",
+      "selected_by": "collaborator",
+      "status": "RESTART_REQUIRED",
+      "reason": "Provider settings are applied at the next backend launch; no live process was changed.",
+      "license_acknowledged": true,
+      "license": {
+        "name": "LFM Open License v1.0",
+        "commercial_use": "CONDITIONAL_10M_REVENUE",
+        "source": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/blob/main/LICENSE"
+      },
+      "activation_env": {
+        "CIPHER_RESIDENT_PROVIDER": "llama",
+        "CIPHER_LLAMA_SERVER_EXE": "L:\\llama-cpp-lfm3\\b11946\\llama-server.exe",
+        "CIPHER_LLAMA_MODEL_PATH": "E:\\models\\lfm3-1.7b\\LFM3-1.7B-Q4_K_M.gguf",
+        "CIPHER_LLAMA_TEMPLATE_PATH": "E:\\models\\lfm3-1.7b\\chat_template.jinja",
+        "CIPHER_LLAMA_MODEL_SHA256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
+        "CIPHER_LLAMA_SERVER_SHA256": "054b6b3589b8d006a3feb99e399a6790f589d9f65c74a3a72ab71a3c99100db0",
+        "CIPHER_LLAMA_TEMPLATE_SHA256": "f45005c50cd2a97329722bf3a2dee9f16c04cdf825a589b280fb7e99e6827818"
+      },
+      "activation_mode": "NEXT_BACKEND_LAUNCH"
+    },
+    "routes": [
+      {
+        "route_id": "lfm3-certified",
+        "status": "ASSETS_PRESENT",
+        "license": "LFM Open License v1.0",
+        "commercial_use": "CONDITIONAL_10M_REVENUE",
+        "fit": "FITS",
+        "verification": "PINS_PRESENT_NOT_RECOMPUTED"
+      },
+      {
+        "route_id": "qwen-covert-certified",
+        "status": "ASSETS_PRESENT",
+        "license": "Qwen Research License Agreement",
+        "commercial_use": "NOT_ALLOWED_WITHOUT_SEPARATE_LICENSE",
+        "fit": "FITS",
+        "verification": "PINS_PRESENT_NOT_RECOMPUTED"
+      },
+      {
+        "route_id": "lfm25-recovery",
+        "status": "SIZE_MISMATCH",
+        "license": "LFM Open License v1.0",
+        "commercial_use": "CONDITIONAL_10M_REVENUE",
+        "fit": "FITS",
+        "verification": "PINS_PRESENT_NOT_RECOMPUTED"
+      }
+    ],
+    "external_candidates": [
+      {
+        "route_id": "codex-cli",
+        "status": "CANDIDATE_NOT_VERIFIED",
+        "reason": "TOOL_PRESENT_ACCESS_UNVERIFIED"
+      },
+      {
+        "route_id": "opencode-cli",
+        "status": "CANDIDATE_NOT_VERIFIED",
+        "reason": "TOOL_PRESENT_ACCESS_UNVERIFIED"
+      },
+      {
+        "route_id": "openai-route",
+        "status": "CANDIDATE_NOT_VERIFIED",
+        "reason": "CONFIGURATION_PRESENT_ACCESS_UNVERIFIED"
+      }
+    ]
+  },
+  "policy": {
+    "discovery": "read-only, bounded known roots",
+    "no_automatic_download": true,
+    "no_account_purchases": true,
+    "no_network_access_test_without_selection": true,
+    "credentials_never_read": true,
+    "external_candidates_are_not_access": true,
+    "selection_requires_explicit_confirmation": true,
+    "license_acknowledgement_required_when_restricted": true,
+    "hashing": "EXPLICIT_ACTION_ONLY",
+    "grants_authority": false,
+    "mutates_projects": false
+  }
+}

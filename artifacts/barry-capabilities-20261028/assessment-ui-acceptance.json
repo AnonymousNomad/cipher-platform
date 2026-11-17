@@ -1,0 +1,184 @@
+{
+  "generated_at": "2026-10-28T21:34:37.073Z",
+  "url": "http://127.0.0.1:8799",
+  "checks": [
+    {
+      "name": "assessment starts NOT_READY",
+      "ok": true,
+      "detail": "NOT_READY"
+    },
+    {
+      "name": "letter is present but not eligible before assessment",
+      "ok": true,
+      "detail": "ASSESSMENT_NOT_COMPLETE"
+    },
+    {
+      "name": "letter status carries no content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "assessment refresh completes",
+      "ok": true,
+      "detail": "COMPLETE"
+    },
+    {
+      "name": "assessment has evidence-backed strengths/risks/recommendations",
+      "ok": true,
+      "detail": "{\"items\":8,\"by_kind\":{\"strength\":2,\"risk\":3,\"habit\":1,\"recommendation\":2},\"by_color\":{\"RED\":4,\"YELLOW\":2,\"GREEN\":2},\"confidence_avg\":0.94,\"red\":4,\"yellow\":2,\"green\":2,\"strengths\":2,\"risks\":3,\"habits\":1,\"recommendations\":2}"
+    },
+    {
+      "name": "assessment policy forbids personal traits and authority",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "commission briefing includes assessment",
+      "ok": true,
+      "detail": "COMPLETE"
+    },
+    {
+      "name": "Resident answers assessment route from stored evidence",
+      "ok": true,
+      "detail": "collaborator_assessment"
+    },
+    {
+      "name": "assessment answer cites recommendations",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "letter becomes eligible after complete Barry assessment",
+      "ok": true,
+      "detail": "eligible"
+    },
+    {
+      "name": "eligible status still carries no content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "letter read returns exact byte-checked text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "letter read is not cacheable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "letter read event records only hash/size",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Letter surface appears only after eligible assessment",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Assessment panel renders work evidence",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI Accept records a collaborator correction and advances revision",
+      "ok": true,
+      "detail": "revision 2"
+    },
+    {
+      "name": "Letter gate shows without exposing text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI displays the approved letter exactly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "UI offers a read-again entry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Letter content is not in chat log",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mic press shows a visible recording state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "second press cancels and reports honestly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cancel message does not claim a transcript",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no browser console/page/request errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "assessment": {
+    "revision": 1,
+    "summary": {
+      "items": 8,
+      "by_kind": {
+        "strength": 2,
+        "risk": 3,
+        "habit": 1,
+        "recommendation": 2
+      },
+      "by_color": {
+        "RED": 4,
+        "YELLOW": 2,
+        "GREEN": 2
+      },
+      "confidence_avg": 0.94,
+      "red": 4,
+      "yellow": 2,
+      "green": 2,
+      "strengths": 2,
+      "risks": 3,
+      "habits": 1,
+      "recommendations": 2
+    },
+    "evidence_basis": {
+      "projects": 4,
+      "readable_git_repositories": 4,
+      "unreadable_git_repositories": 0,
+      "tools_available": null,
+      "initiative_suggestions": 2
+    },
+    "policy": {
+      "work_evidence_only": true,
+      "personal_traits": false,
+      "health_family_finance_excluded": true,
+      "unverifiable_profiling": false,
+      "execution_authorized": false,
+      "grants_authority": false,
+      "mutates_projects": false,
+      "correction_supported": true,
+      "deletion_supported": true
+    }
+  },
+  "letter": {
+    "sha256": "83dbd417ac955a78d2e0f8262d804d7c1a2f5d506df82386561eaa0c4f1b7876",
+    "bytes": 113,
+    "private_content_logged": false,
+    "screenshots_before_open_only": true
+  },
+  "ears": {
+    "recording_cancel_path": true,
+    "privacy": "microphone opened briefly; no transcript printed or sent during cancel test"
+  }
+}

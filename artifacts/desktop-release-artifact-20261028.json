@@ -1,0 +1,54 @@
+﻿{
+    "artifact":  "E:\\pc-manager\\desktop\\dist\\Cipher-1.0.0-win-x64.zip",
+    "bytes":  89291456,
+    "sha256":  "646c6bfc4447307cb36d8873b42bdf826208daa83243c7c44a47e870b04c590c",
+    "build":  {
+                  "product":  "Cipher",
+                  "version":  "1.0.0",
+                  "backend":  "0.1.0",
+                  "source":  {
+                                 "repo":  "E:\\pc-manager",
+                                 "branch":  "main",
+                                 "commit":  "57a2591510f5d9c5d16cc669d4de501fffd62c2d",
+                                 "dirty":  false,
+                                 "untracked_files":  22
+                             },
+                  "model":  {
+                                "id":  "LiquidAI/LFM3-1.7B-GGUF",
+                                "quant":  "Q4_K_M",
+                                "file":  "LFM3-1.7B-Q4_K_M.gguf",
+                                "sha256":  "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
+                                "license":  "LFM Open License v1.0",
+                                "role":  "primary resident",
+                                "fallback":  "Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf (certified Covert engine; sha256 3da3afe6cf5c674ac195803ea0dd6fee7e1c228c2105c1ce8c66890d1d4ab460)"
+                            },
+                  "runtime":  {
+                                  "provider":  "llama.cpp",
+                                  "build":  "b11946-8ca4060b7",
+                                  "server":  "L:\\llama-cpp-lfm3\\b11946\\llama-server.exe",
+                                  "server_sha256":  "054b6b3589b8d006a3feb99e399a6790f589d9f65c74a3a72ab71a3c99100db0",
+                                  "context":  8192,
+                                  "gpu_layers":  99,
+                                  "template_sha256":  "f45005c50cd2a97329722bf3a2dee9f16c04cdf825a589b280fb7e99e6827818",
+                                  "webview2_runtime":  "156.0.4314.50 or newer"
+                              },
+                  "desktop":  {
+                                  "framework":  "WinForms + WebView2 (self-contained win-x64)",
+                                  "single_instance":  true,
+                                  "installer":  "Install-Cipher.ps1",
+                                  "backend_bundled":  true,
+                                  "default_data_dir":  "%LOCALAPPDATA%\\\\CipherHome",
+                                  "data_policy":  "CipherHome preserved on uninstall unless -DeleteUserData is explicit"
+                              },
+                  "built_at":  "2026-10-28T17:27:12.0062737Z",
+                  "notes":  "Backend source is bundled under backend/; model weights, llama-server and CipherHome are detected or selected and are never bundled."
+              },
+    "host_file_version":  "1.0.0.0",
+    "host_product_version":  "1.0.0+57a2591510f5d9c5d16cc669d4de501fffd62c2d",
+    "backend_missing":  [
+
+                        ],
+    "backend_mismatch":  [
+
+                         ]
+}

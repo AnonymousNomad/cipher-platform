@@ -1,4 +1,8 @@
 import { initOcean } from './ocean.js';
+import { initContextIntake } from './context-intake.js';
+import { buildThinkingModeControl } from './thinking-control.js';
+import { fetchJson, jget, jpost } from './http-client.js';
+import { parseSlashCommand } from './slash-commands.js';
 import { createOrb } from './orb.js';
 import { initDeck, openDeck, closeDeck, deckIsOpen } from './deck.js';
 
@@ -9,6 +13,7 @@ const $$ = (s) => Array.from(document.querySelectorAll(s));
 initOcean($('#ocean'));
 const orb = createOrb($('#orb'));
 initDeck();
+initContextIntake();
 
 /* ------------------------------------------------------------- presence */
 const DETAIL = {
@@ -87,64 +92,583 @@ function say(who, text, extra = '') {
   return el;
 }
 
+/* ------------------------------------------------------------ live streaming */
+// The Engine can stream its answer as it is produced. What arrives here is a
+// DRAFT: the bytes are the same ones the authoritative reply carries, but a
+// turn may make more than one model call, so the draft is replaced when the
+// turn finishes. The draft is never treated as the answer.
+let liveEl = null;
+let liveText = '';
+
+function resetLive() {
+  liveEl = null;
+  liveText = '';
+  pulseReset();
+}
+
+function appendLive(text) {
+  liveText += text;
+  if (!liveEl || !liveEl.isConnected) {
+    liveEl = say('cipher', '', 'streaming');
+    liveEl.title = 'Live draft from the local model. It is replaced by the final answer when the turn completes.';
+  }
+  liveEl.textContent = liveText;
+  pulsePush(text);
+  $('#log').scrollTop = $('#log').scrollHeight;
+}
+
+/* ---------------------------------------------------------- thinking trace */
+const THINK_KEY = 'cipher.showThinking';
+let showThinking = localStorage.getItem(THINK_KEY) !== '0';
+const liveTracePanels = new Map();
+
+function buildThinkingToggle() {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.id = 'thinktoggle';
+  b.className = 'thinktoggle';
+  b.setAttribute('aria-pressed', String(showThinking));
+  b.textContent = showThinking ? '◉ thinking' : '○ thinking';
+  b.setAttribute('aria-label', showThinking ? 'Hide Thinking trace' : 'Show Thinking trace');
+  b.title = 'Show or hide the Thinking trace: model-provided summaries and observed activity.';
+  b.addEventListener('click', () => {
+    showThinking = !showThinking;
+    localStorage.setItem(THINK_KEY, showThinking ? '1' : '0');
+    b.setAttribute('aria-pressed', String(showThinking));
+    b.textContent = showThinking ? '◉ thinking' : '○ thinking';
+    b.setAttribute('aria-label', showThinking ? 'Hide Thinking trace' : 'Show Thinking trace');
+    document.querySelectorAll('.execution-trace').forEach((el) => { el.hidden = !showThinking; });
+  });
+  return b;
+}
+
+function traceEventLabel(event) {
+  const data = event?.data || {};
+  const labels = {
+    'turn.started': 'Request accepted',
+    'model.call.started': `Model call ${data.step ?? ''} started`,
+    'model.call.completed': `Model call ${data.step ?? ''} completed`,
+    'model.reasoning_summary.completed': 'Model-provided summary',
+    'tool.execution.started': `${data.tool || 'Tool'} started`,
+    'tool.execution.completed': `${data.tool || 'Tool'} ${data.ok === true ? 'completed' : 'failed or was denied'}`,
+    'tool.execution.blocked': `${data.tool || 'Tool'} blocked by a runtime guard`,
+    'route.completed': 'Route completed',
+    'decision.summary': 'Observed decision summary',
+    'turn.completed': 'Turn completed',
+  };
+  return labels[event?.kind] || String(event?.kind || 'Activity');
+}
+
+function elapsedLabel(startedAt, endedAt) {
+  const start = Date.parse(startedAt || '');
+  const end = Date.parse(endedAt || '') || Date.now();
+  if (!Number.isFinite(start) || end < start) return 'time unavailable';
+  const seconds = Math.floor((end - start) / 1000);
+  return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+}
+
+function refreshTraceHeading(panel, { status, at } = {}) {
+  const heading = panel?.querySelector(':scope > summary');
+  if (!heading) return;
+  const count = Number(panel.dataset.eventCount) || 0;
+  const currentStatus = status || panel.dataset.status || 'active';
+  if (status) panel.dataset.status = status;
+  if (at && !panel.dataset.startedAt) panel.dataset.startedAt = at;
+  heading.textContent = `Thinking · ${currentStatus} · ${elapsedLabel(panel.dataset.startedAt, currentStatus === 'active' ? new Date().toISOString() : at)} · ${count} activity items`;
+}
+
+function appendTraceEvent(panel, event) {
+  if (!panel || !event) return;
+  const data = event.data || {};
+  if (event.kind === 'decision.summary' && typeof data.text === 'string') {
+    panel.querySelector('.trace-summary-copy').textContent = data.text;
+    panel.dataset.eventCount = String((Number(panel.dataset.eventCount) || 0) + 1);
+    refreshTraceHeading(panel, { at: event.at });
+    return;
+  }
+  if (event.kind === 'model.reasoning_summary.delta' && typeof data.text === 'string') {
+    const summary = panel.querySelector('.trace-model-summary');
+    const label = panel.querySelector('.trace-model-summary-label');
+    if (summary) summary.textContent += data.text;
+    if (label) label.hidden = false;
+    panel.dataset.eventCount = String((Number(panel.dataset.eventCount) || 0) + 1);
+    refreshTraceHeading(panel, { at: event.at });
+    return;
+  }
+  panel.dataset.eventCount = String((Number(panel.dataset.eventCount) || 0) + 1);
+  if (event.kind === 'turn.completed') {
+    panel.dataset.status = String(data.status || 'completed');
+  }
+  if (event.kind === 'progress.update' && typeof data.message === 'string') {
+    // Surface the latest observed progress in prose while keeping the full
+    // chronological record available underneath.
+    const rationale = panel.querySelector('.trace-summary-copy');
+    if (rationale && panel.dataset.status === 'active') rationale.textContent = data.message;
+    const row = document.createElement('div');
+    row.className = `trace-progress trace-progress-${['running', 'completed', 'blocked', 'failed'].includes(data.status) ? data.status : 'running'}`;
+    row.setAttribute('role', 'listitem');
+    const time = document.createElement('time');
+    time.dateTime = event.at || '';
+    time.textContent = event.at ? new Date(event.at).toLocaleTimeString() : 'time unavailable';
+    const stage = document.createElement('span');
+    stage.className = 'trace-progress-stage';
+    stage.textContent = String(data.stage || 'activity').replaceAll('-', ' ');
+    const message = document.createElement('span');
+    message.className = 'trace-progress-message';
+    message.textContent = data.message;
+    row.append(time, stage, message);
+    panel.querySelector('.trace-events')?.append(row);
+    refreshTraceHeading(panel, { at: event.at });
+    return;
+  }
+  const row = document.createElement('details');
+  row.className = 'trace-event';
+  row.setAttribute('role', 'listitem');
+  const label = document.createElement('summary');
+  const time = event.at ? new Date(event.at).toLocaleTimeString() : 'time unavailable';
+  label.textContent = `${time} · ${traceEventLabel(event)}`;
+  const pre = document.createElement('pre');
+  pre.textContent = JSON.stringify(data, null, 2);
+  row.append(label, pre);
+  panel.querySelector('.trace-events').append(row);
+  refreshTraceHeading(panel, { at: event.at });
+}
+
+function renderTraceSnapshot(panel, trace) {
+  if (!panel || !trace) return panel;
+  const wasOpen = panel.open;
+  panel.replaceChildren();
+  panel.hidden = !showThinking;
+  panel.dataset.traceId = String(trace.id || '');
+  panel.dataset.status = String(trace.status || 'unknown');
+  panel.dataset.startedAt = String(trace.createdAt || trace.events?.find((event) => event.kind === 'turn.started')?.at || '');
+  panel.dataset.eventCount = String(Array.isArray(trace.events) ? trace.events.length : 0);
+  const summary = document.createElement('summary');
+  const eventCount = Array.isArray(trace.events) ? trace.events.length : 0;
+  const finishedAt = [...(trace.events || [])].reverse().find((event) => event.kind === 'turn.completed')?.at;
+  summary.textContent = `Thinking · ${trace.status || 'unknown'} · ${elapsedLabel(panel.dataset.startedAt, finishedAt)} · ${eventCount} activity items`;
+  const rationale = document.createElement('p');
+  rationale.className = 'trace-summary-copy';
+  rationale.textContent = trace.decisionSummary || 'No observed decision summary was recorded.';
+  const model = document.createElement('p');
+  model.className = 'trace-model-capability';
+  const reasoning = trace.reasoning || {};
+  model.textContent = reasoning.userFacingSummary
+    ? 'A separate model-provided summary was available. Private chain-of-thought is not displayed.'
+    : reasoning.privateReasoningObserved
+      ? 'The engine returned private reasoning text; its contents are withheld. The activity below is the observed execution trace.'
+      : 'No user-facing reasoning summary was exposed by the model on this turn. The activity below is the observed execution trace.';
+  const activity = document.createElement('details');
+  activity.className = 'trace-activity';
+  const activityLabel = document.createElement('summary');
+  activityLabel.textContent = 'Execution details';
+  const details = document.createElement('div');
+  details.className = 'trace-events';
+  details.setAttribute('role', 'list');
+  details.setAttribute('aria-label', 'Observed activity and execution details');
+  activity.append(activityLabel, details);
+  panel.append(summary, rationale, model, activity);
+  if (trace.model && (trace.model.provider || trace.model.name || trace.model.build)) {
+    const identity = document.createElement('p');
+    identity.className = 'trace-model-identity';
+    identity.textContent = ['Model', trace.model.provider, trace.model.name, trace.model.build].filter(Boolean).join(' · ');
+    panel.insertBefore(identity, activity);
+  }
+  if (reasoning.userFacingSummary && Array.isArray(trace.events)) {
+    const complete = [...trace.events].reverse().find((event) => event.kind === 'model.reasoning_summary.completed');
+    if (complete?.data?.text) {
+      const title = document.createElement('p');
+      title.className = 'trace-model-summary-label';
+      title.textContent = 'Model-provided summary';
+      const text = document.createElement('p');
+      text.className = 'trace-model-summary';
+      text.textContent = complete.data.text;
+      panel.insertBefore(title, rationale);
+      panel.insertBefore(text, rationale);
+    }
+  }
+  for (const event of trace.events || []) {
+    if (event.kind === 'model.reasoning_summary.delta' || event.kind === 'decision.summary') continue;
+    appendTraceEvent(panel, event);
+  }
+  panel.dataset.eventCount = String(eventCount);
+  refreshTraceHeading(panel, { at: finishedAt });
+  if (trace.droppedEventCount) {
+    const omitted = document.createElement('p');
+    omitted.className = 'trace-omitted';
+    omitted.textContent = `${trace.droppedEventCount} older trace events were omitted by the retention bound.`;
+    panel.append(omitted);
+  }
+  panel.open = wasOpen || trace.status === 'active';
+  return panel;
+}
+
+function ensureLiveTracePanel(traceId) {
+  const id = String(traceId || '');
+  if (!id) return null;
+  let panel = liveTracePanels.get(id);
+  if (!panel) {
+    panel = document.createElement('details');
+    panel.className = 'execution-trace';
+    panel.dataset.traceId = id;
+    panel.hidden = !showThinking;
+    panel.open = true;
+    panel.dataset.status = 'active';
+    panel.dataset.eventCount = '0';
+    const summary = document.createElement('summary');
+    summary.textContent = 'Thinking · active';
+    const rationale = document.createElement('p');
+    rationale.className = 'trace-summary-copy';
+    rationale.textContent = 'Cipher is routing the request. No execution result has been observed yet.';
+    const model = document.createElement('p');
+    model.className = 'trace-model-capability';
+    model.textContent = 'Activity appears as it is observed. Private chain-of-thought is not displayed.';
+    const modelSummaryLabel = document.createElement('p');
+    modelSummaryLabel.className = 'trace-model-summary-label';
+    modelSummaryLabel.textContent = 'Model-provided summary';
+    modelSummaryLabel.hidden = true;
+    const modelSummary = document.createElement('p');
+    modelSummary.className = 'trace-model-summary';
+    const activity = document.createElement('details');
+    activity.className = 'trace-activity';
+    const activityLabel = document.createElement('summary');
+    activityLabel.textContent = 'Execution details';
+    const events = document.createElement('div');
+    events.className = 'trace-events';
+    events.setAttribute('role', 'list');
+    events.setAttribute('aria-label', 'Observed activity and execution details');
+    events.setAttribute('aria-live', 'polite');
+    events.setAttribute('aria-relevant', 'additions text');
+    activity.append(activityLabel, events);
+    panel.append(summary, modelSummaryLabel, modelSummary, rationale, model, activity);
+    const log = $('#log');
+    const last = log.lastElementChild;
+    if (last?.classList.contains('operator')) last.after(panel);
+    else log.append(panel);
+    liveTracePanels.set(id, panel);
+  }
+  return panel;
+}
+
+function buildExecutionTracePanel(trace) {
+  if (!trace || typeof trace !== 'object') return null;
+  const panel = liveTracePanels.get(String(trace.id || '')) || document.createElement('details');
+  panel.classList.add('execution-trace');
+  return renderTraceSnapshot(panel, trace);
+}
+
+function buildThinkingBlock(out) {
+  return buildExecutionTracePanel(out?.execution_trace);
+}
+
+/* ------------------------------------------------------------------ pulse */
+// While the answer is arriving, the room should show WORK, not a spinner.
+//
+// The rate is measured here, in the browser, from the arrival of the draft
+// itself: characters per second as the bytes actually land. That is a
+// measurement of DELIVERY and it is labelled as such. It is NOT the engine's
+// token rate, which is a different number, is measured on the engine's side,
+// and is shown in the mark once the turn is finished.
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const PULSE_POINTS = 56;
+const PULSE_WINDOW_MS = 900;
+const pulseSamples = [];
+const pulseTrace = [];
+let pulseEl = null;
+let pulsePath = null;
+let pulseText = null;
+let pulseTimer = null;
+
+function pulseReset() {
+  pulseSamples.length = 0;
+  pulseTrace.length = 0;
+  if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; }
+  if (pulseEl && pulseEl.isConnected) pulseEl.remove();
+  pulseEl = null;
+  pulsePath = null;
+  pulseText = null;
+  orb.setCadence(0);
+}
+
+function pulseRender() {
+  if (!pulsePath) return;
+  const now = performance.now();
+  while (pulseSamples.length > 1 && now - pulseSamples[0].t > PULSE_WINDOW_MS) pulseSamples.shift();
+  const first = pulseSamples[0];
+  const last = pulseSamples[pulseSamples.length - 1];
+  const span = first && last ? last.t - first.t : 0;
+  let chars = 0;
+  for (const s of pulseSamples) chars += s.n;
+  const rate = span > 120 ? chars / (span / 1000) : 0;
+
+  pulseTrace.push(rate);
+  while (pulseTrace.length > PULSE_POINTS) pulseTrace.shift();
+
+  let peak = 1;
+  for (const r of pulseTrace) if (r > peak) peak = r;
+  const pts = pulseTrace.map((r, i) => {
+    const x = (i / Math.max(1, pulseTrace.length - 1)) * 56;
+    const y = 11 - (r / peak) * 9.6;
+    return `${x.toFixed(2)},${y.toFixed(2)}`;
+  });
+  pulsePath.setAttribute('points', pts.join(' '));
+  pulseText.textContent = rate > 0 ? `${Math.round(rate)} chars/s arriving` : 'arriving…';
+  // The orb breathes at the model's own rhythm.
+  orb.setCadence(Math.min(1, rate / 160));
+}
+
+function pulsePush(text) {
+  pulseSamples.push({ t: performance.now(), n: text.length });
+  if (!pulseEl) {
+    pulseEl = document.createElement('div');
+    pulseEl.className = 'pulse';
+    pulseEl.title = 'How fast the draft is arriving, measured in this window from the bytes that land.';
+    const spark = document.createElementNS(SVG_NS, 'svg');
+    spark.setAttribute('class', 'pulse-spark');
+    spark.setAttribute('viewBox', '0 0 56 12');
+    spark.setAttribute('preserveAspectRatio', 'none');
+    spark.setAttribute('aria-hidden', 'true');
+    pulsePath = document.createElementNS(SVG_NS, 'polyline');
+    pulsePath.setAttribute('class', 'pulse-line');
+    spark.appendChild(pulsePath);
+    pulseText = document.createElement('span');
+    pulseText.className = 'pulse-text';
+    pulseEl.append(spark, pulseText);
+    $('#log').appendChild(pulseEl);
+  }
+  if (!pulseTimer) pulseTimer = setInterval(pulseRender, 110);
+  pulseRender();
+}
+
+/* ------------------------------------------------------------------- mark */
+// Every finished turn leaves a MARK.
+//
+// The facts are computed by the runtime (src/mark.mjs) from the turn's own
+// measurements and carried on the reply; this only draws them. The sigil is
+// the turn's fingerprint: a 3x3 lattice drawn from the fingerprint of the
+// measurements, so the same work always draws the same mark and different
+// work does not. It is a fingerprint, not a signature.
+function buildSigil(seed) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'sigil');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  let s = (seed >>> 0) || 1;
+  const bit = () => {
+    s ^= s << 13; s >>>= 0;
+    s ^= s >>> 17;
+    s ^= s << 5; s >>>= 0;
+    return s & 1;
+  };
+  const hue = 176 + (seed % 30);
+  const pts = [];
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 3; c++) {
+      pts.push({ x: 6 + c * 6, y: 6 + r * 6, i: r * 3 + c });
+    }
+  }
+  const on = pts.map(() => bit() === 1);
+  for (const p of pts) {
+    if (!on[p.i]) continue;
+    for (const nb of [p.i % 3 < 2 ? p.i + 1 : -1, p.i < 6 ? p.i + 3 : -1]) {
+      if (nb < 0 || !on[nb] || !bit()) continue;
+      const line = document.createElementNS(SVG_NS, 'line');
+      line.setAttribute('x1', String(p.x));
+      line.setAttribute('y1', String(p.y));
+      line.setAttribute('x2', String(pts[nb].x));
+      line.setAttribute('y2', String(pts[nb].y));
+      line.setAttribute('stroke', `hsl(${hue} 72% 64% / 0.45)`);
+      line.setAttribute('stroke-width', '0.8');
+      svg.appendChild(line);
+    }
+  }
+  for (const p of pts) {
+    const dot = document.createElementNS(SVG_NS, 'circle');
+    dot.setAttribute('cx', String(p.x));
+    dot.setAttribute('cy', String(p.y));
+    dot.setAttribute('r', on[p.i] ? '2' : '0.9');
+    dot.setAttribute('fill', on[p.i] ? `hsl(${hue} 85% 72%)` : 'rgba(127,212,230,0.2)');
+    svg.appendChild(dot);
+  }
+  return svg;
+}
+
+function markRow(dt, dd) {
+  const row = document.createElement('div');
+  const k = document.createElement('dt');
+  k.textContent = dt;
+  const v = document.createElement('dd');
+  v.textContent = dd;
+  row.append(k, v);
+  return row;
+}
+
+function buildMark(facts) {
+  if (!facts || !facts.fingerprint) return null;
+  const el = document.createElement('details');
+  el.className = 'markcard';
+
+  const sum = document.createElement('summary');
+  sum.append(buildSigil(parseInt(facts.fingerprint, 16) || 0));
+  const line = document.createElement('span');
+  line.className = 'markcard-line';
+  line.textContent = facts.summary || 'no measurements';
+  sum.append(line);
+  sum.title = "This turn's measured cost. The sigil is a fingerprint of these measurements.";
+
+  const dl = document.createElement('dl');
+  dl.className = 'markcard-facts';
+  if (facts.model) dl.append(markRow('model', facts.model));
+  if (facts.build) dl.append(markRow('build', facts.build));
+  if (facts.run) dl.append(markRow('run', facts.run));
+  for (const c of facts.calls || []) {
+    const secs = (Number(c.ms || 0) / 1000).toFixed(1);
+    const tok = c.prompt_tokens != null ? `${c.prompt_tokens}→${c.completion_tokens} tok` : '';
+    const why = c.available === false ? c.reason || 'unavailable' : '';
+    dl.append(markRow(`call ${Number(c.step || 0) + 1}`, [secs, tok, why].filter(Boolean).join(' · ')));
+  }
+  for (const t of facts.tools || []) {
+    const bits = [t.ok ? 'ok' : `failed${t.error ? ` (${t.error})` : ''}`, t.tool || 'tool'];
+    if (t.class != null) bits.push(`class ${t.class}`);
+    if (t.receipt_id) bits.push(`receipt ${t.receipt_id}`);
+    dl.append(markRow('tool', bits.join(' · ')));
+  }
+  dl.append(markRow('fingerprint', facts.fingerprint));
+
+  el.append(sum, dl);
+  return el;
+}
+
 /* ------------------------------------------------------------------ chat */
 let sending = false;
+
+$('#send').before(buildThinkingModeControl(), buildThinkingToggle());
 
 $('#compose').addEventListener('submit', async (e) => {
   e.preventDefault();
   const input = $('#input');
-  const message = input.value.trim();
-  if (!message || sending) return;
+  const rawMessage = input.value.trim();
+  if (!rawMessage || sending) return;
+  const command = parseSlashCommand(rawMessage);
+
+  if (command.kind === 'help' || command.kind === 'invalid') {
+    input.value = '';
+    say('operator', rawMessage);
+    say('cipher', command.message);
+    return;
+  }
+
+  if (command.kind === 'mode') {
+    input.value = '';
+    sending = true;
+    $('#send').disabled = true;
+    say('operator', rawMessage);
+    try {
+      const profile = await jpost('/api/operating-profile', { mode: command.mode });
+      say('cipher', `Operating profile set to ${profile.label}. Conversations and projects stay shared; permissions do not change.`);
+      refreshPanels();
+    } catch (error) {
+      say('cipher', `Profile change failed: ${error?.message || 'request unavailable'}.`);
+    } finally {
+      sending = false;
+      $('#send').disabled = accessEnded;
+      input.focus();
+    }
+    return;
+  }
+
+  if (command.kind === 'delegate') {
+    input.value = '';
+    say('operator', rawMessage);
+    try {
+      await openDeck('missions');
+      const form = document.querySelector('[data-local-helper-form]');
+      if (!form) throw new Error('Local helper form is unavailable.');
+      form.elements.role.value = command.role;
+      form.elements.objective.value = command.objective;
+      form.elements.context.value = '';
+      form.elements.acceptance_criteria.value = '';
+      form.elements.constraints.value = '';
+      form.elements.approved.checked = false;
+      const status = form.querySelector('[data-local-helper-status]');
+      if (status) status.textContent = 'Task staged for review. Add only evidence you want shared, define acceptance checks, then authorize one bounded local turn. Nothing has run.';
+      form.elements.acceptance_criteria.focus();
+      say('cipher', 'I staged that local helper request in Missions. Review the task, add any evidence you want shared, define acceptance checks, and authorize it there. No helper has started.');
+    } catch (error) {
+      say('cipher', `I could not stage the helper request: ${error?.message || 'Missions is unavailable'}. Nothing was started.`);
+    }
+    return;
+  }
+
+  const message = command.kind === 'workflow' ? command.message : rawMessage;
   input.value = '';
   sending = true;
   $('#send').disabled = true;
-  say('operator', message);
+  say('operator', rawMessage);
   setState('listening', 'reading your message');
   try {
-    const r = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message }),
-    });
-    const out = await r.json();
+    if (command.kind === 'workflow') {
+      const profile = await jget('/api/operating-profile');
+      if (profile.mode !== 'developer') {
+        say('cipher', 'That workflow command is for Developer Mode. Switch with /mode developer, then run it again.');
+        return;
+      }
+    }
+    // Preserve the composer's existing request lifetime. This authentication
+    // repair does not shorten local diagnostic/model turns to the read budget.
+    const out = await jpost('/api/chat', { message }, 0);
     setState(out.state || 'idle');
-    say('cipher', out.reply || '…');
-    for (const t of out.data?.tool_calls || []) {
-      const line = `${t.ok ? 'tool ok' : `tool ${t.error || 'failed'}`}: ${t.tool}` +
-        (t.authority?.class != null ? ` · class ${t.authority.class}` : '') +
-        (t.receipt_id ? ` · receipt ${t.receipt_id}` : '');
-      const el = say('system', line);
-      el.title = 'Governed tool call: assignment, Authority and Admission ran before execution.';
-    }
-    if (out.engine?.run_id) {
-      const el = say('system', `run ${out.engine.run_id} · ${out.engine.model || 'model'}`);
-      el.title = 'Flight Recorder run id — the engine recorded this answer.';
-    }
+    // The live draft has done its job: the authoritative reply replaces it.
+    if (liveEl && liveEl.isConnected) liveEl.remove();
+    resetLive();
+    const thinkEl = buildThinkingBlock(out);
+    const replyEl = say('cipher', out.reply || '…');
+    if (thinkEl) replyEl.before(thinkEl);
+    // One card carries this turn's measured cost, its tools and its
+    // fingerprint. The loose system lines it replaces said the same things
+    // and were unreadable.
+    const markEl = buildMark(out.mark);
+    if (markEl) replyEl.after(markEl);
     if (out.engine_gate && out.engine_gate.certified === false) {
       say('system', 'the local model is not the certified engine — its answers are not trusted here.', 'blocked');
     }
     orb.pulse(0.9);
     refreshPanels();
   } catch {
+    if (liveEl && liveEl.isConnected) liveEl.remove();
+    resetLive();
     setState('concerned');
     say('cipher', "I couldn't reach my own server. Am I still running?");
   } finally {
     sending = false;
-    $('#send').disabled = false;
+    $('#send').disabled = accessEnded;
     input.focus();
   }
 });
 
 /* ------------------------------------------------------------------- SSE */
 let es = null;
+let accessEnded = false;
 function connect() {
   es = new EventSource('/api/events');
-  es.onopen = () => setLink(true);
+  es.onopen = () => {
+    setLink(true);
+    if (accessEnded) {
+      accessEnded = false;
+      $('#input').disabled = false;
+      $('#send').disabled = sending;
+      say('cipher', 'Private workspace reconnected.');
+    }
+  };
   es.onmessage = (m) => {
     try {
       const e = JSON.parse(m.data);
       if (e.type === 'state') setState(e.state);
       if (e.type === 'notify') say('cipher', e.text);
+      if (e.type === 'model.delta' && typeof e.text === 'string') appendLive(e.text);
+      if (e.type === 'execution.trace' && e.event) {
+        appendTraceEvent(ensureLiveTracePanel(e.traceId), e.event);
+      }
       if (e.type === 'droid_deck' && e.open) openDeck();
       if (e.type === 'droid_bubble' && e.open) {
         const input = $('#input');
@@ -178,13 +702,21 @@ function connect() {
       }
     } catch { /* ignore malformed frame */ }
   };
-  es.onerror = () => {
+  es.onerror = async () => {
     setLink(false);
     es.close();
+    try {
+      const session = await jget('/api/session');
+      if (!session.authenticated && !accessEnded) {
+        accessEnded = true;
+        $('#input').disabled = true;
+        $('#send').disabled = true;
+        say('cipher', 'Your private session ended. Reopen Cipher to reconnect to your workspace.');
+      }
+    } catch { /* an offline backend still uses the existing recovery loop */ }
     setTimeout(connect, 4000);
   };
 }
-connect();
 
 /* ------------------------------------------------------------- utilities */
 function esc(s) {
@@ -193,25 +725,6 @@ function esc(s) {
 function statLine(k, v, cls = '') {
   return `<div class="stat-line"><span class="k">${esc(k)}</span><span class="v ${cls}">${v === undefined || v === null || v === '' ? '—' : v}</span></div>`;
 }
-async function fetchJson(p, opts = {}, timeoutMs = 8000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await fetch(p, { ...opts, signal: controller.signal });
-    return await response.json();
-  } finally {
-    clearTimeout(timer);
-  }
-}
-// A provider probe must never freeze the entire UI bootstrap. Reads are bounded;
-// a write (scan/restart/message) gets a longer but still finite budget.
-const jget = async (p) => fetchJson(p, {}, 8000);
-const jpost = async (p, body, timeoutMs = 30000) =>
-  fetchJson(p, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body || {}),
-  }, timeoutMs);
 function unwrap(o) { return o && typeof o === 'object' && 'result' in o ? o.result : o; }
 
 /* --------------------------------------------------- live panel refresh */
@@ -943,7 +1456,15 @@ async function loadHistory() {
     const r = await jget('/api/chat/history?limit=20');
     for (const t of r.turns || []) {
       if (t.operator) say('operator', t.operator);
-      if (t.reply) say('cipher', t.reply);
+      const traceEl = buildExecutionTracePanel(t.execution_trace);
+      if (traceEl) $('#log').append(traceEl);
+      if (t.reply) {
+        const el = say('cipher', t.reply);
+        // The mark travelled with the turn, so it is still here after a
+        // reload. A turn recorded before marks existed simply has none.
+        const markEl = buildMark(t.mark);
+        if (markEl) el.after(markEl);
+      }
     }
   } catch { /* an empty history is not an error */ }
 }
@@ -1231,6 +1752,7 @@ async function pollCommissionUi() {
 async function initCommission() {
   let s;
   try { s = await jget('/api/commission'); } catch { return; }
+  if (s.status === 'not_commissioned' && localStorage.getItem('cipher_discovery_deferred') === '1') return;
   if (s.status === 'not_commissioned' || s.status === 'failed' || s.status === 'interrupted') {
     $('#commission').hidden = false;
     if (s.status === 'failed') {
@@ -1252,6 +1774,30 @@ async function initCommission() {
 }
 
 $('#commission-recommended').addEventListener('click', () => startCommission([]));
+$('#commission-later').addEventListener('click', () => {
+  localStorage.setItem('cipher_discovery_deferred', '1');
+  $('#commission').hidden = true;
+  $('#input').focus();
+});
+$('#commission').addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    $('#commission-later').click();
+  }
+  if (event.key !== 'Tab') return;
+  const controls = [...$('#commission').querySelectorAll('button,input')]
+    .filter(control => !control.disabled && control.getClientRects().length);
+  const target = event.shiftKey ? controls.at(-1) : controls[0];
+  if ((!event.shiftKey && document.activeElement === controls.at(-1)) ||
+      (event.shiftKey && document.activeElement === controls[0])) {
+    event.preventDefault(); target?.focus();
+  }
+});
+window.addEventListener('cipher-open-discovery', () => {
+  closeDeck();
+  $('#commission').hidden = false;
+  $('#commission-recommended').focus();
+});
 $('#commission-customize').addEventListener('click', () => {
   $('#commission-roots-wrap').hidden = false;
   $('#commission-start').hidden = false;
@@ -1266,6 +1812,17 @@ $('#commission-start').addEventListener('click', () => {
 /* ------------------------------------------------------------------ boot */
 (async () => {
   setState('idle');
+  try {
+    const session = await jget('/api/session');
+    if (!session.authenticated || session.role !== 'operator') throw new Error('ACCESS_REQUIRED');
+  } catch {
+    setState('concerned');
+    $('#input').disabled = true;
+    $('#send').disabled = true;
+    say('cipher', 'This window is not authenticated. Open Cipher from the desktop application to connect to your private workspace.');
+    return;
+  }
+  connect();
   try {
     const s = await jget('/api/status');
     $('#name') || null;
@@ -1294,5 +1851,6 @@ $('#commission-start').addEventListener('click', () => {
   await initCommission();
   await refreshLetterEntry();
   setInterval(refreshPanels, 20000);
-  $('#input').focus();
+  if ($('#commission').hidden) $('#input').focus();
+  else $('#commission-recommended').focus();
 })();

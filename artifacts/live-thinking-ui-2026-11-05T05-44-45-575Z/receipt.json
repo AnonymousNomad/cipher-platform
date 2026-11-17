@@ -1,0 +1,20 @@
+{
+  "kind": "ACTUAL_AUTHENTICATED_UI",
+  "started": "2026-11-05T05:44:45.623Z",
+  "checks": [
+    "authenticated input available",
+    "first-run status finished loading",
+    "onboarding dismissed through visible control",
+    "actual diagnostic turn completed in UI",
+    "candidate backend explanation visible",
+    "real tool arguments and nested installation result available",
+    "thinking panel not covered by onboarding",
+    "trace restored after actual page reload",
+    "saved explanation and nested result preserved",
+    "no uncaught browser runtime exceptions"
+  ],
+  "status": "PASSED",
+  "traceId": "864a21b7-f601-4062-bb39-d52f8f56220b",
+  "finished": "2026-11-05T05:44:55.002Z",
+  "browserErrors": []
+}

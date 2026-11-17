@@ -4,6 +4,7 @@ import os from 'node:os';
 import { homePath } from '../../home.mjs';
 import { CIPHER_HOME } from '../../config.mjs';
 import { writeJsonAtomic } from '../../store.mjs';
+import { assertHttpAuthToolAccess } from '../../http-credential.mjs';
 
 // Document capability: find / read / create. Bounded, read-mostly.
 // Creation is confined to Cipher's own documents dir (safe, reversible).
@@ -106,6 +107,7 @@ export async function read({ file, path: pathArg, maxBytes = 200000 } = {}) {
   // directory" and produces "identity/identity.json"; that is a home-relative
   // path, and resolving it against the cwd refused a file that was there.
   const resolved = path.resolve(CIPHER_HOME, String(target));
+  assertHttpAuthToolAccess(CIPHER_HOME, resolved);
   if (!allowedRoots().some((r) => isInside(r, resolved))) {
     return { ok: false, error: 'OUTSIDE_ALLOWED_ROOTS', path: resolved };
   }
@@ -135,8 +137,9 @@ export async function create({ name, content = '', subdir = '' } = {}) {
   let dir = path.join(homePath('documents'), subdir);
   dir = path.resolve(dir);
   if (!dir.startsWith(homePath('documents'))) throw new Error('subdir escapes documents dir');
-  fs.mkdirSync(dir, { recursive: true });
   const file = path.join(dir, safeName);
+  assertHttpAuthToolAccess(CIPHER_HOME, file);
+  fs.mkdirSync(dir, { recursive: true });
   if (fs.existsSync(file)) {
     return { ok: false, error: 'EXISTS', path: file };
   }

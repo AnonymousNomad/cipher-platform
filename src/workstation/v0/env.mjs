@@ -71,6 +71,9 @@ const DEV_TOOLS = [
   { key: 'docker', cmd: 'docker', versionArgs: ['--version'] },
   { key: 'rg', cmd: 'rg', versionArgs: ['--version'] },
   { key: 'code', cmd: 'code.cmd', versionArgs: ['--version'] },
+  // Codex CLI is an explicit, bounded diagnostic target. This probe reports
+  // command discovery and version only; it never launches a TUI or reads auth.
+  { key: 'codex', cmd: 'codex.cmd', versionArgs: ['--version'], timeoutMs: 8000, retryOnTimeout: false },
 ];
 
 let _devCache = null;
@@ -79,61 +82,68 @@ const DEV_TTL = 60000;
 
 export async function devEnvironment({ fresh = false } = {}) {
   if (!fresh && _devCache && Date.now() - _devAt < DEV_TTL) return _devCache;
-  const results = await Promise.all(
-    DEV_TOOLS.map(async (t) => {
-      let p = await which(t.cmd);
-      if (!p && t.fallbacks) {
-        for (const f of t.fallbacks) {
-          if (f && fs.existsSync(f)) { p = f; break; }
-        }
-      }
-      if (!p) {
-        return { key: t.key, availability: 'UNAVAILABLE', path: null, version: null, error: 'NOT_FOUND' };
-      }
-      // Version probe with one retry: under heavy workstation load (builds,
-      // Epic extraction) a 12s window can time out — that is UNKNOWN, not
-      // UNAVAILABLE, and retrying once usually resolves it.
-      const probeOnce = () => exec(p, t.versionArgs, { timeoutMs: 30000 });
-      let r = await probeOnce();
-      if (r.timedOut || r.error === 'TIMEOUT') r = await probeOnce();
-      const combined = stripNulls(`${r.stdout}\n${r.stderr}`);
-      let version;
-      if (t.re) {
-        const m = combined.match(t.re);
-        version = m ? m[0] : null;
-      } else {
-        version = firstVersionLine(combined.slice(0, 400));
-      }
-      if (r.timedOut || r.error === 'TIMEOUT') {
-        // probe didn't complete: UNKNOWN with reason — never a fake NOT_FOUND
-        return {
-          key: t.key,
-          availability: 'UNKNOWN',
-          path: p,
-          version: version || null,
-          error: 'PROBE_TIMEOUT',
-        };
-      }
-      // availability is honest: a defined version regex that did not match
-      // means the tool itself is absent even if its launcher resolved
-      // (e.g. npx exists but tsc is not installed).
-      const available = t.re ? !!version : !!(version || combined.trim());
-      return {
-        key: t.key,
-        availability: available ? 'AVAILABLE' : 'UNAVAILABLE',
-        path: p,
-        version: version || null,
-        error: version
-          ? (r.code === 0 ? null : 'VERSION_PROBE_NONZERO')
-          : (available ? null : 'PROBE_NO_VERSION_MATCH'),
-      };
-    }),
-  );
+  const results = await Promise.all(DEV_TOOLS.map(inspectDevToolEntry));
   const out = {};
   for (const r of results) out[r.key] = r;
   _devCache = out;
   _devAt = Date.now();
   return out;
+}
+
+// Probe one registered development CLI without running the full inventory.
+// The name must match an existing fixed command profile; callers never supply
+// an executable path or arguments.
+export async function inspectDevTool(name, { fresh = true } = {}) {
+  const key = String(name || '').trim().toLowerCase();
+  const profile = DEV_TOOLS.find((tool) => tool.key === key);
+  if (!profile) return { key: key.slice(0, 40) || 'unknown', availability: 'UNSUPPORTED', path: null, version: null, error: 'NOT_REGISTERED' };
+  if (!fresh && _devCache && Date.now() - _devAt < DEV_TTL && _devCache[key]) return _devCache[key];
+  return inspectDevToolEntry(profile);
+}
+
+async function inspectDevToolEntry(t) {
+  let p = await which(t.cmd);
+  if (!p && t.fallbacks) {
+    for (const f of t.fallbacks) {
+      if (f && fs.existsSync(f)) { p = f; break; }
+    }
+  }
+  if (!p) {
+    return { key: t.key, availability: 'UNAVAILABLE', path: null, version: null, error: 'NOT_FOUND' };
+  }
+  const timeoutMs = Number.isFinite(t.timeoutMs) ? t.timeoutMs : 30000;
+  const probeOnce = () => exec(p, t.versionArgs, { timeoutMs });
+  let r = await probeOnce();
+  // A timeout is UNKNOWN. Retry only for the existing general inventory
+  // probes that explicitly allow it; the Codex diagnostic stays single-shot.
+  if ((r.timedOut || r.error === 'TIMEOUT') && t.retryOnTimeout !== false) r = await probeOnce();
+  const combined = stripNulls(`${r.stdout}\n${r.stderr}`);
+  let version;
+  if (t.re) {
+    const m = combined.match(t.re);
+    version = m ? m[0] : null;
+  } else {
+    version = firstVersionLine(combined.slice(0, 400));
+  }
+  if (r.timedOut || r.error === 'TIMEOUT') {
+    return {
+      key: t.key,
+      availability: 'UNKNOWN',
+      path: p,
+      version: version || null,
+      error: 'PROBE_TIMEOUT',
+      ...(t.key === 'codex' ? { probe_exit_code: r.code, probe_error: r.error, probe_output_present: Boolean(combined.trim()) } : {}),
+    };
+  }
+  const available = t.re ? !!version : !!(version || combined.trim());
+  return {
+    key: t.key,
+    availability: available ? 'AVAILABLE' : (t.key === 'codex' ? 'UNKNOWN' : 'UNAVAILABLE'),
+    path: p,
+    version: version || null,
+    error: version ? (r.code === 0 ? null : 'VERSION_PROBE_NONZERO') : (available ? null : 'PROBE_NO_VERSION_MATCH'),
+    ...(t.key === 'codex' ? { probe_exit_code: r.code, probe_error: r.error, probe_output_present: Boolean(combined.trim()) } : {}),
+  };
 }
 
 function firstVersionLine(text) {

@@ -15,7 +15,41 @@
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const jget = async (p) => (await fetch(p)).json();
+import { jget, jpost } from './http-client.js';
+import { renderDailyOperations } from './daily-operations.js';
+
+const LOCAL_HELPER_ROLES = [
+  ['cipher-local-planner', 'Local Project Planner'],
+  ['cipher-local-reviewer', 'Local Engineering Reviewer'],
+  ['cipher-local-debug-analyst', 'Local Debug Analyst'],
+];
+
+function localHelperCard(task) {
+  const id = String(task?.id || '');
+  const terminal = ['COMPLETE', 'FAILED', 'CANCELLED'].includes(task?.status);
+  const evidence = {
+    role: task?.role?.display_name || task?.role?.id || 'Local helper',
+    status: task?.status || 'UNKNOWN',
+    dispatch: task?.dispatch_status || 'UNKNOWN',
+    project: task?.project || null,
+    evidence_files: task?.evidence_files || [],
+    context_bytes: task?.context_bytes ?? null,
+    context_sha256: task?.context_sha256 ?? null,
+    model: task?.engine?.model_label || null,
+    model_sha256: task?.engine?.model_sha256 || null,
+    timings: task?.usage || null,
+    verification: task?.verification || null,
+    history: task?.history || [],
+    error: task?.error || null,
+  };
+  return `<article class="local-helper-task" data-local-helper-card data-task-id="${esc(id)}">
+    <header><strong>${esc(task?.role?.display_name || task?.role?.id || 'Local helper')}</strong><span class="chip ${terminal ? 'dim' : 'warn'}">${esc(task?.status || 'UNKNOWN')}</span></header>
+    <p>${esc(task?.objective || '')}</p>
+    ${task?.result?.text ? `<details><summary>Advisory result</summary><pre>${esc(task.result.text)}</pre></details>` : ''}
+    <details><summary>Task evidence</summary><pre>${esc(JSON.stringify(evidence, null, 2))}</pre></details>
+    ${!terminal && id ? `<button type="button" class="local-helper-stop" data-local-helper-cancel="${esc(id)}">Stop helper</button>` : ''}
+  </article>`;
+}
 
 const TIER_NAME = {
   0: 'OBSERVE',
@@ -64,14 +98,20 @@ function statusChip(status) {
 // --- section renderers ----------------------------------------------------
 const RENDER = {
   async home() {
-    const [status, tel, reg, droid] = await Promise.all([
+    const [status, tel, reg, droid, tasks, initiative, continuity, mesh, projectStatus] = await Promise.all([
       jget('/api/status').catch(() => null),
       jget('/api/workshop/telemetry').catch(() => null),
       jget('/api/workshop/registry').catch(() => null),
       jget('/api/droid/state').catch(() => null),
+      jget('/api/tasks').catch(() => null),
+      jget('/api/initiative').catch(() => null),
+      jget('/api/delegation/continuity').catch(() => null),
+      jget('/api/mesh/state').catch(() => null),
+      jget('/api/workshop/project-status').catch(() => null),
     ]);
     const s = tel?.signals || {};
     const attention = [];
+    if (!tel) attention.push('Workstation readings could not be loaded. Open BODY and refresh the hardware snapshot.');
 
     const disk = reading(s.disk_free_gb, 'GB free');
     if (s.disk_used_pct?.state === 'VALUE' && s.disk_used_pct.value >= 90) {
@@ -89,6 +129,17 @@ const RENDER = {
     const ready = reg?.counts?.READY ?? 0;
     const total = reg?.entries?.length ?? 0;
     const building = reg?.building === true;
+    const dailyOperations = renderDailyOperations({
+      status,
+      telemetry: tel,
+      registry: reg,
+      initiative,
+      tasks,
+      continuity,
+      mesh,
+      projectStatus,
+      observedAt: new Date().toISOString(),
+    });
 
     return `
       <div class="deck-split">
@@ -109,6 +160,7 @@ const RENDER = {
           ${stat('Abilities ready', building ? 'still measuring' : `${ready} / ${total}`, building ? 'dim' : ready === total ? 'good' : '')}
         </section>
       </div>
+      ${dailyOperations}
       <h3>What needs attention</h3>
       ${attention.length
         ? `<ul class="attention">${attention.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>`
@@ -135,6 +187,11 @@ const RENDER = {
       return stat(k, v.html, v.cls);
     };
     return `
+      <div class="quick-ask">
+        <button data-body-refresh>Refresh hardware readings</button>
+        ${tel?.sampled_at ? `<span class="muted" role="status">Sampled ${esc(new Date(tel.sampled_at).toLocaleTimeString())}</span>` : ''}
+      </div>
+      ${tel ? '' : '<p class="muted" role="status">Live workstation readings are unavailable right now. Refresh to retry; missing values are not treated as zero.</p>'}
       <h3>Thermals &amp; cooling</h3>
       ${line('CPU package temp', s.cpu_package_temp_c, '')}
       ${stat('Fan', 'NOT READABLE', 'dim')}
@@ -243,15 +300,39 @@ const RENDER = {
   },
 
   async missions() {
-    const [ledger, recipes] = await Promise.all([
-      fetch('/api/evidence').then((r) => r.json()).catch(() => ({ receipts: [] })),
+    const [ledger, recipes, helpers] = await Promise.all([
+      jget('/api/evidence').catch(() => ({ receipts: [] })),
       jget('/api/workshop/recipes').catch(() => ({ recipes: [] })),
+      jget('/api/delegation/local').catch(() => ({ tasks: [], unavailable: true })),
     ]);
     const receipts = ledger?.receipts || [];
+    const localTasks = helpers?.tasks || [];
+    const activeLocalTasks = localTasks.filter((task) => !['COMPLETE', 'FAILED', 'CANCELLED'].includes(task.status));
     return `
+      <section class="local-helper-panel" aria-labelledby="local-helper-heading">
+        <h3 id="local-helper-heading">Local helpers</h3>
+        <p class="muted">Each helper is a fresh advisory turn using Cipher’s current certified local model. It is not a separate model or independent corroboration. The helper itself has no tools, filesystem, network, external-provider access, or memory. You may paste evidence, or select one registered project root and up to three relative file paths. Cipher reads only those files through its existing read-only Authority and project-assignment checks, then passes a redacted, bounded snapshot to the helper. Raw supplied source text is not stored in the task record; filenames, byte counts, hashes, and the helper result are. One helper may run at a time. Each start requires a one-time operator approval.</p>
+        ${helpers?.unavailable ? '<p class="muted">Helper history is unavailable until this panel is opened in an authenticated operator session.</p>' : ''}
+        <form class="local-helper-form" data-local-helper-form>
+          <label>Helper role<select name="role">${LOCAL_HELPER_ROLES.map(([id, label]) => `<option value="${id}">${label}</option>`).join('')}</select></label>
+          <label>Objective<input name="objective" maxlength="4000" required placeholder="Review these supplied test results for the next useful diagnostic step"></label>
+          <label>Evidence to share with this local turn<textarea name="context" maxlength="20000" rows="5" placeholder="Paste only the excerpts or observations you want the helper to see"></textarea></label>
+          <label>Registered project root (optional)<input name="project_root" maxlength="1000" placeholder="Exact registered project path, for example E:\\Project"></label>
+          <label>Project-relative files to share (up to 3)<textarea name="evidence_paths" rows="3" placeholder="README.md&#10;src/module.mjs"></textarea></label>
+          <label>Acceptance checks<textarea name="acceptance_criteria" rows="3" required placeholder="One check per line"></textarea></label>
+          <label>Constraints<textarea name="constraints" rows="2" placeholder="One constraint per line (optional)"></textarea></label>
+          <label class="local-helper-consent"><input type="checkbox" name="approved" required> I authorize one bounded local model turn using this objective and the evidence text or selected project files above.</label>
+          <button type="submit" class="local-helper-start" data-local-helper-submit>Ask local helper</button>
+          <p class="local-helper-status" data-local-helper-status role="status" aria-live="polite"></p>
+        </form>
+        <div class="local-helper-history" data-local-helper-history>
+          ${localTasks.length ? localTasks.slice(0, 8).map(localHelperCard).join('') : '<p class="muted" data-local-helper-empty>No local helper tasks recorded.</p>'}
+        </div>
+      </section>
       <h3>In flight</h3>
-      <p class="muted">No mission is currently executing. Missions are recorded as receipts in the
-      evidence ledger; the newest are below.</p>
+      <p class="muted">${activeLocalTasks.length
+        ? `${activeLocalTasks.length} local helper task${activeLocalTasks.length === 1 ? ' is' : 's are'} active or awaiting completion.`
+        : 'No local helper task is currently active.'} Other mission receipts below are historical evidence, not live status.</p>
       <h3>Recent missions</h3>
       ${receipts.length
         ? `<table class="mini-table"><thead><tr><th>Mission</th><th>Verdict</th><th>When</th></tr></thead><tbody>${receipts
@@ -352,12 +433,24 @@ const RENDER = {
   },
 
   async settings() {
-    const [sup, reg, recipes] = await Promise.all([
+    const [sup, reg, recipes, profile] = await Promise.all([
       jget('/api/droid/supervisor').catch(() => null),
       jget('/api/workshop/registry').catch(() => null),
       jget('/api/workshop/recipes').catch(() => null),
+      jget('/api/operating-profile').catch(() => null),
     ]);
     return `
+      <h2 class="deck-h2">Operating profile</h2>
+      <p class="muted">Choose Cipher's emphasis. Both profiles share your conversations and projects. Permissions remain separately controlled.</p>
+      ${profile ? `<p>Current: <strong>${esc(profile.label)}</strong></p><div class="quick-ask">${profile.choices.map(p => `<button data-operating-profile="${esc(p.id)}" aria-pressed="${profile.mode === p.id}">${esc(p.label)}</button>`).join('')}</div>` : '<p role="status">Operating profile unavailable.</p>'}
+      <h2 class="deck-h2">Workstation discovery</h2>
+      <p class="muted">Discovery is optional. Review the consent screen before scanning for projects and tools.</p>
+      <div class="quick-ask"><button data-discovery-open>Workstation setup</button></div>
+      <h2 class="deck-h2">Workstation resources</h2>
+      <p class="muted">Live CPU, memory, storage, GPU and power readings are in BODY. Missing sensors are labeled unavailable rather than guessed.</p>
+      <div class="quick-ask"><button data-section-open="body">View workstation resources</button></div>
+      <h2 class="deck-h2">Browser companion</h2>
+      <p class="muted" role="status">A Chrome/Edge Cipher extension and side panel are not installed in this build. There is no browser switch to enable yet. The desktop WebView handoff is not the browser extension.</p>
       <h2 class="deck-h2">The droid</h2>
       ${stat('Overlay', sup?.available ? 'built' : 'NOT BUILT', sup?.available ? 'good' : 'warn')}
       ${stat('Running', sup?.running ? 'yes' : 'no', sup?.running ? 'good' : 'dim')}
@@ -377,6 +470,9 @@ const RENDER = {
       ${stat('Ready', String(reg?.counts?.READY ?? 0), 'good')}
       ${stat('Not ready', String((reg?.entries?.length ?? 0) - (reg?.counts?.READY ?? 0)), 'warn')}
       ${stat('Workflows', String(recipes?.recipes?.length ?? 0))}
+
+      <h2 class="deck-h2">Plugins and extensions</h2>
+      <p class="muted" role="status">This build has no installable plugin catalog. HANDS lists Cipher's built-in capabilities; it is not a plugin store. Plugin choices and permissions need to be agreed before a catalog is populated.</p>
 
       <h2 class="deck-h2">Not connected</h2>
       <p class="muted">MCP connectors: none configured. Remote providers: none — Cipher has no
@@ -416,9 +512,13 @@ export function initDeck() {
   $('#deck-close').addEventListener('click', closeDeck);
 }
 
-export function openDeck() {
+export async function openDeck(section = null) {
+  if (section && SECTIONS.some((candidate) => candidate.id === section)) openSection = section;
   $('#deck').hidden = false;
-  renderSection();
+  $('#deck-nav').querySelectorAll('[data-section]').forEach((button) => {
+    button.classList.toggle('on', button.dataset.section === openSection);
+  });
+  await renderSection();
 }
 
 export function closeDeck() {
@@ -452,14 +552,147 @@ async function renderSection() {
   );
   body.querySelectorAll('[data-droid]').forEach((b) =>
     b.addEventListener('click', async () => {
-      await fetch('/api/droid/supervisor', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: b.dataset.droid }),
-      });
-      renderSection();
+      try {
+        await jpost('/api/droid/supervisor', { action: b.dataset.droid });
+        await renderSection();
+      } catch (error) {
+        body.textContent = 'Action refused: ' + (error?.message || 'Request failed');
+      }
     }),
   );
+  body.querySelector('[data-discovery-open]')?.addEventListener('click', () => {
+    window.dispatchEvent(new Event('cipher-open-discovery'));
+  });
+  body.querySelector('[data-body-refresh]')?.addEventListener('click', async (event) => {
+    event.currentTarget.disabled = true;
+    try { await renderSection(); }
+    finally { body.querySelector('[data-body-refresh]')?.removeAttribute('disabled'); }
+  });
+  body.querySelector('[data-section-open]')?.addEventListener('click', (event) => {
+    openSection = event.currentTarget.dataset.sectionOpen;
+    renderSection();
+  });
+  const helperForm = body.querySelector('[data-local-helper-form]');
+  const helperStatus = body.querySelector('[data-local-helper-status]');
+  const helperHistory = body.querySelector('[data-local-helper-history]');
+  const helperSubmit = helperForm?.querySelector('[data-local-helper-submit]');
+  helperForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = new FormData(helperForm);
+    const lines = (value) => String(value || '').split(/\r?\n/).map((item) => item.trim()).filter(Boolean);
+    const payload = {
+      role: String(form.get('role') || ''),
+      objective: String(form.get('objective') || '').trim(),
+      context: String(form.get('context') || ''),
+      project_root: String(form.get('project_root') || '').trim() || null,
+      evidence_paths: lines(form.get('evidence_paths')),
+      acceptance_criteria: lines(form.get('acceptance_criteria')),
+      constraints: lines(form.get('constraints')),
+      approved: form.get('approved') === 'on',
+    };
+    if (!form.get('approved')) {
+      helperStatus.textContent = 'Check the per-call authorization before starting inference.';
+      return;
+    }
+    helperSubmit.disabled = true;
+    helperStatus.textContent = 'Submitting the bounded local helper task…';
+    let taskRunning = false;
+    try {
+      const response = await jpost('/api/delegation/local', payload, 15000);
+      const operation = response?.result;
+      if (response?.ok !== true || operation?.ok !== true || !operation?.task?.id) {
+        throw new Error(response?.error || operation?.error || 'LOCAL_HELPER_NOT_ACCEPTED');
+      }
+      const task = operation.task;
+      taskRunning = !['COMPLETE', 'FAILED', 'CANCELLED'].includes(task.status);
+      helperStatus.textContent = 'Task queued. Cipher will not replay its supplied evidence after interruption.';
+      helperHistory.querySelector('[data-local-helper-empty]')?.remove();
+      const existing = [...helperHistory.querySelectorAll('[data-local-helper-card]')]
+        .find((card) => card.dataset.taskId === task.id);
+      if (existing) existing.outerHTML = localHelperCard(task);
+      else helperHistory.insertAdjacentHTML('afterbegin', localHelperCard(task));
+      helperForm.reset();
+      if (taskRunning) pollLocalHelper(task.id, helperStatus, helperHistory, () => { helperSubmit.disabled = false; });
+      else helperSubmit.disabled = false;
+    } catch (error) {
+      helperStatus.textContent = `Helper was not started: ${error?.message || 'request failed'}`;
+      helperSubmit.disabled = false;
+    }
+  });
+  helperHistory?.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-local-helper-cancel]');
+    if (!button) return;
+    button.disabled = true;
+    try {
+      const response = await jpost('/api/delegation/local/cancel', { id: button.dataset.localHelperCancel }, 10000);
+      if (response?.ok !== true || response.result?.ok !== true) {
+        throw new Error(response?.error || response.result?.error || 'CANCEL_FAILED');
+      }
+      const task = response.result.task;
+      if (task) button.closest('[data-local-helper-card]').outerHTML = localHelperCard(task);
+      if (helperStatus) helperStatus.textContent = 'Stop requested. No retry or replay will occur.';
+      if (helperSubmit) helperSubmit.disabled = false;
+    } catch (error) {
+      button.disabled = false;
+      if (helperStatus) helperStatus.textContent = `Could not stop helper: ${error?.message || 'request failed'}`;
+    }
+  });
+  const activeHelper = localTasksFromDom(helperHistory).find((task) => !['COMPLETE', 'FAILED', 'CANCELLED'].includes(task.status));
+  if (activeHelper?.id && helperStatus && helperHistory) {
+    if (helperSubmit) helperSubmit.disabled = true;
+    pollLocalHelper(activeHelper.id, helperStatus, helperHistory, () => { if (helperSubmit) helperSubmit.disabled = false; });
+  }
+  body.querySelectorAll('[data-operating-profile]').forEach(button => {
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      try {
+        await jpost('/api/operating-profile', { mode: button.dataset.operatingProfile });
+        await renderSection();
+      } catch (error) {
+        button.disabled = false;
+        const message = document.createElement('p');
+        message.setAttribute('role', 'status');
+        message.textContent = 'Profile was not changed: ' + (error?.message || 'Request failed');
+        button.parentElement.after(message);
+      }
+    });
+  });
+}
+
+function localTasksFromDom(history) {
+  if (!history) return [];
+  return [...history.querySelectorAll('[data-local-helper-card]')].map((card) => ({
+    id: card.dataset.taskId,
+    status: card.querySelector('.chip')?.textContent || 'UNKNOWN',
+  }));
+}
+
+async function pollLocalHelper(id, statusNode, historyNode, onTerminal = () => {}) {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    if (!historyNode.isConnected || !statusNode.isConnected) return;
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    let response;
+    try { response = await jget(`/api/delegation/local/${encodeURIComponent(id)}`); }
+    catch (error) {
+      statusNode.textContent = `Status refresh failed: ${error?.message || 'request failed'}. The task was not replayed.`;
+      return;
+    }
+    const task = response?.task;
+    if (!task) {
+      statusNode.textContent = 'Task status is unavailable; no replay was attempted.';
+      return;
+    }
+    const current = [...historyNode.querySelectorAll('[data-local-helper-card]')]
+      .find((card) => card.dataset.taskId === id);
+    if (current) current.outerHTML = localHelperCard(task);
+    statusNode.textContent = `Local helper status: ${task.status}.`;
+    if (['COMPLETE', 'FAILED', 'CANCELLED'].includes(task.status)) {
+      onTerminal();
+      return;
+    }
+  }
+  if (statusNode.isConnected) statusNode.textContent = 'The task is still non-terminal after the polling window. It remains visible; use Stop helper or refresh Missions to inspect it. No automatic retry was made.';
+  onTerminal();
 }
 
 function tabsHighlight() {

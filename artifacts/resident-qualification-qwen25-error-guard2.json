@@ -1,0 +1,41 @@
+{
+  "label": "qwen25-error-guard2",
+  "model": "Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf",
+  "port": "8799",
+  "ts": "2026-10-28T02:44:04.953Z",
+  "passed": 0,
+  "total": 1,
+  "results": [
+    {
+      "id": "error_recognition",
+      "pass": false,
+      "detail": "tool=false ok=undefined error=null reported=true invented=false",
+      "elapsed_ms": 96440,
+      "state": "thinking",
+      "reply": "The repository at E:\\does-not-exist-12345 does not exist.",
+      "engine": {
+        "run_id": "run-1a180633aa1-cede4b88",
+        "build_id": "ea8080b575aafeb110bd99badad12a51147cdaac",
+        "model": "Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf",
+        "usage": {
+          "completion_tokens": 19,
+          "prompt_tokens": 2504,
+          "total_tokens": 2523
+        }
+      },
+      "trace": [
+        {
+          "step": 0,
+          "reply": "The repository at E:\\does-not-exist-12345 does not exist.",
+          "finish_reason": "stop",
+          "kind": "answer",
+          "tool": null,
+          "ok": null,
+          "reason": null
+        }
+      ],
+      "tool_calls": [],
+      "tool_results": []
+    }
+  ]
+}

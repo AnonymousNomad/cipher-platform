@@ -107,9 +107,15 @@ public partial class DroidWindow : Window
 
     // --- drawing ----------------------------------------------------------
     Ellipse halo = new Ellipse();
-    Ellipse body = new Ellipse();
+    Path limbs = new Path();
+    Path body = new Path();
+    Path headShell = new Path();
+    Path chestPanel = new Path();
+    Path antenna = new Path();
     Ellipse lensGlow = new Ellipse();
     Ellipse lens = new Ellipse();
+    Ellipse antennaTip = new Ellipse();
+    Ellipse statusLight = new Ellipse();
     Path aperture = new Path();
     Path ring = new Path();
     TextBlock caption = new TextBlock();
@@ -148,22 +154,53 @@ public partial class DroidWindow : Window
         halo.Fill = haloBrush;
         halo.Width = Size_ * HaloScale;
         halo.Height = Size_ * HaloScale;
-        halo.Opacity = 0.55;
+        halo.Opacity = 0.24;
         root.Children.Add(halo);
 
-        // The chassis: a cold, glassy lens housing.
-        body.Fill = new RadialGradientBrush(
-            Color.FromArgb(215, 8, 28, 44),
-            Color.FromArgb(190, 16, 54, 78));
+        // A compact field-service droid silhouette. The head, torso, joints,
+        // legs, antenna, and chest plate are separate so this reads as a
+        // physical machine rather than a floating chat orb.
+        limbs.Fill = new LinearGradientBrush(
+            Color.FromArgb(230, 23, 48, 61), Color.FromArgb(235, 56, 91, 103), 90);
+        limbs.Stroke = new SolidColorBrush(Color.FromArgb(190, 148, 194, 204));
+        limbs.StrokeThickness = 1.0;
+        root.Children.Add(limbs);
+
+        body.Fill = new LinearGradientBrush(
+            Color.FromArgb(238, 11, 34, 50), Color.FromArgb(245, 30, 70, 87), 90);
         body.Stroke = new SolidColorBrush(Color.FromArgb(120, 169, 236, 247));
-        body.StrokeThickness = 1.1;
+        body.StrokeThickness = 1.2;
         root.Children.Add(body);
+
+        chestPanel.Fill = new LinearGradientBrush(
+            Color.FromArgb(235, 8, 24, 37), Color.FromArgb(230, 20, 53, 66), 90);
+        chestPanel.Stroke = new SolidColorBrush(Color.FromArgb(125, 154, 207, 218));
+        chestPanel.StrokeThickness = 0.8;
+        root.Children.Add(chestPanel);
+
+        headShell.Fill = new LinearGradientBrush(
+            Color.FromArgb(242, 34, 67, 80), Color.FromArgb(242, 13, 37, 53), 90);
+        headShell.Stroke = new SolidColorBrush(Color.FromArgb(220, 171, 215, 223));
+        headShell.StrokeThickness = 1.25;
+        root.Children.Add(headShell);
+
+        antenna.Stroke = new SolidColorBrush(Color.FromArgb(210, 177, 218, 226));
+        antenna.StrokeThickness = 2.0;
+        antenna.StrokeStartLineCap = PenLineCap.Round;
+        antenna.StrokeEndLineCap = PenLineCap.Round;
+        root.Children.Add(antenna);
+        antennaTip.Fill = new SolidColorBrush(Color.FromArgb(220, 126, 220, 235));
+        antennaTip.Stroke = new SolidColorBrush(Color.FromArgb(190, 206, 245, 249));
+        antennaTip.StrokeThickness = 0.8;
+        root.Children.Add(antennaTip);
 
         lensBrush = new RadialGradientBrush();
         lensBrush.GradientStops.Add(new GradientStop(Color.FromArgb(0, 200, 245, 255), 0.0));
         lensBrush.GradientStops.Add(new GradientStop(Color.FromArgb(190, 120, 220, 240), 0.55));
         lensBrush.GradientStops.Add(new GradientStop(Color.FromArgb(40, 60, 150, 180), 1.0));
         lens.Fill = lensBrush;
+        lens.Stroke = new SolidColorBrush(Color.FromArgb(230, 216, 249, 251));
+        lens.StrokeThickness = 1.0;
         root.Children.Add(lens);
 
         lensGlow.Fill = new RadialGradientBrush(
@@ -174,6 +211,11 @@ public partial class DroidWindow : Window
         ring.Stroke = new SolidColorBrush(Color.FromArgb(90, 169, 236, 247));
         ring.StrokeThickness = 1.6;
         root.Children.Add(ring);
+
+        statusLight.Fill = new SolidColorBrush(Color.FromArgb(220, 110, 226, 202));
+        statusLight.Stroke = new SolidColorBrush(Color.FromArgb(130, 214, 250, 240));
+        statusLight.StrokeThickness = 0.7;
+        root.Children.Add(statusLight);
 
         aperture.Stroke = new SolidColorBrush(Color.FromArgb(210, 200, 245, 255));
         aperture.StrokeThickness = 2.0;
@@ -278,8 +320,7 @@ public partial class DroidWindow : Window
 
     // ------------------------------------------------------------- painting
     // The droid's visual vocabulary:
-    //   a cold glass housing, a liquid lens with a bright core, a fluid
-    //   aperture that opens with speech, and a ring that responds to state.
+    //   a small service droid with a sensor eye and quiet state lighting.
     void Draw()
     {
         double t = (DateTime.Now - start).TotalSeconds;
@@ -313,38 +354,80 @@ public partial class DroidWindow : Window
         double breath = 1.0 + 0.035 * Math.Sin(t * rate * Math.PI * 2);
 
         // The droid is centred in the WINDOW; the window is bigger than the
-        // body so the halo has room to fade out.
+        // body so the subtle halo can fade out without painting a plate.
         double c = Width / 2;
-        double r = Size_ / 2;
+        double unit = Size_ / 132.0;
+        Func<double, double, Point> At = delegate(double x, double y)
+        {
+            return new Point(c + x * unit * breath, c + y * unit * breath);
+        };
 
         halo.Opacity = haloOp;
         halo.SetValue(Canvas.LeftProperty, c - halo.Width / 2);
         halo.SetValue(Canvas.TopProperty, c - halo.Height / 2);
 
-        body.Opacity = 0.96;
-        body.Width = Size_ * 0.86 * breath;
-        body.Height = Size_ * 0.86 * breath;
-        body.SetValue(Canvas.LeftProperty, c - body.Width / 2);
-        body.SetValue(Canvas.TopProperty, c - body.Height / 2);
+        // Legs, feet and articulated side arms form the lower chassis.
+        var limbGeometry = new GeometryGroup();
+        limbGeometry.Children.Add(Polygon(At(-18, 24), At(-7, 25), At(-8, 45), At(-17, 45)));
+        limbGeometry.Children.Add(Polygon(At(7, 25), At(18, 24), At(17, 45), At(8, 45)));
+        limbGeometry.Children.Add(Polygon(At(-23, 43), At(-6, 43), At(-4, 51), At(-25, 51)));
+        limbGeometry.Children.Add(Polygon(At(6, 43), At(23, 43), At(25, 51), At(4, 51)));
+        limbGeometry.Children.Add(Polygon(At(-29, -16), At(-37, -11), At(-39, 9), At(-31, 13), At(-26, 4)));
+        limbGeometry.Children.Add(Polygon(At(29, -16), At(37, -11), At(39, 9), At(31, 13), At(26, 4)));
+        limbGeometry.Children.Add(Polygon(At(-42, 5), At(-36, 6), At(-34, 12), At(-39, 15)));
+        limbGeometry.Children.Add(Polygon(At(36, 6), At(42, 5), At(39, 15), At(34, 12)));
+        limbs.Data = limbGeometry;
 
-        double lr = Size_ * 0.52 * breath;
+        // Tapered, repairable torso with a protected chest panel.
+        body.Data = Polygon(
+            At(-27, -23), At(-32, -13), At(-30, 10), At(-24, 28),
+            At(-15, 34), At(15, 34), At(24, 28), At(30, 10), At(32, -13), At(27, -23));
+        var panel = new PathGeometry();
+        var panelFigure = new PathFigure { StartPoint = At(-18, -12), IsClosed = true, IsFilled = true };
+        panelFigure.Segments.Add(new LineSegment(At(18, -12), true));
+        panelFigure.Segments.Add(new LineSegment(At(16, 17), true));
+        panelFigure.Segments.Add(new LineSegment(At(-16, 17), true));
+        panel.Figures.Add(panelFigure);
+        chestPanel.Data = panel;
+
+        // Raised domed head, single optical sensor, and short service antenna.
+        headShell.Data = Polygon(
+            At(-23, -36), At(-21, -47), At(-14, -54), At(-5, -57),
+            At(5, -57), At(14, -54), At(21, -47), At(23, -36),
+            At(19, -26), At(-19, -26));
+        var antennaGeometry = new PathGeometry();
+        var antennaFigure = new PathFigure { StartPoint = At(14, -52), IsClosed = false, IsFilled = false };
+        antennaFigure.Segments.Add(new LineSegment(At(18, -65), true));
+        antennaGeometry.Figures.Add(antennaFigure);
+        antenna.Data = antennaGeometry;
+        double tip = 4.2 * unit;
+        antennaTip.Width = antennaTip.Height = tip * 2;
+        antennaTip.SetValue(Canvas.LeftProperty, At(18, -65).X - tip);
+        antennaTip.SetValue(Canvas.TopProperty, At(18, -65).Y - tip);
+
+        double eyeX = c;
+        double eyeY = c - 41 * unit * breath;
+        double eyeW = 17 * unit * breath, eyeH = 12 * unit * breath;
         lens.Opacity = 0.96;
-        lens.Width = lr; lens.Height = lr;
-        lens.SetValue(Canvas.LeftProperty, c - lr / 2);
-        lens.SetValue(Canvas.TopProperty, c - lr / 2);
+        lens.Width = eyeW; lens.Height = eyeH;
+        lens.SetValue(Canvas.LeftProperty, eyeX - eyeW / 2);
+        lens.SetValue(Canvas.TopProperty, eyeY - eyeH / 2);
         lensBrush.GradientStops[1].Color = Color.FromArgb((byte)(120 + 120 * glow), (byte)(200 + 40 * glow), 240, 255);
-        lensBrush.GradientStops[0].Color = Color.FromArgb((byte)(90 * glow), 230, 252, 255);
+        // The center is a real sensor lens now, not the transparent core of
+        // the former orb. Keep it bright enough to remain legible on light
+        // wallpapers as well as dark ones.
+        lensBrush.GradientStops[0].Color = Color.FromArgb((byte)(220 * glow), 230, 252, 255);
 
-        double gr = Size_ * (0.20 + 0.10 * coreR) * (1 + 0.10 * Math.Sin(t * 2.1));
+        double gr = Size_ * (0.045 + 0.025 * coreR) * (1 + 0.10 * Math.Sin(t * 2.1));
         lensGlow.Width = gr * 2.4; lensGlow.Height = gr * 2.4;
-        lensGlow.SetValue(Canvas.LeftProperty, c - gr * 1.2);
-        lensGlow.SetValue(Canvas.TopProperty, c - gr * 1.2);
+        lensGlow.SetValue(Canvas.LeftProperty, eyeX - gr * 1.2);
+        lensGlow.SetValue(Canvas.TopProperty, eyeY - gr * 1.2);
         lensGlow.Opacity = 0.35 + 0.5 * glow;
 
-        // The state ring: a slowly rotating arc that becomes a full pulse.
-        double rr = Size_ * 0.40;
-        double sweep = 0.6 + 2.4 * (s == "working" ? 1 : 0.3);
-        double ang = t * (s == "thinking" ? 2.4 : 0.8);
+        // A compact scan arc around the eye; no orbiting orb or full-body ring.
+        double rr = 13 * unit * breath;
+        double sweep = 0.7 + 1.0 * (s == "working" ? 1 : 0.25);
+        double ang = t * (s == "thinking" ? 2.4 : 0.65);
         var seg = new PathGeometry();
         var fig = new PathFigure { IsClosed = false, IsFilled = false };
         bool first = true;
@@ -352,7 +435,7 @@ public partial class DroidWindow : Window
         for (int i = 0; i <= steps; i++)
         {
             double a = ang + sweep * i / steps;
-            double x = c + Math.Cos(a) * rr, y = c + Math.Sin(a) * rr;
+            double x = eyeX + Math.Cos(a) * rr, y = eyeY + Math.Sin(a) * rr;
             if (first) { fig.StartPoint = new Point(x, y); first = false; }
             else fig.Segments.Add(new LineSegment(new Point(x, y), true));
         }
@@ -360,32 +443,28 @@ public partial class DroidWindow : Window
         ring.Data = seg;
         ring.Stroke = new SolidColorBrush(Color.FromArgb((byte)(220 * ringAlpha), 169, 236, 247));
 
-        // The liquid aperture — a fluid band below the core, not lips.
-        double aw = r * 0.68;
-        double ay = c + r * 0.40;
-        double thick = 1.6 + 9.0 * apOpen;
-        var fig2 = new PathFigure { IsClosed = true, IsFilled = true };
-        bool f2 = true;
-        int n = 34;
-        var topPts = new List<Point>();
-        for (int i = 0; i <= n; i++)
+        // Three fixed service-grille slots replace the old liquid mouth effect.
+        var grille = new PathGeometry();
+        for (int i = 0; i < 3; i++)
         {
-            double u = i / n;
-            double x = c - aw + u * 2 * aw;
-            double env = Math.Sin(u * Math.PI);
-            double wob = Math.Sin(u * 9.0 + t * 4.2) * 0.6 + Math.Sin(u * 21.0 - t * 3.1) * 0.35;
-            double yo = wob * thick * 0.5 * env;
-            topPts.Add(new Point(x, ay - yo));
+            var slot = new PathFigure { StartPoint = At(-7, 5 + i * 4), IsClosed = false, IsFilled = false };
+            slot.Segments.Add(new LineSegment(At(7, 5 + i * 4), true));
+            grille.Figures.Add(slot);
         }
-        fig2.StartPoint = topPts[0];
-        for (int i = 1; i < topPts.Count; i++) fig2.Segments.Add(new LineSegment(topPts[i], true));
-        for (int i = topPts.Count - 1; i >= 0; i--) fig2.Segments.Add(new LineSegment(new Point(topPts[i].X, ay + thick * 0.7 * Math.Sin((i / (double)n) * Math.PI)), true));
-        var g2 = new PathGeometry();
-        g2.Figures.Add(fig2);
-        aperture.Data = g2;
-        aperture.Fill = new SolidColorBrush(Color.FromArgb((byte)(60 + 150 * apOpen), 190, 240, 252));
-        aperture.Stroke = new SolidColorBrush(Color.FromArgb((byte)(90 + 150 * apOpen), 220, 250, 255));
-        aperture.StrokeThickness = 0.9 + 0.9 * apOpen;
+        aperture.Data = grille;
+        aperture.Fill = null;
+        aperture.Stroke = new SolidColorBrush(Color.FromArgb(150, 170, 213, 220));
+        aperture.StrokeThickness = 1.2;
+        aperture.StrokeStartLineCap = PenLineCap.Round;
+        aperture.StrokeEndLineCap = PenLineCap.Round;
+
+        statusLight.Width = statusLight.Height = 5.5 * unit;
+        statusLight.SetValue(Canvas.LeftProperty, c - statusLight.Width / 2);
+        statusLight.SetValue(Canvas.TopProperty, c + 22 * unit * breath);
+        statusLight.Fill = new SolidColorBrush(s == "blocked"
+            ? Color.FromArgb(230, 246, 164, 93)
+            : s == "success" ? Color.FromArgb(230, 111, 228, 174) : Color.FromArgb(220, 110, 226, 202));
+        statusLight.Opacity = s == "sleeping" ? 0.35 : 0.9;
 
         // Caption: only shown while there is something to say.
         bool showStatus = !string.IsNullOrEmpty(state.detail) || s == "blocked" || s == "speaking";
@@ -396,10 +475,20 @@ public partial class DroidWindow : Window
         double capW = 150;
         caption.Measure(new Size(capW, 20));
         caption.SetValue(Canvas.LeftProperty, c - caption.DesiredSize.Width / 2);
-        caption.SetValue(Canvas.TopProperty, c + r - 2);
+        caption.SetValue(Canvas.TopProperty, c + Size_ * 0.47 - 2);
         status.Measure(new Size(capW, 20));
         status.SetValue(Canvas.LeftProperty, c - status.DesiredSize.Width / 2);
-        status.SetValue(Canvas.TopProperty, c + r + 12);
+        status.SetValue(Canvas.TopProperty, c + Size_ * 0.47 + 12);
+    }
+
+    static PathGeometry Polygon(params Point[] points)
+    {
+        var geometry = new PathGeometry();
+        if (points == null || points.Length < 3) return geometry;
+        var figure = new PathFigure { StartPoint = points[0], IsClosed = true, IsFilled = true };
+        for (int i = 1; i < points.Length; i++) figure.Segments.Add(new LineSegment(points[i], true));
+        geometry.Figures.Add(figure);
+        return geometry;
     }
 
     // ----------------------------------------------------------------- poll

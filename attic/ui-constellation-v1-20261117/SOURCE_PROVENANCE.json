@@ -1,0 +1,30 @@
+{
+  "source_artwork_and_design": "C:/NomadicLabs/Cipher-UI-GLM-20261112",
+  "source_commit": "e0900ea",
+  "integration_branch": "feature/cipher-glm-ui-integration-20261112",
+  "integration_phase": "REAL_STATE_FUNCTIONAL_REFINEMENT_STAGED",
+  "production_route": "/constellation/index.html",
+  "verified_in_browser_fixture": {
+    "engine": "Microsoft Edge (actual headless Chromium UI)",
+    "assertions": 31,
+    "passes": 31,
+    "network": "isolated 127.0.0.1 mock API, no external endpoints",
+    "supported_realtime": "authenticated chat request; shared local SSE activity; no fake token stream",
+    "thinking": "GET/POST /api/thinking, model-provided summary only",
+    "memory": "actual local API records only, root-to-record existence edges",
+    "work": "GET /api/tasks read-only; advanced effectful controls still classic",
+    "text_attachment": "explicit preview, limited local user-selected text file, no auto-send",
+    "ui": "720 and 480 pixel no-horizontal-overflow, headless capture",
+    "production_authenticated_model_turn": "NOT_TESTED"
+  },
+  "files_sha256": {
+    "cipher-chat.css": "2fe40261e9de03743c0acafd632ac47e4c1bcc3b048bea011105b286a78e0fb6",
+    "cipher-chat.js": "30d344cade0fb83678be44ec2b62fac73c07683af22502441dba7a400b559874",
+    "cipher-panel.css": "1d2e8db456e303a26dc0908cef3e374afd3d5fe6d09b7bbe5fa3e7633500ee3a",
+    "cipher-shell.js": "318e8f5073960dc9b4d692e6a7d8212902172d6a08f82227f25d6ba7e26c9fa7",
+    "cipher-theme.css": "b6d379440d7a1906e230ad734ef64f579478131a78e34e111e5c50c3910818ea",
+    "http-client.js": "4dcdf42ea1c8857678f5c9a529f3b132ea3e6108126ec44187431cd948e8e21d",
+    "index.html": "5ef8423ef49ac330e90b04463a50c08bf5366b0840d74d321b9e9e1e7427ab1f",
+    "orb-lab.js": "80f0730f00da37ea4fb54cd76f5ea0baa2fe987537573b56027db8129524ad81"
+  }
+}

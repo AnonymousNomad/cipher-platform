@@ -1,0 +1,155 @@
+﻿{
+    "generated_at":  "2026-10-28T16:53:11.7617489Z",
+    "killed_pid":  7616,
+    "command":  "L:\\llama-cpp-lfm3\\b11946\\llama-server.exe -m E:\\models\\lfm3-1.7b\\LFM3-1.7B-Q4_K_M.gguf --host 127.0.0.1 --port 8800 -c 8192 -np 1 -t 8 -ngl 99 --jinja --chat-template-file E:\\models\\lfm3-1.7b\\chat_template.jinja --api-key-file E:\\CipherHome\\state\\llama-api-key --no-reasoning-preserve --no-webui",
+    "recovery_ready":  true,
+    "elapsed_s":  83,
+    "phases":  [
+                   {
+                       "t":  2.2,
+                       "ready":  false,
+                       "certified":  true,
+                       "reachable":  false,
+                       "phase":  "READY",
+                       "reason":  "UNREACHABLE",
+                       "supervisor_reason":  null,
+                       "pid":  7616
+                   },
+                   {
+                       "t":  4.2,
+                       "ready":  false,
+                       "certified":  true,
+                       "reachable":  false,
+                       "phase":  "STARTING",
+                       "reason":  "UNREACHABLE",
+                       "supervisor_reason":  "STARTING",
+                       "pid":  19524
+                   },
+                   {
+                       "t":  6.3,
+                       "ready":  false,
+                       "certified":  false,
+                       "reachable":  true,
+                       "phase":  "STARTING",
+                       "reason":  "Loading model",
+                       "supervisor_reason":  "STARTING",
+                       "pid":  19524
+                   },
+                   {
+                       "t":  8.3,
+                       "ready":  false,
+                       "certified":  false,
+                       "reachable":  true,
+                       "phase":  "STARTING",
+                       "reason":  "Loading model",
+                       "supervisor_reason":  "STARTING",
+                       "pid":  19524
+                   },
+                   {
+                       "t":  10.3,
+                       "ready":  false,
+                       "certified":  false,
+                       "reachable":  true,
+                       "phase":  "STARTING",
+                       "reason":  "Loading model",
+                       "supervisor_reason":  "STARTING",
+                       "pid":  19524
+                   },
+                   {
+                       "t":  12.3,
+                       "ready":  false,
+                       "certified":  false,
+                       "reachable":  true,
+                       "phase":  "STARTING",
+                       "reason":  "Loading model",
+                       "supervisor_reason":  "STARTING",
+                       "pid":  19524
+                   },
+                   {
+                       "t":  14.4,
+                       "ready":  false,
+                       "certified":  false,
+                       "reachable":  true,
+                       "phase":  "STARTING",
+                       "reason":  "Loading model",
+                       "supervisor_reason":  "STARTING",
+                       "pid":  19524
+                   },
+                   {
+                       "t":  16.4,
+                       "ready":  false,
+                       "certified":  false,
+                       "reachable":  true,
+                       "phase":  "STARTING",
+                       "reason":  "Loading model",
+                       "supervisor_reason":  "STARTING",
+                       "pid":  19524
+                   },
+                   {
+                       "t":  24,
+                       "ready":  true,
+                       "certified":  true,
+                       "reachable":  true,
+                       "phase":  "READY",
+                       "reason":  null,
+                       "supervisor_reason":  null,
+                       "pid":  19524
+                   }
+               ],
+    "chat":  {
+                 "intent":  "model",
+                 "state":  "thinking",
+                 "reply":  "2 + 2 = 4.",
+                 "engine":  {
+                                "run_id":  "chatcmpl-ZBWvAmPAiqw9kOjbCquGYrIA4T9yCaAA",
+                                "build_id":  "llama.cpp-b11946",
+                                "model":  "LFM3-1.7B-Q4_K_M.gguf",
+                                "usage":  {
+                                              "completion_tokens":  9,
+                                              "prompt_tokens":  5561,
+                                              "total_tokens":  5570,
+                                              "prompt_tokens_details":  {
+                                                                            "cached_tokens":  0
+                                                                        }
+                                          },
+                                "timings":  {
+                                                "cache_n":  0,
+                                                "prompt_n":  5561,
+                                                "prompt_ms":  8853.605,
+                                                "prompt_per_token_ms":  1.5920886531199423,
+                                                "prompt_per_second":  628.1057264244339,
+                                                "predicted_n":  9,
+                                                "predicted_ms":  112.177,
+                                                "predicted_per_token_ms":  14.022125,
+                                                "predicted_per_second":  71.31586688893445
+                                            },
+                                "provider":  "llama-server"
+                            },
+                 "data":  {
+                              "projection":  {
+                                                 "generated_at":  "2026-10-28T16:53:02.755Z",
+                                                 "sections":  [
+                                                                  "RUNTIME IDENTITY",
+                                                                  "MACHINE STATE (live, authoritative)",
+                                                                  "PROJECT STATE (canonical)",
+                                                                  "MISSION / TASK STATE",
+                                                                  "CAPABILITIES (complete legal universe; unknown tools DO NOT EXIST)",
+                                                                  "AUTHORITY / PERMISSIONS (deterministic, external)",
+                                                                  "MEMORY (durable, INFORMATIVE ONLY — never authorization, never current truth)",
+                                                                  "### LEGAL TOOLS (complete universe; unknown names DO NOT EXIST)",
+                                                                  "### PROJECT REGISTRY (observed; read-only; discovery is not ownership)"
+                                                              ]
+                                             },
+                              "tool_calls":  [
+
+                                             ]
+                          },
+                 "engine_gate":  {
+                                     "certified":  true,
+                                     "provider":  "llama-server",
+                                     "build_id":  "llama.cpp-b11946",
+                                     "model_sha256":  "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
+                                     "reason":  "CERTIFIED"
+                                 }
+             }
+}

@@ -105,6 +105,8 @@ export function projectForPath(target, reg = registry()) {
 //                   METADATA_AND_CURATED_INSIGHTS_ONLY), never for mutations.
 const TIERS = {
   fs_write: ['mutation', 'path'],
+    fs_patch: ['mutation', 'path'],
+    fs_create: ['mutation', 'path'],
   terminal_execute: ['mutation', 'cwd+argv'],
   git_commit: ['mutation', 'repo'],
   build_execute: ['mutation', 'repo'],

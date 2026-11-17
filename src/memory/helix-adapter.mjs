@@ -70,12 +70,20 @@ function isEvidenceBackedFact(rec) {
 
 function provenanceFor(rec) {
   const evidence = rec.provenance || rec.evidence || null;
+  const isProvenance = rec?.record_class === 'provenance';
+  // A provenance record names its actor in the source, because "who acted" is
+  // part of the claim, not metadata about it.
+  const source = isProvenance
+    ? `${String(rec.source || 'cipher')}/actor=${rec.actor || 'unknown'}`
+    : String(rec.source || 'cipher');
   return {
-    source: String(rec.source || 'cipher'),
+    source: source.slice(0, 120),
     timestamp_ms: Date.parse(rec.created_at || rec.ts || 0) || Date.now(),
     revision: '',
     evidence: evidence == null ? '' : (typeof evidence === 'string' ? evidence : JSON.stringify(evidence)).slice(0, 1000),
-    verified: isEvidenceBackedFact(rec),
+    // A provenance record is a factual record of a turn that happened. It is
+    // verified by the existence of its run id, not by a claim it makes.
+    verified: isProvenance ? Boolean(rec.origin?.run_id) : isEvidenceBackedFact(rec),
   };
 }
 
@@ -83,10 +91,18 @@ export function toHelixEvent(rec) {
   const o = memoryObject(rec);
   const rawKind = o.type || o.kind;
   const verifiedFact = isEvidenceBackedFact(o);
-  const kind = rawKind === 'fact' && !verifiedFact
-    ? 'observation'
-    : KIND[o.type] || KIND[o.kind] || 'decision';
-  const namespace = NAMESPACE[o.namespace] || NAMESPACE[o.form] || 'project';
+  // A provenance record is a turn, not a fact. It belongs in the
+  // model_session namespace and carries the run/trace identity in the
+  // session_id / task_id fields that were previously always empty.
+  const isProvenance = o.record_class === 'provenance';
+  const kind = isProvenance
+    ? 'model_selection'
+    : rawKind === 'fact' && !verifiedFact
+      ? 'observation'
+      : KIND[o.type] || KIND[o.kind] || 'decision';
+  const namespace = isProvenance
+    ? 'model_session'
+    : NAMESPACE[o.namespace] || NAMESPACE[o.form] || 'project';
   if (isSecretLike(o.content)) return { ok: false, error: 'HELIX_SECRET_REJECTED', memory_id: o.memory_id };
   const provenance = provenanceFor(o);
   return {
@@ -95,10 +111,10 @@ export function toHelixEvent(rec) {
       format: HELIX_EVENT_FORMAT,
       timestamp_ms: Date.parse(o.created_at) || Date.now(),
       namespace,
-      session_id: '',
+      session_id: isProvenance ? String(o.origin?.trace_id || '') : '',
       project_id: String(o.tags?.find((t) => /^project:/i.test(t)) || '').replace(/^project:/i, ''),
-      task_id: '',
-      subject: String(o.subject || o.tags?.[0] || o.memory_id),
+      task_id: isProvenance ? String(o.origin?.run_id || '') : '',
+      subject: String((isProvenance ? (o.tool || o.subject) : null) || o.subject || o.tags?.[0] || o.memory_id),
       kind,
       payload: String(o.content || ''),
       provenance,

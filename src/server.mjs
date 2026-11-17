@@ -1,14 +1,14 @@
-import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HOST, PORT, CIPHER_HOME, VERSION } from './config.mjs';
 import { bus } from './events.mjs';
 import { handleMessage } from './router.mjs';
-import { listCapabilities, invoke } from './workstation/index.mjs';
+import { listCapabilities, invoke, invokeOperatorApproved } from './workstation/index.mjs';
 import { gamesCatalog, gamesAdapter } from './games/catalog.mjs';
 import { loadIdentity, updateIdentity } from './identity.mjs';
 import * as memory from './memory.mjs';
+import * as pending from './pending.mjs';
 import * as journal from './journal.mjs';
 import * as tasks from './tasks.mjs';
 import {
@@ -25,6 +25,7 @@ import * as editionLetter from './edition/letter.mjs';
 import * as modelProfile from './models/profile.mjs';
 import * as cyberSop from './integrations/cyber-sop.mjs';
 import * as delegation from './delegation/broker.mjs';
+import { isLocalHelper } from './delegation/local-helper.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
 import { resolveTools, resolveManuals } from './workshop/resolver.mjs';
@@ -33,6 +34,13 @@ import { readSignals, topProcesses } from './workshop/telemetry.mjs';
 import { refreshDroidState, recordDroidAction, setDroidPresence } from './droid/bridge.mjs';
 import { droidSupervisorState, startDroid, stopDroid } from './droid/supervisor.mjs';
 import { recentEvidence, record } from './evidence.mjs';
+import { HttpAccess, HttpError, requireOperator, readJsonBody } from './http-access.mjs';
+import { ensureHttpToken } from './http-credential.mjs';
+import { operatingProfile, setOperatingProfile } from './operating-profile.mjs';
+import { thinkingEnabled, setThinking } from './thinking.mjs';
+import { health as thinkingEngineHealth } from './engine/covert-client.mjs';
+import { createAuthenticatedServer } from './http-server.mjs';
+import { ExecutionTrace } from './execution-trace.mjs';
 
 const UI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ui');
 
@@ -73,30 +81,16 @@ function sendJson(res, code, obj) {
   res.end(body);
 }
 
-// Operator-originated HTTP calls ARE the approval: a human clicked the control.
-// Model-originated intents (router.mjs) deliberately do NOT pass this and must
-// clear Authority on their own. This keeps memory != authorization honest.
+// Authentication and Origin/CSRF validation precede this operator control.
+// Its returned payload contains only request data; approval is an out-of-band
+// property of invoking this route after the principal is authenticated.
 async function opBody(req, extra = {}) {
+  requireOperator(req);
   const body = await readBody(req);
-  return { ...body, ...extra, approval: true };
+  return { ...body, ...extra };
 }
 
-function readBody(req, limit = 1_000_000) {
-  return new Promise((resolve) => {
-    let data = '';
-    req.on('data', (c) => {
-      data += c;
-      if (data.length > limit) req.destroy();
-    });
-    req.on('end', () => {
-      try {
-        resolve(data ? JSON.parse(data) : {});
-      } catch {
-        resolve({});
-      }
-    });
-  });
-}
+const readBody = readJsonBody;
 
 function serveStatic(res, file) {
   const full = path.join(UI, file);
@@ -163,6 +157,27 @@ async function workshopRegistry() {
 }
 
 async function api(req, res, url) {
+  if (url.pathname === '/api/thinking') {
+    const health = await thinkingEngineHealth();
+    const available = health.reachable === true && health.system?.capabilities?.thinking === true;
+    if (req.method === 'GET') return sendJson(res, 200, { enabled: thinkingEnabled(), available });
+    if (req.method !== 'POST') throw new HttpError(405, 'METHOD_NOT_ALLOWED');
+    const body = await readBody(req);
+    if (Object.keys(body).length !== 1 || typeof body.enabled !== 'boolean') throw new HttpError(400, 'INVALID_THINKING_PREFERENCE');
+    if (body.enabled && !available) throw new HttpError(409, 'THINKING_RUNTIME_UNAVAILABLE');
+    return sendJson(res, 200, { ...setThinking(body.enabled), available });
+  }
+  if (url.pathname === '/api/operating-profile') {
+    if (req.method === 'GET') return sendJson(res, 200, operatingProfile());
+    if (req.method !== 'POST') throw new HttpError(405, 'METHOD_NOT_ALLOWED');
+    const body = await readBody(req);
+    if (Object.keys(body).length !== 1 || !Object.hasOwn(body, 'mode')) throw new HttpError(400, 'INVALID_PROFILE_REQUEST');
+    try { return sendJson(res, 200, setOperatingProfile(body.mode)); }
+    catch (error) {
+      if (error.message === 'OPERATING_PROFILE_INVALID') throw new HttpError(400, error.message);
+      throw error;
+    }
+  }
   const p = url.pathname;
   const q = url.searchParams;
 
@@ -230,17 +245,52 @@ async function api(req, res, url) {
   if (p === '/api/delegation/list' && req.method === 'GET') {
     return sendJson(res, 200, await delegation.list());
   }
+  if (p === '/api/delegation/local' && req.method === 'GET') {
+    return sendJson(res, 200, { tasks: await delegation.localHelperList(12) });
+  }
+  if (p.startsWith('/api/delegation/local/') && req.method === 'GET') {
+    const id = decodeURIComponent(p.slice('/api/delegation/local/'.length));
+    if (!/^child-[a-f0-9-]{36}$/i.test(id)) throw new HttpError(400, 'INVALID_LOCAL_HELPER_ID');
+    const task = await delegation.localHelperStatus(id);
+    if (!task) throw new HttpError(404, 'LOCAL_HELPER_NOT_FOUND');
+    return sendJson(res, 200, { task });
+  }
+  if (p === '/api/delegation/continuity' && req.method === 'GET') {
+    return sendJson(res, 200, delegation.readOnlySnapshot());
+  }
   if (p.startsWith('/api/delegation/') && req.method === 'GET') {
     const id = decodeURIComponent(p.slice('/api/delegation/'.length));
     return sendJson(res, 200, await delegation.status(id));
   }
   if (p === '/api/delegation' && req.method === 'POST') {
-    const body = await readBody(req);
-    return sendJson(res, 200, await invoke('delegate_create', body));
+    const body = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('delegate_create', body));
+  }
+  if (p === '/api/delegation/local' && req.method === 'POST') {
+    const request = await opBody(req);
+    if (request.approved !== true) throw new HttpError(403, 'OPERATOR_CONFIRMATION_REQUIRED');
+    const { approved: _approved, ...body } = request;
+    const allowed = new Set(['role', 'objective', 'context', 'project_root', 'evidence_paths', 'acceptance_criteria', 'constraints']);
+    if (Object.keys(body).some((key) => !allowed.has(key))) throw new HttpError(400, 'INVALID_LOCAL_HELPER_REQUEST');
+    const result = await invokeOperatorApproved('local_helper_create', body);
+    if (result?.ok && result.result?.ok === true) {
+      result.result.task = delegation.localHelperTaskView(result.result.task);
+    }
+    return sendJson(res, 200, result);
+  }
+  if (p === '/api/delegation/local/cancel' && req.method === 'POST') {
+    const body = await opBody(req);
+    if (Object.keys(body).some((key) => key !== 'id') ||
+        !/^child-[a-f0-9-]{36}$/i.test(String(body.id || ''))) throw new HttpError(400, 'INVALID_LOCAL_HELPER_CANCEL');
+    const task = await delegation.localHelperStatus(body.id);
+    if (!task) throw new HttpError(404, 'LOCAL_HELPER_NOT_FOUND');
+    const result = await invokeOperatorApproved('delegate_cancel', { id: body.id, reason: 'operator_cancelled' });
+    if (result?.ok && result.result?.task) result.result.task = delegation.localHelperTaskView(result.result.task);
+    return sendJson(res, 200, result);
   }
   if (p === '/api/delegation/cancel' && req.method === 'POST') {
-    const body = await readBody(req);
-    return sendJson(res, 200, await invoke('delegate_cancel', body));
+    const body = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('delegate_cancel', body));
   }
   if (p === '/api/assessment' && req.method === 'GET') {
     return sendJson(res, 200, assessment.assessmentStatus());
@@ -352,6 +402,19 @@ async function api(req, res, url) {
     return sendJson(res, 200, updateIdentity(await readBody(req)));
   }
 
+  if (p === '/api/pending' && req.method === 'GET') {
+    pending.expireStale();
+    return sendJson(res, 200, { pending: pending.listPending({ status: 'open' }), count: pending.pendingCount() });
+  }
+  if (p === '/api/pending/decide' && req.method === 'POST') {
+    const body = await readBody(req);
+    const rec = pending.decidePending(body?.id, {
+      decision: body?.decision, by: body?.by || 'operator',
+      reason: body?.reason ?? null, answer: body?.answer ?? null,
+    });
+    return sendJson(res, 200, { pending: rec });
+  }
+
   if (p === '/api/memory') {
     if (req.method === 'GET') {
       const form = q.get('form') || undefined;
@@ -368,8 +431,8 @@ async function api(req, res, url) {
     return sendJson(res, 200, await invoke('helix_recall', { query: q.get('q') || '', k: Number(q.get('k')) || 6, budget_tokens: Number(q.get('budget_tokens')) || 600 }));
   }
   if (p === '/api/memory/helix/sync' && req.method === 'POST') {
-    const body = await readBody(req);
-    return sendJson(res, 200, await invoke('helix_sync', { ...body, approval: true }));
+    const body = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('helix_sync', body));
   }
 
   if (p === '/api/journal' && req.method === 'GET') {
@@ -386,13 +449,13 @@ async function api(req, res, url) {
     }));
   }
   if (p === '/api/scratchpad/write' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('scratchpad_write', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('scratchpad_write', await opBody(req)));
   }
   if (p === '/api/scratchpad/append' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('scratchpad_append', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('scratchpad_append', await opBody(req)));
   }
   if (p === '/api/scratchpad/clear' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('scratchpad_clear', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('scratchpad_clear', await opBody(req)));
   }
 
   if (p === '/api/tasks') {
@@ -470,6 +533,10 @@ async function api(req, res, url) {
     return sendJson(res, 200, await readSignals());
   }
 
+  if (p === '/api/workshop/project-status' && req.method === 'GET') {
+    return sendJson(res, 200, commission.getProjectStatusSnapshot());
+  }
+
   if (p === '/api/workshop/processes' && req.method === 'GET') {
     return sendJson(res, 200, await topProcesses(Number(q.get('limit') || 6)));
   }
@@ -510,16 +577,16 @@ async function api(req, res, url) {
 
   // ------------------------------------------------------------ worker mesh
   // Read-only mesh awareness, plus Cipher's own bounded status report. Report
-  // is class-1: an operator-originated call here carries approval, and the
+  // is class-1: an authenticated operator-originated call reaches this route, and the
   // capability can never assign, grant, or reassign anything.
   if (p === '/api/mesh/state' && req.method === 'GET') {
     return sendJson(res, 200, await invoke('worker_mesh_state'));
   }
   if (p === '/api/mesh/report' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('worker_mesh_report', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('worker_mesh_report', await opBody(req)));
   }
 
-  // Graceful shutdown, operator-originated only (loopback server + approval).
+  // Graceful shutdown, operator-originated only (loopback server + authentication).
   // Lets the service prove a clean-stop path instead of only forceful kills.
   if (p === '/api/shutdown' && req.method === 'POST') {
     await opBody(req);
@@ -533,15 +600,16 @@ async function api(req, res, url) {
   if (p === '/api/vision/mode') {
     // GET returns the plain mode string; POST returns the full capability envelope.
     if (req.method === 'GET') {
-      const r = await invoke('vision_mode', { approval: true });
+      requireOperator(req);
+      const r = await invokeOperatorApproved('vision_mode');
       return sendJson(res, 200, { mode: r?.result?.mode ?? r?.result ?? r ?? 'OFF' });
     }
-    const { mode } = await readBody(req);
-    return sendJson(res, 200, await invoke('vision_mode', { mode, approval: true }));
+    const { mode } = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('vision_mode', { mode }));
   }
   if (p === '/api/vision/capture' && req.method === 'POST') {
-    const body = await readBody(req);
-    return sendJson(res, 200, await invoke(body.window ? 'vision_capture_window' : 'vision_capture_screen', { approval: true }));
+    const body = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved(body.window ? 'vision_capture_window' : 'vision_capture_screen'));
   }
   if (p === '/api/vision/inspect' && req.method === 'POST') {
     const body = await readBody(req);
@@ -549,9 +617,9 @@ async function api(req, res, url) {
     return sendJson(res, 200, await invoke(body.path ? 'vision_inspect_image' : 'vision_inspect_screen', { ...cap, question: body.question }));
   }
 
-  // Desktop (structured UIA). Reads are GET/POST without approval;
-  // invoke/setValue/capture require explicit approval:true from the caller
-  // and then still cross Authority (class 1) inside invoke().
+  // Desktop (structured UIA). Read routes remain governed separately;
+  // Mutating or capturing desktop actions require an authenticated operator
+  // request and then still cross Authority inside invokeOperatorApproved().
   // Games — registry-driven adapter catalog (read-only projections).
   if (p === '/api/games/catalog') {
     return sendJson(res, 200, await gamesCatalog({ android: q.get('android') === '1' }));
@@ -562,21 +630,24 @@ async function api(req, res, url) {
 
   if (p === '/api/desktop/status') return sendJson(res, 200, await invoke('desktop_status'));
   if (p === '/api/desktop/apps') return sendJson(res, 200, await invoke('desktop_apps'));
-  if (p === '/api/desktop/inspect' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_inspect', await opBody(req)));
-  if (p === '/api/desktop/find' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_find', await opBody(req)));
-  if (p === '/api/desktop/read' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_read', await opBody(req)));
-  if (p === '/api/desktop/wait' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_wait', await opBody(req)));
-  if (p === '/api/desktop/invoke' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_invoke', await readBody(req)));
-  if (p === '/api/desktop/setValue' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_set_value', await readBody(req)));
-  if (p === '/api/desktop/capture' && req.method === 'POST') return sendJson(res, 200, await invoke('desktop_capture', await readBody(req)));
+  if (p === '/api/desktop/inspect' && req.method === 'POST') return sendJson(res, 200, await invokeOperatorApproved('desktop_inspect', await opBody(req)));
+  if (p === '/api/desktop/find' && req.method === 'POST') return sendJson(res, 200, await invokeOperatorApproved('desktop_find', await opBody(req)));
+  if (p === '/api/desktop/read' && req.method === 'POST') return sendJson(res, 200, await invokeOperatorApproved('desktop_read', await opBody(req)));
+  if (p === '/api/desktop/wait' && req.method === 'POST') return sendJson(res, 200, await invokeOperatorApproved('desktop_wait', await opBody(req)));
+  if (p === '/api/desktop/invoke' && req.method === 'POST') return sendJson(res, 200, await invokeOperatorApproved('desktop_invoke', await opBody(req)));
+  if (p === '/api/desktop/setValue' && req.method === 'POST') return sendJson(res, 200, await invokeOperatorApproved('desktop_set_value', await opBody(req)));
+  if (p === '/api/desktop/capture' && req.method === 'POST') return sendJson(res, 200, await invokeOperatorApproved('desktop_capture', await opBody(req)));
 
   if (p === '/api/voice/profile') {
-    if (req.method === 'GET') return sendJson(res, 200, await invoke('voice_profile', { approval: true }));
-    return sendJson(res, 200, await invoke('voice_profile', { ...(await readBody(req)), approval: true }));
+    if (req.method === 'GET') {
+      requireOperator(req);
+      return sendJson(res, 200, await invokeOperatorApproved('voice_profile'));
+    }
+    return sendJson(res, 200, await invokeOperatorApproved('voice_profile', await opBody(req)));
   }
   if (p === '/api/voice/speak' && req.method === 'POST') {
-    const { text } = await readBody(req);
-    return sendJson(res, 200, await invoke('voice_speak', { text, approval: true }));
+    const { text } = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('voice_speak', { text }));
   }
   if (p === '/api/voice/stop' && req.method === 'POST') {
     return sendJson(res, 200, await invoke('voice_stop'));
@@ -586,19 +657,19 @@ async function api(req, res, url) {
     return sendJson(res, 200, await invoke('audio_status'));
   }
   if (p === '/api/audio/mode' && req.method === 'POST') {
-    const body = await readBody(req);
-    return sendJson(res, 200, await invoke('audio_mode', { ...body, approval: true }));
+    const body = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('audio_mode', body));
   }
   if (p === '/api/audio/devices' && req.method === 'GET') {
     return sendJson(res, 200, await invoke('audio_devices'));
   }
   if (p === '/api/audio/device' && req.method === 'POST') {
-    const body = await readBody(req);
-    return sendJson(res, 200, await invoke('audio_set_device', { ...body, approval: true }));
+    const body = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('audio_set_device', body));
   }
   if (p === '/api/audio/listen' && req.method === 'POST') {
-    const body = await readBody(req);
-    return sendJson(res, 200, await invoke('audio_listen_once', { ...body, approval: true }));
+    const body = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('audio_listen_once', body));
   }
   if (p === '/api/audio/cancel' && req.method === 'POST') {
     return sendJson(res, 200, await invoke('audio_cancel'));
@@ -608,7 +679,8 @@ async function api(req, res, url) {
     return sendJson(res, 200, await invoke('camera_status'));
   }
   if (p === '/api/camera/enable' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('camera_enable', { approval: true }));
+    await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('camera_enable'));
   }
   if (p === '/api/camera/disable' && req.method === 'POST') {
     return sendJson(res, 200, await invoke('camera_disable'));
@@ -621,47 +693,47 @@ async function api(req, res, url) {
     return sendJson(res, 200, await invoke('adb_devices'));
   }
   if (p === '/api/adb/logcat' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('adb_logcat', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('adb_logcat', await opBody(req)));
   }
   if (p === '/api/adb/screenshot' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('adb_screenshot', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('adb_screenshot', await opBody(req)));
   }
   if (p === '/api/adb/install' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('adb_install_apk', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('adb_install_apk', await opBody(req)));
   }
   if (p === '/api/adb/uninstall' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('adb_uninstall', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('adb_uninstall', await opBody(req)));
   }
   if (p === '/api/adb/package' && req.method === 'POST') {
     return sendJson(res, 200, await invoke('adb_package_info', await readBody(req)));
   }
   if (p === '/api/adb/shell' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('adb_shell', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('adb_shell', await opBody(req)));
   }
   if (p === '/api/adb/pull' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('adb_pull', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('adb_pull', await opBody(req)));
   }
   if (p === '/api/adb/push' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('adb_push', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('adb_push', await opBody(req)));
   }
   if (p === '/api/adb/storage' && req.method === 'GET') {
     return sendJson(res, 200, await invoke('adb_storage'));
   }
   if (p === '/api/adb/open' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('adb_open_activity', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('adb_open_activity', await opBody(req)));
   }
   if (p === '/api/adb/reboot' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('adb_reboot', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('adb_reboot', await opBody(req)));
   }
 
   if (p === '/api/browser/status' && req.method === 'GET') {
     return sendJson(res, 200, await invoke('browser_status'));
   }
   if (p === '/api/browser/open' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('browser_open', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('browser_open', await opBody(req)));
   }
   if (p === '/api/browser/search' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('browser_search', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('browser_search', await opBody(req)));
   }
   if (p === '/api/browser/fetch' && req.method === 'POST') {
     return sendJson(res, 200, await invoke('browser_fetch', await readBody(req)));
@@ -678,7 +750,7 @@ async function api(req, res, url) {
     return sendJson(res, 200, await invoke('doc_read', await readBody(req)));
   }
   if (p === '/api/doc/create' && req.method === 'POST') {
-    return sendJson(res, 200, await invoke('doc_create', await opBody(req)));
+    return sendJson(res, 200, await invokeOperatorApproved('doc_create', await opBody(req)));
   }
 
   if (p === '/api/authority') {
@@ -710,10 +782,17 @@ async function api(req, res, url) {
   }
   if (p === '/api/authority/grant' && req.method === 'POST') {
     const body = await readBody(req);
-    return sendJson(res, 200, authority.grant(body.name, { scope: body.scope, by: 'operator', note: body.note }));
+    const capability = listCapabilities().find(c => c.name === body.name);
+    if (!capability || Object.keys(body).some(k => !['name', 'scope', 'note'].includes(k)) ||
+      (body.note !== undefined && (typeof body.note !== 'string' || body.note.length > 500))) throw new HttpError(400, 'INVALID_GRANT');
+    if ((body.scope ?? 'standing') !== 'standing' || authority.classify(body.name, capability.class) === 2) throw new HttpError(400, 'INVALID_GRANT_SCOPE');
+    return sendJson(res, 200, authority.grant(body.name, { scope: 'standing', by: 'operator', note: body.note }));
   }
   if (p === '/api/authority/revoke' && req.method === 'POST') {
     const body = await readBody(req);
+    if (typeof body.name !== 'string' || !/^[a-z][a-z0-9_]{1,79}$/.test(body.name) ||
+      Object.keys(body).some(k => !['name', 'scope'].includes(k)) ||
+      (body.scope !== undefined && body.scope !== 'standing')) throw new HttpError(400, 'INVALID_REVOKE');
     return sendJson(res, 200, authority.revoke(body.name, body.scope));
   }
 
@@ -725,7 +804,12 @@ async function api(req, res, url) {
     const { message } = await readBody(req);
     bus.state('thinking');
     setDroidPresence('thinking', 'working on it');
-    const out = await handleMessage(message);
+    const trace = new ExecutionTrace({ publish: (event) => bus.publish(event) });
+    trace.add('turn.started', { status: 'accepted' });
+    trace.progress('Cipher accepted the request and is handing it to the router.', {
+      stage: 'request-routing', status: 'running',
+    });
+    const out = await handleMessage(message, { executionTrace: trace });
     bus.state(out.state || 'idle');
     setDroidPresence(out.state || 'idle', out.state === 'concerned' ? 'blocked' : null);
     return sendJson(res, 200, out);
@@ -738,10 +822,10 @@ async function api(req, res, url) {
       Connection: 'keep-alive',
     });
     res.write(`data: ${JSON.stringify({ type: 'hello', ts: new Date().toISOString() })}\n\n`);
-    const onEvent = (e) => res.write(`data: ${JSON.stringify(e)}\n\n`);
+    const onEvent = (e) => { if (!res.writableEnded && !res.destroyed) res.write(`data: ${JSON.stringify(e)}\n\n`); };
     bus.on('event', onEvent);
     const ka = setInterval(() => res.write(': keepalive\n\n'), 20000);
-    req.on('close', () => {
+    res.on('close', () => {
       clearInterval(ka);
       bus.off('event', onEvent);
     });
@@ -751,23 +835,13 @@ async function api(req, res, url) {
   return sendJson(res, 404, { error: 'NOT_FOUND', path: p });
 }
 
-export function createServer() {
-  return http.createServer((req, res) => {
-    const url = new URL(req.url, `http://${HOST}:${PORT}`);
-    if (url.pathname.startsWith('/api/')) {
-      api(req, res, url).catch((err) => {
-        // A silent 500 is a lie by omission. The error is logged so it can be
-        // found, and the client still gets a clear envelope.
-        console.error(`[cipher] ${req.method} ${url.pathname} -> ${String(err?.message || err)}`);
-        if (!res.headersSent) sendJson(res, 500, { error: String(err?.message || err) });
-      });
-      return;
-    }
-    serveStatic(res, url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\//, ''));
-  });
+export function createServer(options = {}) {
+  const access = options.access ?? new HttpAccess({ operatorToken: ensureHttpToken(CIPHER_HOME) });
+  return createAuthenticatedServer({ ...options, access, host: HOST, port: PORT, operatorApi: api, serveStatic });
 }
 
 export function startServer() {
+  if (!['127.0.0.1', '::1', 'localhost'].includes(HOST)) throw new Error('LOOPBACK_BIND_REQUIRED');
   const server = createServer();
   return new Promise((resolve, reject) => {
     // Without an error handler, a bind failure (EADDRINUSE) leaves the

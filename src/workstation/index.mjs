@@ -26,6 +26,8 @@ import * as assignmentGate from './v0/assignment.mjs';
 import * as v0env from './v0/env.mjs';
 import * as v0term from './v0/terminal.mjs';
 import * as v0fs from './v0/fs.mjs';
+import * as v0patch from './v0/patch.mjs';
+import * as v0search from './v0/search.mjs';
 import * as v0git from './v0/git.mjs';
 import * as v0build from './v0/build.mjs';
 import * as v0runtime from './v0/runtime.mjs';
@@ -275,6 +277,41 @@ const REGISTRY = {
     desc: 'Governed file write inside allowed roots (atomic)',
     class: 1,
   },
+
+    // --- EXACT-CONTEXT EDITING. fs_write replaces a whole file; this changes
+    //     only the bytes it names, refuses to guess, and returns a diff. ---
+    fs_patch: {
+      fn: (a) => {
+        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        return v0patch.applyEdits({ roots, path: a?.path, edits: a?.edits, expected_sha256: a?.expected_sha256, dryRun: a?.dryRun === true });
+      },
+      desc: 'Apply EXACT-CONTEXT edits to a file (atomic, all-or-nothing, refuses ambiguity, returns a diff)',
+      class: 1,
+    },
+    fs_create: {
+      fn: (a) => {
+        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        return v0patch.createFile({ roots, path: a?.path, text: a?.text ?? a?.content ?? '' });
+      },
+      desc: 'Create a NEW file inside allowed roots (never overwrites an existing one)',
+      class: 1,
+    },
+    fs_search: {
+      fn: (a) => {
+        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        return v0search.search({ roots, root: a?.root, pattern: a?.pattern, regex: a?.regex === true, caseSensitive: a?.caseSensitive === true, maxResults: a?.maxResults, glob: a?.glob, include_generated: a?.include_generated === true });
+      },
+      desc: 'Search file CONTENTS inside allowed roots (literal or regex, bounded)',
+      class: 0,
+    },
+    fs_find: {
+      fn: (a) => {
+        const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME];
+        return v0search.findFiles({ roots, root: a?.root, pattern: a?.pattern, maxResults: a?.maxResults, include_generated: a?.include_generated === true });
+      },
+      desc: 'Find files by NAME inside allowed roots (glob)',
+      class: 0,
+    },
 
   terminal_execute: { fn: (a) => v0term.execute(a || {}), desc: 'Run an argv vector in Windows / PowerShell / WSL (never a shell string)', class: 1 },
   terminal_environments: { fn: () => v0term.environments(), desc: 'Which terminal environments are recognized (windows + WSL)', class: 0 },

@@ -43,6 +43,11 @@ export function createOrb(canvas) {
   let pulseAt = 0;
   let reduced = false;
   let time = 0;
+  // The cadence: how hard the model is working RIGHT NOW. It is driven from
+  // the measured arrival rate of the draft, so the orb breathes at the
+  // machine's real rhythm instead of at an arbitrary animation speed.
+  let cadence = 0;
+  let cadenceTarget = 0;
 
   const motes = [];
   for (let i = 0; i < 34; i++) {
@@ -216,12 +221,15 @@ export function createOrb(canvas) {
   // Outer shell: glass rim, internal reflection, and the halo the light casts
   // into the surrounding water.
   function drawShell(cx, cy, R, t) {
-    const breath = 1 + Math.sin(t * 0.001 * p.breath * Math.PI * 2) * (0.012 + p.surge * 0.16);
+    // The breath rate follows the model's real cadence while a turn is
+    // streaming, so the presence looks like work rather than an animation.
+    const rate = p.breath * (1 + cadence * 1.7);
+    const breath = 1 + Math.sin(t * 0.001 * rate * Math.PI * 2) * (0.012 + p.surge * 0.16 + cadence * 0.05);
     const r = R * breath;
 
     const halo = ctx.createRadialGradient(cx, cy, r * 0.82, cx, cy, r * (1.55 + p.glow * 0.65));
-    halo.addColorStop(0, rgba(p.hue, 80, 55, 0.24 * p.glow));
-    halo.addColorStop(0.4, rgba(p.hue + 10, 70, 40, 0.09 * p.glow));
+    halo.addColorStop(0, rgba(p.hue, 80, 55, 0.24 * p.glow * (1 + cadence * 0.5)));
+    halo.addColorStop(0.4, rgba(p.hue + 10, 70, 40, 0.09 * p.glow * (1 + cadence * 0.4)));
     halo.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
@@ -323,6 +331,7 @@ export function createOrb(canvas) {
     p.ring += (target.ring - p.ring) * k;
 
     voice += (voiceTarget - voice) * (1 - Math.pow(0.002, dt / 1000));
+    cadence += (cadenceTarget - cadence) * (1 - Math.pow(0.004, dt / 1000));
 
     const size2 = size;
     ctx.clearRect(0, 0, size2, size2);
@@ -378,6 +387,10 @@ export function createOrb(canvas) {
     },
     setVoice(level) {
       voiceTarget = Math.max(0, Math.min(1, level));
+    },
+    setCadence(level) {
+      // 0..1 - how hard the model is working right now.
+      cadenceTarget = Math.max(0, Math.min(1, Number(level) || 0));
     },
     pulse: triggerPulse,
     get state() {

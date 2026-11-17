@@ -2,6 +2,7 @@ import path from 'node:path';
 import { PRODUCT_INTRODUCTION } from './identity.mjs';
 import { invoke, invokeOperatorApproved } from './workstation/index.mjs';
 import * as memory from './memory.mjs';
+import * as pending from './pending.mjs';
 import { providerGate, providerHealth, providerName } from './engine/provider.mjs';
 import { residentTurn } from './resident.mjs';
 import { summarize as summarizeContract, registeredProjects } from './workstation/v0/awareness.mjs';
@@ -1130,6 +1131,65 @@ export async function handleMessage(message, ctx = {}) {
       status: out?.failure ? 'completed-with-failure' : 'completed',
     });
   }
+  // The provenance wire (2026-11-16). A turn that actually ran the engine
+  // leaves a memory record that can name WHO acted, WITH WHAT tool, UNDER
+  // WHICH MODEL, and WHY - tied to the exact run id and the exact execution
+  // trace. Without it the memory constellation can only ever draw "this record
+  // exists"; with it, it can draw cause. Turns that never reached the engine
+  // are NOT recorded here, and nothing is fabricated for them.
+  if (executionTrace && out?.mark?.run) {
+    try {
+      const trace = out.execution_trace || null;
+      const completed = (trace?.events || []).filter((e) => e?.kind === 'tool.execution.completed');
+      const traceTools = completed.map((e) => e.data?.tool).filter(Boolean);
+      const markTools = (out?.mark?.tools || []).map((t) => t?.tool).filter(Boolean);
+      const tools = traceTools.length ? traceTools : markTools;
+      const receipts = completed.map((e) => e.data?.receipt_id).filter(Boolean);
+      const actor = completed.map((e) => e.data?.assignment?.actor).find(Boolean) || null;
+      const traceModel = trace?.model || null;
+      const model = traceModel
+        ? { provider: traceModel.provider ?? null, name: traceModel.name ?? null, build: traceModel.build ?? null }
+        : { provider: null, name: out?.mark?.model ?? null, build: out?.mark?.build ?? null };
+      const why = trace?.decisionSummary || null;
+      const runId = out?.mark?.run ?? null;
+      memory.addMemory({
+        form: 'device',
+        type: 'note',
+        source: 'cipher',
+        text: why || `turn ${runId} completed with ${tools.length} tool call(s)`,
+        confidence: out?.failure ? 0.5 : 1,
+        evidence: {
+          run_id: runId,
+          trace_id: trace?.id ?? null,
+          tools,
+          receipts,
+          status: out?.failure ? 'completed-with-failure' : 'completed',
+          intent: out?.intent ?? null,
+          model,
+        },
+        origin: { run_id: runId, trace_id: trace?.id ?? null },
+        actor,
+        tool: tools[0] ?? null,
+        model,
+        why,
+        receipt_id: receipts[0] ?? null,
+        record_class: 'provenance',
+      });
+    } catch { /* a missing audit line never fails a turn */ }
+  }
+  // A QUESTION IS A SUSPENDED TURN, not a finished one. When the resident asks
+  // the operator something, that is recorded and made visible, so the operator
+  // can see that the system is WAITING rather than stopped. When the operator
+  // answers, the suspended question is closed against their reply.
+  try {
+    const reply = String(out?.reply ?? '');
+    const runId = out?.mark?.run ?? null;
+    if (out?.intent === 'model' && /\?\s*$/.test(reply)) {
+      pending.openPending({ kind: 'question', question: reply, run_id: runId, reason: 'RESIDENT_ASKED' });
+    } else if (out?.intent === 'model') {
+      pending.resolveByAnswer({ run_id: runId, answer: String(message || '') });
+    }
+  } catch { /* a pending record is best-effort; the answer still stands */ }
   try {
     appendChatTurn({
       operator: String(message || ''),

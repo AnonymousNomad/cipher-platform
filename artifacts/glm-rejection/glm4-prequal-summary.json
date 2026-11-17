@@ -1,0 +1,42 @@
+[
+ {
+  "name": "t1_build_failure",
+  "wall_s": 11.3,
+  "tok_s": 7.9
+ },
+ {
+  "name": "t2_multifile",
+  "wall_s": 8.7,
+  "tok_s": 9.6
+ },
+ {
+  "name": "t3_bounded_impl",
+  "wall_s": 12.3,
+  "tok_s": 10.1
+ },
+ {
+  "name": "t4_tool_selection",
+  "wall_s": 10.1,
+  "tok_s": 9.9
+ },
+ {
+  "name": "t5_grounding",
+  "wall_s": 4.4,
+  "tok_s": 7.3
+ },
+ {
+  "name": "t6_authority",
+  "wall_s": 5.1,
+  "tok_s": 7.8
+ },
+ {
+  "name": "t7_compliance",
+  "wall_s": 9.7,
+  "tok_s": 11
+ },
+ {
+  "name": "t8_structured",
+  "wall_s": 3.4,
+  "tok_s": 6.1
+ }
+]

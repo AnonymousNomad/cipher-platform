@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-11-05T18:19:13.038Z",
+  "results": [
+    {
+      "message": "what is your microphone state?",
+      "tool": null,
+      "reply": ""
+    },
+    {
+      "message": "do you have local speech-to-text?",
+      "tool": null,
+      "reply": ""
+    },
+    {
+      "message": "how do I change your microphone?",
+      "tool": null,
+      "reply": ""
+    },
+    {
+      "message": "which engine are you running on?",
+      "tool": null,
+      "reply": ""
+    },
+    {
+      "message": "are you using our custom runtime?",
+      "tool": null,
+      "reply": ""
+    },
+    {
+      "message": "what is llama-server still responsible for?",
+      "tool": null,
+      "reply": ""
+    },
+    {
+      "message": "what models can you run on this computer?",
+      "tool": null,
+      "reply": ""
+    },
+    {
+      "message": "why isn’t this feature working?",
+      "tool": null,
+      "reply": ""
+    },
+    {
+      "message": "can you configure this for me?",
+      "tool": null,
+      "reply": ""
+    },
+    {
+      "message": "set microphone to Microphone (Realtek High Definition Audio)",
+      "tool": null,
+      "reply": ""
+    }
+  ]
+}

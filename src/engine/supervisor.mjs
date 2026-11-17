@@ -350,6 +350,18 @@ function startEngine() {
     '--n-gpu-layers', '99',
     '--token-file', ENGINE_TOKEN_FILE,
   );
+  // MODEL PLACEMENT (R5, 2026-11-16). Gemma 4 E4B carries a 262144-row
+  // PER-LAYER EMBEDDING table of 2205 MiB beside only 2290 MiB of transformer
+  // layers: offloading everything overflows the 6 GB card. Pinning that one
+  // tensor to the host leaves 3.02 GB in VRAM and the model fits. The
+  // admission gate charges the host-resident part, so the gate and the
+  // loader cannot disagree.
+  const cpuTensor = String(process.env.COVERT_ENGINE_CPU_TENSOR || '').trim();
+  if (cpuTensor) args.push('--cpu-tensor', cpuTensor);
+  // The llama.cpp runtime library is named explicitly so the engine never has
+  // to guess which copy beside it is the certified one.
+  const llamaDll = String(process.env.COVERT_ENGINE_LLAMA_DLL || '').trim();
+  if (llamaDll) args.push('--llama-dll', llamaDll);
   try {
     // The engine's own diagnostics are captured. A daemon that dies without
     // saying why is indistinguishable from one that was never started, and
