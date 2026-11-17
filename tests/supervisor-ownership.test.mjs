@@ -131,7 +131,16 @@ if (linkSource) {
 }
 if (dummyCost === 'copy') {
   try {
-    fs.copyFileSync(process.execPath, DUMMY_EXE);
+    // A HARD LINK, as the comment above says. copyFileSync put a full copy of
+    // the 103 MB node binary on C: for every run of this suite, and if the
+    // fake engine still held the file when the suite ended the whole
+    // directory leaked - which is how C: reached 100% and took the machine
+    // down. A hard link costs no space.
+    try {
+      fs.linkSync(process.execPath, DUMMY_EXE);
+    } catch {
+      fs.copyFileSync(process.execPath, DUMMY_EXE);
+    }
   } catch (e) {
     // A fixture that cannot be created must fail loudly, not silently.
     throw new Error('SUPERVISOR OWNERSHIP: the fake engine executable could not be created: ' + e.message);
