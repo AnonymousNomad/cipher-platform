@@ -1858,10 +1858,79 @@ export async function residentTurn(message, opts = {}) {
     const ctxLimit = Number(providerSupervisorState().ctx) || 8192;
     const prevPrompt = Number(lastEngine?.usage?.prompt_tokens) || 0;
     const prevCompletion = Number(lastEngine?.usage?.completion_tokens) || 0;
-    const estimatedPrompt = prevPrompt ? prevPrompt + prevCompletion + 400 : 0;
-    const callMaxTokens = estimatedPrompt
-      ? Math.max(128, Math.min(maxTokens, ctxLimit - estimatedPrompt - 64))
-      : maxTokens;
+    const approxTokens = (msgs) => msgs.reduce((n, m) => n + Math.ceil(String(m?.content || '').length / 3) + 4, 0);
+    // CONTEXT FITTING (2026-11-17). The estimate used to come from the
+    // PREVIOUS turn's usage, so the FIRST turn of a conversation - the one
+    // that injects a project's whole memory - had NO estimate and therefore
+    // NO clamp. A project brief plus the projection made an 8025-token
+    // prompt against an 8192 window; the reply budget was still 1024; the
+    // engine refused the whole turn with CONTEXT_EXCEEDED. Storing a
+    // project on file BROKE the assistant for that project, which is the
+    // opposite of what a memory is for.
+    //
+    // Now: the CURRENT prompt is measured, the reply budget is clamped to
+    // what is actually left, and if the prompt alone still will not fit the
+    // platform trims tool results and then the oldest turns - and records
+    // what it dropped, because a silent trim is a lie about what the model
+    // was shown.
+    const trimmed = [];
+    const RESERVE = 512;
+    const FIT_TARGET = Math.floor(ctxLimit * 0.85);
+    let promptEstimate = approxTokens(messages);
+    const toolIndexes = () => messages
+      .map((m, idx) => (m.role === 'user' && String(m.content).startsWith('TOOL RESULT (') ? idx : -1))
+      .filter((idx) => idx >= 0);
+    let guard = 0;
+    while (promptEstimate + RESERVE > FIT_TARGET && guard++ < 400) {
+      const idx = toolIndexes();
+      if (idx.length) {
+        // shorten the LARGEST tool result first: it carries the least
+        // marginal value per token.
+        let worst = idx[0];
+        for (const i of idx) if (String(messages[i].content).length > String(messages[worst].content).length) worst = i;
+        const body = String(messages[worst].content);
+        if (body.length > 400) {
+          messages[worst] = { ...messages[worst], content: body.slice(0, 400) + ' ...[trimmed ' + (body.length - 400) + ' chars]' };
+          trimmed.push({ kind: 'tool_result_trimmed', chars: body.length - 400 });
+        } else {
+          messages.splice(worst, 1);
+          trimmed.push({ kind: 'tool_result_dropped' });
+        }
+      } else if (messages.length > 2) {
+        // Drop the LARGEST block after the instruction. That is the injected
+        // memory or the scaffold, which is the cheapest thing to lose and the
+        // most likely to be what will not fit. The first message (the
+        // instruction) is never dropped.
+        // Never drop the OPERATOR QUESTION: it is the one message that must
+        // reach the model intact. Prefer an injected block (the projection
+        // lives in the system message and in memory sections), and only fall
+        // back to the largest middle message if there is nothing else.
+        const injected = messages
+          .map((m, i) => (i > 0 && i < messages.length - 1 && /PROJECT STATE|MEMORY|CAPABILITIES|LIVE STATE|WORKSPACE|MACHINE/.test(String(m.content)) ? i : -1))
+          .filter((i) => i >= 0);
+        let worst = injected.length ? injected[0] : -1;
+        if (worst !== -1) {
+          for (const i of injected) if (String(messages[i].content).length > String(messages[worst].content).length) worst = i;
+        } else {
+          worst = 1;
+          for (let i = 2; i < messages.length - 1; i++) if (String(messages[i].content).length > String(messages[worst].content).length) worst = i;
+        }
+        const dropped = String(messages[worst].content).length;
+        messages.splice(worst, 1);
+        trimmed.push({ kind: 'largest_block_dropped', chars: dropped });
+      } else break;
+      promptEstimate = approxTokens(messages);
+    }
+    if (trimmed.length) {
+      trace('progress.update', {
+        message: 'Context fitted to the engine window: ' + trimmed.length + ' item(s) trimmed from the prompt.',
+        stage: 'context-fit',
+        status: 'completed',
+      });
+    }
+    const estimatedPrompt = promptEstimate || (prevPrompt ? prevPrompt + prevCompletion + 400 : 0);
+    const available = ctxLimit - estimatedPrompt - 64;
+    const callMaxTokens = Math.max(64, Math.min(maxTokens, available));
     // R3s: ask the Engine to stream, and publish what arrives.
     //
     // The Engine answers a streamed request with the same bytes as a

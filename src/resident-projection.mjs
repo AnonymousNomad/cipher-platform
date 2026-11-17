@@ -76,7 +76,12 @@ function renderBlock(title, obj, compact = false) {
   // Compact mode is one line per section; clipping at 160 chars would cut the
   // legal tool universe down to its first two entries. The bound is per line,
   // and the projection inputs are already bounded.
-  const maxLine = compact ? 8000 : 160;
+  // MEASURED (2026-11-17): a project brief on file plus this projection made
+  // an 7844-token prompt against an 8192-token engine window and the whole
+  // turn was refused with CONTEXT_EXCEEDED. A per-section cap of 8000
+  // characters is not a cap; it is a budget with no limit. The window is
+  // 8192 tokens, so the projection gets a share of it and no more.
+  const maxLine = compact ? 1200 : 160;
   const lines = JSON.stringify(obj, null, compact ? 0 : 1)
     .split('\n')
     .map((l) => (l.length > maxLine ? l.slice(0, maxLine - 3) + '…' : l));
