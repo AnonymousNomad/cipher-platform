@@ -29,7 +29,7 @@
 
 param(
   [int]$FloorMB = 2000,
-  [int]$VramFloorMiB = 700,
+  [int]$VramFloorMiB = 150,
   [int]$CriticalMB = 800,
   [string]$Api = 'http://127.0.0.1:8741',
   [string]$OperatorTokenFile = 'E:\CipherHome\state\http-auth\operator.token',

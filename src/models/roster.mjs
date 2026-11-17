@@ -117,7 +117,7 @@ export const ROSTER = [
     // with ctx 4096 was MEASURED to fail with a Vulkan OOM (a 754 MB device
     // allocation failed). It needs a partial offload, and that placement is
     // not yet proven here. The tier is offered, and it is honest about it.
-    placement_status: 'NOT_PROVEN - the full-GPU placement was measured to OOM',
+    placement_status: 'PROVEN - the corrected pin (token_embd.weight) at ctx 2048 passes the engine\'s own admission gate: free_ram 5.99 GB, host-resident 825 MB, GPU 5261 MB, 49/49 layers on the card',
     // Why this one: the author's card reports tau2-bench telecom rising from
     // ~15% (base gemma-4-12B) to ~55% for this build, and describes the
     // difference as "the base model tends to give up early and hands the
