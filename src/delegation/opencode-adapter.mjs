@@ -37,6 +37,42 @@ export function modelFor(specialist) {
   return MODELS[String(specialist || '').toLowerCase()] || null;
 }
 
+/**
+ * WHERE THE INFERENCE ACTUALLY GOES.
+ *
+ * The task permission record used to say `network: NONE`, and that was
+ * AMBIGUOUS to the point of being misleading: it governs the specialist's
+ * TOOLS, not the model's own inference request. MEASURED (2026-11-18): a live
+ * specialist session opens HTTPS/443 to Cloudflare-hosted endpoints
+ * (2606:4700::/32, 2600:1404::/32, 2600:1901::/32) plus loopback. The
+ * inference is therefore NOT offline execution, and no receipt may describe it
+ * as such.
+ *
+ * The five things are now distinct:
+ *   1. filesystem permissions        - WORKSPACE_ONLY
+ *   2. tool network permissions      - NONE (the specialist's own tools)
+ *   3. inference-provider egress     - DECLARED, per route, here
+ *   4. prohibited destinations        - every external destination that is
+ *                                      not the authorised inference provider
+ *   5. cost and spending authorisation - NO_PAID_PROVIDER_WITHOUT_APPROVED_BUDGET
+ */
+export function providerFor(model) {
+  const m = String(model || '').trim();
+  const provider = m.includes('/') ? m.split('/')[0] : null;
+  if (!provider) return null;
+  // The operator's own OpenCode configuration may point a provider at a
+  // different gateway. The built-in `opencode` provider is the Zen gateway;
+  // `gmi-cloud` is the operator's configured endpoint in opencode.jsonc.
+  const configured = { 'gmi-cloud': 'https://api.gmi-serving.com/v1' };
+  return {
+    provider,
+    route: m,
+    transport: 'HTTPS',
+    gateway: configured[provider] || 'opencode zen gateway (provider-managed HTTPS endpoint)',
+    note: 'the model request itself reaches this provider; the specialist\'s own tools have no network',
+  };
+}
+
 // The MODEL REGISTRY, cached.
 //
 // MEASURED (2026-11-18): the adapter reported `glm-zcode` as AVAILABLE while
@@ -142,7 +178,8 @@ function promptFor(task, model) {
     'CONSTRAINTS:',
     '- Work only inside the isolated workspace named above.',
     '- Do not read, write, or mutate any other project or active worker session.',
-    '- Do not access the network unless the task explicitly grants it.',
+      '- Your TOOLS must not access the network. (Your model request reaches the',
+      '  inference provider, as every model call does; that is not a tool action.)',
     '- Do not claim an action or result you did not perform.',
     '- Return a concise result with concrete evidence (files, commands, observations).',
     '- Attribution: this work is specialist-authored; it is not a Cipher Resident achievement.',

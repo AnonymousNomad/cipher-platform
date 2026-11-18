@@ -514,6 +514,24 @@ export function projectIdentity(workspace) {
   return out;
 }
 
+/**
+ * The attempt-boundary hook. INERT unless CIPHER_GOAL_ATTEMPT_HOOK names a
+ * module exporting `onAttemptBoundary({ goal, attempt })`.
+ */
+async function runAttemptHook(goal, attempt) {
+  const spec = process.env.CIPHER_GOAL_ATTEMPT_HOOK;
+  if (!spec) return null;
+  try {
+    const mod = await import(spec);
+    if (typeof mod?.onAttemptBoundary === 'function') {
+      return await mod.onAttemptBoundary({ goal, attempt });
+    }
+  } catch (e) {
+    return { ok: false, error: String(e?.message || e) };
+  }
+  return null;
+}
+
 function buildAttemptMessage(goal, attempt, prior) {
   const lines = [];
   lines.push(`GOAL MODE - work the goal until it is met.`);
@@ -635,6 +653,15 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
 
     const attempt = { n: steps + 1, at: now(), tool_calls: [], reply: '', checks: [], verdict: 'UNVERIFIED', summary: '' };
 
+    // A TEST-ONLY attempt boundary hook.
+    //
+    // It exists so an acceptance fault can be injected at an attempt BOUNDARY -
+    // deterministically, without racing the loop and without giving the model
+    // any corrective instruction. It is INERT unless the environment names a
+    // hook module, so production behaviour is unchanged.
+    const hookResult = await runAttemptHook(goal, attempt);
+    if (hookResult !== null) attempt.hook = hookResult;
+
     // A DEVELOPMENT MISSION is executed by a delegated implementation
     // specialist, dispatched DETERMINISTICALLY at this orchestration layer.
     //
@@ -647,8 +674,22 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
     // process/session id, the model/provider route and the artifacts.
     let dispatched = null;
     if (isDevelopmentMission(goal)) {
+      // THE RECOVERY CONTEXT. The previous attempt's VERIFIED failures are the
+      // only thing that lets a specialist recover rather than repeat: a fresh
+      // specialist with the same objective and no knowledge of what failed will
+      // fail the same way. The recorded failures are carried UNCHANGED.
+      const priorFailures = (goal.attempts || [])
+        .filter((a) => a.verdict === 'NOT_MET')
+        .map((a) => ({
+          attempt: a.n,
+          failed: (a.checks || []).filter((c) => c.status !== 'VERIFIED')
+            .map((c) => ({ criterion: c.criterion, status: c.status, detail: c.detail })),
+          summary: a.summary,
+        }))
+        .slice(-3);
       dispatched = await dispatchDevelopmentMission({
         objective: goal.objective,
+        recovery: priorFailures,
         projectRoot: goal.workspace,
         acceptance: goal.acceptance,
         commands: goal.commands || [],
@@ -801,6 +842,17 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
     }
 
     attempt.reply = String(out?.reply ?? '').slice(0, 4000);
+    // The engine's own accounting for this turn, so the receipt can state what
+    // the context COST in prompt tokens and not only what it said.
+    attempt.engine = out?.engine
+      ? {
+        run_id: out.engine.run_id ?? null,
+        build_id: out.engine.build_id ?? null,
+        model: out.engine.model ?? null,
+        usage: out.engine.usage ?? null,
+        timings: out.engine.timings ?? null,
+      }
+      : null;
     const evs = out?.execution_trace?.events || [];
     attempt.tool_calls = evs.filter((e) => e.kind === 'tool.execution.started').map((e) => e.data?.tool).filter(Boolean);
     toolCalls += attempt.tool_calls.length;

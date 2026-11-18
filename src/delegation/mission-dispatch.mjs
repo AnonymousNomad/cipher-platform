@@ -113,6 +113,7 @@ export async function dispatchDevelopmentMission({
   specialist = null,
   operatorAuthenticated = false,
   timeoutMs = 10 * 60 * 1000,
+  recovery = null,
 } = {}) {
   if (!operatorAuthenticated) {
     return {
@@ -135,6 +136,19 @@ export async function dispatchDevelopmentMission({
 
   // The authorised commands are carried through UNCHANGED, as constraints on the
   // specialist. The specialist is told what it may run; it cannot add commands.
+  // THE RECOVERY CONTEXT travels with the objective, UNCHANGED. Without it a
+  // fresh specialist repeats the failure it cannot see.
+  const recoveryBlock = (Array.isArray(recovery) && recovery.length)
+    ? [
+      '',
+      'PREVIOUS ATTEMPTS FAILED. Their VERIFIED failures are below. Fix the actual cause.',
+      ...recovery.flatMap((r) => [
+        `  attempt ${r.attempt}:`,
+        ...(r.failed || []).map((f) => `    - ${f.criterion} -> ${f.status}: ${f.detail}`),
+      ]),
+    ].join('\n')
+    : '';
+
   const carriedConstraints = [
     ...(Array.isArray(constraints) ? constraints.map(String).filter(Boolean) : []),
     ...(Array.isArray(commands) && commands.length
@@ -146,7 +160,7 @@ export async function dispatchDevelopmentMission({
   ].slice(0, 20);
 
   const created = await delegation.create({
-    objective: body,
+    objective: body + recoveryBlock,
     specialist: selected.specialist,
     project_root: projectRoot,
     acceptance_criteria: criteria,

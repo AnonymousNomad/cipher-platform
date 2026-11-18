@@ -723,10 +723,18 @@ export async function create({
     ? { execution: 'ADVISORY_ONLY', filesystem: 'NONE', network: 'NONE', tools: 'NONE', memory: 'NONE' }
     : {
         filesystem: 'WORKSPACE_ONLY',
+        // The specialist's OWN TOOLS have no network. This is NOT a claim that
+        // the mission is offline: the inference request reaches the provider.
         network: 'NONE',
+        network_scope: 'SPECIALIST_TOOLS_ONLY',
         tools: 'OPERATOR_APPROVED_ONLY',
         spending: 'NO_PAID_PROVIDER_WITHOUT_APPROVED_BUDGET',
         mutation: 'NO_CONCURRENT_MUTATION_OF_ANOTHER_WORKER_TREE',
+        // The declared inference-provider egress, and everything else that is
+        // prohibited. A receipt that says "network: NONE" and nothing else
+        // reads as offline execution, which it is not.
+        inference_egress: adapter.providerFor(selected.model_route || adapter.modelFor(selected.id)) || null,
+        prohibited_destinations: 'every external destination except the authorised inference provider named in inference_egress',
         ...permissions,
       };
   if (!localHelper && (!root.requested || root.scope === 'CIPHER_HOME' || root.scope === 'HEALTHY_MISSION_ROOT') && taskPermissions.auto_approve_tools === undefined) {
