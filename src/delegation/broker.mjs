@@ -548,6 +548,9 @@ async function startDispatch(id, localInput = {}) {
     writeTask(task);
     return;
   }
+  // A specialist that was INTERRUPTED must not hold the slot: one killed
+  // specialist used to wedge every later delegation.
+  reconcileStaleSessions();
   const admission = adapter.admission({ activeSessions: active.size });
   task.resource_admission = admission;
   if (!admission.allowed) {
@@ -660,6 +663,49 @@ async function startDispatch(id, localInput = {}) {
   task.model = handle.model;
   task.dispatch_status = 'SESSION_STARTING';
   writeTask(task);
+}
+
+function pidAlive(pid) {
+  const n = Number(pid);
+  if (!Number.isFinite(n) || n <= 0) return false;
+  try {
+    process.kill(n, 0);
+    return true;
+  } catch (e) {
+    // EPERM means the process exists but is not ours to signal.
+    return e?.code === 'EPERM';
+  }
+}
+
+/**
+ * RELEASE THE SLOT OF AN INTERRUPTED SPECIALIST.
+ *
+ * MEASURED (2026-11-18, L3 scenario S3): a specialist killed mid-task left
+ * its Resource-Admission slot held. The next attempt was refused with
+ * PENDING_RESOURCE_ADMISSION, the goal waited for a slot that was never going
+ * to be released, and the run exhausted on its time budget. One killed
+ * specialist wedged every later delegation.
+ *
+ * A specialist whose process is gone is not an active session. It is an
+ * INTERRUPTED task: recorded as failed, with the reason, and its slot
+ * released so the recovery attempt can be admitted.
+ */
+function reconcileStaleSessions() {
+  const released = [];
+  for (const [id, t] of [...active.entries()]) {
+    if (!t || !t.pid) continue;
+    if (pidAlive(t.pid)) continue;
+    t.status = 'FAILED';
+    t.dispatch_status = 'SPECIALIST_INTERRUPTED';
+    t.error = 'SPECIALIST_TERMINATED';
+    t.error_detail = `the specialist process ${t.pid} is gone; the slot is released`;
+    t.completed_at = now();
+    addHistory(t, 'SPECIALIST_INTERRUPTED', { pid: t.pid });
+    writeTask(t);
+    active.delete(id);
+    released.push({ id, pid: t.pid });
+  }
+  return released;
 }
 
 export async function create({
