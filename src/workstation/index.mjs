@@ -608,6 +608,28 @@ async function invokeCapability(name, args = {}, { operatorApproved = false } = 
   const cap = REGISTRY[name];
   if (!cap) return { ok: false, error: 'UNKNOWN_CAPABILITY', name };
 
+  // The OPERATOR entry point may authorise a storage-risky run.
+  //
+  // There are TWO gates here and they are deliberately separate:
+  //   * AUTHORITY decides whether the capability may act at all.
+  //   * the STORAGE-ADMISSION gate decides whether this machine can afford
+  //     the run on THIS volume. On a DEGRADED volume it refuses heavy writes
+  //     unless the operator says so.
+  //
+  // Model-supplied arguments are NEVER approval: `invoke` strips the
+  // `approval` key before it reaches here, so only this trusted operator path
+  // can set it. Without this, an operator-approved `test_execute` against the
+  // operator's own (degraded) project volume was still refused by the storage
+  // gate even though Authority had approved it - the approval could not reach
+  // the gate that needed it.
+  const STORAGE_APPROVED_CAPABILITIES = new Set(['build_execute', 'test_execute', 'terminal_execute']);
+  const effectiveArgs = (
+    operatorApproved
+    && STORAGE_APPROVED_CAPABILITIES.has(name)
+    && args && typeof args === 'object'
+    && args.approval === undefined
+  ) ? { ...args, approval: {} } : args;
+
   // ---- Assignment gate (Stage 3) -----------------------------------------
   // Project ownership is an EXECUTION boundary, evaluated live against the
   // Worker Mesh before Authority: a worker may mutate a project only while it
@@ -649,7 +671,7 @@ async function invokeCapability(name, args = {}, { operatorApproved = false } = 
   let ok = true;
   let error = null;
   try {
-    result = await cap.fn(args);
+    result = await cap.fn(effectiveArgs);
     // Covert Veritas is read-only evidence about the observed result. It never
     // changes ok, grants authority, or replaces the Authority/Admission gate.
     result = await attachCovertVeritas(name, result);

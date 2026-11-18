@@ -31,6 +31,9 @@ import { CIPHER_HOME, CIPHER_MISSION_ROOT } from './config.mjs';
 import { appendJsonl, readJsonl } from './store.mjs';
 import { handleMessage } from './router.mjs';
 import { ExecutionTrace } from './execution-trace.mjs';
+import { test as runProjectTests, build as runProjectBuild } from './workstation/v0/build.mjs';
+import { exec as runProcess } from './workstation/v0/proc.mjs';
+import { execPreflight } from './workstation/v0/storage.mjs';
 
 export const GOAL_SCHEMA = 'cipher.goal/1';
 const LEDGER = () => homePath('state', 'goals.jsonl');
@@ -73,7 +76,7 @@ export function writeRoots() {
 
 /* ---------------- the store ---------------- */
 
-export function createGoal({ objective, acceptance = [], workspace = null, budget = {}, title = null } = {}) {
+export function createGoal({ objective, acceptance = [], workspace = null, budget = {}, title = null, commands = [], verify = false, storage_approval = false } = {}) {
   if (typeof objective !== 'string' || !objective.trim()) {
     const e = new Error('OBJECTIVE_REQUIRED'); e.code = 'OBJECTIVE_REQUIRED'; throw e;
   }
@@ -83,6 +86,26 @@ export function createGoal({ objective, acceptance = [], workspace = null, budge
     title: title || objective.slice(0, 80),
     objective: objective.trim(),
     acceptance: acceptance.map((a) => String(a)),
+    // The commands this goal is ALLOWED to run. A criterion of the form
+    // "command passes: <cmd>" is only honoured when <cmd> appears here. The
+    // list is authored WITH the goal, so it is an operator decision that is
+    // on the ledger and can be read back in the receipt.
+    commands: commands.map((c) => String(c)),
+    // The operator's request to VERIFY CODE: run the project's own test suite
+    // or build as an acceptance criterion.
+    //
+    // This is deliberately NOT the same thing as authorising a risky run.
+    // Asking "verify my code" says nothing about whether heavy writes against
+    // degraded media are acceptable, and the two are separate decisions with
+    // separate defaults. A goal that asks to be verified on degraded media
+    // without the storage authorisation is REFUSED by the gate and reported as
+    // UNVERIFIED, because nothing was learned - not quietly passed.
+    verify: !!verify,
+    // The operator's EXPLICIT authorisation for heavy writes against degraded
+    // media (the storage-admission gate's existing override). Separate from
+    // `verify` on purpose: a request to verify code is not a storage-risk
+    // decision, and must never be read as one.
+    storage_approval: !!storage_approval,
     workspace: workspace ? path.resolve(workspace) : null,
     status: 'open',
     created_at: now(),
@@ -221,6 +244,210 @@ export function evaluateAcceptance(goal, ctx) {
   return (goal.acceptance || []).map((c) => checkCriterion(c, ctx));
 }
 
+/* ---------------- acceptance: a criterion that RUNS the project ---------------- */
+
+/**
+ * THE GAP THIS CLOSES.
+ *
+ * "file exists" is not "it works". A goal whose criteria are all file checks
+ * can be met by a file that does not compile, and a goal that is MET by a
+ * broken build is worse than a goal that honestly fails. These criteria
+ * execute the project's OWN test suite, its OWN build, or an explicitly
+ * allowed command, and judge the EXIT CODE.
+ *
+ * The truth rules are the same everywhere:
+ *   exit 0                  -> VERIFIED
+ *   exit != 0               -> FAILED, with the output that says why
+ *   the machine refused     -> UNVERIFIED (nothing was learned; not a pass)
+ *   it timed out            -> UNVERIFIED (a timeout is not proof of failure)
+ *   it could not start      -> UNVERIFIED (no test system, missing binary)
+ *
+ * A criterion that cannot be judged is UNVERIFIED, never a pass. The model's
+ * own "done" is a claim; the exit code is the evidence.
+ */
+const TEST_CRITERION = /^(?:the\s+)?(?:test|tests)\s+pass(?:es)?(?:\s*::\s*([\s\S]+))?$/i;
+const BUILD_CRITERION = /^(?:the\s+)?build\s+succeed(?:s)?(?:\s*::\s*([\s\S]+))?$/i;
+const COMMAND_CRITERION = /^command passes:\s*(.+)$/i;
+
+function tailText(text, maxChars = 900) {
+  const t = String(text || '');
+  return t.length > maxChars ? t.slice(-maxChars) : t;
+}
+
+function outputOf(r) {
+  const parts = [];
+  if (r.stdout) parts.push(String(r.stdout));
+  if (r.stderr) parts.push(String(r.stderr));
+  if (!parts.length && r.tail) parts.push(String(r.tail));
+  return parts.join('\n').trim();
+}
+
+/**
+ * Evaluate ONE acceptance criterion, including the ones that must be RUN.
+ * The file/reply/capability criteria stay synchronous and are delegated to
+ * checkCriterion; only the running ones need the event loop.
+ */
+export async function checkCriterionAsync(criterion, ctx) {
+  const c = String(criterion || '').trim();
+  const testMatch = c.match(TEST_CRITERION);
+  const buildMatch = c.match(BUILD_CRITERION);
+  const cmdMatch = c.match(COMMAND_CRITERION);
+
+  if (!testMatch && !buildMatch && !cmdMatch) return checkCriterion(criterion, ctx);
+
+  const repo = ctx.workspace;
+  if (!repo) {
+    return {
+      criterion: c,
+      status: 'UNVERIFIED',
+      detail: 'the goal has no workspace, so there was nothing to run',
+    };
+  }
+
+  // A REQUEST TO VERIFY CODE is separate from the STORAGE-RISK AUTHORISATION.
+  //
+  // If the operator did not open the goal for executable verification, the
+  // criterion is UNVERIFIED and says exactly that. The criterion is not
+  // quietly dropped (it would look like it passed) and it is not quietly
+  // FAILED (nothing was run, so nothing failed).
+  if (!ctx.verify) {
+    return {
+      criterion: c,
+      status: 'UNVERIFIED',
+      detail: 'this goal was not opened for executable verification, so the criterion was not run',
+    };
+  }
+
+  // --- an explicitly allowed command -------------------------------------
+  if (cmdMatch) {
+    const wanted = cmdMatch[1].trim();
+    const allowed = Array.isArray(ctx.allowedCommands) ? ctx.allowedCommands : [];
+    if (!allowed.includes(wanted)) {
+      return {
+        criterion: c,
+        status: 'UNVERIFIED',
+        detail: `the goal does not allow the command "${wanted}". Allowed: ${allowed.length ? allowed.join(' | ') : '(none)'}`,
+      };
+    }
+    // The command runs IN the workspace, so it hits the same volume and the
+    // same storage gate as any other heavy run. One gate, one rule.
+    const pre = await execPreflight(repo, 'VERIFY_HEAVY', { approval: !!ctx.storageApproval });
+    if (!pre.allowed) {
+      return {
+        criterion: c,
+        status: 'UNVERIFIED',
+        detail: `the machine refused to run "${wanted}": ${pre.reason || 'storage preflight refused the run'}. Nothing was learned, so this is neither a pass nor a failure.`,
+      };
+    }
+    const r = await runProcess('cmd.exe', ['/c', wanted], {
+      cwd: repo,
+      timeoutMs: ctx.timeoutMs || 300000,
+    });
+    const out = outputOf(r);
+    const onDegraded = pre.classification === 'DEGRADED' ? ' (operator-authorised: this volume is classified DEGRADED)' : '';
+    if (r.timedOut) {
+      return { criterion: c, status: 'UNVERIFIED', detail: `"${wanted}" timed out; a timeout is not proof of failure.` };
+    }
+    if (r.error === 'ENOENT') {
+      return { criterion: c, status: 'UNVERIFIED', detail: `"${wanted}" could not start (the binary is missing). Nothing was learned.` };
+    }
+    const ok = r.code === 0;
+    return {
+      criterion: c,
+      status: ok ? 'VERIFIED' : 'FAILED',
+      detail: ok
+        ? `"${wanted}" exited 0${onDegraded}`
+        : `"${wanted}" exited ${r.code}${onDegraded} :: ${tailText(out)}`,
+    };
+  }
+
+  // --- the project's own test suite or build ------------------------------
+  const isTest = !!testMatch;
+  const pattern = (testMatch || buildMatch)[1] ? String((testMatch || buildMatch)[1]).trim() : null;
+  const label = isTest ? 'the project test suite' : 'the project build';
+
+  let r;
+  try {
+    // The storage-risk authorisation is passed separately from the request to
+    // verify code. It is the gate's EXISTING override, not a new entitlement.
+    r = isTest
+      ? await runProjectTests({ repo, timeoutMs: ctx.timeoutMs || 300000, approval: ctx.storageApproval ? {} : null })
+      : await runProjectBuild({ repo, timeoutMs: ctx.timeoutMs || 600000, approval: ctx.storageApproval ? {} : null });
+  } catch (e) {
+    return {
+      criterion: c,
+      status: 'UNVERIFIED',
+      detail: `${label} could not start: ${String(e?.message || e).slice(0, 200)}`,
+    };
+  }
+
+  const command = r.command || label;
+  if (r.spawned === false || r.error === 'STORAGE_RESTRICTED' || r.error === 'GATED_UNKNOWN') {
+    const why = r.storage_preflight?.reason || r.reason || r.error || 'the storage preflight refused the run';
+    return {
+      criterion: c,
+      status: 'UNVERIFIED',
+      detail: `the machine refused to run ${command}: ${why}. Nothing was learned, so this is neither a pass nor a failure.`,
+    };
+  }
+  // The run happened on media the machine considers degraded, with the
+  // operator's explicit approval. That is recorded, never hidden.
+  const degraded = r.storage_preflight?.classification === 'DEGRADED';
+  const onDegraded = degraded ? ' (operator-approved: this volume is classified DEGRADED)' : '';
+  if (r.error === 'NO_TEST_SYSTEM' || r.error === 'NO_BUILD_SYSTEM') {
+    return {
+      criterion: c,
+      status: 'UNVERIFIED',
+      detail: `no ${isTest ? 'test' : 'build'} system was detected in the workspace, so ${label} could not be run. Nothing was learned.`,
+    };
+  }
+  if (r.timed_out) {
+    return { criterion: c, status: 'UNVERIFIED', detail: `${command} timed out; a timeout is not proof of failure.` };
+  }
+  if (r.error && (r.exit_code === null || r.exit_code === undefined)) {
+    return { criterion: c, status: 'UNVERIFIED', detail: `${command} could not start (${r.error}). Nothing was learned.` };
+  }
+
+  const out = outputOf(r);
+  if (pattern) {
+    let re = null;
+    try { re = new RegExp(pattern, 'm'); } catch {
+      return { criterion: c, status: 'UNVERIFIED', detail: 'the output pattern is not a valid expression' };
+    }
+    const ok = re.test(out);
+    return {
+      criterion: c,
+      status: ok ? 'VERIFIED' : 'FAILED',
+      detail: ok
+        ? `${command} exited 0 and its output matches /${pattern}/`
+        : `${command} exited ${r.exit_code} and its output does not match /${pattern}/ :: ${tailText(out)}`,
+    };
+  }
+
+  const ok = r.exit_code === 0;
+  const summary = r.summary?.raw ? ` (${r.summary.raw})` : '';
+  return {
+    criterion: c,
+    status: ok ? 'VERIFIED' : 'FAILED',
+    detail: ok
+      ? `${command} exited 0${summary}${onDegraded}`
+      : `${command} exited ${r.exit_code}${summary}${onDegraded} :: ${tailText(out)}`,
+  };
+}
+
+/**
+ * Evaluate every acceptance criterion of a goal, running the ones that must
+ * be run. Kept separate from evaluateAcceptance so the synchronous checker
+ * (and its tests) stay exactly as they were.
+ */
+export async function evaluateAcceptanceAsync(goal, ctx) {
+  const out = [];
+  for (const c of goal.acceptance || []) {
+    out.push(await checkCriterionAsync(c, ctx));
+  }
+  return out;
+}
+
 /* ---------------- the loop ---------------- */
 
 function buildAttemptMessage(goal, attempt, prior) {
@@ -262,6 +489,19 @@ function buildAttemptMessage(goal, attempt, prior) {
     lines.push('');
     lines.push('These are checked against the filesystem and the evidence ledger. Do not claim');
     lines.push('they are done - MAKE them true, and then say GOAL MET.');
+    const runnable = (goal.acceptance || []).filter(
+      (c) => TEST_CRITERION.test(String(c).trim()) || BUILD_CRITERION.test(String(c).trim()) || COMMAND_CRITERION.test(String(c).trim()),
+    );
+    if (runnable.length) {
+      lines.push('');
+      lines.push('A criterion of "test passes", "build succeeds" or "command passes: <cmd>" is');
+      lines.push('judged by RUNNING it. "test passes" runs this project\'s own test suite,');
+      lines.push('"build succeeds" runs its own build, and "command passes: <cmd>" runs a');
+      lines.push('command the goal explicitly allows. These pass ONLY when the command');
+      lines.push('exits 0. If they fail, the reason is in the attempt log and you will be');
+      lines.push('shown it - read it and fix the actual cause. Editing a test to make it');
+      lines.push('pass is not a fix.');
+    }
   }
   if (prior?.length) {
     // Deferred attempts are engine wait states, not approaches that failed.
@@ -360,7 +600,14 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
     attempt.tool_calls = evs.filter((e) => e.kind === 'tool.execution.started').map((e) => e.data?.tool).filter(Boolean);
     toolCalls += attempt.tool_calls.length;
 
-    const checks = evaluateAcceptance(goal, { workspace: goal.workspace, reply: attempt.reply, toolCalls: attempt.tool_calls });
+    const checks = await evaluateAcceptanceAsync(goal, {
+      workspace: goal.workspace,
+      reply: attempt.reply,
+      toolCalls: attempt.tool_calls,
+      allowedCommands: goal.commands || [],
+      verify: goal.verify === true,
+      storageApproval: goal.storage_approval === true,
+    });
     attempt.checks = checks;
     const allVerified = checks.length > 0 && checks.every((c) => c.status === 'VERIFIED');
     const anyFailed = checks.some((c) => c.status === 'FAILED');

@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync, spawn } from 'node:child_process';
 
-const ENGINE = 'E:/covert-engine-gemma4-runtime/covert-engine-lfm3.exe';
+const ENGINE = 'E:/covert-engine-gemma4-runtime/covert-engine.exe';
 const DLL = 'E:/covert-engine-gemma4-runtime/llama.dll';
 const TOKEN = 'C:/Users/Grey_/AppData/Local/covert-engine/token';
 const MODEL = 'E:/models/gemma4-12b/gemma4-v2-Q3_K_M.gguf';
@@ -97,7 +97,7 @@ async function tryCandidate(c) {
   while (Date.now() - started < 12 * 60 * 1000) {
     await new Promise((r) => setTimeout(r, 4000));
     if (child.exitCode !== null) break;
-    const m = /\[covert-engine-lfm3\] READY arch=(\S+).*load_ms=(\d+)/.exec(out);
+    const m = /\[covert-engine\] READY arch=(\S+).*load_ms=(\d+)/.exec(out);
     if (m) { verdict = 'LOADED'; loadMs = Number(m[2]); break; }
     if (/OOM|out of memory|failed to allocate|buffer allocation failed/i.test(out)) { verdict = 'OOM'; break; }
     if (/STARTUP_FAILED|BIND_FAILED/i.test(out)) { verdict = 'FAILED'; break; }

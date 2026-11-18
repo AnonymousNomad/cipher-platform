@@ -25,7 +25,7 @@ const mean = (arr) => (arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / 
 
 function hostState() {
   const os = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
-    "$o=Get-CimInstance Win32_OperatingSystem;$p=Get-Process -Name 'covert-engine-lfm3' -ErrorAction SilentlyContinue;" +
+    "$o=Get-CimInstance Win32_OperatingSystem;$p=Get-Process -Name 'covert-engine' -ErrorAction SilentlyContinue;" +
     "$d=@(); foreach($x in $p){$d+=$x.WorkingSet64}; [pscustomobject]@{free=[math]::Round($o.FreePhysicalMemory/1MB,2);engine=[math]::Round((($d|Measure-Object -Sum).Sum)/1MB,2)} | ConvertTo-Json -Compress"],
     { encoding: 'utf8', windowsHide: true });
   let vram = null;

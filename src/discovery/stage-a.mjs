@@ -19,7 +19,7 @@ const AI_TOOLS = [
   { tool: 'aider', commands: ['aider'], args: ['--version'] },
   { tool: 'goose', commands: ['goose'], args: ['--version'] },
   { tool: 'ollama', commands: ['ollama'], args: ['--version'] },
-  { tool: 'covert-engine-lfm3', commands: ['covert-engine-lfm3.exe'], paths: [process.env.COVERT_ENGINE_EXE, 'E:/covert-engine-lfm3-runtime/covert-engine-lfm3.exe'], args: ['--version'] },
+  { tool: 'covert-engine', commands: ['covert-engine.exe'], paths: [process.env.COVERT_ENGINE_EXE, 'E:/covert-engine-r7/covert-engine.exe'], args: ['--version'] },
 ];
 
 function now() { return new Date().toISOString(); }

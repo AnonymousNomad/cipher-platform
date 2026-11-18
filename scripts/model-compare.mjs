@@ -26,7 +26,7 @@ import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 const HOME = process.env.CIPHER_HOME || 'E:\\CipherHome';
-const EXE = process.env.COVERT_ENGINE_EXE || 'E:\\covert-engine-gemma4-runtime\\covert-engine-lfm3.exe';
+const EXE = process.env.COVERT_ENGINE_EXE || 'E:\\covert-engine-gemma4-runtime\\covert-engine.exe';
 const DLL = process.env.COVERT_ENGINE_LLAMA_DLL || 'E:\\covert-engine-gemma4-runtime\\llama.dll';
 const TOKEN_FILE = 'C:\\Users\\Grey_\\AppData\\Local\\covert-engine\\token';
 const CTX = 2048;   // a comparison is a comparison, not a production load

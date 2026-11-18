@@ -20,7 +20,7 @@ import path from 'node:path';
 
 export const CERTIFICATION_RECORD =
   process.env.COVERT_CERTIFICATION_RECORD ||
-  'E:\\covert-engine-gemma4-runtime\\CERTIFICATION.json';
+  'E:\\covert-engine-r7\\CERTIFICATION.json';
 
 // The engine build id reported by GET /v1/system (`engine.build_id`). The
 // certification record binds this build id to the certified binary below.
@@ -49,9 +49,21 @@ export const CERTIFICATION_RECORD =
 // prompt opens a think block - conflating them swallowed answers). The build
 // id changes because the resident brain changed, and a receipt that names the
 // previous build must never be read as having produced this answer.
+// R6 (2026-11-17): THE RESIDENT DID NOT ACTUALLY START. The R5 build set
+// `swa_full = true`, which sizes every sliding-window layer's KV cache to the
+// FULL context. Measured consequence: the certified E4B at ctx 8192 demanded
+// 784 MiB of KV instead of 60 MiB, and the total placement (weights 2883 +
+// KV 784 + compute 1871 + desktop ~640) exceeded the 6 GB card by ~31 MiB, so
+// `npm start` failed with CONTEXT_INIT_FAILED on every ordinary boot. R6 makes
+// the cache window-sized (llama.cpp's own default for a sliding-window model),
+// makes the compute-buffer batch explicit, and teaches the admission gate the
+// real gemma4 KV shape - it previously charged 16 MiB for a 784 MiB cache.
+//
+// The build id changes because a receipt from R5 must never be read as having
+// produced an answer from this build: R5 could not produce one here.
 export const CERTIFIED_BUILD_ID =
   process.env.COVERT_CERTIFIED_BUILD_ID ||
-  'covert-engine-inprocess-b11946-gemma4-resident-r5-20261116';
+  'covert-engine-inprocess-b11946-gemma4-r7-20261117';
 
 // SHA-256 of the certified binary. The certification record binds
 // build_id -> binary_sha256; we re-verify the bytes of the LIVE listener.
@@ -62,7 +74,7 @@ export const CERTIFIED_BUILD_ID =
 // refused as uncertified.
 export const CERTIFIED_BINARY_SHA256 =
   process.env.COVERT_CERTIFIED_BINARY_SHA256 ||
-  '7d31be385ca854caca1883a8d58bca8b107c218cc7950664e1731ee946b1c3c1';
+  '171dc6b4cebbfc14ff79a54e2d2ccfe65e10b809e6bff29099cb85291a6c61fa';
 
 // The certified artifact on disk.
 //
@@ -72,7 +84,7 @@ export const CERTIFIED_BINARY_SHA256 =
 // is not modified to hold a different binary; a new one is created.
 export const CERTIFIED_ARTIFACT =
   process.env.COVERT_CERTIFIED_ARTIFACT ||
-  'E:\\covert-engine-gemma4-runtime\\covert-engine-lfm3.exe';
+  'E:\\covert-engine-r7\\covert-engine.exe';
 
 // Optional model pin. The engine certification binds the runtime, not the
 // resident model; when Cipher binds a specific resident artifact, this pins
@@ -87,7 +99,7 @@ export const CERTIFIED_MODEL_SHA256 =
 
 // The closure token the certification record carries. Recorded in receipts so
 // a receipt states WHICH certified basis it was taken under.
-export const CERTIFIED_TOKEN = 'COVERT_ENGINE_LFM3_INPROCESS_RUNTIME_FROZEN';
+export const CERTIFIED_TOKEN = 'COVERT_ENGINE_INPROCESS_RUNTIME_R7_FROZEN';
 
 // Read the certification record if it is present. Absence is reported, never
 // assumed away.

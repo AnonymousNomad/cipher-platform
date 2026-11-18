@@ -95,12 +95,12 @@ function localRoots() {
 
 function runtimeCandidatesLfm3() {
   const roots = [process.env.COVERT_ENGINE_EXE];
-  roots.push(path.join(CIPHER_HOME, 'runtime', 'covert-engine-lfm3.exe'));
+  roots.push(path.join(CIPHER_HOME, 'runtime', 'covert-engine.exe'));
   if (localAppData()) {
-    roots.push(path.join(localAppData(), 'Cipher', 'runtime', 'covert-engine-lfm3.exe'));
-    roots.push(path.join(localAppData(), 'Programs', 'Cipher', 'runtime', 'covert-engine-lfm3.exe'));
+    roots.push(path.join(localAppData(), 'Cipher', 'runtime', 'covert-engine.exe'));
+    roots.push(path.join(localAppData(), 'Programs', 'Cipher', 'runtime', 'covert-engine.exe'));
   }
-  if (edition() === 'operator') roots.push('E:/covert-engine-lfm3-runtime/covert-engine-lfm3.exe');
+  if (edition() === 'operator') roots.push('E:/covert-engine-r7/covert-engine.exe');
   return roots;
 }
 
@@ -715,7 +715,7 @@ export async function refreshModelProfile({ hardware: stageHardware = null, aiTo
     try { hwSource = await probeHardware({ fresh: false }); } catch { hwSource = null; }
   }
   const hardware = normalizeHardware(hwSource);
-  const pathRuntime = await pathWhich('covert-engine-lfm3.exe');
+  const pathRuntime = await pathWhich('covert-engine.exe');
   const admission = await engineAdmission();
   const routes = [
     buildQwen35Route({

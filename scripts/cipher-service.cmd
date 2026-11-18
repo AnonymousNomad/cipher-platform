@@ -50,10 +50,25 @@ set CIPHER_MODEL_SHA256=f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e
 rem The certified Gemma engine and the resident model it serves. The engine
 rem renders Gemma's own turn format byte-for-byte, so NO --template is passed
 rem and the model's embedded template is the one that is used.
-set COVERT_ENGINE_EXE=E:\covert-engine-gemma4-runtime\covert-engine-lfm3.exe
+set COVERT_ENGINE_EXE=E:\covert-engine-r7\covert-engine.exe
 set COVERT_ENGINE_MODEL=E:\models\gemma4-e4b\gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf
 set COVERT_ENGINE_TEMPLATE=embedded
-set COVERT_ENGINE_LLAMA_DLL=E:\covert-engine-gemma4-runtime\llama.dll
+set COVERT_ENGINE_LLAMA_DLL=E:\covert-engine-r7\llama.dll
+
+rem KV SIZING. Gemma 4 E4B is a sliding-window model: its layers attend only
+rem their trained window, and eighteen of them share another layer's cache.
+rem Sizing every cache to the full context (the R5 behaviour) asked 784 MiB of
+rem KV at ctx 8192 instead of the 60 MiB the model needs, and the placement
+rem then overflowed the 6 GB card on any ordinary boot. false = window-sized,
+rem which is llama.cpp's own default for a sliding-window model.
+set COVERT_ENGINE_SWA_FULL=false
+
+rem BATCH SIZING. The engine's default 8192/1024 asks for a ~1.9 GB Vulkan
+rem compute buffer, which does not fit beside the weights on a 6 GB card and
+rem gets backed into system RAM - that is what stalled the resident. At
+rem 256/128 the resident cold-loads in ~4 s at 4.9 GB free.
+set COVERT_ENGINE_BATCH=256
+set COVERT_ENGINE_UBATCH=128
 
 rem PLACEMENT. Gemma 4 E4B carries a 262144-row per-layer embedding table of
 rem 2205 MiB beside only 2290 MiB of transformer layers. Offloading everything

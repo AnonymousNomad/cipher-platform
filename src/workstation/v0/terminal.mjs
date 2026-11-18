@@ -34,7 +34,7 @@ export function environments() {
 // Execute in a chosen environment.
 //   args: { env='windows', argv=[...], timeoutMs, cwd }
 // Returns { env, kind, argv, code, stdout, stderr, timedOut, error, ms }.
-export async function execute({ env = 'windows', argv, timeoutMs = 30000, cwd } = {}) {
+export async function execute({ env = 'windows', argv, timeoutMs = 30000, cwd, approval = false } = {}) {
   const meta = ENVS[env];
   if (!meta) {
     return { env, kind: null, argv: null, code: -1, stdout: '', stderr: '', timedOut: false, error: 'UNKNOWN_ENV', ms: 0 };
@@ -46,7 +46,7 @@ export async function execute({ env = 'windows', argv, timeoutMs = 30000, cwd } 
   // same matrix that gates test_execute/build_execute. On a DEGRADED volume
   // only the read-only allowlist is light; tests/builds/scripts are denied
   // before any child process exists.
-  const storage = await terminalPreflight({ cwd, argv, env });
+  const storage = await terminalPreflight({ cwd, argv, env, approval: !!approval });
   if (!storage.allowed) {
     return { env, kind: meta.kind, argv: [...argv], code: -1, stdout: '', stderr: '', timedOut: false, error: 'STORAGE_RESTRICTED', storage_preflight: storage, spawned: false, ms: 0 };
   }

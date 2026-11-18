@@ -465,12 +465,25 @@ async function api(req, res, url) {
     if (req.method === 'POST') {
       const body = await opBody(req);
       try {
+        // The operator's three separate decisions, kept separate:
+        //   commands          - which commands this goal may run
+        //   verify            - run the project's OWN verification as an
+        //                       acceptance criterion (a request about CODE)
+        //   storage_approval  - authorise heavy writes against DEGRADED media
+        //                       (a decision about STORAGE RISK)
+        // Asking to verify code is NOT a storage-risk authorisation, and must
+        // never be read as one. Without the explicit storage approval, a
+        // verification run on degraded media is refused by the gate and the
+        // criterion is reported UNVERIFIED - never as a pass.
         const goal = goals.createGoal({
           objective: body?.objective,
           acceptance: Array.isArray(body?.acceptance) ? body.acceptance : [],
           workspace: body?.workspace || null,
           budget: body?.budget || {},
           title: body?.title || null,
+          commands: Array.isArray(body?.commands) ? body.commands : [],
+          verify: body?.verify === true,
+          storage_approval: body?.storage_approval === true,
         });
         bus.publish({ type: 'goal', goal_id: goal.id, phase: 'created', objective: goal.objective });
         return sendJson(res, 201, { goal });

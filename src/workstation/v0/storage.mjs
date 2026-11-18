@@ -1,4 +1,5 @@
 import path from 'node:path';
+import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { exec } from './proc.mjs';
 
@@ -256,20 +257,76 @@ let _cache = null;
 let _at = 0;
 const TTL = 60000;
 
+// Where the last GOOD projection is kept on disk.
+//
+// MEASURED (2026-11-17): the storage probe runs powershell.exe and queries
+// disk reliability counters and the Windows event log. On this machine that
+// regularly takes LONGER than the 60 s command timeout, so the probe returns
+// nothing, JSON.parse fails, and the projection degrades to EMPTY. The
+// admission gate then cannot resolve ANY volume and refuses every heavy
+// command with GATED_UNKNOWN - the verifier cannot run a single test.
+//
+// The bug that made it worse: a FAILED refresh REPLACED a good projection with
+// an empty one. A probe that cannot answer is not evidence that the disk is
+// unknown; it is evidence that the probe is late. So the last good projection
+// is kept, marked stale, and the failure is recorded alongside it. The gate
+// still fails closed on what it does not know - it just no longer forgets
+// what it did know.
+const PROJECTION_FILE = (() => {
+  try {
+    const home = process.env.CIPHER_HOME || '';
+    return home ? path.join(home, 'state', 'storage-projection.json') : null;
+  } catch { return null; }
+})();
+
+function readPersistedProjection() {
+  if (!PROJECTION_FILE) return null;
+  try {
+    const raw = fs.readFileSync(PROJECTION_FILE, 'utf8').replace(/^\uFEFF/, '');
+    const j = JSON.parse(raw);
+    if (j && Array.isArray(j.volumes) && j.volumes.length) return j;
+  } catch { /* a missing or unreadable projection is simply none */ }
+  return null;
+}
+
+function persistProjection(proj) {
+  if (!PROJECTION_FILE) return;
+  try {
+    fs.mkdirSync(path.dirname(PROJECTION_FILE), { recursive: true });
+    fs.writeFileSync(PROJECTION_FILE, JSON.stringify(proj), 'utf8');
+  } catch { /* persistence is an optimisation, never a dependency */ }
+}
+
 export async function storageHealth({ fresh = false } = {}) {
   if (!fresh && _cache && Date.now() - _at < TTL) return _cache;
   const r = await exec(
     'powershell.exe',
     ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(PS_DIR, 'storage-health.ps1')],
-    { timeoutMs: 60000 },
+    // The probe is slow on this machine because it reads disk reliability
+    // counters and the event log. A timeout that used to be 60 s produced an
+    // EMPTY projection and silently refused every heavy command.
+    { timeoutMs: 240000 },
   );
   let raw = null;
   try { raw = JSON.parse(r.stdout); } catch { raw = null; }
   if (!raw || !raw.disks) {
+    const errors = ['probe failed or produced unparseable output', (r.stderr || r.error || '').slice(0, 200)];
+    // Keep what we knew. A late probe is not an unknown disk.
+    const previous = _cache && _cache.volumes?.length ? _cache : readPersistedProjection();
+    if (previous) {
+      _cache = {
+        ...previous,
+        stale: true,
+        probe_errors: errors,
+        probe_failed_at: new Date().toISOString(),
+      };
+      _at = Date.now();
+      return _cache;
+    }
     _cache = {
       schema: 'cipher-storage-health/1',
       ts: new Date().toISOString(),
-      probe_errors: ['probe failed or produced unparseable output', (r.stderr || r.error || '').slice(0, 200)],
+      probe_errors: errors,
       disks: [], volumes: [], stale: false,
     };
     _at = Date.now();
@@ -277,6 +334,7 @@ export async function storageHealth({ fresh = false } = {}) {
   }
   _cache = projectStorage(raw);
   _at = Date.now();
+  persistProjection(_cache);
   return _cache;
 }
 

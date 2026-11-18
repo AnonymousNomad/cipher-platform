@@ -41,7 +41,7 @@ export async function providerHealth() {
   const engine = system.engine || {};
   const device = system.execution?.device || {};
   const backendPolicy = device.backend_policy || null;
-  const inProcess = backendPolicy === 'covert-engine-lfm3-inprocess';
+  const inProcess = backendPolicy === 'covert-engine-inprocess';
   const modelIdentity = loadedModelIdentity(system);
   const runtimeDescription = describeEngineRuntime(system);
   const loaded = engine.model_loaded === true;
@@ -81,7 +81,23 @@ export async function providerHealth() {
     // Backend/build lineage is not the model identity. Never label this as
     // LFM3 merely because the qualified executable descends from that lane.
     runtime_label: runtimeDescription.label,
-    model_identity: modelIdentity,
+    // The VERIFIED digest of the model bytes that are actually serving.
+    //
+    // The certified gate already compares the observed digest against the pin
+    // and refuses a mismatch (MODEL_HASH_MISMATCH). But an identity projection
+    // that states only the model's NAME cannot say WHICH bytes answered, so a
+    // receipt built from it would be a claim about a label. The digest is
+    // surfaced here, from the engine's own /v1/system.
+    model_identity: modelIdentity && modelIdentity.status !== 'UNKNOWN'
+      ? {
+        ...modelIdentity,
+        sha256_observed: h?.system?.engine?.model_sha256
+          || h?.model_sha256_observed
+          || h?.system?.engine?.model?.model_sha256
+          || null,
+        sha256_expected: h?.model_sha256_expected || null,
+      }
+      : modelIdentity,
     runtime_architecture: {
       resident: 'Cipher Resident (projection, tool loop, authority/admission)',
       runtime_adapter: 'certified Covert Engine gate + supervisor',

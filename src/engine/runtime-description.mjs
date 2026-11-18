@@ -42,7 +42,7 @@ export function loadedModelIdentity(system) {
 
 export function describeEngineRuntime(system) {
   const policy = system?.execution?.device?.backend_policy;
-  const inProcess = policy === 'covert-engine-lfm3-inprocess';
+  const inProcess = policy === 'covert-engine-inprocess';
   return {
     label: inProcess
       ? 'Covert Engine · in-process runtime'

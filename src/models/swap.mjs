@@ -103,6 +103,9 @@ export async function swapToTier(tierId, { actor = 'operator' } = {}) {
     n_gpu_layers: tier.placement.n_gpu_layers,
     cpu_tensor: tier.placement.cpu_tensor || '',
     threads: tier.placement.threads,
+    // A tier that names its KV sizing gets it; a tier that does not gets the
+    // engine's own default rather than an invented one.
+    swa_full: tier.placement.swa_full ?? null,
     tier_id: tier.id,
     tier_label: tier.label,
   });
@@ -161,6 +164,9 @@ export function applyPersistedSelection() {
     n_gpu_layers: tier.placement.n_gpu_layers,
     cpu_tensor: tier.placement.cpu_tensor || '',
     threads: tier.placement.threads,
+    // A tier that names its KV sizing gets it; a tier that does not gets the
+    // engine's own default rather than an invented one.
+    swa_full: tier.placement.swa_full ?? null,
     tier_id: tier.id,
     tier_label: tier.label,
   });

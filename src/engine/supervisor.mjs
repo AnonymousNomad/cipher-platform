@@ -38,7 +38,7 @@ import { CERTIFIED_BUILD_ID, CERTIFIED_BINARY_SHA256 } from './certified-identit
 
 export const CERTIFIED_ENGINE_EXE =
   process.env.COVERT_ENGINE_EXE ||
-  'E:\\covert-engine-gemma4-runtime\\covert-engine-lfm3.exe';
+  'E:\\covert-engine-r7\\covert-engine.exe';
 
 // Production Resident binding (R3o): Qwen3.5-4B-Q4_K_M through the Covert
 // Engine in-process runtime. The Engine owns model load, context, sampling and
@@ -71,9 +71,38 @@ export const CERTIFIED_ENGINE_TEMPLATE =
 export const ENGINE_CPU_TENSOR =
   String(process.env.COVERT_ENGINE_CPU_TENSOR || 'per_layer_token_embd.weight');
 export const ENGINE_LLAMA_DLL =
-  String(process.env.COVERT_ENGINE_LLAMA_DLL || 'E:\\covert-engine-gemma4-runtime\\llama.dll');
+  String(process.env.COVERT_ENGINE_LLAMA_DLL || 'E:\\covert-engine-r7\\llama.dll');
+
+// WHETHER A SLIDING-WINDOW MODEL MAY SIZE ITS KV CACHE TO THE FULL CONTEXT.
+//
+// false (the measured placement): the E4B's forty-two layers share eighteen
+// caches and stop at their trained 512-token window, so llama.cpp allocates a
+// 60 MiB KV buffer at ctx 8192. Peak VRAM measured 4895 MiB of 6144, leaving
+// ~1.2 GiB of headroom for the operator's desktop.
+//
+// true (the R5 behaviour): every layer gets `ctx` cells. Measured 784 MiB of
+// KV, which does not fit beside the weights and the compute buffers on this
+// card - and R5 shipped with it true, which is why the resident could not
+// start on an ordinary boot.
+export const ENGINE_SWA_FULL =
+  String(process.env.COVERT_ENGINE_SWA_FULL || 'false').toLowerCase() === 'true';
 
 export const ENGINE_CTX = String(process.env.COVERT_ENGINE_CTX || '8192');
+
+// The LOGICAL batch and the micro-batch. These size the COMPUTE buffer, which
+// is charged against VRAM exactly like the weights and the KV cache.
+//
+// MEASURED (2026-11-17): the engine's default 8192/1024 asks llama.cpp for a
+// 1,962,422,272-byte Vulkan compute buffer. Beside the E4B's 3.02 GB of
+// weights that does not fit on a 6 GB card, so the WDDM driver backs it into
+// system RAM - which is what drove host RAM to 21 MB available and made every
+// cold load stall. At 256/128 the resident cold-loads in ~4 s at 4.9 GB free,
+// where it previously failed every load below 6.4 GB free.
+//
+// The prefill is sent in chunks of n_batch, so a small batch still accepts a
+// long prompt: a 3,702-token prompt was measured working at n_batch 256.
+export const ENGINE_BATCH = String(process.env.COVERT_ENGINE_BATCH || '256');
+export const ENGINE_UBATCH = String(process.env.COVERT_ENGINE_UBATCH || '128');
 
 // ---- THE LIVE BINDING ------------------------------------------------------
 //
@@ -95,13 +124,18 @@ const binding = {
   cpu_tensor: ENGINE_CPU_TENSOR,
   llama_dll: ENGINE_LLAMA_DLL,
   ctx: ENGINE_CTX,
+  batch: ENGINE_BATCH,
+  ubatch: ENGINE_UBATCH,
   n_gpu_layers: 99,
   threads: 8,
+  // `null` means "do not pass either flag" - the only form an R5 engine
+  // understands. A boolean is passed to R6 explicitly.
+  swa_full: ENGINE_SWA_FULL,
   tier_id: 'cipher',
   tier_label: 'Cipher (resident)',
 };
 
-const BINDING_KEYS = ['exe', 'model', 'template', 'cpu_tensor', 'llama_dll', 'ctx', 'n_gpu_layers', 'threads', 'tier_id', 'tier_label'];
+const BINDING_KEYS = ['exe', 'model', 'template', 'cpu_tensor', 'llama_dll', 'ctx', 'batch', 'ubatch', 'n_gpu_layers', 'threads', 'swa_full', 'tier_id', 'tier_label'];
 
 export function currentBinding() {
   return { ...binding };
@@ -114,7 +148,18 @@ export function currentBinding() {
  */
 export function applyBinding(patch = {}) {
   const before = { ...binding };
+  // A NEW binding deserves a new verdict. The refusal belongs to the model and
+  // the placement that produced it, not to the supervisor forever.
+  placementFailures = 0;
+  placementRefusal = null;
   for (const key of BINDING_KEYS) {
+    // A tri-state boolean: true/false asks the engine explicitly, null asks
+    // for NEITHER flag (the only form an R5 engine accepts).
+    if (key === 'swa_full') {
+      if (patch[key] === undefined) continue;
+      binding[key] = patch[key] === null ? null : Boolean(patch[key]);
+      continue;
+    }
     if (patch[key] === undefined || patch[key] === null) continue;
     if (key === 'n_gpu_layers' || key === 'threads') {
       const n = Number(patch[key]);
@@ -134,6 +179,46 @@ const RESTART_BACKOFF_MS = 15_000;
 // timer reads the model from disk over and over. The backoff grows.
 const MAX_RESTART_BACKOFF_MS = 10 * 60_000;
 let consecutiveFailures = 0;
+
+// A BOUNDED TAIL of what the engine itself said.
+//
+// The engine names its own failures - "CONTEXT_INIT_FAILED",
+// "RESOURCE_ADMISSION_REFUSED", "MODEL_LOAD_FAILED" - and a failure it has
+// named is a failure it has already diagnosed. Reading its words is how the
+// supervisor can tell "this did not fit" from "this crashed", instead of
+// guessing from an exit code that is 1 for both.
+//
+// The streams are piped to engine.log exactly as before; a 'data' listener
+// observes the same bytes without consuming them.
+const TAIL_BYTES = 8192;
+let outputTail = '';
+function tapOutput(stream) {
+  if (!stream) return;
+  stream.on('data', (chunk) => {
+    outputTail = (outputTail + String(chunk)).slice(-TAIL_BYTES);
+  });
+}
+
+// FAILURES THAT WILL REPEAT IDENTICALLY. Each of these is a property of the
+// BINDING, not of the moment: the same model at the same placement on the
+// same card fails the same way every time. Retrying it is not resilience - it
+// is a loop that reads gigabytes off the operator's disk, which is exactly
+// what happened on 2026-11-17 when the 12B could not allocate its KV cache
+// and was respawned for minutes.
+//
+// RESOURCE_ADMISSION_REFUSED is deliberately NOT here. That gate exists to
+// refuse a load the machine cannot afford RIGHT NOW, and the machine can
+// afford it later. It keeps the growing backoff, and it keeps retrying.
+const DETERMINISTIC_FAILURES = [
+  'MODEL_LOAD_FAILED',
+  'CONTEXT_INIT_FAILED',
+  'UNKNOWN_ARCHITECTURE',
+  'TOKEN_READ_FAILED',
+  'BIND_FAILED',
+];
+const MAX_DETERMINISTIC_ATTEMPTS = 2;
+let placementFailures = 0;
+let placementRefusal = null; // { code, attempts, at, evidence }
 // How long a listening-but-unready engine is tolerated before it is
 // recycled. The model takes ~20 s to load on this CPU, so the grace period
 // must clear that comfortably before declaring a wedge.
@@ -148,6 +233,30 @@ const BUSY_GRACE_MS = Number(process.env.COVERT_BUSY_GRACE_MS) > 0
   : 15 * 60_000;
 
 const POWERSHELL = 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe';
+
+/**
+ * Clear a placement refusal so the SAME binding may be tried again.
+ *
+ * The refusal exists to stop an automatic retry loop, not to lock the
+ * operator out. When the reason has genuinely changed - VRAM freed, another
+ * app closed, a different model file - this is how they say so.
+ */
+export function clearPlacementVerdict() {
+  const cleared = placementRefusal;
+  placementFailures = 0;
+  placementRefusal = null;
+  if (state?.placement_refusal) {
+    const { placement_refusal: _gone, ...rest } = state;
+    state = { ...rest, reason: restoredReason(cleared) };
+  }
+  return { cleared };
+}
+
+function restoredReason(cleared) {
+  return cleared
+    ? `placement verdict cleared (was ${cleared.code}); the engine will be started again on the next tick`
+    : 'placement verdict cleared; nothing was refused';
+}
 
 export function engineState() {
   return {
@@ -171,7 +280,14 @@ export function engineState() {
     artifact: binding.exe,
     model: binding.model,
     ctx: String(binding.ctx),
-    backend: 'covert-engine-lfm3-inprocess',
+    // The placement is part of the answer, not an implementation detail:
+    // "why is it using 4.9 GB" must be answerable from the state alone.
+    n_gpu_layers: binding.n_gpu_layers,
+    cpu_tensor: binding.cpu_tensor,
+    swa_full: binding.swa_full,
+    llama_dll: binding.llama_dll,
+    tier_id: binding.tier_id,
+    backend: 'covert-engine-inprocess',
     endpoint: `http://${ENGINE_HOST}:${ENGINE_PORT}`,
     // The engine bearer token: where it lives, and whether THIS supervisor had
     // to provision it. The value itself is never exposed here.
@@ -186,6 +302,14 @@ let lastStop = null;
 let child = null;
 let timer = null;
 let stopping = false;
+
+// WHICH PID ANNOUNCED READY. An engine can be terminated from OUTSIDE this
+// supervisor - measured 2026-11-17, the resource watchdog stopped four loads
+// because free RAM collapsed under them. Those exits wrote neither READY nor
+// FAILED to engine.log, so the log ended mid-load and nobody could tell an
+// external kill from a placement refusal. This pid is the evidence used to
+// write the verdict the engine could not write for itself.
+let readyPid = null;
 
 // The ownership record for the engine THIS supervisor started. It is the only
 // thing that can ever authorise a termination.
@@ -485,7 +609,10 @@ function startEngine() {
   args.push(
     '--ctx', String(binding.ctx),
     '--threads', String(binding.threads),
-    '--chunk', '256',
+    // --chunk was a NO-OP in the engine (parsed and discarded), so it is not
+    // passed. The batch pair below is what actually sizes the compute buffer.
+    '--batch', String(binding.batch),
+    '--ubatch', String(binding.ubatch),
     '--device', 'vulkan',
     '--n-gpu-layers', String(binding.n_gpu_layers),
     '--token-file', ENGINE_TOKEN_FILE,
@@ -502,6 +629,11 @@ function startEngine() {
   // to guess which copy beside it is the certified one.
   const llamaDll = binding.llama_dll.trim();
   if (llamaDll) args.push('--llama-dll', llamaDll);
+  // The KV sizing is part of the PLACEMENT, so it is passed explicitly rather
+  // than left to the engine's default. `null` omits both forms, which is the
+  // only thing an R5 engine will accept.
+  if (binding.swa_full === false) args.push('--no-swa-full');
+  else if (binding.swa_full === true) args.push('--swa-full');
   try {
     // The engine's own diagnostics are captured. A daemon that dies without
     // saying why is indistinguishable from one that was never started, and
@@ -510,12 +642,30 @@ function startEngine() {
     try {
       fs.mkdirSync(path.join(CIPHER_HOME, 'state'), { recursive: true });
       logStream = fs.createWriteStream(path.join(CIPHER_HOME, 'state', 'engine.log'), { flags: 'a' });
-      logStream.write(`\n--- engine start ${new Date().toISOString()} ---\n`);
+      // THE LOG IS EVIDENCE, NEVER A CONTROL PATH.
+      //
+      // A write to a finished stream fails ASYNCHRONOUSLY, as an 'error'
+      // event on the stream. A try/catch cannot catch it, and an unhandled
+      // 'error' event on a stream CRASHES the process.
+      //
+      // That is not theoretical. When the engine's stdout ends, `pipe` ends
+      // the log stream as well, and the exit handler's verdict write then
+      // took the whole supervisor down with it:
+      //   Error [ERR_STREAM_WRITE_AFTER_END]: write after end
+      //     at ChildProcess.<anonymous> (src/engine/supervisor.mjs:753)
+      //
+      // So the stream carries an error listener that absorbs it, and every
+      // write passes a callback that absorbs its own failure. A log that
+      // cannot be written is a missing line in a file - never a dead daemon.
+      logStream.on('error', () => { /* evidence only: never a control path */ });
+      logStream.write(`\n--- engine start ${new Date().toISOString()} ---\n`, () => {});
     } catch {
       logStream = null;
     }
 
     const startedAtMs = Date.now();
+    outputTail = '';
+    readyPid = null;
     child = spawn(binding.exe, args, {
       cwd: path.dirname(binding.exe),
       windowsHide: true,
@@ -531,6 +681,10 @@ function startEngine() {
       child.stdout?.pipe(logStream);
       child.stderr?.pipe(logStream);
     }
+    // Watch the same bytes the log receives, so the exit handler can read the
+    // engine's own verdict rather than infer one.
+    tapOutput(child.stdout);
+    tapOutput(child.stderr);
     // Ownership record: the ONLY thing that can authorise a termination.
     owned = {
       pid: child.pid ?? null,
@@ -543,16 +697,106 @@ function startEngine() {
     };
     captureOwnershipEvidence(child.pid);
     writeOwnerRecord(owned);
-    state = { ...state, running: true, pid: child.pid, ownership: 'owned', adopted: false, last_start: new Date().toISOString(), reason: 'STARTING', phase: 'STARTING', busy: false, busy_since: null, wedge_since: null };
-    child.on('exit', (code) => {
+    state = { ...state, running: true, ready: false, pid: child.pid, ownership: 'owned', adopted: false, last_start: new Date().toISOString(), reason: 'STARTING', phase: 'STARTING', busy: false, busy_since: null, wedge_since: null };
+    child.on('exit', (code, signal) => {
+      // Captured BEFORE the handle is dropped: this is the only moment the
+      // supervisor can still prove whether THIS process had announced READY.
+      const exitedPid = child?.pid ?? null;
+      const reachedReady = exitedPid !== null && readyPid === exitedPid;
       child = null;
       owned = null;
       clearOwnerRecord();
-      // A start that dies within a minute never ran. It is a failed start,
-      // not a crash, and it must not be retried on a tight timer.
-      if (Date.now() - startedAtMs < 60_000) consecutiveFailures += 1;
-      else consecutiveFailures = 0;
-      state = { ...state, running: false, ready: false, pid: null, ownership: 'none', adopted: false, reason: `EXITED:${code}`, phase: null, busy: false, busy_since: null };
+      // A START THAT NEVER ANNOUNCED READY IS A FAILED START, however long it
+      // lingered. MEASURED 2026-11-17: a cold load stalled for 300 s, was
+      // killed, and the old uptime rule ("longer than a minute = it ran")
+      // reset the backoff - so the supervisor respawned it immediately into
+      // another 5,151 MB of reads. That is the lag storm the guard exists to
+      // stop. Only READY proves a start worked; only then may the counter
+      // reset. A ready engine still has to stay up a minute to prove it was
+      // not a false positive.
+      const uptimeMs = Date.now() - startedAtMs;
+      if (reachedReady && uptimeMs >= 60_000) consecutiveFailures = 0;
+      else consecutiveFailures += 1;
+
+      // Did the engine NAME a failure that will repeat identically?
+      const named = DETERMINISTIC_FAILURES.find((c) => outputTail.includes(c)) || null;
+      if (named) {
+        placementFailures += 1;
+        const stopped = placementFailures >= MAX_DETERMINISTIC_ATTEMPTS;
+        const evidence = (outputTail.split(/\r?\n/).filter((l) => l.includes(named)).pop() || named).trim().slice(0, 400);
+        placementRefusal = {
+          code: named,
+          attempts: placementFailures,
+          stopped,
+          at: new Date().toISOString(),
+          model: binding.model,
+          tier_id: binding.tier_id,
+          placement: { n_gpu_layers: binding.n_gpu_layers, ctx: binding.ctx, cpu_tensor: binding.cpu_tensor },
+          evidence,
+        };
+        state = {
+          ...state,
+          running: false,
+          ready: false,
+          pid: null,
+          ownership: 'none',
+          adopted: false,
+          phase: null,
+          busy: false,
+          busy_since: null,
+          last_error: named,
+          placement_refusal: placementRefusal,
+          reason: stopped
+            ? `${named} — STOPPED after ${placementFailures} identical attempts. This placement cannot start on this machine, so the engine is not restarted. Pick another model, or a placement that fits.`
+            : `${named} — attempt ${placementFailures} of ${MAX_DETERMINISTIC_ATTEMPTS}; the engine named this failure itself.`,
+        };
+        return;
+      }
+
+      // THE VERDICT THE ENGINE COULD NOT WRITE. If no failure was named, the
+      // exit was either external (a kill from the watchdog, the operator or
+      // the OS) or a crash before it could speak. Both must be recorded with
+      // facts, because a log that stops mid-load is indistinguishable from a
+      // start that never happened - and that is how three 12B loads died
+      // unexplained on 2026-11-17.
+      const uptimeS = Math.round((Date.now() - startedAtMs) / 1000);
+      const lastLine = (outputTail.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).pop() || '(no output)').slice(0, 300);
+      const verdict = reachedReady
+        ? `ENGINE_EXITED_AFTER_READY code=${code === null ? 'none' : code} signal=${signal ?? 'none'} up=${uptimeS}s`
+        : `ENGINE_EXITED_WITHOUT_VERDICT code=${code === null ? 'none' : code} signal=${signal ?? 'none'} up=${uptimeS}s never_ready=true last_output=${JSON.stringify(lastLine)}`;
+      if (logStream) {
+        try {
+          // The callback absorbs a failed write. Without it the failure is an
+          // unhandled 'error' event, and the supervisor dies on the very
+          // moment it is trying to explain how the engine died.
+          logStream.write(`\n[supervisor] ${verdict}\n`, () => {});
+        } catch {
+          // The log is evidence, never a control path: a failed write must not
+          // change what the supervisor does.
+        }
+      }
+
+      state = {
+        ...state,
+        running: false,
+        ready: false,
+        pid: null,
+        ownership: 'none',
+        adopted: false,
+        reason: reachedReady ? `EXITED:${code}` : verdict,
+        last_error: reachedReady ? (state.last_error ?? null) : 'ENGINE_EXITED_WITHOUT_VERDICT',
+        last_exit: {
+          at: new Date().toISOString(),
+          code: code === null ? null : code,
+          signal: signal ?? null,
+          uptime_s: uptimeS,
+          reached_ready: reachedReady,
+          last_output: lastLine,
+        },
+        phase: null,
+        busy: false,
+        busy_since: null,
+      };
     });
     child.on('error', (err) => {
       child = null;
@@ -604,6 +848,9 @@ async function tick() {
       ownership: weOwnIt ? 'owned' : 'not_owned',
       adopted,
     };
+    // The readiness receipt: which PID actually announced READY. Only an owned
+    // child can be attributed this way; an adopted engine was not spawned here.
+    if (weOwnIt && ours?.pid) readyPid = ours.pid;
     schedule();
     return;
   }
@@ -725,6 +972,21 @@ async function tick() {
   }
 
   if (!child) {
+    // A placement the engine has already refused must not be re-attempted.
+    // The verdict is the engine's own, and repeating it only reads the model
+    // off the operator's disk again for a result that cannot change.
+    if (placementRefusal?.stopped) {
+      state = {
+        ...state,
+        running: false,
+        ready: false,
+        pid: null,
+        reason: `${placementRefusal.code} — STOPPED. ${placementRefusal.attempts} identical attempts. This placement cannot start here.`,
+        placement_refusal: placementRefusal,
+      };
+      schedule();
+      return;
+    }
     startEngine();
     state = { ...state, restarts: state.restarts + (state.last_start ? 1 : 0) };
   }

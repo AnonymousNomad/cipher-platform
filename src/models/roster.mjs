@@ -19,21 +19,30 @@
 //
 // THE HARD CONSTRAINT (measured, not assumed)
 // ==========================================
-// The Covert Engine admits exactly two model families. Its own binary says
-// it: "only the qualified families (qwen35, gemma4) are admitted", and the
-// string table in the shipped executable contains gemma4, qwen35, lfm2, lfm3
-// and nothing else that a candidate could use.
+// The engine's ARCHITECTURE gate is in the certified source, not in a comment:
+// crates/covert-engine-lfm3/src/llama.rs:600 admits
 //
-//   - North-Mini-Code-1.0-UD (cohere2moe, 10.48 GB, 500K ctx, MiniMax-Code
-//     lineage) is the most interesting model on this disk and CANNOT be
-//     served: "cohere2moe" is absent from the engine binary. It would need
-//     a llama.cpp architecture port, not a model swap.
-//   - Qwen2.5-Coder-3B (qwen2) is likewise absent, despite the model
-//     catalogue still listing it as covert-engine servable. That entry is
-//     stale and is corrected here.
+//     lfm3 | lfm2 | qwen2 | qwen35 | gemma4
 //
-// Only gemma4 and qwen35 models are offered. Everything else is refused with
-// a reason, before anything is loaded.
+// and refuses anything else with `MODEL_UNSUPPORTED: architecture <name>`.
+//
+// CORRECTION (2026-11-17): an earlier revision of this file quoted the binary
+// string "only the qualified families (qwen35, gemma4) are admitted" as the
+// ARCHITECTURE gate. That string is the THINKING gate - it decides which
+// families may open a reasoning channel - and reading it as an architecture
+// list excluded families the engine actually serves. The engine has always
+// admitted lfm2/lfm3, which is why the 1.2B was the incumbent resident before
+// the Gemma work began.
+//
+//   - North-Mini-Code-1.0-UD (cohere2moe, 9.76 GiB, 500K ctx, MiniMax-Code
+//     lineage) CANNOT be served: "cohere2moe" is absent from the certified
+//     binary. It needs a llama.cpp architecture port, not a model swap.
+//   - Qwen2.5-Coder-3B (qwen2) and Qwen3.5-4B (qwen35) are admitted by the
+//     engine and are NOT offered: the operator forbade Qwen. That is an
+//     operator decision, not an engine limitation, and the roster says so.
+//
+// Only lfm2 and gemma4 are offered. Everything else is refused with a reason,
+// before anything is loaded.
 //
 // THE CARD
 // ========
@@ -57,8 +66,10 @@ import { readCertificationRecord } from './certification.mjs';
 
 export const ROSTER_SCHEMA = 'cipher-model-roster/1';
 
-// The engine admits these families and refuses the rest.
-export const ADMITTED_ARCHITECTURES = ['gemma4', 'qwen35'];
+// The engine admits these families (llama.rs:600). The roster offers a NARROWER
+// set on purpose: Qwen is excluded by explicit operator decision, and every
+// offered tier must have been measured on THIS machine.
+export const ADMITTED_ARCHITECTURES = ['lfm2', 'gemma4'];
 
 export const ROSTER = [
   {
@@ -78,16 +89,23 @@ export const ROSTER = [
       cpu_tensor: 'per_layer_token_embd.weight',
       ctx: 8192,
       threads: 8,
+      // R6: the model is sliding-window, so its KV is window-sized. With the
+      // R5 full-context setting the placement did not fit the card at all.
+      swa_full: false,
     },
-    // MEASURED on this machine, 2026-11-16/17:
+    // MEASURED on this machine, 2026-11-17 under R6:
     measured: {
-      load_ms: 254477,
-      vram_mib: 2868,
+      load_ms: 8841,
+      ready_wall_seconds: 71,
+      peak_vram_mib: 4895,
+      kv_buffer_mib: 60,
+      compute_buffer_mib: 1287,
+      tok_per_s: 22.39,
       cpu_mapped_mib: 2205,
-      note: 'the per-layer token embedding (2205 MiB) is pinned to the host so the transformer layers fit the 6 GB card',
+      note: 'the per-layer token embedding (2205 MiB) is pinned to the host; the KV is window-sized because 35 of 42 layers are sliding-window and 18 share another layer\'s cache',
     },
     certified: true,
-    verified_on: '2026-11-16',
+    verified_on: '2026-11-17',
     role_note: 'uncensored by design: this is the operator\'s own machine and refusals are a cost, not a feature',
   },
   {
@@ -104,10 +122,15 @@ export const ROSTER = [
     licence: 'Apache-2.0',
     upstream: 'yuxinlu1/gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2-GGUF',
     placement: {
-      n_gpu_layers: 99,
+      n_gpu_layers: 44,
       cpu_tensor: 'token_embd.weight',
       ctx: 2048,
       threads: 8,
+      // Measured on this card: the 12B's full-context KV at ctx 2048 is
+      // 672 MiB (the 671088640-byte buffer that failed to allocate). It is a
+      // sliding-window model, so a window-sized cache is the only placement
+      // with a chance of fitting; windowed, ctx 8192 costs 448 MiB.
+      swa_full: false,
     },
     measured: null,
     certified: false,
