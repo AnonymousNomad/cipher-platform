@@ -37,18 +37,79 @@ export function modelFor(specialist) {
   return MODELS[String(specialist || '').toLowerCase()] || null;
 }
 
+// The MODEL REGISTRY, cached.
+//
+// MEASURED (2026-11-18): the adapter reported `glm-zcode` as AVAILABLE while
+// its route `opencode/glm-5.3-flash-free` no longer existed in the registry.
+// The executable existed, so the old check passed, and the operator was told a
+// dead route was live. Availability now means "the executable exists AND the
+// mapped route is still published".
+//
+// The registry is read from the opencode CLI, so it is cached: a check must not
+// cost a subprocess on every dispatch, and it must not widen network access
+// beyond the one call the CLI already makes.
+const ROUTE_TTL_MS = 10 * 60 * 1000;
+let _routes = null;
+let _routesAt = 0;
+
+export function availableRoutes({ fresh = false } = {}) {
+  if (!fresh && _routes && Date.now() - _routesAt < ROUTE_TTL_MS) return _routes;
+  const exe = executable();
+  if (!exe) { _routes = null; return null; }
+  try {
+    const r = spawnSync(exe, ['models'], { encoding: 'utf8', timeout: 180000, windowsHide: true });
+    const text = String(r.stdout || '');
+    if (r.status !== 0 || !text.trim()) { _routes = null; return null; }
+    _routes = new Set(
+      text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.includes('/')),
+    );
+    _routesAt = Date.now();
+  } catch {
+    _routes = null;
+  }
+  return _routes;
+}
+
+/**
+ * Is a mapped model route still published?
+ *
+ * `unknown` is a real answer and is NOT 'false': if the registry could not be
+ * read, the route is UNKNOWN, and the caller must decide. Treating unknown as
+ * available would repeat the defect; treating it as unavailable would take the
+ * specialist offline whenever the registry is slow. The caller fails closed on
+ * UNKNOWN for a DISPATCH and reports it honestly.
+ */
+export function routeAvailability(model) {
+  const m = String(model || '').trim();
+  if (!m) return { state: 'UNMAPPED', known: false };
+  const routes = availableRoutes();
+  if (!routes) return { state: 'UNKNOWN', known: false, reason: 'MODEL_REGISTRY_UNREADABLE' };
+  if (routes.has(m)) return { state: 'PUBLISHED', known: true };
+  return { state: 'UNPUBLISHED', known: true, reason: 'MODEL_ROUTE_UNAVAILABLE' };
+}
+
 export function status() {
   const exe = executable();
+  const specialists = Object.fromEntries(Object.entries(MODELS).map(([k, v]) => {
+    if (!v) return [k, { model: null, state: 'UNMAPPED', known: true }];
+    const a = routeAvailability(v);
+    return [k, { model: v, state: a.state, known: a.known, reason: a.reason || null }];
+  }));
+  const live = Object.values(specialists).filter((s) => s.state === 'PUBLISHED').length;
   return {
-    available: !!exe,
+    available: !!exe && live > 0,
     executable: exe,
     interface: 'opencode run --pure --dir <workspace> --model <model> --title <child-id> --format json',
     independent_session: true,
     resume_existing_session: false,
     models: Object.fromEntries(Object.entries(MODELS).map(([k, v]) => [k, v])),
-    reason: exe
-      ? 'New-process/new-session adapter available; per-specialist model must be explicitly mapped'
-      : 'OPENCODE_CLI_NOT_FOUND',
+    specialists,
+    published_routes: live,
+    reason: !exe
+      ? 'OPENCODE_CLI_NOT_FOUND'
+      : live > 0
+        ? 'New-process/new-session adapter available; the mapped model route is published'
+        : 'NO_PUBLISHED_MODEL_ROUTE: every mapped route is unpublished or unreadable',
   };
 }
 
@@ -103,6 +164,20 @@ export function spawnTask({ task, onEvent }) {
   const model = modelFor(task.specialist?.id);
   if (!model) {
     onEvent?.({ type: 'error', error: 'NO_BUDGETED_MODEL_FOR_SPECIALIST', specialist: task.specialist?.id });
+    return { child: null, pid: null, model: null };
+  }
+  // The route must be PUBLISHED before a process is spawned. The old check
+  // only proved the executable existed, so a dead model route produced a child
+  // that failed with a provider error instead of a clear refusal.
+  const route = routeAvailability(model);
+  if (route.state !== 'PUBLISHED') {
+    onEvent?.({
+      type: 'error',
+      error: route.state === 'UNPUBLISHED' ? 'MODEL_ROUTE_UNAVAILABLE' : 'MODEL_REGISTRY_UNREADABLE',
+      specialist: task.specialist?.id,
+      model,
+      detail: route.reason || null,
+    });
     return { child: null, pid: null, model: null };
   }
   const args = [

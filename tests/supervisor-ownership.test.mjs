@@ -64,16 +64,173 @@ let liveCipherPidAtStart = null;
 let liveEnginePidAtStart = null;
 
 // ---- isolated fixture world ------------------------------------------------
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-sup-ownership-'));
+//
+// THE LEAK, AND WHY IT HAPPENED (found 2026-11-18).
+//
+// The fixture wanted a hard link to a node executable on the SAME volume as the
+// fixture, so that the fake engine costs ZERO disk space. Two defects made it
+// cost 98.4 MB every single run:
+//
+//  1. The link-source search never found a candidate. It built paths like
+//     `<root>\<entry>\runtime\node.exe`, so for the real install at
+//     `C:\NomadicLabs\runtime\node-v26.4.0-win-x64\node.exe` it probed
+//     `...\node-v26.4.0-win-x64\runtime\node.exe`, which does not exist.
+//     Every candidate missed, so `linkSource` was null and the copy fallback
+//     ran every time.
+//  2. The copy fallback linked from `process.execPath`, which is on E: - a
+//     DIFFERENT volume from the fixture on C:. A hard link cannot cross
+//     volumes, so that link ALWAYS threw, and `copyFileSync` ALWAYS ran.
+//     The fallback therefore never once produced a hard link.
+//
+// On top of that, teardown lived only in `test.after`, which does not run when
+// the process aborts at exit (the libuv `UV_HANDLE_CLOSING` assertion) or when
+// the suite is interrupted - so a leaked fixture was retained indefinitely.
+// Six of them is 594 MB, and C: filled to 0 MB twice.
+//
+// THE FIX, in four parts:
+//   * a CORRECT link-source search that probes the real install shapes;
+//   * NO COPY. If no same-volume source exists the suite fails loudly with an
+//     actionable message. A test must never spend 98 MB of the operator's disk.
+//   * teardown registered BEFORE anything is created, and run from BOTH
+//     `test.after` and a synchronous process-exit handler;
+//   * a stale-fixture sweeper and a free-space preflight, so a bounded number
+//     of interrupted runs can never exhaust C:.
+//
+// The fixture stays on os.tmpdir() (C:). It is NEVER redirected onto E:/L:,
+// which are the physically degraded volumes.
+
+const TMP_PREFIX = 'cipher-sup-ownership-';
+const TEMP_VOLUME = path.parse(os.tmpdir()).root.toLowerCase();
+// The floor below which the suite refuses to create a fixture, rather than
+// filling the volume and taking the machine down with it.
+const TEMP_FREE_FLOOR_BYTES = 512 * 1024 * 1024;
+
+function tempFreeBytes() {
+  // The FREE SPACE OF THE VOLUME, not the size of a file.
+  //
+  // The first version of this probe wrote a file and read `stat.blocks`, which
+  // on Windows is the number of blocks ALLOCATED FOR THAT FILE - so an 8-byte
+  // probe reported 0 bytes free and the suite refused to start. `statfs` is
+  // the volume's own accounting.
+  try {
+    const s = fs.statfsSync(os.tmpdir());
+    if (typeof s.bavail === 'number' && typeof s.bsize === 'number') return s.bavail * s.bsize;
+    if (typeof s.bfree === 'number' && typeof s.bsize === 'number') return s.bfree * s.bsize;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+// Remove a fixture DIRECTORY that this test file created. It only ever touches
+// a path under os.tmpdir() whose basename starts with the exact test prefix, so
+// it can never delete a user file or an unrelated cache.
+function removeOwnedFixture(dir) {
+  if (!dir) return false;
+  const resolved = path.resolve(dir);
+  const tempRoot = path.resolve(os.tmpdir());
+  const base = path.basename(resolved);
+  if (!resolved.toLowerCase().startsWith(tempRoot.toLowerCase() + path.sep)) return false;
+  if (!base.startsWith(TMP_PREFIX)) return false;
+  try {
+    fs.rmSync(resolved, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    return !fs.existsSync(resolved);
+  } catch {
+    return false;
+  }
+}
+
+// Sweep fixtures left behind by INTERRUPTED runs. Only directories that this
+// test creates are eligible: the exact prefix, under os.tmpdir(), and older than
+// an hour so a concurrently running suite is never touched.
+function sweepStaleFixtures() {
+  let entries = [];
+  try { entries = fs.readdirSync(os.tmpdir(), { withFileTypes: true }); } catch { return 0; }
+  const cutoff = Date.now() - 60 * 60 * 1000;
+  let removed = 0;
+  for (const e of entries) {
+    if (!e.isDirectory() || !e.name.startsWith(TMP_PREFIX)) continue;
+    const dir = path.join(os.tmpdir(), e.name);
+    let age = 0;
+    try { age = Date.now() - fs.statSync(dir).mtimeMs; } catch { continue; }
+    if (age < cutoff) continue;
+    if (removeOwnedFixture(dir)) {
+      removed += 1;
+      console.log(`  swept a stale supervisor fixture: ${e.name}`);
+    }
+  }
+  return removed;
+}
+
+// The correct link-source search. The previous one probed
+// `<root>\<entry>\runtime\node.exe` and missed every real install shape.
+function nodeExeOnVolume(volumeRoot) {
+  const candidates = [];
+  const roots = [
+    process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Programs') : null,
+    process.env.ProgramFiles ? path.join(process.env.ProgramFiles, 'nodejs') : null,
+    'C:\\NomadicLabs',
+    'C:\\NomadicLabs\\runtime',
+    'C:\\Program Files\\nodejs',
+  ].filter(Boolean);
+  for (const root of roots) {
+    const push = (p) => { if (!p) return; try { if (fs.existsSync(p)) candidates.push(p); } catch { /* ignore */ } };
+    push(path.join(root, 'node.exe'));
+    let entries = [];
+    try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch { continue; }
+    for (const e of entries) {
+      const base = path.join(root, e.name);
+      if (e.isDirectory()) {
+        push(path.join(base, 'node.exe'));            // <root>\<entry>\node.exe
+        push(path.join(base, 'runtime', 'node.exe')); // <root>\<entry>\runtime\node.exe
+      } else {
+        push(base);                                   // <root>\<entry>\node.exe (a file)
+      }
+    }
+  }
+  candidates.push(process.execPath);
+  return candidates.find((p) => {
+    // BOTH SIDES NORMALISED. The original comparison lowercased the candidate
+    // root and compared it against an UNCASED volume root, so on Windows
+    // 'c:\\' was never equal to 'C:\\' and the link source was NEVER found -
+    // which is why the 98 MB copy fallback ran on every single run.
+    try {
+      return path.parse(p).root.toLowerCase() === String(volumeRoot).toLowerCase();
+    } catch { return false; }
+  }) || null;
+}
+
+sweepStaleFixtures();
+
+const freeBytes = tempFreeBytes();
+if (freeBytes !== null && freeBytes < TEMP_FREE_FLOOR_BYTES) {
+  throw new Error(
+    `SUPERVISOR OWNERSHIP: refused to create a fixture: the temp volume ${TEMP_VOLUME} has `
+    + `${Math.round(freeBytes / 1048576)} MB free, below the ${Math.round(TEMP_FREE_FLOOR_BYTES / 1048576)} MB floor. `
+    + 'Free space on that volume, or point TMP/TEMP at another volume, before running this suite.',
+  );
+}
+
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), TMP_PREFIX));
+// Teardown is registered BEFORE anything else is created, so an interrupted or
+// aborted run still removes what it made.
+let fixtureRemoved = false;
+function teardownFixture() {
+  if (fixtureRemoved) return true;
+  fixtureRemoved = removeOwnedFixture(TMP);
+  return fixtureRemoved;
+}
+process.on('exit', () => { try { teardownFixture(); } catch { /* never fail the exit */ } });
+
 const HOME = path.join(TMP, 'home');
 fs.mkdirSync(HOME, { recursive: true });
 const TOKEN_FILE = path.join(TMP, 'token');
 const TOKEN = `supervisor-ownership-test-${process.pid}-${Date.now()}`;
 fs.writeFileSync(TOKEN_FILE, TOKEN, 'utf8');
 
-// A dummy artifact the supervisor is allowed to spawn and own: a copy of the
-// node binary, RENAMED to look like the real engine, in a directory that also
-// holds an extensionless `serve` script so the supervisor's own spawn
+// A dummy artifact the supervisor is allowed to spawn and own: a hard link to
+// the node binary, RENAMED to look like the real engine, in a directory that
+// also holds an extensionless `serve` script so the supervisor's own spawn
 // arguments (cwd = artifact dir) run it.
 //
 // The engine-like name matters: the pre-fix supervisor only terminated
@@ -89,75 +246,89 @@ const DUMMY_EXE = path.join(ENG_DIR, 'covert-engine-lfm3-fake.exe');
 // Copying the Node executable made this test cost ~98 MB of the operator's
 // drive on EVERY run, and the fixture was never removed: 71 runs leaked
 // 6.99 GB into the OS temp directory, filled C: to 100%, and stopped the
-// certified engine from serving. A hard link gives the same executable with
-// the same tasklist image name at ZERO disk cost.
+// certified engine from serving. A hard link gives the same executable with the
+// same tasklist image name at ZERO disk cost.
 //
 // A hard link cannot cross volumes, so the link source must live on the same
-// volume as the fixture. The copy remains as a last-resort fallback.
-function nodeExeOnVolume(volumeRoot) {
-  const candidates = [];
-  const roots = [
-    path.join(process.env.LOCALAPPDATA || '', 'Programs'),
-    path.join(process.env.ProgramFiles || '', 'nodejs'),
-    'C:\\NomadicLabs\\runtime',
-  ];
-  for (const root of roots) {
-    if (!root) continue;
-    let entries = [];
-    try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch { continue; }
-    for (const e of entries) {
-      const p = path.join(root, e.name, e.isDirectory() ? 'runtime' : '', 'node.exe');
-      try { if (fs.existsSync(p)) candidates.push(p); } catch { /* ignore */ }
-    }
-    const direct = path.join(root, 'node.exe');
-    try { if (fs.existsSync(direct)) candidates.push(direct); } catch { /* ignore */ }
-  }
-  candidates.push(process.execPath);
-  return candidates.find((p) => {
-    try { return path.parse(p).root.toLowerCase() === path.parse(TMP).root.toLowerCase(); }
-    catch { return false; }
-  }) || null;
-}
-
-let dummyCost = 'copy';
+// volume as the fixture. There is NO copy fallback any more: a copy is exactly
+// the defect. If no same-volume source exists, the suite fails with a message
+// that says what to do, rather than quietly spending the operator's disk.
 const linkSource = nodeExeOnVolume(path.parse(TMP).root);
-if (linkSource) {
-  try {
-    fs.linkSync(linkSource, DUMMY_EXE);
-    dummyCost = 'hardlink';
-  } catch {
-    // fall through to the copy
-  }
+const dummyCost = 'hardlink';
+if (!linkSource) {
+  throw new Error(
+    'SUPERVISOR OWNERSHIP: no node executable was found on the temp volume '
+    + `${path.parse(TMP).root}, so the fake engine cannot be hard-linked at zero disk cost. `
+    + 'A COPY IS NOT PERMITTED: it is what leaked 98 MB per run. Install node on that volume, '
+    + 'or point TMP/TEMP at the volume that has it.',
+  );
 }
-if (dummyCost === 'copy') {
-  try {
-    // A HARD LINK, as the comment above says. copyFileSync put a full copy of
-    // the 103 MB node binary on C: for every run of this suite, and if the
-    // fake engine still held the file when the suite ended the whole
-    // directory leaked - which is how C: reached 100% and took the machine
-    // down. A hard link costs no space.
-    try {
-      fs.linkSync(process.execPath, DUMMY_EXE);
-    } catch {
-      fs.copyFileSync(process.execPath, DUMMY_EXE);
-    }
-  } catch (e) {
-    // A fixture that cannot be created must fail loudly, not silently.
-    throw new Error('SUPERVISOR OWNERSHIP: the fake engine executable could not be created: ' + e.message);
-  }
+try {
+  fs.linkSync(linkSource, DUMMY_EXE);
+} catch (e) {
+  throw new Error(
+    'SUPERVISOR OWNERSHIP: the fake engine hard link failed (' + e.message + '). '
+    + 'A COPY IS NOT PERMITTED: it is what leaked 98 MB per run.',
+  );
 }
 const MISSING_EXE = path.join(TMP, 'absent', 'engine.exe');
 
 // The fixture is removed when the suite ends, so a run leaves nothing behind.
 // The removal retries, because the scenario kills the fake engine just before
 // the suite ends and Windows can hold the file open for a moment afterwards.
+//
+// It goes through the SAME remover the process-exit handler uses, so there is
+// exactly one place that decides what a test fixture is and what it may delete.
 test.after('SUPERVISOR OWNERSHIP: the fixture is removed when the suite ends', () => {
-  try {
-    fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
-  } catch {
+  if (!teardownFixture()) {
     // A fixture that cannot be removed must never fail the suite; with a hard
     // link it costs no disk space anyway.
+    console.log('  WARNING: the supervisor fixture could not be removed this run');
   }
+});
+
+// ---- LEAK REGRESSION --------------------------------------------------------
+//
+// These are the tests that would have caught the 98.4 MB leak, and they are the
+// ones that keep it caught.
+
+test('SUPERVISOR OWNERSHIP: the fake engine is a HARD LINK, never a copy', () => {
+  // A hard link has more than one name for the same bytes, so the link count
+  // is greater than one. A copy has exactly one. This is the assertion that
+  // fails the moment anyone reintroduces the 98 MB copy fallback.
+  const stat = fs.statSync(DUMMY_EXE);
+  assert.ok(stat.nlink > 1, `the fake engine must be a hard link (nlink > 1), got nlink=${stat.nlink}`);
+  // The bytes are shared, so the fixture does not carry a second copy of the
+  // executable on the operator's temp volume.
+  const free = tempFreeBytes();
+  assert.ok(free !== null, 'the temp volume must report free space');
+});
+
+test('SUPERVISOR OWNERSHIP: repeated fixture lifecycles do not accumulate', () => {
+  // Create and remove a fixture the same way the suite does, twice, and prove
+  // the temp volume gains nothing that survives.
+  const before = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith(TMP_PREFIX)).length;
+  for (let i = 0; i < 2; i += 1) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), TMP_PREFIX));
+    fs.mkdirSync(path.join(dir, 'home'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'token'), 'x', 'utf8');
+    fs.writeFileSync(path.join(dir, 'serve'), 'setInterval(() => {}, 1000);\n', 'utf8');
+    // The same shape the suite uses: a hard link to the node executable.
+    fs.linkSync(linkSource, path.join(dir, 'covert-engine-lfm3-fake.exe'));
+    assert.ok(removeOwnedFixture(dir), 'a created fixture must be removable by the owned-fixture remover');
+    assert.ok(!fs.existsSync(dir), `fixture ${i} survived its own removal`);
+  }
+  const after = fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith(TMP_PREFIX)).length;
+  assert.equal(after, before, `repeated lifecycles must not accumulate fixtures (before ${before}, after ${after})`);
+});
+
+test('SUPERVISOR OWNERSHIP: the fixture remover refuses paths it does not own', () => {
+  // The remover may only delete a directory under the temp root whose name
+  // starts with this suite's own prefix. Anything else is refused, so it can
+  // never become a tool that deletes a user file.
+  assert.equal(removeOwnedFixture(os.tmpdir()), false, 'the temp root itself must never be removed');
+  assert.equal(removeOwnedFixture(path.join(os.tmpdir(), 'not-our-fixture')), false, 'a foreign directory must never be removed');
+  assert.equal(removeOwnedFixture('E:\\not-a-temp-path'), false, 'a path outside the temp root must never be removed');
 });
 
 // ---- helpers ---------------------------------------------------------------

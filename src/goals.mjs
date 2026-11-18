@@ -26,6 +26,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { homePath } from './home.mjs';
 import { CIPHER_HOME, CIPHER_MISSION_ROOT } from './config.mjs';
 import { appendJsonl, readJsonl } from './store.mjs';
@@ -34,6 +35,9 @@ import { ExecutionTrace } from './execution-trace.mjs';
 import { test as runProjectTests, build as runProjectBuild } from './workstation/v0/build.mjs';
 import { exec as runProcess } from './workstation/v0/proc.mjs';
 import { execPreflight } from './workstation/v0/storage.mjs';
+import { dispatchDevelopmentMission } from './delegation/mission-dispatch.mjs';
+import { buildResidentProjection } from './resident-projection.mjs';
+import { CERTIFIED_BUILD_ID } from './engine/certified-identity.mjs';
 
 export const GOAL_SCHEMA = 'cipher.goal/1';
 const LEDGER = () => homePath('state', 'goals.jsonl');
@@ -76,7 +80,7 @@ export function writeRoots() {
 
 /* ---------------- the store ---------------- */
 
-export function createGoal({ objective, acceptance = [], workspace = null, budget = {}, title = null, commands = [], verify = false, storage_approval = false } = {}) {
+export function createGoal({ objective, acceptance = [], workspace = null, budget = {}, title = null, commands = [], verify = false, storage_approval = false, operator_requested = false } = {}) {
   if (typeof objective !== 'string' || !objective.trim()) {
     const e = new Error('OBJECTIVE_REQUIRED'); e.code = 'OBJECTIVE_REQUIRED'; throw e;
   }
@@ -106,6 +110,10 @@ export function createGoal({ objective, acceptance = [], workspace = null, budge
     // `verify` on purpose: a request to verify code is not a storage-risk
     // decision, and must never be read as one.
     storage_approval: !!storage_approval,
+    // Proof that this goal came from an AUTHENTICATED OPERATOR request. The
+    // development-mission dispatcher requires it: a mission is never
+    // dispatched on the strength of a model's own wish to act.
+    operator_requested: !!operator_requested,
     workspace: workspace ? path.resolve(workspace) : null,
     status: 'open',
     created_at: now(),
@@ -245,6 +253,26 @@ export function evaluateAcceptance(goal, ctx) {
 }
 
 /* ---------------- acceptance: a criterion that RUNS the project ---------------- */
+
+/**
+ * Is this goal a DEVELOPMENT MISSION?
+ *
+ * Derived from the operator's OWN acceptance criteria, not from prose: a goal
+ * that asks for a workspace AND for a criterion that can only be judged by
+ * RUNNING something is a development mission. That is the objective the
+ * delegation lane exists for, and it is deterministic.
+ *
+ * MEASURED (2026-11-18): the Resident narrated four attempts of exactly such
+ * a goal and emitted no tool call at all. The Resident prompt says in binding
+ * terms that a multi-file project build is not its own work - it is a
+ * `delegate_create` mission. So the ORCHESTRATION LAYER dispatches it.
+ */
+const RUNNABLE_CRITERION = /^(?:the\s+)?(?:test|tests)\s+pass(?:es)?(?:\s*::|$)|^build\s+succeed(?:s)?(?:\s*::|$)|^command\s+passes:/i;
+
+export function isDevelopmentMission(goal) {
+  if (!goal || !goal.workspace) return false;
+  return (goal.acceptance || []).some((c) => RUNNABLE_CRITERION.test(String(c).trim()));
+}
 
 /**
  * THE GAP THIS CLOSES.
@@ -450,6 +478,42 @@ export async function evaluateAcceptanceAsync(goal, ctx) {
 
 /* ---------------- the loop ---------------- */
 
+/**
+ * The project identity and checkpoint for a goal's workspace.
+ *
+ * A goal is resumed across attempts and across sessions. The next attempt must
+ * know WHICH project it is in and what the last verified state was, and it must
+ * know it without the whole resident projection being carried to say it.
+ * Everything here is read from the workspace itself; nothing is remembered.
+ */
+export function projectIdentity(workspace) {
+  if (!workspace) return null;
+  const out = [];
+  const run = (args) => {
+    try {
+      return execFileSync('git', args, {
+        cwd: workspace, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeoutMs: 8000,
+      }).trim();
+    } catch { return null; }
+  };
+  const root = run(['rev-parse', '--show-toplevel']);
+  if (root) {
+    out.push(`project root : ${root}`);
+    const branch = run(['rev-parse', '--abbrev-ref', 'HEAD']);
+    if (branch) out.push(`branch       : ${branch}`);
+    const head = run(['rev-parse', 'HEAD']);
+    if (head) out.push(`checkpoint   : ${head.slice(0, 12)}`);
+    const status = run(['status', '--porcelain']);
+    if (status !== null) {
+      const changed = status ? status.split(/\r?\n/).filter(Boolean).length : 0;
+      out.push(`uncommitted  : ${changed} path(s) changed since the checkpoint`);
+    }
+  } else {
+    out.push(`project root : ${workspace} (not a git repository)`);
+  }
+  return out;
+}
+
 function buildAttemptMessage(goal, attempt, prior) {
   const lines = [];
   lines.push(`GOAL MODE - work the goal until it is met.`);
@@ -470,6 +534,26 @@ function buildAttemptMessage(goal, attempt, prior) {
     lines.push('');
     lines.push(`YOUR AUTHORISED WRITE ROOTS (you may write in these and nowhere else):`);
     for (const root of writeRoots()) lines.push(`  ${root}`);
+    // PROJECT IDENTITY AND CHECKPOINT. The goal is resumed across attempts and
+    // across sessions, so the next attempt must know which project it is in
+    // and what the last verified state was - without carrying the whole
+    // resident projection to say it.
+    const identity = projectIdentity(goal.workspace);
+    if (identity) {
+      lines.push('');
+      lines.push(`PROJECT IDENTITY AND CHECKPOINT:`);
+      for (const line of identity) lines.push(`  ${line}`);
+    }
+    // AUTHORITY BOUNDARIES for this mission, stated as facts about this goal.
+    lines.push('');
+    lines.push(`AUTHORITY BOUNDARIES FOR THIS MISSION:`);
+    lines.push(`  workspace scope : ${goal.workspace_scope || 'CIPHER_HOME_ISOLATED'}`);
+    lines.push(`  filesystem      : WORKSPACE_ONLY`);
+    lines.push(`  network         : NONE`);
+    lines.push(`  paid providers  : not permitted without an approved budget`);
+    lines.push(`  commands        : ${(goal.commands || []).length ? (goal.commands || []).join(' ; ') : '(none authorised)'}`);
+    lines.push('  A development mission is dispatched to an authorised specialist.');
+    lines.push('  You do not implement it with fs_write or terminal_execute yourself.');
   }
   if (goal.acceptance?.length) {
     lines.push('');
@@ -550,12 +634,133 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
     if (toolCalls >= budget.max_tool_calls) { goal.status = 'exhausted'; goal.stopped_reason = `tool-call budget reached (${budget.max_tool_calls})`; break; }
 
     const attempt = { n: steps + 1, at: now(), tool_calls: [], reply: '', checks: [], verdict: 'UNVERIFIED', summary: '' };
+
+    // A DEVELOPMENT MISSION is executed by a delegated implementation
+    // specialist, dispatched DETERMINISTICALLY at this orchestration layer.
+    //
+    // The Resident is the router and the conversation. Its own prompt says a
+    // multi-file project build is not its work. Measured over four attempts, it
+    // narrated the plan and emitted no tool call at all - so the mission never
+    // entered the delegation lane. Here it does, through the EXISTING broker.
+    //
+    // The dispatch is recorded on the attempt with the delegate identity, the
+    // process/session id, the model/provider route and the artifacts.
+    let dispatched = null;
+    if (isDevelopmentMission(goal)) {
+      dispatched = await dispatchDevelopmentMission({
+        objective: goal.objective,
+        projectRoot: goal.workspace,
+        acceptance: goal.acceptance,
+        commands: goal.commands || [],
+        operatorAuthenticated: goal.operator_requested === true,
+        timeoutMs: Math.max(60000, Math.min(600000, budget.max_ms - (Date.now() - started))),
+      });
+      attempt.dispatch = dispatched?.ok
+        ? {
+          ok: true,
+          delegate: dispatched.delegate,
+          status: dispatched.status,
+          dispatch_status: dispatched.dispatch_status,
+          cost: dispatched.cost ?? null,
+        }
+        : { ok: false, error: dispatched?.error || 'DISPATCH_FAILED', detail: dispatched?.detail || null };
+
+      if (!dispatched?.ok) {
+        // FAIL CLOSED. Without an authorised implementation specialist the
+        // mission cannot be performed, and pretending otherwise would be a
+        // claim about work nobody did.
+        attempt.verdict = 'NOT_MET';
+        attempt.summary = `the mission could not be dispatched: ${dispatched?.error || 'DISPATCH_FAILED'} ${dispatched?.detail || ''}`.trim();
+        goal.attempts.push(attempt);
+        steps += 1;
+        goal.status = 'exhausted';
+        goal.stopped_reason = attempt.summary;
+        saveGoal(goal);
+        if (onProgress) { try { onProgress(goal); } catch { /* progress must never break the loop */ } }
+        break;
+      }
+
+      // The criteria are judged IMMEDIATELY after the dispatch, before a
+      // Resident turn is spent. A Resident turn costs 14-126 s on this box and
+      // is only worth paying when the mission did not land.
+      const earlyChecks = await evaluateAcceptanceAsync(goal, {
+        workspace: goal.workspace,
+        reply: String(dispatched.result_text || ''),
+        toolCalls: [`delegate:${dispatched.delegate?.specialist || 'unknown'}`],
+        allowedCommands: goal.commands || [],
+        verify: goal.verify === true,
+        storageApproval: goal.storage_approval === true,
+      });
+      attempt.checks = earlyChecks;
+      const earlyAllVerified = earlyChecks.length > 0 && earlyChecks.every((c) => c.status === 'VERIFIED');
+      if (earlyAllVerified) {
+        attempt.verdict = 'MET';
+        attempt.summary = 'the delegated specialist produced a verified result';
+        goal.attempts.push(attempt);
+        steps += 1;
+        saveGoal(goal);
+        if (onProgress) { try { onProgress(goal); } catch { /* progress must never break the loop */ } }
+        goal.status = 'done';
+        goal.completed_at = now();
+        break;
+      }
+      // Not verified. The failure becomes the next attempt's context, and the
+      // Resident is asked to explain or correct it.
+      attempt.verdict = 'NOT_MET';
+      attempt.summary = earlyChecks
+        .filter((c) => c.status !== 'VERIFIED')
+        .map((c) => `${c.criterion} -> ${c.status}: ${c.detail}`)
+        .join('; ').slice(0, 600);
+    }
+
     const message = buildAttemptMessage(goal, attempt, goal.attempts);
 
     let out = null;
     try {
       const trace = new ExecutionTrace({ publish: () => {} });
-      out = await handleMessage(message, { executionTrace: trace });
+      // THE GOAL TURN IS LEAN. The legal capability universe with every
+      // description, the device state, the mesh state and the memory prose
+      // are irrelevant to a mission: the mission is dispatched to a specialist
+      // and judged by the exit code of a real test run. Carrying them cost
+      // 2,096-2,176 prompt tokens for a one-sentence goal and bought nothing.
+      // What the goal turn DOES keep is in the message above: the objective,
+      // the workspace, the write roots, the project identity and checkpoint,
+      // the authority boundaries, the acceptance criteria and the previous
+      // verified failures.
+      out = await handleMessage(message, {
+        executionTrace: trace,
+        // THE GOAL-SCOPED PROJECTION.
+        //
+        // A goal turn needs five things: the objective and its constraints,
+        // the project identity and checkpoint, the delegation contract, the
+        // authority boundaries, and the acceptance criteria plus the previous
+        // verified failures. Four of the five are in the MESSAGE above.
+        //
+        // What it does NOT need is the whole resident projection: the machine
+        // state, the mesh state, the mission state, the capability census, the
+        // authority dump and the durable memory prose. Those are for a turn
+        // that is asking about the machine.
+        //
+        // MEASURED (2026-11-18): the full projection body was 15,925 chars
+        // and the legal tool universe 5,382 - 21,356 chars of prompt for a
+        // one-sentence goal. The `lean` flag alone saved only 1,140 chars,
+        // because the bulk is the projection BODY and the tool universe, not
+        // the tool descriptions.
+        //
+        // The legal universe is deliberately NOT narrowed: `opts.legalTools`
+        // falls back to the full list, so the resident's AUTHORITY is
+        // unchanged. Only what is SHOWN is smaller. A tool the operator names
+        // exactly is still legal (the truth-precedence rule says so).
+        projection: buildResidentProjection({
+          minimal: true,
+          runtimeIdentity: {
+            name: 'Cipher',
+            actor: 'cipher-resident',
+            model: 'the certified resident',
+            engine_build: CERTIFIED_BUILD_ID,
+          },
+        }),
+      });
     } catch (e) {
       attempt.verdict = 'ERROR';
       attempt.summary = `the turn failed: ${String(e?.message || e).slice(0, 200)}`;

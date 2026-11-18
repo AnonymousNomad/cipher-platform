@@ -484,6 +484,10 @@ async function api(req, res, url) {
           commands: Array.isArray(body?.commands) ? body.commands : [],
           verify: body?.verify === true,
           storage_approval: body?.storage_approval === true,
+          // This route is the AUTHENTICATED operator workflow (opBody calls
+          // requireOperator), so the goal carries the proof a development
+          // mission needs before anything is dispatched on its behalf.
+          operator_requested: true,
         });
         bus.publish({ type: 'goal', goal_id: goal.id, phase: 'created', objective: goal.objective });
         return sendJson(res, 201, { goal });

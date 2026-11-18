@@ -192,6 +192,43 @@ function registeredProjectRootState(projectRoot) {
   return { requested: target, allowed: true, scope: 'REGISTERED_PROJECT', project: match.path, project_name: match.name };
 }
 
+/**
+ * The files the specialist produced, with their sizes and digests.
+ *
+ * This is the EVIDENCE side of the receipt: the objective and the reply say
+ * what the specialist CLAIMED, and this says what is on disk. It is read from
+ * the mission workspace only - never from anywhere else - and it is bounded so
+ * a large workspace cannot bloat the journal.
+ */
+function collectArtifacts(workspace, { maxFiles = 200 } = {}) {
+  const out = [];
+  if (!workspace) return out;
+  let root;
+  try { root = path.resolve(workspace); } catch { return out; }
+  const walk = (dir, depth) => {
+    if (depth > 6 || out.length >= maxFiles) return;
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      if (out.length >= maxFiles) return;
+      if (e.name === 'node_modules' || e.name === '.git') continue;
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) { walk(p, depth + 1); continue; }
+      try {
+        const st = fs.statSync(p);
+        out.push({
+          path: path.relative(root, p),
+          bytes: st.size,
+          sha256: crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'),
+        });
+      } catch { /* a file that cannot be read is simply not claimed */ }
+    }
+  };
+  walk(root, 0);
+  out.sort((a, b) => a.path.localeCompare(b.path));
+  return out;
+}
+
 export async function list() {
   ensureDir();
   let names = [];
@@ -547,7 +584,17 @@ async function startDispatch(id, localInput = {}) {
         return;
       }
       if (ev.type === 'usage') {
-        t.usage = { tokens: ev.tokens || null, cost: ev.cost ?? null, reason: ev.reason || null };
+        // The cost is ACCUMULATED. The adapter emits one usage event per step,
+        // and keeping only the last one reported a per-step figure where a
+        // total was meant - so "the delegate cost nothing" was not provable
+        // from the journal, only from a lucky reading.
+        const priorCost = Number(t.usage?.cost ?? 0) || 0;
+        const stepCost = Number(ev.cost ?? 0) || 0;
+        t.usage = {
+          tokens: ev.tokens || null,
+          cost: priorCost + stepCost,
+          reason: ev.reason || null,
+        };
         writeTask(t);
         return;
       }
@@ -586,6 +633,15 @@ async function startDispatch(id, localInput = {}) {
           attribution: t.attribution,
           note: 'The result is specialist-authored. The Resident orchestrated the child task; it did not author the result.',
         };
+        // WHAT WAS PRODUCED, and WHAT IT COST.
+        //
+        // MEASURED (2026-11-18): the journal recorded the delegate identity,
+        // the session id, the pid, the model route and the usage, but NOT the
+        // files the specialist actually changed and NOT the total cost. A
+        // receipt that cannot name what was produced, or what it cost,
+        // cannot be audited or reproduced.
+        t.artifacts = collectArtifacts(t.workspace);
+        t.cost = t.usage?.cost ?? null;
         addHistory(t, cancelled ? 'CANCELLED' : 'COMPLETED', { exit_code: ev.exit_code, result_bytes: text.length });
         active.delete(id);
         writeTask(t);
