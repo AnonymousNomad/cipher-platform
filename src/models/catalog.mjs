@@ -210,6 +210,29 @@ export const CATALOG = [
     expected: { model_sha256: null, template_sha256: null, runtime_sha256: null, build_info: null },
     acquisition_note: 'License-clean candidate. Not installed; acquisition requires explicit approval. Not automatically downloaded.',
   },
+  {
+    id: 'lfm3-omni-2b-q4_k_m',
+    family: 'LFM3',
+    display: 'LFM3 Omni 2B Q4_K_M (vision+audio input; mmproj downloaded)',
+    filename_pattern: /lfm3[-_. ]?omni[-_. ]?2b.*q4_k_m.*\.gguf$/i,
+    filename: 'LFM3-Omni-2B-Q4_K_M.gguf',
+    expected_bytes: 1099630080,
+    // Qualified 2026-11-19 (records/LFM3_OMNI2B_QUALIFICATION-20261119.md):
+    // download byte-exact vs HF LFS pointer, metadata probe accepted by the
+    // Covert inspector (lfm3, 24 layers, 287 tensors), isolated-instance READY
+    // in 3.6 s on the certified binary, real inference verified (OMNI_OK,
+    // ttft 388.8 ms, 7.78 tok/s CPU placement). Vision input requires runtime
+    // --mmproj support (pending runtime engineering); text serving is live.
+    runtime: 'covert-engine',
+    license: LICENSE.LFM_OPEN_1_0,
+    resource: { model_bytes: 1099630080, kv_bytes: 201326592, reserve_bytes: 1073741824, recommended_ram_mb: 4096 },
+    expected: {
+      model_sha256: '9f8d30e9d4fd7a9349d586e077988229b3ca0a0e4ad730897563d1eccc9893e2',
+      template_sha256: null,
+      runtime_sha256: null,
+      build_info: 'b11946-8ca4060b7',
+    },
+  },
 ];
 
 export function catalogForPath(file) {
