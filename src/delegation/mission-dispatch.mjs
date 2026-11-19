@@ -48,7 +48,8 @@
 //     its tests on degraded media still has to say so explicitly.
 
 import * as delegation from './broker.mjs';
-import * as adapter from './opencode-adapter.mjs';
+// The route layer owns the answer to "which adapter runs this specialist".
+import * as adapter from './specialist-adapter.mjs';
 
 export const MISSION_SCHEMA = 'cipher-mission-dispatch/1';
 
@@ -80,6 +81,15 @@ export async function selectImplementationSpecialist({ preferred = null } = {}) 
     const id = String(r.specialist || '').toLowerCase();
     const model = r.model || adapter.modelFor(id);
     if (!model) { rejected.push({ specialist: id, reason: 'NO_BUDGETED_MODEL' }); continue; }
+    // A route that has a model and can run is not automatically an implementation
+    // specialist. The resident's model is PUBLISHED (its tier is qualified and the
+    // engine is reachable) yet implementation:false - measured to write unbalanced
+    // code it cannot repair. Dispatching a development mission to it sends it to
+    // the planner, so reject it on that fact before any PUBLISHED selection.
+    if (r.implementation === false) {
+      rejected.push({ specialist: id, reason: 'RESIDENT_NOT_IMPLEMENTATION_SPECIALIST' });
+      continue;
+    }
     const avail = adapter.routeAvailability(model);
     if (avail.state === 'PUBLISHED') {
       return { ok: true, specialist: id, model, route: r, rejected };

@@ -83,6 +83,19 @@ test('MISSION: the adapter reports the truth about its routes', () => {
   assert.equal(adapter.routeAvailability('').state, 'UNMAPPED');
 });
 
+test('MISSION: the resident is never selected as an implementation specialist', async () => {
+  // The resident tier is PUBLISHED-capable (qualified, on this machine) yet
+  // implementation:false - measured to write unbalanced code it cannot repair.
+  // The selector must reject it as not an implementation specialist and never
+  // choose it, whatever the engine/registry state is. `implementation` is a
+  // static tier fact, so this assertion is deterministic.
+  const r = await dispatch.selectImplementationSpecialist({});
+  const resident = (r.rejected || []).find((x) => x.specialist === 'cipher');
+  assert.ok(resident, 'the resident must be present in the rejected list');
+  assert.equal(resident.reason, 'RESIDENT_NOT_IMPLEMENTATION_SPECIALIST');
+  if (r.ok) assert.notEqual(r.specialist, 'cipher', 'the resident must never be selected to implement a mission');
+});
+
 test('MISSION: a cancelled mission records CANCELLED and a retry gets a NEW delegate', async () => {
   const ws = fixture('cancel');
   const created = await delegation.create({

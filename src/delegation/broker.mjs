@@ -4,7 +4,9 @@ import crypto from 'node:crypto';
 import { CIPHER_HOME, CIPHER_MISSION_ROOT } from '../config.mjs';
 import { meshState } from '../workstation/v0/mesh.mjs';
 import { storageHealth } from '../workstation/v0/storage.mjs';
-import * as adapter from './opencode-adapter.mjs';
+// ONE SPECIALIST CONTRACT, TWO KINDS OF SPECIALIST. The route layer decides
+// which adapter owns an id; the broker never reaches past it.
+import * as adapter from './specialist-adapter.mjs';
 import {
   buildLocalProjectEvidence,
   isLocalHelper,
@@ -58,7 +60,7 @@ function addHistory(task, event, detail = null) {
   task.history = task.history.slice(-40);
 }
 
-function adapterState(specialist = null) {
+async function adapterState(specialist = null) {
   if (specialist && isLocalHelper(specialist)) {
     return {
       available: true,
@@ -66,25 +68,17 @@ function adapterState(specialist = null) {
       model: null,
       model_policy: 'CURRENT_CERTIFIED_RESIDENT_MODEL',
       provider: 'covert-engine',
+      kind: 'local-resident',
       fresh_context: true,
       separate_model: false,
       tools: 'NONE',
       reason: 'LOCAL_RESIDENT_CONTEXT_ADAPTER',
     };
   }
-  const st = adapter.status();
-  const model = specialist ? adapter.modelFor(specialist) : null;
-  return {
-    ...st,
-    specialist,
-    model,
-    available: Boolean(st.available && (!specialist || model)),
-    reason: !st.available
-      ? st.reason
-      : specialist && !model
-        ? `NO_BUDGETED_MODEL_FOR_SPECIALIST:${specialist}`
-        : 'NEW_SESSION_ADAPTER_AVAILABLE',
-  };
+  // THE ROUTE LAYER ANSWERS, NOT THE BROKER. A Claw route is available only
+  // when its tier is qualified AND the certified engine is reachable; an
+  // external route is available only when its model route is still published.
+  return adapter.routeState(specialist);
 }
 
 async function specialistCatalog() {
@@ -105,7 +99,31 @@ async function specialistCatalog() {
   }));
   const workerIds = new Set(workerCatalog.map((entry) => entry.id.toLowerCase()));
   const localCatalog = localHelperRoles().filter((entry) => !workerIds.has(entry.id.toLowerCase()));
-  return [...localCatalog, ...workerCatalog];
+  // THE CLAW IS IN THE CATALOG. A specialist that cannot be created is not a
+  // route, however well the adapter describes it. The tiers are read from the
+  // route layer so an unqualified tier is present and explicit, never absent.
+  const clawCatalog = adapter.claw.clawSpecialistIds()
+    .filter((id) => !workerIds.has(id.toLowerCase()))
+    .map((id) => {
+      const tier = adapter.claw.tierFor(id);
+      return {
+        id,
+        display_name: tier?.label || id,
+        status: tier?.qualified ? 'QUALIFIED' : 'NOT_QUALIFIED',
+        mesh_online: false,
+        independent_session_adapter: true,
+        model_route: tier?.model || null,
+        fresh_session: true,
+        session_reuse: 'FORBIDDEN',
+        execution: 'CIPHER_CLAW_LOCAL_TOOL_LOOP',
+        tools: 'WORKSPACE_SCOPED_OPERATOR_APPROVED',
+        egress: tier?.egress || 'NONE',
+        qualification: tier?.qualified ? 'QUALIFIED' : 'NOT_QUALIFIED',
+        qualification_reason: tier?.reason || null,
+        note: 'Cipher Claw runs on Cipher\'s own model through the certified local engine. No external CLI, no inference egress, no child process to leak.',
+      };
+    });
+  return [...localCatalog, ...clawCatalog, ...workerCatalog];
 }
 
 export function missionRootAdmission(projection, target, { minFreeBytes = MISSION_MIN_FREE_BYTES } = {}) {
@@ -352,10 +370,9 @@ function reconcileLocalTask(task) {
 }
 
 export async function summary() {
-  const l = await list();
+  const [l, adapterStatus, adapters] = await Promise.all([list(), adapter.status(), adapter.routes()]);
   const counts = {};
   for (const t of l.tasks) counts[t.status] = (counts[t.status] || 0) + 1;
-  const adapters = ['glm-zcode', 'deepseek', 'minimax'].map((id) => adapterState(id));
   return {
     availability: 'AVAILABLE',
     count: l.count,
@@ -363,12 +380,15 @@ export async function summary() {
     active_sessions: active.size,
     recent: l.tasks.slice(0, 5).map((t) => ({ id: t.id, status: t.status, specialist: t.specialist?.id ?? null, objective: String(t.objective || '').slice(0, 120), dispatch_status: t.dispatch_status, session_id: t.session_id ?? null })),
     adapter: {
-      available: adapter.status().available,
-      executable: adapter.status().executable,
+      available: adapterStatus.available,
+      executable: adapterStatus.opencode?.executable || null,
       independent_session: true,
       resume_existing_session: false,
+      reason: adapterStatus.reason,
+      claw: adapterStatus.claw,
+      external: adapterStatus.opencode,
       routes: adapters,
-      law: 'OpenCode child tasks use a new process/session. Their directory is a working directory, not an OS sandbox; review permissions before dispatch.',
+      law: 'A Cipher Claw task runs on THIS machine through the certified local engine: no inference egress, no external CLI, no child process to leak. An external CLI task uses a new process/session and its model request DOES reach a provider; its directory is a working directory, not an OS sandbox. The two are never confused in the journal.',
     },
     local_helpers: localHelperRoles().map((role) => ({
       id: role.id,
@@ -403,7 +423,7 @@ async function startLocalDispatch(id, { context = '', readEvidence = null, runHe
   active.set(id, run);
   task.status = 'RUNNING';
   task.dispatch_status = 'LOCAL_RESIDENT_CONTEXT_RUNNING';
-  task.adapter = adapterState(task.specialist?.id);
+  task.adapter = await adapterState(task.specialist?.id);
   addHistory(task, 'LOCAL_CONTEXT_STARTED', { role: task.specialist?.id, tools: 'NONE' });
   writeTask(task);
 
@@ -539,7 +559,7 @@ async function startDispatch(id, localInput = {}) {
     await startLocalDispatch(id, localInput);
     return;
   }
-  const st = adapterState(task.specialist?.id);
+  const st = await adapterState(task.specialist?.id);
   if (!st.available) {
     task.status = 'PENDING';
     task.dispatch_status = 'PENDING_NO_INDEPENDENT_ADAPTER';
@@ -561,9 +581,9 @@ async function startDispatch(id, localInput = {}) {
     return;
   }
   task.status = 'DISPATCHING';
-  task.dispatch_status = 'STARTING_INDEPENDENT_SESSION';
+  task.dispatch_status = st.kind === 'cipher-claw' ? 'STARTING_CLAW_SESSION' : 'STARTING_INDEPENDENT_SESSION';
   task.adapter = st;
-  addHistory(task, 'DISPATCH_START', { model: st.model, workspace: task.workspace });
+  addHistory(task, 'DISPATCH_START', { model: st.model, workspace: task.workspace, kind: st.kind || 'opencode', egress: st.inference || null });
   writeTask(task);
 
   const handle = adapter.spawnTask({
@@ -575,8 +595,8 @@ async function startDispatch(id, localInput = {}) {
         t.session_id = ev.session_id;
         t.acknowledged_at = now();
         t.status = 'RUNNING';
-        t.dispatch_status = 'SESSION_ACKNOWLEDGED';
-        addHistory(t, 'SESSION_ACKNOWLEDGED', { session_id: ev.session_id, model: st.model });
+        t.dispatch_status = st.kind === 'cipher-claw' ? 'CLAW_SESSION_ACKNOWLEDGED' : 'SESSION_ACKNOWLEDGED';
+        addHistory(t, 'SESSION_ACKNOWLEDGED', { session_id: ev.session_id, model: st.model, kind: st.kind || 'opencode' });
         writeTask(t);
         return;
       }
@@ -651,6 +671,25 @@ async function startDispatch(id, localInput = {}) {
       }
     },
   });
+  // A CLAW TASK HAS NO PID, AND THAT IS NOT A FAILURE.
+  //
+  // The Claw is an in-process loop, so `pid` is null by design. Treating a
+  // null pid as SPAWN_FAILED was right for a CLI child and wrong for this one;
+  // the run is identified by its task id and stopped through its controller.
+  if (handle.kind === 'cipher-claw') {
+    if (!handle.controller) {
+      task.status = 'FAILED';
+      task.dispatch_status = 'SPAWN_FAILED';
+      addHistory(task, 'SPAWN_FAILED', { model: st.model, kind: handle.kind, reason: 'CLAW_CONTROLLER_MISSING' });
+      writeTask(task);
+      return;
+    }
+    active.set(id, { pid: null, child: null, model: handle.model, controller: handle.controller, kind: handle.kind, specialist: task.specialist?.id ?? null });
+    task.model = handle.model;
+    task.dispatch_status = 'CLAW_SESSION_STARTING';
+    writeTask(task);
+    return;
+  }
   if (!handle.pid) {
     task.status = 'FAILED';
     task.dispatch_status = 'SPAWN_FAILED';
@@ -658,7 +697,7 @@ async function startDispatch(id, localInput = {}) {
     writeTask(task);
     return;
   }
-  active.set(id, { pid: handle.pid, child: handle.child, model: handle.model });
+  active.set(id, { pid: handle.pid, child: handle.child, model: handle.model, kind: 'opencode' });
   task.pid = handle.pid;
   task.model = handle.model;
   task.dispatch_status = 'SESSION_STARTING';
@@ -760,7 +799,7 @@ export async function create({
   const id = `child-${crypto.randomUUID()}`;
   const workspace = localHelper ? null : (root.requested || path.join(WORKSPACE_ROOT, id));
   if (!localHelper && !root.requested) fs.mkdirSync(workspace, { recursive: true });
-  const adapterStatus = adapterState(selected.id);
+  const adapterStatus = await adapterState(selected.id);
   // CipherHome-isolated child workspaces get a narrow, pre-authorized tool
   // policy so a Resident-created task can read/write its own mission files
   // without an interactive permission prompt. Registered projects outside
@@ -780,6 +819,9 @@ export async function create({
         // prohibited. A receipt that says "network: NONE" and nothing else
         // reads as offline execution, which it is not.
         inference_egress: adapter.providerFor(selected.model_route || adapter.modelFor(selected.id)) || null,
+        // `inference_egress: null` means LOCAL, and the record says so in
+        // words as well: a null alone can be read as "unknown".
+        inference: adapter.kindFor(selected.id) === 'cipher-claw' ? 'LOCAL_ENGINE_NO_EGRESS' : 'EXTERNAL_PROVIDER_EGRESS',
         prohibited_destinations: 'every external destination except the authorised inference provider named in inference_egress',
         ...permissions,
       };
@@ -874,11 +916,16 @@ export async function cancel(id, reason = 'operator_cancelled') {
   }
   const running = active.get(id);
   if (running?.kind === 'local-resident') running.controller?.abort(new Error('local helper cancelled'));
-  else if (running?.pid) adapter.cancel(running.pid);
+  // THE CLAW IS STOPPED THROUGH ITS OWN CONTROLLER. It has no pid, so a
+  // pid-only cancel would return "ok" and leave the loop running - and a run
+  // that keeps going after a cancel is exactly how a cancelled task ends up
+  // reporting COMPLETE.
+  else if (running?.kind === 'cipher-claw') adapter.cancel(id, running);
+  else if (running?.pid) adapter.cancel(id, running);
   task.status = 'CANCELLED';
   task.dispatch_status = 'CANCELLED';
   task.cancelled_at = now();
-  addHistory(task, 'CANCELLED', { reason: String(reason || 'operator_cancelled'), pid: running?.pid ?? null });
+  addHistory(task, 'CANCELLED', { reason: String(reason || 'operator_cancelled'), pid: running?.pid ?? null, kind: running?.kind ?? null, session_id: task.session_id ?? null });
   writeTask(task);
   return { ok: true, task };
 }
