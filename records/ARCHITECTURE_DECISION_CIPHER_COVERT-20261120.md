@@ -1,7 +1,7 @@
-# ARCHITECTURE DECISION — CIPHER / COVERT CODER RELATIONSHIP (2026-11-20)
+# ARCHITECTURE DECISION - CIPHER / COVERT CODER RELATIONSHIP (2026-11-20)
 
 **Decision authority:** the operator (decision document received and accepted into the record).
-**Status:** direction approved conceptually. Cipher's release completion (L3 → suite → L4) is the immediate priority. No Covert modifications or integration work until release gates pass AND the operator explicitly authorizes the next phase.
+**Status:** direction approved conceptually. Cipher's release completion (L3 -> suite -> L4) is the immediate priority. No Covert modifications or integration work until release gates pass AND the operator explicitly authorizes the next phase.
 
 ---
 
@@ -13,11 +13,11 @@
 4. Covert capabilities will eventually be exposed to Cipher through **controlled interfaces and explicit contracts**.
 5. Cipher's existing intelligence, orchestration, memory and product authority remain **intact**.
 
-Immediate priority: **finish Cipher** — L3 scenarios, release suite, L4 gates, then North Phase B + mesh design per the existing plan. Post-release: the workstation vertical per the approved three-phase sequence (surface cohabitation → selective LSP/DAP/Monaco → separate governance decision), with authority boundaries preserved and subsystem source/runtime status confirmed before any reuse.
+Immediate priority: **finish Cipher** - L3 scenarios, release suite, L4 gates, then North Phase B + mesh design per the existing plan. Post-release: the workstation vertical per the approved three-phase sequence (surface cohabitation -> selective LSP/DAP/Monaco -> separate governance decision), with authority boundaries preserved and subsystem source/runtime status confirmed before any reuse.
 
 ---
 
-## EVIDENCE CLASSIFICATION — every claim in the assessment, tagged
+## EVIDENCE CLASSIFICATION - every claim in the assessment, tagged
 
 Classification levels: **OPERATIONAL** (implemented + wired + test-verified live) / **SOURCE-PRESENT** (real code, not live-verified this session) / **DOCUMENTED** (record exists; not independently verified) / **EXPERIMENTAL** / **UNVERIFIED**.
 
@@ -54,18 +54,18 @@ Classification levels: **OPERATIONAL** (implemented + wired + test-verified live
 | Reasoning streaming | OPERATIONAL | SSE-verified live + 5-PNG UI proof + 15/15 chain test |
 | Catalog/roster | OPERATIONAL | 8 entries incl. 2 qualified+admitted models (live load-qual evidence) |
 | Memory/continuity | OPERATIONAL | CipherHome + ledger + projections |
-| Veritas bridge to Covert | **OPERATIONAL — SUBSTANTIATED 2026-11-20** | see below |
+| Veritas bridge to Covert | **OPERATIONAL - SUBSTANTIATED 2026-11-20** | see below |
 | Workstation authority (Covert ECDSA) | NOT part of Cipher (boundary preserved) | decision item 5 |
 
-### The Veritas bridge — substantiated at three levels (the operator's specific ask)
-1. **Adapter source** (read this session): `E:\pc-manager\src\covert\veritas-bridge.mjs` — read-only service-boundary adapter; imports ONLY the pure evidence evaluator; fail-closed on missing tree (COVERT_VERITAS_UNAVAILABLE), contract mismatch (evaluator exports), or import failure; never becomes a passing claim by itself.
-2. **Target module** (read this session): `E:\covert-nightshift-integration\harness\veritas.mjs` (3,508 B) — exports `THRESHOLDS` (:1), `evaluateVeritas` (:33), `evaluateExecution` (:51) — the exact contract the bridge requires.
+### The Veritas bridge - substantiated at three levels (the operator's specific ask)
+1. **Adapter source** (read this session): `E:\pc-manager\src\covert\veritas-bridge.mjs` - read-only service-boundary adapter; imports ONLY the pure evidence evaluator; fail-closed on missing tree (COVERT_VERITAS_UNAVAILABLE), contract mismatch (evaluator exports), or import failure; never becomes a passing claim by itself.
+2. **Target module** (read this session): `E:\covert-nightshift-integration\harness\veritas.mjs` (3,508 B) - exports `THRESHOLDS` (:1), `evaluateVeritas` (:33), `evaluateExecution` (:51) - the exact contract the bridge requires.
 3. **Wiring** (read this session): imported at `src/workstation/index.mjs:41`, invoked at `:677` (`attachCovertVeritas(name, result)`).
-4. **Live test** (run this session): `tests/claim-verification.test.mjs` — **15/15 pass, 636 ms**.
-5. **Classification:** the BRIDGE is OPERATIONAL (tested live). The Veritas EVALUATOR it imports is SOURCE-PRESENT in the nightshift clone (not live-executed against real builds this session — its own tests live in that repo).
+4. **Live test** (run this session): `tests/claim-verification.test.mjs` - **15/15 pass, 636 ms**.
+5. **Classification:** the BRIDGE is OPERATIONAL (tested live). The Veritas EVALUATOR it imports is SOURCE-PRESENT in the nightshift clone (not live-executed against real builds this session - its own tests live in that repo).
 
 ### Genealogy (DOCUMENTED, verified this session)
-Two generations of one platform, separate histories: Covert Coder (parent workbench, 892 commits, github.com/AnonymousNomad/covert-coder) → Cipher (pc-manager, `cipher`, downstream consumer of the Covert Engine). `CIPHER-QUALITY-GATE-2026-10-30.md` in the Covert repo audited Cipher's 69/160 duplicate-answer defect (40 canned routed + 25 resident failure strings = 94.2%) with fixes "delivered as proposals only" — those proposals have since been implemented in pc-manager. `E:\covert-nightshift-integration` = same-family clone on an earlier fork (Nov 6).
+Two generations of one platform, separate histories: Covert Coder (parent workbench, 892 commits, github.com/AnonymousNomad/covert-coder) -> Cipher (pc-manager, `cipher`, downstream consumer of the Covert Engine). `CIPHER-QUALITY-GATE-2026-10-30.md` in the Covert repo audited Cipher's 69/160 duplicate-answer defect (40 canned routed + 25 resident failure strings = 94.2%) with fixes "delivered as proposals only" - those proposals have since been implemented in pc-manager. `E:\covert-nightshift-integration` = same-family clone on an earlier fork (Nov 6).
 
 ---
 
@@ -74,5 +74,5 @@ Phase 1: Desktop work-surface cohabitation. Phase 2: Selective LSP/DAP and Monac
 
 ## DISPOSITIONS
 - Covert assessment + this record: archived (this file + COVERT_CODER_INTEGRATION_ASSESSMENT-20261120.md). DeepSeek v0.2 directive: issued separately (companion tablet).
-- Q-27 (Discord bridge, stray-session additive): KEEP DORMANT (enabled:false, no credential exposure, not wired) — quarantine only on operator word.
+- Q-27 (Discord bridge, stray-session additive): KEEP DORMANT (enabled:false, no credential exposure, not wired) - quarantine only on operator word.
 - Covert integration work: NOT STARTED until release gates + explicit authorization.
