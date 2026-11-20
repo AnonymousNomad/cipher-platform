@@ -656,6 +656,24 @@ html,body{height:100%;overflow:hidden}
   const pc = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
   const tok = () => { try { return localStorage.getItem(TKEY) || ''; } catch { return ''; } };
   let localOnly = true;
+  let claimed = false;
+
+  // PAIRING FROM THE PC's QR: MainActivity deep-links here with
+  // #pair=<addr>|<token> after the tablet camera scans the PC screen. The
+  // credential lands in this app's own storage and the URL is scrubbed.
+  function claimPair(){
+    const m = (location.hash || '').match(/#pair=(.+)$/);
+    if (!m) return false;
+    const sep = m[1].indexOf('|');
+    if (sep < 0) return false;
+    const addr = m[1].slice(0, sep), tk = m[1].slice(sep + 1);
+    if (!/^https?:\/\//.test(addr) || !/^[A-Za-z0-9]{40,}$/.test(tk)) return false;
+    try { localStorage.setItem(KEY, addr); localStorage.setItem(TKEY, tk); } catch {}
+    history.replaceState(null, '', location.pathname); // scrub the secret from the URL
+    claimed = true;
+    return true;
+  }
+
   function workState(html, cls){ const el = document.getElementById('workstate'); if (el){ el.className = 'workstate' + (cls ? ' ' + cls : ''); el.textContent = html; } }
   function wireWork(){
     const pair = document.getElementById('pcpair');
@@ -683,10 +701,15 @@ html,body{height:100%;overflow:hidden}
     const msg = ((input && input.value) || '').trim();
     if (!msg) return;
     if (input) input.value = '';
-    if (localOnly) { workState('LOCAL ONLY is ON - nothing left this tablet. Toggle it off (assistant tab) to allow the PC link.', 'err'); return; }
-    if (!pc() || !tok()) { workState('PC NOT PAIRED - fill the address and token above. Nothing was sent.', 'err'); return; }
+    // LOCAL ONLY means nothing leaves the tablet - but a 127.0.0.1 address is
+    // the USB cable itself (adb forward maps the tablet's loopback to the
+    // PC's daemon), so a cable pairing stays allowed. LAN addresses wait for
+    // the operator to flip the switch.
+    const isLoopback = /^https?:\/\/127\.0\.0\.1[:/]/.test(pc());
+    if (localOnly && !isLoopback) { workState('LOCAL ONLY is ON - LAN addresses are refused. USB-cable pairing (127.0.0.1) is still local; flip LOCAL ONLY off for a LAN address.', 'err'); return; }
+    if (!pc() || !tok()) { workState('PC NOT PAIRED - scan the QR shown on the PC (Cipher / Pair a device). Nothing was sent.', 'err'); return; }
     row('op', 'YOU · THIS TABLET', msg);
-    workState('Sending to ' + pc().replace(/^https?:\/\//,'') + ' ...');
+    workState('Sending to ' + pc().replace(/^https?:\/\//,'') + (isLoopback ? ' (USB cable)' : '') + ' ...');
     try {
       const s = await fetch(pc() + '/api/session/start', { method:'POST', headers:{Authorization:'Bearer ' + tok(), 'Content-Type':'application/json'}, body:'{}' });
       if (!s.ok) throw new Error('session HTTP ' + s.status);
@@ -695,7 +718,7 @@ html,body{height:100%;overflow:hidden}
       const j = await c.json().catch(() => null);
       const reply = j && (j.reply || (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content));
       if (!c.ok || !reply) throw new Error('chat HTTP ' + c.status);
-      row('pc', 'PC · LAPTOP MODELS · LAN TUNNEL', String(reply));
+      row('pc', 'PC · LAPTOP MODELS · ' + (isLoopback ? 'USB CABLE' : 'LAN'), String(reply));
       workState('ANSWERED by the paired PC.', 'ok');
     } catch (e) {
       row('pc', 'UNREACHABLE', 'The paired PC did not answer (' + String(e.message || e).slice(0, 80) + '). Nothing was sent anywhere else.');
@@ -707,9 +730,17 @@ html,body{height:100%;overflow:hidden}
     if (!msg) return;
     if (input) input.value = '';
     addNote('NOTE', msg.slice(0, 60));
-    await sendWork({ value: msg });
+    const pairedNow = Boolean(pc() && tok());
+    if (pairedNow && (!localOnly || /^https?:\/\/127\.0\.0\.1[:/]/.test(pc()))) {
+      await sendWork({ value: msg });
+      const ans = document.querySelector('.device[data-dev="assistant"] .answer');
+      if (ans) ans.innerHTML = '<div class="txt" style="color:var(--ok)">Sent to the paired PC over the cable - its answer is on the WORK tab.</div>';
+      return;
+    }
     const ans = document.querySelector('.device[data-dev="assistant"] .answer');
-    if (ans && localOnly) ans.innerHTML = '<div class="txt" style="color:var(--unverified)">LOCAL ONLY is ON - your note was kept on this tablet. Turn LOCAL ONLY off (it is below) to let the paired PC answer.</div>';
+    if (ans) ans.innerHTML = pairedNow
+      ? '<div class="txt" style="color:var(--unverified)">LOCAL ONLY is ON and the PC address is not the USB cable - your note was kept on this tablet.</div>'
+      : '<div class="txt" style="color:var(--unverified)">No PC paired yet - your note was kept on this tablet. Scan the QR on the PC (Cipher / Pair a device) to pair.</div>';
   }
 
   // ---------- LOCAL ONLY: a real gate, not a drawn switch ----------
@@ -727,6 +758,16 @@ html,body{height:100%;overflow:hidden}
   window.addEventListener('DOMContentLoaded', () => {
     fit(); clock(); markBattery(); battery(); honest(); renderRecents();
     wireModes(); wireAssistant(); wireWork(); wireLocalOnly();
+    if (claimPair()) {
+      const addr = pc().replace(/^https?:\/\//, '');
+      const over = /^https?:\/\/127\.0\.0\.1[:/]/.test(pc()) ? 'over the USB cable' : 'over LAN';
+      workState('PAIRED from the PC\'s QR code - ' + addr + ' ' + over + '. The credential stays on this tablet.', 'ok');
+      toast('PAIRED to ' + addr + ' ' + over + ' - nothing was typed.');
+    } else if (pc() && tok()) {
+      const addr = pc().replace(/^https?:\/\//, '');
+      const over = /^https?:\/\/127\.0\.0\.1[:/]/.test(pc()) ? 'over the USB cable' : 'over LAN';
+      workState('PAIRED to ' + addr + ' ' + over + '.', 'ok');
+    }
     setInterval(clock, 15000);
     setInterval(renderRecents, 20000);
   });
