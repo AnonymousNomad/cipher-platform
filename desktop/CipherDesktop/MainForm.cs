@@ -40,10 +40,14 @@ internal sealed class MainForm : Form
     private bool _restoring = true;
     private DateTime _suppressMinimizeUntil = DateTime.UtcNow.AddSeconds(5);
     private bool? _wasReady;
+    // Set when the startup wait expired and the retry overlay is up; the
+    // monitor loop self-heals from it when the service becomes reachable.
+    private bool _awaitingRetry;
 
     public MainForm()
     {
         _settings = CipherSettings.Load();
+        BindOperatorCredential();
 
         Text = "Cipher";
         StartPosition = FormStartPosition.CenterScreen;
@@ -224,6 +228,29 @@ internal sealed class MainForm : Form
         _tray.DoubleClick += (_, _) => ShowFromTray();
     }
 
+    // The transport gates every /api route behind the native bearer (the
+    // 2026-11-16 hardening). The shell is the operator's own desktop process,
+    // so it reads the SAME operator token file the daemon does and presents
+    // it on every health/API probe. Without this the shell's BackendUpAsync
+    // could never return true and the "not answering" overlay was terminal.
+    private void BindOperatorCredential()
+    {
+        try
+        {
+            var tokenPath = Path.Combine(_settings.CipherHome, "state", "http-auth", "operator.token");
+            if (!File.Exists(tokenPath)) return;
+            var token = File.ReadAllText(tokenPath).Trim();
+            if (token.Length < 40) return;
+            _http.DefaultRequestHeaders.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+        }
+        catch
+        {
+            // No readable credential: the probes fail honestly and the retry
+            // overlay says so. Nothing is invented.
+        }
+    }
+
     private async Task InitializeAsync()
     {
         if (_initializing) return;
@@ -241,8 +268,13 @@ internal sealed class MainForm : Form
                     $"The local service did not start. Check {Path.Combine(_settings.CipherHome, "state")} and retry.",
                     true);
                 UpdateStatus(false, "backend offline");
+                // The backend may simply need longer than the wait (cold
+                // start measured at 84 s on 2026-11-20). The monitor loop
+                // self-heals from this state once /api/status answers.
+                _awaitingRetry = true;
                 return;
             }
+            _awaitingRetry = false;
 
             if (!_webReady)
             {
@@ -266,7 +298,7 @@ internal sealed class MainForm : Form
             _web.Visible = true;
             if (!_navigated)
             {
-                _web.Source = new Uri(Url("/nextgen/chat-live.html"));
+                _web.Source = new Uri(Url("/nextgen/chat-ui.html"));
                 _navigated = true;
             }
             else
@@ -493,13 +525,24 @@ window.addEventListener('unhandledrejection', function (e) {
             }
             if (backendOk) _wasReady = ready;
 
+            // SELF-HEAL: a backend that starts later than the initial 45 s
+            // wait must not need a human. When the retry overlay is showing
+            // and the service has become reachable, re-run the startup.
+            // MEASURED (2026-11-20): the daemon came online 84 s after launch
+            // and the "not answering" overlay sat there anyway.
+            if (_awaitingRetry && backendOk)
+            {
+                _awaitingRetry = false;
+                _ = InitializeAsync();
+            }
+
             if (backendOk && _webReady && !_web.Visible && _overlay.Visible)
             {
                 _overlay.Visible = false;
                 _web.Visible = true;
                 if (!_navigated)
                 {
-                    _web.Source = new Uri(Url("/nextgen/chat-live.html"));
+                    _web.Source = new Uri(Url("/nextgen/chat-ui.html"));
                     _navigated = true;
                 }
                 else
