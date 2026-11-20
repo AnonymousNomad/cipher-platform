@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>CIPHER / Chat - Field Unit (live)</title>
+<link rel="icon" type="image/png" sizes="256x256" href="/assets/icon-256.png">
+<style>
+:root{
+  color-scheme:dark;
+  --void:#03080e; --deep:#061420; --navy:#0a2033;
+  --pane:rgba(7,22,34,.72); --pane-solid:#071a28;
+  --line:rgba(122,211,233,.16); --line-soft:rgba(122,211,233,.07); --line-strong:rgba(122,211,233,.30);
+  --ink:#e6f6fb; --body:#b6d2de; --muted:#7c9cac; --faint:#5a7888;
+  --ice:#a9ecf7; --arctic:#7fd4e6; --steel:#2c5a70; --sapphire:#3e7bd4;
+  --living:#a855f7; --living-pale:#dcb4fe; --living-deep:#5b21b6;
+  --ok:#45f0a8; --now:#ffb020; --unverified:#e08b54; --fault:#ff4d6d; --unknown:#5e7684;
+  --sans:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,sans-serif;
+  --mono:"Cascadia Code","Cascadia Mono",Consolas,ui-monospace,monospace;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--void);color:var(--body);font:13px/1.5 var(--sans);display:flex}
+.rail{width:190px;flex:0 0 190px;border-right:1px solid var(--line);background:var(--deep);display:flex;flex-direction:column;padding:14px 12px;gap:10px}
+.rail .emblem{width:64px;height:64px;object-fit:contain;margin:2px auto 4px;display:block}
+.rail h1{font-size:12px;letter-spacing:3px;text-align:center;color:var(--ink);font-weight:600;margin:0}
+.rail h1 span{color:var(--living)}
+.rail .sub{font-size:9px;letter-spacing:2px;color:var(--faint);text-align:center;margin-bottom:8px}
+.stateitem{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;border:1px solid transparent;color:var(--muted);font-size:12px}
+.stateitem .dot{width:8px;height:8px;border-radius:50%;background:var(--unknown)}
+.stateitem.active{border-color:var(--line-strong);background:var(--pane);color:var(--ink)}
+.stateitem.active .dot{background:var(--living);box-shadow:0 0 8px var(--living)}
+body[data-busy="1"] .stateitem.active .dot{animation:pulse 1.1s var(--ease) infinite}
+@keyframes pulse{50%{opacity:.35}}
+.statesep{border-top:1px solid var(--line-soft);margin:4px 0}
+.railfoot{margin-top:auto;font-size:9px;color:var(--faint);text-align:center;letter-spacing:1px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;background:var(--deep)}
+.topbar .pill{font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.topbar .pill.on{color:var(--ok);border-color:rgba(69,240,168,.4)}
+.topbar .pill.busy{color:var(--living-pale);border-color:var(--living)}
+.topbar .spacer{flex:1}
+.thread{flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:70%;padding:10px 14px;border-radius:10px;white-space:pre-wrap;word-break:break-word}
+.msg.operator{align-self:flex-end;background:var(--navy);border:1px solid var(--line-strong);color:var(--ink)}
+.msg.cipher{align-self:flex-start;background:var(--pane);border:1px solid var(--line);color:var(--body)}
+.msg.system{align-self:center;background:none;border:1px dashed var(--line);color:var(--muted);font-size:12px}
+.msg .who{font-size:9px;letter-spacing:2px;color:var(--faint);margin-bottom:4px}
+.think{max-width:70%;align-self:flex-start;border:1px solid rgba(168,107,255,.35);border-radius:10px;background:rgba(91,33,182,.12);overflow:hidden}
+.think summary{cursor:pointer;padding:8px 14px;font-size:11px;letter-spacing:1.5px;color:var(--living-pale)}
+.think .body{padding:0 14px 12px;font-size:12px;color:var(--body);white-space:pre-wrap}
+.think .cap{padding:0 14px 10px;font-size:10px;color:var(--muted);font-style:italic}
+.mark{max-width:70%;align-self:flex-start;font-size:10px;color:var(--muted);border-left:2px solid var(--steel);padding:2px 10px}
+.composer{border-top:1px solid var(--line);padding:14px 18px;display:flex;gap:10px;background:var(--deep)}
+.composer input{flex:1;background:var(--pane);border:1px solid var(--line-strong);color:var(--ink);padding:12px 14px;border-radius:8px;font:14px var(--sans);outline:none}
+.composer input:focus{border-color:var(--arctic)}
+.composer button{background:var(--living-deep);color:var(--living-pale);border:1px solid var(--living);padding:12px 22px;border-radius:8px;font:600 13px var(--sans);cursor:pointer}
+.composer button:disabled{opacity:.45;cursor:default}
+.pair{max-width:460px;margin:60px auto;background:var(--pane);border:1px solid var(--line-strong);border-radius:10px;padding:22px}
+.pair h2{font-size:14px;color:var(--ink);margin:0 0 8px}
+.pair p{font-size:12px;color:var(--muted);margin:0 0 12px}
+.pair input{width:100%;background:var(--void);border:1px solid var(--line-strong);color:var(--ice);padding:10px;border-radius:6px;font:12px var(--mono);margin-bottom:10px}
+.pair button{width:100%;background:var(--living-deep);color:var(--living-pale);border:1px solid var(--living);padding:10px;border-radius:6px;font:600 13px var(--sans);cursor:pointer}
+.pair code{color:var(--ice);font:11px var(--mono)}
+.err{border-color:var(--fault) !important;color:var(--fault)}
+</style>
+</head>
+<body data-busy="0">
+  <nav class="rail">
+    <img class="emblem" src="/assets/icon-256.png" alt="Cipher Field Unit emblem">
+    <h1>CIPHER <span>FIELD UNIT</span></h1>
+    <div class="sub">LOCAL | SOVEREIGN</div>
+    <div class="stateitem" data-s="idle"><span class="dot"></span>Idle / available</div>
+    <div class="stateitem" data-s="thinking"><span class="dot"></span>Thinking</div>
+    <div class="stateitem" data-s="completed"><span class="dot"></span>Completed</div>
+    <div class="statesep"></div>
+    <div class="stateitem" data-s="error"><span class="dot"></span>Fault / unreachable</div>
+    <div class="railfoot">NO CLOUD | NO TELEMETRY<br>EGRESS: NONE (LOCAL ENGINE)</div>
+  </nav>
+  <main class="main">
+    <div class="topbar">
+      <span class="pill" id="link">LINK: checking...</span>
+      <span class="pill" id="chip">IDLE</span>
+      <span class="spacer"></span>
+      <span class="pill" id="engine">ENGINE: checking...</span>
+    </div>
+    <div class="thread" id="thread" hidden></div>
+    <div class="pair" id="pairpanel" hidden>
+      <h2>Pair this browser to your Cipher</h2>
+      <p>Paste the native operator token once - it stays in this browser's local storage and is only ever sent to your own loopback daemon. Token file: <code>E:\CipherHome\state\http-auth\operator.token</code> (open it in Notepad, copy the 64 characters).</p>
+      <input id="pairtoken" placeholder="64-character operator token" autocomplete="off">
+      <button id="pairgo">Pair</button>
+      <div id="pairerr" style="margin-top:10px;font-size:12px;color:var(--muted)"></div>
+    </div>
+    <div class="composer">
+      <input id="q" placeholder="Ask Cipher..." autocomplete="off">
+      <button id="send">Send</button>
+    </div>
+  </main>
+  <script src="/nextgen/chat-live.js"></script>
+</body>
+</html>
