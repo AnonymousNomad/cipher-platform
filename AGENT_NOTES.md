@@ -186,3 +186,17 @@ delegation proof are the next engineering blocks.
     the stack, honest overlays). Finish-line plan: Sat = S8 + offline build
     proof + DeepSeek UI wiring; Sun = RC manifest + acceptance. O.L.L.I spec
     captured in north records with the operator's self-awareness law.
+
+21. **L3 GATE CLOSED + SUITE 388/388** (2026-11-20 night): S8 live leg PASS
+    (58s) after fixing a test-design flaw - the bounded-failure criterion now
+    uses a never-disclosed secret (deterministic NOT_MET with the engine
+    genuinely serving each attempt). L3 final: S1,S2,S4,S7 measured live
+    (11-18); S3,S5,S6,S8 pinned as repeatable tests (today), three real
+    defects found+fixed along the way (undefined.json reconcile write, cancel/
+    dispatch race, cancelled-slot hold). Remaining: L4 Aerowyn slice, release
+    packaging. Worker Mesh: operator delegated mesh operation to glm-zcode;
+    runbook at C:\NomadicLabs\WorkerHarness\MESH-OPERATOR-RUNBOOK-20261120.md
+    (droid-crew registration package PREPARED-not-executed, fires on operator
+    GO when Big Pickle has a repo to register). Lane map posted to
+    cipher-finish-line room: GLM=platform, DeepSeek=UI surfaces, Big
+    Pickle=DSH+Discord.
