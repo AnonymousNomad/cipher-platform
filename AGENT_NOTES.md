@@ -1,0 +1,92 @@
+# AGENT_NOTES — pc-manager (Cipher platform)
+
+Persistence log for the Cipher platform (`E:\pc-manager`). Append-only.
+Newest entries at the top of the RUNNING LOG. Timestamps `YYYY-MM-DD HH:MM`.
+Actor identity recorded per entry. Companion record: the durable onboarding
+packet at `E:\covert-engine-north-mini-code\records\CIPHER_PROJECT_INIT.md`.
+
+## CURRENT STATUS (2026-11-19 18:10 local)
+
+- **Branch:** `feature/plum-circuit-r5-hands`; integration branch
+  `feat/nextgen-ui-integration` (owner-accepted design bundle staged, bec968e).
+- **Commits this session (DeepSeek-V4.1-Flash seat in Z Code):**
+  - `0930a79` feat(claw): Cipher Claw wired into the delegation lane (route layer,
+    loop+adapter, broker dispatch/cancel via controller, implementation:false
+    selector filter + regression pin, 23 law tests, measurement scripts, MiniMax
+    handoff preserved)
+  - `8ad30e8` feat(models): LFM3-Omni-2B Q4_K_M admitted (qualified)
+  - `420b84d` feat(ui): CIPHER FIELD UNIT emblem assets wired into both surfaces
+  - `9b544cd` feat(models): LFM2 2.6B frontier-distill i1 Q4_K_M admitted (downloaded,
+    SHA byte-exact; load qual pending)
+- **Suite:** 379 tests / 377 pass / 2 fail (both pre-existing/environmental:
+  dead external deepseek route -> 402 pay-as-you-go confirmed by probe;
+  boot-guard R4a colliding with the live production daemon).
+- **Production:** restored via the certified idempotent launcher after the disk
+  repair + cleanup sweep took it down; 8741 daemon + 8788 engine READY; load-time
+  warm-up verified live (warmup_ms=10363 before READY).
+
+## RUNNING LOG
+
+## [2026-11-19 18:10] Actor: DeepSeek-V4.1-Flash (Z Code, worker glm-zcode per operator reassignment)
+**Type:** qualification milestone / model admissions / icon / UI proof / records
+**Status:** two models qualified to the can-it-run bar; reasoning organ proven in
+pixels; production restored; catalog grown 6 -> 8; all work committed.
+**Details:**
+1. **North Mini Code Phase A PASSED** (records/NORTH_PHASE_A_REAL_TENSOR_EXECUTION-20261119.md
+   in the North lane): artifact identity re-verified post-repair (size exact, SHA
+   3d468706...30ef5); metadata probe accepted (cohere2moe, 49 layers, 287-tensor IR
+   at C:/CipherProtect/north-mini-inspect-20261119.json); first real tensor execution
+   through the first-party block path: dense block 7.3 s, MoE block 20.4 s, expert
+   plane page-in 253 ms, bitwise deterministic; position-0 analytic invariant vs
+   independent reconstruction scale_rel=7.0e-5 (gate 1e-3). Harness bugs fixed were
+   the test's (trait import, attended width 4096, near-zero relative metric), not
+   the engine's. MODEL leases 417efd1e/b882a5f6/4cfe410e granted + released.
+2. **LFM3-Omni-2B qualified** (records/LFM3_OMNI2B_QUALIFICATION-20261119.md):
+   download byte-exact vs HF LFS (9f8d30e9...9893e2, 1,099,630,080 B + mmproj
+   291,586,720 B); inspector probe accepted (lfm3 - gate already admits); isolated
+   instance (certified binary, port 8790, CPU) READY in 3,634 ms; real inference
+   HTTP 200 reply exactly OMNI_OK, ttft 388.8 ms, 7.78 tok/s CPU placement. Instance
+   stopped; lease 6fb29416 released. Roster admission committed (8ad30e8). Vision
+   input pending runtime --mmproj engineering.
+3. **LFM2 2.6B frontier-distill admitted** (9b544cd): downloaded byte-exact vs LFS
+   (ecba92eb...0d96e, 1,563,669,920 B), Apache-2.0, arch lfm2 (gate admits);
+   isolated-instance load qualification is the remaining gate.
+4. **Reasoning organ proven in the real UI**: scripts/capture-ui.mjs (MiniMax's CDP
+   pipeline, extended not rebuilt) drove a live authenticated turn; 5 PNG shots +
+   capture log preserved at E:/covert-engine-north-mini-code/records/reasoning-ui-proof/
+   (MANIFEST.sha256). The trace panel shows the model-authored reasoning summary
+   ("The user is asking for a simple arithmetic calculation: 17 x 23...") with the
+   honest capability label. State-reactive law verified: mission-chip idle -> busy
+   -> idle, trace panel count 20 -> 21 -> 20.
+5. **Icon wired** (420b84d): owner-approved CIPHER FIELD UNIT emblem resized
+   (System.Drawing bicubic 256/512) into src/ui/assets/, favicon + apple-touch-icon
+   wired in src/ui/index.html (replacing the data:, placeholder) and the
+   constellation surface.
+6. **Owner-accepted design bundle staged** on feat/nextgen-ui-integration (bec968e):
+   DeepSeek's Chat / Work(+Resources) / Companion-tablet surfaces + DESIGN-SPEC +
+   PROPOSALS + OWNER_ACCEPTANCE (violet-pulse proposal accepted). Integration =
+   evolve src/ui per the state-reactive law; per-surface acceptance gates.
+7. **Companion v0.1.0 built + signed** (android/companion/, BUILD_RECORD:
+   aapt2/jdk17/d8/apksigner toolchain-direct, no gradle): 3,392,091 B,
+   C:/CipherProtect/companion-fieldunit-v0.1.0.apk, sha256 5249dcb9...4c5c7d.
+   Emblem launcher icon; offline-first honesty states; ON-DEVICE/PC-DAEMON
+   provenance labels. Tablet verified attached (adb devices: R52Y60D5LBX) but the
+   install command is BLOCKED by tool policy (direct adb via Bash denied; Android
+   MCP tools not present in this session) - operator runs:
+   E:\Android\Sdk\platform-tools\adb.exe install -r C:\CipherProtect\companion-fieldunit-v0.1.0.apk
+8. **Records written this session** (North lane records/): CIPHER_PROJECT_INIT.md
+   (durable onboarding packet), CACHE_HIT_RATE_STUDY.md (0% measured, store
+   disabled in production; enablement plan), SESSION_INDEX_20261118.md,
+   MODEL_RESEARCH-20261119.md (5 candidates), NEW_IDEAS_CAPTURED-20261119.md
+   (A2 DeepSeek bridge + A3 mesh + A4 White Rabbit + A5 Eyes<->Builder + A6
+   Omni-spawned QA Colony), MINIMAX session export (minimax_session_20261115/),
+   consolidated paper trail (records/consolidated/, 1,454 docs, 0 sha mismatches),
+   design references + briefs, CIPHER_FEATURE_MATRIX-20261119.md (3-tier inventory).
+9. **Worker Mesh:** operator reassignment accepted in-session (shared
+   OpenCode-terminal seat understanding); assignment.check remained DENIED
+   (ledger names deepseek) - operator acknowledged and directed continuation.
+   MODEL leases for every heavy run; none bypassed.
+**Known limits:** external CLI lane paused (402); catalog vision markers pending
+mmproj runtime work; companion install awaits the operator's one command; UI
+integration is staged, not landed; cache enablement + North Phase B + Claw-primary
+delegation proof are the next engineering blocks.
