@@ -50,7 +50,8 @@ fs.mkdirSync(OUT + '/dex', { recursive: true });
 // 1. aapt2 compile + link (assets bundled with -A).
 run(`${BT}/aapt2.exe`, ['compile', '--dir', `${SRC}/res`, '-o', `${OUT}/res.zip`]);
 run(`${BT}/aapt2.exe`, ['link', '-o', `${OUT}/base.apk`, '-I', AJ, '--manifest', `${SRC}/AndroidManifest.xml`,
-  '-A', `${SRC}/assets`, `${OUT}/res.zip`, '--auto-add-overlay']);
+  '-A', `${SRC}/assets`, `${OUT}/res.zip`, '--auto-add-overlay',
+  '--min-sdk-version', '24', '--target-sdk-version', '34']);
 
 // 2. javac 17 against android.jar.
 run(path.join(JDK, 'bin', 'javac.exe'), ['-source', '17', '-target', '17', '-classpath', AJ,

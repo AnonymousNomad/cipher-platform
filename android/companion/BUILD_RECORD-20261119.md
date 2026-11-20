@@ -62,3 +62,33 @@ relative paths; java must be on PATH; dex injection uses the JDK jar tool
 secrets scrubbed from all error output).
 
 Artifact: C:/CipherProtect/companion-fieldunit-v0.2.1.apk (3,449,437 B)
+
+## v0.2.2 BUILD RECORD - 2026-11-20 (the freeform-window root cause)
+**THE OPERATOR'S ORIGINAL COMPLAINT HAD A FOURTH ROOT CAUSE, FOUND ON-DEVICE:**
+Samsung ran the app in a FREEFORM FLOATING WINDOW (phone-proportioned, floating
+over other apps) - taps near the edges landed on whatever app was underneath
+(Discord/Gmail surfaced repeatedly during testing and stole taps outright).
+The in-app mode switch actually worked in both directions during the chaos -
+the app itself was fine; the WINDOW MODE was the enemy.
+
+Fix: AndroidManifest `android:resizeableActivity="false"` +
+`android:launchMode="singleTask"` - non-resizable apps are launched maximized
+on Samsung. versionCode 4 / versionName 0.2.2 (same v021 key - in-place
+upgrade, no uninstall needed). Also fixed at aapt2 link: --min-sdk-version 24
+--target-sdk-version 34 (v0.2.1's first install failed with
+INSTALL_FAILED_DEPRECATED_SDK_VERSION, targetSdk 0).
+
+**ON-DEVICE PROOF (R52Y60D5LBX, SM-X528U):**
+- Fullscreen launch, edge to edge, no bezel, no floating window
+- Real clock 13:28 FRI 20 NOV + real battery 15% (matches the device status bar)
+- WORK tap -> CIPHER WORK screen instantly: pairing card, PC NOT PAIRED
+  honest state, PC LINK provenance, composer. Screenshots:
+  C:/Users/Grey_/.zcode/workspace/.../companion-v022-fullscreen.png,
+  companion-v022-work-proof.png
+- Honest states confirmed live: NO ON-DEVICE MODEL YET, LATER GATE markers,
+  0 NOTES, LOCAL ONLY default ON (nothing leaves the tablet)
+
+**Remaining honest gap (operator decision):** pairing needs the PC daemon to
+be reachable from the tablet - the daemon binds loopback only, so a
+LAN/tunnel decision (Tailscale/WireGuard/relay, per the blocker list) is the
+operator's call before the WORK composer can actually reach the PC.
