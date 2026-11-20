@@ -26,6 +26,14 @@ internal sealed class MainForm : Form
     private readonly ToolStripStatusLabel _backendLabel = new("Backend: starting");
     private readonly ToolStripStatusLabel _modelLabel = new("Model: starting");
     private readonly ToolStripStatusLabel _versionLabel = new();
+    // WORK SURFACE (Covert Coder integration): navigation chrome + lifecycle.
+    // Cipher never launches the IDE window on startup; the WORK control is the
+    // explicit operator action (probe -> navigate, or headless boot first).
+    private readonly ToolStrip _nav = new();
+    private readonly ToolStripButton _chatNav = new("CHAT");
+    private readonly ToolStripButton _workNav = new("WORK");
+    private bool _workBusy;
+    private const string WorkbenchUrl = "http://127.0.0.1:4173/";
     private readonly NotifyIcon _tray = new();
     private readonly System.Windows.Forms.Timer _poll = new() { Interval = 4000 };
     private readonly object _logLock = new();
@@ -124,9 +132,12 @@ internal sealed class MainForm : Form
 
     private void BuildRoot()
     {
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+        var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        BuildNav();
 
         var content = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(5, 13, 24) };
         _web.Dock = DockStyle.Fill;
@@ -136,9 +147,131 @@ internal sealed class MainForm : Form
         content.Controls.Add(_overlay);
         _overlay.BringToFront();
 
-        root.Controls.Add(content, 0, 0);
-        root.Controls.Add(_status, 0, 1);
+        root.Controls.Add(_nav, 0, 0);
+        root.Controls.Add(content, 0, 1);
+        root.Controls.Add(_status, 0, 2);
         Controls.Add(root);
+    }
+
+    private void BuildNav()
+    {
+        _nav.Dock = DockStyle.Top;
+        _nav.GripStyle = ToolStripGripStyle.Hidden;
+        _nav.BackColor = Color.FromArgb(8, 20, 32);
+        _nav.ForeColor = Color.FromArgb(190, 220, 230);
+        _nav.Padding = new Padding(6, 3, 6, 3);
+
+        void Style(ToolStripButton b, string subtitle)
+        {
+            b.Text = b.Name + "   " + subtitle;
+            b.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            b.ForeColor = Color.FromArgb(140, 165, 180);
+            b.Margin = new Padding(2, 1, 10, 1);
+            b.DisplayStyle = ToolStripItemDisplayStyle.Text;
+        }
+        _chatNav.Name = "CHAT";
+        Style(_chatNav, "Cipher");
+        _chatNav.Click += (_, _) => NavigateTo(Url("/"));
+        _workNav.Name = "WORK";
+        Style(_workNav, "Covert Coder IDE");
+        _workNav.Click += async (_, _) => await WorkClickAsync();
+        _nav.Items.Add(_chatNav);
+        _nav.Items.Add(_workNav);
+        HighlightNav("chat");
+    }
+
+    private void HighlightNav(string which)
+    {
+        _chatNav.ForeColor = which == "chat" ? Color.FromArgb(169, 236, 247) : Color.FromArgb(140, 165, 180);
+        _workNav.ForeColor = which == "work" ? Color.FromArgb(220, 180, 254) : Color.FromArgb(140, 165, 180);
+    }
+
+    private void NavigateTo(string url)
+    {
+        if (!_webReady) return;
+        _web.Source = new Uri(url);
+        _navigated = true;
+        HighlightNav(url == WorkbenchUrl ? "work" : "chat");
+    }
+
+    private async Task<bool> WorkbenchUpAsync()
+    {
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, WorkbenchUrl);
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            using var response = await _http.SendAsync(request, cts.Token);
+            return (int)response.StatusCode >= 200;
+        }
+        catch { return false; }
+    }
+
+    private void SpawnWorkbench()
+    {
+        // Headless boot: the service stack only (no vite rebuild; existing
+        // dist is served). The window never appears. Covert's own watchdog
+        // tears the stack down when this shell exits - coherent lifecycle.
+        var node = _settings.NodePath ?? "";
+        if (string.IsNullOrWhiteSpace(node) || !File.Exists(node)) node = "node.exe";
+        var workbenchDir = string.IsNullOrWhiteSpace(_settings.WorkbenchDir)
+            ? @"E:\covert-nightshift-integration" : _settings.WorkbenchDir;
+        if (!Directory.Exists(workbenchDir)) throw new DirectoryNotFoundException($"workbench not installed: {workbenchDir}");
+        var start = new ProcessStartInfo
+        {
+            FileName = node,
+            Arguments = "scripts/start.mjs --frontend=typed",
+            WorkingDirectory = workbenchDir,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WindowStyle = ProcessWindowStyle.Hidden,
+        };
+        Process.Start(start);
+    }
+
+    private async Task WorkClickAsync()
+    {
+        if (_workBusy) return;
+        _workBusy = true;
+        _workNav.Enabled = false;
+        try
+        {
+            if (!await WorkbenchUpAsync())
+            {
+                ShowOverlay("Starting the work surface…",
+                    "Booting the Covert Coder services (headless - no IDE window). First boot can take about a minute; after that it is seconds.",
+                    false);
+                try { SpawnWorkbench(); }
+                catch (Exception ex)
+                {
+                    ShowOverlay("Work surface not installed",
+                        $"Covert Coder was not found. Install it, or set WorkbenchDir in {CipherSettings.FilePath}. ({ex.Message})", true);
+                    return;
+                }
+                var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(150);
+                while (DateTime.UtcNow < deadline)
+                {
+                    if (await WorkbenchUpAsync()) break;
+                    await Task.Delay(2000);
+                }
+                if (!await WorkbenchUpAsync())
+                {
+                    ShowOverlay("Work surface offline",
+                        "The Covert Coder services did not become reachable at 127.0.0.1:4173. Nothing was left half-started - press WORK to try again.", true);
+                    return;
+                }
+            }
+            if (!_webReady)
+            {
+                UpdateStatus(false, "backend starting - WORK opens after Cipher finishes booting");
+                return;
+            }
+            NavigateTo(WorkbenchUrl);
+        }
+        finally
+        {
+            _workNav.Enabled = true;
+            _workBusy = false;
+        }
     }
 
     private void BuildOverlay()

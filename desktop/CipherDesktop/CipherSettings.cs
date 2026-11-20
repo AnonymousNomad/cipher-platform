@@ -15,6 +15,9 @@ internal sealed class CipherSettings
     public string Provider { get; set; } = "covert";
     public int EnginePort { get; set; } = 8788;
     public string EnginePath { get; set; } = "";
+    // Covert Coder workbench install (the WORK surface). Detected, never
+    // auto-launched: the IDE boots only when the operator presses WORK.
+    public string WorkbenchDir { get; set; } = "";
     public bool StartBackend { get; set; } = true;
     public bool CloseToTray { get; set; } = true;
     public bool MinimizeToTray { get; set; } = true;
