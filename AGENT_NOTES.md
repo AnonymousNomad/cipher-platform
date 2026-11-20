@@ -1,4 +1,4 @@
-# AGENT_NOTES — pc-manager (Cipher platform)
+# AGENT_NOTES - pc-manager (Cipher platform)
 
 Persistence log for the Cipher platform (`E:\pc-manager`). Append-only.
 Newest entries at the top of the RUNNING LOG. Timestamps `YYYY-MM-DD HH:MM`.
