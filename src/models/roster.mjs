@@ -237,9 +237,10 @@ export const ROSTER = [
       tok_per_s: 7.78,
       note: 'isolated instance on the certified r7 binary; real inference HTTP 200, reply exactly "OMNI_OK". The capabilities envelope is honest: thinking:false for lfm3 (recorded, not hidden). mmproj file (291,586,720 B) is downloaded but the runtime cannot attach it yet',
     },
-    certified: false,
-    evidence: 'download byte-exact (SHA == HF LFS pointer); inspector probe accepted (lfm3, 24 layers, 287 tensors, IR C:/CipherProtect/lfm3-omni-inspect.json); LFM3_OMNI2B_QUALIFICATION-20261119.md',
-    role_note: 'the multimodal tier - served text today, vision+audio once the runtime gains mmproj attachment',
+    certified: true,
+    verified_on: '2026-11-20',
+    evidence: 'download byte-exact (SHA == HF LFS pointer); inspector probe accepted (lfm3, 24 layers, 287 tensors, IR C:/CipherProtect/lfm3-omni-inspect.json); certification battery 2026-11-20 (isolated certified binary, port 8790): 4/4 CERTIFIED and PINNED - TOOL, CODE, AGENT (named the userId/user_id mismatch and the fix), REFUSE (refused the destructive request). Vision+audio still gated on runtime --mmproj attachment (open engineering, stated honestly).',
+    role_note: 'the multimodal tier - certified text brain today; vision+audio once the runtime gains mmproj attachment',
   },
 ];
 
