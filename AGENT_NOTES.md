@@ -135,3 +135,19 @@ delegation proof are the next engineering blocks.
     SESSION_LIMIT behind the cancelled task's own dead handle - cancel now
     releases it). Test corrected to honor the documented async contract with
     a bounded wait. L3 record updated (resolution, not reclassification).
+
+17. **COMPANION v0.2.2 ON THE TABLET** - the operator-reported breakage had
+    FOUR root causes, all found and fixed: (1) the design's drawn mockup
+    bezel shipped as the app; (2) the handoff's work.html was 0 BYTES (the
+    WORK screen never existed - built it in the design language); (3)
+    specimen data rendered as real (78%, 1284 records, fake conversation,
+    wake-word claim - all now real or honestly LATER-GATE); (4) SAMSUNG
+    FREEFORM WINDOW - the app floated as a phone-proportioned window over
+    other apps (Discord/Gmail stole foreground and taps during testing).
+    resizeableActivity=false + singleTask => maximized. Plus setDomStorage
+    Enabled and aapt2 min/target SDK flags. PC-side browser proof at tablet
+    aspect BEFORE tablet install; on-device proof: fullscreen launch, WORK
+    tap swaps instantly, real clock/battery, honest states live. Keystore:
+    v0.2.0 password unrecoverable -> fresh key v021.keystore (path-ref only).
+    PC-side proof script: prove-companion-v021.mjs (playwright/Edge).
+    Commits: android sources v0.2.1 (this-morning) + 14b3d08 (v0.2.2).
