@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { HOST, PORT, CIPHER_HOME, VERSION } from './config.mjs';
 import { bus } from './events.mjs';
@@ -1005,6 +1007,61 @@ async function api(req, res, url) {
 
   if (p === '/api/chat/history' && req.method === 'GET') {
     return sendJson(res, 200, { turns: recentChatTurns(Number(q.get('limit') || 20)) });
+  }
+
+  // SCANNING PAIRING - one-scan device pairing, the operator's ask ("I don't
+  // want to have to do all this shit"). The PC renders a QR; the tablet's
+  // camera scans it and the Cipher app deep-links (cipher-pair://) into a
+  // paired state. NOTHING is typed on the tablet.
+  //
+  // The QR carries the SAME native credential the operator already stores in
+  // a local file - delivered screen-to-camera instead of by hand. The
+  // transport is loopback-only, and ?usb=1 sets an adb forward so the
+  // tablet's traffic rides the USB CABLE (127.0.0.1 on the tablet maps to
+  // this daemon) - no tunnel, no LAN surface, still physically local.
+  // Operator-only by construction: guests are refused at the transport for
+  // everything but chat. Residual exposure is stated honestly: while the
+  // forward is active, any app on the TABLET could probe its own 127.0.0.1:8741
+  // and fetch this offer - the same class of access local processes already
+  // have to the token file on the PC.
+  if (p === '/api/pairing/offer' && req.method === 'GET') {
+    const tokenPath = path.join(CIPHER_HOME, 'state', 'http-auth', 'operator.token');
+    let token = '';
+    try { token = fs.readFileSync(tokenPath, 'utf8').trim(); } catch { /* fail closed below */ }
+    if (!/^[A-Za-z0-9]{40,}$/.test(token)) {
+      return sendJson(res, 200, { available: false, reason: 'OPERATOR_TOKEN_UNREADABLE' });
+    }
+    let forwarded = false;
+    let forward_reason = null;
+    if (q.get('usb') === '1') {
+      const adbPath = ['E:/Android/Sdk/platform-tools/adb.exe', 'adb'].find((c) => fs.existsSync(c));
+      if (!adbPath) forward_reason = 'ADB_NOT_FOUND on this PC';
+      else {
+        const r = spawnSync(adbPath, ['forward', 'tcp:8741', 'tcp:8741'], { encoding: 'utf8', timeout: 8000, windowsHide: true });
+        forwarded = r.status === 0;
+        if (!forwarded) forward_reason = String(r.stderr || r.stdout || 'ADB_FORWARD_FAILED - is the tablet plugged in?').trim().slice(0, 140);
+      }
+    }
+    if (!forwarded) {
+      return sendJson(res, 200, {
+        available: false,
+        reason: forward_reason || 'NO_USB_FORWARD - plug the tablet in by USB, then reload this page',
+      });
+    }
+    // The tablet-local loopback address: over the USB cable, no tunnel.
+    const address = 'http://127.0.0.1:8741';
+    const payload = 'cipher-pair://v1?a=' + Buffer.from(address).toString('base64url') + '&t=' + token;
+    let qr = null;
+    try {
+      // The machine already carries a MIT-licensed qrcode package (npm 1.5.4
+      // under openclaw's tree); loaded by absolute path, the same law as
+      // playwright-core. Missing -> honest UNAVAILABLE, never a fake code.
+      const QR = createRequire(import.meta.url)('E:/nodejs/node-v26.4.0-win-x64/node_modules/openclaw/node_modules/qrcode');
+      qr = await QR.toDataURL(payload, { margin: 1, width: 512, color: { dark: '#03080e', light: '#e6f6fb' } });
+    } catch {
+      return sendJson(res, 200, { available: false, reason: 'QR_LIB_UNAVAILABLE - the machine qrcode package was not found' });
+    }
+    return sendJson(res, 200, { available: true, address, forwarded: true, qr });
   }
 
   if (p === '/api/chat' && req.method === 'POST') {
