@@ -112,3 +112,15 @@ delegation proof are the next engineering blocks.
 14. **State:** production 8788 alive + 8741:200 through every battery; both
     isolated instances stopped after use; MODEL lease taken + released.
     LFM3 Omni is the platform's SECOND certified brain (first: cipher/Gemma).
+
+15. **L3 scenarios pinned as tests** (S3 re-verify + S5 + S6, 3/3 green).
+    The S3 re-verify FOUND A REAL DEFECT: the interrupted-failure was written
+    to DIR/undefined.json (the run handle has no id) while the real task
+    record kept looking RUNNING - contradicting 9ced0b7's own claim. Fixed:
+    reconcile records on the real record; writeTask refuses id-less tasks;
+    terminal states are never overwritten. S6 proved the REAL icacls deny
+    (observed by a fresh cmd child - the harness fs bypasses DACLs, measured)
+    + recorded the /deny-replaces-allow quirk. S8 honest-remaining (goals.mjs
+    attempt-hook harness). Pre-existing env fail documented (cancel-retry
+    pid timing, fails identically on HEAD). Record:
+    L3_DISPATCH_INTEGRITY-20261120.md (north records).
