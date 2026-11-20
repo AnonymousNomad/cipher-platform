@@ -88,14 +88,20 @@ async function ask(prompt, maxTokens = 900) {
   // thinking is OFF on purpose. With thinking on, Qwen3.5 spends the whole
   // token budget reasoning and returns an EMPTY content - so the probe would
   // be measuring the budget, not the brain. This measures the ANSWER.
+  //
+  // CIPHER_ENGINE_OMIT_THINKING=1 targets an isolated daemon build whose
+  // contract predates the thinking field entirely (e.g. the state-lane debug
+  // daemon). The certified r7 engine accepts it - the default does not change.
+  const body = {
+    messages: [{ role: 'user', content: prompt }],
+    max_tokens: maxTokens,
+    thinking: false,
+  };
+  if (process.env.CIPHER_ENGINE_OMIT_THINKING === '1') delete body.thinking;
   const r = await fetch(`${ENGINE}/v1/chat`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      messages: [{ role: 'user', content: prompt }],
-      max_tokens: maxTokens,
-      thinking: false,
-    }),
+    body: JSON.stringify(body),
     signal: AbortSignal.timeout(8 * 60 * 1000),
   });
   const raw = await r.text();
