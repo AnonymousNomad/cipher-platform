@@ -532,7 +532,11 @@ async function runAttemptHook(goal, attempt) {
   return null;
 }
 
-function buildAttemptMessage(goal, attempt, prior) {
+// Exported for the L3 goal-recovery tests: the recovery-context carry is the
+// exact defect class S8 guards (a fresh attempt must see what already failed,
+// verbatim). The function is pure - exporting it proves the ASSEMBLY, and the
+// loop tests prove it is actually used.
+export function buildAttemptMessage(goal, attempt, prior) {
   const lines = [];
   lines.push(`GOAL MODE - work the goal until it is met.`);
   lines.push('');

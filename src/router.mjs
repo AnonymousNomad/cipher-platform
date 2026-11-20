@@ -1113,6 +1113,20 @@ async function handleMessageInner(message, ctx = {}) {
         detail: gate.admission?.detail ?? gate.detail ?? null,
         admission: gate.admission ?? null,
       },
+      // THE GOAL LOOP NEEDS THE SIGNAL. A fallback reply without a failure
+      // kind reads to runGoal as "the model answered and missed the
+      // criterion", so a goal burned its whole step budget in seconds on a
+      // freshly booted machine - the exact case the defers law was built
+      // for. MEASURED 2026-11-20 (L3 S8): dead COVERT_PORT -> 12 instant
+      // NOT_MET attempts, zero defers. The kind is the one runGoal's
+      // RETRYABLE_FAILURES already waits for; the defers budget still bounds
+      // the waiting, and the exhaustion stays honest.
+      failure: {
+        kind: 'ENGINE_UNAVAILABLE',
+        cause: [`the certified engine gate is not satisfied (${gate.reason})`],
+        observed: ['the resident model was not reached; the turn was answered by the engine-down fallback'],
+        next: ['start the certified engine, then retry'],
+      },
       reply:
         "I can't reach my certified local model right now, so I can only do the concrete things — " +
         'device state, documents, notes, tasks. Say "what can you do?" for the list.',
