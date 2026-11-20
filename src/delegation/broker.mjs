@@ -46,6 +46,10 @@ function readTask(id) {
 }
 
 function writeTask(task) {
+  // A task without a valid id would be written to DIR/undefined.json - a
+  // file no reader can ever fetch, silently swallowing the record. Fail
+  // loudly instead; every caller owns a real id.
+  if (!task || !safeId(task.id)) throw new Error('TASK_ID_REQUIRED');
   ensureDir();
   task.updated_at = now();
   const tmp = `${taskPath(task.id)}.tmp-${process.pid}-${Date.now()}`;
@@ -734,17 +738,45 @@ function reconcileStaleSessions() {
   for (const [id, t] of [...active.entries()]) {
     if (!t || !t.pid) continue;
     if (pidAlive(t.pid)) continue;
-    t.status = 'FAILED';
-    t.dispatch_status = 'SPECIALIST_INTERRUPTED';
-    t.error = 'SPECIALIST_TERMINATED';
-    t.error_detail = `the specialist process ${t.pid} is gone; the slot is released`;
-    t.completed_at = now();
-    addHistory(t, 'SPECIALIST_INTERRUPTED', { pid: t.pid });
-    writeTask(t);
+    // Record the failure on the REAL task record. The run handle has no id
+    // and no task fields, so writing the handle produced DIR/undefined.json
+    // while the interrupted task's own file kept looking RUNNING - found by
+    // the L3 S3 re-verify test (2026-11-20). The slot release itself was
+    // correct from 9ced0b7 and is unchanged.
+    //
+    // A task the operator already CANCELLED (or that reached a terminal
+    // state another way) keeps that state: its handle may still sit in
+    // active with a dying pid, and SPECIALIST_INTERRUPTED must never
+    // overwrite a terminal verdict with a different story.
+    const task = readTask(id);
+    if (task && !['COMPLETE', 'FAILED', 'CANCELLED'].includes(task.status)) {
+      task.status = 'FAILED';
+      task.dispatch_status = 'SPECIALIST_INTERRUPTED';
+      task.error = 'SPECIALIST_TERMINATED';
+      task.error_detail = `the specialist process ${t.pid} is gone; the slot is released`;
+      task.completed_at = now();
+      addHistory(task, 'SPECIALIST_INTERRUPTED', { pid: t.pid });
+      writeTask(task);
+    }
     active.delete(id);
     released.push({ id, pid: t.pid });
   }
   return released;
+}
+
+// TEST SEAM (L3 obstacle scenarios). Nothing in production imports this; it
+// exists so tests can replay the exact defect class S3 measured - a watcher
+// kill of a dispatched specialist - against the REAL reconcile path, the REAL
+// admission policy and REAL task records, instead of re-implementing that
+// logic inside the test and proving nothing.
+export function l3ObstacleSeam() {
+  return {
+    registerActive(id, pid) {
+      active.set(String(id), { pid: Number(pid), child: null, model: 'l3-test-probe', kind: 'opencode' });
+    },
+    activeCount() { return active.size; },
+    reconcile: reconcileStaleSessions,
+  };
 }
 
 export async function create({
