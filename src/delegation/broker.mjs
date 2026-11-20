@@ -564,6 +564,15 @@ async function startDispatch(id, localInput = {}) {
     return;
   }
   const st = await adapterState(task.specialist?.id);
+  // THE CANCEL RACE. The await above is the window in which an operator's
+  // cancel() can land. `task` here is the stale in-memory copy read at entry;
+  // proceeding with it would overwrite CANCELLED with DISPATCHING and spawn
+  // a specialist the operator just refused - MEASURED 2026-11-20 (the
+  // cancel-retry test: the cancelled task's own handle then held the slot
+  // and the retry sat PENDING_RESOURCE_ADMISSION). The operator's word
+  // stands: re-read the persisted status and bail if it went terminal.
+  const persistedNow = readTask(id);
+  if (!persistedNow || ['CANCELLED', 'FAILED', 'COMPLETE'].includes(persistedNow.status)) return;
   if (!st.available) {
     task.status = 'PENDING';
     task.dispatch_status = 'PENDING_NO_INDEPENDENT_ADAPTER';
@@ -954,6 +963,14 @@ export async function cancel(id, reason = 'operator_cancelled') {
   // reporting COMPLETE.
   else if (running?.kind === 'cipher-claw') adapter.cancel(id, running);
   else if (running?.pid) adapter.cancel(id, running);
+  // A CANCELLED TASK HOLDS NO SLOT. cancel() terminates the process, so the
+  // handle left in `active` was a dead weight that admission still counted -
+  // an operator who cancelled and immediately retried was refused with
+  // RESOURCE_ADMISSION_SESSION_LIMIT until some later dispatch happened to
+  // reconcile. MEASURED 2026-11-20 (mission-dispatch cancel-retry test):
+  // the retry sat PENDING_RESOURCE_ADMISSION behind a cancelled task's own
+  // handle. Same wedge class 9ced0b7 fixed for interrupted specialists.
+  if (running) active.delete(id);
   task.status = 'CANCELLED';
   task.dispatch_status = 'CANCELLED';
   task.cancelled_at = now();

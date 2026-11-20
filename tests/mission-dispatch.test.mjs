@@ -123,7 +123,26 @@ test('MISSION: a cancelled mission records CANCELLED and a retry gets a NEW dele
   });
   assert.ok(second?.ok);
   assert.notEqual(second.task.id, first.id, 'a retry must be a new task id');
-  assert.notEqual(second.task.pid, first.pid, 'a retry must be a new specialist process');
+
+  // create() returns the QUEUED task; the pid is set asynchronously when the
+  // dispatch reaches the spawn (the documented contract: "the child runs
+  // independently and the task file is updated as the session is
+  // acknowledged"). MEASURED (2026-11-20): reading both pids immediately
+  // after create compared undefined with undefined - a test race, not a
+  // product defect. Wait BOUNDED for the retry's spawn, then assert.
+  let retry = null;
+  for (let i = 0; i < 40; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    retry = await delegation.status(second.task.id);
+    if (retry?.pid) break;
+    if (['FAILED', 'CANCELLED', 'COMPLETE'].includes(retry?.status)) break;
+  }
+  assert.ok(retry?.pid, `the retry must spawn a specialist process (last status: ${retry?.status} / ${retry?.dispatch_status})`);
+
+  // The first task was cancelled at the earliest boundary, so it may never
+  // have reached the spawn at all; when it did, the retry must be a
+  // DIFFERENT process.
+  if (first.pid) assert.notEqual(retry.pid, first.pid, 'a retry must be a new specialist process');
   await delegation.cancel(second.task.id, 'acceptance_failure_path_done');
 });
 

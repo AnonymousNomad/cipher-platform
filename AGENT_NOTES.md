@@ -124,3 +124,14 @@ delegation proof are the next engineering blocks.
     attempt-hook harness). Pre-existing env fail documented (cancel-retry
     pid timing, fails identically on HEAD). Record:
     L3_DISPATCH_INTEGRITY-20261120.md (north records).
+
+16. **SUITE 382/382 PASS (exit 0)** - the 379/379 target exceeded, ZERO
+    environmental fails left. The last known fail (cancel-retry) turned out
+    to be TWO REAL DEFECTS, both fixed: (a) cancel() lost the race with the
+    fire-and-forget dispatch (a cancelled task still spawned and held the
+    slot - the dispatch now re-reads persisted status after its await and
+    bails if terminal: the operator's word stands); (b) cancel() never
+    released the Resource Admission slot (an immediate retry was refused
+    SESSION_LIMIT behind the cancelled task's own dead handle - cancel now
+    releases it). Test corrected to honor the documented async contract with
+    a bounded wait. L3 record updated (resolution, not reclassification).
