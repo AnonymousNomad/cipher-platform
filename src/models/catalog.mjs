@@ -233,6 +233,29 @@ export const CATALOG = [
       build_info: 'b11946-8ca4060b7',
     },
   },
+  {
+    id: 'lfm2-2.6b-frontier-distill-q4_k_m',
+    family: 'LFM2',
+    display: 'LFM2 2.6B Frontier-Distill i1 Q4_K_M (Apache-2.0, reasoning/coding)',
+    filename_pattern: /lfm[-_. ]?2[._-]?6b.*distilled.*q4_k_m.*\.gguf$/i,
+    filename: 'LFM-2.6B-Claude4.8-GPT-5.6-Sol-Grok-4.6_Fable5-Distilled.i1-Q4_K_M.gguf',
+    expected_bytes: 1563669920,
+    // Downloaded 2026-11-19: byte-exact vs HF LFS pointer
+    // (ecba92eb...0d96e). Arch lfm2 (engine gate already admits). Imatrix
+    // i1 quant by mradermacher; base OpenIntelligenceNet frontier-distill
+    // (Claude4.8/GPT-5.6/Sol/Grok4.6/Fable5 synthetic data). License
+    // Apache-2.0 per HF API. Load qualification pending (same isolated-
+    // instance chain as LFM3-Omni-2B).
+    runtime: 'covert-engine',
+    license: LICENSE.APACHE_2_0,
+    resource: { model_bytes: 1563669920, kv_bytes: 268435456, reserve_bytes: 1073741824, recommended_ram_mb: 6144 },
+    expected: {
+      model_sha256: 'ecba92ebe421f903dda449c1aac056a42186b590a8041979b92d57a0ee50d96e',
+      template_sha256: null,
+      runtime_sha256: null,
+      build_info: 'b11946-8ca4060b7',
+    },
+  },
 ];
 
 export function catalogForPath(file) {
