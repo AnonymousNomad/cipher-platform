@@ -177,3 +177,12 @@ delegation proof are the next engineering blocks.
     STOPPED while the operator works - the one remaining on-screen step is
     his: click Retry once in the Cipher window (or restart from tray) if the
     stale overlay is still showing.
+
+20. **INTEGRATION DAY** (finish-line plan committed, north records): Covert
+    Coder is now a Cipher COMPONENT - detect-not-launch, headless service
+    lane live-proven (git/status + workspace/tree through the facade, no IDE
+    window), silent same-device pairing (Covert 7e417a1), desktop shell
+    v1.0.6 with CHAT/WORK nav (WORK probes -> navigates or headless-boots
+    the stack, honest overlays). Finish-line plan: Sat = S8 + offline build
+    proof + DeepSeek UI wiring; Sun = RC manifest + acceptance. O.L.L.I spec
+    captured in north records with the operator's self-awareness law.
