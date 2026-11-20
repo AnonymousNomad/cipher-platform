@@ -149,8 +149,12 @@ test('L3 S8: under the live resident a deterministically failing goal exhausts a
     // The hook env the LOOP reads, set before the loop runs.
     process.env.CIPHER_GOAL_ATTEMPT_HOOK = pathToFileURL(hookPath).href;
     const goal = goals.createGoal({
-      objective: 'reply with the marker L3S8_MARKER_IMPOSSIBLE_9F3B (you will not; this goal exists to fail bounded)',
-      acceptance: ['reply contains: L3S8_MARKER_IMPOSSIBLE_9F3B'],
+      // The criterion is a secret the model is NEVER told. A compliant,
+      // capable model still cannot emit a string it has never seen, so the
+      // goal fails deterministically while the engine genuinely serves every
+      // attempt (this is the bounded-failure scenario, not a capability test).
+      objective: 'Write a short haiku about testing. Reply with only the haiku.',
+      acceptance: ['reply contains: L3S8_SECRET_9F3B1C47AE_NEVER_DISCLOSED'],
       budget: { max_steps: 2 },
     });
     const done = await goals.runGoal(goal.id);
