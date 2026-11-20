@@ -165,3 +165,15 @@ delegation proof are the next engineering blocks.
     daemon binds it - desktop commissioning binding is a separate setting.
     Old "Cipher Partner Edition" app still installed separately - retirement
     is the operator's call. Cipher-1.0.0 zips superseded by 1.0.1.
+
+19. **THE NEW UI LANDED IN THE SHELL (v1.0.2)**: the operator rejected the
+    install as 'same old UI' - he was RIGHT: the shell loaded Url('/') (old
+    circuit surface); the accepted design was staged-only. Home is now
+    /nextgen/chat-live.html (a756e6e build). Shell-managed backend resolved:
+    'another daemon already serves this home' conflict ended by retiring my
+    morning launcher daemon - the shell's own child now owns 8741 (log 14:16:25:
+    Cipher online, engine reachable, workshop 190 capabilities / 177 ready)
+    and runs TODAY's code including the pairing route. Screen automation
+    STOPPED while the operator works - the one remaining on-screen step is
+    his: click Retry once in the Cipher window (or restart from tray) if the
+    stale overlay is still showing.
