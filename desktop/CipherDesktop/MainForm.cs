@@ -266,7 +266,7 @@ internal sealed class MainForm : Form
             _web.Visible = true;
             if (!_navigated)
             {
-                _web.Source = new Uri(Url("/"));
+                _web.Source = new Uri(Url("/nextgen/chat-live.html"));
                 _navigated = true;
             }
             else
@@ -499,7 +499,7 @@ window.addEventListener('unhandledrejection', function (e) {
                 _web.Visible = true;
                 if (!_navigated)
                 {
-                    _web.Source = new Uri(Url("/"));
+                    _web.Source = new Uri(Url("/nextgen/chat-live.html"));
                     _navigated = true;
                 }
                 else
