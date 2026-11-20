@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Cipher Companion</title>
 <style>
@@ -350,20 +350,43 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid 
 }
 
 
-/* ---- app overrides (v0.2): one screen visible, real composer, honest states ---- */
-body[data-appmode="assistant"] .device[data-dev="work"]{display:none}
-body[data-appmode="work"] .device[data-dev="assistant"]{display:none}
-.app{min-height:100vh;background:var(--void, #03080e)}
-.app .composer{display:flex;gap:8px;padding:10px 14px 14px}
-.app .composer input{flex:1;background:rgba(7,22,34,.8);border:1px solid var(--line, rgba(122,211,233,.16));color:var(--ink,#e6f6fb);padding:12px;border-radius:8px;font:14px var(--sans);outline:none}
-.app .composer button{background:#5b21b6;color:#dcb4fe;border:1px solid #a855f7;padding:12px 18px;border-radius:8px;font:600 13px var(--sans);cursor:pointer}
-.app .pcstate{padding:8px 14px;font-size:11px;letter-spacing:1px;color:#7c9cac}
-.app .pcstate b{color:#45f0a8}
-.app .pcstate.err b{color:#ff4d6d}
-.app .pairrow{display:flex;gap:8px;padding:8px 14px}
-.app .pairrow input{flex:1;background:rgba(7,22,34,.8);border:1px solid var(--line-strong, rgba(122,211,233,.3));color:#a9ecf7;padding:9px;border-radius:6px;font:11px var(--mono)}
-.app .pairrow button{background:#5b21b6;color:#dcb4fe;border:1px solid #a855f7;padding:9px 14px;border-radius:6px;font:600 12px var(--sans);cursor:pointer}
-.app .pairnote{padding:0 14px 8px;font-size:10px;color:#5a7888}
+/* ---- v0.2.1: FILL THE SCREEN - the bezel was the mockup, not the product ---- */
+/* ONE screen visible at a time - the rules v0.2.0 carried and this rebuild
+   initially dropped (both screens stacked, WORK taps looked dead). */
+body[data-appmode="assistant"] .device[data-dev="work"]{display:none !important}
+body[data-appmode="work"] .device[data-dev="assistant"]{display:none !important}
+html,body{height:100%;overflow:hidden}
+.app{min-height:100dvh;height:100dvh;display:block;background:#03080e;overflow:hidden}
+.device{width:100% !important;max-width:100% !important;padding:0 !important;margin:0 !important;
+  border:none !important;border-radius:0 !important;box-shadow:none !important;background:transparent !important}
+.device::before,.device::after{display:none !important}
+.screen{width:100% !important;height:100dvh !important;border-radius:0 !important;border:none !important}
+.sbody{width:420px;margin:0 auto;zoom:1}
+/* ---- work screen: the design's own language ---- */
+.paircard{border:1px solid rgba(122,211,233,.25);border-radius:10px;background:rgba(5,18,28,.72);padding:10px 12px;margin-top:10px}
+.paircard label{display:block;font:8px var(--mono);letter-spacing:.12em;color:var(--faint);margin:8px 0 4px}
+.paircard input{width:100%;box-sizing:border-box;background:rgba(7,23,34,.8);border:1px solid var(--line);color:var(--ice);
+  padding:9px 10px;border-radius:7px;font:11px var(--mono);outline:none}
+.paircard input:focus{border-color:var(--arctic)}
+.pairbtn{margin-top:10px;width:100%;background:rgba(126,58,214,.25);border:1px solid rgba(168,85,247,.5);color:var(--living-pale);
+  padding:10px;border-radius:8px;font:9px var(--mono);letter-spacing:.14em;cursor:pointer}
+.workstate{margin-top:10px;padding:9px 12px;border:1px solid var(--line-soft);border-radius:9px;font:9px var(--mono);
+  letter-spacing:.06em;color:var(--muted);background:rgba(7,24,36,.6)}
+.workstate.err{border-color:rgba(255,77,109,.4);color:#ffb3c2}
+.workstate.ok{border-color:rgba(69,240,168,.4);color:var(--ok)}
+.transcript{flex:1;overflow-y:auto;margin-top:10px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.trow{max-width:88%;padding:9px 12px;border-radius:9px;font:11px var(--sans);color:var(--body);word-break:break-word}
+.trow.op{align-self:flex-end;background:var(--navy);border:1px solid var(--line-strong);color:var(--ink)}
+.trow.pc{align-self:flex-start;background:rgba(7,22,34,.75);border:1px solid var(--line)}
+.trow .prov{font:7px var(--mono);letter-spacing:.1em;color:var(--faint);margin-bottom:4px}
+.composer{flex:none;margin-top:8px;display:flex;gap:8px}
+.composer input{flex:1;background:rgba(7,23,34,.8);border:1px solid var(--line-strong);color:var(--ink);padding:11px;
+  border-radius:8px;font:12px var(--sans);outline:none}
+.composer button{background:rgba(126,58,214,.3);color:var(--living-pale);border:1px solid rgba(168,85,247,.5);
+  padding:11px 16px;border-radius:8px;font:9px var(--mono);letter-spacing:.12em;cursor:pointer}
+.gatetoast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:rgba(5,18,28,.94);
+  border:1px solid rgba(224,139,84,.45);color:#ffd9b8;font:10px var(--mono);letter-spacing:.06em;
+  padding:10px 16px;border-radius:8px;z-index:99;max-width:82%;text-align:center}
 
 </style>
 </head>
@@ -442,86 +465,271 @@ body[data-appmode="work"] .device[data-dev="assistant"]{display:none}
       </div>
     </section>
 
+    <section class="device" data-dev="work" aria-label="Companion tablet, work mode">
+      <div class="screen"><div class="sbody">
+        <div class="status"><span class="t">--:--</span><span class="d">--</span><span class="sp"></span><span class="local">● PC LINK</span><span class="batt"></span></div>
+        <div class="apphead"><b>CIPHER</b> <span>WORK</span><div class="prov">ANSWERS COME FROM THE PAIRED PC · LAPTOP MODELS</div></div>
+        <div class="mode">
+          <div class="mlab"><span>MODE</span><b>THE SWITCH DECIDES WHO ANSWERS</b></div>
+          <div class="mswitch"><div class="mopt"><b>ASSISTANT</b><span>ON-DEVICE</span></div><div class="mopt on"><b>WORK</b><span>LAPTOP</span></div><div class="mthumb"></div></div>
+          <div class="mnote"><span class="dot"></span><span id="workmode-note">Work mode sends your words to the paired PC. Nothing is sent anywhere until pairing is configured.</span></div>
+        </div>
+        <div class="paircard">
+          <label>PC DAEMON ADDRESS (LAN / TUNNEL ONLY)</label>
+          <input id="pcaddr" placeholder="http://192.168.1.10:8741" autocomplete="off">
+          <label>OPERATOR TOKEN (PASTE ONCE - STAYS ON THIS TABLET)</label>
+          <input id="pctok" type="password" placeholder="64-character native token" autocomplete="off">
+          <button class="pairbtn" id="pcpair" type="button">PAIR</button>
+        </div>
+        <div class="workstate" id="workstate">PC NOT PAIRED - nothing has been sent anywhere.</div>
+        <div class="transcript" id="transcript"></div>
+        <div class="composer"><input id="wq" placeholder="Text the paired PC..." autocomplete="off"><button id="wsend" type="button">SEND</button></div>
+      </div></div>
+    </section>
 <script>
 
 (function(){
-  // real clock in the status bar
-  function tick(){
-    const el = document.querySelector('.device[data-dev="assistant"] .status .t');
-    if (el) { const d = new Date(); el.textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+  'use strict';
+  // ---------- FIT: fill the screen with the design's proportions ----------
+  function fit(){
+    const s = Math.min(window.innerWidth/420, window.innerHeight/812);
+    document.querySelectorAll('.sbody').forEach(el => { el.style.zoom = s; });
   }
-  tick(); setInterval(tick, 15000);
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
 
-  // mode switch: the design's mopt options drive which screen is visible
-  function setMode(m){
-    document.body.dataset.appmode = m;
-    document.querySelectorAll('.mopt').forEach(el=>{
-      const on = el.textContent.toUpperCase().indexOf(m.toUpperCase()) >= 0;
-      el.classList.toggle('on', on);
+  // ---------- CLOCK: real time AND real date, both screens ----------
+  const DAYS=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  function clock(){
+    const d = new Date();
+    const t = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    const date = DAYS[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+' '+MON[d.getMonth()];
+    document.querySelectorAll('.device .status').forEach(st => {
+      const te = st.querySelector('.t'); if (te) te.textContent = t;
+      const de = st.querySelector('.d') || (st.children[1] && st.children[1].classList.contains('t') ? null : st.children[1]);
+      if (de && de !== te) de.textContent = date;
     });
   }
-  document.querySelectorAll('.mopt').forEach(el=>{
-    el.style.cursor = 'pointer';
-    el.addEventListener('click', ()=> setMode(el.textContent.toUpperCase().indexOf('WORK') >= 0 ? 'work' : 'assistant'));
-  });
 
-  // PC pairing + turn (loopback/tunnel only; token stays in app storage)
-  const KEY='cfu_pc', TKEY='cfu_tok';
-  const pc = () => localStorage.getItem(KEY) || '';
-  function pcState(html, err){
-    const el = document.querySelector('.pcstate');
-    if (el){ el.className = 'pcstate' + (err ? ' err' : ''); el.innerHTML = html; }
-  }
-  function renderPc(){
-    if (!pc()) { pcState('PC <b>NOT PAIRED</b> - Work mode needs the laptop address. Assistant framing stays on-device.'); return; }
-    pcState('PC <b>' + pc().replace(/^https?:\/\//,'') + '</b> configured. Turn delivery: POST /api/chat + CSRF (cookie session).');
-  }
-  function ensurePairRow(){
-    if (document.querySelector('.pairrow')) return;
-    const row = document.createElement('div');
-    row.className = 'pairrow';
-    row.innerHTML = '<input id="pcaddr" placeholder="PC daemon address, e.g. http://192.168.1.10:8741"><button id="pcsave">PAIR</button>';
-    const note = document.createElement('div');
-    note.className = 'pairnote';
-    note.textContent = 'Pairing stores the address on this tablet only. The PC operator token is entered once after pairing, same storage rule.';
-    document.querySelector('.app').insertBefore(row, document.querySelector('.pcstate'));
-    document.querySelector('.app').insertBefore(note, document.querySelector('.pcstate'));
-    document.getElementById('pcsave').addEventListener('click', ()=>{
-      const v = document.getElementById('pcaddr').value.trim();
-      if (v) { localStorage.setItem(KEY, v.replace(/\/+$/,'')); renderPc(); }
+  // ---------- BATTERY: real, or absent - never a fake percentage ----------
+  function battery(){
+    document.querySelectorAll('.device .status .batt, .device .status span:last-child').forEach(el => {
+      if (el.classList.contains('local')) return;
+      if (!/^[0-9]+%$/.test(el.textContent || '')) return; // only the % span
+      el.textContent = '';
+      el.id = el.id || 'batt-' + Math.random().toString(36).slice(2,7);
     });
-  }
-  function ensureComposer(){
-    const dev = document.querySelector('.device[data-dev="assistant"]');
-    if (!dev || dev.querySelector('.composer')) return;
-    const c = document.createElement('div');
-    c.className = 'composer';
-    c.innerHTML = '<input id="cq" placeholder="Text fallback - voice pipeline is a later gate" autocomplete="off"><button id="csend">SEND</button>';
-    const mic = dev.querySelector('.mic, [class*="speak"], [class*="TAP TO SPEAK"]');
-    if (mic && mic.parentNode) mic.parentNode.insertBefore(c, mic); else dev.querySelector('.sbody').appendChild(c);
-    document.getElementById('csend').addEventListener('click', send);
-  }
-  async function send(){
-    const q = document.getElementById('cq');
-    const msg = (q && q.value || '').trim();
-    if (!msg) return;
-    if (q) q.value = '';
-    if (!pc()) { pcState('<b>NOT PAIRED</b> - nothing was sent anywhere.', true); return; }
-    const out = document.querySelector('.device[data-dev="assistant"] .out');
-    try {
-      const tok = localStorage.getItem(TKEY) || '';
-      const s = await fetch(pc() + '/api/session/start', { method:'POST', headers:{Authorization:'Bearer ' + tok, 'Content-Type':'application/json'}, body:'{}' });
-      if (!s.ok) throw new Error('session ' + s.status);
-      const sess = await s.json();
-      const c = await fetch(pc() + '/api/chat', { method:'POST', headers:{'Content-Type':'application/json','X-Cipher-CSRF': sess.csrf}, body: JSON.stringify({ message: msg }) });
-      const j = await c.json().catch(()=>null);
-      if (out) out.textContent = 'PC: ' + ((j && (j.reply || (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content))) || ('HTTP ' + c.status));
-      pcState('PC <b>ANSWERED</b> - provenance: PC (laptop models). Egress: LAN tunnel only.');
-    } catch (e) {
-      pcState('<b>UNREACHABLE</b> - the paired PC did not answer. Nothing was sent anywhere else.', true);
+    if (navigator.getBattery) {
+      navigator.getBattery().then(b => {
+        if (!(b.level > 0)) return; // no real battery reading - leave it BLANK, never a fake number
+        const pct = Math.round(b.level * 100) + '%';
+        document.querySelectorAll('.device .status').forEach(st => {
+          const el = Array.from(st.children).find(c => c.dataset && c.dataset.batt === '1');
+          if (el) el.textContent = pct;
+        });
+      }).catch(()=>{});
     }
   }
-  window.addEventListener('DOMContentLoaded', ()=>{ renderPc(); ensurePairRow(); ensureComposer(); setInterval(renderPc, 5000); });
+  function markBattery(){
+    document.querySelectorAll('.device .status span:last-child').forEach(el => {
+      if (el.classList.contains('local') || el.classList.contains('sp')) return;
+      if (/^[0-9]+%$/.test(el.textContent || '')) { el.textContent = ''; el.dataset.batt = '1'; }
+    });
+  }
+
+  // ---------- MODE SWITCH: both switches, thumb moves, no blank screens ----------
+  function setMode(m){
+    document.body.dataset.appmode = m;
+    document.querySelectorAll('.mopt').forEach(el => {
+      el.classList.toggle('on', el.textContent.toUpperCase().indexOf(m.toUpperCase()) >= 0);
+    });
+    document.querySelectorAll('.mswitch').forEach(sw => sw.classList.toggle('work', m === 'work'));
+    const note = document.getElementById('workmode-note');
+    if (note) note.textContent = m === 'work'
+      ? 'Work mode sends your words to the paired PC. Nothing is sent anywhere until pairing is configured.'
+      : 'Assistant framing stays on this tablet.';
+  }
+  function wireModes(){
+    document.querySelectorAll('.mopt').forEach(el => {
+      el.style.cursor = 'pointer';
+      el.addEventListener('click', () => setMode(el.textContent.toUpperCase().indexOf('WORK') >= 0 ? 'work' : 'assistant'));
+    });
+  }
+
+  // ---------- HONEST STATES: specimen text is replaced, not performed ----------
+  const GATE = 'VOICE PIPELINE IS A LATER GATE - THE TEXT COMPOSER IS LIVE';
+  function honest(){
+    const st = document.querySelector('.device[data-dev="assistant"] .a-state');
+    if (st && /LISTENING/i.test(st.textContent)) st.textContent = 'READY';
+    const pr = document.querySelector('.device[data-dev="assistant"] .a-prompt');
+    if (pr) pr.innerHTML = '"Hey Cipher ..." is the wake word - its pipeline is a later gate. Type below and the paired PC answers.';
+    const bars = document.querySelector('.device[data-dev="assistant"] .voice-line');
+    if (bars) { const t = document.createElement('span'); t.style.cssText='font:6.4px var(--mono);letter-spacing:.08em;color:var(--unverified)'; t.textContent = GATE; bars.appendChild(t); }
+    const wake = document.querySelector('.device[data-dev="assistant"] .wake');
+    if (wake) wake.innerHTML = '<i></i>WAKE WORD "HEY CIPHER" - LATER GATE - NOT ARMED ON THIS BUILD';
+    const ans = document.querySelector('.device[data-dev="assistant"] .answer');
+    if (ans) ans.innerHTML = '<div class="txt" style="color:var(--muted)">No turns yet. Pair the PC (WORK tab) or use the composer - this line stays empty until something real answers.</div>';
+    const amb = document.querySelector('.device[data-dev="assistant"] .ambient');
+    if (amb) amb.style.display = 'none'; // FOCUS/NOTE/CAPTURE chrome - replaced by the live composer
+    // The specimen counters: the records line is a SIBLING text span, not
+    // .cconst - replace whichever element still carries the fake numbers.
+    const cont = document.querySelector('.device[data-dev="assistant"] .continuity');
+    if (cont) {
+      for (const el of cont.querySelectorAll('span, div, b')) {
+        if (/RECORDS|SYNCED/i.test(el.textContent || '')) el.textContent = 'ON-DEVICE · NO PC SYNC YET';
+      }
+    }
+    const badge = document.querySelector('.device[data-dev="assistant"] .hub-badge');
+    if (badge) badge.textContent = 'NO ON-DEVICE MODEL YET';
+  }
+
+  // ---------- ON-DEVICE STATE: notes/recents are real or empty ----------
+  const K_NOTES='cfu_notes';
+  const notes = () => { try { return JSON.parse(localStorage.getItem(K_NOTES) || '[]'); } catch { return []; } };
+  function renderRecents(){
+    const rec = document.querySelector('.device[data-dev="assistant"] .recent');
+    if (!rec) return;
+    const list = notes().slice(-4).reverse();
+    rec.innerHTML = list.length
+      ? '<div style="font:6.5px var(--mono);letter-spacing:.12em;color:var(--faint);margin-bottom:4px">RECENT · ON THIS TABLET</div>' +
+        list.map(n => '<div style="font:7px var(--mono);color:var(--muted)">'+ n.ts +' '+ n.kind +' '+ n.text +'</div>').join('')
+      : '<div style="font:7px var(--mono);color:var(--faint)">RECENT · ON THIS TABLET - nothing yet. Notes you take appear here.</div>';
+    const cs = document.querySelector('.device[data-dev="assistant"] .cstats');
+    if (cs) cs.textContent = notes().length + (notes().length === 1 ? ' NOTE' : ' NOTES') + ' ON THIS TABLET';
+  }
+  function addNote(kind, text){
+    const d = new Date();
+    const list = notes();
+    list.push({ ts: String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'), kind, text: String(text).slice(0,80) });
+    try { localStorage.setItem(K_NOTES, JSON.stringify(list.slice(-40))); } catch {}
+    renderRecents();
+  }
+
+  // ---------- FOCUS: a real on-device timer ----------
+  let focusLeft = 0, focusTimer = null;
+  function toast(msg){
+    document.querySelectorAll('.gatetoast').forEach(t => t.remove());
+    const t = document.createElement('div'); t.className = 'gatetoast'; t.textContent = msg;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
+  }
+  function focusToggle(){
+    const row = document.querySelector('.device[data-dev="assistant"] .standbyline');
+    if (focusTimer) { clearInterval(focusTimer); focusTimer = null; toast('FOCUS timer stopped at ' + fmtFocus()); return; }
+    focusLeft = 25 * 60;
+    focusTimer = setInterval(() => {
+      focusLeft -= 1;
+      const b = document.querySelector('.device[data-dev="assistant"] .standbyline b');
+      if (b) b.textContent = 'FOCUS · ' + fmtFocus();
+      if (focusLeft <= 0) { clearInterval(focusTimer); focusTimer = null; toast('FOCUS session complete - 25:00'); addNote('TIMER', 'focus 25:00 complete'); if (b) b.textContent = 'STANDBY · 30 S'; }
+    }, 1000);
+    toast('FOCUS started - 25:00 on this tablet only');
+    addNote('TIMER', 'focus 25:00 started');
+  }
+  function fmtFocus(){ return String(Math.floor(focusLeft/60)).padStart(2,'0')+':'+String(focusLeft%60).padStart(2,'0'); }
+  function wireAssistant(){
+    const sb = document.querySelector('.device[data-dev="assistant"] .sbody');
+    if (!sb) return;
+    // composer above the dock - the live input
+    if (!sb.querySelector('.composer')) {
+      const c = document.createElement('div'); c.className = 'composer';
+      c.innerHTML = '<input id="aq" placeholder="Text Cipher - answers come from the paired PC" autocomplete="off"><button id="asend" type="button">SEND</button>';
+      const dock = sb.querySelector('.dock');
+      if (dock && dock.parentNode) dock.parentNode.insertBefore(c, dock); else sb.appendChild(c);
+      document.getElementById('asend').addEventListener('click', () => sendAssistant(document.getElementById('aq')));
+      document.getElementById('aq').addEventListener('keydown', e => { if (e.key === 'Enter') sendAssistant(document.getElementById('aq')); });
+    }
+    // mic + key + standby row: honest wiring
+    const mic = sb.querySelector('.micbtn');
+    if (mic) mic.addEventListener('click', () => { const q = document.getElementById('aq'); if (q) { q.focus(); toast(GATE); } });
+    const key = sb.querySelector('.dock .key');
+    if (key) key.addEventListener('click', () => toast('AMBIENT CAPTURE IS A LATER GATE - NOTHING WAS RECORDED'));
+    const stand = sb.querySelector('.standbyline');
+    if (stand) { stand.style.cursor = 'pointer'; stand.addEventListener('click', focusToggle); }
+    // local-only toggle REALLY gates egress
+    const sw = sb.querySelector('.localbar .switch');
+    if (sw) sw.style.cursor = 'pointer';
+  }
+
+  // ---------- PAIRING + PC TURN: the real contract ----------
+  const KEY='cfu_pc', TKEY='cfu_tok';
+  const pc = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
+  const tok = () => { try { return localStorage.getItem(TKEY) || ''; } catch { return ''; } };
+  let localOnly = true;
+  function workState(html, cls){ const el = document.getElementById('workstate'); if (el){ el.className = 'workstate' + (cls ? ' ' + cls : ''); el.textContent = html; } }
+  function wireWork(){
+    const pair = document.getElementById('pcpair');
+    if (pair) pair.addEventListener('click', () => {
+      const addr = (document.getElementById('pcaddr').value || '').trim().replace(/\/+$/, '');
+      const t = (document.getElementById('pctok').value || '').trim();
+      if (!/^https?:\/\//.test(addr)) { workState('That is not an http(s) address. Nothing was stored.', 'err'); return; }
+      if (!/^[A-Za-z0-9]{40,}$/.test(t)) { workState('The token looks wrong (expected the 64-character native token). Nothing was stored.', 'err'); return; }
+      try { localStorage.setItem(KEY, addr); localStorage.setItem(TKEY, t); } catch {}
+      workState('PAIRED to ' + addr.replace(/^https?:\/\//,'') + ' - the token stays on this tablet. Sends go LAN/tunnel only.', 'ok');
+    });
+    const send = document.getElementById('wsend');
+    if (send) send.addEventListener('click', () => sendWork(document.getElementById('wq')));
+    const q = document.getElementById('wq');
+    if (q) q.addEventListener('keydown', e => { if (e.key === 'Enter') sendWork(q); });
+  }
+  function row(cls, prov, text){
+    const tr = document.getElementById('transcript');
+    if (!tr) return;
+    const d = document.createElement('div'); d.className = 'trow ' + cls;
+    d.innerHTML = '<div class="prov">' + prov + '</div><div>' + text.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])) + '</div>';
+    tr.appendChild(d); tr.scrollTop = tr.scrollHeight;
+  }
+  async function sendWork(input){
+    const msg = ((input && input.value) || '').trim();
+    if (!msg) return;
+    if (input) input.value = '';
+    if (localOnly) { workState('LOCAL ONLY is ON - nothing left this tablet. Toggle it off (assistant tab) to allow the PC link.', 'err'); return; }
+    if (!pc() || !tok()) { workState('PC NOT PAIRED - fill the address and token above. Nothing was sent.', 'err'); return; }
+    row('op', 'YOU · THIS TABLET', msg);
+    workState('Sending to ' + pc().replace(/^https?:\/\//,'') + ' ...');
+    try {
+      const s = await fetch(pc() + '/api/session/start', { method:'POST', headers:{Authorization:'Bearer ' + tok(), 'Content-Type':'application/json'}, body:'{}' });
+      if (!s.ok) throw new Error('session HTTP ' + s.status);
+      const sess = await s.json();
+      const c = await fetch(pc() + '/api/chat', { method:'POST', headers:{'Content-Type':'application/json','X-Cipher-CSRF': sess.csrf}, body: JSON.stringify({ message: msg }) });
+      const j = await c.json().catch(() => null);
+      const reply = j && (j.reply || (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content));
+      if (!c.ok || !reply) throw new Error('chat HTTP ' + c.status);
+      row('pc', 'PC · LAPTOP MODELS · LAN TUNNEL', String(reply));
+      workState('ANSWERED by the paired PC.', 'ok');
+    } catch (e) {
+      row('pc', 'UNREACHABLE', 'The paired PC did not answer (' + String(e.message || e).slice(0, 80) + '). Nothing was sent anywhere else.');
+      workState('UNREACHABLE - the paired PC did not answer.', 'err');
+    }
+  }
+  async function sendAssistant(input){
+    const msg = ((input && input.value) || '').trim();
+    if (!msg) return;
+    if (input) input.value = '';
+    addNote('NOTE', msg.slice(0, 60));
+    await sendWork({ value: msg });
+    const ans = document.querySelector('.device[data-dev="assistant"] .answer');
+    if (ans && localOnly) ans.innerHTML = '<div class="txt" style="color:var(--unverified)">LOCAL ONLY is ON - your note was kept on this tablet. Turn LOCAL ONLY off (it is below) to let the paired PC answer.</div>';
+  }
+
+  // ---------- LOCAL ONLY: a real gate, not a drawn switch ----------
+  function wireLocalOnly(){
+    const sw = document.querySelector('.device[data-dev="assistant"] .localbar .switch');
+    if (!sw) return;
+    sw.addEventListener('click', () => {
+      localOnly = !localOnly;
+      sw.style.borderColor = localOnly ? 'rgba(69,240,168,.45)' : 'rgba(224,139,84,.5)';
+      sw.style.background = localOnly ? 'rgba(69,240,168,.14)' : 'rgba(224,139,84,.14)';
+      toast(localOnly ? 'LOCAL ONLY ON - nothing leaves this tablet' : 'LOCAL ONLY OFF - the paired PC may be reached (LAN/tunnel only)');
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    fit(); clock(); markBattery(); battery(); honest(); renderRecents();
+    wireModes(); wireAssistant(); wireWork(); wireLocalOnly();
+    setInterval(clock, 15000);
+    setInterval(renderRecents, 20000);
+  });
 })();
 
 </script>

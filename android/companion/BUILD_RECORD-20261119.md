@@ -19,3 +19,46 @@ Next: PC pairing surface (tunnel config storage), then Work-mode relay.
 - LFM3-Omni-2B Q4_K_M: READY 3634 ms, OMNI_OK, ttft 388.8 ms, 7.78 tok/s CPU. Catalog 8ad30e8.
 - LFM2 2.6B frontier-distill i1 Q4_K_M: READY 1291 ms, DISTILL_OK, ttft 733.8 ms,
   7.17 tok/s CPU. Catalog 9b544cd. Instance port 8791 stopped after proof.
+
+## v0.2.1 BUILD RECORD - 2026-11-20 (operator-reported defects fixed)
+
+**v0.2.0 shipped three real defects** (all reproduced, all fixed):
+1. **The drawn phone bezel shipped as the app** (420x812 + notch + side
+   buttons centered on the tablet) - the mockup presentation was embedded
+   verbatim instead of the UI. v0.2.1 fills the screen: bezel removed,
+   .screen full-bleed, JS-computed zoom fit (min(vw/420, vh/812)), real
+   clock (time AND date) on both screens.
+2. **The WORK screen never existed** - the handoff's work.html was 0 BYTES
+   and the assembler embedded the emptiness silently; tapping WORK showed a
+   blank screen. v0.2.1 builds Work mode in the design's own language:
+   pairing card (PC address + paste-once token, localStorage), /api/session
+   /start -> /api/chat with CSRF, provenance labels (PC · LAPTOP MODELS /
+   UNREACHABLE), transcript, composer.
+3. **Specimen data rendered as real** (78%, "1,284 RECORDS · SYNCED", fake
+   conversation, "WAKE WORD · WORKS WITH SCREEN OFF") - every datum is now
+   real or honestly marked (LATER GATE / empty states / LOCAL ONLY really
+   gates sends). FOCUS is a real 25:00 on-device timer; notes persist
+   on-device; mic/capture state their gate honestly.
+
+Also: MainActivity gained setDomStorageEnabled(true) (localStorage threw
+without it - the honest states never rendered on device).
+
+**PC-side proof BEFORE tablet install** (playwright/Edge, 720x1520 tablet
+aspect): bezel gone (border none, ::before display none), zoom 1.71,
+WORK tap swaps screens (assistantHidden true), pair card present, FOCUS
+toast fires, real clocks, ZERO JS errors. Screenshots:
+C:/CipherProtect/v021-proof-{assistant,work,focus}.png
+
+**Signing**: the v0.2.0 keystore password was not persisted anywhere
+(correct discipline, operationally lost). v0.2.1 signs with a FRESH
+generated key (C:/CipherProtect/companion-build/v021.keystore; password in
+v021.pass - PATH REFERENCE ONLY, never printed). Signature change =>
+UNINSTALL v0.2.0 from the tablet before installing v0.2.1.
+
+**Toolchain notes** (for the next build): .bat tools (d8, apksigner) must be
+invoked through cmd.exe /c with cwd at C:/CipherProtect/companion-build and
+relative paths; java must be on PATH; dex injection uses the JDK jar tool
+(no zip.exe on this machine). Script: BUILD_SCRIPT-20261120.mjs (idempotent,
+secrets scrubbed from all error output).
+
+Artifact: C:/CipherProtect/companion-fieldunit-v0.2.1.apk (3,449,437 B)

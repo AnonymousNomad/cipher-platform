@@ -20,6 +20,10 @@ public class MainActivity extends Activity {
         WebView web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
+        // The pairing flow and on-device notes use localStorage. Without the
+        // DOM storage flag every localStorage access THROWS on file:// - the
+        // v0.2.0 build shipped without it and the honest states never rendered.
+        s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
