@@ -151,3 +151,17 @@ delegation proof are the next engineering blocks.
     v0.2.0 password unrecoverable -> fresh key v021.keystore (path-ref only).
     PC-side proof script: prove-companion-v021.mjs (playwright/Edge).
     Commits: android sources v0.2.1 (this-morning) + 14b3d08 (v0.2.2).
+
+18. **NEW PC APP INSTALLED - v1.0.1** (the operator's main line): emblem icon
+    generated to 7-frame cipher.ico (Make-CipherIcon.ps1); dotnet publish +
+    Build-Package.ps1 -Version 1.0.1 -> Cipher-1.0.1-win-x64.zip (94.5 MB,
+    backend verified 179 files 0 diverged vs live source); installed per-user
+    to LOCALAPPDATA\Programs\Cipher (first attempt ran the repo-copy
+    installer with no sibling payload - correct path is the PACKAGE dir's
+    installer; documented). BUILD.json in the install: 1.0.1 @ 2ca0e10
+    (today's HEAD). App launched (tray mode per settings). Honest note:
+    installer warns Runtime NOT FOUND - EnginePath setting was empty BEFORE
+    this install too; production runs the certified engine on 8788 and the
+    daemon binds it - desktop commissioning binding is a separate setting.
+    Old "Cipher Partner Edition" app still installed separately - retirement
+    is the operator's call. Cipher-1.0.0 zips superseded by 1.0.1.
