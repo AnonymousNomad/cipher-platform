@@ -49,7 +49,7 @@ pixels; production restored; catalog grown 6 -> 8; all work committed.
    stopped; lease 6fb29416 released. Roster admission committed (8ad30e8). Vision
    input pending runtime --mmproj engineering.
 3. **LFM2 2.6B frontier-distill admitted** (9b544cd): downloaded byte-exact vs LFS
-   (ecba92eb...0d96e, 1,563,669,920 B), Apache-2.0, arch lfm2 (gate admits);
+   (ecba92ebe421f903dda449c1aac056a42186b590a8041979b92d57a0ee50d96e, 1,563,669,920 B), Apache-2.0, arch lfm2 (gate admits);
    isolated-instance load qualification is the remaining gate.
 4. **Reasoning organ proven in the real UI**: scripts/capture-ui.mjs (MiniMax's CDP
    pipeline, extended not rebuilt) drove a live authenticated turn; 5 PNG shots +
