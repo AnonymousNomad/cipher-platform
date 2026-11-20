@@ -69,7 +69,10 @@ export const ROSTER_SCHEMA = 'cipher-model-roster/1';
 // The engine admits these families (llama.rs:600). The roster offers a NARROWER
 // set on purpose: Qwen is excluded by explicit operator decision, and every
 // offered tier must have been measured on THIS machine.
-export const ADMITTED_ARCHITECTURES = ['lfm2', 'gemma4'];
+// lfm3 joined on 2026-11-20: LFM3-Omni-2B was measured on THIS machine
+// (isolated instance, port 8790, real inference "OMNI_OK") - so admitting it
+// satisfies this roster's own law, not weakens it.
+export const ADMITTED_ARCHITECTURES = ['lfm2', 'gemma4', 'lfm3'];
 
 export const ROSTER = [
   {
@@ -172,6 +175,71 @@ export const ROSTER = [
     certified: false,
     evidence: 'Apache-2.0, 2.81 GB so it loads fast and leaves the card alone; a DIFFERENT family from the resident, which makes its judgement independent rather than self-consistent',
     role_note: 'small, quick, independent - used to check the resident and the reasoner rather than to lead',
+  },
+  {
+    // Added 2026-11-20 after the qualification chain completed on the isolated
+    // instance (port 8792): file byte-exact vs the HF LFS pointer, metadata
+    // probe accepted, real inference verified. Certification battery still
+    // pending - run scripts/certify-tier.mjs cipher-forge-distill to write it.
+    id: 'cipher-forge-distill',
+    label: 'Cipher Forge (distill)',
+    tier: 'forge',
+    job: 'The code builder. A 2.6B model distilled from frontier-teacher synthetic data (Claude4.8 / GPT-5.6 / Sol / Grok4.6 / Fable5), fast on CPU when the card is full with the resident.',
+    file: 'E:/models/lfm2-2.6b-distill/LFM-2.6B-Claude4.8-GPT-5.6-Sol-Grok-4.6_Fable5-Distilled.i1-Q4_K_M.gguf',
+    arch: 'lfm2',
+    params_label: '2.6B (frontier-distill, 30 layers)',
+    quant: 'Q4_K_M (imatrix i1, mradermacher)',
+    bytes: 1563669920,
+    sha256: 'ecba92ebe421f903dda449c1aac056a42186b590a8041979b92d57a0ee50d96e',
+    licence: 'Apache-2.0',
+    upstream: 'mradermacher/LFM-2.6B-Claude4.8-GPT-5.6-Sol-Grok-4.6_Fable5-Distilled-i1-GGUF (base: OpenIntelligenceNet/LFM-2.6B-...Distilled)',
+    placement: {
+      n_gpu_layers: 0,
+      cpu_tensor: 'all (CPU placement - the card is full with the resident)',
+      ctx: 4096,
+      threads: 8,
+    },
+    measured: {
+      load_ms: 1291,
+      ttft_ms: 733.8,
+      tok_per_s: 7.17,
+      note: 'probe load was warm; a cold HDD start on the same instance measured 18,492 ms. Its persisted-state lane was proven on the same placement: turn 2 restored 2,560/2,642 prompt tokens (96.9% hit) in 11.8 s vs 112.6 s cold - a 9.5x speedup (CACHE_ENABLEMENT_RESULT-20261120.json)',
+    },
+    certified: false,
+    evidence: 'download byte-exact (SHA == HF LFS pointer); isolated-instance READY arch=lfm2 layers=30 ngl=0; real inference HTTP 200 "DISTILL_OK"; cache hit-rate study ran on this exact model + placement',
+    role_note: 'the evidence-backed forge candidate: unlike the qwen3.5 entry above, this one has actually run on this machine',
+  },
+  {
+    // Added 2026-11-20 after qualification on the isolated instance (port 8790,
+    // certified binary). Text serving is live; vision/audio input needs runtime
+    // --mmproj support (open engineering, recorded honestly).
+    id: 'cipher-omni',
+    label: 'Cipher Omni',
+    tier: 'omni',
+    job: 'The eyes and ears. LFM3-Omni-2B accepts vision + audio input (mmproj attachment is open engineering) - the multimodal lane for the video-game studio loop.',
+    file: 'E:/models/lfm3-omni-2b/LFM3-Omni-2B-Q4_K_M.gguf',
+    arch: 'lfm3',
+    params_label: '2B (24 layers, native ctx 128,000)',
+    quant: 'Q4_K_M',
+    bytes: 1099630080,
+    sha256: '9f8d30e9d4fd7a9349d586e077988229b3ca0a0e4ad730897563d1eccc9893e2',
+    licence: 'LFM Open License v1.0 (LiquidAI)',
+    upstream: 'LiquidAI/LFM3-Omni-2B-GGUF (official)',
+    placement: {
+      n_gpu_layers: 0,
+      cpu_tensor: 'all (CPU placement - the card is full with the resident)',
+      ctx: 8192,
+      threads: 8,
+    },
+    measured: {
+      load_ms: 3634,
+      ttft_ms: 388.8,
+      tok_per_s: 7.78,
+      note: 'isolated instance on the certified r7 binary; real inference HTTP 200, reply exactly "OMNI_OK". The capabilities envelope is honest: thinking:false for lfm3 (recorded, not hidden). mmproj file (291,586,720 B) is downloaded but the runtime cannot attach it yet',
+    },
+    certified: false,
+    evidence: 'download byte-exact (SHA == HF LFS pointer); inspector probe accepted (lfm3, 24 layers, 287 tensors, IR C:/CipherProtect/lfm3-omni-inspect.json); LFM3_OMNI2B_QUALIFICATION-20261119.md',
+    role_note: 'the multimodal tier - served text today, vision+audio once the runtime gains mmproj attachment',
   },
 ];
 
