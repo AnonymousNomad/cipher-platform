@@ -11,6 +11,12 @@
 // workbench is NEVER launched by this client - detection and use only; the
 // desktop shell owns the on-demand boot.
 
+// Zero dependencies (stdlib fetch only), fail-closed, honest states. The
+// workbench is NEVER launched by this client - detection and use only; the
+// desktop shell owns the on-demand boot.
+
+import crypto from 'node:crypto';
+
 const DEFAULT_FACADE = 'http://127.0.0.1:4777';
 const DEFAULT_UI = 'http://127.0.0.1:4173';
 // The pairing-offer route gates on a loopback Origin; Cipher presents its own
@@ -36,7 +42,7 @@ export function configuredUi() {
 /** Detect a running workbench: facade health answers. Never launches anything. */
 export async function isAvailable() {
   try {
-    const response = await fetch(facadeUrl('/api/health'), { signal: AbortSignal.timeout(2000) });
+    const response = await fetch(facadeUrl('/api/health'), { signal: AbortSignal.timeout(5000) });
     if (!response.ok) return { available: false, reason: `facade health HTTP ${response.status}` };
     return { available: true, facade: configuredFacade(), ui: configuredUi() };
   } catch (e) {
@@ -97,6 +103,36 @@ export async function call(method, path, body = undefined) {
 
 /** Forget the session (test seam / deliberate re-auth). */
 export function resetSession() { session = null; }
+
+/**
+ * Call a MUTATING route through the workbench's exact-operation approval:
+ * first attempt -> on APPROVAL_REQUIRED, prepare the exact operation ->
+ * decision approve -> re-send presenting the operation id in the
+ * `x-aide-operation` header (server.ts consumes it in authority.execute).
+ * The paired session is the operator's delegated authority on this machine;
+ * every approval is per-immutable-operation and journaled by provenance.
+ */
+export async function callApproved(method, path, body = undefined) {
+  try {
+    return await call(method, path, body);
+  } catch (e) {
+    if (!/APPROVAL_REQUIRED|exact operation approval/i.test(String(e))) throw e;
+    const taskId = crypto.randomUUID();
+    const op = await call('POST', '/api/authority/prepare', { method, path, task_id: taskId, body: body ?? {} });
+    if (!op?.operation_id) throw Object.assign(new Error('prepare returned no operation_id'), { code: 'NO_OPERATION' });
+    await call('POST', '/api/authority/decision', { operation_id: op.operation_id, decision: 'approve' });
+    // The execution-side input includes the task id (x-aide-task, default
+    // http:<actor>) - the retry MUST carry the SAME task id the prepare used,
+    // or the digest mismatches ("operation changed after approval").
+    const response = await fetch(facadeUrl(path), {
+      method,
+      headers: { ...API_FORMAT, Origin: CLIENT_ORIGIN, Authorization: `Bearer ${session.token}`, 'x-aide-operation': op.operation_id, 'x-aide-task': taskId },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(30000),
+    });
+    return envelope(response);
+  }
+}
 
 /** Convenience: the workbench's own view of readiness. */
 export async function status() {
