@@ -1,0 +1,77 @@
+{
+  "schema": "cipher-release-rc/1",
+  "generated_at": "2026-11-21T00:53:11.131Z",
+  "components": [
+    {
+      "component": "desktop-shell-zip",
+      "path": "E:\\pc-manager\\desktop\\dist\\Cipher-1.0.7-win-x64.zip",
+      "bytes": 94565020,
+      "sha256": "c4d69f8606407157a7ef2c50c341ab242028fd969e56a9323c34fa4016915537"
+    },
+    {
+      "component": "desktop-shell-build",
+      "version": "1.0.7",
+      "backend_commit": "3f7d4e9004b9b70c07dc502f41d1da4b02226d7d"
+    },
+    {
+      "component": "cipher-source",
+      "branch": "feature/plum-circuit-r5-hands",
+      "commit": "c73bcda2a4eb78e5cf883a503009d77610a2deeb",
+      "dirty_files": 0
+    },
+    {
+      "component": "covert-workbench-source",
+      "branch": "feat/cloudflare-workers-ai-glm-20261106",
+      "commit": "7e417a12b8c6732b5d4b4f4a0a4b7eca8b6815f4",
+      "note": "workbench serves UI 4173 / facade 4777 / arch 4778 / legacy 4779; silent pairing 7e417a1"
+    }
+  ],
+  "checks": [
+    {
+      "name": "desktop installed receipt",
+      "ok": true,
+      "detail": "read"
+    },
+    {
+      "name": "certified engine binary",
+      "ok": true,
+      "detail": "171dc6b4cebbfc14…"
+    },
+    {
+      "name": "engine certification record",
+      "ok": true,
+      "detail": "present"
+    },
+    {
+      "name": "resident gemma4 (certified)",
+      "ok": true,
+      "detail": "sha256 matches pinned digest"
+    },
+    {
+      "name": "omni lfm3 (certified)",
+      "ok": true,
+      "detail": "sha256 matches pinned digest"
+    },
+    {
+      "name": "offline: backend has zero npm runtime deps",
+      "ok": true,
+      "detail": "pass"
+    },
+    {
+      "name": "offline: desktop ships portable node runtime",
+      "ok": true,
+      "detail": "pass"
+    },
+    {
+      "name": "offline: covert workbench build is self-contained (browser/dist present)",
+      "ok": true,
+      "detail": "pass"
+    },
+    {
+      "name": "offline: models on local disk (no remote fetch at runtime)",
+      "ok": true,
+      "detail": "pass"
+    }
+  ],
+  "verdict": "RC-READY"
+}
