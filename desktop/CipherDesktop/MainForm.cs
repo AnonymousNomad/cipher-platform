@@ -260,18 +260,42 @@ internal sealed class MainForm : Form
                     return;
                 }
             }
-            if (!_webReady)
-            {
-                UpdateStatus(false, "backend starting - WORK opens after Cipher finishes booting");
-                return;
-            }
-            NavigateTo(WorkbenchUrl);
+            // STANDALONE IDE (operator decision 2026-11-20, VS Code class):
+            // the IDE is its OWN application window, never a pane inside
+            // Cipher. Launch it app-styled (no browser chrome); the embedded
+            // view stays on Cipher.
+            LaunchStandaloneIde();
         }
         finally
         {
             _workNav.Enabled = true;
             _workBusy = false;
         }
+    }
+
+    private void LaunchStandaloneIde()
+    {
+        var candidates = new[]
+        {
+            "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+            "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+            "C:/Program Files/Google/Chrome/Application/chrome.exe",
+            "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+        };
+        var browser = candidates.FirstOrDefault(File.Exists);
+        if (browser != null)
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = browser,
+                Arguments = $"--app={WorkbenchUrl} --new-window --window-size=1440,900",
+                UseShellExecute = true,
+                WindowStyle = ProcessWindowStyle.Normal,
+            });
+            return;
+        }
+        // No Chromium found: the OS default browser still gives the full IDE.
+        Process.Start(new ProcessStartInfo(WorkbenchUrl) { UseShellExecute = true });
     }
 
     private void BuildOverlay()
