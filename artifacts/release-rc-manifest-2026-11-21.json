@@ -1,6 +1,6 @@
 {
   "schema": "cipher-release-rc/1",
-  "generated_at": "2026-11-21T00:53:11.131Z",
+  "generated_at": "2026-11-21T21:43:29.344Z",
   "components": [
     {
       "component": "desktop-shell-zip",
@@ -16,8 +16,8 @@
     {
       "component": "cipher-source",
       "branch": "feature/plum-circuit-r5-hands",
-      "commit": "c73bcda2a4eb78e5cf883a503009d77610a2deeb",
-      "dirty_files": 0
+      "commit": "a31fda55b3e620998e119687c53e071c0c54ecba",
+      "dirty_files": 2
     },
     {
       "component": "covert-workbench-source",

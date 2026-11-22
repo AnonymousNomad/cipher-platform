@@ -1,0 +1,1 @@
+STAGING NOTE (glm-zcode, 2026-11-21): this folder stages DeepSeek v03-desktop WIP for live-daemon verification. Source of truth: C:/CipherProtect/ui-design-deepseek/v03-desktop/ (DeepSeek delivers here; glm-zcode syncs on completion). Do not edit staged files directly.

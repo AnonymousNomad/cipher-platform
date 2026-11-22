@@ -1101,7 +1101,14 @@ async function api(req, res, url) {
 
 export function createServer(options = {}) {
   const access = options.access ?? new HttpAccess({ operatorToken: ensureHttpToken(CIPHER_HOME) });
-  return createAuthenticatedServer({ ...options, access, host: HOST, port: PORT, operatorApi: api, serveStatic });
+  // SILENT SAME-DEVICE ORIGINS (operator law 2026-11-21): configured via
+  // CIPHER_SILENT_ORIGINS (comma-separated exact origins, e.g. the daemon's
+  // own UI origin and pinned platform extension origins). Empty/unset keeps
+  // behavior byte-identical to before. Activation = operator-authorized restart.
+  const silentOrigins = Array.isArray(options.silentOrigins)
+    ? options.silentOrigins
+    : String(process.env.CIPHER_SILENT_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  return createAuthenticatedServer({ ...options, silentOrigins, access, host: HOST, port: PORT, operatorApi: api, serveStatic });
 }
 
 export function startServer() {

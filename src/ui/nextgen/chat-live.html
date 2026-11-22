@@ -9,13 +9,13 @@
 <style>
 :root{
   color-scheme:dark;
-  --void:#03080e; --deep:#061420; --navy:#0a2033;
-  --pane:rgba(7,22,34,.72); --pane-solid:#071a28;
+  --void:rgb(3,8,14); --deep:rgb(6,20,32); --navy:rgb(10,32,51);
+  --pane:rgba(7,22,34,.72); --pane-solid:rgb(7,26,40);
   --line:rgba(122,211,233,.16); --line-soft:rgba(122,211,233,.07); --line-strong:rgba(122,211,233,.30);
-  --ink:#e6f6fb; --body:#b6d2de; --muted:#7c9cac; --faint:#5a7888;
-  --ice:#a9ecf7; --arctic:#7fd4e6; --steel:#2c5a70; --sapphire:#3e7bd4;
-  --living:#a855f7; --living-pale:#dcb4fe; --living-deep:#5b21b6;
-  --ok:#45f0a8; --now:#ffb020; --unverified:#e08b54; --fault:#ff4d6d; --unknown:#5e7684;
+  --ink:rgb(230,246,251); --body:rgb(182,210,222); --muted:rgb(124,156,172); --faint:rgb(90,120,136);
+  --ice:rgb(169,236,247); --arctic:rgb(127,212,230); --steel:rgb(44,90,112); --sapphire:rgb(62,123,212);
+  --living:rgb(168,85,247); --living-pale:rgb(220,180,254); --living-deep:rgb(91,33,182);
+  --ok:rgb(69,240,168); --now:rgb(255,176,32); --unverified:rgb(224,139,84); --fault:rgb(255,77,109); --unknown:rgb(94,118,132);
   --sans:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,sans-serif;
   --mono:"Cascadia Code","Cascadia Mono",Consolas,ui-monospace,monospace;
   --ease:cubic-bezier(.22,.61,.36,1);
@@ -88,11 +88,11 @@ body[data-busy="1"] .stateitem.active .dot{animation:pulse 1.1s var(--ease) infi
     </div>
     <div class="thread" id="thread" hidden></div>
     <div class="pair" id="pairpanel" hidden>
-      <h2>Pair this browser to your Cipher</h2>
-      <p>Paste the native operator token once - it stays in this browser's local storage and is only ever sent to your own loopback daemon. Token file: <code>E:\CipherHome\state\http-auth\operator.token</code> (open it in Notepad, copy the 64 characters).</p>
-      <input id="pairtoken" placeholder="64-character operator token" autocomplete="off">
-      <button id="pairgo">Pair</button>
-      <div id="pairerr" style="margin-top:10px;font-size:12px;color:var(--muted)"></div>
+      <h2>Open the Cipher app to connect</h2>
+      <p>This page connects inside the desktop Cipher app, which signs in silently on your behalf. No tokens, no codes, no pairing - ever. Zero-pairing law (Nomadic Labs, 2026-11-21).</p>
+      <input id="pairtoken" hidden autocomplete="off">
+      <button id="pairgo" hidden>Pair</button>
+      <div id="pairerr" hidden style="margin-top:10px;font-size:12px;color:var(--muted)"></div>
     </div>
     <div class="composer">
       <input id="q" placeholder="Ask Cipher..." autocomplete="off">

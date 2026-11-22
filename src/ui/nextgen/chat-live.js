@@ -128,23 +128,17 @@ async function send() {
     const m = String(e.message || e);
     bubble('system',
       m === 'ACCESS_REQUIRED'
-        ? 'Session expired or not paired. Re-pair below.'
+        ? 'Not connected - open the Cipher app.'
         : 'TURN FAILED: ' + m);
     setState('error');
   }
 }
 
 async function pair() {
-  const token = $('pairtoken').value.trim();
-  localStorage.setItem(TOKEN_KEY, token);
-  try {
-    await mintSession();
-    localStorage.setItem('cipher_paired', '1');
-    boot();
-  } catch (e) {
-    $('pairerr').textContent = 'Pairing failed: ' + String(e.message || e) + ' - check the token in E:\\CipherHome\\state\\http-auth\\operator.token';
-    $('pairerr').classList.add('err');
-  }
+  // ZERO-PAIRING LAW: this surface connects inside the desktop Cipher app.
+  // No token entry exists here by design (shell-only decision, 2026-11-22).
+  $('pairerr').textContent = 'Open the Cipher app to connect - this page does not pair by hand.';
+  $('pairerr').classList.add('err');
 }
 
 async function boot() {

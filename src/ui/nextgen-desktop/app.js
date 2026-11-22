@@ -1,0 +1,679 @@
+// CIPHER / FIELD UNIT - desktop chat surface behaviour.
+// Same-origin only. The operator token is used once and held in memory, never stored.
+
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const el = {
+  eng: $('eng'), engText: $('eng-text'), stateNote: $('state-note'),
+  stIdle: $('st-idle'), stThink: $('st-think'), stDone: $('st-done'), stError: $('st-error'),
+  scroll: $('scroll'), col: $('col'), composer: $('composer'), message: $('message'),
+  send: $('send'), hint: $('hint'), footMode: $('foot-mode'),
+  rail: $('rail'), railSess: $('rail-sess'), railMode: $('rail-mode'), histCount: $('hist-count'),
+  orb: $('orb'), orbState: $('orb-state'), orbClock: $('orb-clock'),
+  orbName: $('orb-name'), orbSub: $('orb-sub'),
+  mTurn: $('m-turn'), mTtft: $('m-ttft'), mToks: $('m-toks'), mTokens: $('m-ctx'),
+  traceList: $('trace-list'), traceCount: $('trace-count'),
+  ecModel: $('ec-model'), ecDetail: $('ec-detail'),
+  modeInstant: $('mode-instant'), modeThinking: $('mode-thinking'), newThread: $('new-thread'),
+};
+
+const S = {
+  csrf: null,
+  paired: null,
+  turns: 0,
+  busy: false,
+  mode: 'thinking',
+  es: null,
+  abort: null,
+  clock: null,
+  startedAt: 0,
+  live: null,
+  trace: [],
+  offline: false,
+};
+
+const MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escapeText = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => MAP[c]);
+const esc = escapeText;
+
+function proseHtml(text) {
+  return esc(text).split(/\r?\n\r?\n/)
+    .map((part) => '<p>' + part.replace(/\r?\n/g, '<br>') + '</p>')
+    .join('');
+}
+
+function clockText(d) {
+  const x = d || new Date();
+  return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0');
+}
+
+function scrollEnd() {
+  el.scroll.scrollTop = el.scroll.scrollHeight;
+}
+
+// ---- daemon calls ---------------------------------------------------------
+
+async function call(path, opts) {
+  const init = Object.assign({ method: 'GET', credentials: 'same-origin', headers: {} }, opts || {});
+  const t0 = performance.now();
+  let res;
+  try { res = await fetch(path, init); }
+  catch (err) { throw fault('DAEMON_UNREACHABLE', path, Math.round(performance.now() - t0)); }
+  const ms = Math.round(performance.now() - t0);
+  const text = await res.text();
+  let body = null;
+  if (text) { try { body = JSON.parse(text); } catch { body = { raw: text }; } }
+  if (!res.ok) {
+    const code = body && body.error ? String(body.error) : 'HTTP_' + res.status;
+    const e = fault(code, path, ms);
+    e.status = res.status;
+    throw e;
+  }
+  return { body: body, ms: ms };
+}
+
+const api = {
+  session: () => call('/api/session'),
+  start: (token) => call('/api/session/start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: '{}',
+  }),
+  history: (limit) => call('/api/chat/history?limit=' + encodeURIComponent(limit || 20)),
+  chat: (msg) => call('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Cipher-CSRF': S.csrf || '' },
+    body: JSON.stringify({ message: msg }),
+  }),
+  engine: () => call('/api/engine'),
+  status: () => call('/api/status'),
+  models: () => call('/api/models'),
+  thinking: () => call('/api/thinking'),
+  pairing: () => call('/api/pairing/offer?usb=1'),
+};
+// ---- rendering ------------------------------------------------------------
+
+function dayDivider() {
+  const d = document.createElement('div');
+  d.className = 'day';
+  const n = new Date();
+  const names = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+  const month = n.toLocaleString(undefined, { month: 'short' }).toUpperCase();
+  d.textContent = names[n.getDay()] + ' ' + String(n.getDate()).padStart(2, '0') + ' ' + month + ' - ' + clockText(n);
+  el.col.appendChild(d);
+  return d;
+}
+
+function userRow(text) {
+  const row = document.createElement('div');
+  row.className = 'msg-user';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+  const meta = document.createElement('div');
+  meta.className = 'umeta';
+  meta.textContent = clockText(new Date());
+  row.append(bubble, meta);
+  const end = document.createElement('div');
+  end.className = 'lx-end';
+  end.appendChild(row);
+  el.col.appendChild(end);
+  return row;
+}
+
+function aiShell() {
+  const row = document.createElement('div');
+  row.className = 'msg-ai';
+  const head = document.createElement('div');
+  head.className = 'ai-head';
+  head.innerHTML = '<span class="ai-mark"></span><span class="ai-name">CIPHER</span>'
+    + '<span class="ai-meta">' + clockText(new Date()) + ' - LOCAL ENGINE</span>'
+    + '<span class="ai-badge"><span class="d"></span>LOCAL</span>';
+  const prose = document.createElement('div');
+  prose.className = 'prose';
+  row.append(head, prose);
+  el.col.appendChild(row);
+  return { row, prose, head };
+}
+// A turn may carry zero reasoning summaries. This returns what is really there
+// and never invents text to fill the block.
+function summaryOf(trace) {
+  const events = trace && Array.isArray(trace.events) ? trace.events : [];
+  const done = events.filter((e) => e && e.kind === 'model.reasoning_summary.completed');
+  const texts = [];
+  for (const e of done) {
+    const t = e.data && typeof e.data.text === 'string' ? e.data.text.trim() : '';
+    if (t) texts.push(t);
+  }
+  if (texts.length) return { text: texts.join('\n\n'), source: 'completed', events: events.length };
+  const deltas = events.filter((e) => e && e.kind === 'model.reasoning_summary.delta');
+  if (deltas.length) {
+    const whole = deltas.map((e) => (e.data && typeof e.data.text === 'string' ? e.data.text : '')).join('');
+    if (whole.trim()) return { text: whole.trim(), source: 'delta', events: events.length };
+  }
+  return { text: null, source: 'absent', events: events.length };
+}
+
+function reasoningBlock(summary) {
+  const box = document.createElement('details');
+  box.className = 'reason collapsed' + (summary.source === 'absent' ? ' unavailable' : '');
+  const head = document.createElement('summary');
+  head.className = 'reason-head';
+  const chev = document.createElement('span');
+  chev.className = 'chev';
+  chev.textContent = '+';
+  const label = document.createElement('b');
+  label.textContent = 'REASONING SUMMARY';
+  const meta = document.createElement('span');
+  meta.className = 'rmeta';
+  meta.textContent = summary.source === 'absent' ? 'NOT EXPOSED' : summary.source.toUpperCase();
+  head.append(chev, label, meta);
+  if (summary.text) {
+    const preview = document.createElement('span');
+    preview.className = 'rpreview';
+    preview.textContent = summary.text.replace(/\s+/g, ' ').slice(0, 118);
+    head.appendChild(preview);
+  }
+  const body = document.createElement('div');
+  body.className = 'reason-body';
+  body.innerHTML = summary.text
+    ? proseHtml(summary.text)
+    : '<p>The engine returned no model-authored reasoning summary for this turn.</p>';
+  const foot = document.createElement('div');
+  foot.className = 'reason-foot';
+  foot.textContent = 'MODEL-AUTHORED SUMMARY - RAW CHAIN-OF-THOUGHT IS NOT STORED';
+  box.append(head, body, foot);
+  return box;
+}
+function fault(code, pathIn, msIn) {
+  const e = new Error(code);
+  e.code = code;
+  e.path = pathIn;
+  e.ms = msIn;
+  return e;
+}
+
+const VIEW = {
+  idle:      { cls: 'orb--idle',      name: 'Waiting',   sub: 'No turn in flight. The orb holds still.' },
+  listening: { cls: 'orb--listening', name: 'Ready',     sub: 'The orb reacts to real turn events only.' },
+  thinking:  { cls: 'orb--thinking',  name: 'Reasoning', sub: 'A turn is in flight on this machine.' },
+  speaking:  { cls: 'orb--speaking',  name: 'Voice out', sub: 'The reply is arriving from the local engine.' },
+  done:      { cls: 'orb--done',      name: 'Delivered', sub: 'Turn closed. The trace is measured, not guessed.' },
+  error:     { cls: 'orb--error',     name: 'No engine', sub: 'The interface is alive. The engine is not.' },
+};
+
+const CHIP = { idle: 'stIdle', listening: 'stIdle', thinking: 'stThink', done: 'stDone', error: 'stError' };
+
+function setState(name) {
+  const view = VIEW[name] || VIEW.idle;
+  el.orb.className = 'orb ' + view.cls;
+  el.orb.setAttribute('aria-label', 'Presence orb, ' + name);
+  el.orbState.textContent = name.toUpperCase();
+  el.orbName.textContent = view.name;
+  el.orbSub.textContent = view.sub;
+  for (const key of ['stIdle', 'stThink', 'stDone', 'stError']) el[key].classList.remove('lx-on');
+  el[CHIP[name] || 'stIdle'].classList.add('lx-on');
+}
+
+function setBusy(on) {
+  S.busy = on;
+  document.body.dataset.busy = on ? '1' : '0';
+  el.composer.classList.toggle('lx-busy', on);
+  el.send.disabled = on;
+  el.hint.textContent = on
+    ? 'WAITING ON THE LOCAL ENGINE'
+    : 'ENTER SEND - SHIFT+ENTER NEWLINE';
+}
+// ---- rail / history -------------------------------------------------------
+
+function railTime(t) {
+  return t ? t.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : '';
+}
+
+function renderRail(turns) {
+  el.rail.replaceChildren();
+  if (!turns.length) {
+    const empty = document.createElement('p');
+    empty.style.cssText = 'font:8px var(--mono);color:var(--faint);padding:2px 0';
+    empty.textContent = 'No turns yet. The first one appears here.';
+    el.rail.appendChild(empty);
+    el.histCount.textContent = 'NO TURNS';
+    el.railSess.textContent = 'FRESH';
+    return;
+  }
+  const label = document.createElement('div');
+  label.className = 'rlabel';
+  label.textContent = 'THIS SESSION';
+  el.rail.appendChild(label);
+  for (const t of turns) {
+    const item = document.createElement('a');
+    item.className = 'thread-item';
+    item.href = '#';
+    item.tabIndex = 0;
+    const b = document.createElement('b');
+    b.textContent = String(t.operator || '(empty)').slice(0, 44);
+    const s = document.createElement('span');
+    s.textContent = railTime(t.ts ? new Date(t.ts) : null);
+    item.append(b, s);
+    item.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      scrollEnd();
+    });
+    el.rail.appendChild(item);
+  }
+  el.histCount.textContent = turns.length + (turns.length === 1 ? ' TURN' : ' TURNS');
+  el.railSess.textContent = 'RECALLED';
+}
+function renderHistory(turns) {
+  const list = Array.isArray(turns) ? turns : [];
+  S.turns = list.length;
+  renderRail(list);
+  el.col.replaceChildren();
+  dayDivider();
+  for (const t of list) {
+    if (t.operator) userRow(String(t.operator));
+    if (t.reply) {
+      const ai = aiShell();
+      ai.prose.innerHTML = proseHtml(String(t.reply));
+      const sum = summaryOf(t.execution_trace);
+      if (sum.source !== 'absent') {
+        ai.row.insertBefore(reasoningBlock(sum), ai.prose);
+      }
+    }
+  }
+  const liveDay = dayDivider();
+  liveDay.dataset.kind = 'live';
+  scrollEnd();
+}
+
+// ---- live event stream ----------------------------------------------------
+
+function shortKind(kind) {
+  const k = String(kind || '');
+  if (k === 'turn.started') return 'TURN';
+  if (k === 'turn.completed') return 'DONE';
+  if (k === 'progress.update') return 'STEP';
+  if (k.indexOf('tool.execution') === 0) return 'TOOL';
+  if (k.indexOf('model.call') === 0) return 'MODEL';
+  if (k.indexOf('model.reasoning_summary') === 0) return 'THINK';
+  if (k === 'model.reasoning_capability') return 'CAPS';
+  if (k === 'route.completed') return 'ROUTE';
+  if (k === 'decision.summary') return 'DECIDE';
+  return k.toUpperCase().slice(0, 7);
+}
+
+function shortText(data) {
+  if (!data || typeof data !== 'object') return '';
+  if (typeof data.message === 'string') return data.message.slice(0, 90);
+  if (typeof data.text === 'string') return data.text.replace(/\s+/g, ' ').slice(0, 90);
+  if (typeof data.stage === 'string') return data.stage + (data.status ? ' - ' + data.status : '');
+  if (typeof data.tool === 'string') return data.tool + (data.ok === true ? ' ok' : data.ok === false ? ' failed' : '');
+  return '';
+}
+function setTrace(rows) {
+  const list = document.getElementById('trace-list');
+  const count = document.getElementById('trace-count');
+  if (!list) return;
+  list.replaceChildren();
+  if (count) count.textContent = rows.length ? String(rows.length) : 'EMPTY';
+  for (const row of rows.slice(-8)) {
+    const d = document.createElement('div');
+    d.className = 'tr';
+    const tm = document.createElement('time');
+    tm.textContent = row.at;
+    const body = document.createElement('span');
+    const k = document.createElement('span');
+    k.className = 'k ' + (row.cls || '');
+    k.textContent = row.kind;
+    const v = document.createElement('span');
+    v.className = 'v';
+    v.textContent = row.text;
+    body.append(k, ' ', v);
+    d.append(tm, body);
+    list.appendChild(d);
+  }
+}
+function pushTrace(kind, data) {
+  const at = clockText(new Date());
+  let cls = '';
+  if (kind === 'turn.started') cls = 'vio';
+  if (kind === 'turn.completed') cls = 'ok';
+  if (kind === 'tool.execution.completed' && data && data.ok === true) cls = 'ok';
+  if (kind === 'tool.execution.completed' && data && data.ok === false) cls = 'bad';
+  S.trace.push({ at: at, kind: shortKind(kind), text: shortText(data), cls: cls });
+  if (S.trace.length > 60) S.trace.shift();
+  setTrace(S.trace);
+}
+
+function connectEvents() {
+  let es = null;
+  try { es = new EventSource('/api/events'); } catch (e) { return null; }
+  S.es = es;
+  es.addEventListener('open', function () {
+    el.eng.className = 'eng';
+    el.engText.textContent = 'STREAM LIVE';
+  });
+  es.addEventListener('message', function (msg) {
+    let ev = null;
+    try { ev = JSON.parse(msg.data); } catch (e) { return; }
+    if (!ev) return;
+    if (ev.type === 'execution.trace' && ev.event) {
+      pushTrace(ev.event.kind, ev.event.data);
+    }
+    if (ev.type === 'state' && ev.state === 'thinking') setState('thinking');
+  });
+  es.addEventListener('error', function () {
+    el.eng.className = 'eng err';
+    el.engText.textContent = 'STREAM LOST';
+  });
+  return es;
+}
+// ---- pairing panel --------------------------------------------------------
+// The panel lives in the page, hidden. This code reveals it; no markup is
+// assembled at runtime, so nothing here can be corrupted into the surface.
+
+function showPair() {
+  const panel = $('pair');
+  if (!panel) return;
+  panel.hidden = false;
+  el.col.replaceChildren(panel);
+  setState('idle');
+  setBusy(false);
+  note('not connected - this surface lives inside the Cipher app');
+  const state = $('pair-state');
+  if (state) {
+    state.className = 'lx-pair-state';
+    // ZERO-PAIRING LAW (operator 2026-11-21; shell-only decision 2026-11-22):
+    // this surface connects inside the desktop shell, which seeds the session
+    // silently. A plain browser shows the honest path: open the app. No token
+    // entry, no pairing ritual, ever.
+    state.textContent = 'OPEN THE CIPHER APP to connect - this page does not pair by hand';
+  }
+  const input = $('token');
+  if (input) { input.hidden = true; input.value = ''; }
+  const go = $('pair-go');
+  if (go) go.hidden = true;
+}
+
+function hidePair() {
+  const panel = $('pair');
+  if (panel) panel.hidden = true;
+}
+
+function pairState(text, cls) {
+  const s = $('pair-state');
+  if (!s) return;
+  s.className = 'lx-pair-state ' + (cls || '');
+  s.textContent = text;
+}
+
+async function doPair() {
+  const input = $('token');
+  const token = input ? input.value.trim() : '';
+  if (!token) { pairState('paste the token first', 'err'); return; }
+  const go = $('pair-go');
+  if (go) go.disabled = true;
+  pairState('opening the session on this PC...', 'busy');
+  try {
+    const r = await api.start(token);
+    if (input) input.value = '';
+    S.csrf = r.body && r.body.csrf ? r.body.csrf : null;
+    S.paired = true;
+    if (!S.csrf) {
+      const s = await api.session();
+      S.csrf = s.body && s.body.csrf ? s.body.csrf : null;
+    }
+    if (!S.csrf) {
+      pairState('the session opened, but the daemon issued no CSRF token; chat stays disabled', 'err');
+      return;
+    }
+    pairState('session opened - the cookie carries it from here', 'ok');
+    setTimeout(function () { hidePair(); boot(); }, 320);
+  } catch (e) {
+    const code = e && e.code ? e.code : 'PAIR_FAILED';
+    const where = e && e.path ? ' at ' + e.path : '';
+    let why = '';
+    if (e && e.status === 403) why = ' - this page is not being served from the daemon origin, so the daemon refused it';
+    else if (e && e.status === 401) why = ' - the token was rejected';
+    else if (code === 'DAEMON_UNREACHABLE') why = ' - no HTTP response from the daemon';
+    pairState(code + where + (e && e.ms ? ' - ' + e.ms + ' ms' : '') + why, 'err');
+  } finally {
+    if (go) go.disabled = false;
+  }
+}
+function setMeter(node, text) {
+  if (!node) return;
+  node.textContent = text;
+  node.className = 'mv';
+}
+
+function applyMark(out) {
+  const m = out && out.mark ? out.mark : null;
+  const t = m && m.engine_timings ? m.engine_timings : null;
+  const u = m && m.usage ? m.usage : null;
+  if (t) {
+    if (t.tokens_per_sec != null) setMeter(el.mToks, Number(t.tokens_per_sec).toFixed(1));
+    if (t.ttft_ms != null) setMeter(el.mTtft, t.ttft_ms >= 1000
+      ? (t.ttft_ms / 1000).toFixed(2) + ' s'
+      : Math.round(t.ttft_ms) + ' ms');
+  }
+  if (m && m.total_ms != null) setMeter(el.mTurn, (m.total_ms / 1000).toFixed(1) + ' s');
+  if (u && u.total_tokens != null) setMeter(el.mTokens, String(u.total_tokens));
+  if (m && m.fingerprint) el.footMode.textContent = 'MARK ' + String(m.fingerprint).toUpperCase();
+  if (m && m.build) el.ecDetail.textContent = String(m.build);
+}
+
+async function send() {
+  const text = el.message.value.trim();
+  if (!text || S.busy) return;
+  if (!S.csrf) { note("no session - pair first"); showPair(); return; }
+  el.message.value = "";
+  userRow(text);
+  setBusy(true);
+  setState("thinking");
+  note("turn requested - waiting on the local engine");
+  let ai = null;
+  try {
+    const r = await api.chat(text);
+    const out = r.body || {};
+    ai = aiShell();
+    const sum = summaryOf(out.execution_trace);
+    if (sum.source !== "absent") ai.row.insertBefore(reasoningBlock(sum), ai.prose);
+    ai.prose.innerHTML = proseHtml(String(out.reply || "")) || "<p>(empty reply)</p>";
+    applyMark(out);
+    setState("done");
+    const mark = out.mark || null;
+    note(mark && mark.summary ? String(mark.summary) : "turn closed - no mark returned");
+    if (out.engine_gate && out.engine_gate.certified === false) {
+      note("engine gate: NOT CERTIFIED - replies are not trusted in this state");
+    }
+  } catch (e) {
+    setState("error");
+    const code = e && e.code ? e.code : "TURN_FAILED";
+    const ms = e && e.ms ? " - " + e.ms + " ms" : "";
+    note(code + ms + " - the turn did not complete");
+    if (!ai) ai = aiShell();
+    ai.prose.innerHTML = "<p>No reply arrived. The daemon reported <code>" + esc(code) + "</code> for this turn.</p>";
+  } finally {
+    setBusy(false);
+    el.message.focus();
+    scrollEnd();
+  }
+}
+
+// ---- boot ----------------------------------------------------------------
+
+async function boot() {
+  setBusy(false);
+  if (!S.csrf) { showPair(); return; }
+  hidePair();
+  el.col.replaceChildren();
+  dayDivider();
+  try {
+    const res = await api.history(20);
+    const hist = res && res.body ? res.body : null;
+    const turns = hist && Array.isArray(hist.turns) ? hist.turns : [];
+    if (turns.length) {
+      renderHistory(turns);
+      note("history on load - " + turns.length + " turn" + (turns.length === 1 ? "" : "s"));
+    } else {
+      note("connected - no history yet");
+    }
+  } catch (e) {
+    note("connected, but history failed: " + (e.code || "unknown"));
+  }
+  connectEvents();
+  setState("listening");
+}
+
+async function preload() {
+  try {
+    const s = await api.session();
+    const b = s && s.body ? s.body : null;
+    if (b && b.authenticated === true) {
+      S.paired = true;
+      S.csrf = b.csrf || null;
+      return 'paired';
+    }
+    S.paired = false;
+    S.csrf = null;
+    return 'unpaired';
+  } catch (e) {
+    S.paired = false;
+    S.csrf = null;
+        // An unreachable daemon and an unpaired one look identical to a casual
+    // glance and are nothing alike. Only a transport fault is a fault.
+    if (e && e.code === 'DAEMON_UNREACHABLE') {
+      S.offline = true;
+      setEngine(false, 'UNREACHABLE');
+      setState('error');
+    return 'offline';
+    }
+    S.offline = false;
+    return 'unpaired';
+  }
+}
+
+// ---- wiring --------------------------------------------------------------
+
+async function refreshEngine() {
+  // No session, no probe: an unauthenticated GET would only paint a 401 in the
+  // console and tell the operator nothing the state rail does not already say.
+  if (!S.csrf) { setEngine(false, 'OPEN THE CIPHER APP'); return; }
+  try {
+    const e = await api.engine();
+    const ready = e && e.ready === true;
+    setEngine(ready, ready ? "READY" : "NOT READY");
+    if (el.ecModel) {
+      const ident = e && e.model_identity ? e.model_identity : null;
+      const name = ident && (ident.file_name || ident.name)
+        ? String(ident.file_name || ident.name)
+        : "no model loaded";
+      el.ecModel.textContent = name;
+    }
+    if (el.ecDetail) {
+      const build = e && (e.build_id_observed || e.build_id_expected)
+        ? String(e.build_id_observed || e.build_id_expected)
+        : "build unavailable";
+      const reason = e && e.reason ? String(e.reason) : "";
+      el.ecDetail.textContent = reason ? build + " - " + reason : build;
+    }
+  } catch (e) {
+    setEngine(false, "UNREACHABLE");
+  }
+}
+
+function setEnginePreference(on) {
+  S.mode = on ? "thinking" : "instant";
+  el.modeThinking.classList.toggle("on", on);
+  el.modeInstant.classList.toggle("on", !on);
+  el.railMode.textContent = on ? "THINKING" : "INSTANT";
+}
+
+async function start() {
+  el.message.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter" && !ev.shiftKey) {
+      ev.preventDefault();
+      send();
+    }
+  });
+  el.send.addEventListener("click", function (ev) { ev.preventDefault(); send(); });
+  el.modeThinking.addEventListener("click", function () { setEnginePreference(true); });
+  el.modeInstant.addEventListener("click", function () { setEnginePreference(false); });
+  el.newThread.addEventListener("click", function () {
+    S.turns = 0;
+    el.col.replaceChildren();
+    dayDivider();
+    note("new thread - local only");
+  });
+  const reach = await preload();
+  if (reach === 'offline') {
+    // The mirror cannot be read either. Say the fault once and stop pretending
+    // a heartbeat is running; the retry probe below will recover on its own.
+    note('the daemon did not answer - it is not running, or not on 127.0.0.1:8741');
+    setEngine(false, 'UNREACHABLE');
+    setState('error');
+    setInterval(recover, 5000);
+    return;
+  }
+  refreshEngine();
+  setState('listening');
+  boot();
+  setInterval(refreshEngine, 10000);
+}
+
+// A dead daemon is a fault that outranks "unpaired"; when it returns, the page
+// says so and drops back into its normal handshake.
+async function recover() {
+  try {
+    const s = await api.session();
+    S.offline = false;
+    S.csrf = s && s.body && s.body.csrf ? s.body.csrf : null;
+    setState('listening');
+    boot();
+    setInterval(refreshEngine, 10000);
+  } catch (e) {
+    if (e && e.code === 'DAEMON_UNREACHABLE') setState('error');
+  }
+}
+
+document.addEventListener("DOMContentLoaded", start);
+
+function wirePair() {
+  const go = $('pair-go');
+  const reveal = $('reveal');
+  const token = $('token');
+  if (go) go.addEventListener('click', function (ev) { ev.preventDefault(); doPair(); });
+  if (token) token.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter') { ev.preventDefault(); doPair(); }
+  });
+  if (reveal && token) reveal.addEventListener('click', function () {
+    token.type = token.type === 'password' ? 'text' : 'password';
+    reveal.textContent = token.type === 'password' ? 'SHOW' : 'HIDE';
+  });
+}
+
+function startAll() {
+  wirePair();
+  start();
+}
+
+document.removeEventListener('DOMContentLoaded', start);
+document.addEventListener('DOMContentLoaded', startAll);
+
+function note(text) {
+  if (el.stateNote) el.stateNote.textContent = String(text == null ? '' : text);
+}
+
+function setEngine(ok, labelText) {
+  el.eng.className = 'eng' + (ok ? '' : ' err');
+  el.engText.textContent = String(labelText == null ? 'unknown' : labelText);
+}
+
+// Module scripts run after parsing, so DOMContentLoaded may already have fired.
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', startAll);
+} else {
+  startAll();
+}

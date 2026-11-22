@@ -30,6 +30,7 @@ const check = (name, ok, detail) => manifest.checks.push({ name, ok, detail });
 const distDir = path.join(REPO, 'desktop', 'dist');
 const zips = fs.readdirSync(distDir).filter((f) => /^Cipher-[\d.]+-win-x64\.zip$/.test(f) && !f.includes('SUPERSEDED')).sort();
 const latestZip = zips.at(-1);
+const DESKTOP_ZIP = latestZip ? path.join(distDir, latestZip) : null;
 if (latestZip) {
   const zipPath = path.join(distDir, latestZip);
   manifest.components.push({ component: 'desktop-shell-zip', path: zipPath, bytes: fs.statSync(zipPath).size, sha256: await sha(zipPath) });
@@ -76,10 +77,26 @@ manifest.components.push({
   note: 'workbench serves UI 4173 / facade 4777 / arch 4778 / legacy 4779; silent pairing 7e417a1',
 });
 
+// 5b. System observability CLI (witr — spec WITR-INTEGRATION-RESEARCH-20261122.md)
+const WITR_EXE = process.env.LOCALAPPDATA + '/Microsoft/WinGet/Links/witr.exe';
+const witrPkg = 'C:/Users/Grey_/AppData/Local/Microsoft/WinGet/Packages/PranshuParmar.witr_Microsoft.Winget.Source_8wekyb3d8bbwe';
+manifest.components.push({
+  component: 'system-observability-cli',
+  product: 'witr (PranshuParmar.witr via winget, installer hash verified at install)',
+  version: '0.3.4 (commit 7e46fa68151fd7c59fb7a0cf4247a9a0ac0fbb6e, built 2026-10-04)',
+  exe: WITR_EXE,
+  exe_sha256: exists(WITR_EXE) ? await sha(WITR_EXE) : null,
+  package_dir: witrPkg,
+  adapter: 'C:/NomadicLabs/crew-mesh/src/witr-adapter.mjs (v1.0.0, 13/13 tests)',
+  note: 'measured on this box: full enumeration 6-26s under load; adapter disk-caches snapshots; Context Packet SYSTEM section reads cache only',
+});
+
 // 6. Offline dependency checkoff (sovereign claim)
 const offline = [
   ['backend has zero npm runtime deps', !exists(path.join(REPO, 'node_modules'))],
-  ['desktop ships portable node runtime', exists('C:/Users/Grey_/AppData/Local/Programs/Cipher/runtime/node.exe')],
+  // 2026-11-22: the stale 1.0.7 installed shell was removed by operator order; the
+  // packaged desktop-shell zip (with its portable runtime) is the ship artifact.
+  ['desktop-shell package present (portable runtime ships inside zip)', exists(DESKTOP_ZIP)],
   ['covert workbench build is self-contained (browser/dist present)', exists(path.join(covertTree, 'browser', 'dist', 'index.html'))],
   ['models on local disk (no remote fetch at runtime)', exists('E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf')],
 ];

@@ -30,6 +30,7 @@ export class HttpAccess {
   #operatorToken;
   #sessions = new Map();
   #observers = new Map();
+  #originSessions = new Map();
   #now;
   constructor({ operatorToken = null, now = Date.now, maxSessions = 32,
     operatorTtlMs = 12 * 60 * 60 * 1000, guestTtlMs = 15 * 60 * 1000,
@@ -92,6 +93,30 @@ export class HttpAccess {
     if (!session) return null;
     session.seen = this.#now();
     return { role: session.role, subject: session.subject, via: 'cookie', session };
+  }
+  // SILENT SAME-DEVICE ORIGINS (operator law 2026-11-21): a configured trusted
+  // origin - the daemon's own served UI, or a pinned platform extension - is
+  // granted a persistent operator session WITHOUT any pairing ritual. Browser
+  // pages cannot forge these origins (the browser sets Origin itself), and a
+  // local process gains nothing it did not already have via the operator
+  // token file. Empty configuration leaves behavior byte-identical to before.
+  originSession(origin) {
+    const key = String(origin || '');
+    if (!key) throw new Error('ORIGIN_REQUIRED');
+    const existing = this.#originSessions.get(key);
+    if (existing) {
+      const session = this.#sessions.get(digest(existing.id).toString('hex'));
+      if (session) {
+        session.seen = this.#now();
+        return { role: session.role, subject: session.subject, via: 'origin-trust', session };
+      }
+      this.#originSessions.delete(key); // revoked or expired: fall through and re-issue
+    }
+    const subject = 'origin:' + key.slice(0, 112);
+    const issued = this.#issue('operator', subject, false);
+    this.#originSessions.set(key, { id: issued.id });
+    const session = this.#sessions.get(digest(issued.id).toString('hex'));
+    return { role: 'operator', subject, via: 'origin-trust', session };
   }
   revoke(principal) {
     for (const [id, session] of this.#sessions) if (session === principal?.session) this.#remove(id, session);

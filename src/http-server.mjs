@@ -12,7 +12,7 @@ function json(res, status, body) {
 export function createAuthenticatedServer({
   host = '127.0.0.1', port = 0, access = new HttpAccess(),
   operatorApi, serveStatic, guestChat = null, trustedOrigins = null,
-  secureCookies = false, guestTimeoutMs = 30000,
+  secureCookies = false, guestTimeoutMs = 30000, silentOrigins = null,
 } = {}) {
 let guestActive = false;
 // MEASURED (2026-11-16, failure-injection battery): one global boolean refused
@@ -25,8 +25,11 @@ let guestActive = false;
 const OPERATOR_TURN_CAPACITY = 8;
 let operatorTurnsActive = 0;
   const server = http.createServer((req, res) => {
-    const origins = trustedOrigins || ['http://127.0.0.1:' + server.address()?.port,
-      'http://localhost:' + server.address()?.port, 'http://[::1]:' + server.address()?.port];
+    const origins = [...new Set([
+      ...(Array.isArray(trustedOrigins) ? trustedOrigins : ['http://127.0.0.1:' + server.address()?.port,
+        'http://localhost:' + server.address()?.port, 'http://[::1]:' + server.address()?.port]),
+      ...(Array.isArray(silentOrigins) ? silentOrigins : []),
+    ])];
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'no-referrer');
@@ -42,7 +45,14 @@ let operatorTurnsActive = 0;
       }
       res.setHeader('X-Cipher-Auth', AUTH_PROTOCOL);
       res.setHeader('X-Cipher-Instance', access.instance);
-      const principal = access.authenticate(req);
+      let principal = access.authenticate(req);
+      // SILENT SAME-DEVICE ORIGINS: a configured trusted origin is authenticated
+      // without any pairing ritual (operator law 2026-11-21). Unlisted origins
+      // keep the exact pre-patch behavior (401 ACCESS_REQUIRED).
+      if (!principal && Array.isArray(silentOrigins) && req.headers.origin !== undefined &&
+          silentOrigins.includes(String(req.headers.origin))) {
+        principal = access.originSession(String(req.headers.origin));
+      }
       if (url.pathname === '/api/session' && req.method === 'GET') {
         return json(res, 200, principal
           ? { authenticated: true, role: principal.role, csrf: principal.session?.csrf ?? null, expires: principal.session?.expires ?? null }
