@@ -35,6 +35,7 @@
 
 import * as external from './opencode-adapter.mjs';
 import * as claw from './claw-adapter.mjs';
+import * as dsh from './dsh-adapter.mjs';
 
 export const SPECIALIST_ADAPTER_SCHEMA = 'cipher-specialist-adapter/1';
 
@@ -52,6 +53,7 @@ function clawModelFor(model) {
 export function kindFor(specialist) {
   const id = String(specialist || '').toLowerCase();
   if (claw.isClawSpecialist(id)) return claw.CLAW_ADAPTER_ID;
+  if (dsh.isDshSpecialist(id)) return dsh.DSH_ADAPTER_ID;
   if (EXTERNAL_IDS.includes(id)) return 'opencode';
   return null;
 }
@@ -59,6 +61,7 @@ export function kindFor(specialist) {
 export function modelFor(specialist) {
   const id = String(specialist || '').toLowerCase();
   if (claw.isClawSpecialist(id)) return claw.modelFor(id);
+  if (dsh.isDshSpecialist(id)) return dsh.modelFor(id);
   return external.modelFor(id);
 }
 
@@ -70,11 +73,14 @@ export function modelFor(specialist) {
  */
 export function providerFor(model) {
   if (clawModelFor(model)) return null;
+  const dshProvider = dsh.providerFor(model);
+  if (dshProvider) return dshProvider;
   return external.providerFor(model);
 }
 
 export function routeAvailability(model) {
   if (clawModelFor(model)) return claw.routeAvailability(model);
+  if (dsh.providerFor(model)) return dsh.routeAvailability(model);
   return external.routeAvailability(model);
 }
 
@@ -174,15 +180,17 @@ export async function routes() {
   return Promise.all([
     ...claw.clawSpecialistIds().map((id) => routeState(id)),
     ...EXTERNAL_IDS.map((id) => routeState(id)),
+    ...dsh.dshSpecialistIds().map((id) => routeState(id)),
   ]);
 }
 
 export async function status() {
   const externalStatus = external.status();
+  const dshStatus = dsh.status();
   const h = await clawHealth();
   return {
     schema: SPECIALIST_ADAPTER_SCHEMA,
-    available: Boolean(h.available || externalStatus.available),
+    available: Boolean(h.available || externalStatus.available || dshStatus.available),
     claw: {
       available: h.available,
       engine: h.engine,
@@ -199,6 +207,18 @@ export async function status() {
       resume_existing_session: externalStatus.resume_existing_session,
       published_routes: externalStatus.published_routes,
       reason: externalStatus.reason,
+    },
+    dsh: {
+      available: dshStatus.available,
+      executable: dshStatus.executable,
+      cli: dshStatus.cli,
+      overlay: dshStatus.overlay,
+      interface: dshStatus.interface,
+      independent_session: dshStatus.independent_session,
+      resume_existing_session: dshStatus.resume_existing_session,
+      specialists: dshStatus.specialists,
+      published_routes: dshStatus.published_routes,
+      reason: dshStatus.reason,
     },
     // The adapter-level answer is about the WHOLE lane, so a receipt cannot
     // say "the adapter is available" while its only live route is local and
@@ -250,4 +270,4 @@ export function activeRuns() {
   return claw.activeRuns();
 }
 
-export { claw, external };
+export { claw, external, dsh };
