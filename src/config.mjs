@@ -67,3 +67,33 @@ export const COVERT_VISION_EXE =
 export const BACKEND_ROOT = process.env.CIPHER_BACKEND_ROOT || ROOT;
 
 export const VERSION = '0.1.0';
+
+// BUILD identifies WHICH bytes answered a request. A version string is shared
+// by every build of a version; a build id is not. MEASURED 2026-11-22: a
+// dispatcher "deployed" three times in one afternoon never actually replaced
+// the running process, and /health could not tell the difference because it
+// only reported the version. The id is the git HEAD when the tree is clean,
+// HEAD+dirty when it is not, and 'unknown' when git cannot answer - which is
+// itself an honest reading. Read once at module load; never re-shelled.
+//
+// CORRECTED 2026-11-24 (measured, not reasoned): the original reader folded a
+// FAILED status call into an EMPTY one, so a timeout printed a clean HEAD for
+// a dirty tree. That is precisely the false claim this id exists to kill. A
+// failed cleanliness probe now reads '+dirty?' - "dirty, or unknown" - and
+// never 'clean'. MEASURED: git status on this repo runs in 79ms normally and
+// timed out at 2s while the E: volume was stalling, so the failure is real.
+let buildId = 'unknown';
+try {
+  const { execFileSync } = await import('node:child_process');
+  const git = (args) => {
+    try {
+      return { ok: true, out: execFileSync('git', ['-C', ROOT, ...args], { encoding: 'utf8', timeout: 5000, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }).trim() };
+    } catch { return { ok: false, out: '' }; }
+  };
+  const head = git(['rev-parse', '--short=12', 'HEAD']);
+  if (head.ok && head.out) {
+    const status = git(['status', '--porcelain']);
+    buildId = !status.ok ? head.out + '+dirty?' : (status.out ? head.out + '+dirty' : head.out);
+  }
+} catch { /* buildId stays 'unknown' */ }
+export const BUILD = buildId;

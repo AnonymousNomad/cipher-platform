@@ -118,6 +118,46 @@ export class HttpAccess {
     const session = this.#sessions.get(digest(issued.id).toString('hex'));
     return { role: 'operator', subject, via: 'origin-trust', session };
   }
+  // SAME-DEVICE SILENT BOOTSTRAP (operator law 2026-11-21, reaffirmed
+  // 2026-11-24: "I do not want to have to provide a connection token or
+  // anything to my own hardware on my own laptop that I've built myself -
+  // that's fucking absurd").
+  //
+  // A browser NAVIGATING to the daemon's own origin is granted a persistent
+  // operator session, and the session cookie rides back on the document
+  // response. The human never sees, types or scans anything.
+  //
+  // The caller decides WHEN this applies, and it may only do so for a
+  // top-level document navigation the browser itself identified. Sec-Fetch-*
+  // are FORBIDDEN header names: a page cannot set them, so only the browser
+  // can, and only from the real relationship to the request. A web page on
+  // another origin is marked cross-site and is refused. A local process sends
+  // no Sec-Fetch-* at all and is refused by default; a local process willing
+  // to forge them sits in the same trust class as one that reads the operator
+  // token file, which this same law explicitly permits for worker lanes.
+  //
+  // One session per device, reused across navigations. This never mints a
+  // native-bearer principal and never re-bootstraps: the native-bearer rule
+  // on /api/session/start still binds.
+  sameDeviceSession({ secure = false } = {}) {
+    const key = 'same-device';
+    const existing = this.#originSessions.get(key);
+    if (existing) {
+      const session = this.#sessions.get(digest(existing.id).toString('hex'));
+      if (session) {
+        session.seen = this.#now();
+        return {
+          role: session.role, subject: session.subject, via: 'same-device', session,
+          cookie: this.cookieHeader(existing.id, session.expires, secure),
+        };
+      }
+      this.#originSessions.delete(key); // revoked or expired: fall through and re-issue
+    }
+    const issued = this.#issue('operator', key, secure);
+    this.#originSessions.set(key, { id: issued.id });
+    const session = this.#sessions.get(digest(issued.id).toString('hex'));
+    return { role: 'operator', subject: key, via: 'same-device', session, cookie: issued.cookie };
+  }
   revoke(principal) {
     for (const [id, session] of this.#sessions) if (session === principal?.session) this.#remove(id, session);
   }

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { HOST, PORT, CIPHER_HOME, VERSION } from './config.mjs';
+import { HOST, PORT, CIPHER_HOME, VERSION, BUILD } from './config.mjs';
 import { bus } from './events.mjs';
 import { handleMessage } from './router.mjs';
 import { listCapabilities, invoke, invokeOperatorApproved } from './workstation/index.mjs';
@@ -193,6 +193,7 @@ async function api(req, res, url) {
     return sendJson(res, 200, {
       name: id.name,
       version: VERSION,
+      build: BUILD,
       uptime_s: Math.round((Date.now() - started) / 1000),
       home: CIPHER_HOME,
       identity: { id: id.id, born: id.born, quirks: id.quirks, traits: id.traits },
@@ -1108,7 +1109,16 @@ export function createServer(options = {}) {
   const silentOrigins = Array.isArray(options.silentOrigins)
     ? options.silentOrigins
     : String(process.env.CIPHER_SILENT_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
-  return createAuthenticatedServer({ ...options, silentOrigins, access, host: HOST, port: PORT, operatorApi: api, serveStatic });
+  // SAME-DEVICE SILENT BOOTSTRAP (operator law 2026-11-21, reaffirmed
+  // 2026-11-24): a browser navigating to the daemon's own origin gets an
+  // operator session with NO pairing ritual - no token, no QR, no ceremony.
+  // The daemon binds loopback only (LOOPBACK_BIND_REQUIRED in startServer),
+  // so "same device" is a property of the bind, not of a guess. Set
+  // CIPHER_SAME_DEVICE_BOOTSTRAP=0 to turn it off.
+  const sameDeviceBootstrap = options.sameDeviceBootstrap !== undefined
+    ? options.sameDeviceBootstrap
+    : !/^(0|false|no|off)$/i.test(String(process.env.CIPHER_SAME_DEVICE_BOOTSTRAP ?? '1'));
+  return createAuthenticatedServer({ ...options, silentOrigins, sameDeviceBootstrap, access, host: HOST, port: PORT, operatorApi: api, serveStatic });
 }
 
 export function startServer() {

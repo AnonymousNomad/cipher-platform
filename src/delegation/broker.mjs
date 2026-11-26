@@ -7,6 +7,9 @@ import { storageHealth } from '../workstation/v0/storage.mjs';
 // ONE SPECIALIST CONTRACT, TWO KINDS OF SPECIALIST. The route layer decides
 // which adapter owns an id; the broker never reaches past it.
 import * as adapter from './specialist-adapter.mjs';
+// The lesson ledger: what a finished dispatch TAUGHT, cited to the record that
+// carries it. Optional on a receipt; a refused lesson is recorded AS a refusal.
+import { recordLesson } from './memory-lessons.mjs';
 import {
   buildLocalProjectEvidence,
   isLocalHelper,
@@ -127,7 +130,35 @@ async function specialistCatalog() {
         note: 'Cipher Claw runs on Cipher\'s own model through the certified local engine. No external CLI, no inference egress, no child process to leak.',
       };
     });
-  return [...localCatalog, ...clawCatalog, ...workerCatalog];
+  // DS-41 (the DSH wing) is a SPECIALIST OF ITS OWN.
+  //
+  // The mesh ledger carries `deepseek`, which routes through the external
+  // opencode CLI. DS-41 is the operator's DSH lane for the same brain family -
+  // a DIFFERENT route with a DIFFERENT egress statement and a RESUMED session
+  // instead of a forked one. It is published here (like the Claw tiers) rather
+  // than by editing the operator's roster ledger.
+  const dshCatalog = adapter.dsh.dshSpecialistIds()
+    .filter((id) => !workerIds.has(id.toLowerCase()))
+    .map((id) => {
+      const availability = adapter.dsh.routeAvailability(adapter.dsh.modelFor(id));
+      return {
+        id,
+        display_name: 'DS-41 (DeepSeek Harness lane)',
+        status: availability.state === 'PUBLISHED' ? 'PUBLISHED' : (availability.state || 'UNKNOWN'),
+        mesh_online: false,
+        independent_session_adapter: true,
+        model_route: adapter.dsh.modelFor(id),
+        fresh_session: false,
+        session_reuse: 'RESUMES_THE_WORKER_SESSION',
+        execution: 'DEEPSEEK_HARNESS_HEADLESS_RESUME',
+        tools: 'LANE_SCOPED_OPERATOR_APPROVED',
+        egress: 'DECLARED_PER_ROUTE',
+        qualification: availability.state === 'PUBLISHED' ? 'QUALIFIED' : 'NOT_QUALIFIED',
+        qualification_reason: availability.reason || null,
+        note: 'DS-41 runs inside the DeepSeek Harness on the AMD token plan. The model request leaves this machine; the specialist\'s own tools do not reach the network. It resumes the worker\'s existing session and never opens a second one.',
+      };
+    });
+  return [...localCatalog, ...clawCatalog, ...dshCatalog, ...workerCatalog];
 }
 
 export function missionRootAdmission(projection, target, { minFreeBytes = MISSION_MIN_FREE_BYTES } = {}) {
@@ -383,14 +414,13 @@ export async function summary() {
     counts,
     active_sessions: active.size,
     recent: l.tasks.slice(0, 5).map((t) => ({ id: t.id, status: t.status, specialist: t.specialist?.id ?? null, objective: String(t.objective || '').slice(0, 120), dispatch_status: t.dispatch_status, session_id: t.session_id ?? null })),
+    // The adapter's own status is spread in, not re-typed. MEASURED 2026-11-22:
+    // this block enumerated `claw` and `opencode` by hand, so a newly registered
+    // kind (dsh) was routable and tested but INVISIBLE to every receipt - a
+    // summary that silently truncated the thing it summarised. The keys added
+    // here are the ones the broker knows and the adapter does not.
     adapter: {
-      available: adapterStatus.available,
-      executable: adapterStatus.opencode?.executable || null,
-      independent_session: true,
-      resume_existing_session: false,
-      reason: adapterStatus.reason,
-      claw: adapterStatus.claw,
-      external: adapterStatus.opencode,
+      ...adapterStatus,
       routes: adapters,
       law: 'A Cipher Claw task runs on THIS machine through the certified local engine: no inference egress, no external CLI, no child process to leak. An external CLI task uses a new process/session and its model request DOES reach a provider; its directory is a working directory, not an OS sandbox. The two are never confused in the journal.',
     },
@@ -678,6 +708,32 @@ async function startDispatch(id, localInput = {}) {
         // cannot be audited or reproduced.
         t.artifacts = collectArtifacts(t.workspace);
         t.cost = t.usage?.cost ?? null;
+        // WHAT IT TAUGHT - the memory contract.
+        //
+        // A receipt that records what was produced and what it cost, but not
+        // what was LEARNED, makes every future dispatch start from the same
+        // blank template. The lesson is optional (not every run teaches
+        // something) but it is never unverified: a lesson without a citation is
+        // a recorded refusal, not a silent drop and not a private hunch
+        // promoted into the crew's memory.
+        if (t.what_learned_attempt) {
+          const lesson = recordLesson({
+            home: CIPHER_HOME,
+            lane: t.project_root || t.specialist?.id || 'default',
+            text: t.what_learned_attempt,
+            cite: t.what_learned_cite,
+            dispatchId: t.id,
+            workerId: t.specialist?.id || null,
+          });
+          if (lesson.ok) {
+            t.what_learned = lesson.lesson;
+            addHistory(t, 'LESSON_RECORDED', { lesson: lesson.lesson.id, cite: lesson.lesson.cite });
+          } else {
+            t.what_learned = null;
+            t.what_learned_refused = lesson.error;
+            addHistory(t, 'LESSON_REFUSED', { error: lesson.error });
+          }
+        }
         addHistory(t, cancelled ? 'CANCELLED' : 'COMPLETED', { exit_code: ev.exit_code, result_bytes: text.length });
         active.delete(id);
         writeTask(t);

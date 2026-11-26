@@ -45,6 +45,10 @@ export const DSH_ADAPTER_ID = 'dsh';
 // The harness installation and its bundled CLI (Electron-as-Node).
 const DSH_HOME = process.env.CIPHER_DSH_HOME || 'E:/DEEPSEEK HARNESS';
 const DSH_EXE = path.join(DSH_HOME, 'DeepSeek Harness.exe');
+// The host CLI lives INSIDE the asar archive, so it is not a file on disk.
+// The ARCHIVE is the thing whose presence we can verify; the CLI path is the
+// in-archive entry we hand to Electron-as-Node.
+const DSH_ASAR = path.join(DSH_HOME, 'resources/app.asar');
 const DSH_CLI = path.join(DSH_HOME, 'resources/app.asar/dsh/node_modules/@deepseek-ai/dsh-desktop-host/lib/cli.js');
 const DSH_PROFILE_DIR = process.env.CIPHER_DSH_PROFILE || 'C:/Users/Grey_/.dsh/profiles/desktop';
 const DSH_CREDENTIALS = process.env.CIPHER_DSH_CREDENTIALS || 'C:/Users/Grey_/.dsh/.credentials.yaml';
@@ -67,7 +71,22 @@ const DSH_SPECIALISTS = {
       gateway: 'https://api.tokenlab.amd.com/v1',
       note: 'the model request reaches the AMD Token Lab plan; the specialist\'s own tools have no network',
     },
-    session: 'session-edd0da2c-0d70-4651-870a-c5ae57d4f7d9',
+    // THE MACHINE LANE SESSION.
+    //
+    // MEASURED 2026-11-23: the operator's desktop session
+    // (session-edd0da2c-0d70-4651-870a-c5ae57d4f7d9) records the agent preset
+    // it currently runs under, and DSH REFUSES machine adoption of any session
+    // whose log records a preset - by design ("a supervisor cannot silently
+    // drive someone else's conversation under a different composition"). The
+    // one-shot runner composes no preset roster at all, so only sessions IT
+    // created can be resumed by it. This id is the headless-created IDE-lane
+    // session: one continuous machine session, with the lane's brief on disk
+    // (C:/CipherProtect/ui-design-deepseek/DIRECTIVE-v05-FINISH-THE-UI.md) so
+    // the operator's own session and this one read the same authority.
+    session: 'session-d4b49ff4-fd85-4273-b397-0ed17ef3c561',
+    // The cwd the session RECORDED. Adoption compares the recorded cwd with the
+    // running cwd and refuses a mismatch, so this is a fact, not a choice.
+    cwd: 'C:/NomadicLabs/crew-mesh',
     lane: 'C:/NomadicLabs/droid-crew/lane-deepseek-ide-v2',
   },
 };
@@ -105,8 +124,9 @@ export function executable() {
   try { return fs.statSync(DSH_EXE).isFile() ? DSH_EXE : null; } catch { return null; }
 }
 
+// The CLI is inside the asar; what must exist ON DISK is the archive.
 function cliPresent() {
-  try { return fs.statSync(DSH_CLI).isFile(); } catch { return false; }
+  try { return fs.statSync(DSH_ASAR).isFile(); } catch { return false; }
 }
 
 function overlayPresent() {

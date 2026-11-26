@@ -144,6 +144,35 @@ export async function routeState(specialist = null) {
             : `ENGINE_UNREACHABLE:${h.engine || 'UNKNOWN'}`,
     };
   }
+  // DS-41 (the DSH wing) gets its own per-route view, with its OWN egress.
+  // Falling through to the opencode branch here is what made the broker answer
+  // "PENDING_NO_INDEPENDENT_ADAPTER" for a route that was actually published.
+  if (id && dsh.isDshSpecialist(id)) {
+    const model = dsh.modelFor(id);
+    const availability = dsh.routeAvailability(model);
+    const available = availability.state === 'PUBLISHED';
+    return {
+      specialist: id,
+      kind: dsh.DSH_ADAPTER_ID,
+      model,
+      tier: 'dsh',
+      state: !model ? 'UNMAPPED' : availability.state,
+      known: availability.known !== false,
+      available,
+      implementation: true,
+      implementation_reason: null,
+      provider: dsh.providerFor(model),
+      inference: 'EXTERNAL_PROVIDER_EGRESS',
+      egress: 'DECLARED_PER_ROUTE',
+      tools: 'LANE_SCOPED_OPERATOR_APPROVED',
+      independent_session: false,
+      resume_existing_session: true,
+      session: dsh.sessionFor(id),
+      reason: available
+        ? 'DSH_ROUTE_PUBLISHED_AND_SESSION_BOUND'
+        : (availability.reason || availability.state),
+    };
+  }
   const st = external.status();
   const model = id ? external.modelFor(id) : null;
   const availability = model ? external.routeAvailability(model) : { state: 'UNMAPPED', known: true };

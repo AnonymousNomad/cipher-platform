@@ -1,9 +1,49 @@
 import http from 'node:http';
 import { HttpAccess, HttpError, AUTH_PROTOCOL, bindPrincipal, requireOperator, validateOrigin, readJsonBody } from './http-access.mjs';
+import { BUILD, VERSION } from './config.mjs';
 
 function json(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(body));
+}
+
+// BUILD identifies which bytes are answering. A health check that only says
+// "something is listening" cannot distinguish a deployed build from the process
+// that was supposed to be replaced (measured 2026-11-22).
+const IDENTITY = Object.freeze({ service: 'cipher', auth: AUTH_PROTOCOL, version: VERSION, build: BUILD });
+
+// SAME-DEVICE SILENT BOOTSTRAP (operator law 2026-11-21, reaffirmed 2026-11-24)
+// The owner must never perform a pairing ritual on his own machine: no token
+// entry, no QR, no ceremony. When a BROWSER navigates to the daemon's own
+// origin, the daemon grants a persistent operator session and the cookie
+// rides back on the document.
+//
+// The trust signal is the browser-navigation header set. Sec-Fetch-* are
+// forbidden header names: a page cannot set them, so only the browser can,
+// and only from the real relationship to the request.
+//
+//   - a web page on another origin  -> Sec-Fetch-Site: cross-site -> REFUSED
+//   - an arbitrary local process      -> no Sec-Fetch-* at all      -> REFUSED
+//   - a local process forging them    -> same trust class as one that reads
+//                                       the operator token file, which the
+//                                       operator's own law permits for
+//                                       worker lanes ("AI worker lanes read
+//                                       it themselves")
+//
+// Only a top-level DOCUMENT load qualifies. Sub-resource fetches, iframes and
+// API calls never bootstrap. The daemon's 401 gate over /api/ is untouched:
+// this only decides whether the operator session exists to begin with.
+function isSameDeviceDocument(req, host, port) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return false;
+  if (String(req.headers['sec-fetch-dest'] || '') !== 'document') return false;
+  if (String(req.headers['sec-fetch-mode'] || '') !== 'navigate') return false;
+  const site = String(req.headers['sec-fetch-site'] || '');
+  if (site !== 'same-origin' && site !== 'none') return false;
+  const requested = String(req.headers.host || '').toLowerCase();
+  if (!requested) return false;
+  return new Set([
+    `${host}:${port}`, `127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`,
+  ]).has(requested);
 }
 
 // The existing Cipher HTTP service uses this single entry gate. Guests never
@@ -13,6 +53,7 @@ export function createAuthenticatedServer({
   host = '127.0.0.1', port = 0, access = new HttpAccess(),
   operatorApi, serveStatic, guestChat = null, trustedOrigins = null,
   secureCookies = false, guestTimeoutMs = 30000, silentOrigins = null,
+  sameDeviceBootstrap = true,
 } = {}) {
 let guestActive = false;
 // MEASURED (2026-11-16, failure-injection battery): one global boolean refused
@@ -38,10 +79,25 @@ let operatorTurnsActive = 0;
     const dispatch = async () => {
       validateOrigin(req, origins);
       const url = new URL(req.url, 'http://' + host + ':' + port);
-      if (url.pathname === '/health' && req.method === 'GET') return json(res, 200, { service: 'cipher', auth: AUTH_PROTOCOL });
+      if (url.pathname === '/health' && req.method === 'GET') return json(res, 200, IDENTITY);
       if (!url.pathname.startsWith('/api/')) {
         res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
-        return serveStatic(res, url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\//, ''));
+        if (sameDeviceBootstrap !== false && isSameDeviceDocument(req, host, server.address()?.port ?? port)) {
+          try {
+            const principal = access.sameDeviceSession({ secure: secureCookies });
+            res.setHeader('Set-Cookie', principal.cookie);
+          } catch {
+            // Session capacity or issuance failure: the document still renders
+            // and the page shows its honest state. Never fail the page over it.
+          }
+        }
+        // THE FACE: the approved Cipher platform surface is DeepSeek's v03
+        // desktop design (operator 2026-11-24: "the desktop one is the one
+        // that I approve of"). The desktop shell's CHAT nav loads Url("/"), so
+        // / must BE that surface. The older circuit deck is NOT deleted - it
+        // stays on disk and is still reachable at /index.html.
+        const rel = url.pathname === '/' ? 'desktop/index.html' : url.pathname.replace(/^\//, '');
+        return serveStatic(res, rel);
       }
       res.setHeader('X-Cipher-Auth', AUTH_PROTOCOL);
       res.setHeader('X-Cipher-Instance', access.instance);
