@@ -1,11 +1,71 @@
 // CIPHER / FIELD UNIT - Resources behaviour.
 // Same-origin only. Reads routes that exist; anything absent is labelled, never filled.
 
+import { CapabilityChip } from './chip.js';
+
 const $ = (id) => document.getElementById(id);
 const clock = () => new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 const MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => MAP[c]);
+
+// THE CAPABILITY CHIP: the command-center instrument.
+// Ring 1 = authority-class bands (proportional to the registry).
+// Ring 2 = the tool bus (each tool lit when mounted).
+// Ring 3 = the loaded model as a disc; the model name in the core.
+// THE SPOKES = a tool that actually RAN lights its own spoke.
+let chip = null;
+
+async function chipGet(path) {
+  try {
+    const r = await fetch(path, { credentials: 'same-origin' });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch { return null; }
+}
+
+async function feedChip() {
+  const host = document.getElementById('chip-host');
+  if (!host) return;
+  if (!chip) chip = new CapabilityChip(host);
+
+  const [caps, engine, toolbus] = await Promise.all([
+    chipGet('/api/capabilities'),
+    chipGet('/api/engine'),
+    chipGet('/api/workstation/toolbus'),
+  ]);
+
+  if (caps && Array.isArray(caps.capabilities)) {
+    chip.setCapabilities(caps.capabilities);
+  }
+
+  if (engine) {
+    const sys = engine.system || {};
+    const eng = sys.engine || {};
+    const cfg = sys.config || {};
+    const fileName = typeof eng.model === 'string' ? eng.model
+      : typeof cfg.model_path === 'string' ? cfg.model_path.split('/').pop() : null;
+    const ctx = eng.ctx_len != null ? eng.ctx_len : cfg.ctx_len != null ? cfg.ctx_len : null;
+    chip.setModel(engine.provider || 'covert', fileName, ctx);
+  }
+
+  if (toolbus && toolbus.status === 'ok') {
+    chip.setToolBus({ status: 'ok', tools: toolbus.tools || [] });
+  } else {
+    chip.setToolBus({ status: toolbus ? 'unreachable' : 'timeout', tools: [] });
+  }
+}
+
+// A tool that actually RAN lights its spoke on the chip.
+function chipLightTool(toolName) {
+  if (chip && toolName) chip.lightTool(toolName);
+}
+
+// When a turn closes the activity is over, but the instrument keeps its
+// memory of what ran. The spokes go back to dim steel.
+function chipRest() {
+  if (chip) chip.restSpokes();
+}
 
 async function get(path) {
   const t0 = performance.now();
@@ -222,6 +282,18 @@ function connectStream() {
     const t = ev.type || 'event';
     const kind = ev.event && ev.event.kind ? ev.event.kind : t;
     statusEl.textContent = 'open - ' + count + ' event' + (count === 1 ? '' : 's') + ' received - last: ' + kind;
+
+    // THE SPOKES: a tool that actually RAN lights its own spoke on the chip.
+    // The signal is the daemon's tool.execution trace event, not a poll.
+    if (ev.type === 'execution.trace' && ev.event) {
+      const k = String(ev.event.kind || '');
+      if (k.startsWith('tool.execution')) {
+        const tool = ev.event.data && ev.event.data.tool;
+        if (tool) chipLightTool(tool);
+      }
+    }
+    // A turn that closed: the activity is over, the spokes rest.
+    if (ev.type === 'turn' && ev.state === 'closed') chipRest();
   });
   es.addEventListener('error', function () {
     badgeEl.textContent = 'LOST';
@@ -287,6 +359,7 @@ async function refresh() {
 
 async function start() {
   const cap = document.getElementById('cap-at');
+  await feedChip().catch(function () {});
   await probeStatus().catch(function () {});
   await probeEngine().catch(function () {});
   await probeModels().catch(function () {});
@@ -296,6 +369,9 @@ async function start() {
   connectStream();
   if (cap) cap.textContent = clock();
   setInterval(refresh, 5000);
+  // The chip's static rings (capabilities, tool bus, model) change slowly.
+  // The spokes are event-driven only - they light when a tool actually runs.
+  setInterval(feedChip, 30000);
 }
 
 if (document.readyState === 'loading') {

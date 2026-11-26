@@ -87,6 +87,7 @@
     <span class="sb sb-think" id="st-think"><i>03</i>THINKING</span>
     <span class="sb sb-done" id="st-done"><i>04</i>COMPLETE</span>
     <span class="sb sb-error lx-bad" id="st-error"><i>05</i>FAULT</span>
+    <span class="sb-act" id="state-act"></span>
     <span class="sb-note" id="state-note">checking session</span>
   </nav>
   <div class="body">
@@ -160,11 +161,21 @@
     </main>
     <aside class="presence" aria-label="Presence">
       <div class="ps-head"><span>PRESENCE</span><span class="live" id="presence-tag"><span class="d"></span>LIVE</span></div>
-      <div class="orbbox">
-        <div class="orb orb--idle" id="orb" role="img" aria-label="Presence orb, idle">
+      <!-- THE PRESENCE SLOT: ONE element that CHANGES FORM.
+           NOTHING at all when nothing is happening - silence is itself an
+           honest signal, and it keeps an idle screen completely still.
+           The HEARTBEAT while the model is talking, pulsing at the engine's
+           real output speed. The ORB when it is actually doing a task.
+           One presence, two forms, NEVER both. -->
+      <div class="pslot" id="pslot" data-mode="none">
+        <div class="heart" id="heart" role="img" aria-label="Conversation heartbeat">
+          <span class="hring r2"></span><span class="hring r1"></span><span class="hcore"></span>
+        </div>
+        <div class="orb orb--idle" id="orb" role="img" aria-label="Task orb">
           <span class="halo"></span><span class="ring"></span><span class="ring2"></span><span class="ticks"></span>
           <span class="sonar"></span><span class="sonar s2"></span><span class="sweep"></span><span class="core"></span>
         </div>
+        <div class="beatsrc" id="beat-src">BEAT 36 BPM - SOURCE NONE</div>
       </div>
       <div class="ps-state"><b id="orb-state">IDLE</b><span id="orb-clock">00:00</span></div>
       <p class="ps-name" id="orb-name">Standing by</p>

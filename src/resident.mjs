@@ -2080,7 +2080,12 @@ export async function residentTurn(message, opts = {}) {
     const onDelta = (text) => {
       if (!firstDeltaAt) {
         firstDeltaAt = Date.now();
-        if (turnId) turnState.setPhase('decode', turnId);
+        if (turnId) {
+          turnState.setPhase('decode', turnId);
+          // The model is producing SPEECH for the operator. That is a
+          // conversation until it runs a tool.
+          turnState.markActivity(turnId, 'conversation');
+        }
       }
       try {
         bus.publish({ type: 'model.delta', text, step });
@@ -2110,7 +2115,18 @@ export async function residentTurn(message, opts = {}) {
         ? r.usage.completion_tokens
         : null;
       if (completionTokens !== null) turnState.addTokens(turnId, completionTokens);
-      if (firstDeltaAt) turnState.addDecodeMs(turnId, Date.now() - firstDeltaAt);
+      // The ENGINE's own measurements. Its decode window and token rate are
+      // measured inside the inference loop; the wall clock around the HTTP
+      // call measures CHUNK ARRIVAL, which is a different number entirely -
+      // an early build derived 150 tok/s from a 6-token reply the engine
+      // itself reported as 27.68 tok/s.
+      const eng = (r && typeof r.timings === 'object' && r.timings) ? r.timings : null;
+      turnState.addTiming(turnId, {
+        tps: eng && Number.isFinite(eng.tokens_per_sec) ? eng.tokens_per_sec : null,
+        ttftMs: eng && Number.isFinite(eng.ttft_ms) ? eng.ttft_ms : null,
+        decodeMs: eng && Number.isFinite(eng.decode_ms) ? eng.decode_ms : null,
+        wallMs: Date.now() - callStarted,
+      });
     }
     trace('progress.update', {
       message: 'The model response returned. Cipher is checking it against the observed tool and execution results.',
@@ -3768,6 +3784,11 @@ export async function residentTurn(message, opts = {}) {
     }
 
     const toolStarted = Date.now();
+    // A turn that RUNS A TOOL is a task turn, not a conversation. The
+    // operator must be able to see that difference at a glance, so the
+    // activity is marked BEFORE the tool runs - the moment the work starts,
+    // not after it finishes.
+    if (opts?.turnId) turnState.markActivity(opts.turnId, 'task');
     // The workstation boundary records production calls centrally, including
     // deterministic router paths. Injected test adapters have no such
     // boundary, so trace them here without duplicating production events.

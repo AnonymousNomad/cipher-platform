@@ -28,9 +28,10 @@ const { handleMessage } = await import('../src/router.mjs');
 const { HttpAccess } = await import('../src/http-access.mjs');
 const { createServer } = await import('../src/server.mjs');
 
-// The exact key set the owner's contract names, and nothing that pretends to
-// be a measurement.
-const EVENT_KEYS = ['at', 'outcome', 'phase', 'reason', 'source', 'state', 'tokens', 'tps', 'turn_id', 'type'];
+// The exact key set the owner's contract names, plus the measured-rate
+// provenance and the activity dimension. Nothing here may pretend to be a
+// measurement.
+const EVENT_KEYS = ['activity', 'at', 'outcome', 'phase', 'reason', 'source', 'state', 'tokens', 'tps', 'tps_source', 'ttft_ms', 'turn_id', 'type'];
 // The bus stamps every event it carries with `ts`. That is the bus-wide
 // convention, so an event read off the wire has one extra key - and only one.
 const BUS_EVENT_KEYS = [...EVENT_KEYS, 'ts'];

@@ -13,6 +13,7 @@ const el = {
   rail: $('rail'), railSess: $('rail-sess'), railMode: $('rail-mode'), histCount: $('hist-count'),
   orb: $('orb'), orbState: $('orb-state'), orbClock: $('orb-clock'),
   orbName: $('orb-name'), orbSub: $('orb-sub'),
+  cluster: $('pslot'), heart: $('heart'), beatSrc: $('beat-src'), stateAct: $('state-act'),
   mTurn: $('m-turn'), mTtft: $('m-ttft'), mToks: $('m-toks'), mTokens: $('m-ctx'),
   traceList: $('trace-list'), traceCount: $('trace-count'),
   ecModel: $('ec-model'), ecDetail: $('ec-detail'),
@@ -36,6 +37,10 @@ const S = {
   lastOutcome: null,
   engineReady: false,
   doneTimer: null,
+  activity: null,
+  lastTool: null,
+  beatBpm: 36,
+  beatSource: 'none',
   trace: [],
   offline: false,
 };
@@ -249,21 +254,65 @@ function setState(name) {
 // decided the face they would fight - and an earlier build did exactly that:
 // the engine probe said "no engine" and the turn snapshot said "idle", and
 // the operator saw a resting cyan heart on a machine with no engine.
-function resolveFace() {
-  if (S.turnLive) {
-    setState(S.turnPhase ? 'thinking' : 'working');
-    return;
+// THE PRESENCE SLOT.
+//
+// ONE element that changes form - never two at once:
+//
+//   nothing        no turn and nothing happening. The area is EMPTY and
+//                  completely still. Silence is the honest signal.
+//   the HEART      the model is TALKING to the operator. The beat rate is the
+//                  model's REAL output speed (the engine's own
+//                  tokens_per_sec), so a fast model beats faster.
+//   the ORB        the model is DOING A TASK - a tool has actually run.
+//
+// The two forms MORPH rather than swap, so it reads as one presence changing
+// state rather than two widgets trading places.
+function applyPresence(face) {
+  const slot = el.cluster;
+  if (!slot) return;
+  const activity = S.activity || (S.turnLive ? 'conversation' : null);
+  let mode = 'none';
+  if (activity === 'conversation') mode = 'conversation';
+  else if (activity === 'task') mode = 'task';
+  else if (face === 'fault') mode = 'fault';
+  slot.dataset.mode = mode;
+
+  // The rail carries the same truth one layer up: the chip says which state,
+  // and this mono tag says WHAT KIND of work it is.
+  if (el.stateAct) {
+    el.stateAct.textContent = mode === 'task'
+      ? ('TASK' + (S.lastTool ? ' - ' + S.lastTool : ''))
+      : (mode === 'conversation' ? 'CONVO' : '');
   }
-  if (S.lastOutcome === 'fault') { setState('fault'); return; }
-  if (S.lastOutcome === 'ok') {
-    setState('done');
+
+  // The measured rate is the ENGINE's. It is only known after a turn has
+  // finished, so a live conversation beats at the last MEASURED rate and an
+  // unmeasured heart holds the calm floor.
+  const talking = mode === 'conversation';
+  const bpm = talking && S.beatBpm > 36 ? S.beatBpm : 36;
+  if (el.heart) el.heart.style.setProperty('--beat-dur', (60 / bpm).toFixed(4) + 's');
+  if (el.beatSrc) {
+    el.beatSrc.textContent = 'BEAT ' + Math.round(bpm) + ' BPM - SOURCE ' + (S.beatSource || 'NONE');
+  }
+}
+
+function resolveFace() {
+  let face = 'idle';
+  if (S.turnLive) {
+    face = S.turnPhase ? 'thinking' : 'working';
+  } else if (S.lastOutcome === 'fault') {
+    face = 'fault';
+  } else if (S.lastOutcome === 'ok') {
+    face = 'done';
     if (S.doneTimer) clearTimeout(S.doneTimer);
     // The green beat is a receipt, not a resting state: it shows, then the
     // face settles to whatever is actually true now.
     S.doneTimer = setTimeout(function () { S.lastOutcome = null; resolveFace(); }, 2600);
-    return;
+  } else {
+    face = S.engineReady ? 'idle' : 'unavailable';
   }
-  setState(S.engineReady ? 'idle' : 'unavailable');
+  setState(face);
+  applyPresence(face);
 }
 
 // Apply the truth layer to the face.
@@ -278,7 +327,14 @@ function applyTurn(turn) {
   const outcome = turn.outcome || null;
   S.turnLive = live;
   S.turnPhase = phase;
+  if (turn.activity) S.activity = turn.activity;
+  if (live && !turn.activity) S.activity = null;
   if (!live && outcome) S.lastOutcome = outcome;
+  // The measured rate is the ENGINE's own. It becomes the heartbeat's tempo.
+  if (!live && Number.isFinite(turn.tps) && turn.tps > 0) {
+    S.beatBpm = Math.max(36, Math.min(96, turn.tps * 2.2));
+    S.beatSource = turn.tps_source || 'engine';
+  }
   // resolveFace() is the ONLY place that decides what the face shows. An
   // earlier copy of this function still carried its own setState block, and
   // its `else { setState('idle') }` silently overrode the decision - which
@@ -447,6 +503,12 @@ function connectEvents() {
     if (!ev) return;
     if (ev.type === 'execution.trace' && ev.event) {
       pushTrace(ev.event.kind, ev.event.data);
+      // The last tool that actually ran. The rail names it, so the operator
+      // can see WHAT the task is, not just that one is happening.
+      if (String(ev.event.kind || '').startsWith('tool.execution')) {
+        const t = ev.event.data && ev.event.data.tool;
+        if (t) S.lastTool = String(t);
+      }
     }
     // The truth layer drives the face. The coarse 'state' event does NOT:
     // it fires before the engine is contacted, so a face that trusts it can
@@ -456,8 +518,10 @@ function connectEvents() {
         live: ev.state === 'open',
         phase: ev.phase || null,
         outcome: ev.outcome || null,
+        activity: ev.activity || null,
         tokens: ev.tokens != null ? ev.tokens : null,
         tps: ev.tps != null ? ev.tps : null,
+        tps_source: ev.tps_source || null,
         turn_id: ev.turn_id || null,
       });
     }

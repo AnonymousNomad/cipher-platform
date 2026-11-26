@@ -28,15 +28,21 @@ const VALID_PHASES = new Set(['prefill', 'decode']);
 
 function isoNow() { return new Date().toISOString(); }
 
-// tps is DERIVED from two measured numbers: the tokens the engine reported and
-// the wall-clock window in which those tokens actually streamed out. If either
-// is missing the rate is null - an unmeasured rate is not a slow rate.
-function derivedTps(tokens, decodeMs) {
+// tps is DERIVED from measured numbers only.
+//
+// The ENGINE's own report wins: it measures decode_ms and tokens_per_sec
+// inside the inference loop, where the truth lives. A wall-clock window
+// taken around the HTTP call measures CHUNK ARRIVAL, not generation - an
+// early build derived 150 tok/s from a 6-token reply that the engine itself
+// reported as 27.68 tok/s. So the fallback is used only when the engine
+// reports nothing, and it is LABELLED, so the operator always knows which
+// number he is looking at.
+function round1(n) { return Math.round(n * 10) / 10; }
+
+function derivedTps(tokens, ms) {
   if (!Number.isFinite(tokens) || tokens <= 0) return null;
-  if (!Number.isFinite(decodeMs) || decodeMs <= 0) return null;
-  const tps = tokens / (decodeMs / 1000);
-  if (!Number.isFinite(tps) || tps <= 0) return null;
-  return Math.round(tps * 10) / 10;
+  if (!Number.isFinite(ms) || ms <= 0) return null;
+  return round1(tokens / (ms / 1000));
 }
 
 export function createTurnState({ publish = () => {} } = {}) {
@@ -79,8 +85,13 @@ export function createTurnState({ publish = () => {} } = {}) {
       source: String(source || 'chat'),
       opened_at: isoNow(),
       phase: null,
+      activity: null,
       tokens: null,
+      engine_tps: null,
+      ttft_ms: null,
       decode_ms: 0,
+      wall_ms: 0,
+      calls: 0,
       model_calls: 0,
     };
     active.set(id, record);
@@ -91,6 +102,9 @@ export function createTurnState({ publish = () => {} } = {}) {
       at: record.opened_at,
       tokens: null,
       tps: null,
+      tps_source: null,
+      ttft_ms: null,
+      activity: null,
       turn_id: id,
       source: record.source,
       outcome: null,
@@ -117,6 +131,44 @@ export function createTurnState({ publish = () => {} } = {}) {
       at: isoNow(),
       tokens: record.tokens,
       tps: null,
+      tps_source: null,
+      ttft_ms: record.ttft_ms,
+      activity: record.activity,
+      turn_id: record.id,
+      source: record.source,
+      outcome: null,
+      reason: null,
+    });
+    return true;
+  }
+
+  // WHAT KIND OF WORK IS HAPPENING.
+  //
+  // The phase says where the engine is (prefill / decode). It does not say
+  // whether the model is TALKING to the operator or DOING a task. Those are
+  // different things and the operator must be able to tell them apart at a
+  // glance: a turn that runs a tool is a TASK turn, even while it is also
+  // decoding.
+  //
+  // 'task' WINS over 'conversation' for the life of the turn: once the model
+  // has touched a tool, the turn is a task turn.
+  function markActivity(turnId, kind) {
+    const record = active.get(turnId);
+    if (!record) return false;
+    if (kind !== 'task' && kind !== 'conversation') return false;
+    if (record.activity === 'task') return true;
+    if (record.activity === kind) return true;
+    record.activity = kind;
+    emit({
+      type: 'turn',
+      state: 'open',
+      phase: record.phase,
+      at: isoNow(),
+      tokens: record.tokens,
+      tps: null,
+      tps_source: null,
+      ttft_ms: record.ttft_ms,
+      activity: record.activity,
       turn_id: record.id,
       source: record.source,
       outcome: null,
@@ -133,7 +185,21 @@ export function createTurnState({ publish = () => {} } = {}) {
     if (!record) return false;
     if (!Number.isFinite(n) || n < 0) return false;
     record.tokens = (record.tokens ?? 0) + n;
+    record.calls += 1;
     record.model_calls += 1;
+    return true;
+  }
+
+  // The engine's OWN measurements for that model call: its decode window, its
+  // token rate and its time-to-first-token. They are recorded separately from
+  // the wall clock so a rate can always say where it came from.
+  function addTiming(turnId, { tps = null, ttftMs = null, decodeMs = null, wallMs = null } = {}) {
+    const record = active.get(turnId);
+    if (!record) return false;
+    if (Number.isFinite(tps) && tps > 0) record.engine_tps = tps;
+    if (Number.isFinite(ttftMs) && ttftMs >= 0 && record.ttft_ms === null) record.ttft_ms = ttftMs;
+    if (Number.isFinite(decodeMs) && decodeMs > 0) record.decode_ms += decodeMs;
+    if (Number.isFinite(wallMs) && wallMs > 0) record.wall_ms += wallMs;
     return true;
   }
 
@@ -153,13 +219,28 @@ export function createTurnState({ publish = () => {} } = {}) {
     const record = active.get(turnId);
     if (!record) return null;
     active.delete(turnId);
-    const tps = derivedTps(record.tokens, record.decode_ms);
+
+    // WHERE THE RATE CAME FROM. The operator can always tell.
+    let tps = null;
+    let tpsSource = null;
+    if (record.calls === 1 && Number.isFinite(record.engine_tps) && record.engine_tps > 0) {
+      tps = round1(record.engine_tps);
+      tpsSource = 'engine';
+    } else if (record.tokens > 0 && record.decode_ms > 0) {
+      tps = derivedTps(record.tokens, record.decode_ms);
+      tpsSource = 'engine-decode';
+    } else if (record.tokens > 0 && record.wall_ms > 0) {
+      tps = derivedTps(record.tokens, record.wall_ms);
+      tpsSource = 'derived-wall';
+    }
+
     const closed = {
       ...record,
       closed_at: isoNow(),
       outcome: outcome ?? 'ok',
       reason: reason ?? null,
       tps,
+      tps_source: tpsSource,
     };
     lastClosed = closed;
     emit({
@@ -169,6 +250,9 @@ export function createTurnState({ publish = () => {} } = {}) {
       at: closed.closed_at,
       tokens: closed.tokens,
       tps,
+      tps_source: tpsSource,
+      ttft_ms: closed.ttft_ms,
+      activity: closed.activity,
       turn_id: record.id,
       source: record.source,
       outcome: closed.outcome,
@@ -187,8 +271,11 @@ export function createTurnState({ publish = () => {} } = {}) {
       return {
         live: true,
         phase: aggregatePhase(),
+        activity: primary?.activity ?? null,
         tokens: primary?.tokens ?? null,
         tps: null,
+        tps_source: null,
+        ttft_ms: primary?.ttft_ms ?? null,
         opened_at: primary?.opened_at ?? null,
         closed_at: null,
         source: primary?.source ?? null,
@@ -203,8 +290,11 @@ export function createTurnState({ publish = () => {} } = {}) {
     return {
       live: false,
       phase: null,
+      activity: last?.activity ?? null,
       tokens: last?.tokens ?? null,
       tps: last?.tps ?? null,
+      tps_source: last?.tps_source ?? null,
+      ttft_ms: last?.ttft_ms ?? null,
       opened_at: last?.opened_at ?? null,
       closed_at: last?.closed_at ?? null,
       source: last?.source ?? null,
@@ -219,7 +309,9 @@ export function createTurnState({ publish = () => {} } = {}) {
   return {
     open,
     setPhase,
+    markActivity,
     addTokens,
+    addTiming,
     addDecodeMs,
     close,
     snapshot,

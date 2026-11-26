@@ -168,45 +168,50 @@ try {
   observations.faces.chat = chat;
   await shoot(cdp, 'chat-idle');
 
-  // ---- the orb's five states, as pixels ----------------------------------
-  const STATES = [
-    { key: 'idle', turn: { live: false, phase: null, outcome: null } },
-    { key: 'working', turn: { live: true, phase: null } },
-    { key: 'thinking', turn: { live: true, phase: 'decode' } },
-    { key: 'done', turn: { live: false, outcome: 'ok', tokens: 256, tps: 28.4 } },
-    { key: 'fault', turn: { live: false, outcome: 'fault', reason: 'ENGINE_UNAVAILABLE' } },
-    // The RESTING heart: the approved design's cyan idle, which only appears
-    // when the engine is actually here. On this machine the engine is
-    // absent, so the face correctly reads NO ENGINE - this entry forces the
-    // resting state so the cyan can be inspected as pixels.
-    { key: 'resting', turn: null, direct: 'idle' },
+  // ---- the presence slot: its modes, as pixels ---------------------------
+  // The event shapes below are the ones MEASURED LIVE against the certified
+  // engine (scripts/verify-live-turn.mjs): a conversation turn carries
+  // activity 'conversation', a turn that runs a tool carries 'task', and a
+  // turn that has not opened carries neither.
+  const MODES = [
+    { key: 'idle-empty', turn: { live: false, phase: null, outcome: null, activity: null } },
+    { key: 'conversation-heart', turn: { live: true, phase: 'decode', activity: 'conversation' } },
+    { key: 'task-orb', turn: { live: true, phase: 'decode', activity: 'task' } },
+    { key: 'fault-orb', turn: { live: false, phase: null, outcome: 'fault', activity: 'task' } },
   ];
-  for (const st of STATES) {
+  for (const st of MODES) {
+    await evalJs(cdp, `window.__cipherFace.applyTurn(${JSON.stringify(st.turn)}); true;`);
+    // The forms MORPH over ~500 ms. Sampling the computed style before the
+    // transition settles records a half-finished frame, which is not what the
+    // operator sees. Wait for the morph, THEN read, THEN shoot.
+    await sleep(700);
     const applied = await evalJs(cdp, `(() => {
-      ${st.direct ? `window.__cipherFace.setState(${JSON.stringify(st.direct)});` : `window.__cipherFace.applyTurn(${JSON.stringify(st.turn)});`}
+      const slot = document.getElementById('pslot');
       const orb = document.getElementById('orb');
+      const heart = document.getElementById('heart');
+      const cs = (n) => n ? getComputedStyle(n) : null;
       const core = orb.querySelector('.core');
-      const cs = getComputedStyle(core);
-      const r = orb.getBoundingClientRect();
+      const r = slot.getBoundingClientRect();
       return {
-        orbClass: orb.className,
+        mode: slot.dataset.mode,
+        heartOpacity: cs(heart) ? cs(heart).opacity : null,
+        heartPlay: cs(heart.querySelector('.hcore')) ? cs(heart.querySelector('.hcore')).animationPlayState : null,
+        beatDur: heart ? getComputedStyle(heart).getPropertyValue('--beat-dur').trim() : null,
+        orbOpacity: cs(orb) ? cs(orb).opacity : null,
+        corePlay: cs(core) ? cs(core).animationPlayState : null,
+        coreAnimation: cs(core) ? cs(core).animationName : null,
         label: document.getElementById('orb-state').textContent.trim(),
-        name: document.getElementById('orb-name').textContent.trim(),
-        coreAnimation: cs.animationName,
-        corePlayState: cs.animationPlayState,
-        coreBackground: cs.backgroundImage.slice(0, 200),
-        coreBoxShadow: cs.boxShadow.slice(0, 220),
+        actTag: (document.getElementById('state-act') || {}).textContent || '',
         rect: { x: r.x, y: r.y, width: r.width, height: r.height },
       };
     })()`);
-    observations.orbStates[st.key] = applied;
-    // A MAGNIFIED crop: the orb is 164 px, and craft defects live in the
-    // 3x view, not the 1x view.
-    const r = applied.rect;
-    await sleep(260);
-    await shoot(cdp, `orb-${st.key}-3x`, {
-      x: Math.round(r.x - 26), y: Math.round(r.y - 26),
-      width: Math.round(r.width + 52), height: Math.round(r.height + 52), scale: 3,
+    observations.presenceModes = observations.presenceModes || {};
+    observations.presenceModes[st.key] = applied;
+    const r = applied && applied.rect;
+    if (!r) { observations.presenceModes[st.key].capture = 'NO_RECT'; continue; }
+    await shoot(cdp, `presence-${st.key}`, {
+      x: Math.round(r.x - 10), y: Math.round(r.y - 10),
+      width: Math.round(r.width + 20), height: Math.round(r.height + 20), scale: 2,
     });
   }
 

@@ -75,6 +75,16 @@
 <main class="lx-main">
   <div class="lx-summary" id="summary" aria-label="Host summary"></div>
 
+  <!-- THE CAPABILITY CHIP: the command-center instrument.
+       Ring 1 (outer) authority-class bands, proportional to the registry.
+       Ring 2 (mid)   the tool bus: each tool lit when mounted.
+       Ring 3 (inner) the loaded model as a disc; the model name in the core.
+       THE SPOKES     a tool that actually RAN lights its own spoke. -->
+  <section class="lx-sec lx-chip-sec">
+    <div class="lx-sec-h"><span class="t">00 COMMAND CENTER</span><span class="m" id="chip-m">/api/capabilities + /api/engine + live turn</span></div>
+    <div id="chip-host" class="lx-chip-host"></div>
+  </section>
+
   <section class="lx-sec">
     <div class="lx-sec-h"><span class="t">01 SYSTEM</span><span class="m" id="sys-m">/api/status</span></div>
     <div class="lx-rows" id="sys-rows"></div>
@@ -131,5 +141,6 @@
 </main>
 </div>
 <script type="module" src="/desktop/work.js"></script>
+<script type="module" src="/desktop/chip.js"></script>
 </body>
 </html>

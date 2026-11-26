@@ -354,6 +354,55 @@ button:focus-visible,a:focus-visible,label:focus-visible,[tabindex]:focus-visibl
    keeps pulsing is a decoration pretending to be a signal - and this orb
    used to breathe in EVERY state, including "no engine loaded at all".   */
 .orbbox{display:grid;place-items:center;padding:18px 0 8px}
+/* ---------- THE PRESENCE SLOT --------------------------------------------
+   ONE presence element that CHANGES FORM.
+
+     nothing        no turn and nothing happening. The area is EMPTY and
+                    completely still - silence is an honest signal, and an
+                    idle screen carries no animation at all.
+     the HEART      the model is TALKING to the operator. A small dual-ring
+                    pulse whose beat rate is the engine's OWN measured
+                    tokens_per_sec, so a fast model beats faster.
+     the ORB        the model is DOING A TASK - a tool has actually run. The
+                    membrane wakes up and stays alive.
+
+   The two forms MORPH rather than swap: they share one slot and one
+   transition, so it reads as one presence changing state rather than two
+   widgets trading places. They are never both on screen.
+   ---------------------------------------------------------------------- */
+.pslot{position:relative;display:grid;place-items:center;min-height:196px;padding:10px 0 0}
+.pslot > .heart,.pslot > .orb{grid-area:1/1}
+.heart{--beat-dur:1.6667s;position:relative;width:46px;height:46px;display:grid;place-items:center;
+  opacity:0;transform:scale(.5);transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.heart .hcore{width:11px;height:11px;border-radius:50%;background:var(--arctic);
+  box-shadow:0 0 13px rgba(127,212,230,.72),0 0 3px rgba(230,255,255,.85);
+  animation:beat var(--beat-dur) var(--ease) infinite;animation-play-state:paused}
+.heart .hring{position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(127,212,230,.55);opacity:0;
+  animation:echo var(--beat-dur) var(--ease) infinite;animation-play-state:paused}
+.heart .hring.r2{animation-delay:calc(var(--beat-dur) / 2)}
+.pslot > .orb{opacity:0;transform:scale(.62);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.beatsrc{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+  font:7px var(--mono);letter-spacing:.12em;color:var(--faint);white-space:nowrap;opacity:0;transition:opacity .3s}
+/* THE FORMS. Only one is ever visible. */
+.pslot[data-mode="conversation"] .heart{opacity:1;transform:scale(1)}
+.pslot[data-mode="conversation"] .heart .hcore,
+.pslot[data-mode="conversation"] .heart .hring{animation-play-state:running}
+.pslot[data-mode="conversation"] .beatsrc{opacity:1}
+.pslot[data-mode="task"] .orb{opacity:1;transform:scale(1)}
+.pslot[data-mode="fault"] .orb{opacity:1;transform:scale(1)}
+/* A FAULT is the orb, red and STILL. No flatline animation: a dead signal
+   must not look alive. */
+.pslot[data-mode="fault"] .orb .core{animation-play-state:paused}
+.pslot[data-mode="fault"] .orb .halo{animation-play-state:paused}
+.pslot[data-mode="fault"] .orb .core{background:radial-gradient(circle at 40% 34%,rgb(126,147,160) 0%,rgb(70,88,101) 30%,rgb(34,49,59) 62%,rgb(5,15,23) 100%);
+  box-shadow:inset 0 0 22px rgba(0,0,0,.8)}
+.pslot[data-mode="fault"] .orb .ring{border-color:rgba(255,77,109,.28);border-style:dashed}
+.pslot[data-mode="fault"] .orb .ticks{opacity:.18}
+.pslot[data-mode="fault"] .orb .gap{opacity:1}
+.sb-act{font:7px var(--mono);letter-spacing:.16em;color:var(--now);margin-left:10px;white-space:nowrap;min-height:9px}
+.sb-act:empty{display:none}
+@keyframes beat{0%,100%{transform:scale(.80);opacity:.55}18%{transform:scale(1.20);opacity:1}44%{transform:scale(.94);opacity:.8}}
+@keyframes echo{0%{transform:scale(.60);opacity:0}24%{opacity:.5}100%{transform:scale(1.55);opacity:0}}
 .orb{--sz:164px;--orb:94,118,132;--orb-amp:.09;width:var(--sz);height:var(--sz);position:relative;display:grid;place-items:center;isolation:isolate}
 .orb .halo{position:absolute;inset:-19%;border-radius:50%;z-index:-1;
   background:radial-gradient(circle,rgba(var(--orb),calc(var(--orb-amp) * 1.2)),rgba(var(--orb),calc(var(--orb-amp) * .32)) 46%,transparent 68%);
