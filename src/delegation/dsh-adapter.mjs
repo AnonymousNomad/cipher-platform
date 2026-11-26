@@ -120,6 +120,18 @@ export function laneFor(specialist) {
   return DSH_SPECIALISTS[key] ? DSH_SPECIALISTS[key].lane : null;
 }
 
+// The cwd this specialist's session RECORDED.
+//
+// DSH's adoption rule compares the session's recorded cwd with the running cwd
+// and refuses a mismatch, so this is a fact about the session, not a choice.
+// It is exported so the contract can be TESTED against the live session store
+// instead of asserted by a hardcoded id that rots the moment a session
+// changes.
+export function cwdFor(specialist) {
+  const key = String(specialist || '').toLowerCase();
+  return DSH_SPECIALISTS[key] ? DSH_SPECIALISTS[key].cwd : null;
+}
+
 export function executable() {
   try { return fs.statSync(DSH_EXE).isFile() ? DSH_EXE : null; } catch { return null; }
 }

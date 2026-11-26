@@ -93,6 +93,10 @@ function startFakeEngine(mode) {
       if (line) { try { done(JSON.parse(line)); } catch { /* keep waiting */ } }
     });
     p.on('exit', (code) => done({ pid: p.pid, exited: code }));
+    // A child that fails to START emits 'error'. Without this listener Node
+    // throws it as an uncaught exception and the fixture dies with a stack
+    // trace instead of reporting what happened.
+    p.on('error', (err) => done({ error: 'SPAWN_FAILED', code: err?.code || null, message: String(err?.message || err) }));
     setTimeout(() => done({ pid: p.pid }), 5000);
   });
 }
@@ -164,7 +168,9 @@ async function main() {
     } else if (SCENARIO === 'owned-child-cleanup') {
       await waitFor(() => sup.supervisorState().pid !== null, 20000);
       const st = sup.supervisorState();
-      out.observed = { ready: st.ready, ownership: st.ownership, adopted: st.adopted, pid: st.pid };
+      // The reason and the last error are carried out as well: a scenario
+      // that never got a child must say WHY, or the failure is opaque.
+      out.observed = { ready: st.ready, ownership: st.ownership, adopted: st.adopted, pid: st.pid, reason: st.reason || null, last_error: st.last_error || null };
       out.child_alive_before_stop = alive(st.pid);
       const stop = sup.stopSupervisor();
       out.stop = { stopped: stop.stop_evidence.stopped, refused: stop.stop_evidence.refused, failed: stop.stop_evidence.failed };
