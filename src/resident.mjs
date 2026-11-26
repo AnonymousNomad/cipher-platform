@@ -28,6 +28,7 @@ import { modelProfileStatus, modelProfileBriefing } from './models/profile.mjs';
 import { actorWorker } from './workstation/v0/assignment.mjs';
 import { CERTIFIED_BUILD_ID } from './engine/certified-identity.mjs';
 import { providerChat, providerName, providerSupervisorState } from './engine/provider.mjs';
+import { turnState } from './engine/turn-state.mjs';
 import * as authority from './authority.mjs';
 import * as memory from './memory.mjs';
 import { openPending } from './pending.mjs';
@@ -2068,7 +2069,19 @@ export async function residentTurn(message, opts = {}) {
       stage: 'model-inference', status: 'running',
     });
     trace('model.call.started', { step, streamingRequested: true });
+    // TRUTH LAYER: the phase is set from a REAL engine event, never from a
+    // timer. `prefill` = the request is with the engine and nothing has come
+    // back yet. `decode` = output is actually arriving. The turn id comes
+    // from the router, so a background probe that calls the engine directly
+    // can never light up the operator's face.
+    const turnId = opts?.turnId ?? null;
+    if (turnId) turnState.setPhase('prefill', turnId);
+    let firstDeltaAt = 0;
     const onDelta = (text) => {
+      if (!firstDeltaAt) {
+        firstDeltaAt = Date.now();
+        if (turnId) turnState.setPhase('decode', turnId);
+      }
       try {
         bus.publish({ type: 'model.delta', text, step });
       } catch {
@@ -2087,6 +2100,18 @@ export async function residentTurn(message, opts = {}) {
       onDelta,
       onReasoningSummary,
     });
+    if (turnId) {
+      // Back to null: the turn is live but the engine is not the thing
+      // running right now (tools are).
+      turnState.setPhase(null, turnId);
+      // The token count comes from the ENGINE's own usage report. A stream
+      // chunk is not a token, so nothing here counts characters.
+      const completionTokens = typeof r?.usage?.completion_tokens === 'number'
+        ? r.usage.completion_tokens
+        : null;
+      if (completionTokens !== null) turnState.addTokens(turnId, completionTokens);
+      if (firstDeltaAt) turnState.addDecodeMs(turnId, Date.now() - firstDeltaAt);
+    }
     trace('progress.update', {
       message: 'The model response returned. Cipher is checking it against the observed tool and execution results.',
       stage: 'evidence-review', status: 'running',

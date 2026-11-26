@@ -4,6 +4,7 @@ import { invoke, invokeOperatorApproved, listCapabilities } from './workstation/
 import * as memory from './memory.mjs';
 import * as pending from './pending.mjs';
 import { providerGate, providerHealth, providerName } from './engine/provider.mjs';
+import { turnState } from './engine/turn-state.mjs';
 import { residentTurn } from './resident.mjs';
 import { summarize as summarizeContract, registeredProjects } from './workstation/v0/awareness.mjs';
 import { CIPHER_HOME, BACKEND_ROOT } from './config.mjs';
@@ -1163,7 +1164,32 @@ async function handleMessageInner(message, ctx = {}) {
 // answer is produced. This is UI continuity, not identity or authorization.
 export async function handleMessage(message, ctx = {}) {
   const executionTrace = ctx.executionTrace || null;
-  const out = await withExecutionTraceContext(executionTrace, () => handleMessageInner(message, ctx));
+  // TRUTH LAYER: one turn, opened and closed HERE, at the one choke point
+  // every answer passes through - the HTTP chat, a background goal, the
+  // voice loop. The turn id travels in ctx so the resident can mark the
+  // real engine phases (prefill / decode) against THIS turn instead of
+  // against whatever else happens to be running.
+  //
+  // The close is not optional: a turn that never closes is a live
+  // heartbeat with nothing behind it, which is exactly the lie this layer
+  // exists to kill. Both the normal path and the throwing path close it.
+  const turnId = turnState.open({ source: ctx.source || 'chat' });
+  const turnCtx = { ...ctx, turnId };
+  let out;
+  try {
+    out = await withExecutionTraceContext(executionTrace, () => handleMessageInner(message, turnCtx));
+  } catch (err) {
+    turnState.close(turnId, { outcome: 'fault', reason: String(err?.message ?? err).slice(0, 200) });
+    throw err;
+  }
+  // A turn that answered with a failure is a FAULT turn, not a quiet one.
+  // The face must be able to show the difference between "Cipher replied"
+  // and "Cipher could not reach its own brain".
+  const turnFailed = Boolean(out?.failure) || out?.state === 'concerned';
+  turnState.close(turnId, {
+    outcome: turnFailed ? 'fault' : 'ok',
+    reason: out?.failure?.kind ?? (out?.state === 'concerned' ? 'CONCERNED' : null),
+  });
   // Every turn that produces an answer leaves a mark, including the ones the
   // router answered itself and the ones the engine refused. A turn with no
   // engine behind it says "no measurements" rather than carrying a number

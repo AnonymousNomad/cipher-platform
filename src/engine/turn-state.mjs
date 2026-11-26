@@ -1,0 +1,233 @@
+// TRUTH LAYER - the one honest record of whether the model is actually working.
+//
+// The owner's contract (PROPOSALS.md addendum H, v05, 2026-11-23) is the
+// smallest thing that makes a live heart possible:
+//
+//   a `turn` event on the existing bus//api/events lane with
+//   `open|closed`, `phase prefill|decode|null`, `at`, `tokens`, `tps`;
+//   `phase/tokens/tps` MUST be null when unpublished;
+//   advertise `turns: { live, phase }` on /api/engine.
+//
+// Everything below exists so that contract cannot lie:
+//
+//   * A phase is only ever set from a real engine event. There is no timer in
+//     this file. A heartbeat that runs on a clock is decoration, not truth.
+//   * A turn that never closes is a FAULT, not a green light. The close sits
+//     in a finally block at the one choke point every turn passes through.
+//   * tokens and tps are receipts of FINISHED model calls. Before the engine
+//     reports them they are null - never zero, never a guess.
+//   * The state lives in memory only. A daemon restart starts honest
+//     (live:false); a persisted turn would be a turn that never happened.
+//   * Concurrent turns are counted, not merged: a background goal and the
+//     operator's chat are two real turns, and closing one never closes the
+//     other.
+
+import { bus } from '../events.mjs';
+
+const VALID_PHASES = new Set(['prefill', 'decode']);
+
+function isoNow() { return new Date().toISOString(); }
+
+// tps is DERIVED from two measured numbers: the tokens the engine reported and
+// the wall-clock window in which those tokens actually streamed out. If either
+// is missing the rate is null - an unmeasured rate is not a slow rate.
+function derivedTps(tokens, decodeMs) {
+  if (!Number.isFinite(tokens) || tokens <= 0) return null;
+  if (!Number.isFinite(decodeMs) || decodeMs <= 0) return null;
+  const tps = tokens / (decodeMs / 1000);
+  if (!Number.isFinite(tps) || tps <= 0) return null;
+  return Math.round(tps * 10) / 10;
+}
+
+export function createTurnState({ publish = () => {} } = {}) {
+  // turn_id -> record. More than one entry is a real state: the operator's
+  // chat and a background goal can be in flight at the same time.
+  const active = new Map();
+  let seq = 0;
+  let lastClosed = null;
+
+  const primaryActive = () => {
+    let best = null;
+    for (const r of active.values()) if (!best || r.seq > best.seq) best = r;
+    return best;
+  };
+
+  // The machine is decoding if ANY live turn is decoding. A background turn
+  // that is generating tokens is real work and the face must show it.
+  const aggregatePhase = () => {
+    let phase = null;
+    for (const r of active.values()) {
+      if (r.phase === 'decode') return 'decode';
+      if (r.phase === 'prefill') phase = 'prefill';
+    }
+    return phase;
+  };
+
+  function emit(event) {
+    publish(event);
+    return event;
+  }
+
+  // OPEN a turn. Every turn the platform answers - HTTP chat, background
+  // goal, voice - opens one here and closes it in a finally block.
+  function open({ source = 'chat' } = {}) {
+    seq += 1;
+    const id = `turn-${seq}-${Date.now().toString(36)}`;
+    const record = {
+      id,
+      seq,
+      source: String(source || 'chat'),
+      opened_at: isoNow(),
+      phase: null,
+      tokens: null,
+      decode_ms: 0,
+      model_calls: 0,
+    };
+    active.set(id, record);
+    emit({
+      type: 'turn',
+      state: 'open',
+      phase: null,
+      at: record.opened_at,
+      tokens: null,
+      tps: null,
+      turn_id: id,
+      source: record.source,
+      outcome: null,
+      reason: null,
+    });
+    return id;
+  }
+
+  // SET the phase of a live turn. `prefill` = the request is with the engine
+  // and no output has arrived. `decode` = output is arriving. null = the turn
+  // is live but not currently inside the engine (tools are running).
+  function setPhase(phase, turnId = null) {
+    const record = turnId ? active.get(turnId) : primaryActive();
+    if (!record) return false;
+    if (phase !== null && !VALID_PHASES.has(phase)) {
+      throw new TypeError(`TURN_PHASE_INVALID: ${String(phase)}`);
+    }
+    if (record.phase === phase) return true;
+    record.phase = phase;
+    emit({
+      type: 'turn',
+      state: 'open',
+      phase,
+      at: isoNow(),
+      tokens: record.tokens,
+      tps: null,
+      turn_id: record.id,
+      source: record.source,
+      outcome: null,
+      reason: null,
+    });
+    return true;
+  }
+
+  // Tokens are counted ONLY from the engine's own usage report. A stream chunk
+  // is not a token, so a chunk count would be a different number wearing the
+  // same label.
+  function addTokens(turnId, n) {
+    const record = active.get(turnId);
+    if (!record) return false;
+    if (!Number.isFinite(n) || n < 0) return false;
+    record.tokens = (record.tokens ?? 0) + n;
+    record.model_calls += 1;
+    return true;
+  }
+
+  // The window in which the engine's output actually arrived.
+  function addDecodeMs(turnId, ms) {
+    const record = active.get(turnId);
+    if (!record) return false;
+    if (!Number.isFinite(ms) || ms <= 0) return false;
+    record.decode_ms += ms;
+    return true;
+  }
+
+  // CLOSE a turn. Idempotent: closing a turn that is not open changes
+  // nothing and returns null, so a double close cannot invent a second
+  // receipt.
+  function close(turnId, { outcome = 'ok', reason = null } = {}) {
+    const record = active.get(turnId);
+    if (!record) return null;
+    active.delete(turnId);
+    const tps = derivedTps(record.tokens, record.decode_ms);
+    const closed = {
+      ...record,
+      closed_at: isoNow(),
+      outcome: outcome ?? 'ok',
+      reason: reason ?? null,
+      tps,
+    };
+    lastClosed = closed;
+    emit({
+      type: 'turn',
+      state: 'closed',
+      phase: null,
+      at: closed.closed_at,
+      tokens: closed.tokens,
+      tps,
+      turn_id: record.id,
+      source: record.source,
+      outcome: closed.outcome,
+      reason: closed.reason,
+    });
+    return closed;
+  }
+
+  // The snapshot is what /api/turn returns and what rides in the SSE hello.
+  // `live` is always present, so a reader never has to guess whether the
+  // numbers beside it belong to a running turn or to the last finished one.
+  function snapshot() {
+    const live = active.size > 0;
+    const primary = primaryActive();
+    if (live) {
+      return {
+        live: true,
+        phase: aggregatePhase(),
+        tokens: primary?.tokens ?? null,
+        tps: null,
+        opened_at: primary?.opened_at ?? null,
+        closed_at: null,
+        source: primary?.source ?? null,
+        turn_id: primary?.id ?? null,
+        outcome: null,
+        reason: null,
+        active_turns: active.size,
+        model_calls: primary?.model_calls ?? 0,
+      };
+    }
+    const last = lastClosed;
+    return {
+      live: false,
+      phase: null,
+      tokens: last?.tokens ?? null,
+      tps: last?.tps ?? null,
+      opened_at: last?.opened_at ?? null,
+      closed_at: last?.closed_at ?? null,
+      source: last?.source ?? null,
+      turn_id: last?.id ?? null,
+      outcome: last?.outcome ?? null,
+      reason: last?.reason ?? null,
+      active_turns: 0,
+      model_calls: last?.model_calls ?? 0,
+    };
+  }
+
+  return {
+    open,
+    setPhase,
+    addTokens,
+    addDecodeMs,
+    close,
+    snapshot,
+    activeCount: () => active.size,
+  };
+}
+
+// The daemon-wide singleton. In memory only: a restart starts honest.
+export const turnState = createTurnState({ publish: (event) => bus.publish(event) });
+
+export default turnState;

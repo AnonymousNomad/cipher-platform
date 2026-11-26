@@ -45,6 +45,7 @@ import { ensureHttpToken } from './http-credential.mjs';
 import { operatingProfile, setOperatingProfile } from './operating-profile.mjs';
 import { thinkingEnabled, setThinking } from './thinking.mjs';
 import { health as thinkingEngineHealth } from './engine/covert-client.mjs';
+import { turnState } from './engine/turn-state.mjs';
 import { createAuthenticatedServer } from './http-server.mjs';
 import { ExecutionTrace } from './execution-trace.mjs';
 
@@ -655,11 +656,22 @@ async function api(req, res, url) {
     return sendJson(res, 200, { capabilities: listCapabilities() });
   }
 
+  if (p === '/api/turn' && req.method === 'GET') {
+    // The truth layer, read straight: is a turn running, and what phase is it
+    // really in. `live` is always present, so nothing here can be read as
+    // "the model is busy" when it is not.
+    return sendJson(res, 200, turnState.snapshot());
+  }
+
   if (p === '/api/engine' && req.method === 'GET') {
+    const turn = turnState.snapshot();
     return sendJson(res, 200, {
       provider: providerName(),
       ...(await providerHealth()),
       supervisor: providerSupervisorState(),
+      // `live` + `phase` only. The face needs to know whether the brain is
+      // working and how far in it is; it does not need the token receipt here.
+      turns: { live: turn.live, phase: turn.phase },
     });
   }
   if (p === '/api/engine/restart' && req.method === 'POST') {
@@ -1086,7 +1098,9 @@ async function api(req, res, url) {
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
     });
-    res.write(`data: ${JSON.stringify({ type: 'hello', ts: new Date().toISOString() })}\n\n`);
+    // The hello frame carries the turn snapshot, so a page that opens mid
+    // turn is immediately truthful instead of waiting for the next event.
+    res.write(`data: ${JSON.stringify({ type: 'hello', ts: new Date().toISOString(), turn: turnState.snapshot() })}\n\n`);
     const onEvent = (e) => { if (!res.writableEnded && !res.destroyed) res.write(`data: ${JSON.stringify(e)}\n\n`); };
     bus.on('event', onEvent);
     const ka = setInterval(() => res.write(': keepalive\n\n'), 20000);
