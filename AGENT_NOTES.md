@@ -5,6 +5,11 @@ Newest entries at the top of the RUNNING LOG. Timestamps `YYYY-MM-DD HH:MM`.
 Actor identity recorded per entry. Companion record: the durable onboarding
 packet at `E:\covert-engine-north-mini-code\records\CIPHER_PROJECT_INIT.md`.
 
+> **START HERE:** `docs/CIPHER_MASTER_HANDOFF_20261126.md` is the consolidated
+> index of the whole project - every component path, every law, every open item,
+> the live evidence, and the boot recipe. Read it before touching anything.
+
+
 ## CURRENT STATUS (2026-11-19 18:10 local)
 
 - **Branch:** `feature/plum-circuit-r5-hands`; integration branch
