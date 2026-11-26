@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>CIPHER / FIELD UNIT - DSH</title>
+<link rel="icon" type="image/png" href="/assets/icon-256.png">
+<link rel="stylesheet" href="/desktop/design-chat-ui.css">
+<link rel="stylesheet" href="/desktop/design-dsh-ui.css">
+<style>
+.lx-nav{display:flex;align-items:center;gap:2px;margin-left:8px}
+.lx-nav a{position:relative;display:inline-flex;align-items:baseline;gap:6px;padding:5px 11px;font:8.5px var(--mono);letter-spacing:.14em;color:var(--muted);text-decoration:none;border-radius:999px}
+.lx-nav a i{font-style:normal;color:var(--faint);font-size:7.5px}
+.lx-nav a:hover{color:var(--ice)}
+.lx-nav a[aria-current="page"]{color:#f0feff;background:rgba(127,212,230,.08)}
+.lx-nav a[aria-current="page"]::after{content:"";position:absolute;left:11px;right:11px;bottom:-1px;height:1px;background:var(--arctic)}
+[hidden]{display:none!important}
+.dsh-label{display:block;font:7px var(--mono);letter-spacing:.18em;color:var(--faint);margin:0 0 6px}
+.dsh-input{width:100%;box-sizing:border-box;resize:vertical;border:1px solid var(--line);border-radius:14px;outline:none;background:rgba(4,14,22,.6);color:var(--ink);font:12px/1.55 var(--sans);padding:10px 12px}
+.dsh-input:focus{border-color:var(--arctic)}
+.dsh-input::placeholder{color:var(--faint)}
+.dsh-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 15px;border:1px solid rgba(168,85,247,.42);border-radius:999px;font:8px var(--mono);letter-spacing:.12em;color:var(--living-pale);background:rgba(91,33,182,.20);cursor:pointer}
+.dsh-btn:hover{border-color:rgba(168,85,247,.75);background:rgba(112,41,224,.28)}
+.dsh-btn:disabled{opacity:.45;cursor:not-allowed}
+.dsh-warn{margin:10px 0 0;padding:9px 11px;border:1px solid rgba(255,176,32,.28);border-radius:12px;background:rgba(255,176,32,.05);font:9.5px/1.55 var(--sans);color:var(--muted)}
+.dsh-warn b{color:var(--now);font-weight:500}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <img class="crest" src="/assets/icon-256.png" alt="Cipher Field Unit emblem" width="30" height="30">
+      <div class="wordmark"><b>CIPHER</b><span>FIELD UNIT</span></div>
+    </div>
+    <div class="crumb">DSH <i>/</i> <b>CLOUD</b></div>
+    <nav class="lx-nav" aria-label="Surfaces">
+      <a href="/desktop/index.html"><i>01</i>CHAT</a>
+      <a href="/desktop/work.html"><i>02</i>WORK</a>
+      <a href="/desktop/dsh.html" aria-current="page"><i>03</i>DSH</a>
+    </nav>
+    <div class="topright">
+      <span class="eng" id="route-chip"><span class="dot"></span><b id="route-text">CHECKING</b></span>
+      <div class="operator"><span class="op-dot">G</span>OPERATOR</div>
+    </div>
+  </header>
+
+  <nav class="statebar" aria-label="DSH state">
+    <span class="sb-label">DSH</span>
+    <span class="sb sb-idle lx-on" id="sb-route"><i>01</i>ROUTE</span>
+    <span class="sb" id="sb-session"><i>02</i>SESSION</span>
+    <span class="sb" id="sb-plan"><i>03</i>PLAN</span>
+    <span class="sb" id="sb-goal"><i>04</i>GOAL</span>
+    <span class="sb" id="sb-team"><i>05</i>TEAM</span>
+    <span class="sb-note" id="dsh-note">reading the harness session store</span>
+  </nav>
+
+  <div class="body">
+    <!-- LEFT: the route. Is DeepSeek even reachable from here? -->
+    <aside class="history" aria-label="Route">
+      <div class="dsh-rail-title">ROUTE</div>
+      <div class="dsh-rail-card">
+        <div class="dsh-rail-row"><span>SPECIALIST</span><b id="r-spec">-</b></div>
+        <div class="dsh-rail-row"><span>MODEL</span><b id="r-model">-</b></div>
+        <div class="dsh-rail-row"><span>PROVIDER</span><b id="r-provider">-</b></div>
+        <div class="dsh-rail-row"><span>STATE</span><b id="r-state">-</b></div>
+        <div class="dsh-rail-row"><span>REASON</span><b id="r-reason">-</b></div>
+      </div>
+      <div class="dsh-rail-title">EGRESS</div>
+      <p class="dsh-egress" id="r-egress">-</p>
+      <div class="rail-foot">
+        <div class="rf"><span>SESSION</span><b id="r-session">-</b></div>
+        <div class="rf"><span>CWD</span><b id="r-cwd">-</b></div>
+        <div class="rf"><span class="lock">READ</span><b>ONLY</b></div>
+      </div>
+    </aside>
+
+    <!-- CENTRE: what the harness is ACTUALLY doing. -->
+    <main class="thread" aria-label="Harness session">
+      <div class="msgs" id="scroll">
+        <div class="inner" id="col">
+
+          <section class="dsh-card" id="card-goal">
+            <div class="dsh-card-h"><span>GOAL</span><b id="goal-state">-</b></div>
+            <div class="dsh-card-b">
+              <p class="dsh-objective" id="goal-objective">reading...</p>
+              <div class="dsh-kv"><span>ID</span><b id="goal-id">-</b></div>
+              <div class="dsh-kv"><span>REVISION</span><b id="goal-rev">-</b></div>
+              <div class="dsh-kv"><span>FAILURE</span><b id="goal-fail">-</b></div>
+            </div>
+          </section>
+
+          <section class="dsh-card" id="card-plan">
+            <div class="dsh-card-h"><span>PLAN</span><b id="plan-state">-</b></div>
+            <div class="dsh-card-b">
+              <div class="dsh-kv"><span>ACTIVE</span><b id="plan-active">-</b></div>
+              <div class="dsh-kv"><span>WANTED</span><b id="plan-wanted">-</b></div>
+              <div class="dsh-kv"><span>RUNNING</span><b id="plan-running">-</b></div>
+              <div class="dsh-kv"><span>ENTERED</span><b id="plan-entered">-</b></div>
+            </div>
+          </section>
+
+          <section class="dsh-card" id="card-todos">
+            <div class="dsh-card-h"><span>TODOS</span><b id="todos-state">-</b></div>
+            <div class="dsh-card-b"><div id="todos-list" class="dsh-list"></div></div>
+          </section>
+
+          <section class="dsh-card" id="card-team">
+            <div class="dsh-card-h"><span>AGENT TEAM</span><b id="team-state">-</b></div>
+            <div class="dsh-card-b">
+              <div class="dsh-kv"><span>TASKS</span><b id="team-count">-</b></div>
+              <div class="dsh-kv"><span>NEXT No.</span><b id="team-next">-</b></div>
+              <div id="team-list" class="dsh-list"></div>
+            </div>
+          </section>
+
+          <section class="dsh-card" id="card-gates">
+            <div class="dsh-card-h"><span>THE HARNESS'S OWN GATES</span><b id="gates-state">-</b></div>
+            <div class="dsh-card-b">
+              <div class="dsh-kv"><span>APPROVAL</span><b id="g-approval">-</b></div>
+              <div class="dsh-kv"><span>SANDBOX</span><b id="g-sandbox">-</b></div>
+              <div class="dsh-kv"><span>TURN</span><b id="g-turn">-</b></div>
+              <div class="dsh-kv"><span>WORKDIR</span><b id="g-workdir">-</b></div>
+            </div>
+          </section>
+
+          <section class="dsh-card" id="card-recent">
+            <div class="dsh-card-h"><span>RECENT SESSIONS</span><b id="recent-state">-</b></div>
+            <div class="dsh-card-b"><div id="recent-list" class="dsh-list"></div></div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT: the advisor seat. -->
+    <aside class="presence" aria-label="Consult">
+      <div class="ps-head"><span>CONSULT</span><span class="live" id="consult-state"><span class="d"></span>IDLE</span></div>
+      <div class="dsh-consult">
+        <label class="dsh-label" for="objective">OBJECTIVE</label>
+        <textarea id="objective" class="dsh-input" rows="5" placeholder="Ask DeepSeek to advise on something..."></textarea>
+        <label class="dsh-label" for="acceptance" style="margin-top:12px">ACCEPTANCE CRITERIA</label>
+        <textarea id="acceptance" class="dsh-input" rows="2" placeholder="optional - what a good answer must contain"></textarea>
+        <div class="dsh-consult-acts">
+          <button class="dsh-btn" type="button" id="consult">CONSULT</button>
+          <span class="dsh-hint" id="consult-hint">THE OPERATOR'S WORD IS THE APPROVAL</span>
+        </div>
+        <p class="dsh-warn" id="consult-warn">
+          A consult is a <b>specialist dispatch</b>: the model request leaves this machine
+          (HTTPS to the declared provider), and the specialist's own tools never reach the
+          network. It is recorded in the delegation journal with its egress statement.
+        </p>
+        <div class="dsh-result" id="consult-result" hidden></div>
+      </div>
+      <div class="sect">
+        <div class="sect-h"><span>SESSION IDENTITY</span><b id="ident-state">-</b></div>
+        <div class="dsh-kv"><span>PRESET</span><b id="i-preset">-</b></div>
+        <div class="dsh-kv"><span>ADOPTABLE</span><b id="i-adopt">-</b></div>
+        <div class="dsh-kv"><span>ROWS</span><b id="i-rows">-</b></div>
+      </div>
+    </aside>
+  </div>
+</div>
+<script type="module" src="/desktop/dsh.js"></script>
+</body>
+</html>

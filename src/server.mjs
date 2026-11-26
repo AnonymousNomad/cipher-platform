@@ -32,6 +32,8 @@ import * as modelProfile from './models/profile.mjs';
 import * as cyberSop from './integrations/cyber-sop.mjs';
 import * as delegation from './delegation/broker.mjs';
 import { isLocalHelper } from './delegation/local-helper.mjs';
+import * as dshAdapter from './delegation/dsh-adapter.mjs';
+import { projectState as projectDshState } from './delegation/dsh-session.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
 import { resolveTools, resolveManuals } from './workshop/resolver.mjs';
@@ -661,6 +663,20 @@ async function api(req, res, url) {
     // really in. `live` is always present, so nothing here can be read as
     // "the model is busy" when it is not.
     return sendJson(res, 200, turnState.snapshot());
+  }
+
+  if (p === '/api/dsh/state' && req.method === 'GET') {
+    // The DSH tab's whole content: is the route live, and what is the
+    // harness ACTUALLY doing right now - plan, goal, todos, agent team.
+    //
+    // Every value is read from the DSH store or from the specialist
+    // adapter, which already fails closed. Nothing here is invented, and a
+    // cell that is absent on disk is reported as ABSENT rather than as an
+    // empty success.
+    let routeStatus = null;
+    try { routeStatus = dshAdapter.status(); } catch { routeStatus = null; }
+    const sessionId = dshAdapter.sessionFor('ds-41');
+    return sendJson(res, 200, projectDshState({ routeStatus, sessionId }));
   }
 
   if (p === '/api/engine' && req.method === 'GET') {
