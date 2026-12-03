@@ -8,7 +8,66 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(here, '..');
 export const SRC = here;
 
-export const CIPHER_HOME = process.env.CIPHER_HOME || 'E:\\CipherHome';
+// A Cipher home is a directory Cipher OWNS. Booting with CIPHER_HOME pointed
+// at a directory that already holds the operator's own data creates Cipher's
+// state layout inside it, and because CIPHER_HOME is an always-writable root
+// (see runtime-roots.mjs) the resident could then read and write everything
+// under it.
+//
+// MEASURED 2026-12-03: a launch error started a daemon with
+// CIPHER_HOME=C:\Users\Grey_ (the operator profile root). In the two minutes
+// before it was stopped it created twelve directories and seven files in the
+// profile and appended to a pre-existing evidence ledger there. The daemon
+// reported the wrong home in its own boot banner and in /api/status, and
+// nothing checked the reading.
+//
+// The refusal is deliberately narrow: the profile root, a drive root, or a
+// Windows system directory, or an ancestor of any of them. A home INSIDE the
+// profile is still accepted - that is a separate decision, not this guard.
+function samePath(a, b) {
+  return path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+}
+
+function isSameOrAncestor(candidate, target) {
+  if (samePath(candidate, target)) return true;
+  const rel = path.relative(path.resolve(candidate), path.resolve(target));
+  return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+}
+
+export function unsafeCipherHomeReason(candidate) {
+  const resolved = path.resolve(String(candidate || ''));
+  const root = path.parse(resolved).root;
+  if (resolved.toLowerCase() === root.toLowerCase()) return 'it is a drive root (' + root + ')';
+  const guarded = [
+    os.homedir(),
+    process.env.SystemRoot,
+    process.env.ProgramFiles,
+    process.env['ProgramFiles(x86)'],
+    process.env.ProgramData,
+  ].filter(Boolean);
+  for (const target of guarded) {
+    if (isSameOrAncestor(resolved, target)) {
+      return samePath(resolved, target)
+        ? 'it is the protected directory ' + resolved
+        : 'it is an ancestor of the protected directory ' + path.resolve(target);
+    }
+  }
+  return null;
+}
+
+const CIPHER_HOME_REQUESTED = process.env.CIPHER_HOME || 'E:\\CipherHome';
+const CIPHER_HOME_UNSAFE_REASON = unsafeCipherHomeReason(CIPHER_HOME_REQUESTED);
+if (CIPHER_HOME_UNSAFE_REASON) {
+  const error = new Error(
+    'CIPHER_HOME_UNSAFE: refusing to boot with CIPHER_HOME=' + CIPHER_HOME_REQUESTED + ' - ' +
+    CIPHER_HOME_UNSAFE_REASON + '. Point CIPHER_HOME at a directory Cipher owns, ' +
+    'for example E:\\CipherHome or a scratch directory.'
+  );
+  error.code = 'CIPHER_HOME_UNSAFE';
+  throw error;
+}
+
+export const CIPHER_HOME = CIPHER_HOME_REQUESTED;
 
 // Isolated mission workspaces must live on a verified HEALTHY volume. This is
 // deliberately separate from CipherHome: durable Cipher state stays on E:,
@@ -30,8 +89,9 @@ function readEditionMarker() {
 const REQUESTED_EDITION = String(process.env.CIPHER_EDITION || readEditionMarker() || 'operator').toLowerCase();
 // Production identity and the lean projection are ENV-AUTHORITATIVE and FAIL
 // CLOSED. A daemon that does not declare CIPHER_PRODUCTION=1 is not production
-// (actor = CIPHER_ACTOR_WORKER, default glm-zcode); one that does not declare
-// CIPHER_LEAN_PROJECTION=1 keeps the full projection. The service launcher
+// (actor = CIPHER_ACTOR_WORKER, or UNASSIGNED_ACTOR when nothing is declared),
+// and one that does not declare CIPHER_LEAN_PROJECTION=1 keeps the full
+// projection. The service launcher
 // (scripts/cipher-service.cmd) and the desktop face
 // (desktop/CipherDesktop/MainForm.cs) set both explicitly, so production is
 // unaffected by what the code does when the environment is silent.

@@ -24,10 +24,9 @@ import path from "node:path";
 // directly, so the documented default never applied and a live /api/status
 // answered actor=glm-zcode production=false.
 //
-// NOTE: the glm-zcode development fallback below is the CURRENT contract, not
-// an endorsement - a silent start inherits that worker project ownership.
-// Whether it should fail closed to an unassigned identity is an open operator
-// decision; if that changes, this assertion changes with it.
+// DECIDED 2026-12-03 (operator): the undeclared case fails closed. A silent
+// start no longer inherits glm-zcode ownership; it owns nothing until it
+// declares CIPHER_ACTOR_WORKER or CIPHER_PRODUCTION=1.
 
 // ISOLATED STATE. Never the production CipherHome. C:/CipherMissions is the
 // healthy-volume mission root declared by src/config.mjs.
@@ -40,12 +39,12 @@ delete process.env.CIPHER_LEAN_PROJECTION;
 delete process.env.CIPHER_ACTOR_WORKER;
 
 const config = await import("../src/config.mjs");
-const { actorWorker } = await import("../src/workstation/v0/assignment.mjs");
+const { actorWorker, actorAssignmentView, UNASSIGNED_ACTOR } = await import("../src/workstation/v0/assignment.mjs");
 
-test("a silent environment is not production and keeps the full projection", () => {
+test("a silent environment is not production, keeps the full projection and owns nothing", () => {
   assert.equal(config.isProduction(), false);
   assert.equal(config.isLeanProjection(), false);
-  assert.equal(actorWorker(), "glm-zcode");
+  assert.equal(actorWorker(), UNASSIGNED_ACTOR);
 });
 
 test("the environment is read at call time, not captured at import", () => {
@@ -54,7 +53,7 @@ test("the environment is read at call time, not captured at import", () => {
   assert.equal(actorWorker(), "cipher");
   delete process.env.CIPHER_PRODUCTION;
   assert.equal(config.isProduction(), false);
-  assert.equal(actorWorker(), "glm-zcode");
+  assert.equal(actorWorker(), UNASSIGNED_ACTOR);
 });
 
 test("a declared development actor is used verbatim", () => {
@@ -85,4 +84,12 @@ test("only the exact string 1 declares production or a lean projection", () => {
 test("the config module no longer exports a captured default", () => {
   assert.equal(config.CIPHER_PRODUCTION, undefined);
   assert.equal(config.CIPHER_LEAN_PROJECTION, undefined);
+});
+
+test("an undeclared start owns nothing in the awareness view", () => {
+  const view = actorAssignmentView([
+    { project: "pc-manager", owner: "minimax", status: "ACTIVE" },
+    { project: "other", owner: "glm-zcode", status: "ACTIVE" },
+  ]);
+  assert.equal(view.every((a) => a.mine === false), true);
 });

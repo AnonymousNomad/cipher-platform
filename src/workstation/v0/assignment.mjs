@@ -33,16 +33,27 @@ const PROJECT_INDEX = path.join(HARNESS_ROOT, 'PROJECT_INDEX.json');
 
 // The acting worker identity for project mutations.
 //
-// Two modes:
-//   development/commissioning → CIPHER_ACTOR_WORKER env var (default: glm-zcode)
-//   production daemon         → always 'cipher' (CIPHER_PRODUCTION=1)
+// Three states, and the third is the point:
+//   production daemon          → always 'cipher' (CIPHER_PRODUCTION=1)
+//   declared development actor → CIPHER_ACTOR_WORKER, verbatim
+//   undeclared                 → UNASSIGNED_ACTOR, which owns nothing
 //
-// ACTOR IDENTITY != MODEL IDENTITY: Qwen 3.5 is Cipher's brain.
+// MEASURED 2026-12-03: the undeclared case used to fall back to 'glm-zcode',
+// so a daemon started with no identity environment inherited another worker's
+// project ownership. checkCapability -> ownershipVerdict permits a mutation
+// when the actor is the single ACTIVE owner, so every project ACTIVE-owned by
+// glm-zcode was writable by a start that never declared anything. The fallback
+// is now an identity no assignment names, so an undeclared start is refused
+// with PROJECT_NOT_ASSIGNED until it declares itself.
+//
+// ACTOR IDENTITY != MODEL IDENTITY: the resident model is Cipher's brain.
 // 'cipher' is the workstation actor. The language model itself is never
 // granted project ownership.
+export const UNASSIGNED_ACTOR = 'unassigned';
+
 export function actorWorker() {
   if (isProduction()) return 'cipher';
-  return process.env.CIPHER_ACTOR_WORKER || 'glm-zcode';
+  return process.env.CIPHER_ACTOR_WORKER || UNASSIGNED_ACTOR;
 }
 
 function norm(p) {
