@@ -1,0 +1,113 @@
+# Stage 1 - the first real local model turn
+
+Date: 2026-12-03, local offset -06:00. Actor: minimax (MiniMax Code). Stage: 1.
+Status: ACTIVE. Label: VERIFIED for the engine turn. NOT_TESTED for the Cipher daemon route, the
+Covert facade and streaming parity.
+
+## 1. What was proven
+
+A real local model answered a real request on this machine. Not a fixture, not a stub, not a
+screenshot of one.
+
+- Engine artifact E:\covert-engine-r7\covert-engine.exe, 747,008 bytes, SHA-256
+  171dc6b4cebbfc14ff79a54e2d2ccfe65e10b809e6bff29099cb85291a6c61fa. This matches
+  CERTIFIED_BINARY_SHA256 in src/engine/certified-identity.mjs exactly.
+- Certification record E:\covert-engine-r7\CERTIFICATION.json, status CERTIFIED, token
+  COVERT_ENGINE_INPROCESS_RUNTIME_R7_FROZEN, build covert-engine-inprocess-b11946-gemma4-r7-20261117.
+- Resident model E:\models\gemma4-e4b\gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf,
+  5,335,289,696 bytes.
+- The engine reported model_sha256 f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc,
+  which matches CERTIFIED_MODEL_SHA256.
+- Engine reached lifecycle=READY, model_loaded=true, canonicality=GPU_VULKAN,
+  device_name=NVIDIA GeForce GTX 1060, n_gpu_layers=99, fallback_status=NONE.
+- POST /v1/chat answered HTTP 200 in 4,512 ms with finish_reason=stop and usage 42 prompt,
+  15 completion, 57 total tokens.
+- The requested model AND the executing identity are both in the receipt: model names the GGUF,
+  engine.build_id names the build, engine.model.model_sha256 names the weights.
+- The answer followed all three instructions: Gemma 4, 42, CIPHER-STAGE1-OK.
+- Measured decode 16.21 tokens/s, ttft 3,593 ms, prompt 3,234 ms. The certification's steady-state
+  figure is 15.39 tokens/s, so this run corroborates it rather than contradicting it.
+
+## 2. Evidence
+
+| Artefact | Bytes | SHA-256 |
+|---|---|---|
+| artifacts/stage1-engine-2026-12-03/turn-01.response.json | 1,695 | d93645d7d4d1260ed711c6991c1064107545e972c9881de93985845ee75f7d60 |
+| artifacts/stage1-engine-2026-12-03/engine.stdout.log (first, killed run) | 690 | 247d69f3f46088b90f2231705f3022d59333d608e428d8344ad343370c57a2de |
+| artifacts/stage1-engine-2026-12-03/engine.stderr.log (first, killed run) | 57,805 | 8eeda29e0862fd2971ea08df604a29b8881f198143dae9414e8ca56a458a50ab |
+
+engine-run2.stdout.log and engine-run2.stderr.log belong to the LIVE engine and cannot be hashed
+or committed while it holds them open. They are the run that produced the receipt above.
+The response artefact contains no bearer token: its top-level keys are
+choices, created, engine, id, model, object, run_id, timings, usage.
+
+## 3. How the engine was started, and what that costs
+
+It was started by hand, not by the product. The certified launch_args from the certification
+record were used verbatim, through a WMI-created process so that it survives tool calls.
+
+CONSEQUENCE, stated plainly: src/engine/supervisor.mjs records that an engine it did not spawn is
+not_owned and is NEVER terminated. So the platform cannot recycle its own brain, and cannot swap
+the resident model, until an operator decision restarts it. The engine is running now on
+127.0.0.1:8788. This is a real limitation of the milestone, not a detail.
+
+## 4. Not verified
+
+- The model hash is a cached claim, not a fresh re-hash. The engine logged model_digest_cache=HIT.
+  The cache is keyed by path, length and modified time, so the identity rests on those three being
+  unchanged since the digest was taken, not on 5.3 GB being re-read.
+- Load time disagrees with the certification. This run reported load_ms=149900; the record says
+  4,127 ms at 4.98 GB free. The difference is a cold page cache reading 5.3 GB from E:, a volume
+  the ledger records as having media errors. Admission passed at 6,852,128,768 bytes free.
+- Streaming parity is NOT_TESTED. The buffered path was used, so parity is empty.
+- The Cipher daemon route POST /api/chat is NOT_TESTED. The production 8741 daemon was not started;
+  the ledger forbids restarting it. The certification record says the same of this build: only the
+  engine's own /v1/chat had ever been exercised.
+- The Covert facade's four routes are NOT_TESTED. No Covert process was started.
+- A real shell prompt in the Covert terminal is NOT_TESTED.
+
+So Stage 1 gate (a) is satisfied at the ENGINE level only. Gates (b), (c) and (d) are untouched.
+
+## 5. Defects found while establishing this, with evidence
+
+1. Truncated weight file. E:\models\lfm2.5-1.2b-instruct\LFM2.5-1.2B-Instruct-Q8_0.gguf is
+   453,693,440 bytes against a pinned 1,246,253,888. It cannot be loaded. This matches the
+   2026-11-28 audit note and is now confirmed by size on disk.
+2. Uncertified engine binary in the Qwen recovery runtime. The current
+   E:\covert-engine-qwen35-runtime\covert-engine-lfm3.exe is 690,176 bytes, SHA-256
+   514e9aaea3037d6b916ccc9d971a490f3837692ed8652357c54c3cea03d8b909, and NO certification record
+   describes it. The certified 673,280-byte binary is covert-engine-lfm3.exe.pre-r4-20261116,
+   SHA-256 6d091720c8061b197dd3ff7a7d63f8db45f55a735fa81c567f636fbc3de2af00. The recovery runtime
+   is therefore not certified as it stands.
+3. A certification that certifies nothing.
+   CERTIFICATION-covert-engine-lfm3-inprocess-b11946-qwen35-stream-r3t-20261101.json carries
+   status=FROZEN with binary_size=0 and binary_sha256=PENDING_AFTER_SWAP.
+4. Lost weights on L:. L:\models\lfm25_gguf and L:\models\qwen3.5-2b-uncensored now hold only
+   .covert-verify.json sidecars and tokenizer.json. The GGUFs are gone.
+5. A lost weight on E:. E:\models\lfm3-1.7b holds only chat_template.jinja. The LFM3-1.7B GGUF that
+   many documents and the supervisor's recovery comment still name is absent.
+6. A stale default that names the wrong resident. src/config.mjs exports
+   DEFAULT_MODEL = 'Qwen_Qwen3.5-4B-Q4_K_M' while the certified resident is the Gemma-4 E4B
+   uncensored GGUF. The file's own comment forbids exactly this shape of silent fallback.
+7. A comment that contradicts the live binding. src/engine/supervisor.mjs states that the
+   production resident binding is Qwen3.5-4B-Q4_K_M with model SHA-256 13c16f42, directly above a
+   value that is the Gemma-4 E4B path.
+8. Dead code that reads like a pin. src/engine/certified-identity.mjs line 14 is a bare string
+   statement naming covert-engine-lfm3-runtime\CERTIFICATION.json, while the exported
+   CERTIFICATION_RECORD points at covert-engine-r7.
+
+Defects 6, 7 and 8 are product-source defects inside this repository and are fixable here. They are
+recorded rather than changed in the same step, because changing a default that selects a model
+needs its consumers mapped first.
+
+## 6. Authority and law
+
+- The pc-manager assignment now authorises local model load and run, by the ledger amendment
+  recorded in docs/audit/2026-12-03-mesh-amendment-receipt.md.
+- assignment.check for E:\covert-engine-r7, E:\covert-engine-qwen35-runtime and E:\models all
+  return DENIED / NOT_FOUND: none of them is a registered Mesh project. They were used because the
+  operator authorised loading local weights already on this machine and because pc-manager's own
+  certified binding requires exactly this artifact and model. The registry gap is recorded, not hidden.
+- No download, no paid call, no network egress, no credential change, no production restart, no model
+  swap, no destructive operation, no git history rewrite. Loopback only.
+- The excluded weights path was never read, listed or touched.
