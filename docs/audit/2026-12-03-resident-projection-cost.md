@@ -76,10 +76,37 @@ that the full projection was therefore sent. That inference was wrong and is
 withdrawn. The measured fact is the opposite and more serious: the minimal path is
 taken and still costs 2044 prompt tokens.
 
-NOT ESTABLISHED: what `minimal` actually suppresses inside `buildResidentProjection`,
-and which sections account for the 2044 tokens. `projectState.projects` and
-`authorityState.worker_ownership` are passed to the builder unconditionally, so
-whether `minimal` drops them is the open question.
+## Attribution, established
+
+`buildResidentProjection` (`src/resident-projection.mjs:124`) with `minimal === true`
+keeps only RUNTIME IDENTITY and renders the scoped truth-precedence rule. It drops
+MACHINE STATE, PROJECT STATE, MISSION / TASK STATE, CAPABILITIES,
+AUTHORITY / PERMISSIONS and MEMORY (lines 143-170). The live-state projection is
+therefore NOT the cost on a no-capability turn.
+
+The remaining cost is the fixed instruction stack assembled at
+`src/resident.mjs:1629-1634`. Measured by importing each builder and reading the
+length of its output:
+
+| part | characters |
+| --- | --- |
+| developerWayPrompt({needsTool:false}) | 3710 |
+| personalityPrompt() | 2317 |
+| escalationInstruction() | 641 |
+| operatingProfilePrompt() | 329 |
+| subtotal | 6997 |
+
+`toolProtocol(maxTools, {needsTool:false})` returns the seven-line no-capability
+branch at `src/resident.mjs:74-92`, roughly 540 characters (counted from source,
+not measured).
+
+ASSUMPTION, NOT MEASURED: at about 4 characters per token the 6997 measured
+characters are roughly 1750 of the 2044 prompt tokens. The per-part token split was
+not measured against the engine tokenizer.
+
+So the lever for the per-turn tax is the doctrine and personality text, not the
+projection. The R3g minimal path already removes the live state it was built to
+remove.
 
 ## Not done
 
