@@ -37,6 +37,7 @@ import { createKernel } from './kernel.mjs';
 import { sha256Json, harnessCodeFingerprint } from './evidence.mjs';
 import { ContextContract } from './context.mjs';
 import { modelRegistryView } from './model-adapters.mjs';
+import { buildOwnComputerContract, buildOwnComputerFetchers } from './own-computer.mjs';
 
 export const HARNESS_SERVICE_SCHEMA = 'cipher-harness-service/1';
 export const DELEGATION_RECEIPT_SCHEMA = 'cipher-delegation-receipt/1';
@@ -123,7 +124,26 @@ export function defaultServiceRegistries() {
   return { registries, skipped };
 }
 
-function defaultServiceContract(now) {
+// THE OWN-COMPUTER CONTEXT IS BOUND HERE, NOT DECLARED IN A SURFACE.
+//
+// MEASURED 2026-12-03: the product declared exactly one hardcoded session
+// source, so a mission's context projection never carried the machine. The six
+// own-computer sources existed only in a standalone probe, and the kernel
+// projects the contract on every step and hands it to the provider - so what
+// was missing was the declaration and the fetchers, nothing else.
+//
+// When a caller supplies the workstation bus and a scope, the contract IS the
+// own-computer contract, declared once in the module that owns it. Without a
+// bus the seam is byte-for-byte what it was, so no existing caller changes
+// behaviour.
+function defaultServiceContract(now, ownComputer = null) {
+  if (ownComputer) {
+    return buildOwnComputerContract({
+      scope: { root: ownComputer.root, paths: Array.isArray(ownComputer.paths) ? ownComputer.paths : [] },
+      grant: ownComputer.grant || { approved_by: 'operator', at: now(), mission: 'harness-service' },
+      now,
+    });
+  }
   const contract = new ContextContract();
   contract.declare({
     id: 'session',
@@ -138,12 +158,18 @@ function defaultServiceContract(now) {
 
 export function createHarnessService(options = {}) {
   const now = typeof options.now === 'function' ? options.now : () => new Date().toISOString();
+  // THE OWN-COMPUTER CONTEXT IS OPTIONAL AND NEEDS THE PRODUCT BUS. Every read
+  // goes through bus.invoke(), so the assignment gate, the Authority gate and
+  // the receipt ledger all still apply - the seam never opens a second door
+  // into the machine.
+  const ownComputer = options.ownComputer && typeof options.ownComputer === 'object' ? options.ownComputer : null;
+  if (ownComputer && (!ownComputer.bus || typeof ownComputer.bus.invoke !== 'function')) throw new Error('OWN_COMPUTER_BUS_REQUIRED');
   const built = options.registries ? { registries: options.registries, skipped: [] } : defaultServiceRegistries();
   const registries = built.registries;
   const receipts = options.receipts || new MemoryReceiptLog();
   const resolveRoute = typeof options.resolveRoute === 'function' ? options.resolveRoute : null;
   const codeSha256 = options.codeSha256 || harnessCodeFingerprint();
-  const contract = options.contract || defaultServiceContract(now);
+  const contract = options.contract || defaultServiceContract(now, ownComputer);
   const service = { schema: HARNESS_SERVICE_SCHEMA, registries, receipts, skippedModels: built.skipped, lastMission: null };
   // THE CONTEXTS OF THE MISSIONS THIS SERVICE RAN. The replay adapter needs
   // the mission's own context to re-execute the bindings that mission used.
@@ -323,6 +349,13 @@ export function createHarnessService(options = {}) {
     if (!acceptance.length) return { ok: false, error: 'ACCEPTANCE_CRITERIA_REQUIRED' };
     const model = resolveModel(input.model, input.tier, input.execution);
     if (!model.ok) return { ok: false, error: model.error, detail: model.detail || null };
+    // THE OWN-COMPUTER CONTEXT IS A LOCAL INSTRUMENT. A mission that executes
+    // remotely must not be handed this machine's workspace, git, processes and
+    // resources, so the seam refuses before the mission is registered and
+    // before a single bus call is made.
+    if (ownComputer && model.execution !== 'local') {
+      return { ok: false, error: 'OWN_COMPUTER_REQUIRES_LOCAL_EXECUTION', detail: model.execution };
+    }
     const plan = Array.isArray(input.plan) && input.plan.length ? input.plan : SERVICE_DEFAULT_PLAN;
     const provider = input.provider || createFixtureProvider(plan);
     // THE REQUESTED MODEL AND THE EXECUTING IDENTITY ARE DIFFERENT THINGS.
@@ -336,17 +369,25 @@ export function createHarnessService(options = {}) {
     } catch (err) {
       return { ok: false, error: 'MISSION_REGISTRATION_FAILED', detail: String(err && err.message ? err.message : err) };
     }
-    const fetchers = {
-      session: async () => ({
-        conversation: 'cipher-cloud',
-        objective_sha256: sha256Json(objective),
-        acceptance_criteria: acceptance,
-        model: model.id,
-        tier: model.tier,
-        execution: model.execution,
-        at: now(),
-      }),
-    };
+    const sessionFetcher = async () => ({
+      conversation: 'cipher-cloud',
+      objective_sha256: sha256Json(objective),
+      acceptance_criteria: acceptance,
+      model: model.id,
+      tier: model.tier,
+      execution: model.execution,
+      at: now(),
+    });
+    const fetchers = ownComputer
+      ? buildOwnComputerFetchers({
+        bus: ownComputer.bus,
+        roots: Array.isArray(ownComputer.roots) && ownComputer.roots.length ? ownComputer.roots : (ownComputer.root ? [ownComputer.root] : []),
+        repo: ownComputer.repo || ownComputer.root || null,
+        namedFiles: Array.isArray(ownComputer.namedFiles) ? ownComputer.namedFiles : (Array.isArray(ownComputer.paths) ? ownComputer.paths : []),
+        session: sessionFetcher,
+        now,
+      })
+      : { session: sessionFetcher };
     const context = { contract, fetchers, objective, acceptance, model };
     contexts.set(missionId, context);
     const kernel = createKernel({ registries, invoke: makeInvoke(context), now, codeSha256 });
