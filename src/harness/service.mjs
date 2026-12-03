@@ -270,7 +270,9 @@ export function createHarnessService(options = {}) {
       kind: 'delegation',
       id: 'delegation-' + crypto.randomUUID(),
       at: now(),
-      from: { tier: from.tier || null, model: from.model || null, kind: from.kind || null, specialist: from.specialist || null },
+      // LINEAGE. A delegated subtask must be traceable to the mission and the run
+      // that issued it; a direct delegate() call has no parent and says so.
+      from: { tier: from.tier || null, model: from.model || null, kind: from.kind || null, specialist: from.specialist || null, mission_id: from.mission_id || null, run_id: from.run_id || null },
       to: { tier: to.tier || null, model: null, kind: null, specialist: to.specialist || null, route_state: null, route_reason: null, provider: null, inference: null, egress: null },
       objective,
       acceptance_criteria: acceptance,
@@ -405,7 +407,7 @@ export function createHarnessService(options = {}) {
     const delegationReceipts = [];
     for (const request of Array.isArray(input.delegations) ? input.delegations : []) {
       const result = await delegate({
-        from: { tier: requested.tier, model: executingId, kind: input.kind || null, specialist: input.specialist || null },
+        from: { tier: requested.tier, model: executingId, kind: input.kind || null, specialist: input.specialist || null, mission_id: missionId, run_id: run.run_id || null },
         to: request,
         objective: request.objective,
         acceptance_criteria: request.acceptance_criteria,

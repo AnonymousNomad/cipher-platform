@@ -175,6 +175,27 @@ test('delegation receipts run in both directions on one schema', async () => {
   assert.equal(specialists.includes(b.to.specialist), true, 'the counterpart is named by the route layer');
 });
 
+
+// LINEAGE. A delegation receipt that names only a tier and a model cannot be traced back
+// to the mission that issued it, so a subtask could be attributed to nothing. The receipt
+// must name the delegating mission and run, and must still carry the CHILD run as evidence.
+test('a delegation receipt names the mission and the run that issued it', async () => {
+  const service = createHarnessService({ resolveRoute: resolveOwnedRoute });
+  const result = await service.runMission({
+    objective: 'a mission that delegates and must stay traceable',
+    acceptance_criteria: ['the subtask ran'],
+    model: 'cipher', tier: 'local', execution: 'local',
+    delegations: [{ tier: 'cloud', objective: 'a bounded cloud subtask', acceptance_criteria: ['the cloud subtask ran'] }],
+  });
+  assert.equal(result.ok, true, JSON.stringify(result.error || null));
+  const receipt = result.receipts[0];
+  assert.ok(receipt, 'the mission must record one delegation receipt');
+  assert.equal(receipt.from.mission_id, result.run.mission_id, 'the receipt must name the delegating mission');
+  assert.equal(receipt.from.run_id, result.run.run_id, 'the receipt must name the delegating run');
+  assert.ok(receipt.evidence && receipt.evidence.mission_id, 'the receipt must carry the child run as evidence');
+  assert.notEqual(receipt.evidence.mission_id, result.run.mission_id, 'the child run must be its own mission');
+});
+
 test('the cloud route is registered and never claims a hosted model that never ran', async () => {
   const routes = await adapter.routes();
   const cloud = routes.find((route) => route.kind === 'cipher-cloud');

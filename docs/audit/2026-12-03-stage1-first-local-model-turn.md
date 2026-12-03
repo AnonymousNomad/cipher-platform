@@ -578,3 +578,32 @@ NOT DONE, and deliberately: `file_write` is still bound to `SERVICE_FILE_WRITE_N
 checkpointed write path is proven (section 16), but binding a live write capability into the seam
 replaces an explicit refusal with a real mutation surface, and that decision belongs to the
 operator.
+
+## 18. Delegation lineage: a subtask could not be traced to its parent (2026-12-03)
+
+The goal requires delegation to work both ways WITH LINEAGE. The seam ran delegation in both
+directions and the parity gate proved one schema and one counterpart resolution, but a delegation
+receipt carried only `from.tier`, `from.model`, `from.kind` and `from.specialist`. Nothing linked a
+delegated subtask to the mission or the run that issued it, so a receipt could not be attributed to
+anything. `runMission` already held both ids at the point of delegation and dropped them.
+
+Correction, in `src/harness/service.mjs`:
+
+- `delegate()` carries `from.mission_id` and `from.run_id` into the receipt. A direct `delegate()`
+  call has no parent and records `null` rather than inventing one.
+- The `runMission` delegation loop passes the parent's `missionId` and `run.run_id`.
+
+The receipt therefore names the delegating mission and run and still carries the CHILD run as its
+`evidence`, so the chain parent mission -> delegation receipt -> child run is complete in one
+record. No top-level receipt key changed, so the both-directions key-equality assertion still
+holds.
+
+Verification: `node --check` on both files. `tests/cloud-delegation-parity.test.mjs` 11/11 (was
+10/10) - the new case asserts `receipt.from.mission_id === result.run.mission_id`,
+`receipt.from.run_id === result.run.run_id`, that the receipt carries the child run as evidence,
+and that the child is a different mission from the parent. Full suite: 691 tests, 686 pass, 0
+fail, 5 skipped.
+
+NOT VERIFIED: the audit of 2026-12-03 recorded 0 persisted delegation tasks and 0 routes in the
+live product. Lineage is proven at the seam against the route layer, not against a persisted
+delegation history in a live Cipher home.
