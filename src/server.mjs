@@ -34,6 +34,7 @@ import * as delegation from './delegation/broker.mjs';
 import { isLocalHelper } from './delegation/local-helper.mjs';
 import * as dshAdapter from './delegation/dsh-adapter.mjs';
 import { projectState as projectDshState } from './delegation/dsh-session.mjs';
+import { matchCloudRoute, cloudRouteHandlers } from './cloud/routes.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
 import { resolveTools, resolveManuals } from './workshop/resolver.mjs';
@@ -50,8 +51,14 @@ import { health as thinkingEngineHealth } from './engine/covert-client.mjs';
 import { turnState } from './engine/turn-state.mjs';
 import { createAuthenticatedServer } from './http-server.mjs';
 import { ExecutionTrace } from './execution-trace.mjs';
+import * as planStore from './plan/store.mjs';
+import { draftGoalPlan } from './plan/draft.mjs';
+import { bindApprovedPlan } from './plan/goal-binding.mjs';
+import { createCovertStatusService } from './covert/status.mjs';
 
 const UI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ui');
+const SHUTDOWN_FORCE_EXIT_MS = 120000;
+let planDraftChat = null;
 
 function writeShutdownState(step, detail = {}) {
   try {
@@ -81,6 +88,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
 };
 
@@ -165,7 +173,37 @@ async function workshopRegistry() {
   return registryCache;
 }
 
-async function api(req, res, url) {
+function planFailure(res, error) {
+  const code = error?.code || 'PLAN_REQUEST_FAILED';
+  const status = ['PLAN_NOT_FOUND', 'GOAL_NOT_FOUND'].includes(code) ? 404
+    : ['PLAN_VERSION_MISMATCH', 'PLAN_APPROVAL_REQUIRED', 'PLAN_TRANSITION_INVALID', 'PLAN_GOAL_MISMATCH'].includes(code) ? 409
+      : code === 'PLAN_DRAFT_UNAVAILABLE' ? 503 : 400;
+  return sendJson(res, status, {
+    error: code,
+    message: String(error?.message || error),
+    detail: error?.detail ?? null,
+  });
+}
+
+function planProjection(plan, sourceRoute) {
+  return {
+    plan: plan ?? null,
+    can_approve: plan?.status === 'awaiting_approval',
+    source_route: sourceRoute,
+  };
+}
+
+function rejectPlanOverrides(body) {
+  const forbidden = ['operatorApproved', 'approval', 'args', 'provider', 'model', 'endpoint', 'endpoint_url', 'authority'];
+  const present = forbidden.find((key) => Object.hasOwn(body || {}, key));
+  if (present) throw new HttpError(400, `PLAN_REQUEST_FORBIDDEN_FIELD_${present}`);
+}
+
+async function api(req, res, url, dependencies = {}) {
+  if (url.pathname === '/api/covert/status') {
+    if (req.method !== 'GET') throw new HttpError(405, 'METHOD_NOT_ALLOWED');
+    return sendJson(res, 200, await dependencies.covertStatus.getStatus());
+  }
   if (url.pathname === '/api/thinking') {
     const health = await thinkingEngineHealth();
     const available = health.reachable === true && health.system?.capabilities?.thinking === true;
@@ -351,7 +389,7 @@ async function api(req, res, url) {
   if (p === '/api/model/select' && req.method === 'POST') {
     const body = await readBody(req);
     try {
-      const profile = modelProfile.selectModelRoute({
+      const profile = await modelProfile.selectModelRoute({
         route_id: body.route_id,
         confirm: body.confirm === true,
         acknowledge_license: body.acknowledge_license === true,
@@ -502,6 +540,98 @@ async function api(req, res, url) {
       }
     }
   }
+  // PLAN MODE - a model may draft, but only the authenticated operator may
+  // approve the exact immutable revision that a goal is allowed to execute.
+  if (p === '/api/plan/current' && req.method === 'GET') {
+    const goalId = q.get('goal_id');
+    const plan = goalId
+      ? planStore.currentForGoal(goalId)
+      : planStore.listPlans({}).find((entry) => entry.status === 'awaiting_approval') ?? null;
+    return sendJson(res, 200, planProjection(plan, p));
+  }
+  if (p.startsWith('/api/goals/') && p.endsWith('/plan/draft') && req.method === 'POST') {
+    const id = decodeURIComponent(p.slice('/api/goals/'.length, -'/plan/draft'.length));
+    try {
+      const body = await opBody(req);
+      rejectPlanOverrides(body);
+      const goal = goals.getGoal(id);
+      if (!goal) throw new HttpError(404, 'GOAL_NOT_FOUND');
+      const current = planStore.currentForGoal(id);
+      const plan = await draftGoalPlan({
+        goal,
+        instructions: body.instructions || '',
+        capabilities: listCapabilities(),
+        revisionOf: current || null,
+        ...(planDraftChat ? { chat: planDraftChat } : {}),
+      });
+      bus.publish({ type: 'plan', phase: 'drafted', goal_id: id, plan_id: plan.id, plan_version: plan.version });
+      return sendJson(res, 201, planProjection(plan, p));
+    } catch (error) {
+      if (error instanceof HttpError) return sendJson(res, error.status, { error: error.code });
+      return planFailure(res, error);
+    }
+  }
+  if (p.startsWith('/api/goals/') && p.endsWith('/plan') && req.method === 'GET') {
+    const id = decodeURIComponent(p.slice('/api/goals/'.length, -'/plan'.length));
+    const goal = goals.getGoal(id);
+    if (!goal) return sendJson(res, 404, { error: 'GOAL_NOT_FOUND' });
+    return sendJson(res, 200, planProjection(planStore.currentForGoal(id), p));
+  }
+  if (p.startsWith('/api/goals/') && p.endsWith('/plan/approve') && req.method === 'POST') {
+    const id = decodeURIComponent(p.slice('/api/goals/'.length, -'/plan/approve'.length));
+    try {
+      const body = await opBody(req);
+      rejectPlanOverrides(body);
+      const bound = bindApprovedPlan({ goalId: id, id: body.plan_id || planStore.currentForGoal(id)?.id, expectedVersion: body.expected_version, by: 'operator' });
+      bus.publish({ type: 'plan', phase: 'approved', goal_id: id, plan_id: bound.plan.id, plan_version: bound.plan.version });
+      return sendJson(res, 200, { ...planProjection(bound.plan, p), goal: bound.goal });
+    } catch (error) {
+      if (error instanceof HttpError) return sendJson(res, error.status, { error: error.code });
+      return planFailure(res, error);
+    }
+  }
+  if (p.startsWith('/api/goals/') && p.endsWith('/plan/modify') && req.method === 'POST') {
+    const id = decodeURIComponent(p.slice('/api/goals/'.length, -'/plan/modify'.length));
+    try {
+      const body = await opBody(req);
+      rejectPlanOverrides(body);
+      const goal = goals.getGoal(id);
+      if (!goal) throw new HttpError(404, 'GOAL_NOT_FOUND');
+      const current = planStore.currentForGoal(id);
+      if (!current) throw new HttpError(404, 'PLAN_NOT_FOUND');
+      if (current.version !== Number(body.expected_version)) {
+        const error = new Error('the plan revision changed');
+        error.code = 'PLAN_VERSION_MISMATCH';
+        throw error;
+      }
+      const plan = planStore.createRevision({
+        goal,
+        steps: body.steps,
+        capabilities: listCapabilities(),
+        revisionOf: current,
+      });
+      bus.publish({ type: 'plan', phase: 'modified', goal_id: id, plan_id: plan.id, plan_version: plan.version });
+      return sendJson(res, 201, { ...planProjection(plan, p), goal: goals.getGoal(id) });
+    } catch (error) {
+      if (error instanceof HttpError) return sendJson(res, error.status, { error: error.code });
+      return planFailure(res, error);
+    }
+  }
+  if (p.startsWith('/api/goals/') && p.endsWith('/plan/reject') && req.method === 'POST') {
+    const id = decodeURIComponent(p.slice('/api/goals/'.length, -'/plan/reject'.length));
+    try {
+      const body = await opBody(req);
+      rejectPlanOverrides(body);
+      const current = planStore.currentForGoal(id);
+      if (!current) throw new HttpError(404, 'PLAN_NOT_FOUND');
+      const plan = planStore.rejectPlan({ id: current.id, expectedVersion: body.expected_version, reason: body.reason || '', by: 'operator' });
+      bus.publish({ type: 'plan', phase: 'rejected', goal_id: id, plan_id: plan.id, plan_version: plan.version });
+      return sendJson(res, 200, planProjection(plan, p));
+    } catch (error) {
+      if (error instanceof HttpError) return sendJson(res, error.status, { error: error.code });
+      return planFailure(res, error);
+    }
+  }
   if (p.startsWith('/api/goals/') && req.method === 'GET') {
     const id = decodeURIComponent(p.slice('/api/goals/'.length).split('/')[0]);
     const goal = goals.getGoal(id);
@@ -520,8 +650,18 @@ async function api(req, res, url) {
   }
   if (p.startsWith('/api/goals/') && p.endsWith('/run') && req.method === 'POST') {
     const id = decodeURIComponent(p.slice('/api/goals/'.length, -'/run'.length));
+    await opBody(req);
     const goal = goals.getGoal(id);
     if (!goal) return sendJson(res, 404, { error: 'GOAL_NOT_FOUND' });
+    try {
+      goals.assertPlanApproved(id);
+    } catch (error) {
+      return sendJson(res, 409, {
+        error: error.code || 'PLAN_APPROVAL_REQUIRED',
+        goal_id: id,
+        detail: error.detail ?? null,
+      });
+    }
     if (goal.status === 'running') return sendJson(res, 200, { goal, already_running: true });
     // The loop runs in the BACKGROUND: the operator gets an answer now and
     // watches the goal progress instead of holding a request open for 30 min.
@@ -679,6 +819,23 @@ async function api(req, res, url) {
     return sendJson(res, 200, projectDshState({ routeStatus, sessionId }));
   }
 
+  // CIPHER / CLOUD - our own surface on our own harness.
+  //
+  // The route table is declarative and method-exact: a surface that asks
+  // for a method the route does not serve gets NOTHING, never a silent
+  // fallback. The legacy route above stays as history - it is the mined
+  // integration, and its live consult evidence is still referenced by the
+  // acceptance record.
+  const cloudRoute = matchCloudRoute(p, req.method);
+  if (cloudRoute) {
+    const handler = cloudRouteHandlers[cloudRoute.id];
+    if (!handler) throw new HttpError(404, 'CLOUD_ROUTE_UNBOUND');
+    const payload = req.method === 'GET'
+      ? await handler({ req, q })
+      : await handler({ req, q, body: await opBody(req) });
+    return sendJson(res, 200, payload);
+  }
+
   if (p === '/api/engine' && req.method === 'GET') {
     const turn = turnState.snapshot();
     return sendJson(res, 200, {
@@ -829,7 +986,7 @@ async function api(req, res, url) {
   if (p === '/api/shutdown' && req.method === 'POST') {
     await opBody(req);
     sendJson(res, 200, { ok: true, note: 'Cipher recording state and going quiet.' });
-    const hard = setTimeout(() => { writeShutdownState('forced_exit'); process.exit(0); }, 25000);
+    const hard = setTimeout(() => { writeShutdownState('forced_exit'); process.exit(0); }, SHUTDOWN_FORCE_EXIT_MS);
     setTimeout(() => { void shutdownCipher(); }, 250);
     if (hard.unref) hard.unref();
     return undefined;
@@ -1130,7 +1287,13 @@ async function api(req, res, url) {
   return sendJson(res, 404, { error: 'NOT_FOUND', path: p });
 }
 
+export function createCovertOperatorApi({ covertStatus = createCovertStatusService() } = {}) {
+  if (!covertStatus || typeof covertStatus.getStatus !== 'function') throw new TypeError('INVALID_COVERT_STATUS_SERVICE');
+  return (req, res, url) => api(req, res, url, { covertStatus });
+}
+
 export function createServer(options = {}) {
+  planDraftChat = typeof options.planDraftChat === 'function' ? options.planDraftChat : null;
   const access = options.access ?? new HttpAccess({ operatorToken: ensureHttpToken(CIPHER_HOME) });
   // SILENT SAME-DEVICE ORIGINS (operator law 2026-11-21): configured via
   // CIPHER_SILENT_ORIGINS (comma-separated exact origins, e.g. the daemon's
@@ -1148,7 +1311,8 @@ export function createServer(options = {}) {
   const sameDeviceBootstrap = options.sameDeviceBootstrap !== undefined
     ? options.sameDeviceBootstrap
     : !/^(0|false|no|off)$/i.test(String(process.env.CIPHER_SAME_DEVICE_BOOTSTRAP ?? '1'));
-  return createAuthenticatedServer({ ...options, silentOrigins, sameDeviceBootstrap, access, host: HOST, port: PORT, operatorApi: api, serveStatic });
+  const operatorApi = options.operatorApi ?? createCovertOperatorApi({ covertStatus: options.covertStatus });
+  return createAuthenticatedServer({ ...options, silentOrigins, sameDeviceBootstrap, access, host: HOST, port: PORT, operatorApi, serveStatic });
 }
 
 export function startServer() {

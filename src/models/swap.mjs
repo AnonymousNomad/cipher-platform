@@ -76,8 +76,8 @@ export function modelRosterStatus() {
  * Switch the brain. Returns immediately; the engine reloads in the
  * background.
  */
-export async function swapToTier(tierId, { actor = 'operator' } = {}) {
-  const admission = admitTier(tierId);
+export async function swapToTier(tierId, { actor = 'operator', identityOptions = {} } = {}) {
+  const admission = await admitTier(tierId, identityOptions);
   if (!admission.ok) {
     return { ok: false, error: admission.error, detail: admission.detail };
   }
@@ -148,10 +148,13 @@ export async function swapToTier(tierId, { actor = 'operator' } = {}) {
  * starts the engine, so the engine's FIRST load already uses the tier the
  * operator chose - rather than loading the resident and then replacing it.
  */
-export function applyPersistedSelection() {
+export async function applyPersistedSelection() {
   const state = readState();
   const id = state.selected_tier || 'cipher';
-  const admission = admitTier(id);
+  // Boot must never block the port owner on an unbounded degraded-volume hash.
+  // Only a successful identity verification already cached in this process is
+  // applied automatically; a fresh verification remains an explicit action.
+  const admission = await admitTier(id, { cachedOnly: true });
   if (!admission.ok) {
     // The chosen model is not there (or not admissible). Fall back to the
     // certified resident rather than starting nothing.

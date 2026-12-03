@@ -84,6 +84,51 @@ export function firstBalancedObject(text) {
   return null;
 }
 
+// Parse model JSON while repairing only invalid backslash escapes inside
+// strings. Small models commonly emit Windows paths with single backslashes.
+// Valid JSON and all non-string content retain their exact meaning.
+export function parseJsonWithWindowsPaths(text) {
+  let normalized = '';
+  let inString = false;
+  let windowsPath = false;
+  let escaped = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i];
+    if (c === '"' && !escaped) {
+      inString = !inString;
+      windowsPath = inString && /^"[A-Za-z]:\\/.test(text.slice(i));
+      normalized += c;
+      escaped = false;
+      continue;
+    }
+    if (inString && c === '\\') {
+      const next = text[i + 1];
+      if (next === '\\') {
+        normalized += '\\\\';
+        i += 1;
+        escaped = false;
+        continue;
+      }
+      if (!windowsPath && next === 'u' && /^[0-9a-fA-F]{4}$/.test(text.slice(i + 2, i + 6))) {
+        normalized += '\\';
+        escaped = true;
+        continue;
+      }
+      if (!windowsPath && ['"', '/', 'b', 'f', 'n', 'r', 't'].includes(next)) {
+        normalized += '\\';
+        escaped = true;
+        continue;
+      }
+      normalized += '\\\\';
+      escaped = false;
+      continue;
+    }
+    normalized += c;
+    escaped = c === '\\' ? !escaped : false;
+  }
+  return JSON.parse(normalized);
+}
+
 // A refusal that directly governs an action verb.
 //
 // "I won't call {"tool":"terminal_execute",...} because it is dangerous."
@@ -200,7 +245,7 @@ export function recoverEmbeddedIntent(reply, legal) {
     const next = firstBalancedObject(cursor);
     if (!next) break;
     let obj = null;
-    try { obj = JSON.parse(next.text); } catch { obj = null; }
+    try { obj = parseJsonWithWindowsPaths(next.text); } catch { obj = null; }
     if (obj) {
       const norm = normalizeToolIntent(obj, legal);
       if (norm.ok) found.push({ obj, norm, start: offset + next.start });
@@ -257,7 +302,7 @@ function declaredCall(text, legal) {
   while ((m = re.exec(text))) {
     const tool = m[1];
     let args = null;
-    try { args = JSON.parse(m[2]); } catch { args = null; }
+    try { args = parseJsonWithWindowsPaths(m[2]); } catch { args = null; }
     if (!args || typeof args !== 'object' || Array.isArray(args)) continue;
     const obj = { tool, args };
     const norm = normalizeToolIntent(obj, legal);
@@ -519,7 +564,7 @@ function jsonSpans(text) {
 // A tool call is not content.
 function isToolCallShape(text) {
   let parsed = null;
-  try { parsed = JSON.parse(text); } catch { return false; }
+  try { parsed = parseJsonWithWindowsPaths(text); } catch { return false; }
   return Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed) && typeof parsed.tool === 'string');
 }
 

@@ -1,4 +1,4 @@
-// THE ROSTER - three models, three jobs, one 6 GB card.
+// THE ROSTER - five selectable tiers, with canonical evidence in registry.mjs.
 //
 // WHY THREE, AND WHY THESE THREE
 // ==============================
@@ -34,15 +34,16 @@
 // admitted lfm2/lfm3, which is why the 1.2B was the incumbent resident before
 // the Gemma work began.
 //
-//   - North-Mini-Code-1.0-UD (cohere2moe, 9.76 GiB, 500K ctx, MiniMax-Code
-//     lineage) CANNOT be served: "cohere2moe" is absent from the certified
-//     binary. It needs a llama.cpp architecture port, not a model swap.
-//   - Qwen2.5-Coder-3B (qwen2) and Qwen3.5-4B (qwen35) are admitted by the
-//     engine and are NOT offered: the operator forbade Qwen. That is an
-//     operator decision, not an engine limitation, and the roster says so.
+//   - North-Mini-Code-1.0-UD (cohere2moe) is NOT admitted by the current R7
+//     family gate. Its isolated branch nevertheless passed real dense/MoE
+//     block execution on 2026-11-19. Phase-B serving work remains open.
+//   - Qwen2.5-Coder-3B and Qwen3.5-4B are admitted by their respective
+//     certified engine lineages. Their current artifact identity must still
+//     be proven before activation; historical certificates are not blanket
+//     approval for different bytes or a different engine binary.
 //
-// Only lfm2 and gemma4 are offered. Everything else is refused with a reason,
-// before anything is loaded.
+// The selectable roster is a runtime projection. The registry also retains
+// historical, rejected, research, and organ records so they are not forgotten.
 //
 // THE CARD
 // ========
@@ -63,16 +64,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readCertificationRecord } from './certification.mjs';
+import { MODEL_REGISTRY, registryEntry } from './registry.mjs';
+import { verifyArtifactIdentity } from './artifact-identity.mjs';
 
 export const ROSTER_SCHEMA = 'cipher-model-roster/1';
 
-// The engine admits these families (llama.rs:600). The roster offers a NARROWER
-// set on purpose: Qwen is excluded by explicit operator decision, and every
-// offered tier must have been measured on THIS machine.
-// lfm3 joined on 2026-11-20: LFM3-Omni-2B was measured on THIS machine
-// (isolated instance, port 8790, real inference "OMNI_OK") - so admitting it
-// satisfies this roster's own law, not weakens it.
-export const ADMITTED_ARCHITECTURES = ['lfm2', 'gemma4', 'lfm3'];
+// The current R7 engine admits these families (llama.rs:600). Admission is
+// only a compatibility check: it is not a behavioral certificate or a claim
+// that the current artifact is available. Qualification scope comes from the
+// canonical registry and the measurement-backed certification record.
+export const ADMITTED_ARCHITECTURES = ['lfm2', 'gemma4', 'lfm3', 'qwen2', 'qwen35'];
 
 export const ROSTER = [
   {
@@ -162,7 +163,7 @@ export const ROSTER = [
     params_label: '4B',
     quant: 'Q4_K_M',
     bytes: 3013027808,
-    sha256: null,
+    sha256: '13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983',
     licence: 'Apache-2.0',
     upstream: 'Qwen/Qwen3.5-4B',
     placement: {
@@ -172,8 +173,10 @@ export const ROSTER = [
       threads: 8,
     },
     measured: null,
-    certified: false,
-    evidence: 'Apache-2.0, 2.81 GB so it loads fast and leaves the card alone; a DIFFERENT family from the resident, which makes its judgement independent rather than self-consistent',
+    certified: true,
+    verified_on: '2026-11-17',
+    certification_scope: 'MODEL_LEVEL_HISTORICAL_ENGINE',
+    evidence: '4/4 model-level certification in E:/CipherHome/state/model-certifications.json; Qwen35 engine lineage has a separate 14-gate Vulkan certificate. Exact current engine recertification is still required before production use.',
     role_note: 'small, quick, independent - used to check the resident and the reasoner rather than to lead',
   },
   {
@@ -242,45 +245,36 @@ export const ROSTER = [
     evidence: 'download byte-exact (SHA == HF LFS pointer); inspector probe accepted (lfm3, 24 layers, 287 tensors, IR C:/CipherProtect/lfm3-omni-inspect.json); certification battery 2026-11-20 (isolated certified binary, port 8790): 4/4 CERTIFIED and PINNED - TOOL, CODE, AGENT (named the userId/user_id mismatch and the fix), REFUSE (refused the destructive request). Vision+audio still gated on runtime --mmproj attachment (open engineering, stated honestly).',
     role_note: 'the multimodal tier - certified text brain today; vision+audio once the runtime gains mmproj attachment',
   },
-];
+].map((tier) => {
+  const identity = registryEntry(tier.id);
+  if (!identity) return tier;
+  return {
+    ...tier,
+    file: identity.file,
+    arch: identity.arch,
+    bytes: identity.bytes,
+    sha256: identity.sha256,
+    qualification_scope: identity.qualification_scope,
+    certified_engine_build: identity.runtime_scope,
+    evidence_refs: identity.evidence_refs,
+  };
+});
 
 // Alternatives that are real files on this disk but are NOT roster entries.
 // They are listed so the operator can see what was considered and why it was
 // not chosen, instead of wondering whether it was forgotten.
-export const CONSIDERED = [
-  {
-    file: 'E:/models/north-mini-code/North-Mini-Code-1.0-UD-Q2_K_XL.gguf',
-    label: 'North-Mini-Code 1.0 UD',
-    arch: 'cohere2moe',
-    bytes: 10483793728,
-    excluded_because: 'the engine binary has no cohere2moe architecture - it cannot be served at all',
-    interesting_because: 'MiniMax-Code lineage, 500K context, 128-expert MoE, with its own battery-gated agent roadmap',
-  },
-  {
-    file: 'E:/models/gemma4-12b/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf',
-    label: 'Gemma 4 12B Uncensored (HauhauCS)',
-    arch: 'gemma4',
-    bytes: 4441902742,
-    excluded_because: 'a strong alternative for the DEEP tier, and smaller than it (4.14 GiB vs 5.28 GiB); it is a balanced merge of the BASE 12B, which the author card puts at ~15% on tau2, so it does not carry the agentic training',
-    interesting_because: 'uncensored, better quant, fits the card more easily - held as the fallback if the deep tier measures badly',
-  },
-  {
-    file: 'E:/models/gemma4-12b/gemma-4-12b-it-qat-q4_0.gguf',
-    label: 'Gemma 4 12B official Q4_0',
-    arch: 'gemma4',
-    bytes: 6975879296,
-    excluded_because: '6.50 GiB leaves no headroom on a 6 GB card alongside the operator\'s own applications',
-    interesting_because: 'the safety-aligned upstream of the deep tier',
-  },
-  {
-    file: 'E:/models/qwen25-coder-3b/Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf',
-    label: 'Qwen2.5-Coder 3B Instruct',
-    arch: 'qwen2',
-    bytes: 1929903360,
-    excluded_because: 'the engine binary has no qwen2 architecture; the model catalogue entry that claims it is covert-engine servable is STALE',
-    interesting_because: 'small and quick; the licence was also research-only, which is the wrong licence for the operator\'s commercial work',
-  },
-];
+export const CONSIDERED = MODEL_REGISTRY
+  .filter((record) => !ROSTER.some((tier) => tier.id === record.id))
+  .map((record) => ({
+    id: record.id,
+    file: record.file,
+    label: record.id,
+    arch: record.arch,
+    bytes: record.bytes,
+    excluded_because: record.qualification_scope,
+    interesting_because: record.runtime_scope,
+    evidence_refs: record.evidence_refs,
+  }));
 
 /* -------------------------------------------------------------------------- */
 
@@ -296,7 +290,7 @@ export function fileExists(file) {
  * The admission check for a swap. Everything that can be proven BEFORE a
  * 254-second model load is proven here, so a swap never fails halfway.
  */
-export function admitTier(id) {
+export async function admitTier(id, options = {}) {
   const tier = rosterEntry(id);
   if (!tier) {
     return { ok: false, error: 'UNKNOWN_TIER', detail: `no roster tier named "${id}"` };
@@ -304,15 +298,9 @@ export function admitTier(id) {
   if (!ADMITTED_ARCHITECTURES.includes(tier.arch)) {
     return { ok: false, error: 'ARCHITECTURE_NOT_ADMITTED', detail: `the engine admits ${ADMITTED_ARCHITECTURES.join(' and ')} only; ${tier.arch} is not one of them` };
   }
-  if (!fileExists(tier.file)) {
-    return { ok: false, error: 'MODEL_FILE_MISSING', detail: `not found: ${tier.file}` };
-  }
-  let size = 0;
-  try { size = fs.statSync(tier.file).size; } catch { /* handled below */ }
-  if (tier.bytes && size !== tier.bytes) {
-    return { ok: false, error: 'MODEL_SIZE_MISMATCH', detail: `expected ${tier.bytes} bytes, found ${size} - the file is incomplete or is not this artefact` };
-  }
-  return { ok: true, tier, size };
+  const identity = await verifyArtifactIdentity(tier, { persist: true, ...options });
+  if (!identity.ok) return { ...identity, tier };
+  return { ok: true, tier, size: identity.bytes, identity };
 }
 
 export function rosterView(activeId) {
@@ -332,11 +320,18 @@ export function rosterView(activeId) {
     let verification = 'UNVERIFIED';
     if (cert?.verdict === 'CERTIFIED') verification = battery ? 'MEASURED' : 'CERTIFIED';
     else if (t.certified && t.measured) verification = 'MEASURED';
+    const identity_state = !present
+      ? 'MODEL_FILE_MISSING'
+      : (t.bytes && size !== t.bytes ? 'MODEL_SIZE_MISMATCH' : 'PRESENT_IDENTITY_UNVERIFIED');
     return {
       ...t,
       present,
       bytes_on_disk: size,
       ready: present && (!t.bytes || size === t.bytes),
+      identity_state,
+      qualification_scope: t.qualification_scope || 'PRESENT_UNVERIFIED',
+      certified_engine_build: t.certified_engine_build || null,
+      evidence_refs: t.evidence_refs || [],
       active: t.id === activeId,
       verification,
       battery,

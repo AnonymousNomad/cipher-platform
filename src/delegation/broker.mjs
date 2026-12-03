@@ -158,7 +158,30 @@ async function specialistCatalog() {
         note: 'DS-41 runs inside the DeepSeek Harness on the AMD token plan. The model request leaves this machine; the specialist\'s own tools do not reach the network. It resumes the worker\'s existing session and never opens a second one.',
       };
     });
-  return [...localCatalog, ...clawCatalog, ...dshCatalog, ...workerCatalog];
+  // THE CLOUD LANE IS IN THE CATALOG, like the Claw and DS-41. A specialist
+  // that cannot be created is not a route, however well the adapter
+  // describes it. The model route it names is the identity that actually
+  // runs - the in-process fixture - not a hosted model that has never run
+  // here.
+  const cloudCatalog = adapter.cloud.cloudSpecialistIds()
+    .filter((id) => !workerIds.has(id.toLowerCase()))
+    .map((id) => ({
+      id,
+      display_name: 'CIPHER / CLOUD (fixture provider)',
+      status: 'PUBLISHED',
+      mesh_online: false,
+      independent_session_adapter: true,
+      model_route: adapter.cloud.modelFor(id),
+      fresh_session: true,
+      session_reuse: 'FORBIDDEN',
+      execution: 'IN_PROCESS_HARNESS_MISSION',
+      tools: 'HARNESS_POLICY_MATRIX',
+      egress: 'NONE',
+      qualification: 'FIXTURE_PROVIDER_NOT_A_MODEL',
+      qualification_reason: 'CLOUD_PROVIDER_FIXTURE_NO_CREDENTIAL_PATH',
+      note: 'The cloud lane runs a mission through our own harness, in this process. The provider is deterministic, nothing leaves this machine, no hosted identifier is used and no credits are spent. It is not a hosted model result.',
+    }));
+  return [...localCatalog, ...clawCatalog, ...cloudCatalog, ...dshCatalog, ...workerCatalog];
 }
 
 export function missionRootAdmission(projection, target, { minFreeBytes = MISSION_MIN_FREE_BYTES } = {}) {
@@ -680,6 +703,19 @@ async function startDispatch(id, localInput = {}) {
         t.exit_code = ev.exit_code;
         t.signal = ev.signal;
         t.completed_at = now();
+        // THE RAW RUN AND THE DELEGATION RECEIPT TRAVEL WITH THE JOURNAL.
+        // An in-process lane (the cloud mission) carries the harness
+        // evidence and the receipt that names its counterpart. The journal
+        // must be able to answer "what ran, and what did it hand to?"
+        // from its own record, not from a summary someone wrote later.
+        if (ev.evidence) {
+          t.evidence = ev.evidence;
+          t.evidence_sha256 = crypto.createHash('sha256').update(JSON.stringify(ev.evidence)).digest('hex');
+        }
+        if (ev.delegation_receipt) {
+          t.delegation_receipt = ev.delegation_receipt;
+          t.delegation_receipt_sha256 = crypto.createHash('sha256').update(JSON.stringify(ev.delegation_receipt)).digest('hex');
+        }
         if (!cancelled) {
           t.status = ev.exit_code === 0 && text.trim() ? 'COMPLETE' : 'FAILED';
           t.dispatch_status = t.status === 'COMPLETE' ? 'RESULT_RECEIVED' : 'SESSION_EXITED_WITHOUT_RESULT';
@@ -745,17 +781,17 @@ async function startDispatch(id, localInput = {}) {
   // The Claw is an in-process loop, so `pid` is null by design. Treating a
   // null pid as SPAWN_FAILED was right for a CLI child and wrong for this one;
   // the run is identified by its task id and stopped through its controller.
-  if (handle.kind === 'cipher-claw') {
+  if (handle.kind === 'cipher-claw' || handle.kind === 'cipher-cloud') {
     if (!handle.controller) {
       task.status = 'FAILED';
       task.dispatch_status = 'SPAWN_FAILED';
-      addHistory(task, 'SPAWN_FAILED', { model: st.model, kind: handle.kind, reason: 'CLAW_CONTROLLER_MISSING' });
+      addHistory(task, 'SPAWN_FAILED', { model: st.model, kind: handle.kind, reason: handle.kind === 'cipher-claw' ? 'CLAW_CONTROLLER_MISSING' : 'CLOUD_CONTROLLER_MISSING' });
       writeTask(task);
       return;
     }
     active.set(id, { pid: null, child: null, model: handle.model, controller: handle.controller, kind: handle.kind, specialist: task.specialist?.id ?? null });
     task.model = handle.model;
-    task.dispatch_status = 'CLAW_SESSION_STARTING';
+    task.dispatch_status = handle.kind === 'cipher-claw' ? 'CLAW_SESSION_STARTING' : 'CLOUD_SESSION_STARTING';
     writeTask(task);
     return;
   }
@@ -766,7 +802,13 @@ async function startDispatch(id, localInput = {}) {
     writeTask(task);
     return;
   }
-  active.set(id, { pid: handle.pid, child: handle.child, model: handle.model, kind: 'opencode' });
+  active.set(id, {
+    pid: handle.pid,
+    child: handle.child,
+    model: handle.model,
+    kind: handle.kind || st.kind || 'opencode',
+    specialist: task.specialist?.id ?? null,
+  });
   task.pid = handle.pid;
   task.model = handle.model;
   task.dispatch_status = 'SESSION_STARTING';
@@ -853,6 +895,7 @@ export async function create({
   permissions = {},
   context = '',
   evidence_paths: evidencePathsInput = undefined,
+  delegations = [],
 } = {}, { localHelperCapability = false, readEvidence = null, runHelper = runLocalHelper } = {}) {
   const body = String(objective || '').trim();
   if (!body) return { ok: false, error: 'OBJECTIVE_REQUIRED' };
@@ -918,7 +961,13 @@ export async function create({
         inference_egress: adapter.providerFor(selected.model_route || adapter.modelFor(selected.id)) || null,
         // `inference_egress: null` means LOCAL, and the record says so in
         // words as well: a null alone can be read as "unknown".
-        inference: adapter.kindFor(selected.id) === 'cipher-claw' ? 'LOCAL_ENGINE_NO_EGRESS' : 'EXTERNAL_PROVIDER_EGRESS',
+        // THE INFERENCE STATEMENT COMES FROM THE ROUTE LAYER.
+        // A kind check here could only say LOCAL or EXTERNAL, and for the
+        // cloud lane that would be a FALSE egress claim: the route runs a
+        // deterministic in-process provider and nothing leaves the
+        // machine. The journal has to be able to answer "did this leave
+        // the machine?" from the record alone.
+        inference: adapterStatus.inference || 'EXTERNAL_PROVIDER_EGRESS',
         prohibited_destinations: 'every external destination except the authorised inference provider named in inference_egress',
         ...permissions,
       };
@@ -929,6 +978,29 @@ export async function create({
   const acceptanceList = Array.isArray(acceptance) ? acceptance.map(String).filter(Boolean) : [];
   if (!acceptanceList.length) return { ok: false, error: 'ACCEPTANCE_CRITERIA_REQUIRED' };
   if (acceptanceList.length > 20) return { ok: false, error: 'TOO_MANY_ACCEPTANCE_CRITERIA' };
+  // BOUNDED SUBTASK REQUESTS.
+  // A delegation request is a small, explicit work item for a counterpart
+  // route. It is validated at this boundary so a malformed request is
+  // refused here instead of travelling into a lane and coming back as an
+  // unexplained failure.
+  const delegationRequests = [];
+  if (delegations !== undefined && delegations !== null) {
+    if (!Array.isArray(delegations) || delegations.length > 5) return { ok: false, error: 'DELEGATION_REQUEST_INVALID' };
+    for (const request of delegations) {
+      const requestObjective = String(request && request.objective ? request.objective : '').trim();
+      const requestAcceptance = Array.isArray(request && request.acceptance_criteria)
+        ? request.acceptance_criteria.map((item) => String(item).trim()).filter(Boolean)
+        : [];
+      if (!requestObjective || !requestAcceptance.length) return { ok: false, error: 'DELEGATION_REQUEST_INVALID' };
+      delegationRequests.push({
+        tier: String(request.tier || '').trim() || null,
+        specialist: request.specialist ? String(request.specialist).trim() : null,
+        objective: requestObjective,
+        acceptance_criteria: requestAcceptance.slice(0, 20),
+      });
+    }
+  }
+  if (localHelper && delegationRequests.length) return { ok: false, error: 'LOCAL_HELPER_DELEGATION_UNSUPPORTED' };
   const task = {
     schema: DELEGATION_SCHEMA,
     id,
@@ -947,6 +1019,7 @@ export async function create({
     permissions: taskPermissions,
     acceptance_criteria: acceptanceList,
     constraints: Array.isArray(constraints) ? constraints.map(String).filter(Boolean).slice(0, 20) : [],
+    delegations: delegationRequests,
     attribution: localHelper
       ? { author: selected.id, resident_role: 'parent_verifier', shared_model: true, independent_model: false }
       : { author: selected.id, resident_role: 'orchestrator', not_resident_authored: true },
@@ -1018,6 +1091,10 @@ export async function cancel(id, reason = 'operator_cancelled') {
   // that keeps going after a cancel is exactly how a cancelled task ends up
   // reporting COMPLETE.
   else if (running?.kind === 'cipher-claw') adapter.cancel(id, running);
+  // THE CLOUD LANE IS IN-PROCESS AND HAS NO PID, so it is stopped through
+  // its own controller. A pid-only cancel would report success and leave
+  // the mission running - the same defect class the Claw had.
+  else if (running?.kind === 'cipher-cloud') adapter.cancel(id, running);
   else if (running?.pid) adapter.cancel(id, running);
   // A CANCELLED TASK HOLDS NO SLOT. cancel() terminates the process, so the
   // handle left in `active` was a dead weight that admission still counted -

@@ -715,6 +715,12 @@ async function invokeCapability(name, args = {}, { operatorApproved = false } = 
       reason: assignment.reason ?? null,
     };
   }
+  const activeTrace = currentExecutionTrace();
+  if (activeTrace) {
+    envelope.plan = activeTrace.planStep
+      ? { ...activeTrace.planStep }
+      : { step_id: 'UNPLANNED' };
+  }
   if (ok) envelope.result = result ?? null;
   else {
     envelope.error = error;

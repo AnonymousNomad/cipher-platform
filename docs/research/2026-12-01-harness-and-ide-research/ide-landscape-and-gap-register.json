@@ -1,0 +1,153 @@
+{
+  "schema": "cipher.research.ide-gap-register/1",
+  "generated_at": "2026-12-02",
+  "status": "RESEARCHED",
+  "landscape": [
+    {
+      "product": "Zed",
+      "form": "native editor",
+      "local_models": "Use a Local Model access path; separate edit-prediction provider",
+      "source": "https://zed.dev/docs/ai/llm-providers"
+    },
+    {
+      "product": "Cline",
+      "form": "IDE extension + CLI + TUI + Desktop + ACP",
+      "local_models": "documented model access with local providers",
+      "source": "https://docs.cline.bot/cline-overview"
+    },
+    {
+      "product": "Continue",
+      "form": "IDE extensions + CLI",
+      "local_models": "Ollama / LM Studio providers with YAML config",
+      "source": "https://docs.continue.dev/customize/model-providers/top-level/ollama"
+    },
+    {
+      "product": "OpenCode",
+      "form": "terminal TUI",
+      "local_models": "provider catalogue incl. Ollama / LM Studio / vLLM",
+      "source": "https://opencode.ai/docs/providers/"
+    },
+    {
+      "product": "Aider",
+      "form": "terminal, git-native",
+      "local_models": "Ollama / LM Studio / any OpenAI-compatible endpoint",
+      "source": "https://aider.chat/docs/llms/ollama.html"
+    },
+    {
+      "product": "Cursor",
+      "form": "editor",
+      "local_models": "UNVERIFIED from primary docs (API-keys page shows BYOK, no local provider path)",
+      "source": "https://docs.cursor.com/settings/api-keys"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G1",
+      "area": "harness",
+      "severity": "critical",
+      "gap": "no shared model-independent harness driving both products; no per-model score",
+      "acceptance": "one scored run per model per role on one instrument with raw evidence"
+    },
+    {
+      "id": "G2",
+      "area": "agency",
+      "severity": "critical",
+      "gap": "IDE is read-only: callApproved refuses with COVERT_MUTATIONS_DISABLED before network activity",
+      "acceptance": "scoped edit mission writes one named file, passes a named test, emits a hash receipt"
+    },
+    {
+      "id": "G3",
+      "area": "reversibility",
+      "severity": "critical",
+      "gap": "no checkpoint or rollback of agent writes",
+      "acceptance": "restore-to-previous-content byte equality after a failed edit"
+    },
+    {
+      "id": "G4",
+      "area": "tools",
+      "severity": "high",
+      "gap": "no MCP client surface in the IDE",
+      "acceptance": "configured MCP server tools visible in the command centre with honest health"
+    },
+    {
+      "id": "G5",
+      "area": "local first",
+      "severity": "high",
+      "gap": "no offline edit prediction / autocomplete",
+      "acceptance": "acceptance rate on this repo recent edits, fully offline"
+    },
+    {
+      "id": "G6",
+      "area": "delegation",
+      "severity": "high",
+      "gap": "delegation exists in Cipher only, not in the IDE",
+      "acceptance": "delegated subtask returns receipt with delegate, artifacts, hashes"
+    },
+    {
+      "id": "G7",
+      "area": "session state",
+      "severity": "high",
+      "gap": "no snapshots, checkpoints or compaction",
+      "acceptance": "resume a 200-turn session within the same context budget, zero lost receipts"
+    },
+    {
+      "id": "G8",
+      "area": "measurement",
+      "severity": "high",
+      "gap": "results cannot be replayed without re-running the model",
+      "acceptance": "recorded tool-call sequence replays with no model call"
+    },
+    {
+      "id": "G9",
+      "area": "own computer",
+      "severity": "critical",
+      "gap": "no contract defines what context a model receives",
+      "acceptance": "model answers a live-workspace question only from supplied context and names the source"
+    },
+    {
+      "id": "G10",
+      "area": "local agent surface",
+      "severity": "high",
+      "gap": "no Droid: no design, backend, states or variants",
+      "acceptance": "design-first, then real create-observe-correct-save-reload-reuse with clean negative control"
+    },
+    {
+      "id": "G11",
+      "area": "installability",
+      "severity": "high",
+      "gap": "installation readiness unproven: 3 persistent suite failures, 6 NOT_TESTED skips",
+      "acceptance": "clean-install run with zero unexplained skips"
+    },
+    {
+      "id": "G12",
+      "area": "cloud",
+      "severity": "critical",
+      "gap": "no harness-driven cloud surface; the DSH route is a foreign harness",
+      "acceptance": "a cloud turn emits the same evidence schema as a local turn in the same UI"
+    },
+    {
+      "id": "G13",
+      "area": "instrumentation",
+      "severity": "high",
+      "gap": "no per-turn TTFT / tok/s / token ledger",
+      "acceptance": "every turn records TTFT, tok/s, tokens, exit codes, receipt id"
+    },
+    {
+      "id": "G14",
+      "area": "sovereignty",
+      "severity": "high",
+      "gap": "sovereignty asserted, not verified for the IDE",
+      "acceptance": "full IDE mission under network capture with zero external connections"
+    }
+  ],
+  "differentiated_position": [
+    "one harness driving a standalone IDE and a command centre, so a capability learned in one is usable in the other",
+    "role assignment by our own measurement, not by vendor marketing; failing models are demoted automatically",
+    "the own computer as an inspectable, revocable, observable contract - the hardest to copy and the most honest expression of sovereign"
+  ],
+  "not_established": [
+    "Cursor local-model support from primary documentation",
+    "any comparative claim taken from secondary sources",
+    "that closing any gap is easy"
+  ]
+}

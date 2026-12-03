@@ -29,6 +29,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GOALS_URL = pathToFileURL(path.join(ROOT, 'src', 'goals.mjs')).href;
+const GOAL_BINDING_URL = pathToFileURL(path.join(ROOT, 'src', 'plan', 'goal-binding.mjs')).href;
 
 function runChild(script, { env = {}, timeoutMs = 600000 } = {}) {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-l3s8-'));
@@ -102,6 +103,12 @@ test('L3 S8: a dead engine is waited for with backoff, then the goal exhausts ho
       acceptance: ['reply contains: l3s8-unreachable-marker'],
       budget: { max_defers: 2, max_steps: 12 },
     });
+    const binding = await import(${JSON.stringify(GOAL_BINDING_URL)});
+    binding.createAndApprovePlan({
+      goal,
+      steps: [{ id: 'S1', objective: goal.objective, depends_on: [], tools: [], verify: goal.acceptance, risks: ['engine unavailable'], rollback: 'record the deferral; no mutation' }],
+      capabilities: [],
+    });
     const done = await goals.runGoal(goal.id);
     process.stdout.write(JSON.stringify({
       status: done.status,
@@ -145,17 +152,26 @@ test('L3 S8: under the live resident a deterministically failing goal exhausts a
       }
     \`);
 
+    const workspace = path.join(process.env.CIPHER_HOME, 'workspace');
+    fs.mkdirSync(workspace, { recursive: true });
     const goals = await import(${JSON.stringify(GOALS_URL)});
     // The hook env the LOOP reads, set before the loop runs.
     process.env.CIPHER_GOAL_ATTEMPT_HOOK = pathToFileURL(hookPath).href;
     const goal = goals.createGoal({
-      // The criterion is a secret the model is NEVER told. A compliant,
-      // capable model still cannot emit a string it has never seen, so the
-      // goal fails deterministically while the engine genuinely serves every
-      // attempt (this is the bounded-failure scenario, not a capability test).
+      // Acceptance requires a file that an answer-only step cannot create.
+      // The old text-marker fixture was invalid: buildAttemptMessage shows
+      // every acceptance criterion to the model, so the model could repeat
+      // the supposedly secret marker and make this test end in done.
       objective: 'Write a short haiku about testing. Reply with only the haiku.',
-      acceptance: ['reply contains: L3S8_SECRET_9F3B1C47AE_NEVER_DISCLOSED'],
+      workspace,
+      acceptance: ['file exists: l3s8-never-created-9F3B1C47AE.txt'],
       budget: { max_steps: 2 },
+    });
+    const binding = await import(${JSON.stringify(GOAL_BINDING_URL)});
+    binding.createAndApprovePlan({
+      goal,
+      steps: [{ id: 'S1', objective: goal.objective, depends_on: [], tools: [], verify: goal.acceptance, risks: ['criterion cannot be met'], rollback: 'record the failed attempt; no mutation' }],
+      capabilities: [],
     });
     const done = await goals.runGoal(goal.id);
     const hookLog = fs.readFileSync(process.env.CIPHER_L3_HOOK_LOG, 'utf8').trim().split('\\n').filter(Boolean).map((l) => JSON.parse(l));
@@ -164,6 +180,8 @@ test('L3 S8: under the live resident a deterministically failing goal exhausts a
       stopped_reason: done.stopped_reason,
       attempts: done.attempts.map((a) => ({ n: a.n, verdict: a.verdict, engineServed: Boolean(a.engine?.run_id) })),
       anyMet: done.attempts.some((a) => a.verdict === 'MET'),
+      missingFileHeld: !fs.existsSync(path.join(workspace, 'l3s8-never-created-9F3B1C47AE.txt')),
+      attemptChecks: done.attempts.map((a) => a.checks.map((c) => ({ criterion: c.criterion, status: c.status }))),
       hookBoundaries: hookLog.map((h) => h.n),
     }));
   `;
@@ -178,12 +196,17 @@ test('L3 S8: under the live resident a deterministically failing goal exhausts a
     const out = JSON.parse(child.stdout);
     assert.equal(out.status, 'exhausted', 'a deterministically failing goal exhausts at its budget');
     assert.match(out.stopped_reason, /step budget reached \(2\)/, `honest reason, got: ${out.stopped_reason}`);
-    assert.equal(out.anyMet, false, 'the impossible marker must never be claimed MET');
+    assert.equal(out.anyMet, false, 'an unverified filesystem criterion must never be claimed MET');
+    assert.equal(out.missingFileHeld, true, 'the answer-only step must not create the acceptance file');
     assert.deepEqual(out.attempts.map((a) => a.n), [1, 2], 'exactly two attempts at max_steps 2');
     for (const a of out.attempts) {
       assert.equal(a.verdict, 'NOT_MET', `each attempt failed the criterion honestly, got ${a.verdict}`);
       assert.equal(a.engineServed, true, 'the real resident brain served each attempt (engine accounting recorded)');
     }
+    assert.deepEqual(out.attemptChecks, [
+      [{ criterion: 'file exists: l3s8-never-created-9F3B1C47AE.txt', status: 'FAILED' }],
+      [{ criterion: 'file exists: l3s8-never-created-9F3B1C47AE.txt', status: 'FAILED' }],
+    ], 'both attempts fail for the intended filesystem reason, not a text-generation accident');
     assert.deepEqual(out.hookBoundaries, [1, 2], 'the attempt-boundary hook fired at every boundary, in order');
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });

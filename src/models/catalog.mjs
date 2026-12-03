@@ -1,3 +1,5 @@
+import { MODEL_REGISTRY, registryEntry } from './registry.mjs';
+
 // Known model/license facts used by the per-collaborator model profile.
 //
 // This is evidence, not a download catalog: an entry supplies the license and
@@ -59,7 +61,7 @@ export const LICENSE = {
 // `expected` is deliberately limited to facts we can pin from the certified
 // runtime or the upstream artifact. Missing expected values stay null and are
 // reported as NOT_PINNED rather than guessed.
-export const CATALOG = [
+const CATALOG_ROWS = [
   {
     id: 'lfm3-1.7b-q4_k_m',
     family: 'LFM3',
@@ -257,6 +259,74 @@ export const CATALOG = [
     },
   },
 ];
+
+const REGISTRY_IDS_BY_CATALOG = {
+  'lfm3-1.7b-q4_k_m': 'lfm3-1.7b',
+  'qwen2.5-coder-3b-instruct': 'qwen25-coder-3b',
+  'qwen3.5-4b-q4_k_m': 'cipher-forge',
+  'lfm2.5-1.2b-instruct-q8_0': 'lfm25-recovery',
+  'qwen2.5-coder-1.5b-instruct': 'qwen25-coder-1.5b',
+  'smollm2-1.7b-instruct': null,
+  'lfm3-omni-2b-q4_k_m': 'cipher-omni',
+  'lfm2-2.6b-frontier-distill-q4_k_m': 'cipher-forge-distill',
+};
+
+function fileName(file) {
+  return file ? String(file).split(/[\\/]/).pop() : null;
+}
+
+function filePattern(file) {
+  const name = fileName(file);
+  if (!name) return /$a/;
+  return new RegExp(`${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+}
+
+function withRegistryIdentity(entry) {
+  const registryId = REGISTRY_IDS_BY_CATALOG[entry.id];
+  const identity = registryId ? registryEntry(registryId) : null;
+  if (!identity) return entry;
+  return {
+    ...entry,
+    artifact_path: identity.file,
+    filename: fileName(identity.file) || entry.filename,
+    filename_pattern: filePattern(identity.file),
+    expected_bytes: identity.bytes ?? entry.expected_bytes,
+    architecture: identity.arch,
+    qualification_scope: identity.qualification_scope,
+    evidence_refs: identity.evidence_refs,
+    expected: {
+      ...entry.expected,
+      model_sha256: identity.sha256 ?? entry.expected?.model_sha256 ?? null,
+    },
+  };
+}
+
+const projectedRows = CATALOG_ROWS.map(withRegistryIdentity);
+const projectedRegistryIds = new Set(Object.values(REGISTRY_IDS_BY_CATALOG).filter(Boolean));
+const additionalRows = MODEL_REGISTRY
+  .filter((record) => !projectedRegistryIds.has(record.id))
+  .map((record) => ({
+    id: record.id,
+    family: record.arch,
+    display: record.id,
+    filename_pattern: filePattern(record.file),
+    filename: fileName(record.file),
+    artifact_path: record.file,
+    expected_bytes: record.bytes,
+    runtime: 'UNBOUND',
+    license: LICENSE.UNKNOWN,
+    architecture: record.arch,
+    qualification_scope: record.qualification_scope,
+    evidence_refs: record.evidence_refs,
+    expected: {
+      model_sha256: record.sha256,
+      template_sha256: null,
+      runtime_sha256: null,
+      build_info: null,
+    },
+  }));
+
+export const CATALOG = [...projectedRows, ...additionalRows];
 
 export function catalogForPath(file) {
   const name = String(file || '');

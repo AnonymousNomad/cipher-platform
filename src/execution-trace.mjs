@@ -129,10 +129,15 @@ export function sanitizeTraceValue(value, { maxDepth = MAX_DEPTH, maxCollection 
 // A bounded, local execution trace. It records observed events and explicitly
 // labeled summaries; it never accepts or stores private model chain-of-thought.
 export class ExecutionTrace {
-  constructor({ id = crypto.randomUUID(), publish = () => {}, now = () => new Date().toISOString() } = {}) {
+  constructor({ id = crypto.randomUUID(), publish = () => {}, now = () => new Date().toISOString(), planStep = null } = {}) {
     this.id = id;
     this.createdAt = now();
     this.status = 'active';
+    this.planStep = planStep ? {
+      plan_id: planStep.plan_id ?? null,
+      plan_version: planStep.plan_version ?? null,
+      step_id: planStep.step_id ?? null,
+    } : null;
     this.model = { provider: null, name: null, build: null };
     this.reasoning = {
       capability: 'unknown',
@@ -147,13 +152,22 @@ export class ExecutionTrace {
     this.now = now;
   }
 
+  setPlanStep(planStep) {
+    this.planStep = planStep ? {
+      plan_id: planStep.plan_id ?? null,
+      plan_version: planStep.plan_version ?? null,
+      step_id: planStep.step_id ?? null,
+    } : null;
+  }
+
   add(kind, data = {}) {
     if (this.status !== 'active') return null;
     if (this.events.length >= MAX_EVENTS) {
       this.events.shift();
       this.droppedEventCount += 1;
     }
-    let safeData = sanitizeTraceValue(data);
+    const binding = this.planStep || (String(kind).startsWith('tool.execution') ? { step_id: 'UNPLANNED' } : {});
+    let safeData = sanitizeTraceValue({ ...data, ...binding });
     const encodedData = JSON.stringify(safeData);
     if (Buffer.byteLength(encodedData, 'utf8') > MAX_EVENT_BYTES) {
       const preview = Buffer.from(encodedData, 'utf8')
@@ -212,6 +226,7 @@ export class ExecutionTrace {
       id: this.id,
       createdAt: this.createdAt,
       status: this.status,
+      planStep: this.planStep,
       model: this.model,
       reasoning: this.reasoning,
       decisionSummary: this.decisionSummary,

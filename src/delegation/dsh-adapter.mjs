@@ -39,6 +39,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { resolveCredentialEnv } from 'file:///C:/NomadicLabs/crew-mesh/src/dsh-headless-runner.mjs';
 
 export const DSH_ADAPTER_ID = 'dsh';
 
@@ -132,6 +133,13 @@ export function cwdFor(specialist) {
   return DSH_SPECIALISTS[key] ? DSH_SPECIALISTS[key].cwd : null;
 }
 
+export function launchCwdFor(task) {
+  // DSH adoption compares the session's recorded cwd with the process cwd.
+  // The mission remains isolated through --add-dir; changing the process cwd
+  // to the mission would make the harness refuse before any inference.
+  return cwdFor(task?.specialist?.id) || task?.workspace || process.cwd();
+}
+
 export function executable() {
   try { return fs.statSync(DSH_EXE).isFile() ? DSH_EXE : null; } catch { return null; }
 }
@@ -143,6 +151,15 @@ function cliPresent() {
 
 function overlayPresent() {
   try { return fs.statSync(DSH_HEADLESS_OVERLAY).isFile(); } catch { return false; }
+}
+
+export function credentialEnvForDsh() {
+  // The existing local runner resolves the configured credentials into memory.
+  // Values are never logged, persisted in a task record, or returned to a UI.
+  return resolveCredentialEnv({
+    credentialsPath: DSH_CREDENTIALS,
+    names: ['AMD_TOKEN_PLAN_API_KEY', 'AMD_TOKEN_PLAN2_API_KEY'],
+  });
 }
 
 /**
@@ -162,13 +179,10 @@ export function routeAvailability(model) {
   if (!cliPresent()) return { state: 'UNPUBLISHED', known: true, reason: 'DSH_CLI_MISSING' };
   if (!overlayPresent()) return { state: 'UNPUBLISHED', known: true, reason: 'DSH_OVERLAY_MISSING' };
 
-  // The credential must exist for the provider this overlay names. We check
-  // PRESENCE of the env-var entry only; we never read, log, or relay the value.
+  // Resolve presence only. The actual values stay inside the child environment.
   let hasCredential = false;
   try {
-    const text = fs.readFileSync(DSH_CREDENTIALS, 'utf8');
-    hasCredential = new RegExp('^\s*' + hit.provider.provider + ':.*$', 'm').test(text)
-      || /AMD_TOKEN_PLAN2_API_KEY:\s*\S+/.test(text);
+    hasCredential = Object.keys(credentialEnvForDsh()).length > 0;
   } catch {
     return { state: 'UNKNOWN', known: false, reason: 'CREDENTIALS_UNREADABLE' };
   }
@@ -252,6 +266,10 @@ function promptFor(task, model, sessionId) {
   ].join('\n');
 }
 
+export function isDshCompletionReason(kind) {
+  return ['complete', 'completed', 'stop'].includes(String(kind || '').toLowerCase());
+}
+
 /**
  * Spawn one DSH specialist task by RESUMING the worker's session.
  *
@@ -301,10 +319,10 @@ export function spawnTask({ task, onEvent }) {
   ];
 
   const child = spawn(exe, args, {
-    cwd: task.workspace,
+    cwd: launchCwdFor(task),
     windowsHide: true,
     stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', ...credentialEnvForDsh() },
   });
 
   let buf = '';
@@ -328,7 +346,7 @@ export function spawnTask({ task, onEvent }) {
       if (ev.type === 'final' && typeof ev.text === 'string' && ev.text) {
         onEvent?.({ type: 'text', session_id: sessionId, text: ev.text, model });
       }
-      if (ev.type === 'final' && ev.reason && ev.reason.kind && ev.reason.kind !== 'complete' && ev.reason.kind !== 'stop') {
+      if (ev.type === 'final' && ev.reason?.kind && !isDshCompletionReason(ev.reason.kind)) {
         onEvent?.({ type: 'error', error: 'DSH_TURN_' + String(ev.reason.kind).toUpperCase(), specialist: task?.specialist?.id, model, detail: ev.reason.error ? String(ev.reason.error.message || '').slice(0, 300) : null });
       }
     }

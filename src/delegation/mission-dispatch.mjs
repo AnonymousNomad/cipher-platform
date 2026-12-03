@@ -87,7 +87,15 @@ export async function selectImplementationSpecialist({ preferred = null } = {}) 
     // code it cannot repair. Dispatching a development mission to it sends it to
     // the planner, so reject it on that fact before any PUBLISHED selection.
     if (r.implementation === false) {
-      rejected.push({ specialist: id, reason: 'RESIDENT_NOT_IMPLEMENTATION_SPECIALIST' });
+      // THE REJECTION MUST NAME THE ROUTE THAT WAS REJECTED. The resident
+      // keeps its established token; every other route reports its OWN
+      // reason, so a cloud route is never recorded in the evidence as a
+      // resident.
+      const isResident = r.kind === 'cipher-claw' && r.tier === 'resident';
+      const reason = isResident
+        ? 'RESIDENT_NOT_IMPLEMENTATION_SPECIALIST'
+        : (r.implementation_reason || 'NOT_AN_IMPLEMENTATION_SPECIALIST');
+      rejected.push({ specialist: id, reason });
       continue;
     }
     const avail = adapter.routeAvailability(model);
@@ -114,6 +122,22 @@ export async function selectImplementationSpecialist({ preferred = null } = {}) 
  * the model/provider route and the artifacts - so the result is attributable
  * and reproducible.
  */
+export function implementationRoutePermission(selected = {}) {
+  const route = selected.route || {};
+  const kind = String(route.kind || route.adapter || route.provider || '').toLowerCase();
+  const specialist = String(route.specialist || selected.specialist || '').toLowerCase();
+  const model = String(selected.model || '').toLowerCase();
+  const local = route.local === true || ['local', 'local-fixture', 'covert', 'covert-engine', 'resident'].includes(kind)
+    || model.startsWith('covert/');
+  const dshConfigured = kind === 'dsh' || specialist === 'ds-41'
+    || String(route.provider || '').toLowerCase() === 'amd-token-plan2';
+  return {
+    permitted: local || dshConfigured,
+    endpoint_class: local ? 'local' : dshConfigured ? 'dsh-configured' : 'unpermitted-external',
+    reason: local || dshConfigured ? null : 'only local or existing DSH-configured endpoints are permitted',
+  };
+}
+
 export async function dispatchDevelopmentMission({
   objective,
   projectRoot = null,
@@ -124,6 +148,9 @@ export async function dispatchDevelopmentMission({
   operatorAuthenticated = false,
   timeoutMs = 10 * 60 * 1000,
   recovery = null,
+  select = selectImplementationSpecialist,
+  create = delegation.create,
+  wait = delegation.wait,
 } = {}) {
   if (!operatorAuthenticated) {
     return {
@@ -138,10 +165,22 @@ export async function dispatchDevelopmentMission({
   if (!criteria.length) return { ok: false, error: 'ACCEPTANCE_CRITERIA_REQUIRED' };
   if (criteria.length > 20) return { ok: false, error: 'TOO_MANY_ACCEPTANCE_CRITERIA' };
 
-  const selected = await selectImplementationSpecialist({ preferred: specialist });
+  const selected = await select({ preferred: specialist });
   if (!selected.ok) {
     // FAIL CLOSED and report the missing dependency. Nothing is spawned.
     return { ok: false, error: selected.error, detail: selected.detail, rejected: selected.rejected };
+  }
+
+  const routePermission = implementationRoutePermission(selected);
+  if (!routePermission.permitted) {
+    return {
+      ok: false,
+      error: 'BLOCKED_ENDPOINT_NOT_PERMITTED',
+      detail: routePermission.reason,
+      specialist: selected.specialist,
+      model: selected.model,
+      endpoint_class: routePermission.endpoint_class,
+    };
   }
 
   // The authorised commands are carried through UNCHANGED, as constraints on the
@@ -169,7 +208,7 @@ export async function dispatchDevelopmentMission({
     'Run the authorised test command and report its real exit code.',
   ].slice(0, 20);
 
-  const created = await delegation.create({
+  const created = await create({
     objective: body + recoveryBlock,
     specialist: selected.specialist,
     project_root: projectRoot,
@@ -187,7 +226,7 @@ export async function dispatchDevelopmentMission({
   }
   const task = created.task;
 
-  const waited = await delegation.wait(task.id, { timeoutMs, pollMs: 1500 });
+  const waited = await wait(task.id, { timeoutMs, pollMs: 1500 });
   const final = waited?.id ? waited : (waited?.task ?? task);
 
   return {

@@ -2,6 +2,8 @@
 // Same-origin only. Reads routes that exist; anything absent is labelled, never filled.
 
 import { CapabilityChip } from './chip.js';
+import { renderPlanCard, renderTimeline } from './plan-ui.mjs';
+import { renderCovertPanel, covertBadge } from './covert-panel.mjs';
 
 const $ = (id) => document.getElementById(id);
 const clock = () => new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -294,6 +296,7 @@ function connectStream() {
     }
     // A turn that closed: the activity is over, the spokes rest.
     if (ev.type === 'turn' && ev.state === 'closed') chipRest();
+    if (ev.type === 'plan' || ev.type === 'goal') probePlan().catch(function () {});
   });
   es.addEventListener('error', function () {
     badgeEl.textContent = 'LOST';
@@ -301,20 +304,18 @@ function connectStream() {
     statusEl.textContent = 'stream closed by the daemon; the browser retries on its own';
   });
 }
-async function probePairing() {
-  const box = document.getElementById('pair-rows');
-  const r = await get('/api/pairing/offer?usb=1');
-  if (r.status === 0 || !r.body) {
-    box.innerHTML = row('OFFER', 'unreachable - the daemon did not answer', 'bad', ['UNREACHABLE', 'bad']);
-    return;
+async function probeCovert() {
+  const box = document.getElementById('covert-rows');
+  const badgeEl = document.getElementById('covert-badge');
+  if (!box) return;
+  const response = await get('/api/covert/status');
+  const status = response.status === 200 && response.body?.schema === 'cipher.covert.status/1' ? response.body : null;
+  box.innerHTML = renderCovertPanel(status);
+  if (badgeEl) {
+    const badge = covertBadge(status);
+    badgeEl.textContent = badge.text;
+    badgeEl.className = 'lx-badge ' + badge.className;
   }
-  if (r.body.available !== true) {
-    box.innerHTML = row('OFFER', esc(String(r.body.reason || 'available:false with no reason given')), 'na', ['UNAVAILABLE', 'na']);
-    return;
-  }
-  const html = row('ADDRESS', '<b>' + esc(String(r.body.address)) + '</b>', '', ['OFFERED', 'live'])
-    + '<div class="lx-row"><span class="k">CODE</span><span class="v"><img alt="Pairing code" width="180" height="180" src="' + esc(String(r.body.qr)) + '"></span><span class="lx-badge live">LIVE</span></div>';
-  box.innerHTML = html;
 }
 // ---- summary band ----------------------------------------------------------
 // Composed only from values the panels already read. Nothing is sampled here.
@@ -349,12 +350,129 @@ async function fillSummary() {
   box.innerHTML = cells.join('');
 }
 
+// ---- PLAN OF RECORD ---------------------------------------------------------
+// The card reads the actual approved revision. It never manufactures a plan,
+// approval, attempt, or receipt, and it uses the same-device session silently.
+
+let selectedGoalId = null;
+let planRefreshing = false;
+
+async function operatorCsrf() {
+  const response = await fetch('/api/session', { credentials: 'same-origin' });
+  const body = await response.json();
+  if (!body.authenticated || !body.csrf) throw new Error('NO SESSION - the same-device operator session was not granted');
+  return body.csrf;
+}
+
+async function postPlan(route, payload) {
+  const csrf = await operatorCsrf();
+  const response = await fetch(route, {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-Cipher-CSRF': csrf },
+    body: JSON.stringify(payload),
+  });
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.message || body.error || `HTTP ${response.status}`);
+  return body;
+}
+
+function revisionFromForm(form) {
+  return [...form.querySelectorAll('[data-edit-step]')].map((fieldset) => {
+    const value = (name) => fieldset.querySelector(`[name="${name}"]`)?.value || '';
+    const split = (text) => text.split(/[\n,]/).map((item) => item.trim()).filter(Boolean);
+    return {
+      id: value('step-id'),
+      objective: value('step-objective').trim(),
+      depends_on: split(value('step-depends')),
+      tools: split(value('step-tools')).map((name) => ({ name })),
+      verify: value('step-verify').split('\n').map((item) => item.trim()).filter(Boolean),
+      risks: value('step-risks').split('\n').map((item) => item.trim()).filter(Boolean),
+      rollback: value('step-rollback').trim(),
+    };
+  });
+}
+
+async function decidePlan(action, plan, form = null) {
+  const result = document.getElementById('plan-action-result');
+  const buttons = [...document.querySelectorAll('.plan-btn')];
+  buttons.forEach((button) => { button.disabled = true; });
+  try {
+    const payload = { expected_version: plan.version };
+    if (action === 'modify') {
+      payload.steps = revisionFromForm(form);
+      payload.reason = form.querySelector('[name="revision-reason"]')?.value || '';
+    }
+    if (action === 'reject') payload.reason = 'rejected by operator in WORK';
+    await postPlan(`/api/goals/${encodeURIComponent(plan.goal_id)}/plan/${action}`, payload);
+    if (result) result.textContent = `${action.toUpperCase()} recorded. Reading the current revision.`;
+    await probePlan();
+  } catch (error) {
+    if (result) result.textContent = `${action.toUpperCase()} failed: ${error.message}`;
+  } finally {
+    buttons.forEach((button) => { button.disabled = false; });
+  }
+}
+
+function bindPlanActions(plan) {
+  if (!plan || plan.status !== 'awaiting_approval') return;
+  const approve = document.getElementById('plan-approve');
+  const modify = document.getElementById('plan-modify');
+  const reject = document.getElementById('plan-reject');
+  const form = document.getElementById('plan-modify-form');
+  if (approve) approve.addEventListener('click', () => decidePlan('approve', plan));
+  if (modify && form) modify.addEventListener('click', () => { form.hidden = !form.hidden; });
+  if (reject) reject.addEventListener('click', () => decidePlan('reject', plan));
+  if (form) form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    decidePlan('modify', plan, form);
+  });
+}
+
+async function probePlan() {
+  if (planRefreshing) return;
+  planRefreshing = true;
+  const host = document.getElementById('plan-approval-host');
+  const timeline = document.getElementById('plan-timeline-host');
+  try {
+    let route = selectedGoalId ? `/api/goals/${encodeURIComponent(selectedGoalId)}/plan` : '/api/plan/current';
+    let response = await get(route);
+    let body = response.body;
+    if (response.status === 200 && body?.plan) selectedGoalId = body.plan.goal_id;
+    if (response.status === 200 && !body?.plan && !selectedGoalId) {
+      const goalsResponse = await get('/api/goals?status=all&limit=1');
+      const latest = goalsResponse.status === 200 ? goalsResponse.body?.goals?.[0] : null;
+      if (latest) {
+        selectedGoalId = latest.id;
+        route = `/api/goals/${encodeURIComponent(selectedGoalId)}/plan`;
+        response = await get(route);
+        body = response.body;
+      }
+    }
+    if (response.status !== 200 || !body) {
+      const error = explain(response.status);
+      if (host) host.innerHTML = renderPlanCard({ plan: null, error, sourceRoute: route });
+      if (timeline) timeline.innerHTML = renderTimeline(null);
+      return;
+    }
+    const goalResponse = selectedGoalId ? await get(`/api/goals/${encodeURIComponent(selectedGoalId)}`) : null;
+    const goal = goalResponse?.status === 200 ? goalResponse.body?.goal : null;
+    if (host) host.innerHTML = renderPlanCard({ plan: body.plan, goal, sourceRoute: body.source_route || route });
+    if (timeline) timeline.innerHTML = renderTimeline(goal);
+    bindPlanActions(body.plan);
+  } catch (error) {
+    if (host) host.innerHTML = renderPlanCard({ plan: null, error: String(error.message || error) });
+    if (timeline) timeline.innerHTML = renderTimeline(null);
+  } finally {
+    planRefreshing = false;
+  }
+}
+
 // ---- boot -------------------------------------------------------------------
 
 async function refresh() {
   const cap = document.getElementById('cap-at');
   if (cap) cap.textContent = clock();
-  await Promise.all([probeStatus(), probeEngine(), probeModels(), probeThinking()]);
+  await Promise.all([probeStatus(), probeEngine(), probeModels(), probeThinking(), probePlan(), probeCovert()]);
 }
 
 async function start() {
@@ -364,7 +482,8 @@ async function start() {
   await probeEngine().catch(function () {});
   await probeModels().catch(function () {});
   await probeThinking().catch(function () {});
-  await probePairing().catch(function () {});
+  await probePlan().catch(function () {});
+  await probeCovert().catch(function () {});
   await fillSummary().catch(function () {});
   connectStream();
   if (cap) cap.textContent = clock();

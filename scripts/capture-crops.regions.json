@@ -1,0 +1,20 @@
+{
+  "_comment": "Fractions of the source image (x, y, w, h in 0..1). capture-crops.ps1 records the exact pixel rect, source hash and crop hash for every crop.",
+  "sets": {
+    "chat": [
+      { "name": "chat-top-bar",        "x": 0.00, "y": 0.00, "w": 1.00, "h": 0.085 },
+      { "name": "chat-state-rail",     "x": 0.00, "y": 0.075, "w": 0.42, "h": 0.085 },
+      { "name": "chat-left-rail",      "x": 0.00, "y": 0.150, "w": 0.185, "h": 0.760 },
+      { "name": "chat-centre-left",    "x": 0.175, "y": 0.145, "w": 0.470, "h": 0.700 },
+      { "name": "chat-right-rail",     "x": 0.650, "y": 0.135, "w": 0.350, "h": 0.800 },
+      { "name": "chat-footer",         "x": 0.00, "y": 0.895, "w": 1.00, "h": 0.105 }
+    ],
+    "work": [
+      { "name": "work-header-strip",   "x": 0.00, "y": 0.00, "w": 1.00, "h": 0.125 },
+      { "name": "work-system-block",   "x": 0.00, "y": 0.100, "w": 1.00, "h": 0.230 },
+      { "name": "work-engine-block",   "x": 0.00, "y": 0.330, "w": 1.00, "h": 0.355 },
+      { "name": "work-roster-full",    "x": 0.00, "y": 0.685, "w": 1.00, "h": 0.225 },
+      { "name": "work-thinking-block", "x": 0.00, "y": 0.900, "w": 1.00, "h": 0.100 }
+    ]
+  }
+}

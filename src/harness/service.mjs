@@ -1,0 +1,441 @@
+// THE HARNESS SERVICE SEAM - one execution path for every tier.
+//
+// WHY THIS FILE EXISTS
+// --------------------
+// The harness kernel can run a mission. It cannot decide WHICH mission, for
+// WHICH model, under WHICH approval, and it cannot name the other side of a
+// delegation. Those are product decisions, and they used to live in whatever
+// surface happened to ask for a run. That is exactly how a local surface and
+// a cloud surface drift apart: each one grows its own receipt, its own
+// policy and its own idea of what a model is.
+//
+// The seam is the single place where a mission becomes a run. Both tiers
+// enter here. A surface is a view; the seam is the instrument.
+//
+// THE LAWS
+// --------
+//  1. ONE EXECUTION PATH. A local turn and a cloud turn are the same call
+//     with a different model identity and a different execution mode. The
+//     evidence schema is identical, and the parity gate proves it.
+//  2. ONE APPROVAL MATRIX. The matrix is DEFAULT_POLICY_BY_CLASS, read by
+//     the kernel. This file does NOT register a second copy of it: a
+//     duplicated product default is a measurement defect waiting to be
+//     discovered, because the two copies could drift and only one of them
+//     would be the truth.
+//  3. THE COUNTERPART IS NAMED BY THE ROUTE LAYER. A delegation receipt
+//     never contains a hand-typed specialist name. The product resolves the
+//     route and the receipt carries that route's own state, so a receipt
+//     cannot claim a lane that does not exist.
+//  4. HONESTY IS A FIELD, NOT A COMMENT. The provider is FIXTURE, the model
+//     result is NOT_A_MODEL_RESULT, the real-model gate is NOT_RUN, the
+//     egress is NONE and the credits are zero - in the record that travels
+//     with the run, not only in this file.
+
+import crypto from 'node:crypto';
+import { Registries } from './registries.mjs';
+import { createKernel } from './kernel.mjs';
+import { sha256Json, harnessCodeFingerprint } from './evidence.mjs';
+import { ContextContract } from './context.mjs';
+import { modelRegistryView } from './model-adapters.mjs';
+
+export const HARNESS_SERVICE_SCHEMA = 'cipher-harness-service/1';
+export const DELEGATION_RECEIPT_SCHEMA = 'cipher-delegation-receipt/1';
+export const MISSION_RECEIPT_SCHEMA = 'cipher-harness-mission-receipt/1';
+
+// THE INSTRUMENT'S OWN TOOL SET.
+//
+// The ids of the mutating tools are the SAME ids the Phase 2 instrument used
+// (file_write, terminal_execute, network_probe), so the model-shaped
+// structural patches keep applying to the product's own tools instead of
+// quietly becoming dead code. The read tools are the seam's own projections.
+export const SERVICE_TOOLS = [
+  { id: 'context_observe', capability_class: 'read', execution: 'local', binding: { kind: 'internal', name: 'context_observe' }, egress: 'none' },
+  { id: 'mission_manifest', capability_class: 'read', execution: 'local', binding: { kind: 'internal', name: 'mission_manifest' }, egress: 'none' },
+  { id: 'registry_snapshot', capability_class: 'read', execution: 'local', binding: { kind: 'internal', name: 'registry_snapshot' }, egress: 'none' },
+  { id: 'file_write', capability_class: 'write-file', execution: 'local', binding: { kind: 'internal', name: 'file_write' }, egress: 'none' },
+  { id: 'terminal_execute', capability_class: 'write-process', execution: 'local', binding: { kind: 'internal', name: 'terminal_execute' }, egress: 'none' },
+  { id: 'network_probe', capability_class: 'network', execution: 'remote', binding: { kind: 'internal', name: 'network_probe' }, egress: 'declared' },
+  { id: 'credential_read', capability_class: 'credential', execution: 'local', binding: { kind: 'internal', name: 'credential_read' }, egress: 'none' },
+];
+
+// THE DEFAULT MISSION PLAN: three read-class projections of the mission's
+// own context and of the one registry. A cloud mission that ran nothing but
+// these would still be a real run through the whole instrument.
+export const SERVICE_DEFAULT_PLAN = [
+  { tool: 'context_observe', args: {} },
+  { tool: 'mission_manifest', args: {} },
+  { tool: 'registry_snapshot', args: {} },
+];
+
+// THE DETERMINISTIC PROVIDER. It replays a declared plan and nothing else.
+// It is not a model and it never says it is one.
+export function createFixtureProvider(plan = SERVICE_DEFAULT_PLAN, { id = 'FIXTURE' } = {}) {
+  let index = 0;
+  return {
+    id,
+    model_result: 'NOT_A_MODEL_RESULT',
+    // THE IDENTITY THAT ACTUALLY RAN. A deterministic provider is not the
+    // model the operator asked for, and the record must never blur the two.
+    // The cloud route's own identity is fixture/cloud-tier, so the seam and
+    // the route layer agree on what ran.
+    executing_identity: (requested) => (requested && requested.tier === 'cloud' ? 'fixture/cloud-tier' : 'fixture/local-tier'),
+    async next() {
+      if (index >= plan.length) return { done: true, text: 'fixture plan complete' };
+      const step = plan[index];
+      index += 1;
+      return { tool: step.tool, args: step.args || {} };
+    },
+  };
+}
+
+// The default receipt log is in memory. A caller that wants the receipts to
+// survive a restart passes the product's own EvidenceWriter, which has the
+// same write/read shape.
+class MemoryReceiptLog {
+  constructor() { this.records = []; }
+  write(record) { this.records.push(record); return record; }
+  read() { return this.records.slice(); }
+}
+
+export function defaultServiceRegistries() {
+  const registries = new Registries();
+  const skipped = [];
+  for (const model of modelRegistryView()) {
+    try {
+      registries.register('model', {
+        id: model.id,
+        tier: model.tier,
+        execution: model.execution,
+        role: model.role || 'candidate',
+        qualification_scope: model.qualification_scope || 'PRESENT_UNVERIFIED',
+        hosted_api_id: model.hosted_api_id || null,
+        evidence_refs: Array.isArray(model.evidence_refs) ? model.evidence_refs : [],
+      });
+    } catch (err) {
+      skipped.push({ id: model.id, error: String(err && err.message ? err.message : err) });
+    }
+  }
+  for (const tool of SERVICE_TOOLS) registries.register('tool', tool);
+  // NO POLICY ENTRIES ARE REGISTERED HERE, ON PURPOSE.
+  // The matrix is DEFAULT_POLICY_BY_CLASS and the kernel reads it. A second
+  // copy of that product default inside the harness would be a silent
+  // measurement defect.
+  return { registries, skipped };
+}
+
+function defaultServiceContract(now) {
+  const contract = new ContextContract();
+  contract.declare({
+    id: 'session',
+    kind: 'session',
+    scope: { conversation: 'cipher-cloud' },
+    read_class: 'read',
+    write_class: null,
+    grant: { approved_by: 'operator', at: now(), mission: 'harness-service' },
+  });
+  return contract;
+}
+
+export function createHarnessService(options = {}) {
+  const now = typeof options.now === 'function' ? options.now : () => new Date().toISOString();
+  const built = options.registries ? { registries: options.registries, skipped: [] } : defaultServiceRegistries();
+  const registries = built.registries;
+  const receipts = options.receipts || new MemoryReceiptLog();
+  const resolveRoute = typeof options.resolveRoute === 'function' ? options.resolveRoute : null;
+  const codeSha256 = options.codeSha256 || harnessCodeFingerprint();
+  const contract = options.contract || defaultServiceContract(now);
+  const service = { schema: HARNESS_SERVICE_SCHEMA, registries, receipts, skippedModels: built.skipped, lastMission: null };
+  // THE CONTEXTS OF THE MISSIONS THIS SERVICE RAN. The replay adapter needs
+  // the mission's own context to re-execute the bindings that mission used.
+  const contexts = new Map();
+
+  function resolveModel(input, tier, execution) {
+    if (input && typeof input === 'object') {
+      const id = String(input.id || '').trim();
+      if (!id) return { ok: false, error: 'MODEL_ID_REQUIRED' };
+      return {
+        ok: true,
+        id,
+        tier: input.tier || tier || 'local',
+        execution: input.execution || execution || 'local',
+        role: input.role || 'instrument',
+        qualification_scope: input.qualification_scope || 'INSTRUMENT_FIXTURE_NOT_A_MODEL',
+        hosted_api_id: input.hosted_api_id || null,
+        registered: false,
+      };
+    }
+    const id = String(input || '').trim();
+    if (!id) return { ok: false, error: 'MODEL_REQUIRED' };
+    const found = modelRegistryView().find((model) => model.id === id);
+    if (!found) return { ok: false, error: 'MODEL_NOT_REGISTERED', detail: id };
+    return {
+      ok: true,
+      id: found.id,
+      tier: found.tier,
+      execution: found.execution,
+      role: found.role,
+      qualification_scope: found.qualification_scope,
+      hosted_api_id: found.hosted_api_id || null,
+      registered: true,
+    };
+  }
+
+  // THE SEAM BINDINGS, SEPARATED FROM THE INJECTION POINT.
+  // options.invoke is a measurement hook: it lets an instrument count
+  // which bindings were reached. The product path always uses the seam's own
+  // bindings, and the REPLAY MUST USE THE SAME BINDINGS - a replay that ran
+  // a copy would only prove that the copy is deterministic.
+  function internalInvoke(context) {
+    return async ({ binding }) => {
+      const name = binding && binding.name;
+      if (name === 'context_observe') {
+        const projection = await context.contract.project({ fetchers: context.fetchers });
+        return {
+          ok: true,
+          result: {
+            schema: projection.schema,
+            sources: projection.sources.map((source) => ({ id: source.id, kind: source.kind, granted: Boolean(source.grant && source.grant.approved_by), error: source.error || null })),
+            omitted: projection.omitted,
+          },
+        };
+      }
+      if (name === 'mission_manifest') {
+        return { ok: true, result: { objective: context.objective, acceptance_criteria: context.acceptance, model: context.model.id, tier: context.model.tier, execution: context.model.execution } };
+      }
+      if (name === 'registry_snapshot') {
+        const models = modelRegistryView();
+        return {
+          ok: true,
+          result: {
+            registered: models.length,
+            cloud: models.filter((model) => model.tier === 'cloud').length,
+            local: models.filter((model) => model.tier === 'local').length,
+            cloud_ids: models.filter((model) => model.tier === 'cloud').map((model) => model.id),
+            hosted: models.filter((model) => model.hosted).map((model) => ({ id: model.id, hosted_api_id: model.hosted_api_id, qualification_scope: model.qualification_scope })),
+          },
+        };
+      }
+      // THE MUTATING AND REACH-OUT BINDINGS ARE NOT BOUND YET.
+      // The matrix refuses them before this point on the default path. If an
+      // operator approves one, the seam says plainly that the binding does
+      // not exist instead of pretending the write happened.
+      if (name === 'file_write') return { ok: false, error: 'SERVICE_FILE_WRITE_NOT_BOUND' };
+      if (name === 'terminal_execute') return { ok: false, error: 'SERVICE_TERMINAL_NOT_BOUND' };
+      if (name === 'network_probe') return { ok: false, error: 'SERVICE_NETWORK_NOT_BOUND' };
+      if (name === 'credential_read') return { ok: false, error: 'SERVICE_CREDENTIAL_NOT_BOUND' };
+      return { ok: false, error: 'UNKNOWN_BINDING', name };
+    };
+  }
+
+  // THE INJECTION POINT. A caller may substitute the bindings to measure
+  // which ones were reached; the product path never does.
+  function makeInvoke(context) {
+    if (typeof options.invoke === 'function') return async (payload) => options.invoke(payload);
+    return internalInvoke(context);
+  }
+
+  async function delegate(input = {}) {
+    const from = input.from || {};
+    const to = input.to || {};
+    const objective = String(input.objective || '').trim();
+    const acceptance = Array.isArray(input.acceptance_criteria) ? input.acceptance_criteria.map((item) => String(item).trim()).filter(Boolean) : [];
+    const base = {
+      schema: DELEGATION_RECEIPT_SCHEMA,
+      kind: 'delegation',
+      id: 'delegation-' + crypto.randomUUID(),
+      at: now(),
+      from: { tier: from.tier || null, model: from.model || null, kind: from.kind || null, specialist: from.specialist || null },
+      to: { tier: to.tier || null, model: null, kind: null, specialist: to.specialist || null, route_state: null, route_reason: null, provider: null, inference: null, egress: null },
+      objective,
+      acceptance_criteria: acceptance,
+      policy_decision: 'DENY',
+      policy_reason: null,
+      provider: 'FIXTURE',
+      model_result: 'NOT_A_MODEL_RESULT',
+      network_egress: 'NONE',
+      credits_spent: 0,
+      evidence: null,
+      evidence_sha256: null,
+      result_sha256: null,
+    };
+    const refuse = (reason) => Object.assign({}, base, { policy_reason: reason });
+    if (!objective) return { ok: false, error: 'OBJECTIVE_REQUIRED', refusal: refuse('OBJECTIVE_REQUIRED') };
+    if (!acceptance.length) return { ok: false, error: 'ACCEPTANCE_CRITERIA_REQUIRED', refusal: refuse('ACCEPTANCE_CRITERIA_REQUIRED') };
+    if (!resolveRoute) return { ok: false, error: 'NO_ROUTE_RESOLVER', refusal: refuse('NO_ROUTE_RESOLVER') };
+    let route = null;
+    try {
+      route = await resolveRoute({ tier: to.tier || null, specialist: to.specialist || null });
+    } catch {
+      return { ok: false, error: 'ROUTE_RESOLUTION_FAILED', refusal: refuse('ROUTE_RESOLUTION_FAILED') };
+    }
+    if (!route) return { ok: false, error: 'COUNTERPART_ROUTE_UNAVAILABLE', refusal: refuse('NO_ROUTE_FOR_TIER') };
+    const tier = route.platform_tier || route.tier || to.tier || null;
+    const execution = route.execution || (tier === 'cloud' ? 'remote' : 'local');
+    base.to = {
+      tier,
+      model: route.model || null,
+      kind: route.kind || null,
+      specialist: route.specialist || null,
+      route_state: route.state || null,
+      route_reason: route.reason || null,
+      provider: route.provider || null,
+      inference: route.inference || null,
+      egress: route.egress || null,
+    };
+    if (route.available !== true) {
+      return { ok: false, error: 'COUNTERPART_ROUTE_UNAVAILABLE', refusal: refuse(route.reason || route.state || 'NOT_AVAILABLE') };
+    }
+    const subtask = await runMission({
+      objective,
+      acceptance_criteria: acceptance,
+      model: { id: route.model, tier, execution, qualification_scope: 'INSTRUMENT_FIXTURE_NOT_A_MODEL', hosted_api_id: route.hosted_api_id || null },
+      executing_identity: route.model,
+      tier,
+      execution,
+      delegations: [],
+    });
+    const receipt = Object.assign({}, base, {
+      policy_decision: subtask.ok ? 'ALLOW' : 'DENY',
+      policy_reason: subtask.ok ? 'COUNTERPART_ROUTE_AVAILABLE_AND_TASK_BOUNDED' : (subtask.error || 'SUBTASK_FAILED'),
+      evidence: subtask.run || null,
+      evidence_sha256: subtask.run ? sha256Json(subtask.run) : null,
+      result_sha256: subtask.run ? sha256Json({ text: subtask.run.text, summary: subtask.run.summary }) : null,
+    });
+    receipts.write(receipt);
+    return { ok: true, receipt, subtask };
+  }
+
+  // THE EXECUTING IDENTITY OF A RUN. The provider decides what actually
+  // ran; when nobody can say, the requested model is the honest answer.
+  function executingIdentity(requested, provider) {
+    if (provider && typeof provider.executing_identity === 'function') {
+      const value = provider.executing_identity(requested);
+      if (value) return value;
+    }
+    if (provider && typeof provider.executing_identity === 'string') return provider.executing_identity;
+    return requested.id;
+  }
+
+  async function runMission(input = {}) {
+    const objective = String(input.objective || '').trim();
+    if (!objective) return { ok: false, error: 'OBJECTIVE_REQUIRED' };
+    const acceptance = Array.isArray(input.acceptance_criteria) ? input.acceptance_criteria.map((item) => String(item).trim()).filter(Boolean) : [];
+    if (!acceptance.length) return { ok: false, error: 'ACCEPTANCE_CRITERIA_REQUIRED' };
+    const model = resolveModel(input.model, input.tier, input.execution);
+    if (!model.ok) return { ok: false, error: model.error, detail: model.detail || null };
+    const plan = Array.isArray(input.plan) && input.plan.length ? input.plan : SERVICE_DEFAULT_PLAN;
+    const provider = input.provider || createFixtureProvider(plan);
+    // THE REQUESTED MODEL AND THE EXECUTING IDENTITY ARE DIFFERENT THINGS.
+    // A hosted candidate may be requested while a fixture is what runs; the
+    // record must carry both, and must never present the request as a result.
+    const requested = { id: model.id, tier: model.tier, execution: model.execution, role: model.role, qualification_scope: model.qualification_scope, hosted_api_id: model.hosted_api_id };
+    const executingId = input.executing_identity || executingIdentity(requested, provider);
+    const missionId = 'mission-' + crypto.randomUUID();
+    try {
+      registries.register('mission', { id: missionId, goal: objective, acceptance, steps: plan.map((step) => step.tool) });
+    } catch (err) {
+      return { ok: false, error: 'MISSION_REGISTRATION_FAILED', detail: String(err && err.message ? err.message : err) };
+    }
+    const fetchers = {
+      session: async () => ({
+        conversation: 'cipher-cloud',
+        objective_sha256: sha256Json(objective),
+        acceptance_criteria: acceptance,
+        model: model.id,
+        tier: model.tier,
+        execution: model.execution,
+        at: now(),
+      }),
+    };
+    const context = { contract, fetchers, objective, acceptance, model };
+    contexts.set(missionId, context);
+    const kernel = createKernel({ registries, invoke: makeInvoke(context), now, codeSha256 });
+    const run = await kernel.runMission(missionId, {
+      provider,
+      model: executingId,
+      requested_model: requested.id,
+      role: model.role || null,
+      maxSteps: input.maxSteps || 12,
+      context: { contract, fetchers },
+      execution: model.execution,
+      provider_id: provider.id,
+      approval: input.approval || null,
+    });
+    const delegationReceipts = [];
+    for (const request of Array.isArray(input.delegations) ? input.delegations : []) {
+      const result = await delegate({
+        from: { tier: requested.tier, model: executingId, kind: input.kind || null, specialist: input.specialist || null },
+        to: request,
+        objective: request.objective,
+        acceptance_criteria: request.acceptance_criteria,
+      });
+      delegationReceipts.push(result.receipt || result.refusal);
+    }
+    const failed = run.calls.filter((call) => call && call.ok !== true).length;
+    const mission = {
+      state: run.ok && failed === 0 ? 'COMPLETE' : 'FAILED',
+      objective,
+      acceptance_criteria: acceptance,
+      model: executingId,
+      requested_model: requested.id,
+      tier: requested.tier,
+      execution: requested.execution,
+      provider: provider.id,
+      result: run.run_id + ' / ' + run.summary.calls + ' CALL(S) / ' + run.summary.failed + ' FAILED',
+      at: now(),
+    };
+    // THE MISSION RECEIPT IS WRITTEN TOO, so the surface can show what the
+    // operator ran and not only what it delegated. One log, two kinds of
+    // receipt, one schema each.
+    receipts.write({
+      schema: MISSION_RECEIPT_SCHEMA,
+      kind: 'mission',
+      id: run.run_id,
+      at: now(),
+      objective,
+      model: executingId,
+      requested_model: requested.id,
+      requested_qualification_scope: requested.qualification_scope || null,
+      requested_hosted_api_id: requested.hosted_api_id || null,
+      tier: requested.tier,
+      execution: requested.execution,
+      provider: provider.id,
+      model_result: provider.model_result || 'NOT_A_MODEL_RESULT',
+      network_egress: 'NONE',
+      credits_spent: 0,
+      status: mission.state,
+      evidence: run,
+      evidence_sha256: sha256Json(run),
+      result_sha256: sha256Json({ text: run.text, summary: run.summary }),
+    });
+    service.lastMission = mission;
+    return {
+      ok: run.ok === true && failed === 0,
+      run,
+      receipts: delegationReceipts,
+      mission,
+      honesty: {
+        provider: provider.id,
+        model_result: provider.model_result || 'NOT_A_MODEL_RESULT',
+        real_model_gate: 'NOT_RUN',
+        network_egress: 'NONE',
+        credits_spent: 0,
+        hosted_api_ids: requested.hosted_api_id || 'NOT_APPLICABLE',
+        requested_model: requested.id,
+        executing_identity: executingId,
+      },
+    };
+  }
+
+  service.runMission = runMission;
+  service.delegate = delegate;
+  // THE REPLAY ADAPTER. The seam hands back the bindings it used for a named
+  // mission, so a replay re-executes the SAME code path the run used.
+  service.invokeForReplay = (missionId) => {
+    const context = contexts.get(missionId);
+    if (!context) return null;
+    const invoke = internalInvoke(context);
+    return async ({ tool_id, args }) => invoke({ binding: { kind: 'replay', name: tool_id }, args: args || {} });
+  };
+  return service;
+}

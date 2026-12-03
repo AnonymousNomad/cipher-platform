@@ -5,6 +5,9 @@
 // checking the acceptance criteria until they are actually satisfied.
 //
 //   node scripts/goal-run.mjs "Build a page" "file exists: out.html" "file contains: out.html :: DONE"
+//   -> creates the goal and its DRAFT plan, then stops for operator approval.
+//   node scripts/goal-run.mjs --run-approved <goal-id>
+//   -> runs only after WORK (or another authenticated route) has approved it.
 //
 // It exits 0 only when the goal reached 'done' with every criterion VERIFIED.
 // Anything else is a failure, reported honestly.
@@ -20,7 +23,10 @@ const TOKEN_FILE = process.env.CIPHER_OPERATOR_TOKEN
 const MISSION_ROOT = process.env.CIPHER_MISSION_ROOT || 'C:/CipherMissions';
 
 const argv = process.argv.slice(2);
-const objective = argv[0] || 'Create a file named out.html in the workspace containing the text DONE';
+const runApproved = argv[0] === '--run-approved';
+const approvedGoalId = runApproved ? argv[1] : null;
+if (runApproved && !approvedGoalId) throw new Error('--run-approved requires a goal id');
+const objective = runApproved ? null : (argv[0] || 'Create a file named out.html in the workspace containing the text DONE');
 const acceptance = argv.length > 1 ? argv.slice(1) : ['file exists: out.html', 'file contains: out.html :: DONE'];
 
 async function session() {
@@ -58,24 +64,37 @@ async function api(sess, method, p, payload) {
 }
 
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-const workspace = path.join(MISSION_ROOT, `goal-${stamp}`);
-fs.mkdirSync(workspace, { recursive: true });
+const workspace = runApproved ? null : path.join(MISSION_ROOT, `goal-${stamp}`);
+if (workspace) fs.mkdirSync(workspace, { recursive: true });
 
 const sess = await session();
-console.log(`\n=== GOAL MODE ===`);
-console.log(`  workspace : ${workspace}`);
-console.log(`  objective : ${objective}`);
-console.log(`  met when  : ${acceptance.join('  AND  ')}`);
+let id = approvedGoalId;
+if (!runApproved) {
+  console.log(`\n=== GOAL + PLAN DRAFT ===`);
+  console.log(`  workspace : ${workspace}`);
+  console.log(`  objective : ${objective}`);
+  console.log(`  met when  : ${acceptance.join('  AND  ')}`);
+  const created = await api(sess, 'POST', '/api/goals', {
+    objective,
+    acceptance,
+    workspace,
+    budget: { max_steps: 6, max_tool_calls: 20, max_ms: 10 * 60 * 1000 },
+  });
+  id = created.goal.id;
+  const drafted = await api(sess, 'POST', `/api/goals/${encodeURIComponent(id)}/plan/draft`, {
+    instructions: 'Draft the smallest safe local plan for this goal.',
+  });
+  console.log(`  goal id   : ${id}`);
+  console.log(`  plan      : ${drafted.plan.id} v${drafted.plan.version} (${drafted.plan.status})`);
+  console.log('\nPLAN_APPROVAL_REQUIRED - review and approve this exact revision in WORK.');
+  console.log(`Then run: node scripts/goal-run.mjs --run-approved ${id}`);
+  process.exit(2);
+}
 
-const created = await api(sess, 'POST', '/api/goals', {
-  objective,
-  acceptance,
-  workspace,
-  budget: { max_steps: 6, max_tool_calls: 20, max_ms: 10 * 60 * 1000 },
-});
-const id = created.goal.id;
+const approvedGoal = await api(sess, 'GET', `/api/goals/${encodeURIComponent(id)}`);
+console.log(`\n=== APPROVED GOAL MODE ===`);
 console.log(`  goal id   : ${id}`);
-
+console.log(`  plan      : ${approvedGoal.goal.plan_binding?.plan_id || 'NONE'} v${approvedGoal.goal.plan_binding?.plan_version || '-'}`);
 await api(sess, 'POST', `/api/goals/${encodeURIComponent(id)}/run`, {});
 
 let last = null;
@@ -108,11 +127,14 @@ for (const c of goal.attempts.flatMap((a) => a.checks || [])) {
 
 // The workspace is the goal's own scope. It is left in place for inspection
 // when the goal failed, and reported either way - never silently deleted.
-console.log(`  workspace left at: ${workspace}`);
-for (const f of fs.readdirSync(workspace)) {
-  const p = path.join(workspace, f);
-  const st = fs.statSync(p);
-  console.log(`    ${f}  ${st.size} bytes`);
+const evidenceWorkspace = workspace || approvedGoal.goal.workspace;
+console.log(`  workspace left at: ${evidenceWorkspace || '(none)'}`);
+if (evidenceWorkspace && fs.existsSync(evidenceWorkspace)) {
+  for (const f of fs.readdirSync(evidenceWorkspace)) {
+    const p = path.join(evidenceWorkspace, f);
+    const st = fs.statSync(p);
+    console.log(`    ${f}  ${st.size} bytes`);
+  }
 }
 
 // The goal is met when the goal itself says so AND its FINAL attempt was

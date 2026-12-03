@@ -22,6 +22,8 @@ import { spawnSync } from 'node:child_process';
 const SANDBOX = 'C:\\Users\\Grey_\\AppData\\Local\\Temp\\opencode';
 const home = fs.mkdtempSync(path.join(SANDBOX, 'cipher-mission-'));
 process.env.CIPHER_HOME = home;
+// Lifecycle fixtures use a real local child, never an external provider.
+process.env.CIPHER_DELEGATION_FIXTURE = '1';
 
 const dispatch = await import('../src/delegation/mission-dispatch.mjs');
 const delegation = await import('../src/delegation/broker.mjs');
@@ -100,7 +102,7 @@ test('MISSION: a cancelled mission records CANCELLED and a retry gets a NEW dele
   const ws = fixture('cancel');
   const created = await delegation.create({
     objective: 'write a file named cancel-probe.txt containing the word probe',
-    specialist: 'deepseek',
+    specialist: 'cipher-code',
     project_root: ws,
     acceptance_criteria: ['file exists: cancel-probe.txt'],
   });
@@ -117,7 +119,7 @@ test('MISSION: a cancelled mission records CANCELLED and a retry gets a NEW dele
   // same task id.
   const second = await delegation.create({
     objective: 'write a file named cancel-probe.txt containing the word probe',
-    specialist: 'deepseek',
+    specialist: 'cipher-code',
     project_root: ws,
     acceptance_criteria: ['file exists: cancel-probe.txt'],
   });
@@ -150,7 +152,7 @@ test('MISSION: a specialist whose process dies is never recorded as COMPLETE', a
   const ws = fixture('kill');
   const created = await delegation.create({
     objective: 'write a file named kill-probe.txt containing the word probe',
-    specialist: 'deepseek',
+    specialist: 'cipher-code',
     project_root: ws,
     acceptance_criteria: ['file exists: kill-probe.txt'],
   });

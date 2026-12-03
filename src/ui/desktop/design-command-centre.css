@@ -1,0 +1,159 @@
+/* ==========================================================================
+   CIPHER / FIELD UNIT - THE COMMAND CENTRE
+   The approved Surface B composition: a RUN state and a RESOURCES state that
+   are two views of ONE command centre, plus the subordinate RECORD state that
+   keeps the product's existing section stack alive.
+
+   THIS FILE OWNS FOUR THINGS AND NOTHING ELSE:
+     1. the four-row shell - the approved references carry a status bar at
+        the foot of the surface;
+     2. the state switch - the radio inputs live BEFORE .app so the CSS-only
+        switch can reach the views through the sibling combinator;
+     3. the record-view container;
+     4. the motion neutraliser.
+
+   IT DECLARES NO KEYFRAMES. The command centre does not move on its own.
+   ========================================================================== */
+
+/* ---------- the shell ---------- */
+/* design-work-ui.css already anticipates a four-row shell in its narrow
+   media query. The approved references put a status bar at the foot, so the
+   four-row shell is the default here. */
+.app{grid-template-rows:54px 32px minmax(0,1fr) 24px}
+.cc-main{position:relative;min-height:0;overflow:hidden}
+.cc-main>.runview,.cc-main>.resview,.cc-main>.recordview{height:100%}
+
+/* ---------- the state switch ---------- */
+/* The reference nav is 01 RUN / 02 RESOURCES with the active item in white
+   under a cyan rule. The product nav (CHAT / WORK / CLOUD) keeps its own
+   quieter treatment, so the two layers read as two different things. */
+.state-switch{gap:0}
+.state-switch .tab{font-size:9px;letter-spacing:.16em}
+.state-switch .tab:focus-visible{outline:2px solid var(--arctic);outline-offset:-3px}
+#tab-record:checked ~ .app .state-switch .tab-record{color:rgb(240,254,255)}
+#tab-record:checked ~ .app .state-switch .tab-record i{color:var(--arctic)}
+#tab-record:checked ~ .app .state-switch .tab-record::after{content:'';position:absolute;left:11px;right:11px;bottom:0;height:1px;background:var(--arctic);box-shadow:0 0 8px rgba(127,212,230,.6)}
+
+/* ---------- the three states ---------- */
+.recordview{display:none;height:100%;min-height:0;overflow:auto;padding:12px 14px 24px}
+#tab-record:checked ~ .app .recordview{display:block}
+#tab-record:checked ~ .app .runview{display:none}
+#tab-record:checked ~ .app .resview{display:none}
+#tab-res:checked ~ .app .recordview{display:none}
+
+/* ---------- the motion neutraliser ---------- */
+/* THE COMMAND CENTRE IS A STILL IMAGE. design-work-ui.css carries live-state
+   motion for the retained record stack (blink / spin / dash / pulse). The
+   command-centre states neutralise every inherited animation and transition,
+   so a resting command centre is motionless and nothing on it can be read as
+   a liveness claim the routes did not support. The record state is not
+   covered: its existing behaviour is unchanged by this slice. */
+.runview *, .resview *, .state-switch *, .ticker *{animation:none!important;transition:none!important}
+
+/* ---------- small command-centre pieces ---------- */
+.cc-empty{padding:10px;font:7.5px/1.6 var(--mono);letter-spacing:.06em;color:var(--unknown)}
+.cc-gate-caption{margin:7px 0 0;font:6.3px/1.5 var(--mono);letter-spacing:.07em;color:var(--faint)}
+.cc-activity{display:grid;gap:3px;margin-top:2px}
+.cc-act{display:flex;align-items:center;gap:5px;font:6.7px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-act .dot{flex:none}
+.cc-act time{margin-left:auto;color:var(--faint);font-size:6.2px}
+.cc-mission-list{display:grid;gap:0}
+.cc-mission-list .mission{font-family:var(--sans)}
+.cc-route{font:6.1px var(--mono);letter-spacing:.05em;color:var(--steel)}
+.cc-src{font:6.2px var(--mono);letter-spacing:.03em;color:var(--faint);margin-top:6px}
+.wbtn[disabled],.wbtn:disabled{opacity:.38;cursor:not-allowed}
+.wbtn[disabled]:hover,.wbtn:disabled:hover{border-color:var(--line);color:var(--body)}
+.rp .pan-h .m.now{color:var(--now)}
+.rp .kv dt{white-space:nowrap}
+.rp .unavail p{max-width:44ch}
+.ticker .lamp b{color:var(--body);font-weight:400}
+.ticker .stream b{color:var(--body);font-weight:400}
+
+/* ---------- the state radios leave the layout ---------- */
+/* The state radios drive the CSS-only switch. A visible native radio row
+   above the shell would push the ticker out of the single 1440x900
+   viewport, so the inputs are taken out of the flow entirely. They stay
+   focusable, and the matching label shows the keyboard focus, so the
+   switch is still reachable without a pointer. */
+.cc-state-input{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;pointer-events:none;clip-path:inset(50%);overflow:hidden}
+#tab-run:focus-visible ~ .app .state-switch .tab-run,
+#tab-res:focus-visible ~ .app .state-switch .tab-res,
+#tab-record:focus-visible ~ .app .state-switch .tab-record{outline:2px solid var(--arctic);outline-offset:-3px}
+
+/* ---------- the host gauge readout ---------- */
+.gauge-row b{margin-left:auto;font:6.3px var(--mono);color:var(--body);font-weight:400}
+
+/* ---------- THE RESOURCES DENSITY ---------- */
+/* The approved reference fits nine cards in one 1440x900 viewport. The
+   inherited card metrics made every grid row as tall as its fullest card,
+   so the third row fell below the fold of the screen. These rules bring the
+   card bodies to the reference's one-line-per-item density. A bounded list
+   always names the count it left out: nothing is hidden, nothing invented. */
+.resview{padding:10px 14px 14px}
+.resview .reshead{padding-bottom:6px;margin-bottom:6px}
+.resview .reshead h1{font:18px/1.15 var(--sans);margin:3px 0 0}
+.resview .reshead .rsub{font:10px/1.45 var(--sans);margin:3px 0 0}
+.resview .summary{margin-bottom:6px}
+.resview .sum-cell{padding:6px 9px}
+.resview .sum-cell b{font:15px/1 var(--mono);margin-top:3px}
+.resview .rp{min-height:0}
+.resview .rp .pan-b{padding:7px 9px}
+.resview .rp .lead{gap:6px}
+.resview .rp .lead b{font:15px/1 var(--mono)}
+.resview .kv{gap:2px 8px;font:6.9px var(--mono);margin-top:5px}
+.resview .gauge-row{margin-top:3px}
+.resview .modellet{padding:5px 7px;margin-bottom:4px}
+.resview .modellet .mm{margin-top:2px}
+.resview .modellet .mr{margin-top:2px}
+.resview .proc{padding:2px 0}
+.resview .logline{padding:2px 0}
+.cc-more{margin-top:5px;font:6.3px var(--mono);letter-spacing:.08em;color:var(--faint)}
+
+/* ---------- THE RUN DENSITY ---------- */
+/* The approved reference fits all five instrument panels in the right seat
+   of one 1440x900 viewport. The inherited panel metrics made the seat 58px
+   too tall, so the MEMORY SUBSTRATE panel fell below the fold. These rules
+   bring the seat to the reference's density. The centre column's timeline
+   takes the space the reference gives it, and its own list scrolls. */
+.runview .instruments{gap:6px;padding:8px 9px 14px}
+.runview .pan-b{padding:6px 9px}
+.runview .pulse .pan-b{padding:6px 9px 5px}
+.runview .model-card .pan-b{padding:6px 8px}
+.runview .pulse-top .big b{font:21px/1 var(--mono)}
+.runview .pulse-top .big.alt b{font-size:16px}
+.runview .ecg{height:44px;margin:4px 0 2px}
+.runview .chip{width:62px;height:62px}
+.runview .chip .die{inset:10px}
+.runview .chip .die b{font:12px/1 var(--mono)}
+.runview .spark{height:24px}
+.runview .mem-top b{font:17px/1 var(--mono)}
+.runview .constel{height:32px;margin-top:4px}
+.runview .approval-card .ap-obj{font:9px/1.45 var(--sans)}
+.runview .approval-card .ap-why{margin-bottom:5px}
+.runview .approval-card .ap-foot{margin-top:3px}
+.runmain{display:flex;flex-direction:column}
+.runmain .trace{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:9px}
+.runmain .trace-list{flex:1;min-height:0;overflow:auto}
+
+/* ---------- THE RESOURCES GRID FILLS THE VIEWPORT ---------- */
+/* The approved reference runs its three card rows down to the status bar.
+   The rows here are sized by their content, which left a void under the
+   grid. Auto rows with align-content:stretch share the leftover space
+   equally, so the rows grow to the reference's proportions while each
+   card keeps its content at the top. If the content ever needs more room
+   than the viewport, the rows grow and the view scrolls, and the verifier
+   says so instead of hiding it. */
+#tab-res:checked ~ .app .resview{display:flex;flex-direction:column}
+#tab-res:checked ~ .app .resview .grid3{flex:1;min-height:0;grid-template-rows:repeat(3,auto);align-content:stretch}
+/* ---------- a verdict that cannot be read is not a verdict ---------- */
+/* The retained record stack styles the gate verdict element (.step .sb) as a
+   single truncated line: white-space:nowrap; overflow:hidden;
+   text-overflow:ellipsis. The command centre inherited that rule, so the
+   honest verdict NOT EVALUATED - NO ATTEMPT RECORDED was rendered as
+   NOT EVALUATED - NO ATTEMPT RECO... at 1440x900 while the DOM still held
+   the full string. A DOM-only check passed while the operator read a cut
+   verdict. In the command centre the verdict wraps onto a second line and the
+   gate row grows to hold it; the retained record stack keeps its own styling,
+   and the live gate no_truncated_text_in_command_centre proves that no text
+   in either command-centre state is clipped. */
+.runview .step .sb,.resview .step .sb{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5;overflow-wrap:anywhere}

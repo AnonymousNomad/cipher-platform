@@ -1,0 +1,1060 @@
+// CIPHER / FIELD UNIT - THE COMMAND CENTRE.
+//
+// THE LAW: NO PANEL INVENTS A READING. Every value on this surface is read
+// from the route named in that panel's own header. A route that cannot be
+// read, a signal that has no sample, and a field the route does not report
+// are all LABELLED - never filled with a plausible number.
+//
+// THE MOTION: this surface is still. The command-centre stylesheet
+// neutralises every inherited animation and this module adds none.
+//
+// THE READS ARE SAME-ORIGIN AND READ-ONLY. Nothing here mutates the
+// machine, starts a mission, or approves anything. The approval panel
+// points at the RECORD state, where the product's own decision controls
+// already live, because this slice does not widen any write contract.
+
+const $ = (id) => document.getElementById(id);
+
+const QUOTE = String.fromCharCode(39);
+const ENT_AMP = String.fromCharCode(38) + '#amp;';
+const ENT_LT = String.fromCharCode(38) + '#lt;';
+const ENT_GT = String.fromCharCode(38) + '#gt;';
+const ENT_APOS = String.fromCharCode(38) + '#39;';
+
+// The HTML this module builds is assembled with a small element helper so
+// that no value is ever concatenated into markup by hand.
+function esc(value) {
+  return String(value == null ? '' : value)
+    .split('&').join(ENT_AMP)
+    .split('<').join(ENT_LT)
+    .split('>').join(ENT_GT)
+    .split(QUOTE).join(ENT_APOS);
+}
+
+function attr(name, value) {
+  return name + '=' + QUOTE + esc(value) + QUOTE;
+}
+
+function el(tag, attrs, inner) {
+  const keys = Object.keys(attrs || {});
+  const rendered = keys.map((key) => attr(key, attrs[key])).join(' ');
+  return '<' + tag + (rendered ? ' ' + rendered : '') + '>' + (inner == null ? '' : inner) + '</' + tag + '>';
+}
+
+// The approved command centre's gate ladder. A gate is only ever shown as
+// evaluated when a RECORDED step names it - a position in a list is not
+// evidence that the gate ran.
+const GATE_LADDER = ['PROFILE', 'MEASURE', 'PATCH', 'TEST', 'VERIFY', 'REPORT'];
+
+const state = {
+  goals: [],
+  selectedGoalId: null,
+  goal: null,
+  plan: null,
+  planSource: '/api/plan/current',
+  engine: null,
+  models: null,
+  telemetry: null,
+  pending: null,
+  memory: null,
+  delegation: null,
+  continuity: null,
+  projectStatus: null,
+  processes: null,
+  processSampleAt: null,
+  recordedEvents: [],
+  liveEvents: [],
+  sessionFault: false,
+  capturedAt: '-',
+};
+
+async function get(path) {
+  const started = performance.now();
+  try {
+    const response = await fetch(path, { credentials: 'same-origin' });
+    const raw = await response.text();
+    let body = null;
+    try { body = JSON.parse(raw); } catch (error) { body = null; }
+    return { status: response.status, ok: response.ok, body: body, ms: Math.round(performance.now() - started), at: Date.now() };
+  } catch (error) {
+    return { status: 0, ok: false, body: null, ms: Math.round(performance.now() - started), at: Date.now(), error: 'UNREACHABLE' };
+  }
+}
+
+function explain(status) {
+  if (status === 0) return 'UNREACHABLE - the daemon did not answer';
+  if (status === 200) return 'THE ROUTE ANSWERED HTTP 200 - THE PAYLOAD CARRIES THE REAL STATE';
+  if (status === 401) return 'NOT AUTHORIZED - this page has no Cipher session (401)';
+  if (status === 403) return 'REFUSED - origin or CSRF check failed (403)';
+  if (status === 404) return 'MISSING - route not served (404)';
+  return 'REFUSED - HTTP ' + status;
+}
+
+// THE ROUTE ANSWERED; THE ENGINE DID NOT. /api/engine returns HTTP 200 with
+// reachable:false and a reason when the engine process cannot be reached.
+// HTTP 200 is the Cipher route own status - calling it a refusal would
+// report something that did not happen.
+function engineUnavailableReason(engine, status) {
+  if (status === 0) return 'UNREACHABLE - the daemon did not answer';
+  if (status === 200) {
+    const reach = engine && engine.reachable === false ? 'reachable:false' : 'reachability not reported';
+    const reason = engine && engine.reason ? String(engine.reason) : '';
+    return 'THE ENGINE DID NOT ANSWER - THE CIPHER ROUTE RETURNED HTTP 200 (' + reach + (reason ? ', reason:' + reason : '') + ')';
+  }
+  return explain(status);
+}
+
+function setText(id, value) {
+  const node = $(id);
+  if (node) node.textContent = value == null ? '-' : String(value);
+}
+
+function setHtml(id, value) {
+  const node = $(id);
+  if (node) node.innerHTML = value;
+}
+
+function clockTime(value) {
+  if (!value) return '-';
+  const stamp = Date.parse(value);
+  if (!Number.isFinite(stamp)) return '-';
+  return new Date(stamp).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+function elapsedSince(value) {
+  const start = Date.parse(value);
+  if (!Number.isFinite(start)) return 'UNKNOWN';
+  const seconds = Math.max(0, Math.round((Date.now() - start) / 1000));
+  return Math.floor(seconds / 60) + 'm ' + String(seconds % 60).padStart(2, '0') + 's';
+}
+
+function shortId(value) {
+  const raw = String(value == null ? '' : value);
+  return raw.length > 20 ? raw.slice(0, 20) : raw;
+}
+
+// A TELEMETRY SIGNAL. The workshop telemetry route answers with a state
+// envelope per signal. A signal with no sample is NOT zero, and it is not
+// a rounded guess: it is the state the probe reported.
+function signal(signals, key) {
+  const entry = signals ? signals[key] : null;
+  if (!entry || typeof entry !== 'object') {
+    return { state: 'NOT REPORTED', value: null, unit: '', source: '', reason: 'the sample carries no ' + key + ' signal' };
+  }
+  const name = String(entry.state || 'UNKNOWN');
+  if (name === 'VALUE') {
+    return { state: 'VALUE', value: entry.value, unit: String(entry.unit || ''), source: String(entry.source || ''), reason: '' };
+  }
+  return { state: name, value: null, unit: String(entry.unit || ''), source: String(entry.source || ''), reason: String(entry.reason || 'no reason reported') };
+}
+
+function signalText(entry) {
+  if (entry.state === 'VALUE') {
+    if (entry.value && typeof entry.value === 'object') return 'OBJECT';
+    return String(entry.value) + (entry.unit ? ' ' + entry.unit : '');
+  }
+  return entry.state;
+}
+
+function kv(pairs) {
+  return pairs.map((pair) => el('dt', {}, pair[0]) + el('dd', pair[2] ? { class: pair[2] } : {}, pair[1])).join('');
+}
+
+// The HTTP status of every route this module reads, so a panel can say WHY
+// it is empty instead of only saying that it is empty.
+const httpStatus = {};
+
+// ---- the RUN state -------------------------------------------------------
+
+function statusDot(status) {
+  const value = String(status || '').toLowerCase();
+  if (value === 'open' || value === 'running' || value === 'active') return 'live';
+  if (value === 'done' || value === 'verified' || value === 'approved' || value === 'complete') return 'ok';
+  if (value === 'failed' || value === 'error' || value === 'stopped') return 'bad';
+  return 'idle';
+}
+
+function renderMissionRail() {
+  const list = $('cc-mission-list');
+  if (!list) return;
+  const goals = state.goals;
+  if (!goals.length) {
+    list.innerHTML = el('div', { class: 'cc-empty' }, 'NO GOAL RECORDED');
+    setText('cc-rail-foot', 'SOURCE /api/goals - THE GOAL LEDGER IS EMPTY');
+    return;
+  }
+  list.innerHTML = goals.slice(0, 12).map((goal) => {
+    const id = String(goal.id || '');
+    const title = String(goal.title || goal.objective || 'NO OBJECTIVE RECORDED');
+    const workspace = goal.workspace ? String(goal.workspace) : 'NO WORKSPACE RECORDED';
+    const status = String(goal.status || 'unknown');
+    const updated = String(goal.updated_at || goal.created_at || '-');
+    return el('button', {
+      type: 'button',
+      class: 'mission',
+      'data-goal-id': id,
+      'aria-current': id === state.selectedGoalId ? 'true' : 'false',
+    },
+      el('span', { class: 'mt' },
+        el('span', { class: 'dot ' + statusDot(status) }) +
+        el('span', { class: 'id' }, shortId(id)) +
+        el('span', { class: 'st' }, status)) +
+      el('b', {}, title) +
+      el('span', { class: 'mm' }, workspace) +
+      el('span', { class: 'mm' }, updated));
+  }).join('');
+  setText('cc-rail-foot', 'SOURCE /api/goals - ' + goals.length + ' RECORDED');
+}
+
+function renderObjective() {
+  const plan = state.plan;
+  const goal = state.goal;
+  const objective = plan && plan.objective ? plan.objective : (goal && goal.objective ? goal.objective : null);
+  setText('cc-objective-text', objective || 'NO OBJECTIVE RECORDED');
+  const status = plan ? String(plan.status || 'unknown') : (goal ? String(goal.status || 'unknown') : 'NO PLAN');
+  const tag = $('cc-plan-state');
+  if (tag) {
+    tag.textContent = status;
+    tag.className = 'tag ' + (status === 'awaiting_approval' ? 'wait' : status === 'approved' ? 'ok' : 'dim');
+  }
+  setText('cc-elapsed', elapsedSince((goal && goal.created_at) || (plan && plan.created_at)));
+  setText('cc-goal-id', goal && goal.id ? goal.id : 'NO GOAL RECORDED');
+  setText('cc-workspace', goal && goal.workspace ? goal.workspace : 'NO WORKSPACE RECORDED');
+  setText('cc-plan-id', plan && plan.id ? plan.id + ' v' + plan.version : 'NO PLAN OF RECORD');
+  setText('cc-plan-source', state.planSource);
+  setText('cc-objective-note', plan
+    ? 'PLAN OF RECORD - ' + (Array.isArray(plan.acceptance) && plan.acceptance.length ? plan.acceptance.length + ' ACCEPTANCE CRITERIA' : 'NO ACCEPTANCE CRITERIA RECORDED')
+    : 'NO PLAN OF RECORD - THE GOAL LEDGER IS THE ONLY SOURCE');
+}
+
+// A gate is bound to a RECORDED step that names it. Nothing is inferred
+// from the position of a step in a list.
+function findGateStep(gate) {
+  const plan = state.plan;
+  if (!plan || !Array.isArray(plan.steps)) return null;
+  const wanted = gate.toLowerCase();
+  for (const step of plan.steps) {
+    if (!step) continue;
+    const id = String(step.id || '').toLowerCase();
+    const objective = String(step.objective || '').toLowerCase();
+    if (id === wanted || objective.indexOf(wanted) >= 0) return step;
+  }
+  return null;
+}
+
+function gateVerdict(step) {
+  const goal = state.goal;
+  const attempts = goal && Array.isArray(goal.attempts) ? goal.attempts : [];
+  const matching = attempts.filter((attempt) => attempt && String(attempt.step_id || '') === String(step.id || ''));
+  if (!matching.length) return { cls: '', dot: 'idle', text: 'NOT EVALUATED - NO ATTEMPT RECORDED' };
+  const last = matching[matching.length - 1];
+  const verdict = String(last.verdict || 'UNVERIFIED').toUpperCase();
+  const stepId = String(last.step_id || step.id || '');
+  if (verdict === 'VERIFIED' || verdict === 'PASS' || verdict === 'PASSED' || verdict === 'DONE') {
+    return { cls: 'done', dot: '', text: 'VERIFIED - ' + stepId };
+  }
+  if (verdict === 'FAILED' || verdict === 'ERROR') {
+    return { cls: '', dot: 'bad', text: 'FAILED - ' + stepId };
+  }
+  return { cls: 'active', dot: '', text: verdict + ' - ' + stepId };
+}
+
+function renderGates() {
+  const host = $('cc-gates');
+  if (!host) return;
+  host.innerHTML = GATE_LADDER.map((gate, index) => {
+    const step = findGateStep(gate);
+    const verdict = step ? gateVerdict(step) : { cls: '', dot: 'idle', text: 'NO STEP NAMED ' + gate };
+    return el('div', { class: 'step ' + verdict.cls },
+      el('span', { class: 'sn' }, String(index + 1).padStart(2, '0')) +
+      el('span', { class: 'sl' }, el('span', { class: 'dot ' + verdict.dot }) + gate) +
+      el('span', { class: 'sb' }, verdict.text));
+  }).join('');
+}
+
+function renderCurrent() {
+  const goal = state.goal;
+  const plan = state.plan;
+  const steps = plan && Array.isArray(plan.steps) ? plan.steps : [];
+  const attempts = goal && Array.isArray(goal.attempts) ? goal.attempts : [];
+  const verified = attempts.filter((attempt) => attempt && String(attempt.verdict || '').toUpperCase() === 'VERIFIED').length;
+  setText('cc-current-step', goal && goal.id ? shortId(goal.id) : 'NO GOAL');
+  setText('cc-current-count', steps.length ? verified + ' / ' + steps.length : '-');
+  setText('cc-current-elapsed', elapsedSince(goal && goal.created_at));
+  setText('cc-current-stops', goal && goal.stops != null ? String(goal.stops) : 'UNKNOWN');
+}
+
+function eventKindOf(event) {
+  if (!event || typeof event !== 'object') return 'UNKNOWN';
+  if (event.kind) return String(event.kind);
+  if (event.event && event.event.kind) return String(event.event.kind);
+  if (event.type) return String(event.type);
+  return 'UNKNOWN';
+}
+
+function eventLabel(kind) {
+  const value = String(kind).toLowerCase();
+  if (value.indexOf('tool') >= 0) return 'TOOL';
+  if (value.indexOf('think') >= 0 || value.indexOf('reason') >= 0) return 'THINKING';
+  if (value.indexOf('plan') >= 0) return 'PLAN';
+  if (value.indexOf('goal') >= 0 || value.indexOf('mission') >= 0) return 'MISSION';
+  if (value.indexOf('step') >= 0) return 'STEP';
+  if (value.indexOf('gate') >= 0) return 'GATE';
+  return 'EVENT';
+}
+
+function eventClass(label) {
+  if (label === 'TOOL') return 'k-tool';
+  if (label === 'THINKING') return 'k-think';
+  if (label === 'PLAN' || label === 'GATE' || label === 'MISSION') return 'k-gate';
+  return 'k-now';
+}
+
+function eventData(event) {
+  if (!event || typeof event !== 'object') return null;
+  if (event.data && typeof event.data === 'object') return event.data;
+  if (event.event && event.event.data && typeof event.event.data === 'object') return event.event.data;
+  return null;
+}
+
+function eventSummary(event) {
+  const data = eventData(event);
+  if (!data) return '';
+  const parts = [];
+  if (data.tool) parts.push('TOOL ' + String(data.tool));
+  if (data.name) parts.push(String(data.name));
+  if (data.stage) parts.push('STAGE ' + String(data.stage));
+  if (data.status) parts.push('STATUS ' + String(data.status));
+  if (data.summary) parts.push(String(data.summary));
+  if (data.text) parts.push(String(data.text));
+  if (data.message) parts.push(String(data.message));
+  if (data.objective) parts.push(String(data.objective));
+  if (!parts.length) return '';
+  return parts.join(' - ').slice(0, 320);
+}
+
+function eventStamp(event) {
+  if (!event || typeof event !== 'object') return '';
+  return event.at || event.ts || event.timestamp || (event.event && (event.event.at || event.event.ts)) || '';
+}
+
+function renderTimeline() {
+  const host = $('cc-trace-list');
+  if (!host) return;
+  const all = state.recordedEvents.concat(state.liveEvents);
+  setText('cc-timeline-count', all.length + (all.length === 1 ? ' EVENT' : ' EVENTS'));
+  if (!all.length) {
+    host.innerHTML = el('div', { class: 'cc-empty' }, 'NO EVENTS OBSERVED');
+    return;
+  }
+  host.innerHTML = all.slice(-40).map((event) => {
+    const kind = eventKindOf(event);
+    const label = eventLabel(kind);
+    const summary = eventSummary(event);
+    const stamp = eventStamp(event);
+    return el('div', { class: 'ev ' + eventClass(label) },
+      el('time', {}, clockTime(stamp)) +
+      el('span', { class: 'node' }) +
+      el('div', { class: 'ev-card' },
+        el('div', { class: 'ev-h' },
+          el('span', { class: 't' }, label + ' - ' + kind) +
+          el('span', { class: 'r' }, clockTime(stamp))) +
+        (summary ? el('div', { class: 'ev-sub' }, summary) : '')));
+  }).join('');
+}
+
+function renderActivity() {
+  const host = $('cc-activity');
+  if (!host) return;
+  const all = state.liveEvents.concat(state.recordedEvents);
+  setText('cc-activity-count', all.length ? String(all.length) : '-');
+  if (!all.length) {
+    host.innerHTML = el('div', { class: 'cc-empty' }, 'NO EVENTS OBSERVED');
+    return;
+  }
+  host.innerHTML = all.slice(-6).reverse().map((event) => {
+    const kind = eventKindOf(event);
+    return el('div', { class: 'cc-act' },
+      el('span', { class: 'dot idle' }) +
+      el('span', {}, eventLabel(kind) + ' - ' + kind) +
+      el('time', {}, clockTime(eventStamp(event))));
+  }).join('');
+}
+// ---- the instrument seat -------------------------------------------------
+
+// The daemon answers /api/engine even when the engine itself is unreachable.
+// A readiness verdict needs the engine to have answered AND a build identity
+// to have been observed - otherwise the honest verdict is NOT EVALUATED.
+function engineAnswered(engine) {
+  if (!engine || typeof engine !== 'object') return false;
+  if (engine.ok === false) return false;
+  const reason = String(engine.reason || '').trim();
+  if (/^(fetch failed|unreachable|timed? ?out|econnrefused|econnreset)/i.test(reason)) return false;
+  return true;
+}
+
+function engineFile(engine) {
+  const sys = (engine && engine.system) || {};
+  const eng = sys.engine || {};
+  const cfg = sys.config || {};
+  if (typeof eng.model === 'string') return eng.model;
+  if (typeof cfg.model_path === 'string') return cfg.model_path.split('/').pop();
+  return null;
+}
+
+function engineContext(engine) {
+  const sys = (engine && engine.system) || {};
+  const eng = sys.engine || {};
+  const cfg = sys.config || {};
+  if (eng.ctx_len != null) return eng.ctx_len;
+  if (cfg.ctx_len != null) return cfg.ctx_len;
+  return null;
+}
+
+// THE TOPBAR CHIP IS THE SAME READING AS THE ENGINE PULSE CARD. The retained
+// topbar chip carried its markup placeholder (CHECKING) with an unconditional
+// green glow while the command centre reported the engine unreachable from
+// the same /api/engine route. Two visible regions of one composition must
+// never contradict each other about the same route, so the chip is bound to
+// the response the card already reads.
+function renderEngineChip() {
+  const engine = state.engine;
+  const answered = engineAnswered(engine);
+  const ready = answered && engine.ready === true;
+  const label = !answered ? 'UNREACHABLE' : ready ? 'READY' : 'NOT READY';
+  const chip = document.getElementById('eng');
+  const text = document.getElementById('eng-text');
+  if (chip) chip.className = 'eng' + (answered && ready ? '' : ' err');
+  if (text) text.textContent = label;
+}
+
+function renderEnginePulse() {
+  const engine = state.engine;
+  const answered = engineAnswered(engine);
+  const ready = answered && engine.ready === true;
+  const certified = answered && engine.certified === true;
+  const buildObserved = answered && typeof engine.build_id_observed === 'string' && engine.build_id_observed.length > 0;
+  const mismatch = answered && engine.identity_mismatch === true;
+  setText('cc-pulse-big', !answered ? 'UNREACHABLE' : ready ? 'READY' : 'NOT READY');
+  setText('cc-pulse-label', answered ? 'ENGINE STATE' : 'ENGINE NOT ANSWERED');
+  setText('cc-pulse-alt', !answered ? 'UNKNOWN' : buildObserved ? (mismatch ? 'MISMATCH' : 'MATCH') : 'UNVERIFIED');
+  setText('cc-pulse-alt-label', 'BUILD GATE');
+  setText('cc-pulse-state', answered ? (ready ? 'READY' : 'NOT READY') : 'UNREACHABLE');
+  const sys = (engine && engine.system) || {};
+  const eng = sys.engine || {};
+  const file = engineFile(engine);
+  const context = engineContext(engine);
+  // A BOUNDED READOUT STATES WHAT IT LEFT OUT.
+  const pulsePairs = [
+    ['PROVIDER', answered ? String(engine.provider || 'not reported') : 'not reported'],
+    ['CERTIFIED', answered ? (certified ? 'true' : 'false') : 'not evaluated', certified ? 'ok' : 'bad'],
+    ['SESSION', answered ? String(eng.session_phase || 'not reported') : 'not reported'],
+    ['ARCH', answered && eng.arch_family ? String(eng.arch_family) : 'not reported'],
+    ['CONTEXT', answered && context != null ? String(context) + ' tokens' : 'not reported'],
+    ['MODEL FILE', file ? String(file) : 'not reported'],
+  ];
+  const pulseShown = pulsePairs.slice(0, 4);
+  if (pulsePairs.length > 4) pulseShown.push(['MORE FIELDS', String(pulsePairs.length - 4), '']);
+  setHtml('cc-pulse-rows', kv(pulseShown));
+  renderEngineChip();
+}
+
+function renderModelIdentity() {
+  const engine = state.engine;
+  const models = state.models;
+  const answered = engineAnswered(engine);
+  const file = engineFile(engine);
+  const tiers = models && Array.isArray(models.tiers) ? models.tiers : [];
+  let tier = null;
+  for (const candidate of tiers) {
+    if (!candidate) continue;
+    const label = String(candidate.label || candidate.id || '');
+    if (file && (label === file || file.indexOf(label) >= 0 || label.indexOf(file) >= 0)) { tier = candidate; break; }
+  }
+  const name = file ? file : (answered ? 'NO MODEL LOADED' : 'ENGINE NOT ANSWERED');
+  setText('cc-chip-name', file ? shortId(file).toUpperCase().slice(0, 10) : '--');
+  setText('cc-model-name', name);
+  setText('cc-model-state', answered ? (file ? 'LOADED' : 'NO MODEL') : 'UNREACHABLE');
+  setText('cc-model-sub', 'ROSTER /api/models - BINDING /api/engine');
+  const context = engineContext(engine);
+  const eng = (engine && engine.system && engine.system.engine) || {};
+  const modelPairs = [
+    ['PROVIDER', answered ? String(engine.provider || 'not reported') : 'not reported'],
+    ['QUANT', tier && tier.quant ? String(tier.quant) : 'not reported'],
+    ['ARCH', tier && tier.arch ? String(tier.arch) : (answered && eng.arch_family ? String(eng.arch_family) : 'not reported')],
+    ['CONTEXT', answered && context != null ? String(context) + ' tok' : 'not reported'],
+    ['VERIFICATION', tier && tier.verification ? String(tier.verification) : 'not reported'],
+    ['TIERS ON DISK', tiers.length ? String(tiers.length) : 'none reported'],
+  ];
+  const modelShown = modelPairs.slice(0, 4);
+  if (modelPairs.length > 4) modelShown.push(['MORE FIELDS', String(modelPairs.length - 4), '']);
+  setHtml('cc-model-rows', kv(modelShown));
+  setText('cc-model-file', file ? String(file) : 'NO LOADED MODEL FILE REPORTED');
+}
+
+function gpuText(entry) {
+  if (entry.state !== 'VALUE') return entry.state;
+  const value = entry.value;
+  if (!value || typeof value !== 'object') return signalText(entry);
+  const util = value.utilization_pct != null ? value.utilization_pct + ' %' : 'util not reported';
+  const temp = value.temperature_c != null ? value.temperature_c + ' C' : 'temp not reported';
+  return util + ' / ' + temp;
+}
+
+function compactSignal(entry) {
+  if (entry.state !== 'VALUE') return entry.state;
+  if (entry.value && typeof entry.value === 'object') return 'OBJECT';
+  const value = String(entry.value);
+  return entry.unit ? value + ' ' + entry.unit : value;
+}
+
+function renderLiveMetrics() {
+  const telemetry = state.telemetry;
+  const signals = telemetry && telemetry.signals ? telemetry.signals : null;
+  setText('cc-metrics-state', signals ? 'SAMPLED' : 'UNAVAILABLE');
+  setText('cc-m-cpu', signalText(signal(signals, 'cpu_load_pct')));
+  setText('cc-m-ram', signalText(signal(signals, 'ram_used_pct')));
+  setText('cc-m-disk', signalText(signal(signals, 'disk_used_pct')));
+  setText('cc-m-net', signalText(signal(signals, 'network_bytes_per_sec')));
+  setText('cc-m-gpu', gpuText(signal(signals, 'gpu')));
+}
+
+function renderApproval() {
+  const payload = state.pending;
+  const items = payload && Array.isArray(payload.pending) ? payload.pending : [];
+  const count = payload && typeof payload.count === 'number' ? payload.count : items.length;
+  setText('cc-approval-state', count ? count + ' OPEN' : 'NONE OPEN');
+  if (!items.length) {
+    setText('cc-approval-obj', 'NO PENDING APPROVAL');
+    setText('cc-approval-path', '-');
+    setText('cc-approval-why', 'Nothing is waiting on the operator.');
+    setText('cc-approval-foot', 'SOURCE /api/pending - THE DECISION IS TAKEN IN THE RECORD STATE');
+    return;
+  }
+  const item = items[0] && typeof items[0] === 'object' ? items[0] : {};
+  const keys = Object.keys(item).join(', ');
+  const objective = item.objective || item.title || item.description || item.summary || item.message || null;
+  const target = item.path || item.target || item.file || item.tool || item.capability || item.kind || null;
+  const why = item.reason || item.detail || item.why || null;
+  setText('cc-approval-obj', objective || 'PENDING ITEM RECORDED - NO SUMMARY FIELD IS EXPOSED');
+  setText('cc-approval-path', target || 'FIELDS: ' + (keys || 'none'));
+  setText('cc-approval-why', why || 'The route reports the item but no reason text.');
+  setText('cc-approval-foot', 'SOURCE /api/pending - FIELD NAMES: ' + (keys || 'none'));
+}
+
+function hashOf(value) {
+  let hash = 0;
+  const raw = String(value == null ? '' : value);
+  for (let index = 0; index < raw.length; index += 1) {
+    hash = (hash * 31 + raw.charCodeAt(index)) >>> 0;
+  }
+  return hash;
+}
+
+function renderConstel(records) {
+  const svg = $('cc-constel');
+  if (!svg) return;
+  const points = records.slice(0, 60).map((record, index) => {
+    const seed = hashOf((record && (record.memory_id || record.id)) || index);
+    const x = 8 + (seed % 262);
+    const y = 4 + ((seed >>> 8) % 38);
+    const variant = (seed % 7) === 0;
+    return el('circle', { cx: x, cy: y, r: variant ? 1.6 : 1.1, class: variant ? 'v' : '' });
+  });
+  svg.innerHTML = points.join('');
+}
+
+function renderMemory() {
+  const payload = state.memory;
+  const records = payload && Array.isArray(payload.records) ? payload.records : [];
+  const count = payload && typeof payload.count === 'number' ? payload.count : records.length;
+  setText('cc-memory-state', count ? count + ' RECORDS' : 'EMPTY');
+  setText('cc-memory-count', count);
+  const forms = {};
+  for (const record of records) {
+    const key = String((record && (record.namespace || record.form || record.type)) || 'UNKNOWN');
+    forms[key] = (forms[key] || 0) + 1;
+  }
+  const keys = Object.keys(forms);
+  setHtml('cc-memory-grid', keys.length
+    ? keys.slice(0, 6).map((key) => el('span', {}, key) + el('b', {}, String(forms[key]))).join('')
+    : el('span', {}, 'NO RECORDS'));
+  renderConstel(records);
+}
+// ---- the RESOURCES state -------------------------------------------------
+
+function renderMetricStrip() {
+  const signals = state.telemetry && state.telemetry.signals ? state.telemetry.signals : null;
+  const cpu = signal(signals, 'cpu_load_pct');
+  const ram = signal(signals, 'ram_used_pct');
+  const disk = signal(signals, 'disk_used_pct');
+  const gpu = signal(signals, 'gpu');
+  const net = signal(signals, 'network_bytes_per_sec');
+  const delegation = state.delegation;
+  const cells = [
+    ['cc-s-cpu', 'cc-s-cpu-s', compactSignal(cpu), cpu.source],
+    ['cc-s-ram', 'cc-s-ram-s', compactSignal(ram), ram.source],
+    ['cc-s-disk', 'cc-s-disk-s', compactSignal(disk), disk.source],
+    ['cc-s-gpu', 'cc-s-gpu-s', gpu.state === 'VALUE' ? gpuText(gpu) : gpu.state, gpu.source],
+    ['cc-s-net', 'cc-s-net-s', compactSignal(net), net.source],
+  ];
+  for (const cell of cells) {
+    setText(cell[0], cell[2]);
+    setText(cell[1], cell[2] === 'NOT REPORTED' ? 'NO SIGNAL' : String(cell[3] || cell[2]).slice(0, 34));
+  }
+  setText('cc-s-delegation', delegation && delegation.count != null ? String(delegation.count) : 'UNAVAILABLE');
+  setText('cc-s-delegation-s', delegation ? String(delegation.availability || 'READ') : 'ROUTE NOT READ');
+}
+
+function renderResourceEngine() {
+  const engine = state.engine;
+  const answered = engineAnswered(engine);
+  const box = $('rc-engine-unavail');
+  if (!answered) {
+    setText('rc-engine-lead', 'UNAVAILABLE');
+    setText('rc-engine-sub', 'ENGINE STATE');
+    setText('rc-engine-tag', 'UNREACHABLE');
+    setText('rc-engine-state', 'UNREACHABLE');
+    setHtml('rc-engine-kv', '');
+    if (box) {
+      box.hidden = false;
+      box.innerHTML = el('div', { class: 'u1' }, el('span', {}, 'UNAVAILABLE') + el('b', {}, 'ENGINE'))
+        + el('p', {}, engineUnavailableReason(engine, httpStatus['/api/engine'] || 0));
+    }
+    return;
+  }
+  if (box) box.hidden = true;
+  const file = engineFile(engine);
+  const context = engineContext(engine);
+  const buildObserved = typeof engine.build_id_observed === 'string' && engine.build_id_observed.length > 0;
+  setText('rc-engine-lead', file ? shortId(file) : 'NO MODEL');
+  setText('rc-engine-sub', 'LOADED MODEL FILE');
+  setText('rc-engine-tag', engine.ready === true ? 'READY' : 'NOT READY');
+  setText('rc-engine-state', String(engine.provider || 'READ'));
+  setHtml('rc-engine-kv', kv([
+    ['READY', engine.ready === true ? 'true' : 'false', engine.ready === true ? 'ok' : 'bad'],
+    ['CERTIFIED', engine.certified === true ? 'true' : 'false', engine.certified === true ? 'ok' : 'bad'],
+    ['CONTEXT', context != null ? String(context) + ' tok' : 'not reported'],
+    ['BUILD', buildObserved ? String(engine.build_id_observed) : 'NOT OBSERVED', buildObserved ? 'ok' : 'bad'],
+    ['GATE', engine.gate_reason ? String(engine.gate_reason) : 'not reported'],
+    ['REASON', engine.reason ? String(engine.reason) : 'none reported'],
+  ]));
+}
+
+function renderResourceRoster() {
+  const models = state.models;
+  const tiers = models && Array.isArray(models.tiers) ? models.tiers : [];
+  setText('rc-roster-lead', tiers.length ? String(tiers.length) : '0');
+  setText('rc-roster-tag', tiers.length ? 'ON DISK FACTS' : 'EMPTY');
+  setText('rc-roster-state', models ? 'READ' : 'UNAVAILABLE');
+  const host = $('rc-roster-list');
+  if (!host) return;
+  if (!tiers.length) {
+    host.innerHTML = el('div', { class: 'unavail' },
+      el('div', { class: 'u1' }, el('span', {}, 'UNAVAILABLE') + el('b', {}, 'ROSTER'))
+      + el('p', {}, models ? 'The roster route answered with no tiers.' : 'The roster route could not be read.'));
+    return;
+  }
+  // A BOUNDED LIST STATES WHAT IT LEFT OUT. The approved reference shows
+  // two models and a MORE MODELS line; the count is named, so nothing is
+  // hidden and nothing is invented.
+  const shown = tiers.slice(0, 2);
+  const remainder = tiers.length - shown.length;
+  host.innerHTML = shown.map((tier) => {
+    const present = tier && tier.present === true;
+    const sizeOk = tier && tier.ready === true;
+    const tagText = present && sizeOk ? 'ON DISK' : present ? 'SIZE MISMATCH' : 'ABSENT';
+    const tagClass = present && sizeOk ? 'ok' : present ? 'wait' : 'dim';
+    const detail = String((tier && tier.arch) || '?') + ' / ' + String((tier && tier.quant) || '?') + ' / ' + String((tier && tier.verification) || 'UNVERIFIED');
+    return el('div', { class: 'modellet' + (present ? '' : ' off') },
+      el('div', { class: 'mh' }, String(tier.label || tier.id || '?') + el('span', { class: 'tag ' + tagClass }, tagText))
+      + el('div', { class: 'mm' }, detail)
+      + el('div', { class: 'mr' }, el('span', {}, 'TIER ' + String(tier.id || '-')) + el('span', {}, tier.measured && tier.measured !== true ? 'RECORDED' : '')));
+  }).join('')
+    + (remainder > 0 ? el('div', { class: 'cc-more' }, 'MORE MODELS (' + remainder + ') PRESENT - /api/models') : '');
+}
+
+function renderResourceClaw() {
+  const delegation = state.delegation;
+  const answered = Boolean(delegation && typeof delegation === 'object');
+  const availability = answered ? String(delegation.availability || 'UNKNOWN') : 'UNAVAILABLE';
+  setText('rc-claw-lead', availability);
+  setText('rc-claw-sub', 'BROKER AVAILABILITY');
+  setText('rc-claw-tag', availability === 'AVAILABLE' ? 'ok' : 'dim');
+  setText('rc-claw-state', answered ? 'READ' : 'UNAVAILABLE');
+  if (!answered) {
+    setHtml('rc-claw-kv', kv([['ROUTE', 'unavailable', 'bad']]));
+    return;
+  }
+  const counts = delegation.counts && typeof delegation.counts === 'object' ? delegation.counts : {};
+  const routes = delegation.adapter && Array.isArray(delegation.adapter.routes) ? delegation.adapter.routes : [];
+  const rows = [
+    ['TASKS', delegation.count != null ? String(delegation.count) : 'not reported'],
+    ['ACTIVE SESSIONS', delegation.active_sessions != null ? String(delegation.active_sessions) : 'not reported'],
+    ['ROUTES', routes.length ? String(routes.length) : 'not reported'],
+    ['LOCAL HELPERS', Array.isArray(delegation.local_helpers) ? String(delegation.local_helpers.length) : 'not reported'],
+  ];
+  const countKeys = Object.keys(counts);
+  for (const key of countKeys.slice(0, 2)) rows.push([key, String(counts[key])]);
+  if (countKeys.length > 2) rows.push(['MORE ROUTES', String(countKeys.length - 2)]);
+  setHtml('rc-claw-kv', kv(rows));
+}
+
+function renderResourceHost() {
+  const telemetry = state.telemetry;
+  const signals = telemetry && telemetry.signals ? telemetry.signals : null;
+  const cpu = signal(signals, 'cpu_load_pct');
+  const ram = signal(signals, 'ram_used_pct');
+  const disk = signal(signals, 'disk_used_pct');
+  const gpu = signal(signals, 'gpu');
+  setText('rc-host-lead', signals ? 'SAMPLED' : 'UNAVAILABLE');
+  setText('rc-host-sub', 'TELEMETRY SAMPLE');
+  setText('rc-host-tag', signals ? 'live' : 'dim');
+  setText('rc-host-state', telemetry ? String(telemetry.sampled_at || 'READ').slice(0, 24) : 'UNAVAILABLE');
+  const gauges = $('rc-host-gauges');
+  const hostMore = el('div', { class: 'cc-more' }, '4 MORE SIGNALS IN THE SAMPLE - /api/workshop/telemetry');
+  if (gauges) {
+    const rows = [['CPU', cpu], ['RAM', ram], ['DISK', disk]];
+    gauges.innerHTML = rows.map((row) => {
+      const entry = row[1];
+      const value = entry.state === 'VALUE' && typeof entry.value === 'number' ? Math.max(0, Math.min(100, entry.value)) : null;
+      return el('div', { class: 'gauge-row' },
+        el('span', { class: 'gl' }, row[0]) +
+        el('span', { class: 'bar' }, value == null ? '' : el('i', { style: 'width:' + value + '%' })) +
+        el('b', {}, compactSignal(entry)));
+    }).join('') + hostMore;
+  }
+  setHtml('rc-host-kv', kv([
+    ['RAM TOTAL', signalText(signal(signals, 'ram_total_gb'))],
+    ['RAM FREE', signalText(signal(signals, 'ram_free_gb'))],
+    ['DISK FREE', signalText(signal(signals, 'disk_free_gb'))],
+    ['GPU', gpuText(gpu)],
+  ]));
+}
+
+function renderResourceStorage() {
+  const snapshot = state.projectStatus;
+  const answered = Boolean(snapshot && typeof snapshot === 'object' && snapshot.ok !== false);
+  setText('rc-storage-lead', answered && snapshot.projectCount != null ? String(snapshot.projectCount) : 'UNAVAILABLE');
+  setText('rc-storage-sub', 'COMMISSIONED PROJECTS');
+  setText('rc-storage-tag', answered ? 'ok' : 'dim');
+  setText('rc-storage-state', answered ? String(snapshot.source || 'READ').slice(0, 28) : 'UNAVAILABLE');
+  setHtml('rc-storage-kv', kv([
+    ['DISPLAYED', answered && snapshot.displayedCount != null ? String(snapshot.displayedCount) : 'not reported'],
+    ['TRUNCATED', answered && snapshot.truncated != null ? String(snapshot.truncated) : 'not reported'],
+    ['MISSING', answered && snapshot.missingCount != null ? String(snapshot.missingCount) : 'not reported'],
+  ]));
+  const host = $('rc-storage-list');
+  if (!host) return;
+  const projects = answered && Array.isArray(snapshot.projects) ? snapshot.projects : [];
+  if (!projects.length) {
+    host.innerHTML = el('div', { class: 'unavail' },
+      el('div', { class: 'u1' }, el('span', {}, 'UNAVAILABLE') + el('b', {}, 'PROJECTS'))
+      + el('p', {}, answered ? 'No commissioned project is recorded.' : 'The project status route could not be read.'));
+    return;
+  }
+  const shownProjects = projects.slice(0, 2);
+  const projectRemainder = projects.length - shownProjects.length;
+  host.innerHTML = shownProjects.map((project) => el('div', { class: 'proc' },
+    el('span', {}, String(project.name || 'unnamed')) +
+    el('b', {}, String(project.branch || 'branch not reported')) +
+    el('em', {}, 'DIRTY ' + String(project.dirtyCount != null ? project.dirtyCount : 'not reported')))).join('')
+    + (projectRemainder > 0 ? el('div', { class: 'cc-more' }, 'MORE PROJECTS (' + projectRemainder + ') - /api/workshop/project-status') : '');
+}
+
+function renderResourceMemory() {
+  const payload = state.memory;
+  const records = payload && Array.isArray(payload.records) ? payload.records : [];
+  const count = payload && typeof payload.count === 'number' ? payload.count : records.length;
+  setText('rc-memory-lead', count ? String(count) : '0');
+  setText('rc-memory-tag', count ? 'ok' : 'dim');
+  setText('rc-memory-state', payload ? 'READ' : 'UNAVAILABLE');
+  const forms = {};
+  for (const record of records) {
+    const key = String((record && (record.namespace || record.form)) || 'UNKNOWN');
+    forms[key] = (forms[key] || 0) + 1;
+  }
+  const rows = Object.keys(forms).slice(0, 6).map((key) => [key, String(forms[key])]);
+  rows.push(['TOTAL', String(count)]);
+  setHtml('rc-memory-kv', kv(rows));
+}
+
+function renderResourceProcesses() {
+  const payload = state.processes;
+  const ok = Boolean(payload && payload.state === 'VALUE' && Array.isArray(payload.value));
+  const list = ok ? payload.value : [];
+  setText('rc-processes-lead', ok ? String(list.length) : 'UNAVAILABLE');
+  setText('rc-processes-tag', ok ? 'ok' : 'dim');
+  const sampleStamp = state.processSampleAt ? String(state.processSampleAt).slice(11, 23) : '';
+  setText('rc-processes-state', payload ? String(payload.state || 'UNKNOWN') + (sampleStamp ? ' ' + sampleStamp : '') : 'UNAVAILABLE');
+  const host = $('rc-processes-list');
+  if (!host) return;
+  if (!list.length) {
+    host.innerHTML = el('div', { class: 'unavail' },
+      el('div', { class: 'u1' }, el('span', {}, 'UNAVAILABLE') + el('b', {}, 'PROCESSES'))
+      + el('p', {}, payload && payload.reason ? String(payload.reason) : 'The process route answered with no process rows.'));
+    return;
+  }
+  const shownProcesses = list.slice(0, 4);
+  const processRemainder = list.length - shownProcesses.length;
+  // THE ROUTE CONTRACT IS THE ONLY SOURCE. /api/workshop/processes emits
+  // {pid, name, cpu_pct, cpu_pct_raw, working_set_mb}. Reading the raw WMI
+  // field names instead renders readings that EXIST as 'not reported'.
+  host.innerHTML = shownProcesses.map((entry) => {
+    const row = entry && typeof entry === 'object' ? entry : {};
+    const pid = row.pid != null ? row.pid : null;
+    const name = String(row.name || 'unknown');
+    const memory = typeof row.working_set_mb === 'number' ? String(row.working_set_mb) + ' MB' : 'MEM not reported';
+    const cpu = typeof row.cpu_pct === 'number' ? 'CPU ' + String(row.cpu_pct) + ' %' : 'CPU not reported';
+    return el('div', { class: 'proc' },
+      el('span', {}, name) +
+      el('b', {}, pid == null ? 'PID not reported' : 'PID ' + pid) +
+      el('em', {}, memory + ' / ' + cpu));
+  }).join('')
+    + (processRemainder > 0 ? el('div', { class: 'cc-more' }, 'MORE PROCESS OWNERS (' + processRemainder + ') - /api/workshop/processes?limit=6') : '');
+}
+
+function renderResourceEgress() {
+  const snapshot = state.continuity;
+  const answered = Boolean(snapshot && typeof snapshot === 'object');
+  const tasks = answered && Array.isArray(snapshot.tasks) ? snapshot.tasks : [];
+  const routes = state.delegation && state.delegation.adapter && Array.isArray(state.delegation.adapter.routes) ? state.delegation.adapter.routes : [];
+  setText('rc-egress-lead', answered ? String(tasks.length) : 'UNAVAILABLE');
+  setText('rc-egress-state', answered ? String(snapshot.status || 'READ') : 'UNAVAILABLE');
+  setHtml('rc-egress-kv', kv([
+    ['STORE', answered ? String(snapshot.ok === true ? 'READABLE' : (snapshot.reason || 'not readable')) : 'not reported'],
+    ['TASKS', answered ? String(tasks.length) : 'not reported'],
+    ['INVALID', answered && snapshot.invalidCount != null ? String(snapshot.invalidCount) : 'not reported'],
+    ['ROUTES', routes.length ? String(routes.length) : 'not reported'],
+  ]));
+}
+
+function renderResourceEventLog() {
+  const all = state.liveEvents.concat(state.recordedEvents);
+  setText('rc-eventlog-state', all.length ? all.length + ' SEEN' : 'IDLE');
+  const host = $('rc-eventlog-list');
+  if (!host) return;
+  if (!all.length) {
+    host.innerHTML = el('div', { class: 'cc-empty' }, 'NO EVENTS OBSERVED');
+    return;
+  }
+  const recent = all.slice(-5).reverse();
+  const eventRemainder = all.length - recent.length;
+  host.innerHTML = recent.map((event) => {
+    const kind = eventKindOf(event);
+    return el('div', { class: 'logline' },
+      el('time', {}, clockTime(eventStamp(event))) +
+      el('span', {}, el('b', {}, eventLabel(kind)) + ' ' + kind));
+  }).join('')
+    + (eventRemainder > 0 ? el('div', { class: 'cc-more' }, 'MORE EVENTS (' + eventRemainder + ') SEEN - /api/events') : '');
+}
+// ---- the ticker, the refresh loop and the boot ---------------------------
+
+function renderTicker() {
+  const engine = state.engine;
+  const answered = engineAnswered(engine);
+  setText('cc-tick-engine', answered ? (engine.ready === true ? 'READY' : 'NOT READY') : 'UNREACHABLE');
+  const file = engineFile(engine);
+  setText('cc-tick-model', file ? file : 'NO MODEL');
+  setText('cc-tick-goal', state.goal && state.goal.id ? shortId(state.goal.id) : 'NO GOAL');
+  const all = state.liveEvents.concat(state.recordedEvents);
+  const last = all.length ? all[all.length - 1] : null;
+  setText('cc-tick-stream', last
+    ? eventLabel(eventKindOf(last)) + ' - ' + eventKindOf(last) + ' - ' + clockTime(eventStamp(last))
+    : 'NO EVENTS OBSERVED');
+  setText('cc-tick-hex', 'CAPTURED ' + state.capturedAt);
+}
+
+// The recorded execution trace of the selected goal. Every entry is a field
+// the goal ledger already holds.
+function collectRecordedEvents(goal) {
+  const out = [];
+  if (!goal || !Array.isArray(goal.attempts)) return out;
+  for (const attempt of goal.attempts) {
+    if (!attempt) continue;
+    const trace = attempt.execution_trace;
+    const events = trace && Array.isArray(trace.events) ? trace.events : [];
+    for (const event of events) out.push(event);
+    out.push({
+      kind: 'goal.step',
+      at: attempt.at || attempt.started_at || attempt.updated_at || '',
+      data: {
+        stage: attempt.step_id || 'UNPLANNED',
+        status: attempt.verdict || 'UNVERIFIED',
+        summary: attempt.summary || '',
+      },
+    });
+  }
+  return out;
+}
+
+async function readGoalAndPlan() {
+  const goalId = state.selectedGoalId;
+  if (!goalId) {
+    const planResponse = await get('/api/plan/current');
+    httpStatus['/api/plan/current'] = planResponse.status;
+    if (planResponse.status === 200 && planResponse.body) {
+      state.plan = planResponse.body.plan || null;
+      state.planSource = planResponse.body.source_route || '/api/plan/current';
+    }
+    state.goal = null;
+    state.recordedEvents = [];
+    return;
+  }
+  const goalResponse = await get('/api/goals/' + encodeURIComponent(goalId));
+  httpStatus['/api/goals/:id'] = goalResponse.status;
+  state.goal = goalResponse.status === 200 && goalResponse.body && goalResponse.body.goal ? goalResponse.body.goal : null;
+  const planResponse = await get('/api/plan/current?goal_id=' + encodeURIComponent(goalId));
+  httpStatus['/api/plan/current'] = planResponse.status;
+  if (planResponse.status === 200 && planResponse.body) {
+    state.plan = planResponse.body.plan || null;
+    state.planSource = planResponse.body.source_route || '/api/plan/current?goal_id=';
+  }
+  state.recordedEvents = collectRecordedEvents(state.goal);
+}
+
+let refreshCount = 0;
+
+// THE FIELD UNIT HOME IS A READING, NOT A LABEL. The markup used to carry
+// the production home as a static literal, which is FALSE in an isolated
+// acceptance home and reads as if the capture ran against production
+// state. It is now bound to the route that reports the home the process
+// actually runs on, and an unreadable route is labelled instead of
+// falling back to a plausible path.
+function renderFieldUnit(status) {
+  const node = $('home-out');
+  if (!node) return;
+  const home = status && typeof status.home === 'string' ? status.home.trim() : '';
+  node.textContent = home ? home : 'HOME NOT REPORTED - /api/status';
+}
+
+async function refresh() {
+  refreshCount += 1;
+  // The telemetry, process and project-status probes are expensive. They are
+  // read on the first pass and then every sixth pass, and the sample time
+  // they report is shown so a stale reading is visible as stale.
+  const heavy = refreshCount === 1 || refreshCount % 6 === 0;
+  const cap = $('cap-at');
+  if (cap) cap.textContent = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  const goalsResponse = await get('/api/goals?status=all&limit=20');
+  httpStatus['/api/goals'] = goalsResponse.status;
+  if (goalsResponse.status === 200 && goalsResponse.body) {
+    state.goals = Array.isArray(goalsResponse.body.goals) ? goalsResponse.body.goals : [];
+    if (!state.selectedGoalId && state.goals.length) state.selectedGoalId = String(state.goals[0].id);
+  }
+  await readGoalAndPlan();
+
+  const responses = await Promise.all([
+    get('/api/engine'),
+    get('/api/models'),
+    get('/api/pending'),
+    get('/api/memory'),
+    get('/api/delegation'),
+    get('/api/delegation/continuity'),
+    heavy ? get('/api/workshop/telemetry') : Promise.resolve(null),
+    heavy ? get('/api/workshop/processes?limit=6') : Promise.resolve(null),
+    heavy ? get('/api/workshop/project-status') : Promise.resolve(null),
+    get('/api/status'),
+  ]);
+  const routes = ['/api/engine', '/api/models', '/api/pending', '/api/memory', '/api/delegation', '/api/delegation/continuity', '/api/workshop/telemetry', '/api/workshop/processes', '/api/workshop/project-status', '/api/status'];
+  responses.forEach((response, index) => {
+    if (!response) return;
+    httpStatus[routes[index]] = response.status;
+  });
+  renderFieldUnit(responses[9] && responses[9].status === 200 ? responses[9].body : null);
+  state.engine = responses[0] && responses[0].status === 200 ? responses[0].body : null;
+  state.models = responses[1] && responses[1].status === 200 ? responses[1].body : null;
+  state.pending = responses[2] && responses[2].status === 200 ? responses[2].body : null;
+  state.memory = responses[3] && responses[3].status === 200 ? responses[3].body : null;
+  state.delegation = responses[4] && responses[4].status === 200 ? responses[4].body : null;
+  state.continuity = responses[5] && responses[5].status === 200 ? responses[5].body : null;
+  if (responses[6]) state.telemetry = responses[6].status === 200 ? responses[6].body : null;
+  if (responses[7]) {
+    // THE SAMPLE STAMP NAMES THE RESPONSE THE CARD RENDERS. It is taken when
+    // that response arrives, so a reader - and the verifier - can bind the
+    // rendered rows to the exact payload they came from.
+    const arrivedAt = responses[7].at ? new Date(responses[7].at).toISOString() : new Date().toISOString();
+    state.processSampleAt = arrivedAt;
+    state.processes = responses[7].status === 200 ? responses[7].body : null;
+  }
+  if (responses[8]) state.projectStatus = responses[8].status === 200 ? responses[8].body : null;
+
+  state.sessionFault = responses.some((response) => response && response.status === 401);
+  state.capturedAt = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  setText('cc-snapshot-at', 'SNAPSHOT ' + (state.telemetry && state.telemetry.sampled_at ? String(state.telemetry.sampled_at).slice(0, 24) : state.capturedAt));
+  renderAll();
+}
+
+function renderAll() {
+  renderMissionRail();
+  renderObjective();
+  renderGates();
+  renderCurrent();
+  renderTimeline();
+  renderActivity();
+  renderEnginePulse();
+  renderModelIdentity();
+  renderLiveMetrics();
+  renderApproval();
+  renderMemory();
+  renderMetricStrip();
+  renderResourceEngine();
+  renderResourceRoster();
+  renderResourceClaw();
+  renderResourceHost();
+  renderResourceStorage();
+  renderResourceMemory();
+  renderResourceProcesses();
+  renderResourceEgress();
+  renderResourceEventLog();
+  renderTicker();
+}
+
+// The live stream. The daemon supports more than one subscriber, so the
+// command centre opens its own reader and the retained record stack keeps
+// the one it already had.
+function connectStream() {
+  if (typeof EventSource === 'undefined') return;
+  let source = null;
+  try { source = new EventSource('/api/events'); } catch (error) { return; }
+  source.addEventListener('message', (message) => {
+    let frame = null;
+    try { frame = JSON.parse(message.data); } catch (error) { return; }
+    if (!frame || frame.type === 'hello') return;
+    state.liveEvents.push(frame);
+    if (state.liveEvents.length > 60) state.liveEvents.shift();
+    renderTimeline();
+    renderActivity();
+    renderResourceEventLog();
+    renderTicker();
+  });
+  source.addEventListener('error', () => {
+    setText('cc-tick-stream', 'EVENT STREAM LOST - THE BROWSER RETRIES ON ITS OWN');
+  });
+}
+
+async function start() {
+  await refresh().catch(() => {});
+  connectStream();
+  setInterval(() => { refresh().catch(() => {}); }, 5000);
+  const probe = $('cc-probe-now');
+  if (probe) probe.addEventListener('click', () => { refresh().catch(() => {}); });
+  const rail = $('cc-mission-list');
+  if (rail) {
+    rail.addEventListener('click', (event) => {
+      const button = event.target && event.target.closest ? event.target.closest('[data-goal-id]') : null;
+      if (!button) return;
+      const id = button.getAttribute('data-goal-id');
+      if (!id) return;
+      state.selectedGoalId = id;
+      refresh().catch(() => {});
+    });
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', start);
+} else {
+  start();
+}

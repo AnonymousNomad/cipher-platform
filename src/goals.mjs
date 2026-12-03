@@ -38,6 +38,7 @@ import { execPreflight } from './workstation/v0/storage.mjs';
 import { dispatchDevelopmentMission } from './delegation/mission-dispatch.mjs';
 import { buildResidentProjection } from './resident-projection.mjs';
 import { CERTIFIED_BUILD_ID } from './engine/certified-identity.mjs';
+import { assertApprovedForGoal as assertApprovedPlanRevision, getPlan as getPlanRevision, recordPlanStatus } from './plan/store.mjs';
 
 export const GOAL_SCHEMA = 'cipher.goal/1';
 const LEDGER = () => homePath('state', 'goals.jsonl');
@@ -147,6 +148,34 @@ function saveGoal(goal) {
   goal.updated_at = now();
   appendJsonl(LEDGER(), goal);
   return goal;
+}
+
+// Trusted plan-binding write used only after the plan store has approved the
+// exact revision. The public createGoal route cannot set these fields.
+export function bindPlanToGoal(goalId, plan) {
+  const goal = getGoal(goalId);
+  if (!goal) { const e = new Error('GOAL_NOT_FOUND'); e.code = 'GOAL_NOT_FOUND'; throw e; }
+  if (!plan || plan.goal_id !== goal.id || plan.approval?.state !== 'approved'
+    || plan.approval.approved_version !== plan.version
+    || plan.approval.content_sha256 !== plan.content_sha256) {
+    const e = new Error('PLAN_APPROVAL_REQUIRED'); e.code = 'PLAN_APPROVAL_REQUIRED'; throw e;
+  }
+  goal.plan_binding = {
+    plan_id: plan.id,
+    plan_version: plan.version,
+    content_sha256: plan.content_sha256,
+    objective_sha256: plan.objective_sha256,
+    approved_by: 'operator',
+    approved_at: plan.approval.decided_at,
+  };
+  goal.plan_state = { current_step_index: 0, completed_step_ids: [], step_attempts: {}, trace_ids: [] };
+  return saveGoal(goal);
+}
+
+export function assertPlanApproved(goalId) {
+  const goal = getGoal(goalId);
+  if (!goal) { const e = new Error('GOAL_NOT_FOUND'); e.code = 'GOAL_NOT_FOUND'; throw e; }
+  return assertApprovedPlanRevision(goal);
 }
 
 export function stopGoal(id, { reason = 'stopped by operator' } = {}) {
@@ -542,6 +571,12 @@ export function buildAttemptMessage(goal, attempt, prior) {
   lines.push('');
   lines.push(`OBJECTIVE:`);
   lines.push(goal.objective);
+  if (goal.plan_step) {
+    lines.push('');
+    lines.push(`ACTIVE PLAN STEP ${goal.plan_step.id} (approved plan ${goal.plan_binding?.plan_id || 'unknown'} v${goal.plan_binding?.plan_version || 'unknown'}):`);
+    lines.push(`APPROVED STEP TOOLS: ${(goal.plan_step.tools || []).map((tool) => tool.name).join(', ') || '(none - answer only)'}`);
+    lines.push('Only the tools named for this step may be called. Any other tool is refused before execution.');
+  }
   if (goal.workspace) {
     // The model WILL write to a bare relative path otherwise, and that lands
     // in CIPHER_HOME instead of the goal's own scope. Give it the absolute
@@ -628,11 +663,56 @@ export function buildAttemptMessage(goal, attempt, prior) {
   return lines.join('\n');
 }
 
-export async function runGoal(goalId, { onProgress = null } = {}) {
+function ensurePlanState(goal) {
+  if (!goal.plan_state) goal.plan_state = { current_step_index: 0, completed_step_ids: [], step_attempts: {}, trace_ids: [] };
+  if (!Array.isArray(goal.plan_state.completed_step_ids)) goal.plan_state.completed_step_ids = [];
+  if (!goal.plan_state.step_attempts) goal.plan_state.step_attempts = {};
+  if (!Array.isArray(goal.plan_state.trace_ids)) goal.plan_state.trace_ids = [];
+  return goal.plan_state;
+}
+
+function appendAttempt(goal, attempt) {
+  goal.attempts.push(attempt);
+  if (attempt.step_id) {
+    const state = ensurePlanState(goal);
+    state.step_attempts[attempt.step_id] = (state.step_attempts[attempt.step_id] || 0) + 1;
+    if (attempt.trace_id && !state.trace_ids.includes(attempt.trace_id)) state.trace_ids.push(attempt.trace_id);
+  }
+}
+
+function markStepVerified(goal, stepIndex, stepId) {
+  const state = ensurePlanState(goal);
+  if (stepId && !state.completed_step_ids.includes(stepId)) state.completed_step_ids.push(stepId);
+  state.current_step_index = stepIndex + 1;
+}
+
+function markPlanBlocked(planBinding) {
+  if (!planBinding) return;
+  try {
+    const plan = getPlanRevision(planBinding.plan_id, planBinding.plan_version);
+    if (plan?.status === 'running') recordPlanStatus({ id: plan.id, version: plan.version, status: 'blocked' });
+  } catch { /* the goal ledger retains the authoritative blocked state */ }
+}
+
+export async function runGoal(goalId, { onProgress = null, chat = undefined, invoke = undefined, dispatch = undefined } = {}) {
   const goal = getGoal(goalId);
   if (!goal) { const e = new Error('GOAL_NOT_FOUND'); e.code = 'GOAL_NOT_FOUND'; throw e; }
+  let approvedPlan;
+  try {
+    approvedPlan = assertApprovedPlanRevision(goal);
+  } catch (error) {
+    // A legacy goal remains readable, but no plan-less execution can start.
+    goal.status = 'blocked_plan';
+    goal.stopped_reason = error.code || 'PLAN_APPROVAL_REQUIRED';
+    saveGoal(goal);
+    return goal;
+  }
   if (goal.status === 'running') return goal;
 
+  if (approvedPlan.status === 'approved') {
+    approvedPlan = recordPlanStatus({ id: approvedPlan.id, version: approvedPlan.version, status: 'running' });
+  }
+  ensurePlanState(goal);
   goal.status = 'running';
   goal.started_at = now();
   saveGoal(goal);
@@ -651,11 +731,67 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
       goal.stopped_reason = current?.stopped_reason || 'stopped by operator';
       break;
     }
+    try {
+      approvedPlan = assertApprovedPlanRevision(current);
+    } catch (error) {
+      goal.status = 'blocked_plan';
+      goal.stopped_reason = error.code || 'PLAN_APPROVAL_REQUIRED';
+      break;
+    }
+    const planState = ensurePlanState(goal);
+    const activeStepIndex = approvedPlan.steps.findIndex((step) => !planState.completed_step_ids.includes(step.id));
+    if (activeStepIndex < 0) {
+      const finalChecks = await evaluateAcceptanceAsync(goal, {
+        workspace: goal.workspace,
+        reply: goal.attempts.at(-1)?.reply || '',
+        toolCalls: goal.attempts.flatMap((entry) => entry.tool_calls || []),
+        allowedCommands: goal.commands || [],
+        verify: goal.verify === true,
+        storageApproval: goal.storage_approval === true,
+      });
+      goal.acceptance_checks = finalChecks;
+      if (finalChecks.length > 0 && finalChecks.every((check) => check.status === 'VERIFIED')) {
+        goal.status = 'done';
+        goal.completed_at = now();
+        if (approvedPlan.status === 'running') {
+          recordPlanStatus({ id: approvedPlan.id, version: approvedPlan.version, status: 'done' });
+        }
+      } else {
+        goal.status = 'exhausted';
+        goal.stopped_reason = 'goal acceptance was not verified after all plan steps completed';
+      }
+      break;
+    }
+    const activeStep = approvedPlan.steps[activeStepIndex];
+    if (!activeStep.depends_on.every((dependency) => planState.completed_step_ids.includes(dependency))) {
+      goal.status = 'blocked';
+      goal.stopped_reason = `PLAN_DEPENDENCY_NOT_VERIFIED: ${activeStep.id}`;
+      break;
+    }
+    const stepGoal = {
+      ...goal,
+      objective: activeStep.objective,
+      acceptance: [...activeStep.verify],
+      plan_step: activeStep,
+    };
     if (steps >= budget.max_steps) { goal.status = 'exhausted'; goal.stopped_reason = `step budget reached (${budget.max_steps})`; break; }
     if (Date.now() - started > budget.max_ms) { goal.status = 'exhausted'; goal.stopped_reason = 'time budget reached'; break; }
     if (toolCalls >= budget.max_tool_calls) { goal.status = 'exhausted'; goal.stopped_reason = `tool-call budget reached (${budget.max_tool_calls})`; break; }
 
-    const attempt = { n: steps + 1, at: now(), tool_calls: [], reply: '', checks: [], verdict: 'UNVERIFIED', summary: '' };
+    const attempt = {
+      n: steps + 1,
+      at: now(),
+      plan_id: approvedPlan.id,
+      plan_version: approvedPlan.version,
+      step_id: activeStep.id,
+      step_index: activeStepIndex,
+      tool_calls: [], reply: '', checks: [], verdict: 'UNVERIFIED', summary: '',
+    };
+    const trace = new ExecutionTrace({
+      publish: () => {},
+      planStep: { plan_id: approvedPlan.id, plan_version: approvedPlan.version, step_id: activeStep.id },
+    });
+    attempt.trace_id = trace.id;
 
     // A TEST-ONLY attempt boundary hook.
     //
@@ -677,13 +813,26 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
     // The dispatch is recorded on the attempt with the delegate identity, the
     // process/session id, the model/provider route and the artifacts.
     let dispatched = null;
-    if (isDevelopmentMission(goal)) {
+    if (isDevelopmentMission(stepGoal)) {
+      if (!activeStep.tools.some((tool) => tool.name === 'delegate_create')) {
+        attempt.verdict = 'BLOCKED';
+        attempt.summary = `PLAN_TOOL_NOT_IN_STEP: delegate_create is required for development step ${activeStep.id}`;
+        trace.add('delegation.completed', { ok: false, error: 'PLAN_TOOL_NOT_IN_STEP' });
+        attempt.execution_trace = trace.complete({ status: 'blocked' });
+        appendAttempt(goal, attempt);
+        steps += 1;
+        goal.status = 'blocked';
+        goal.stopped_reason = attempt.summary;
+        saveGoal(goal);
+        break;
+      }
+      trace.add('delegation.started', { step_objective: activeStep.objective });
       // THE RECOVERY CONTEXT. The previous attempt's VERIFIED failures are the
       // only thing that lets a specialist recover rather than repeat: a fresh
       // specialist with the same objective and no knowledge of what failed will
       // fail the same way. The recorded failures are carried UNCHANGED.
       const priorFailures = (goal.attempts || [])
-        .filter((a) => a.verdict === 'NOT_MET')
+        .filter((a) => a.verdict === 'NOT_MET' && a.step_id === activeStep.id)
         .map((a) => ({
           attempt: a.n,
           failed: (a.checks || []).filter((c) => c.status !== 'VERIFIED')
@@ -691,14 +840,20 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
           summary: a.summary,
         }))
         .slice(-3);
-      dispatched = await dispatchDevelopmentMission({
-        objective: goal.objective,
+      dispatched = await (dispatch || dispatchDevelopmentMission)({
+        objective: stepGoal.objective,
         recovery: priorFailures,
-        projectRoot: goal.workspace,
-        acceptance: goal.acceptance,
-        commands: goal.commands || [],
-        operatorAuthenticated: goal.operator_requested === true,
+        projectRoot: stepGoal.workspace,
+        acceptance: stepGoal.acceptance,
+        commands: stepGoal.commands || [],
+        operatorAuthenticated: stepGoal.operator_requested === true,
         timeoutMs: Math.max(60000, Math.min(600000, budget.max_ms - (Date.now() - started))),
+      });
+      trace.add('delegation.completed', {
+        ok: dispatched?.ok === true,
+        error: dispatched?.error ?? null,
+        specialist: dispatched?.delegate?.specialist ?? null,
+        task_id: dispatched?.delegate?.task_id ?? null,
       });
       attempt.dispatch = dispatched?.ok
         ? {
@@ -716,7 +871,8 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
         // claim about work nobody did.
         attempt.verdict = 'NOT_MET';
         attempt.summary = `the mission could not be dispatched: ${dispatched?.error || 'DISPATCH_FAILED'} ${dispatched?.detail || ''}`.trim();
-        goal.attempts.push(attempt);
+        attempt.execution_trace = trace.complete({ status: 'failed' });
+        appendAttempt(goal, attempt);
         steps += 1;
         goal.status = 'exhausted';
         goal.stopped_reason = attempt.summary;
@@ -728,26 +884,28 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
       // The criteria are judged IMMEDIATELY after the dispatch, before a
       // Resident turn is spent. A Resident turn costs 14-126 s on this box and
       // is only worth paying when the mission did not land.
-      const earlyChecks = await evaluateAcceptanceAsync(goal, {
-        workspace: goal.workspace,
+      const earlyChecks = await evaluateAcceptanceAsync(stepGoal, {
+        workspace: stepGoal.workspace,
         reply: String(dispatched.result_text || ''),
         toolCalls: [`delegate:${dispatched.delegate?.specialist || 'unknown'}`],
-        allowedCommands: goal.commands || [],
-        verify: goal.verify === true,
-        storageApproval: goal.storage_approval === true,
+        allowedCommands: stepGoal.commands || [],
+        verify: stepGoal.verify === true,
+        storageApproval: stepGoal.storage_approval === true,
       });
       attempt.checks = earlyChecks;
+      attempt.dispatch_checks = earlyChecks;
       const earlyAllVerified = earlyChecks.length > 0 && earlyChecks.every((c) => c.status === 'VERIFIED');
       if (earlyAllVerified) {
         attempt.verdict = 'MET';
-        attempt.summary = 'the delegated specialist produced a verified result';
-        goal.attempts.push(attempt);
+        attempt.summary = 'the delegated specialist produced a verified step result';
+        attempt.reply = String(dispatched.result_text || '').slice(0, 4000);
+        attempt.execution_trace = trace.complete({ status: 'completed' });
+        appendAttempt(goal, attempt);
         steps += 1;
+        markStepVerified(goal, activeStepIndex, activeStep.id);
         saveGoal(goal);
         if (onProgress) { try { onProgress(goal); } catch { /* progress must never break the loop */ } }
-        goal.status = 'done';
-        goal.completed_at = now();
-        break;
+        continue;
       }
       // Not verified. The failure becomes the next attempt's context, and the
       // Resident is asked to explain or correct it.
@@ -758,11 +916,10 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
         .join('; ').slice(0, 600);
     }
 
-    const message = buildAttemptMessage(goal, attempt, goal.attempts);
+    const message = buildAttemptMessage(stepGoal, attempt, goal.attempts);
 
     let out = null;
     try {
-      const trace = new ExecutionTrace({ publish: () => {} });
       // THE GOAL TURN IS LEAN. The legal capability universe with every
       // description, the device state, the mesh state and the memory prose
       // are irrelevant to a mission: the mission is dispatched to a specialist
@@ -774,6 +931,15 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
       // verified failures.
       out = await handleMessage(message, {
         executionTrace: trace,
+        chat,
+        invoke,
+        legalTools: activeStep.tools.map((tool) => ({ name: tool.name, class: tool.authority_class })),
+        planStep: {
+          plan_id: approvedPlan.id,
+          plan_version: approvedPlan.version,
+          step_id: activeStep.id,
+          tools: activeStep.tools.map((tool) => tool.name),
+        },
         // THE GOAL-SCOPED PROJECTION.
         //
         // A goal turn needs five things: the objective and its constraints,
@@ -809,7 +975,8 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
     } catch (e) {
       attempt.verdict = 'ERROR';
       attempt.summary = `the turn failed: ${String(e?.message || e).slice(0, 200)}`;
-      goal.attempts.push(attempt);
+      attempt.execution_trace = trace.complete({ status: 'failed' });
+      appendAttempt(goal, attempt);
       steps += 1;
       saveGoal(goal);
       continue;
@@ -827,7 +994,8 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
         : `the engine was not available (${failureKind}); the goal waited for it`;
       attempt.deferred_at = now();
       attempt.pending_id = out?.failure?.pending_id ?? out?.pending_id ?? null;
-      goal.attempts.push(attempt);
+      attempt.execution_trace = out?.execution_trace || trace.complete({ status: 'completed-with-failure' });
+      appendAttempt(goal, attempt);
       saveGoal(goal);
       if (onProgress) { try { onProgress(goal); } catch { /* progress must never break the loop */ } }
       if (defers > (budget.max_defers ?? 12)) {
@@ -858,16 +1026,17 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
       }
       : null;
     const evs = out?.execution_trace?.events || [];
+    attempt.execution_trace = out?.execution_trace || trace.complete({ status: 'completed' });
     attempt.tool_calls = evs.filter((e) => e.kind === 'tool.execution.started').map((e) => e.data?.tool).filter(Boolean);
     toolCalls += attempt.tool_calls.length;
 
-    const checks = await evaluateAcceptanceAsync(goal, {
-      workspace: goal.workspace,
+    const checks = await evaluateAcceptanceAsync(stepGoal, {
+      workspace: stepGoal.workspace,
       reply: attempt.reply,
       toolCalls: attempt.tool_calls,
-      allowedCommands: goal.commands || [],
-      verify: goal.verify === true,
-      storageApproval: goal.storage_approval === true,
+      allowedCommands: stepGoal.commands || [],
+      verify: stepGoal.verify === true,
+      storageApproval: stepGoal.storage_approval === true,
     });
     attempt.checks = checks;
     const allVerified = checks.length > 0 && checks.every((c) => c.status === 'VERIFIED');
@@ -876,14 +1045,14 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
     attempt.summary = allVerified
       ? 'every criterion verified'
       : checks.filter((c) => c.status !== 'VERIFIED').map((c) => `${c.criterion} -> ${c.status}: ${c.detail}`).join('; ').slice(0, 400);
-    goal.attempts.push(attempt);
+    appendAttempt(goal, attempt);
     steps += 1;
+    if (allVerified) markStepVerified(goal, activeStepIndex, activeStep.id);
     saveGoal(goal);
     if (onProgress) { try { onProgress(goal); } catch { /* progress must never break the loop */ } }
-
-    if (allVerified) { goal.status = 'done'; goal.completed_at = now(); break; }
   }
 
+  if (goal.status !== 'done') markPlanBlocked(goal.plan_binding);
   goal.finished_at = now();
   goal.duration_ms = Date.now() - started;
   goal.tool_calls = toolCalls;
@@ -895,6 +1064,7 @@ export async function runGoal(goalId, { onProgress = null } = {}) {
 export function startGoal(goalId) {
   const goal = getGoal(goalId);
   if (!goal) { const e = new Error('GOAL_NOT_FOUND'); e.code = 'GOAL_NOT_FOUND'; throw e; }
+  assertApprovedPlanRevision(goal);
   if (goal.status === 'running') return goal;
   // fire and forget: the loop is bounded and every attempt is on the ledger
   setTimeout(() => { runGoal(goalId).catch(() => { /* the goal's own state records the failure */ }); }, 10);

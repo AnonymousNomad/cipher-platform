@@ -2,8 +2,8 @@
 **The one document. If you read nothing else, read this.**
 
 **Owner:** `minimax` (Worker Mesh, `pc-manager` ACTIVE since operator transfer 2026-11-24)
-**Repo:** `E:\pc-manager` . branch `feature/plum-circuit-r5-hands` . HEAD `47a49a3`
-**Goal:** `tg_ouc0mezw4bmwvelv3t` - build the Cipher platform until the foyer is operational.
+**Repo:** `E:\pc-manager` . branch `feature/plum-circuit-r5-hands` . HEAD `cf5d745bd7a3cf4528491382e998f27a6d1feda1`
+**Goal:** `tg_x0kewx80fimwy7z0np` - build Cipher into nomad's complete local sovereign engineering system. Retain this goal and its history; no replacement goal is needed.
 
 > **Why this document exists.** The project spans ~15 directories across three drives, four
 > workers, and three separate model hosts. Three sessions have each rediscovered parts of
@@ -62,7 +62,7 @@ scripts/        capture-truth-layer-ui.mjs  <- the capture harness
 artifacts/      capture evidence (untracked by design)
 ```
 
-### 2.2 The engine (the brain) - **OWNED BY glm-zcode, NOT MUTABLE BY US**
+### 2.2 The engine (the brain) - **ASSIGNED TO minimax BY nomad; LEDGER RECONCILIATION STILL REQUIRED BEFORE SOURCE EDITS**
 ```
 E:\covert-engine-r7\covert-engine.exe          CERTIFIED r7, 747,008 B
 E:\covert-engine-r7\llama.dll
@@ -208,24 +208,24 @@ engine independently reported `ttft_ms=9798`. They agree.
 
 ---
 
-## 4. GIT STATE (all committed; tree clean except untracked evidence)
+## 4. GIT STATE (2026-11-28 update)
 
-```
-47a49a3  presence: heartbeat for conversation, orb for task, nothing for idle
-4ce9860  ui v2: a face that cannot lie, a fluid vocabulary, and the DSH surface
-f879e2e  docs: reverified gap analysis + build order
-33aeaec  tests: replace two false REDs with the real contract, report NOT_TESTED honestly
-b88b074  truth layer: one honest record of whether the model is actually working
-7eca69b  platform: land prior-lane work at takeover
-1001379  retire ui: drop nextgen-desktop staging copy
-6b86396  delegation: dsh specialist route (DS-41)   <- prior HEAD
-```
-**Rules:** stage by explicit path, never `git add -A`/`git add .` . 17 worktrees - preserve
-all . no remotes . no reset/clean/stash . the retirement stays a separate bisectable commit.
+Current HEAD is `cf5d745bd7a3cf4528491382e998f27a6d1feda1` on
+`feature/plum-circuit-r5-hands`. The working tree contains the uncommitted PLAN MODE
+implementation and the model/runtime-truth slice plus tests and evidence. No commit
+has been created by this session and no Git index mutation was made.
+
+**Rules:** preserve all 17 worktrees and every dirty/untracked artifact. Stage explicit
+paths only when nomad asks; never `git add -A`/`git add .`, reset, clean, stash, or
+history rewrite. The prior commits and retirement history remain intact.
 
 ---
 
-## 5. THE MESH OWNERSHIP MAP (from the live ledger, 2026-11-26)
+## 5. HISTORICAL MESH OWNERSHIP MAP (ledger snapshot, 2026-11-26)
+
+> Superseded for the whole Cipher platform by nomad's 2026-11-28 explicit assignment
+> of architecture, Covert Engine, harness, models, runtime, DSH and verification to
+> minimax. The entries below are retained only as history and are not a handoff rule.
 
 **minimax (us):** pc-manager . cipher-programmed-intelligence . nomadic-labs-cloudflare-preview .
 workstation-storage-cleanup . PARKED: project-overwatch, nomadic-creed-founding-unity, NomadicCreedGodotRPG
@@ -238,10 +238,13 @@ control-plane-resource-admission-telemetry . COMPLETED: covert-engine-r1-vision
 **chatgpt:** sightline-sitka-creek-qa . **dsh:** NomadicCreedUnityFanRPG, nomadic-creed-assets .
 **deepseek:** aide-sovereign-workbench (PARKED)
 
-**-> Every `covert-engine*` lane and `covert-nightshift-integration` belongs to glm-zcode.
-We consume them; we do not mutate them.** The Covert Coder IDE is therefore NOT ours to
-edit - the bridge (`src/covert/veritas-bridge.mjs`) is the contract surface, and it is
-read-only by design.
+**Current operator directive (2026-11-28):** the entire Cipher platform, including
+`covert-engine*`, runtime, harness and models, belongs to minimax. Do not hand it off.
+The live Mesh ledger still shows the historical glm-zcode entries above, so reconcile
+those entries with the operator-script backup/hash/staged-write/atomic-move/audit/receipt
+pattern before source mutation. Covert Coder remains an independent workstation; Cipher
+connects through controlled contracts such as `src/covert/veritas-bridge.mjs` rather than
+rebuilding or absorbing it.
 
 ---
 
@@ -311,13 +314,17 @@ read-only by design.
 | Thing | State | Evidence |
 |---|---|---|
 | Truth layer | **VERIFIED** 15/15 + live | `b88b074`, `artifacts/live-turn-verification.json` |
+| PLAN MODE | **VERIFIED live** immutable approval, ordered steps, exact writes, receipts, six captures | `artifacts/plan-mode-live-20261127-170828/report.json` |
+| Model/runtime truth | **VERIFIED** registry, streamed identity, fail-closed selection | `artifacts/model-runtime-truth-20261128.json` |
 | Presence morph (heart / orb / silence) | **VERIFIED as pixels** | `artifacts/presence-modes-20261126-v3/` |
 | Capability chip + live spokes | **VERIFIED** (renders; ring data from live routes) | `47a49a3`, `src/ui/desktop/chip.js` |
-| DSH surface (route + harness gates + consult) | **VERIFIED** | `artifacts/chip-command-center-20261126/dsh-surface.png` |
+| DSH Direction-B | **VERIFIED live + browser** `DSH_LIVE_OK`, no console errors | `artifacts/dsh-integration-20261128.json` |
+| L3 goal recovery | **VERIFIED 3/3 focused and in the complete suite** | `artifacts/l3-s8-fixture-repair-20261128.json` |
+| Prefix-cache measurement | **VERIFIED** R7 no reuse; thinking identical-turn only | `artifacts/prefix-cache-measurement-2026-11-28T23-55-08-481Z-rescored.json` |
 | Same-device silent session | **VERIFIED** | `tests/http-same-device-bootstrap.test.mjs` 11/11 |
 | Certified engine load (isolated) | **VERIFIED** | READY, model_loaded=true, build r7 |
-| Suite | 433 tests / 424 pass / 3 fail / 6 skipped | the 3 need the engine on 8788 |
-| Corruption gate | 12/15 clean; 3 dirty = exact pre-existing baseline | `artifacts/corruption-gate-truth-layer-20261126.json` |
+| Latest full suite | **532 tests / 527 pass / 0 fail / 5 skipped** | `artifacts/full-suite-post-l3-cache-20261128.json`; exact 441-file source manifest included |
+| Cache-harness contracts | **VERIFIED** 11/11 | `tests/prefix-cache-probe.test.mjs` |
 
 ---
 
@@ -336,19 +343,37 @@ has no cache fields; the flight recorder reports *"not enabled in the LFM3 in-pr
 **Production has no prompt cache at all - not a disabled one.** `--state-store` would be a no-op.
 Also VERIFIED: the system prompt is **byte-stable** (persisted profile + static seed), so it is
 not what kills the LCP - the growing chat suffix is.
-**-> The port belongs to the `covert-engine` lane (glm-zcode), not this repo.**
+**Ownership update (2026-11-28):** minimax owns the engine work under nomad's explicit
+whole-platform directive. The live measurement below is complete; any growing-prefix
+source port still requires stale-ledger reconciliation, a separate plan, recertification,
+and RED-before/GREEN-after evidence.
+
+**Live measurement (2026-11-28, identical LFM2 distill, CPU ctx 4096):**
+R7 reported `enabled:false` and 0 reused tokens on identical and growing turns.
+The thinking-tree build restored 2,560/2,653 tokens (96.5%) on the identical turn,
+then reported 0 on the growing-suffix turn. This proves whole-prompt identity reuse,
+not growing-prefix reuse. The 9.55x cold/warm wall ratio is descriptive only.
+Raw-preserving corrected report:
+`artifacts/prefix-cache-measurement-2026-11-28T23-55-08-481Z-rescored.json`.
+The original report and correction provenance are retained; no second model run was
+needed after fixing the probe's `engine.state` normalization.
 
 ---
 
 ## 10. THE BUILD ORDER (from the reverified gap analysis)
 
-1. **PLAN MODE** - `src/plan/`: a plan object (objective, steps, the tools each step will call with its Authority class, risks, rollback), persisted in `CIPHER_HOME`, rendered as an **approve / modify / reject card**. "approved, go" runs step-wise with the trace citing plan-step ids.
-   **This one feature delivers:** the operator's "get the plan approved, then work autonomously" . Muse's Sentinel . "audit of what it *plans* to do" . the WORK cockpit's `WAITING FOR YOU` card . clean receipts for every later gate.
-2. **WORK cockpit anatomy** - the shell is fixed but it is still a section table, not Surface B (mission rail, objective, timeline, engine pulse, approval gate, memory substrate).
-3. **DSH consult contract + leviathan** - write the contract (request/response, budget, transcript location) before the tab. The tab should be a real DSH workbench, **not a clone and not a mockup**.
-4. **Coding levers for a <=4B brain** - A01 repo-symbol graph, A02 typed tool calls, A03 finish gate, A09 LSP/DAP. These raise what a small model can reliably do on your hardware.
-5. **Edge companion** - the Ask Cipher extension as a **paired node** (page context, selection, screenshot under the same authority tiers).
-6. **Fault-turn lesson queue** - failure turns feed `memory-lessons.mjs` (failure-only, admission-gated, never a per-turn model call).
+1. **DONE - PLAN MODE:** immutable `cipher.plan/1` approval, ordered execution,
+   plan-bound traces/receipts and WORK approval UI are live-verified.
+2. **DONE - DSH Direction-B:** DS-41 reaches the existing configured provider,
+   the DSH tab polls the real task and renders the result. Direction-A/MCP remains open.
+3. **DONE - full verification:** 532 tests / 527 pass / 0 fail / 5 skipped, with an
+   exact 441-file source/test content manifest and verified MODEL-lease cleanup.
+4. **NEXT - governed capability contracts:** Covert IDE remains independent; connect
+   controlled interfaces, then Direction-A/MCP and the plugin/workflow/skill loop.
+5. **NEXT - growing-prefix cache design:** current evidence proves identical-turn restore
+   only. Reconcile engine ledger authority before any source plan or edit.
+6. **NEXT - real-project acceptance:** prove plan -> delegate -> execute -> verify ->
+   ship -> remember with restart/resume and resource cleanup, not a smoke test.
 
 ---
 
@@ -357,10 +382,12 @@ not what kills the LCP - the growing chat suffix is.
 | # | Item | Why only you |
 |---|---|---|
 | 1 | **Edge extension id** - load `C:\NomadicLabs\droid-crew\deliveries\20261121\build-1-browser-extension\` unpacked in Edge, read its id from `edge://extensions`, then set `CIPHER_SILENT_ORIGINS` | The id is non-guessable and the extension is **not loaded** |
-| 2 | **Production 8741 cutover** - the daemon on 8741 is the OLD build with the OLD home `E:\CipherHome` | Cutover is operator-only |
-| 3 | **Prefix-cache port** - open it as a `covert-engine` project? (different lane, different gates, re-certification) | It's glm-zcode's lane, not ours |
-| 4 | **DSH consult** - a live consult makes a **paid provider call** | Paid calls are unauthorized by default |
-| 5 | **Plan mode vs DSH advisor first** | Your call on order |
+| 2 | **Production 8741/8788 cutover** | Production restart, model swap and deployment remain operator-only major changes |
+
+**No operator decision is needed for the existing goal, PLAN MODE order, the completed
+DSH consult, or the completed cache measurement.** DSH used only the existing configured
+provider. Engine-source work is assigned to minimax, with stale-ledger reconciliation and
+recertification required before mutation; no handoff is pending.
 
 ---
 
@@ -368,10 +395,10 @@ not what kills the LCP - the growing chat suffix is.
 
 ```powershell
 # Isolated daemon + the certified engine, scratch home, production untouched.
-$env:CIPHER_HOME='E:\CipherScratch\live-8799'
+$env:CIPHER_HOME='L:\CipherScratch\live-8799'
 $env:CIPHER_PORT='8799'
 $env:COVERT_HOST='127.0.0.1'; $env:COVERT_PORT='8798'
-$env:COVERT_TOKEN_FILE='E:\CipherScratch\live-8799\engine-token'
+$env:COVERT_TOKEN_FILE='L:\CipherScratch\live-8799\engine-token'
 $env:COVERT_ENGINE_EXE='E:\covert-engine-r7\covert-engine.exe'
 $env:COVERT_ENGINE_MODEL='E:\models\gemma4-e4b\gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf'
 $env:COVERT_ENGINE_LLAMA_DLL='E:\covert-engine-r7\llama.dll'
@@ -385,8 +412,10 @@ node scripts/capture-truth-layer-ui.mjs http://127.0.0.1:8799 E:\pc-manager\arti
 node --test "tests/**/*.test.mjs"
 node scripts/corruption-gate.mjs --out artifacts\gate.json <files...>
 ```
-**The three suite failures need the engine on 8788** (the standard port the tests hardcode).
-Run the engine there when you want a fully green suite.
+**Live-suite rule:** the L3 live case uses the existing engine on 8788. Request a MODEL
+lease before the suite; never start, restart, kill, or reconfigure the production engine
+merely to manufacture a green run. The latest complete run used the pre-existing engine
+and finished 532 / 527 / 0 / 5 with the lease released afterward.
 
 **Authority check before any mutation:**
 `assignment_check(project='pc-manager', mode='mutate')` -> must be `ALLOWED`.
@@ -395,15 +424,30 @@ Run the engine there when you want a fully green suite.
 
 ## 13. THE STARTING BRIEF FOR THE NEXT SESSION
 
-> Continue `E:\pc-manager` (Cipher platform; Worker Mesh owner `minimax`; branch
-> `feature/plum-circuit-r5-hands`; HEAD `47a49a3`).
-> **Read `docs/CIPHER_MASTER_HANDOFF_20261126.md` FIRST** - it indexes every component,
-> every law, every open item.
-> Next build: **PLAN MODE** (`src/plan/`) - plan-of-record + approve/modify/reject card
-> + step-wise execution citing plan-step ids, plus the WORK cockpit approval card.
-> Operator authorised loading the live engine on an isolated port with a scratch
-> `CIPHER_HOME`; production 8741 and `E:\CipherHome` stay untouched.
-> Covert Coder IDE is **glm-zcode's lane** - consume through contracts, never mutate.
+> Continue `E:\pc-manager` (Cipher platform; owner `minimax`; branch
+> `feature/plum-circuit-r5-hands`; HEAD `cf5d745`).
+> **Read `docs/CIPHER_MASTER_HANDOFF_20261126.md` FIRST**, then
+> `docs/MODEL_RUNTIME_AUDIT_20261128.md` and
+> `docs/superpowers/plans/2026-11-28-model-runtime-truth.md`.
+> PLAN MODE is implemented and live-verified at
+> `artifacts/plan-mode-live-20261127-170828/report.json`.
+> The model-truth slice adds a canonical registry, exact hash-gated activation,
+> Cipher-owned persistent identity records, and fail-closed profile selection.
+> **Ownership correction (nomad, 2026-11-28):** minimax owns the ENTIRE Cipher
+> platform, including Covert Engine, harness, models, runtime, DSH and verification.
+> Do not hand engine work to another worker. Keep production isolated until evidence
+> supports a major change, then recertify and report exact results.
+> The latest complete suite is green at 532 tests / 527 pass / 0 fail / 5 skipped:
+> `artifacts/full-suite-post-l3-cache-20261128.json` with exact source manifest.
+> DSH Direction-B is live: `artifacts/dsh-live-consult-2026-11-28T21-02-24-411Z.json`
+> and `artifacts/dsh-ui-live-2026-11-28T21-53-32-554Z.png` prove the real consult
+> and rendered result with no console errors and clean shutdown.
+> The L3 fixture root cause and repair are in `artifacts/l3-s8-fixture-repair-20261128.json`.
+> Cache measurement proves R7 no-reuse and thinking-tree identical-turn restore only:
+> `artifacts/prefix-cache-measurement-2026-11-28T23-55-08-481Z-rescored.json`.
+> Next: Covert controlled contracts and Direction-A/MCP, growing-prefix design after
+> engine-ledger reconciliation, suitable DeepSeek/GLM qualification, then a real project
+> through plan -> delegate -> execute -> verify -> ship -> remember.
 
 ---
 

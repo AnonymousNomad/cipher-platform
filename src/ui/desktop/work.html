@@ -4,16 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>CIPHER / WORK - RESOURCES</title>
+<title>CIPHER / WORK - COMMAND CENTRE</title>
 <link rel="icon" type="image/png" href="/assets/icon-256.png">
 <link rel="stylesheet" href="/desktop/design-work-ui.css">
+<link rel="stylesheet" href="/desktop/design-command-centre.css">
 <style>
+/* The retained RECORD stack's own styles, carried over from the previous
+   work.html unchanged in effect. The record state is preserved, not replaced. */
 .lx-nav{display:flex;align-items:center;gap:2px;margin-left:8px}
 .lx-nav a{position:relative;display:inline-flex;align-items:baseline;gap:6px;padding:6px 10px;font:8.5px var(--mono);letter-spacing:.14em;color:var(--muted);text-decoration:none}
 .lx-nav a i{font-style:normal;color:var(--faint);font-size:7.5px}
 .lx-nav a:hover{color:var(--ice)}
-.lx-nav a[aria-current="page"]{color:#f0feff}
-.lx-nav a[aria-current="page"]::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:1px;background:var(--arctic);box-shadow:0 0 8px rgb(127,212,230)}
+.lx-nav a[aria-current='page']{color:#f0feff}
+.lx-nav a[aria-current='page']::after{content:'';position:absolute;left:8px;right:8px;bottom:-1px;height:1px;background:var(--arctic);box-shadow:0 0 8px rgb(127,212,230)}
 .lx-full{min-height:100vh}
 .lx-sec{border:1px solid var(--line);background:linear-gradient(180deg,rgba(8,25,38,.82),rgba(4,14,23,.92));margin-bottom:8px}
 .lx-sec-h{display:flex;align-items:baseline;gap:7px;padding:7px 10px;border-bottom:1px solid var(--line-soft)}
@@ -49,6 +52,14 @@
 </style>
 </head>
 <body>
+<!-- THE STATE SWITCH. The radio inputs MUST be siblings BEFORE .app: the
+     CSS-only switch reaches the views through the sibling combinator, so a
+     radio placed inside .app cannot select them. The approved command centre
+     is a TWO-state pair - 01 RUN and 02 RESOURCES - and the product's
+     retained section stack survives as a subordinate 03 RECORD state. -->
+<input class="cc-state-input" type="radio" name="cipher-work-state" id="tab-run" data-state="run" checked>
+<input class="cc-state-input" type="radio" name="cipher-work-state" id="tab-res" data-state="resources">
+<input class="cc-state-input" type="radio" name="cipher-work-state" id="tab-record" data-state="record">
 <!-- THE APP SHELL. Without this wrapper the height:100vh grid never applies
      and the surface collapses to a short scrollable strip at the top of an
      otherwise empty screen. -->
@@ -62,17 +73,276 @@
   <nav class="lx-nav" aria-label="Surfaces">
     <a href="/desktop/index.html"><i>01</i>CHAT</a>
     <a href="/desktop/work.html" aria-current="page"><i>02</i>WORK</a>
+    <a href="/desktop/cloud.html"><i>03</i>CLOUD</a>
+  </nav>
+  <div class="sep"></div>
+  <nav class="tabs state-switch" aria-label="Command centre state">
+    <label class="tab tab-run" for="tab-run"><i>01</i>RUN</label>
+    <label class="tab tab-res" for="tab-res"><i>02</i>RESOURCES</label>
+    <label class="tab tab-record" for="tab-record"><i>03</i>RECORD</label>
   </nav>
   <div class="topright">
-    <span class="eng" id="eng"><span class="dot"></span><b id="eng-text">CHECKING</b></span>
+    <span class="eng na" id="eng"><span class="dot"></span><b id="eng-text">READING /api/engine</b></span>
     <div class="operator"><span class="op-dot">G</span>OPERATOR</div>
   </div>
 </header>
 <div class="subbar">
-  <div class="crumbs"><span>CIPHER FIELD UNIT</span><i>/</i><b>MEMORY</b><i>/</i><span id="home-out">E:\CipherHome</span></div>
+  <div class="crumbs"><span>CIPHER FIELD UNIT</span><i>/</i><b>WORK</b><i>/</i><span id="home-out" data-route="/api/status">READING /api/status</span></div>
   <div class="submeta"><span>CAPTURED <b id="cap-at">-</b></span><span>REFRESH <b>5 S</b></span><span>LOOPBACK <b>ONLY</b></span></div>
 </div>
-<main class="lx-main">
+<main class="cc-main">
+
+<!-- ======================= THE RUN STATE ======================= -->
+<section class="runview" id="cc-run" aria-label="RUN state">
+
+  <!-- LEFT: THE MISSION RAIL -->
+  <aside class="missions" id="cc-mission-rail" data-route="/api/goals" aria-label="Missions">
+    <div class="rail-h"><span>MISSION</span><span class="add" aria-hidden="true">+</span></div>
+    <div class="cc-mission-list" id="cc-mission-list">
+      <div class="cc-empty">READING /api/goals</div>
+    </div>
+    <div class="rail-sect">
+      <div class="rail-h"><span>ACTIVITY</span><span id="cc-activity-count">-</span></div>
+      <div class="cc-activity" id="cc-activity">
+        <div class="cc-empty">READING /api/events</div>
+      </div>
+    </div>
+    <div class="rail-sect">
+      <div class="rail-h"><span>CURRENT</span></div>
+      <div class="mini-card" id="cc-current-card">
+        <div class="mc-h"><span>STEP</span><b id="cc-current-step">-</b></div>
+        <div class="mc-v"><b id="cc-current-count">-</b><span>STEPS</span></div>
+        <div class="mc-r"><span>ELAPSED</span><b id="cc-current-elapsed">-</b></div>
+        <div class="mc-r"><span>STOPS</span><b id="cc-current-stops">-</b></div>
+      </div>
+    </div>
+    <div class="rail-foot" id="cc-rail-foot">SOURCE /api/goals</div>
+  </aside>
+
+  <!-- CENTRE: OBJECTIVE, GATE LADDER, TIMELINE -->
+  <div class="runmain">
+    <div class="objective" id="cc-objective" data-route="/api/plan/current">
+      <div class="obj-h">
+        <span class="eyebrow">OBJECTIVE</span>
+        <span class="tag dim" id="cc-plan-state">READING</span>
+        <span class="timer"><span>ELAPSED</span><b id="cc-elapsed">-</b></span>
+      </div>
+      <h1 id="cc-objective-text">READING THE PLAN OF RECORD</h1>
+      <div class="obj-meta">
+        <span>GOAL<b id="cc-goal-id">-</b></span>
+        <span>WORKSPACE<b id="cc-workspace">-</b></span>
+        <span>PLAN<b id="cc-plan-id">-</b></span>
+        <span>SOURCE<b id="cc-plan-source">/api/plan/current</b></span>
+      </div>
+      <div class="obj-actions">
+        <button class="wbtn" type="button" disabled title="No pause route is bound in this surface">PAUSE</button>
+        <button class="wbtn danger" type="button" disabled title="No stop control is bound in this surface">STOP</button>
+        <span class="note" id="cc-objective-note">READING /api/plan/current</span>
+      </div>
+    </div>
+
+    <div class="steps" id="cc-gates" data-route="/api/plan/current" aria-label="Gate ladder"><div class="cc-empty">READING /api/plan/current</div></div>
+    <div class="cc-gate-caption" id="cc-gate-caption">GATE LADDER - PROFILE MEASURE PATCH TEST VERIFY REPORT - A GATE WITH NO NAMED RECORDED STEP IS NOT_EVALUATED</div>
+
+    <section class="trace" id="cc-timeline" data-route="/api/events" aria-label="Thinking and execution">
+      <div class="trace-h">
+        <span class="t">THINKING AND EXECUTION</span>
+        <span class="m" id="cc-timeline-count">READING</span>
+        <div class="filters"><span class="on">ALL</span><span>TOOL</span><span>GATE</span></div>
+      </div>
+      <div class="trace-list" id="cc-trace-list">
+        <div class="cc-empty">READING /api/events</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- RIGHT: THE INSTRUMENT SEAT -->
+  <aside class="instruments" aria-label="Instruments">
+    <section class="pan pulse" id="cc-engine-pulse" data-route="/api/engine">
+      <div class="pan-h"><span class="n">01</span><span class="t">ENGINE PULSE</span><span class="m" id="cc-pulse-state">READING</span></div>
+      <div class="pan-b">
+        <div class="pulse-top">
+          <div class="big"><b id="cc-pulse-big">-</b><span id="cc-pulse-label">ENGINE STATE</span></div>
+          <div class="big alt"><b id="cc-pulse-alt">-</b><span id="cc-pulse-alt-label">BUILD GATE</span></div>
+        </div>
+        <svg class="ecg" id="cc-ecg" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true">
+          <path class="grid" d="M0 16H300M0 32H300M0 48H300"></path>
+          <path class="base" d="M0 32H300"></path>
+        </svg>
+        <div class="pulse-rows" id="cc-pulse-rows"></div>
+        <div class="src">FLAT BASELINE - NO HEARTBEAT SAMPLES ARE RECORDED BY /api/engine</div>
+      </div>
+    </section>
+
+    <section class="pan model-card" id="cc-model-identity" data-route="/api/models">
+      <div class="pan-h"><span class="n">02</span><span class="t">MODEL IDENTITY</span><span class="m" id="cc-model-state">READING</span></div>
+      <div class="pan-b">
+        <div class="chip"><div class="die"><span>MODEL</span><b id="cc-chip-name">-</b><i></i></div></div>
+        <div class="mc-info">
+          <div class="name" id="cc-model-name">READING /api/models</div>
+          <div class="sub" id="cc-model-sub">ROSTER /api/models - BINDING /api/engine</div>
+          <div class="rows" id="cc-model-rows"></div>
+          <div class="file" id="cc-model-file">-</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pan metrics" id="cc-live-metrics" data-route="/api/workshop/telemetry">
+      <div class="pan-h"><span class="n">03</span><span class="t">LIVE METRICS</span><span class="m" id="cc-metrics-state">READING</span></div>
+      <div class="pan-b">
+        <svg class="spark" id="cc-spark" viewBox="0 0 300 36" preserveAspectRatio="none" aria-hidden="true">
+          <path class="base" d="M0 18H300"></path>
+        </svg>
+        <div class="metric-row"><span>CPU LOAD</span><b id="cc-m-cpu">-</b></div>
+        <div class="metric-row"><span>RAM USED</span><b id="cc-m-ram">-</b></div>
+        <div class="metric-row"><span>DISK USED</span><b id="cc-m-disk">-</b></div>
+        <div class="metric-row"><span>NETWORK</span><b id="cc-m-net">-</b></div>
+        <div class="metric-row"><span>GPU</span><b id="cc-m-gpu">-</b></div>
+        <div class="src">ONE SAMPLE - NO SERIES IS RECORDED, SO THE SPARK IS A FLAT LINE</div>
+      </div>
+    </section>
+
+    <section class="pan approval-card" id="cc-approval" data-route="/api/pending">
+      <div class="pan-h"><span class="n">04</span><span class="t">APPROVAL</span><span class="m" id="cc-approval-state">READING</span></div>
+      <div class="pan-b">
+        <p class="ap-obj" id="cc-approval-obj">READING /api/pending</p>
+        <div class="ap-path" id="cc-approval-path">-</div>
+        <p class="ap-why" id="cc-approval-why">-</p>
+        <div class="ap-acts"><label class="wbtn" for="tab-record">OPEN IN RECORD</label></div>
+        <div class="ap-foot" id="cc-approval-foot">SOURCE /api/pending - THE DECISION IS TAKEN IN THE RECORD STATE</div>
+      </div>
+    </section>
+
+    <section class="pan memory" id="cc-memory" data-route="/api/memory">
+      <div class="pan-h"><span class="n">05</span><span class="t">MEMORY SUBSTRATE</span><span class="m" id="cc-memory-state">READING</span></div>
+      <div class="pan-b">
+        <div class="mem-top"><b id="cc-memory-count">-</b><span>LONG-TERM MEMORY NODES</span></div>
+        <div class="mem-grid" id="cc-memory-grid"></div>
+        <svg class="constel" id="cc-constel" viewBox="0 0 280 46" aria-hidden="true"></svg>
+        <div class="src">NODES PLOTTED FROM RECORD IDS - POSITIONS ARE NOT A MEASUREMENT</div>
+      </div>
+    </section>
+  </aside>
+
+</section>
+
+<!-- ======================= THE RESOURCES STATE ======================= -->
+<section class="resview" id="cc-res" aria-label="RESOURCES state">
+  <div class="reshead">
+    <div>
+      <div class="eyebrow">RESOURCES</div>
+      <h1>Resources</h1>
+      <p class="rsub">Everything Cipher PC is the platform sees - models, the agent loop, host, storage, memory, processes, egress. No panel invents a reading.</p>
+    </div>
+    <div class="res-acts">
+      <span class="src" id="cc-snapshot-at">SNAPSHOT -</span>
+      <button class="wbtn" type="button" id="cc-probe-now">PROBE NOW</button>
+    </div>
+  </div>
+
+  <div class="summary" id="cc-metrics-strip" aria-label="Host summary">
+    <div class="sum-cell"><span class="k">CPU LOAD</span><b id="cc-s-cpu">-</b><span class="s" id="cc-s-cpu-s">READING</span></div>
+    <div class="sum-cell"><span class="k">RAM USED</span><b id="cc-s-ram">-</b><span class="s" id="cc-s-ram-s">READING</span></div>
+    <div class="sum-cell"><span class="k">DISK USED</span><b id="cc-s-disk">-</b><span class="s" id="cc-s-disk-s">READING</span></div>
+    <div class="sum-cell"><span class="k">GPU</span><b id="cc-s-gpu">-</b><span class="s" id="cc-s-gpu-s">READING</span></div>
+    <div class="sum-cell"><span class="k">NETWORK</span><b id="cc-s-net">-</b><span class="s" id="cc-s-net-s">READING</span></div>
+    <div class="sum-cell"><span class="k">DELEGATION</span><b id="cc-s-delegation">-</b><span class="s" id="cc-s-delegation-s">READING</span></div>
+  </div>
+
+  <div class="grid3">
+    <section class="pan rp" id="rc-engine" data-route="/api/engine">
+      <div class="pan-h"><span class="n">01</span><span class="t">ENGINE</span><span class="m" id="rc-engine-state">READING</span></div>
+      <div class="pan-b">
+        <div class="lead"><b id="rc-engine-lead">-</b><span id="rc-engine-sub">ENGINE STATE</span><span class="tag dim" id="rc-engine-tag">READING</span></div>
+        <dl class="kv" id="rc-engine-kv"></dl>
+        <div class="unavail" id="rc-engine-unavail" hidden><div class="u1"><span>UNAVAILABLE</span><b>-</b></div><p>-</p></div>
+        <div class="cc-src">SOURCE /api/engine</div>
+      </div>
+    </section>
+
+    <section class="pan rp" id="rc-roster" data-route="/api/models">
+      <div class="pan-h"><span class="n">02</span><span class="t">MODEL ROSTER</span><span class="m" id="rc-roster-state">READING</span></div>
+      <div class="pan-b">
+        <div class="lead"><b id="rc-roster-lead">-</b><span>CONFIGURED TIERS</span><span class="tag dim" id="rc-roster-tag">READING</span></div>
+        <div id="rc-roster-list"></div>
+        <div class="cc-src">SOURCE /api/models - PRESENCE IS A DISK FACT, NOT A RUNNING TIER</div>
+      </div>
+    </section>
+
+    <section class="pan rp" id="rc-claw" data-route="/api/delegation">
+      <div class="pan-h"><span class="n">03</span><span class="t">CIPHER CLAW</span><span class="m" id="rc-claw-state">READING</span></div>
+      <div class="pan-b">
+        <div class="lead"><b id="rc-claw-lead">-</b><span>BROKER AVAILABILITY</span><span class="tag dim" id="rc-claw-tag">READING</span></div>
+        <dl class="kv" id="rc-claw-kv"></dl>
+        <div class="cc-src">SOURCE /api/delegation</div>
+      </div>
+    </section>
+
+    <section class="pan rp" id="rc-host" data-route="/api/workshop/telemetry">
+      <div class="pan-h"><span class="n">04</span><span class="t">HOST</span><span class="m" id="rc-host-state">READING</span></div>
+      <div class="pan-b">
+        <div class="lead"><b id="rc-host-lead">-</b><span>TELEMETRY SAMPLE</span><span class="tag dim" id="rc-host-tag">READING</span></div>
+        <div id="rc-host-gauges"></div>
+        <dl class="kv" id="rc-host-kv"></dl>
+        <div class="cc-src">SOURCE /api/workshop/telemetry - A SIGNAL THAT COULD NOT BE READ IS LABELLED, NEVER ZEROED</div>
+      </div>
+    </section>
+
+    <section class="pan rp" id="rc-storage" data-route="/api/workshop/project-status">
+      <div class="pan-h"><span class="n">05</span><span class="t">STORAGE</span><span class="m" id="rc-storage-state">READING</span></div>
+      <div class="pan-b">
+        <div class="lead"><b id="rc-storage-lead">-</b><span>COMMISSIONED PROJECTS</span><span class="tag dim" id="rc-storage-tag">READING</span></div>
+        <dl class="kv" id="rc-storage-kv"></dl>
+        <div id="rc-storage-list"></div>
+        <div class="cc-src">SOURCE /api/workshop/project-status</div>
+      </div>
+    </section>
+
+    <section class="pan rp" id="rc-memory" data-route="/api/memory">
+      <div class="pan-h"><span class="n">06</span><span class="t">MEMORY SUBSTRATE</span><span class="m" id="rc-memory-state">READING</span></div>
+      <div class="pan-b">
+        <div class="lead"><b id="rc-memory-lead">-</b><span>LONG-TERM MEMORY NODES</span><span class="tag dim" id="rc-memory-tag">READING</span></div>
+        <dl class="kv" id="rc-memory-kv"></dl>
+        <div class="cc-src">SOURCE /api/memory</div>
+      </div>
+    </section>
+
+    <section class="pan rp" id="rc-processes" data-route="/api/workshop/processes?limit=6">
+      <div class="pan-h"><span class="n">07</span><span class="t">PROCESS OWNERS</span><span class="m" id="rc-processes-state">READING</span></div>
+      <div class="pan-b">
+        <div class="lead"><b id="rc-processes-lead">-</b><span>TOP BY CPU</span><span class="tag dim" id="rc-processes-tag">READING</span></div>
+        <div id="rc-processes-list"></div>
+        <div class="cc-src">SOURCE /api/workshop/processes?limit=6 - CPU IS WHOLE-MACHINE PERCENT</div>
+      </div>
+    </section>
+
+    <section class="pan rp" id="rc-egress" data-route="/api/delegation/continuity">
+      <div class="pan-h"><span class="n">08</span><span class="t">EGRESS</span><span class="m" id="rc-egress-state">READING</span></div>
+      <div class="pan-b">
+        <div class="egress-big"><b id="rc-egress-lead">-</b><span>PERSISTED DELEGATION TASKS</span></div>
+        <dl class="kv" id="rc-egress-kv"></dl>
+        <div class="lockline"><span class="ico">&#9679;</span><span>READ-ONLY CONTINUITY SNAPSHOT - THIS PANEL EXECUTES NOTHING</span></div>
+        <div class="cc-src">SOURCE /api/delegation/continuity</div>
+      </div>
+    </section>
+
+    <section class="pan rp" id="rc-eventlog" data-route="/api/events">
+      <div class="pan-h"><span class="n">09</span><span class="t">EVENT LOG</span><span class="m" id="rc-eventlog-state">READING</span></div>
+      <div class="pan-b">
+        <div id="rc-eventlog-list"></div>
+        <div class="cc-src">SOURCE /api/events - THE LIVE STREAM, PLUS THE RECORDED EXECUTION TRACE</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="res-foot" id="cc-res-foot">EVERY CELL ABOVE IS READ FROM THE ROUTE NAMED IN ITS OWN PANEL HEADER. A ROUTE THAT CANNOT BE READ IS LABELLED.</div>
+</section>
+
+<!-- ======================= THE RECORD STATE ======================= -->
+<!-- The retained section stack, preserved whole. It carries real product
+     function, so it is kept rather than deleted, and it is subordinate to
+     the approved two-state command centre. -->
+<section class="recordview" id="cc-record" aria-label="RECORD state">
   <div class="lx-summary" id="summary" aria-label="Host summary"></div>
 
   <!-- THE CAPABILITY CHIP: the command-center instrument.
@@ -83,6 +353,23 @@
   <section class="lx-sec lx-chip-sec">
     <div class="lx-sec-h"><span class="t">00 COMMAND CENTER</span><span class="m" id="chip-m">/api/capabilities + /api/engine + live turn</span></div>
     <div id="chip-host" class="lx-chip-host"></div>
+  </section>
+
+  <section class="lx-sec" id="plan-approval-sec">
+    <div class="lx-sec-h"><span class="t">00A PLAN OF RECORD</span><span class="m" id="plan-m">/api/plan/current + /api/goals/:id/plan</span></div>
+    <div id="plan-approval-host" class="plan-host"><div class="plan-empty">READING CURRENT PLAN</div></div>
+  </section>
+
+  <section class="lx-sec" id="plan-timeline-sec">
+    <div class="lx-sec-h"><span class="t">00B EXECUTION TIMELINE</span><span class="m">/api/goals/:id - plan-step evidence</span></div>
+    <div id="plan-timeline-host" class="plan-host"><div class="plan-empty">READING GOAL ATTEMPTS</div></div>
+  </section>
+
+  <section class="lx-sec" id="covert-sec">
+    <div class="lx-sec-h"><span class="t">00C COVERT WORKBENCH</span><span class="m">/api/covert/status</span><span class="lx-badge na" id="covert-badge">WAIT</span></div>
+    <div class="lx-rows" id="covert-rows">
+      <div class="lx-row"><span class="k">RESULT</span><span class="v na">READING COVERT STATUS</span><span class="lx-badge na">WAIT</span></div>
+    </div>
   </section>
 
   <section class="lx-sec">
@@ -129,18 +416,20 @@
     </div>
   </section>
 
-  <section class="lx-sec">
-    <div class="lx-sec-h"><span class="t">08 PAIRING</span><span class="m">/api/pairing/offer?usb=1</span></div>
-    <div class="lx-rows" id="pair-rows">
-      <div class="lx-row"><span class="k">DEVICE</span><span class="v na">not requested yet</span><span class="lx-badge na">IDLE</span></div>
-      <div class="lx-row"><span class="k">CODE</span><span class="v na">scan-to-pair code renders here when the daemon offers one</span><span class="lx-badge na">NO QR</span></div>
-    </div>
-  </section>
-
   <p class="lx-foot-note">This surface reads only routes that exist on 127.0.0.1:8741. Anything the contract does not provide is labelled WIRED ON DELIVERY or UNAVAILABLE, never filled in.</p>
+</section>
+
 </main>
+<div class="ticker" id="cc-ticker">
+  <span class="lamp">ENGINE <b id="cc-tick-engine">-</b></span>
+  <span class="lamp">MODEL <b id="cc-tick-model">-</b></span>
+  <span class="lamp">GOAL <b id="cc-tick-goal">-</b></span>
+  <span class="stream" id="cc-tick-stream">-</span>
+  <span class="hex" id="cc-tick-hex">-</span>
+</div>
 </div>
 <script type="module" src="/desktop/work.js"></script>
 <script type="module" src="/desktop/chip.js"></script>
+<script type="module" src="/desktop/command-centre.js"></script>
 </body>
 </html>

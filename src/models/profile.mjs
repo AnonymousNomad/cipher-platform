@@ -6,6 +6,7 @@ import { CIPHER_HOME, CIPHER_EDITION, CIPHER_COLLABORATOR_ID } from '../config.m
 import { which } from '../workstation/v0/proc.mjs';
 import { hardware as probeHardware } from '../workstation/v0/env.mjs';
 import { CATALOG, CATALOG_CHECKED_AT, catalogForPath, catalogById, LICENSE } from './catalog.mjs';
+import { verifyArtifactIdentity } from './artifact-identity.mjs';
 
 // Per-collaborator model onboarding profile.
 //
@@ -857,14 +858,26 @@ export function modelProfileBriefing(profile = modelProfileStatus()) {
   };
 }
 
-export function selectModelRoute({ route_id, confirm = false, acknowledge_license = false, actor = 'collaborator' } = {}) {
+export async function selectModelRoute({ route_id, confirm = false, acknowledge_license = false, actor = 'collaborator' } = {}) {
   if (!confirm) { const e = new Error('SELECTION_CONFIRMATION_REQUIRED'); e.code = 'SELECTION_CONFIRMATION_REQUIRED'; throw e; }
+  const initial = readRaw();
+  if (!initial) { const e = new Error('MODEL_PROFILE_NOT_READY'); e.code = 'MODEL_PROFILE_NOT_READY'; throw e; }
+  if (!sameSubject(initial.subject, subject())) { const e = new Error('PROFILE_SUBJECT_CHANGED'); e.code = 'PROFILE_SUBJECT_CHANGED'; throw e; }
+  if (!(initial.routes || []).some((r) => r.route_id === route_id)) {
+    const e = new Error('ROUTE_NOT_FOUND'); e.code = 'ROUTE_NOT_FOUND'; throw e;
+  }
+
+  // Presence and byte size are only a preflight. A route is not selectable
+  // until its expected identity has actually been recomputed and accepted.
+  await verifyModelRoute({ route_id, confirm: true });
   const profile = readRaw();
-  if (!profile) { const e = new Error('MODEL_PROFILE_NOT_READY'); e.code = 'MODEL_PROFILE_NOT_READY'; throw e; }
-  if (!sameSubject(profile.subject, subject())) { const e = new Error('PROFILE_SUBJECT_CHANGED'); e.code = 'PROFILE_SUBJECT_CHANGED'; throw e; }
   const route = (profile.routes || []).find((r) => r.route_id === route_id);
-  if (!route) { const e = new Error('ROUTE_NOT_FOUND'); e.code = 'ROUTE_NOT_FOUND'; throw e; }
-  if (!route.can_activate) { const e = new Error('ROUTE_NOT_RUNNABLE'); e.code = 'ROUTE_NOT_RUNNABLE'; e.status = route.status; throw e; }
+  if (!route?.can_activate || route.verification?.status !== 'VERIFIED') {
+    const e = new Error('ROUTE_NOT_RUNNABLE');
+    e.code = route?.verification?.status === 'MISMATCH' ? 'HASH_MISMATCH' : 'ROUTE_NOT_RUNNABLE';
+    e.status = route?.status;
+    throw e;
+  }
   if (route.license?.requires_acknowledgement && !acknowledge_license) {
     const e = new Error('LICENSE_ACKNOWLEDGEMENT_REQUIRED');
     e.code = 'LICENSE_ACKNOWLEDGEMENT_REQUIRED';
@@ -920,7 +933,22 @@ export async function verifyModelRoute({ route_id, confirm = false } = {}) {
   ].filter((f) => f.path);
   const computed = [];
   for (const f of files) {
-    const h = await hashFile(f.path);
+    let h;
+    if (f.role === 'model') {
+      const identity = await verifyArtifactIdentity({
+        file: f.path,
+        bytes: route.model?.bytes ?? null,
+        sha256: f.expected,
+      }, { persist: true });
+      h = {
+        ok: identity.ok,
+        sha256: identity.sha256 ?? identity.actual_sha256 ?? null,
+        bytes: identity.bytes ?? identity.bytes_on_disk ?? null,
+        error: identity.ok ? null : identity.error,
+      };
+    } else {
+      h = await hashFile(f.path);
+    }
     computed.push({
       role: f.role,
       path: f.path,
@@ -940,6 +968,7 @@ export async function verifyModelRoute({ route_id, confirm = false } = {}) {
     files: computed,
   };
   if (mismatch) {
+    route.verification.disabled_activation_env = route.activation_env;
     route.can_activate = false;
     route.status = 'HASH_MISMATCH';
     route.activation_env = null;
@@ -947,6 +976,13 @@ export async function verifyModelRoute({ route_id, confirm = false } = {}) {
       profile.selected_route.status = 'ROUTE_FAILED_VERIFICATION';
       profile.selected_route.reason = 'A pinned hash did not match; the route is disabled until resolved.';
     }
+  } else if (expectedChecks.length) {
+    // A later pass must be able to repair an earlier rejection. Restore only
+    // the activation data that the current valid identity just proved.
+    route.can_activate = route.engine_support?.admitted !== false;
+    route.status = route.can_activate ? 'ASSETS_PRESENT' : route.status;
+    route.activation_env = route.verification.disabled_activation_env || route.activation_env;
+    delete route.verification.disabled_activation_env;
   }
   profile.revision = (profile.revision || 1) + 1;
   profile.updated_at = now();

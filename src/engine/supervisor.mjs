@@ -412,7 +412,7 @@ function processImageName(pid) {
     const r = spawnSync('tasklist.exe', ['/FI', 'PID eq ' + pid, '/FO', 'CSV', '/NH'], {
       windowsHide: true,
       encoding: 'utf8',
-      timeout: 3000,
+      timeout: 10000,
     });
     const line = String(r.stdout || '').split(/\r?\n/).find((l) => l.trim().startsWith('"'));
     if (!line) return '';
@@ -452,9 +452,18 @@ function processCreatedAt(pid) {
  * Re-verify that a PID is still the exact process we started.
  * Refuses when the identity cannot be confirmed.
  */
+export function resolveProcessImageWithRetry(readImage, attempts = 3) {
+  const budget = Math.max(1, Math.min(5, Number(attempts) || 3));
+  for (let attempt = 0; attempt < budget; attempt += 1) {
+    const image = String(readImage() || '');
+    if (image) return image;
+  }
+  return '';
+}
+
 function verifyOwnership(record) {
   if (!record || !record.pid) return { ok: false, reason: 'NO_OWNED_ENGINE' };
-  const image = processImageName(record.pid);
+  const image = resolveProcessImageWithRetry(() => processImageName(record.pid), 3);
   if (!image) {
     return { ok: false, reason: 'OWNED_PID_NOT_RESOLVABLE', detail: `pid ${record.pid} could not be resolved` };
   }

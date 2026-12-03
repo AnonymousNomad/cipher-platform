@@ -251,7 +251,9 @@ test('the router opens a turn and ALWAYS closes it', async () => {
   if (threw) throw threw;
   const opens = seen.filter((e) => e.state === 'open');
   const closes = seen.filter((e) => e.state === 'closed');
-  assert.equal(opens.length, 1, 'one turn was opened');
+  // Phase changes also emit state=open. Count the actual lifecycle identity,
+  // not the number of prefill/decode/tool-transition notifications.
+  assert.equal(new Set(opens.map((e) => e.turn_id)).size, 1, 'one turn was opened');
   assert.equal(closes.length, 1, 'one turn was closed - an open turn is a lie');
   assert.equal(closes[0].turn_id, opens[0].turn_id);
   assert.deepEqual(Object.keys(opens[0]).sort(), [...BUS_EVENT_KEYS].sort());
@@ -271,10 +273,11 @@ test('/api/turn reports the truth layer and nothing is live between turns', asyn
   const body = await r.json();
   assert.equal(body.live, false);
   assert.equal(body.phase, null);
-  assert.equal(body.tokens, null);
-  assert.equal(body.tps, null);
   assert.equal(body.active_turns, 0);
   assert.ok('closed_at' in body, 'the shape is stable');
+  // A closed turn retains its measured receipt. The absence of a live turn
+  // must not be confused with the absence of a measurement.
+  assert.ok('tokens' in body && 'tps' in body, 'last-turn measurements remain readable after close');
 });
 
 test('/api/engine advertises turns as live + phase only', async () => {

@@ -85,23 +85,41 @@ export function providerFor(model) {
 // cost a subprocess on every dispatch, and it must not widen network access
 // beyond the one call the CLI already makes.
 const ROUTE_TTL_MS = 10 * 60 * 1000;
+// A FAILED READ IS CACHED TOO, FOR A SHORTER TIME.
+//
+// MEASURED 2026-12-02: the registry read that FAILED did not update the
+// cache timestamp, so every route read re-ran the subprocess. One read of
+// the route table cost about 15 seconds and six spawned processes, and a
+// surface that polls every five seconds was permanently behind. A failure
+// is a fact about the registry as well, so it is cached for a minute.
+// A forced fresh read is still available through { fresh: true }, and the
+// dispatch path fails closed on UNKNOWN either way.
+const ROUTE_FAILURE_TTL_MS = 60 * 1000;
+// The registry read is a local CLI call, not a network call. Three minutes
+// of blocking was never a bound anyone could wait for; a minute is still
+// generous next to the two seconds it actually takes.
+const ROUTE_READ_TIMEOUT_MS = 60 * 1000;
 let _routes = null;
 let _routesAt = 0;
+let _routesFailedAt = 0;
 
 export function availableRoutes({ fresh = false } = {}) {
   if (!fresh && _routes && Date.now() - _routesAt < ROUTE_TTL_MS) return _routes;
+  if (!fresh && !_routes && _routesFailedAt && Date.now() - _routesFailedAt < ROUTE_FAILURE_TTL_MS) return null;
   const exe = executable();
-  if (!exe) { _routes = null; return null; }
+  if (!exe) { _routes = null; _routesFailedAt = Date.now(); return null; }
   try {
-    const r = spawnSync(exe, ['models'], { encoding: 'utf8', timeout: 180000, windowsHide: true });
+    const r = spawnSync(exe, ['models'], { encoding: 'utf8', timeout: ROUTE_READ_TIMEOUT_MS, windowsHide: true });
     const text = String(r.stdout || '');
-    if (r.status !== 0 || !text.trim()) { _routes = null; return null; }
+    if (r.status !== 0 || !text.trim()) { _routes = null; _routesFailedAt = Date.now(); return null; }
     _routes = new Set(
       text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l.includes('/')),
     );
     _routesAt = Date.now();
+    _routesFailedAt = 0;
   } catch {
     _routes = null;
+    _routesFailedAt = Date.now();
   }
   return _routes;
 }
@@ -115,11 +133,19 @@ export function availableRoutes({ fresh = false } = {}) {
  * specialist offline whenever the registry is slow. The caller fails closed on
  * UNKNOWN for a DISPATCH and reports it honestly.
  */
-export function routeAvailability(model) {
+export function routeAvailability(model, { routes: suppliedRoutes } = {}) {
   const m = String(model || '').trim();
   if (!m) return { state: 'UNMAPPED', known: false };
-  const routes = availableRoutes();
-  if (!routes) return { state: 'UNKNOWN', known: false, reason: 'MODEL_REGISTRY_UNREADABLE' };
+  const mapped = Object.values(MODELS).filter(Boolean).includes(m);
+  const routes = suppliedRoutes === undefined ? availableRoutes() : suppliedRoutes;
+  if (!routes) {
+    // A route this adapter does not publish is UNPUBLISHED even when the
+    // external registry is down. A mapped route is UNKNOWN instead: its live
+    // availability cannot be proven, and dispatch must still fail closed.
+    return mapped
+      ? { state: 'UNKNOWN', known: false, reason: 'MODEL_REGISTRY_UNREADABLE' }
+      : { state: 'UNPUBLISHED', known: true, reason: 'MODEL_ROUTE_UNMAPPED' };
+  }
   if (routes.has(m)) return { state: 'PUBLISHED', known: true };
   return { state: 'UNPUBLISHED', known: true, reason: 'MODEL_ROUTE_UNAVAILABLE' };
 }

@@ -192,7 +192,7 @@ async function boot() {
   // Otherwise every boot would load the resident and then immediately throw
   // it away to load the chosen model - two 254-second loads instead of one.
   try {
-    const selection = applyPersistedSelection();
+    const selection = await applyPersistedSelection();
     if (selection.applied) {
       record('boot', { roster_tier: selection.tier, roster_label: selection.label, roster_model: selection.model });
     } else if (selection.reason && selection.requested && selection.requested !== 'cipher') {

@@ -14,6 +14,7 @@ import {
   unmeasuredContentClaim,
   deniesInScopeCapability,
   mentionedPaths,
+  parseJsonWithWindowsPaths,
 } from './resident-intent.mjs';
 import { buildTaskPlan, projectionSectionsFor, classifyToolNeed } from './task-context.mjs';
 import { deviceState } from './workstation/caps/device-state.mjs';
@@ -1324,7 +1325,7 @@ export function parseToolMessage(reply, legal = []) {
     const outsideObj = firstBalancedObject(outside);
     if (outsideObj) {
       let obj = null;
-      try { obj = JSON.parse(outsideObj.text); } catch { obj = null; }
+      try { obj = parseJsonWithWindowsPaths(outsideObj.text); } catch { obj = null; }
       if (obj && normalizeToolIntent(obj, legal).ok) {
         return { kind: 'tool', normalized: { ok: false, reason: 'MULTIPLE_TOOL_INTENTS', detail: 'more than one distinct tool intent in one reply' } };
       }
@@ -1352,14 +1353,14 @@ export function parseToolMessage(reply, legal = []) {
         const inner = anyFence[1].trim();
         if (inner.startsWith('{')) {
           let obj = null;
-          try { obj = JSON.parse(inner); } catch { obj = null; }
+          try { obj = parseJsonWithWindowsPaths(inner); } catch { obj = null; }
           if (obj && normalizeToolIntent(obj, legal).ok) {
             // the rest of the reply must not carry a SECOND, different intent
             const outside = cleaned.slice(0, anyFence.index) + cleaned.slice(anyFence.index + anyFence[0].length);
             const outsideObj = firstBalancedObject(outside);
             if (outsideObj) {
               let other = null;
-              try { other = JSON.parse(outsideObj.text); } catch { other = null; }
+              try { other = parseJsonWithWindowsPaths(outsideObj.text); } catch { other = null; }
               if (other && normalizeToolIntent(other, legal).ok) {
                 return { kind: 'tool', normalized: { ok: false, reason: 'MULTIPLE_TOOL_INTENTS', detail: 'more than one distinct tool intent in one reply' } };
               }
@@ -1405,7 +1406,7 @@ export function parseToolMessage(reply, legal = []) {
 
   let parsed;
   try {
-    parsed = JSON.parse(found.text);
+    parsed = parseJsonWithWindowsPaths(found.text);
   } catch {
     return { kind: 'tool', normalized: { ok: false, reason: 'INTENT_MALFORMED', detail: 'JSON parse failed' } };
   }
@@ -1447,7 +1448,7 @@ export function parseToolMessage(reply, legal = []) {
       const next = firstBalancedObject(cursor);
       if (!next) break;
       let obj = null;
-      try { obj = JSON.parse(next.text); } catch { obj = null; }
+      try { obj = parseJsonWithWindowsPaths(next.text); } catch { obj = null; }
       if (obj) {
         const objIsTool = normalizeToolIntent(obj, legal).ok;
         if (objIsTool) {
@@ -2231,6 +2232,20 @@ export async function residentTurn(message, opts = {}) {
     };
 
     const parsed = parseToolMessage(r.reply, ctx.legalTools);
+    const proposedPlanTool = parsed.kind === 'tool'
+      ? parsed.normalized?.tool ?? parsed.normalized?.proposed ?? null
+      : null;
+    if (opts.planStep && proposedPlanTool && !(opts.planStep.tools || []).includes(proposedPlanTool)) {
+      const refusal = {
+        tool: proposedPlanTool,
+        error: 'PLAN_TOOL_NOT_IN_STEP',
+        detail: `${proposedPlanTool} is not approved for plan step ${opts.planStep.step_id}`,
+      };
+      recordGuardRefusal(refusal);
+      messages.push({ role: 'assistant', content: r.reply });
+      messages.push({ role: 'user', content: `TOOL RESULT (${proposedPlanTool}): ${JSON.stringify({ ok: false, ...refusal })}` });
+      continue;
+    }
     if (Array.isArray(opts.trace)) {
       opts.trace.push({
         step,

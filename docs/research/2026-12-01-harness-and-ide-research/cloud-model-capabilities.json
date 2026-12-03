@@ -1,0 +1,160 @@
+{
+  "schema": "cipher.research.cloud-model-capabilities/1",
+  "generated_at": "2026-12-02",
+  "status": "RESEARCHED",
+  "method": "primary sources only: vendor model cards, official release posts, official provider catalogues",
+  "models": [
+    {
+      "name": "MiniMax M3.1 Flash",
+      "repo": "MiniMaxAI/MiniMax-M3.1-Flash",
+      "license_tag": "minimax-community",
+      "license_type": "custom_non_osi",
+      "hosted_api_model_id": null,
+      "hosted_api_model_id_state": "UNVERIFIED",
+      "local_candidate_on_operator_hardware": false,
+      "architecture": {
+        "type": "MoE",
+        "multimodal": true,
+        "input_modalities": [
+          "text",
+          "image",
+          "video"
+        ],
+        "context_tokens": 1000000,
+        "changes_vs_predecessor": [
+          "sparse attention throughout",
+          "quantization-aware training",
+          "DSpark speculative decoding"
+        ]
+      },
+      "vendor_scores": {
+        "Automation-Bench v1.0.6": 62.8,
+        "BankerToolBench": 76.2,
+        "CyberGym": 82.2,
+        "OSWorld 2.0": 61.7,
+        "DeepSWE v1.1": 73.7,
+        "NL2Repo-Bench": 61.2,
+        "LOCA-Bench 256K": 60.3,
+        "Terminal-Bench 4.0": 38.1,
+        "SWE Refactor Bench": 23,
+        "PostTrain Bench v1.1": 39.3,
+        "Agents Last Exam": 29.6
+      },
+      "assigned_roles": [
+        "default_tool_execution",
+        "long_context_reading",
+        "computer_use_security_review"
+      ],
+      "forbidden_roles": [
+        "judge",
+        "open_ended_terminal_mission",
+        "whole_repo_refactor"
+      ],
+      "weakness_patches": [
+        {
+          "weakness": "Terminal-Bench 4.0 = 38.1",
+          "patch": "command budget <= 8 per mission, pre-declared plan, mandatory exit-code check per command",
+          "measure": "terminal_mission_success_verified_exit_codes"
+        },
+        {
+          "weakness": "SWE Refactor Bench = 23.0",
+          "patch": "refactor scoped to named file list plus named test command",
+          "measure": "contract_test_pass_rate_scoped_diffs"
+        }
+      ],
+      "sources": [
+        "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
+        "https://www.minimax.io/blog/minimax-m31f",
+        "https://code.minimax.io/tools/m3.1-flash"
+      ]
+    },
+    {
+      "name": "Kimi K3.1 Pro",
+      "repo": "moonshotai/Kimi-K3.1-Pro",
+      "license_tag": "kimi-k3.1-pro",
+      "license_type": "custom_non_osi",
+      "hosted_api_model_id": null,
+      "hosted_api_model_id_state": "UNVERIFIED",
+      "nim_vendor_id": "kimi-k3.1-pro",
+      "variants": [
+        "Kimi K3.1 Pro",
+        "Kimi K3.1 Pro Highspeed"
+      ],
+      "local_candidate_on_operator_hardware": false,
+      "architecture": {
+        "type": "MoE",
+        "total_params": "2.8T",
+        "activated_params": "104B",
+        "layers": 93,
+        "dense_layers": 1,
+        "experts": 896,
+        "selected_experts_per_token": 16,
+        "shared_experts": 2,
+        "attention": "69 KDA + 24 Gated DSA",
+        "vocab": "160K",
+        "context_tokens": 1048576,
+        "vision_encoder": "MoonViT-V2 401M",
+        "quantization": "MXFP4 weights / MXFP8 activations",
+        "input_modalities": [
+          "text",
+          "image"
+        ]
+      },
+      "vendor_scores": {
+        "Terminal-Bench 4.0": 65.7,
+        "Terminal-Bench-Science 0.1": 38.1,
+        "SWE Marathon v1.1": 51.7,
+        "DeepSWE v1.1": 75.5,
+        "Program Bench": 31.5,
+        "Agents Last Exam": 43.2,
+        "Automation-Bench-AA": 73.3,
+        "HLE-Full w/tools": 70,
+        "BrowseComp": 92.1,
+        "OSWorld V2.1": 79.6,
+        "BenchCAD w/tools": 92.7,
+        "GDPval-AA v2.1 Elo": 1846,
+        "OfficeQA Pro v2": 64.4
+      },
+      "assigned_roles": [
+        "primary_terminal_mission",
+        "primary_long_horizon_agentic",
+        "existing_code_extend_review_debug"
+      ],
+      "forbidden_roles": [
+        "judge",
+        "greenfield_whole_program",
+        "sole_scientific_author"
+      ],
+      "weakness_patches": [
+        {
+          "weakness": "Program Bench = 31.5",
+          "patch": "no whole-program generation from a one-line spec; extend/review/debug only",
+          "measure": "greenfield_vs_modification_split_score"
+        },
+        {
+          "weakness": "Terminal-Bench-Science = 38.1",
+          "patch": "executable recomputation gate required",
+          "measure": "science_task_pass_with_independent_recomputation"
+        }
+      ],
+      "sources": [
+        "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+        "https://www.kimi.com/en/blog/kimi-k3-1-pro",
+        "https://docs.api.nvidia.com/nim/reference/moonshotai-kimi-k3_1-pro"
+      ]
+    }
+  ],
+  "cross_model_rules": [
+    "role assignment is measured on our instrument, never inherited from a vendor table",
+    "weaknesses are patched structurally in the harness, not by adding prompt constraints",
+    "every turn records raw tool calls with arguments and outcomes, TTFT, tok/s, exit codes, approvals and receipt id",
+    "a model that fails its role check is demoted, not argued with",
+    "local and cloud models run the same harness, context contract, approval matrix and evidence format"
+  ],
+  "not_established": [
+    "hosted API model identifiers for both models",
+    "exact terms of either custom licence",
+    "any performance claim of these models inside our harness",
+    "availability on the operator provider route without a paid subscription"
+  ]
+}

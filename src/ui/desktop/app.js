@@ -1,5 +1,5 @@
 // CIPHER / FIELD UNIT - desktop chat surface behaviour.
-// Same-origin only. The operator token is used once and held in memory, never stored.
+// Same-origin only. The daemon grants the owner session silently on navigation.
 
 'use strict';
 
@@ -87,11 +87,6 @@ async function call(path, opts) {
 
 const api = {
   session: () => call('/api/session'),
-  start: (token) => call('/api/session/start', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: '{}',
-  }),
   history: (limit) => call('/api/chat/history?limit=' + encodeURIComponent(limit || 20)),
   chat: (msg) => call('/api/chat', {
     method: 'POST',
@@ -103,7 +98,6 @@ const api = {
   status: () => call('/api/status'),
   models: () => call('/api/models'),
   thinking: () => call('/api/thinking'),
-  pairing: () => call('/api/pairing/offer?usb=1'),
 };
 // ---- rendering ------------------------------------------------------------
 
@@ -542,8 +536,8 @@ function connectEvents() {
 // to have to provide a connection token or anything to my own hardware on my
 // own laptop that I've built myself - that's fucking absurd"). On the owner
 // machine the daemon grants the session silently on navigation. This panel is
-// the FAILURE state, not a request for the operator to do something: the token
-// field and its button are never revealed, never focused, and never asked for.
+// the FAILURE state, not a request for the operator to do something. There are
+// no recovery-token controls, pairing actions, or manual authentication flows.
 
 function showPair() {
   const panel = $('pair');
@@ -558,15 +552,6 @@ function showPair() {
     state.className = 'lx-pair-state err';
     state.textContent = 'the daemon did not grant a same-device session';
   }
-  // Belt and braces: the markup already hides these, and so does this code.
-  const input = $('token');
-  if (input) { input.hidden = true; input.value = ''; }
-  const go = $('pair-go');
-  if (go) go.hidden = true;
-  const reveal = $('reveal');
-  if (reveal) reveal.hidden = true;
-  const label = document.querySelector('label.lx-label[for="token"]');
-  if (label) label.hidden = true;
 }
 
 function hidePair() {
@@ -574,47 +559,6 @@ function hidePair() {
   if (panel) panel.hidden = true;
 }
 
-function pairState(text, cls) {
-  const s = $('pair-state');
-  if (!s) return;
-  s.className = 'lx-pair-state ' + (cls || '');
-  s.textContent = text;
-}
-
-async function doPair() {
-  const input = $('token');
-  const token = input ? input.value.trim() : '';
-  if (!token) { pairState('no recovery token supplied', 'err'); return; }
-  const go = $('pair-go');
-  if (go) go.disabled = true;
-  pairState('opening the session on this PC...', 'busy');
-  try {
-    const r = await api.start(token);
-    if (input) input.value = '';
-    S.csrf = r.body && r.body.csrf ? r.body.csrf : null;
-    S.paired = true;
-    if (!S.csrf) {
-      const s = await api.session();
-      S.csrf = s.body && s.body.csrf ? s.body.csrf : null;
-    }
-    if (!S.csrf) {
-      pairState('the session opened, but the daemon issued no CSRF token; chat stays disabled', 'err');
-      return;
-    }
-    pairState('session opened - the cookie carries it from here', 'ok');
-    setTimeout(function () { hidePair(); boot(); }, 320);
-  } catch (e) {
-    const code = e && e.code ? e.code : 'PAIR_FAILED';
-    const where = e && e.path ? ' at ' + e.path : '';
-    let why = '';
-    if (e && e.status === 403) why = ' - this page is not being served from the daemon origin, so the daemon refused it';
-    else if (e && e.status === 401) why = ' - the token was rejected';
-    else if (code === 'DAEMON_UNREACHABLE') why = ' - no HTTP response from the daemon';
-    pairState(code + where + (e && e.ms ? ' - ' + e.ms + ' ms' : '') + why, 'err');
-  } finally {
-    if (go) go.disabled = false;
-  }
-}
 function setMeter(node, text) {
   if (!node) return;
   node.textContent = text;
@@ -829,22 +773,7 @@ async function recover() {
 
 document.addEventListener("DOMContentLoaded", start);
 
-function wirePair() {
-  const go = $('pair-go');
-  const reveal = $('reveal');
-  const token = $('token');
-  if (go) go.addEventListener('click', function (ev) { ev.preventDefault(); doPair(); });
-  if (token) token.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Enter') { ev.preventDefault(); doPair(); }
-  });
-  if (reveal && token) reveal.addEventListener('click', function () {
-    token.type = token.type === 'password' ? 'text' : 'password';
-    reveal.textContent = token.type === 'password' ? 'SHOW' : 'HIDE';
-  });
-}
-
 function startAll() {
-  wirePair();
   start();
 }
 
