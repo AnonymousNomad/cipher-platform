@@ -107,3 +107,30 @@ were preserved, and the result was verified in team-state.json, in the SQLite co
 through the live MCP assignment.check. The section 6 conflicts about ChatGPT removal, minimax Mesh
 control and local model authorisation are therefore resolved in the ledger. The cloud tier and the
 game lane remain unauthorised.
+
+## 9. ADDENDUM - the project-registry root, and a correction to a claim made earlier today
+
+An earlier statement in this session claimed the live Worker Mesh "resolves the C: index" on the
+strength of two assignment.check probes (covert-engine-r7-source, tabletclaw). That claim was NOT
+established by those probes: both projects have ACTIVE assignments in mesh/team-state.json, which is
+byte-identical in both roots, so the Mesh could resolve them from the ledger alone. The claim is
+withdrawn as proof. What IS established:
+
+- E:\NomadicLabs\WorkerHarness\PROJECT_INDEX.json lists 100 projects;
+  C:\NomadicLabs\WorkerHarness\PROJECT_INDEX.json lists 118; by path the E: set is a strict subset
+  (0 E-only, 18 C-only).
+- The Mesh server this client uses is C:\NomadicLabs\WorkerHarness\worker-mesh\server.mjs
+  (opencode.jsonc), and section 4 above records the C: index as the project registry.
+- The C: index maps the project name cipher-programmed-intelligence to
+  C:\Users\Grey_\OneDrive\Documents\MiniMax\Cipher program weights\CipherProgrammedIntelligence,
+  while the ledger mission for that project names C:\NomadicLabs\CipherProgrammedIntelligence. The
+  index path is inside the operator's ABSOLUTE EXCLUSION, and that project is ACTIVE under minimax
+  in the ledger - so a minimax-actor mutation there would have been ALLOWED by ownershipVerdict.
+
+Operator decision 2026-12-03: Cipher's default harness root becomes C:\NomadicLabs\WorkerHarness, and
+the exclusion is enforced in code at the assignment gate - registry, project resolution, every
+capability tier and both raw and resolved targets - not only in worker discipline.
+
+scripts/adopt-project.mjs still defaults to the E: root for its ledger WRITE. That is a separate
+decision: the two ledgers are byte-identical today, and changing where a governance write lands was
+not part of this approval.

@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 // Worker Mesh — Cipher's view of the local worker coordination surface
-// (E:\NomadicLabs\WorkerHarness). Read-only awareness plus one bounded
-// self-report channel.
+// (C:\NomadicLabs\WorkerHarness, the live root; see assignment.mjs for the
+// measured index divergence and the operator decision of 2026-12-03).
+// Read-only awareness plus one bounded self-report channel.
 //
 // Laws preserved here (mesh policy, verified against team-state.json):
 //   - DENY_UNLESS_ASSIGNED: Cipher NEVER writes team-state.json; ownership
@@ -15,7 +16,7 @@ import path from 'node:path';
 // the registered `cipher` worker — the same channel every worker uses. It
 // reports status; it never assigns, grants, or mutates.
 
-const HARNESS_ROOT = process.env.WORKER_HARNESS_ROOT || 'E:\\NomadicLabs\\WorkerHarness';
+const HARNESS_ROOT = process.env.WORKER_HARNESS_ROOT || 'C:\\NomadicLabs\\WorkerHarness';
 const MESH = path.join(HARNESS_ROOT, 'mesh');
 const STATE = path.join(MESH, 'team-state.json');
 const HEARTBEATS = path.join(MESH, 'heartbeats.json');

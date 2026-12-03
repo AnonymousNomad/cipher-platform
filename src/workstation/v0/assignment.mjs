@@ -27,7 +27,22 @@ import { recordDecision } from '../../authority.mjs';
 // that was valid when created is re-evaluated against current ownership at
 // execution time.
 
-const HARNESS_ROOT = process.env.WORKER_HARNESS_ROOT || 'E:\\NomadicLabs\\WorkerHarness';
+// MEASURED 2026-12-03: the two harness roots disagree about the project
+// registry. E:\NomadicLabs\WorkerHarness\PROJECT_INDEX.json lists 100 projects,
+// C:\NomadicLabs\WorkerHarness\PROJECT_INDEX.json lists 118, and by path the E:
+// set is a strict subset (0 E-only, 18 C-only). Cipher's own registry was
+// therefore 18 registered projects behind, including
+// E:\covert-engine-thinking-20261103 - the R7 engine source Cipher runs. The
+// Mesh server this client uses is C:\NomadicLabs\WorkerHarness\worker-mesh\server.mjs
+// (opencode.jsonc) and the 2026-12-03 mesh audit records the C: index as the
+// project registry, so the default follows the live root. Operator decision
+// 2026-12-03.
+//
+// The C: index maps the project name cipher-programmed-intelligence to a path
+// INSIDE the operator's absolute exclusion, and the ledger holds that project
+// ACTIVE under minimax - so the exclusion enforced below is not optional, it is
+// what makes this default safe.
+const HARNESS_ROOT = process.env.WORKER_HARNESS_ROOT || 'C:\\NomadicLabs\\WorkerHarness';
 const TEAM_STATE = path.join(HARNESS_ROOT, 'mesh', 'team-state.json');
 const PROJECT_INDEX = path.join(HARNESS_ROOT, 'PROJECT_INDEX.json');
 
@@ -65,6 +80,29 @@ function isInside(root, candidate) {
   return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
 }
 
+// Operator ABSOLUTE EXCLUSION (pc-manager mission, 2026-11-24, restated
+// 2026-12-03): the Cipher Program Weights project at
+// C:\Users\Grey_\OneDrive\Documents\MiniMax\Cipher program weights must never be
+// read, edited, run or otherwise touched.
+//
+// MEASURED 2026-12-03: the C: PROJECT_INDEX.json maps the project name
+// cipher-programmed-intelligence to a path INSIDE that exclusion, and the ledger
+// holds that project ACTIVE under minimax. Without this refusal a minimax-actor
+// mutation at a path inside the excluded directory would have been ALLOWED by
+// ownershipVerdict. The refusal therefore covers every tier and every target
+// shape, and it is applied before registry and ownership resolution - an index
+// entry, a local state/projects.json supplement or an assignment cannot re-open
+// it. The PARENT (...\Documents\MiniMax) is deliberately not excluded: that
+// directory also holds the operator's own working trees.
+export const EXCLUDED_PATHS = [
+  'C:\\Users\\Grey_\\OneDrive\\Documents\\MiniMax\\Cipher program weights',
+];
+
+export function isExcludedPath(candidate) {
+  const t = path.resolve(String(candidate || ''));
+  return EXCLUDED_PATHS.some((root) => isInside(root, t));
+}
+
 // Registry = mesh PROJECT_INDEX entries (name -> path) supplemented by
 // Cipher's local project registry (E:\CipherHome\state\projects.json), whose
 // string entries contribute basename-derived names. The supplement exists
@@ -73,15 +111,20 @@ function registry() {
   const map = new Map(); // normalized name -> { name, path }
   const index = readJson(PROJECT_INDEX, { projects: [] });
   for (const p of Array.isArray(index?.projects) ? index.projects : []) {
-    if (p?.name && p?.path) map.set(norm(p.name), { name: p.name, path: p.path });
+    // An excluded path never enters the registry, so a generated index cannot
+    // re-open the operator exclusion by naming it.
+    if (p?.name && p?.path && !isExcludedPath(p.path)) map.set(norm(p.name), { name: p.name, path: p.path });
   }
   const saved = readJson(homePath('state', 'projects.json'), null);
   const list = Array.isArray(saved?.projects) ? saved.projects : [];
   for (const entry of list) {
+    // The local supplement is operator-writable, so it gets the same refusal.
     if (typeof entry === 'string') {
+      if (isExcludedPath(entry)) continue;
       const name = path.basename(entry).toLowerCase();
       if (!map.has(norm(name))) map.set(norm(name), { name, path: entry });
     } else if (entry?.name && entry?.path) {
+      if (isExcludedPath(entry.path)) continue;
       if (!map.has(norm(entry.name))) map.set(norm(entry.name), { name: entry.name, path: entry.path });
     }
   }
@@ -93,6 +136,8 @@ function registry() {
 export function projectForPath(target, reg = registry()) {
   if (!target) return null;
   const t = path.resolve(String(target));
+  // An excluded path belongs to no project, whatever the registry says.
+  if (isExcludedPath(t)) return null;
   let best = null;
   let bestLen = -1;
   for (const p of reg.values()) {
@@ -210,6 +255,15 @@ export function checkCapability(name, args = {}) {
   const actor = actorWorker();
 
   const targets = extractTargets(tier, kind, args);
+  // The operator exclusion is checked BEFORE registry and ownership, on the raw
+  // targets and again on the resolved primary below, so no index entry, local
+  // supplement, assignment or capability tier can re-open it.
+  for (const t of targets) {
+    if (isExcludedPath(t)) {
+      return deny(name, tier, actor, null, 'PATH_EXCLUDED_BY_OPERATOR',
+        'target is inside an operator-excluded path: ' + path.resolve(String(t)));
+    }
+  }
   if (!targets.length) {
     if (tier === 'mutation') {
       return deny(name, tier, actor, null, 'PROJECT_SCOPE_UNRESOLVED', 'no project-scoped target in arguments (fail closed)');
@@ -237,6 +291,10 @@ export function checkCapability(name, args = {}) {
   }
 
   const primary = resolveScopedTarget(kind, args, targets[0]);
+  if (isExcludedPath(primary)) {
+    return deny(name, tier, actor, null, 'PATH_EXCLUDED_BY_OPERATOR',
+      'target is inside an operator-excluded path: ' + primary);
+  }
   const proj = projectForPath(primary, reg);
 
   if (!proj) {

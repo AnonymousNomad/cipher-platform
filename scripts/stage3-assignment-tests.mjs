@@ -271,14 +271,17 @@ console.log('M. home/scratch exemption');
 // ---------- N. no team-state write path ---------------------------------------
 console.log('N. assignment changes remain operator-only');
 {
-  const assignmentExports = Object.keys(assignment);
-  const meshExports = Object.keys(mesh);
+  // A mutation surface must be CALLABLE. UNASSIGNED_ACTOR is a string identity
+  // sentinel (the actor an undeclared start receives); it matches /assign/ but
+  // cannot assign, transfer or activate anything. Flagging it was a false
+  // positive introduced when the sentinel was added on 2026-12-03, so the scan
+  // now requires a function, and the sentinel is asserted to be a string.
   const mutatorPattern = /assign|transfer|activate|setowner|writeteamstate|reassign/i;
-  // Read-only projections (…View) are display helpers, not mutators.
-  const dangerous = [...assignmentExports, ...meshExports].filter(
-    (k) => mutatorPattern.test(k) && !/view$/i.test(k),
-  );
+  const dangerous = [...Object.entries(assignment), ...Object.entries(mesh)]
+    .filter(([k, v]) => mutatorPattern.test(k) && !/view$/i.test(k) && typeof v === 'function')
+    .map(([k]) => k);
   check('N1 no assignment-mutation surface exists in Cipher', dangerous.length === 0, JSON.stringify(dangerous));
+  check('N1.c UNASSIGNED_ACTOR is a string sentinel, not a surface', typeof assignment.UNASSIGNED_ACTOR === 'string');
   // Source law: neither module may write team-state.json (reads only).
   const here = path.dirname(fileURLToPath(import.meta.url));
   for (const [mod, file] of [['assignment', 'assignment.mjs'], ['mesh', 'mesh.mjs']]) {

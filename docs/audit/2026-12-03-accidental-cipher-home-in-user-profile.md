@@ -114,3 +114,16 @@ tests/production-flag-contract.test.mjs 7/7 and tests/cipher-home-guard.test.mjs
   C:\NomadicLabs\WorkerHarness\PROJECT_INDEX.json (15,893 B, 2026-11-28) differ,
   while both team-state.json files are byte-identical (SHA b0d94141...). The code
   defaults to the E: index; both contain pc-manager -> E:\pc-manager.
+
+### Outcome addendum, 2026-12-03
+
+Two of the three residual gaps above are closed; the first is a decision, not a defect.
+
+- A home INSIDE the profile is still accepted. The shipped installer default is
+  %LOCALAPPDATA%\CipherHome, so refusing it would break the installed product; the incident was the
+  profile ROOT, not a directory beneath it.
+- scripts/engineering-battery.mjs now declares CIPHER_ACTOR_WORKER (default minimax, the live ACTIVE
+  owner of pc-manager).
+- The project-registry root is now C:\NomadicLabs\WorkerHarness, and the operator's Cipher Program
+  Weights exclusion is enforced at the assignment gate. See
+  docs/audit/2026-12-03-audit-rev5-d-drive-and-mesh-state.md section 9.

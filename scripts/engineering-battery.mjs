@@ -4,6 +4,13 @@ import { execFileSync } from 'node:child_process';
 
 process.env.CIPHER_LEAN_PROJECTION = '1';
 process.env.COVERT_PORT = process.env.COVERT_PORT || '8788';
+// Declare the acting worker. An undeclared start is UNASSIGNED and owns
+// nothing, so this battery's own artifact write into E:/pc-manager/artifacts
+// was refused by the assignment gate. pc-manager's live ACTIVE owner in the
+// Worker Mesh ledger is minimax. An explicit CIPHER_ACTOR_WORKER still wins,
+// and actorWorker() reads the environment at CALL time while every Cipher
+// import below is dynamic, so this cannot be defeated by hoisting.
+process.env.CIPHER_ACTOR_WORKER = process.env.CIPHER_ACTOR_WORKER || 'minimax';
 
 const ROOT = 'C:/CipherMissions/engineering-battery';
 const REF = path.join(ROOT, 'reference');
