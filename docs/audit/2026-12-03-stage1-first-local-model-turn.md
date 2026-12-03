@@ -881,3 +881,39 @@ Read-only checks:
 Full suite on the committed tree: 702 tests, 697 pass, 0 fail, 5 skipped, 0 todo, 215,410.4957 ms.
 The same figures were measured after the code changes of sections 24 to 26 and again after the
 whitespace follow-up, so that follow-up changed nothing but the end of one test file.
+
+## 29. The retraction route proven over real HTTP, and the live daemon bounded (2026-12-03)
+
+When sections 24 and 25 were written, no test exercised `POST /api/memory/retract` over HTTP: a
+search of `tests/` for the route returned no file. The library behaviour was proven and the route
+was not. Both are closed now.
+
+MEASURED over real HTTP in an isolated home, using the harness shape the suite already uses
+(`CIPHER_HOME` set before import, `createServer({ access })`, `server.listen(0, '127.0.0.1')`, a
+synthetic 64-hex bearer, no engine contact, no production home):
+
+| Call | Result |
+|---|---|
+| POST /api/memory (add) | 200, memory_id present, 1 ledger line |
+| GET /api/memory?form=working | 200, count 1, `skipped` present, total 0 |
+| GET /api/memory?q=probe and q=retract | 200, count 1, record present |
+| POST /api/memory/retract (valid id) | 200, ok true, form working, id matches, retracted_at present |
+| GET /api/memory?q=probe and q=retract | 200, count 0, record absent |
+| POST /api/memory/retract (unknown id) | 404 NOT_FOUND |
+| POST /api/memory/retract (no id) | 400 MEMORY_ID_REQUIRED |
+| POST /api/memory/retract (no bearer) | 401 |
+| ledger after the retraction | 2 lines, original bytes present, tombstone present |
+
+The owner list still returns the withdrawn record with `retracted: true`; retrieval does not.
+That is the current contract: a withdrawal is visible to the owner and invisible to every prompt.
+
+`tests/memory-retract-route.test.mjs` now locks the route in 5 cases, 5 passing:
+withdrawal leaves retrieval and keeps its bytes; an unknown id answers 404 and writes nothing; a
+missing id answers 400; the route is behind the auth gate; memory reads report the lines they skip.
+
+Live daemon, measured while this was written: pid 11208 started 2026-12-03 13:44:12 local, before
+every commit in sections 24 to 27. `GET /api/health` and `GET /api/status` answer 401 without
+credentials. No Windows service and no scheduled task launches it, its service log holds no entry
+path, and its command line carries a relative entry path (`main.mjs`) in three tokens, so its
+working directory cannot be read from the command line. A restart is therefore not proven to load
+this branch, and it is not authorised.
