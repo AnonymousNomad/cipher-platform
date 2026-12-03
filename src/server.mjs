@@ -240,6 +240,7 @@ async function api(req, res, url, dependencies = {}) {
       identity: { id: id.id, born: id.born, quirks: id.quirks, traits: id.traits },
       actor: { identity: actorWorker(), production: isProduction() },
       memory: memory.memorySummary(),
+      memory_skipped: memory.memorySkips(),
       open_tasks: tasks.openTasks().length,
     });
   }
@@ -747,9 +748,21 @@ async function api(req, res, url, dependencies = {}) {
       const form = q.get('form') || undefined;
       const query = q.get('q');
       const recs = query ? memory.retrieve(query, 20) : memory.allMemories(form, 200);
-      return sendJson(res, 200, { count: recs.length, records: recs });
+      return sendJson(res, 200, { count: recs.length, records: recs, skipped: memory.memorySkips() });
     }
     return sendJson(res, 200, memory.addMemory(await readBody(req)));
+  }
+  // Withdraw a memory. Append-only: the bytes stay in the file and retrieval
+  // drops the record, so no prompt can recall it again.
+  if (p === '/api/memory/retract' && req.method === 'POST') {
+    const body = await readBody(req);
+    const out = memory.retract(body?.memory_id || body?.id, {
+      form: body?.form || null,
+      reason: body?.reason || null,
+      actor: body?.actor || null,
+    });
+    const code = out.ok ? 200 : (out.error === 'NOT_FOUND' ? 404 : 400);
+    return sendJson(res, code, out);
   }
   if (p === '/api/memory/helix' && req.method === 'GET') {
     return sendJson(res, 200, await invoke('helix_status'));

@@ -28,24 +28,34 @@ export function appendJsonl(file, obj) {
   fs.appendFileSync(file, `${JSON.stringify(obj)}\n`);
 }
 
-export function readJsonl(file, limit = 0) {
+// A line that does not parse is no longer dropped in silence: readJsonlReport
+// returns it so a caller can say what it could not read. readJsonl keeps its
+// array contract for every existing caller.
+export function readJsonlReport(file, limit = 0) {
   let text;
   try {
     text = fs.readFileSync(file, 'utf8');
   } catch {
-    return [];
+    return { records: [], skipped: [], missing: true };
   }
   const lines = text.split('\n').filter(Boolean);
+  const offset = limit > 0 ? Math.max(0, lines.length - limit) : 0;
   const slice = limit > 0 ? lines.slice(-limit) : lines;
-  const out = [];
-  for (const line of slice) {
+  const records = [];
+  const skipped = [];
+  for (let i = 0; i < slice.length; i += 1) {
+    const line = slice[i];
     try {
-      out.push(JSON.parse(line));
+      records.push(JSON.parse(line));
     } catch {
-      /* skip malformed line */
+      skipped.push({ index: offset + i, bytes: Buffer.byteLength(line, 'utf8') });
     }
   }
-  return out;
+  return { records, skipped, missing: false };
+}
+
+export function readJsonl(file, limit = 0) {
+  return readJsonlReport(file, limit).records;
 }
 
 export function exists(file) {

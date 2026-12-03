@@ -1,7 +1,7 @@
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { homePath } from './home.mjs';
-import { appendJsonl, readJsonl } from './store.mjs';
+import { appendJsonl, readJsonl, readJsonlReport } from './store.mjs';
 
 // Multiple forms of memory. Only relevant memory is retrieved into a prompt;
 // nothing is injected wholesale. 'sensory' holds screen observations and other
@@ -87,6 +87,12 @@ export function memoryObject(rec = {}) {
     // 'provenance' records are the audit trail of turns. They are never
     // recalled into a prompt (see retrieve()).
     record_class: rec.record_class || 'note',
+    // A retracted record was withdrawn by the owner: the bytes stay in the
+    // append-only file, retrieval drops it (see retrieve()).
+    retracted: rec._retraction === true || rec.retracted === true,
+    retracted_at: rec.retracted_at ?? null,
+    retracted_reason: rec.retracted_reason ?? null,
+    retracted_by: rec.retracted_by ?? null,
   };
 }
 
@@ -94,6 +100,7 @@ export function memoryObject(rec = {}) {
 // the old one instead of both being recalled) or has expired.
 export function isStale(rec, nowMs = Date.now()) {
   const o = memoryObject(rec);
+  if (o.retracted) return { stale: true, reason: 'retracted' };
   if (o.expires_at) {
     const exp = Date.parse(o.expires_at);
     if (Number.isFinite(exp) && exp <= nowMs) return { stale: true, reason: 'expired' };
@@ -218,18 +225,64 @@ export function supersede(oldMemoryId, newMemoryId, form = null) {
   return { ok: false, error: 'NOT_FOUND', oldMemoryId };
 }
 
+// Withdraw a memory. Append-only, exactly like supersede(): the original line
+// stays in the file and a retraction tombstone is appended, so the bytes remain
+// auditable. The difference is retrieval - a retracted record is EXCLUDED from
+// prompts entirely, while a superseded one is only demoted.
+export function retract(memoryId, { form = null, reason = null, actor = null } = {}) {
+  if (!memoryId) return { ok: false, error: 'MEMORY_ID_REQUIRED' };
+  const forms = form ? [form] : FORMS;
+  for (const f of forms) {
+    const recs = readJsonl(fileFor(f));
+    const hit = recs.find((r) => (r.memory_id || r.id) === memoryId);
+    if (hit) {
+      const now = new Date().toISOString();
+      appendJsonl(fileFor(f), {
+        memory_id: memoryId,
+        namespace: hit.namespace || hit.form || f,
+        type: hit.type || hit.kind || 'note',
+        content: hit.content != null ? hit.content : hit.text,
+        created_at: hit.created_at || hit.ts,
+        updated_at: now,
+        retracted_at: now,
+        retracted_reason: reason == null ? null : String(reason).slice(0, 400),
+        retracted_by: actor == null ? null : String(actor).slice(0, 120),
+        contradicted_by: [],
+        consolidation_state: 'none',
+        _tombstone: true,
+        _retraction: true,
+      });
+      return { ok: true, form: f, memory_id: memoryId, retracted_at: now };
+    }
+  }
+  return { ok: false, error: 'NOT_FOUND', memoryId };
+}
+
 export function allMemories(form, limit = 0) {
   const forms = form ? [form] : FORMS;
   return fold(forms.flatMap((f) => readJsonl(fileFor(f), limit).map(memoryObject)));
 }
 
 // Fold tombstones into the live records so a superseded memory reports its
-// contradicted_by list instead of appearing twice.
+// contradicted_by list instead of appearing twice. A retraction is TERMINAL:
+// once a record is withdrawn, a later supersede tombstone must not bring it
+// back into a prompt.
 function fold(records) {
   const byId = new Map();
   for (const r of records) {
     const prev = byId.get(r.memory_id);
-    if (!prev || (r.contradicted_by || []).length) byId.set(r.memory_id, { ...prev, ...r });
+    const tomb = (r.contradicted_by || []).length > 0 || r.retracted === true;
+    if (!prev || tomb) {
+      const merged = { ...prev, ...r };
+      const src = prev?.retracted ? prev : (r.retracted ? r : null);
+      if (src) {
+        merged.retracted = true;
+        merged.retracted_at = src.retracted_at ?? null;
+        merged.retracted_reason = src.retracted_reason ?? null;
+        merged.retracted_by = src.retracted_by ?? null;
+      }
+      byId.set(r.memory_id, merged);
+    }
   }
   return [...byId.values()];
 }
@@ -287,6 +340,9 @@ export function retrieve(query, k = 6) {
     // Provenance records are an audit trail of turns, not knowledge. They
     // answer "what happened"; they must never answer "what should I know".
     .filter((r) => r.record_class !== 'provenance')
+    // A retracted record never enters a prompt. Unlike a superseded one it is
+    // not demoted: the owner withdrew it.
+    .filter((r) => !r.retracted)
     .map((r) => {
       const toks = new Set(tokenize(`${r.content} ${(r.tags || []).join(' ')}`));
       let hits = 0;
@@ -310,4 +366,21 @@ export function memorySummary() {
   const counts = {};
   for (const f of FORMS) counts[f] = readJsonl(fileFor(f)).length;
   return counts;
+}
+
+// Lines the reader could not parse, per form. A record the store cannot read is
+// invisible to retrieval, to the listing and to the mirror, so the count is
+// reported instead of being dropped in silence. memorySummary() keeps its
+// one-key-per-form contract; this is the separate, additive surface.
+export function memorySkips({ limit = 50 } = {}) {
+  const by_form = {};
+  const lines = [];
+  let total = 0;
+  for (const f of FORMS) {
+    const { skipped } = readJsonlReport(fileFor(f));
+    by_form[f] = skipped.length;
+    total += skipped.length;
+    for (const s of skipped) lines.push({ form: f, index: s.index, bytes: s.bytes });
+  }
+  return { total, by_form, lines: lines.slice(0, limit) };
 }

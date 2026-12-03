@@ -109,6 +109,7 @@ export function toHelixEvent(rec) {
     ok: true,
     event: {
       format: HELIX_EVENT_FORMAT,
+      memory_id: o.memory_id,
       timestamp_ms: Date.parse(o.created_at) || Date.now(),
       namespace,
       session_id: isProvenance ? String(o.origin?.trace_id || '') : '',
@@ -141,9 +142,13 @@ export function sync({ full = false } = {}) {
   const records = allMemories();
   let appended = 0;
   let rejected = 0;
+  let skipped_retracted = 0;
   const rejections = [];
   for (const rec of records) {
     const o = memoryObject(rec);
+    // A withdrawn record is never mirrored, so a full sync drops its event
+    // from the sidecar as well.
+    if (o.retracted) { skipped_retracted += 1; continue; }
     if (state.mirrored[o.memory_id]) continue;
     const mapped = toHelixEvent(o);
     if (!mapped.ok) {
@@ -159,7 +164,7 @@ export function sync({ full = false } = {}) {
   }
   state.last_sync = new Date().toISOString();
   writeJsonAtomic(STATE(), state);
-  return { ok: true, schema: HELIX_SCHEMA, mode: 'SIDECAR_MIRROR', appended, rejected, rejections, mirrored_total: Object.keys(state.mirrored).length };
+  return { ok: true, schema: HELIX_SCHEMA, mode: 'SIDECAR_MIRROR', appended, rejected, skipped_retracted, rejections, mirrored_total: Object.keys(state.mirrored).length };
 }
 
 function foldEvents(events) {
@@ -186,11 +191,23 @@ function tokenize(s) {
   return String(s || '').toLowerCase().match(/[a-z0-9']+/g) || [];
 }
 
+// Events derived from a memory the owner retracted must never come back through
+// recall. Events mirrored after memory_id existed carry it; older ones are
+// matched on the exact payload they copied from the record.
+function retractedMatcher() {
+  const retracted = allMemories().filter((r) => r.retracted);
+  const ids = new Set(retracted.map((r) => r.memory_id).filter(Boolean));
+  const payloads = new Set(retracted.map((r) => String(r.content ?? r.text ?? '')));
+  return (e) => (e.memory_id && ids.has(e.memory_id)) || payloads.has(String(e.payload ?? ''));
+}
+
 export function recall(query, { k = 6, budgetTokens = 600, scope = null, now = Date.now() } = {}) {
   const terms = tokenize(query);
   if (!terms.length) return { schema: HELIX_SCHEMA, query, hits: [], selected: [], rejected: [], tokens_est: 0, budget_tokens: budgetTokens, note: 'empty query' };
   const events = foldEvents(readJsonl(EVENTS(), 5000));
-  const scoped = scope ? events.filter((e) => scope.includes(e.namespace)) : events;
+  const isRetracted = retractedMatcher();
+  const scoped = (scope ? events.filter((e) => scope.includes(e.namespace)) : events)
+    .filter((e) => !isRetracted(e));
   const scored = [];
   for (const e of scoped) {
     const hay = `${e.subject} ${e.payload}`.toLowerCase();
@@ -224,6 +241,7 @@ export function status() {
   const events = readJsonl(EVENTS(), 5000);
   const folded = foldEvents(events);
   const active = folded.filter((e) => !e._superseded);
+  const hidden = folded.filter((e) => retractedMatcher()(e)).length;
   return {
     schema: HELIX_SCHEMA,
     mode: 'SIDECAR_MIRROR_NOT_PRIMARY',
@@ -231,6 +249,7 @@ export function status() {
     events: events.length,
     active: active.length,
     superseded: folded.length - active.length,
+    hidden_retracted: hidden,
     mirrored_memories: Object.keys(state.mirrored || {}).length,
     last_sync: state.last_sync || null,
     path: EVENTS(),
