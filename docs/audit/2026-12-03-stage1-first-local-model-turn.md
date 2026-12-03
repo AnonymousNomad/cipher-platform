@@ -917,3 +917,6 @@ credentials. No Windows service and no scheduled task launches it, its service l
 path, and its command line carries a relative entry path (`main.mjs`) in three tokens, so its
 working directory cannot be read from the command line. A restart is therefore not proven to load
 this branch, and it is not authorised.
+
+Full suite on the final tree, including the route test above: 707 tests, 702 pass, 0 fail, 5 skipped,
+0 todo, 237,503.0442 ms.
