@@ -21,7 +21,7 @@ import { deviceState } from './workstation/caps/device-state.mjs';
 import { meshState } from './workstation/v0/mesh.mjs';
 import { registeredProjects, cachedProjectMetadata } from './workstation/v0/awareness.mjs';
 import { resolveInside } from './workstation/v0/fs.mjs';
-import { CIPHER_HOME, CIPHER_MISSION_ROOT } from './config.mjs';
+import { CIPHER_HOME, CIPHER_MISSION_ROOT, isLeanProjection } from './config.mjs';
 import { runtimeWriteRoots, runtimeReadRoots, visibleRoots } from './runtime-roots.mjs';
 import { loadRegistry, registrySummary, readJson } from './discovery/registry.mjs';
 import { assessmentStatus, assessmentBriefing } from './assessment/assessment.mjs';
@@ -781,7 +781,7 @@ export async function buildProjection(message, overrides = {}) {
   // GPU provider does not have that constraint and keeps the full projection.
   // CIPHER-03: the retired llama-server provider is gone; there is no
   // provider-name branch left to shape the projection.
-  const lean = overrides.lean === true || process.env.CIPHER_LEAN_PROJECTION === '1';
+  const lean = overrides.lean === true || isLeanProjection();
   const [device, mesh] = await Promise.all([
     deviceState({ fresh: true }).catch(() => null),
     meshState({ activityLimit: 0 }).catch(() => null),

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { CIPHER_HOME, CIPHER_MISSION_ROOT } from '../../config.mjs';
+import { CIPHER_HOME, CIPHER_MISSION_ROOT, isProduction } from '../../config.mjs';
 import { homePath } from '../../home.mjs';
 import { readJson } from '../../store.mjs';
 import { recordDecision } from '../../authority.mjs';
@@ -41,7 +41,7 @@ const PROJECT_INDEX = path.join(HARNESS_ROOT, 'PROJECT_INDEX.json');
 // 'cipher' is the workstation actor. The language model itself is never
 // granted project ownership.
 export function actorWorker() {
-  if (process.env.CIPHER_PRODUCTION === '1') return 'cipher';
+  if (isProduction()) return 'cipher';
   return process.env.CIPHER_ACTOR_WORKER || 'glm-zcode';
 }
 

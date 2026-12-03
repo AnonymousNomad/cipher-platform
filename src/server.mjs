@@ -3,7 +3,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { HOST, PORT, CIPHER_HOME, VERSION, BUILD } from './config.mjs';
+import { HOST, PORT, CIPHER_HOME, VERSION, BUILD, isProduction } from './config.mjs';
 import { bus } from './events.mjs';
 import { handleMessage } from './router.mjs';
 import { listCapabilities, invoke, invokeOperatorApproved } from './workstation/index.mjs';
@@ -238,7 +238,7 @@ async function api(req, res, url, dependencies = {}) {
       uptime_s: Math.round((Date.now() - started) / 1000),
       home: CIPHER_HOME,
       identity: { id: id.id, born: id.born, quirks: id.quirks, traits: id.traits },
-      actor: { identity: actorWorker(), production: process.env.CIPHER_PRODUCTION === '1' },
+      actor: { identity: actorWorker(), production: isProduction() },
       memory: memory.memorySummary(),
       open_tasks: tasks.openTasks().length,
     });

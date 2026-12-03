@@ -28,12 +28,30 @@ function readEditionMarker() {
   }
 }
 const REQUESTED_EDITION = String(process.env.CIPHER_EDITION || readEditionMarker() || 'operator').toLowerCase();
-// Production identity and the lean projection are the DEFAULTS, not
-// launcher-only settings: the documented `npm start` path used to run
-// the actor as glm-zcode with a full projection, and the resident
-// behaved materially worse under it.
-export const CIPHER_PRODUCTION = String(process.env.CIPHER_PRODUCTION || '1');
-export const CIPHER_LEAN_PROJECTION = String(process.env.CIPHER_LEAN_PROJECTION || '1');
+// Production identity and the lean projection are ENV-AUTHORITATIVE and FAIL
+// CLOSED. A daemon that does not declare CIPHER_PRODUCTION=1 is not production
+// (actor = CIPHER_ACTOR_WORKER, default glm-zcode); one that does not declare
+// CIPHER_LEAN_PROJECTION=1 keeps the full projection. The service launcher
+// (scripts/cipher-service.cmd) and the desktop face
+// (desktop/CipherDesktop/MainForm.cs) set both explicitly, so production is
+// unaffected by what the code does when the environment is silent.
+//
+// MEASURED 2026-12-03: these were exported as module-level constants defaulting
+// to '1' and no file in the repository imported them, while actorWorker(),
+// /api/status and buildProjection() each read process.env directly. The
+// documented default therefore never applied, and a live /api/status answered
+// actor=glm-zcode production=false. A module-level capture would also be
+// defeated by ESM import hoisting in scripts that set the environment in their
+// body after a static import. Call-time accessors keep the environment the
+// single source of the VALUE and make this module the single source of the
+// SEMANTICS.
+export function isProduction() {
+  return process.env.CIPHER_PRODUCTION === '1';
+}
+
+export function isLeanProjection() {
+  return process.env.CIPHER_LEAN_PROJECTION === '1';
+}
 
 export const CIPHER_EDITION = ['operator', 'barry'].includes(REQUESTED_EDITION) ? REQUESTED_EDITION : 'operator';
 export const CIPHER_COLLABORATOR_ID =
