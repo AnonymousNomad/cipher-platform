@@ -1302,7 +1302,10 @@ async function onPanelAction(surface, act, arg, btn) {
     }
     if (act === 'model-select') {
       if (!window.confirm('Save this model route? Nothing will be installed or downloaded. License eligibility is your decision; restricted licenses require acknowledgement. The route is applied at the next restart.')) return;
-      const out = await jpost('/api/model/select', { route_id: arg, confirm: true, acknowledge_license: true }, 60000);
+      // No client deadline: this call runs the identity gate, whose deadline
+      // is size-aware and lives in src/models/artifact-identity.mjs. A shorter
+      // client bound would report a failure for a verification that completes.
+      const out = await jpost('/api/model/select', { route_id: arg, confirm: true, acknowledge_license: true }, 0);
       if (!out.ok) {
         btn.disabled = false;
         say('cipher', `I did not select that route: ${out.error || 'unknown reason'}${out.detail ? ` — ${out.detail}` : ''}. Nothing was switched.`, 'blocked');
@@ -1313,10 +1316,12 @@ async function onPanelAction(surface, act, arg, btn) {
       return;
     }
     if (act === 'model-verify') {
-      if (!window.confirm('Hash the detected runtime/model/template/tokenizer files now? This reads the files and can take several seconds. It does not install or load the model.')) return;
+      if (!window.confirm('Hash the detected runtime/model/template/tokenizer files now? This reads the files; a multi-gigabyte model can take minutes. It does not install or load the model.')) return;
       btn.disabled = true;
       btn.textContent = 'verifying…';
-      const out = await jpost('/api/model/verify', { route_id: arg, confirm: true }, 120000);
+      // No client deadline here either: the gate's own deadline governs, so a
+      // long digest cannot be reported as a failure while the server finishes.
+      const out = await jpost('/api/model/verify', { route_id: arg, confirm: true }, 0);
       if (!out.ok) say('cipher', `Verification failed: ${out.error || 'unknown reason'}${out.detail ? ` — ${out.detail}` : ''}.`, 'blocked');
       else say('cipher', 'File hashes recorded. Pinned hashes were compared; no model was loaded or installed.');
       await openSurface('model');

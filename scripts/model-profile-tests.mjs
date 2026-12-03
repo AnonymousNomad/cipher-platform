@@ -154,6 +154,32 @@ const verifiedRoute = verified.routes.find((r) => r.route_id === RESIDENT_ID);
 check('explicit verification recomputes expected hashes', verifiedRoute.verification.status === 'VERIFIED' && verifiedRoute.verification.files.some((f) => f.role === 'model' && f.match === true), verifiedRoute.verification.status);
 check('verification did not change authority or mutate projects', verified.policy.grants_authority === false && verified.policy.mutates_projects === false);
 
+// ---- the identity deadline and its own failure state ----------------------
+const identityMod = await import('../src/models/artifact-identity.mjs');
+const MEASURED_RESIDENT_DIGEST_MS = 799300;
+check(
+  'the identity deadline can accommodate the resident artifact',
+  identityMod.identityTimeoutMs(resident?.model?.bytes) > MEASURED_RESIDENT_DIGEST_MS,
+  `${identityMod.identityTimeoutMs(resident?.model?.bytes)} ms deadline vs ${MEASURED_RESIDENT_DIGEST_MS} ms measured`,
+);
+const expiry = await identityMod.verifyArtifactIdentity(
+  { file: tinyFile, bytes: fs.statSync(tinyFile).size, sha256: 'a'.repeat(64) },
+  {
+    cache: new Map(),
+    hashFile: async () => {
+      const error = new Error('HASH_TIMEOUT after 120000ms');
+      error.code = 'HASH_TIMEOUT';
+      throw error;
+    },
+  },
+);
+check('a deadline expiry has its own state and grants nothing', expiry.ok === false && expiry.error === 'IDENTITY_UNVERIFIED_TIMEOUT' && expiry.transient === true, String(expiry.error));
+check(
+  'an inconclusive expiry is not reported as a mismatch',
+  profileMod.verificationOutcome([{ role: 'model', expected_sha256: 'a'.repeat(64), match: null, error: 'IDENTITY_UNVERIFIED_TIMEOUT', transient: true }]).status === 'IDENTITY_UNVERIFIED_TIMEOUT'
+    && profileMod.verificationOutcome([{ role: 'model', expected_sha256: 'a'.repeat(64), match: false }]).status === 'MISMATCH',
+);
+
 const profileModule = pathToFileURL(path.resolve('src/models/profile.mjs')).href;
 const bootModule = pathToFileURL(path.resolve('src/models/boot-selection.mjs')).href;
 const childCode = 'import { selectionBoot } from ' + JSON.stringify(bootModule)

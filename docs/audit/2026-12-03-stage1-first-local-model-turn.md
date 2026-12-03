@@ -272,10 +272,10 @@ single quotes inside a single-quoted string at line 189) and was repaired before
 Model tests re-run after the repair: `r3n-model-binding` 16/16, `model-profile-selection` 1/1,
 `model-registry` 4/4, `model-artifact-identity` 6/6, `model-swap-identity` 5/5.
 
-## 11. OPEN DEFECT: a hash timeout is recorded as a hash mismatch (2026-12-03)
+## 11. RESOLVED DEFECT: a hash timeout was recorded as a hash mismatch (2026-12-03)
 
-NOT FIXED. It needs an operator decision, because every correction touches identity-gate
-semantics or production state.
+Operator decision 2026-12-03: timeout state + size-aware deadline. Implemented and verified
+in section 12. The finding below is kept as it was recorded.
 
 `src/models/artifact-identity.mjs` hashes through `defaultHashFile`, whose deadline is
 `DEFAULT_TIMEOUT_MS = 120000`. On expiry it rejects with `HASH_TIMEOUT`, and
@@ -303,7 +303,7 @@ bytes and matched both the registry digest and the certified pin (`match_registr
 deadline, so the expiry is deterministic on this machine, not occasional. The probe was a
 scratch script in the session workspace and has been deleted.
 
-Corrections considered, none applied:
+Corrections considered when this was recorded, none applied at that point:
 
 - Give the timeout its own state (`IDENTITY_UNVERIFIED_TIMEOUT`) so it is no longer reported as
   a mismatch and no longer wipes the route's activation data, while selection still requires
@@ -318,3 +318,55 @@ VERIFIED 2026-12-03: the resident digest was recomputed and matches the registry
 certified pin. Sections 8 and 9 recorded that it had not been re-hashed; that gap is closed.
 The probe ran outside the product, so the product's own identity gate has still never completed
 on this artifact.
+
+## 12. The identity gate: timeout state and size-aware deadline (2026-12-03)
+
+Operator decision: "Timeout state + size-aware deadline". Implemented in the product and
+verified by tests. NOT exercised against the production resident.
+
+`src/models/artifact-identity.mjs`:
+
+- `identityTimeoutMs(bytes)` is the single source of truth for the deadline: the 120 s floor
+  for anything that fits inside it, a size allowance at a deliberately pessimistic 4 MiB/s, and
+  a 60-minute cap. The resident's 5,335,289,696 bytes give 1,392,033 ms against the 799,300 ms
+  measured, so a digest can now finish on this machine.
+- An explicit `options.timeoutMs` still wins.
+- A `HASH_TIMEOUT` rejection returns `IDENTITY_UNVERIFIED_TIMEOUT` with `transient: true` and
+  `timeout_ms`. Every other failure keeps `IDENTITY_UNVERIFIED`. Neither is a pass: only a
+  computed digest that matches the pin is.
+
+`src/models/profile.mjs`:
+
+- `verificationOutcome(computed)` is an exported pure decision table, so the state machine can
+  be tested without adding an injectable hash implementation to the gate itself.
+- A transient failure is INCONCLUSIVE, not a mismatch: the route keeps `can_activate`, its own
+  `status` and its `activation_env`, and `verification.status` becomes
+  `IDENTITY_UNVERIFIED_TIMEOUT`. The mismatch branch is unchanged and the restore branch runs
+  only for `VERIFIED`.
+- `selectModelRoute` maps that status to code `IDENTITY_UNVERIFIED_TIMEOUT` and still refuses,
+  because a selection requires `verification.status === 'VERIFIED'`.
+- The roster's `admitTier` already fails closed on any `ok: false` and the UI renders the
+  status verbatim, so neither needed a change.
+
+`src/ui/app.js`: `/api/model/verify` and `/api/model/select` carried client deadlines of 120 s
+and 60 s, shorter than the gate, so a verification that was still completing would be reported
+as a failure while the server went on to finish and cache its digest. Both now pass 0 (no
+client abort) and `tests/model-identity-deadline-contract.test.mjs` locks that. The verify
+prompt no longer promises "several seconds" for a multi-gigabyte model.
+
+Verification: `node --check` on every changed file. `model-artifact-identity` 8/8 (was 6/6),
+`model-profile-selection` 2/2 (was 1/1), `model-identity-deadline-contract` 3/3 (new),
+`r3n-model-binding` 16/16, `model-registry` 4/4, `model-swap-identity` 5/5, and
+`scripts/model-profile-tests.mjs` `MODEL_PROFILE_ACCEPTED - 30/30` (was 27/27), including
+"the identity deadline can accommodate the resident artifact - 1392033 ms deadline vs 799300 ms
+measured". Full suite: 684 tests, 677 pass, 2 fail, 5 skipped. Both failures reproduce alone and
+read none of the changed modules: `covert-phase1-browser` imports only
+`scripts/covert-phase1-browser.mjs`, and `phase4-own-computer-contract` case 5 loads
+`src/harness/own-computer.mjs`.
+
+NOT TESTED: the route-level timeout branch was not exercised end to end. The gate cannot be
+given an injectable hash implementation without weakening it, so the identity-level expiry and
+the pure decision table are tested instead. The production resident was NOT verified through
+the product: that takes about 13 minutes and writes the production identity cache, which the
+operator did not authorise. The first product verify of the resident will therefore take about
+13 minutes and can now succeed; later verifies hit the validated cache.

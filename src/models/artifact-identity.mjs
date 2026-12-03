@@ -8,6 +8,23 @@ const DEFAULT_TIMEOUT_MS = 120000;
 const SAMPLE_BYTES = 1024 * 1024;
 const CACHE_SCHEMA = 'cipher-model-identity-cache/1';
 
+// The deadline is a SAFETY BOUND, not a functional limit: it exists so a stuck
+// read can never hang a caller forever. A fixed 120 s turned it into a
+// functional limit - the 5,335,289,696-byte resident measured 799.3 s on this
+// machine, so the digest could never complete and every attempt expired.
+// The floor throughput is deliberately pessimistic (4 MiB/s, under the
+// 6.4 MiB/s measured here) so a slow or contended disk still completes, and the
+// ceiling stops a pathological read from blocking for hours.
+const TIMEOUT_FLOOR_BYTES_PER_MS = (4 * 1024 * 1024) / 1000;
+const MAX_TIMEOUT_MS = 60 * 60 * 1000;
+
+export function identityTimeoutMs(bytes) {
+  const size = Number(bytes) || 0;
+  const allowance = Math.ceil(size / TIMEOUT_FLOOR_BYTES_PER_MS);
+  if (!size || allowance < DEFAULT_TIMEOUT_MS) return DEFAULT_TIMEOUT_MS;
+  return Math.min(MAX_TIMEOUT_MS, DEFAULT_TIMEOUT_MS + allowance);
+}
+
 function resultError(error, detail, extra = {}) {
   return { ok: false, error, detail, ...extra };
 }
@@ -103,6 +120,7 @@ async function defaultHashFile(file, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
     const timer = setTimeout(() => {
       const error = new Error(`HASH_TIMEOUT after ${timeoutMs}ms`);
       error.code = 'HASH_TIMEOUT';
+      error.timeout_ms = timeoutMs;
       finish(reject, error);
     }, timeoutMs);
     stream.on('data', (chunk) => hash.update(chunk));
@@ -151,10 +169,22 @@ export async function verifyArtifactIdentity(tier, options = {}) {
   }
 
   const hashFile = options.hashFile || defaultHashFile;
+  const timeoutMs = options.timeoutMs || identityTimeoutMs(stat.size);
   let actual;
   try {
-    actual = String(await hashFile(file, { timeoutMs: options.timeoutMs || DEFAULT_TIMEOUT_MS })).toLowerCase();
+    actual = String(await hashFile(file, { timeoutMs })).toLowerCase();
   } catch (error) {
+    // A deadline expiry proves nothing and disproves nothing, so it gets its
+    // own state: a caller must be able to tell "could not finish" from "the
+    // bytes are wrong". It still grants nothing, because only a computed
+    // digest that matches the pin is ever a pass.
+    if (error?.code === 'HASH_TIMEOUT') {
+      return resultError('IDENTITY_UNVERIFIED_TIMEOUT', String(error?.message || error), {
+        bytes_on_disk: stat.size,
+        timeout_ms: timeoutMs,
+        transient: true,
+      });
+    }
     return resultError('IDENTITY_UNVERIFIED', String(error?.message || error), { bytes_on_disk: stat.size });
   }
   const expected = tier.sha256 ? String(tier.sha256).toLowerCase() : null;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { verifyArtifactIdentity } from '../src/models/artifact-identity.mjs';
+import { verifyArtifactIdentity, identityTimeoutMs } from '../src/models/artifact-identity.mjs';
 
 function fixture(t, contents = 'actual') {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-identity-'));
@@ -105,4 +105,47 @@ test('Cipher-owned identity cache survives a process reset and rejects changed b
   );
   assert.equal(stale.ok, false);
   assert.equal(stale.error, 'IDENTITY_VERIFICATION_REQUIRED');
+});
+
+test('a deadline expiry is its own state and grants nothing', async (t) => {
+  const file = fixture(t);
+  const result = await verifyArtifactIdentity(
+    { file, bytes: 6, sha256: 'expected' },
+    {
+      cache: new Map(),
+      hashFile: async () => {
+        const error = new Error('HASH_TIMEOUT after 120000ms');
+        error.code = 'HASH_TIMEOUT';
+        throw error;
+      },
+    },
+  );
+  assert.equal(result.ok, false);
+  assert.equal(result.error, 'IDENTITY_UNVERIFIED_TIMEOUT');
+  assert.equal(result.transient, true);
+  assert.equal(result.timeout_ms, 120000);
+});
+
+test('the deadline scales with the artifact and an explicit deadline still wins', async (t) => {
+  const file = fixture(t);
+  let seen = null;
+  await verifyArtifactIdentity(
+    { file, bytes: 6, sha256: null },
+    { cache: new Map(), hashFile: async (_file, options) => { seen = options.timeoutMs; return 'recorded'; } },
+  );
+  assert.equal(seen, 120000);
+
+  // The resident artifact measured 799.3 s on this machine. The deadline must
+  // be able to accommodate it, or the identity gate can never complete.
+  const resident = identityTimeoutMs(5335289696);
+  assert.ok(resident > 799300, `resident deadline ${resident} ms must exceed the 799.3 s measured digest`);
+  assert.equal(identityTimeoutMs(0), 120000);
+  assert.ok(identityTimeoutMs(600 * 1024 * 1024) > 120000);
+
+  let explicit = null;
+  await verifyArtifactIdentity(
+    { file, bytes: 6, sha256: null },
+    { cache: new Map(), timeoutMs: 4321, hashFile: async (_file, options) => { explicit = options.timeoutMs; return 'recorded'; } },
+  );
+  assert.equal(explicit, 4321);
 });

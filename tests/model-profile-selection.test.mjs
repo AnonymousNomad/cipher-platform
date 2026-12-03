@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-model-selection-'));
 process.env.CIPHER_HOME = home;
 const profileUrl = pathToFileURL('E:/pc-manager/src/models/profile.mjs').href;
-const { refreshModelProfile, selectModelRoute } = await import(profileUrl);
+const { refreshModelProfile, selectModelRoute, verificationOutcome } = await import(profileUrl);
 const profileFile = path.join(home, 'state', 'model-profile.json');
 
 function readProfile() {
@@ -77,4 +77,29 @@ test('invalid model identity cannot be selected, and repaired identity can be se
   assert.equal(active.verification.status, 'VERIFIED');
   assert.equal(active.can_activate, true);
   assert.ok(active.activation_env);
+});
+
+test('an inconclusive expiry is not a mismatch and grants nothing', () => {
+  const expiry = verificationOutcome([
+    { role: 'model', expected_sha256: 'a'.repeat(64), match: null, error: 'IDENTITY_UNVERIFIED_TIMEOUT', transient: true },
+  ]);
+  assert.equal(expiry.status, 'IDENTITY_UNVERIFIED_TIMEOUT');
+  assert.equal(expiry.mismatch, false);
+  assert.equal(expiry.inconclusive, true);
+
+  const mismatch = verificationOutcome([
+    { role: 'model', expected_sha256: 'a'.repeat(64), match: false, actual_sha256: 'b'.repeat(64) },
+  ]);
+  assert.equal(mismatch.status, 'MISMATCH');
+  assert.equal(mismatch.mismatch, true);
+  assert.equal(mismatch.inconclusive, false);
+
+  const verified = verificationOutcome([
+    { role: 'model', expected_sha256: 'a'.repeat(64), match: true, actual_sha256: 'a'.repeat(64) },
+  ]);
+  assert.equal(verified.status, 'VERIFIED');
+  assert.equal(verified.inconclusive, false);
+
+  const recorded = verificationOutcome([{ role: 'tokenizer', expected_sha256: null, match: null }]);
+  assert.equal(recorded.status, 'HASH_RECORDED');
 });

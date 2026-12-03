@@ -929,9 +929,15 @@ export async function selectModelRoute({ route_id, confirm = false, acknowledge_
   const profile = readRaw();
   const route = (profile.routes || []).find((r) => r.route_id === route_id);
   if (!route?.can_activate || route.verification?.status !== 'VERIFIED') {
+    const verificationStatus = route?.verification?.status;
     const e = new Error('ROUTE_NOT_RUNNABLE');
-    e.code = route?.verification?.status === 'MISMATCH' ? 'HASH_MISMATCH' : 'ROUTE_NOT_RUNNABLE';
+    e.code = verificationStatus === 'MISMATCH'
+      ? 'HASH_MISMATCH'
+      : verificationStatus === 'IDENTITY_UNVERIFIED_TIMEOUT'
+        ? 'IDENTITY_UNVERIFIED_TIMEOUT'
+        : 'ROUTE_NOT_RUNNABLE';
     e.status = route?.status;
+    e.verification_status = verificationStatus ?? null;
     throw e;
   }
   if (route.license?.requires_acknowledgement && !acknowledge_license) {
@@ -974,6 +980,35 @@ async function hashFile(file) {
   });
 }
 
+// The decision table for one verification pass. Exported so the state machine
+// can be tested directly, without adding an injectable hash implementation to
+// the gate itself.
+//
+// A deadline expiry is INCONCLUSIVE: the expected digest was neither computed
+// nor contradicted, so the route keeps its activation data and reports its own
+// state. Only a computed digest that contradicts the pin is a MISMATCH, and a
+// pass is still only ever a computed digest that matches.
+export function verificationOutcome(computed = []) {
+  const expectedChecks = computed.filter((c) => c.expected_sha256);
+  const mismatch = expectedChecks.some((c) => c.match === false);
+  // Keyed on the transient flag itself, not inferred from the match value, so
+  // an unpinned artifact that could not be hashed is never reported as
+  // HASH_RECORDED when nothing was recorded.
+  const inconclusive = computed.some((c) => c.transient === true);
+  return {
+    mismatch,
+    inconclusive,
+    expected: expectedChecks.length,
+    status: mismatch
+      ? 'MISMATCH'
+      : inconclusive
+        ? 'IDENTITY_UNVERIFIED_TIMEOUT'
+        : expectedChecks.length
+          ? 'VERIFIED'
+          : 'HASH_RECORDED',
+  };
+}
+
 export async function verifyModelRoute({ route_id, confirm = false } = {}) {
   if (!confirm) { const e = new Error('VERIFICATION_CONFIRMATION_REQUIRED'); e.code = 'VERIFICATION_CONFIRMATION_REQUIRED'; throw e; }
   const profile = readRaw();
@@ -1001,6 +1036,7 @@ export async function verifyModelRoute({ route_id, confirm = false } = {}) {
         sha256: identity.sha256 ?? identity.actual_sha256 ?? null,
         bytes: identity.bytes ?? identity.bytes_on_disk ?? null,
         error: identity.ok ? null : identity.error,
+        transient: identity.transient === true,
       };
     } else {
       h = await hashFile(f.path);
@@ -1011,19 +1047,19 @@ export async function verifyModelRoute({ route_id, confirm = false } = {}) {
       expected_sha256: f.expected,
       actual_sha256: h.ok ? h.sha256 : null,
       bytes: h.ok ? h.bytes : null,
-      match: f.expected ? (h.ok ? h.sha256 === f.expected : false) : null,
+      match: f.expected ? (h.ok ? h.sha256 === f.expected : (h.transient ? null : false)) : null,
       error: h.ok ? null : h.error,
+      transient: h.transient === true,
     });
   }
-  const expectedChecks = computed.filter((c) => c.expected_sha256);
-  const mismatch = expectedChecks.some((c) => c.match === false);
+  const outcome = verificationOutcome(computed);
   route.verification = {
     ...route.verification,
-    status: mismatch ? 'MISMATCH' : expectedChecks.length ? 'VERIFIED' : 'HASH_RECORDED',
+    status: outcome.status,
     computed_at: now(),
     files: computed,
   };
-  if (mismatch) {
+  if (outcome.mismatch) {
     route.verification.disabled_activation_env = route.activation_env;
     route.can_activate = false;
     route.status = 'HASH_MISMATCH';
@@ -1032,7 +1068,12 @@ export async function verifyModelRoute({ route_id, confirm = false } = {}) {
       profile.selected_route.status = 'ROUTE_FAILED_VERIFICATION';
       profile.selected_route.reason = 'A pinned hash did not match; the route is disabled until resolved.';
     }
-  } else if (expectedChecks.length) {
+  } else if (outcome.inconclusive) {
+    // Nothing was proven and nothing was disproven. The route keeps its own
+    // status and its activation data, and this attempt grants nothing:
+    // selection still requires verification.status === 'VERIFIED'.
+    route.verification.note = 'The identity could not be recomputed within the deadline, so this attempt is inconclusive. The route is neither verified nor disabled, and a selection is still refused until a digest completes.';
+  } else if (outcome.status === 'VERIFIED') {
     // A later pass must be able to repair an earlier rejection. Restore only
     // the activation data that the current valid identity just proved.
     route.can_activate = route.engine_support?.admitted !== false;
