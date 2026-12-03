@@ -738,4 +738,3 @@ The goal asks for memory that persists explicitly AND reversibly. Explicit persi
 (section 20). Reversibility exists only as supersession. Whether memory also gains a retraction path,
 and whether retraction hides a record or erases its bytes, is an operator decision because it
 changes what the product may do to the owner data. No retraction path was added.
-
