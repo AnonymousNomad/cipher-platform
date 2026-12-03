@@ -55,16 +55,31 @@ of the window - on every turn, before the operator's message is read.
 - `machineState` (device, up to 6 disks), `missionState`, `capabilityState`,
   `memorySnippets`, the task-scoped tool block and the TRUTH PRECEDENCE rules.
 
-## The minimal-prompt gate
+## The minimal-prompt gate fired, and the cost did not fall
 
 `src/resident.mjs:979`: `minimalPrompt = !missionMode && toolNeed.needs_tool === false`.
-`src/task-context.mjs:529` returns `needs_tool` as
-`Object.values(signals).some(Boolean)` - a boolean. The `null` default at
-`src/resident.mjs:908` applies only when `taskPlan.tool_need` is absent.
+`src/task-context.mjs:520` `classifyToolNeed` returns `needs_tool` as
+`Object.values(signals).some(Boolean)`. `src/task-context.mjs:678` shows that
+`buildTaskPlan` DOES return `tool_need`, so the gate is wired, not dead.
 
-INFERENCE, NOT VERIFIED: at 2044 prompt tokens the full projection was sent, so
-some signal fired for a plain factual question that called no tool. Which signal
-fired is not established here; it needs the signal table in src/task-context.mjs.
+For "In one sentence, what is a pagefile?" every signal is false by inspection of
+the five patterns at `src/task-context.mjs:499-514`: named_tool (no "tool"),
+path_or_url (none), live_target (no dictionary word - "pagefile" cannot match
+`files?` because the leading `\b` fails before the "file" inside it), inspect_all
+(no inspection verb), verification_followup (not a "did you" opener).
+
+So `needs_tool === false` and `minimalPrompt === true` for this turn. The R3g path
+was ACTIVE and the prompt still cost 2044 tokens.
+
+CORRECTION: an earlier draft of this record inferred that a signal had fired and
+that the full projection was therefore sent. That inference was wrong and is
+withdrawn. The measured fact is the opposite and more serious: the minimal path is
+taken and still costs 2044 prompt tokens.
+
+NOT ESTABLISHED: what `minimal` actually suppresses inside `buildResidentProjection`,
+and which sections account for the 2044 tokens. `projectState.projects` and
+`authorityState.worker_ownership` are passed to the builder unconditionally, so
+whether `minimal` drops them is the open question.
 
 ## Not done
 
