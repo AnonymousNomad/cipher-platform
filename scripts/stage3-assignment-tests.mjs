@@ -27,6 +27,14 @@
 // `invoke` are the attack shape and must be refused. The split itself is proven
 // by tests/workstation-approval-boundary.test.mjs.
 //
+// HISTORY, corrected 2026-12-03: this battery was written on 2026-10-24
+// (c8e9723) against an invoke() that did NOT strip a payload `approval`
+// (verified: zero strip lines at c8e9723), so A4, H1, L1 and M1 were
+// satisfiable then. The strip landed on 2026-11-16 (0968ce6) and those four
+// checks have been red since: the hardening was deliberate and documented,
+// and this battery was not updated with it. The message of commit 5fccacf
+// states the ordering the wrong way round; this paragraph is the correction.
+//
 // Run: node scripts/stage3-assignment-tests.mjs
 
 import fs from 'node:fs';
