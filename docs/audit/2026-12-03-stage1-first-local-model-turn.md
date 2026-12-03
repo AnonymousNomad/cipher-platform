@@ -370,3 +370,25 @@ the pure decision table are tested instead. The production resident was NOT veri
 the product: that takes about 13 minutes and writes the production identity cache, which the
 operator did not authorise. The first product verify of the resident will therefore take about
 13 minutes and can now succeed; later verifies hit the validated cache.
+
+## 13. UI direction decided (2026-12-03)
+
+Operator decision. No UI code changed in this turn; the build has not been authorised.
+
+- Cipher Platform: **Field Unit + Ledger surface.** The accepted
+  `src/ui/nextgen/00-DESIGN-SPEC.md` design stays the binding target and is integrated by
+  EVOLVING `src/ui/`, not by replacing the approved identity. One surface is added that the
+  accepted spec lacks: a Ledger for decisions, approvals, evidence and lineage, which the
+  platform already backs with `/api/pending`, `/api/evidence` and delegation lineage.
+- Covert Coder: **the same instrument language at a different density**, with the read-only
+  authority boundary drawn in the layout rather than hidden in a modal.
+
+The tree still carries five UI families (`app.js` + `index.html`, `desktop/*`,
+`constellation/*`, `circuit/*`, `nextgen/*`). Consolidating them onto one host is the first step
+when the UI phase is authorised; until then they are sources, not destinations.
+
+Constraints this decision inherits: no ambient motion; no sample value presented as a reading; no
+pairing code, recovery token or QR on the operator's own device; the verification vocabulary now
+carries five states (`PINS_PRESENT_NOT_RECOMPUTED`, `VERIFIED`, `MISMATCH`,
+`IDENTITY_UNVERIFIED_TIMEOUT`, `HASH_RECORDED`); and a model verify of the resident takes about
+13 minutes, so the long-operation state must show the real deadline rather than a spinner.
