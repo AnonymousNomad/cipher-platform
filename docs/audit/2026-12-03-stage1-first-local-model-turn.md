@@ -529,3 +529,52 @@ exercised, and no file under `E:\pc-manager` was written. The checkpointed write
 as a mechanism, not as an authorised mutation of an owned project.
 
 The scratch home and the probe were deleted.
+
+## 17. The seam binds the own-computer context (2026-12-03)
+
+The audit of 2026-12-03 recorded that the own-computer contract was "declared nowhere in the
+product": `defaultServiceContract()` declared exactly one hardcoded `session` source and
+`runMission` built one `session` fetcher, so a mission's context projection never carried the
+machine. The six own-computer sources existed only in a standalone probe.
+
+Reading the kernel settled what was actually missing. `kernel.runMission` projects the contract on
+EVERY step and hands the whole projection to `provider.next({ projection })`, so a model already
+receives whatever the contract declares. The missing pieces were the declaration and the fetchers -
+nothing else - and `context_observe`'s result shape did not need to change, so no evidence schema
+moved.
+
+`src/harness/service.mjs`:
+
+- `createHarnessService({ ownComputer })` is the new, optional seam input: `{ bus, root, paths,
+  namedFiles, repo, grant }`. An option without a bus throws `OWN_COMPUTER_BUS_REQUIRED` at
+  construction rather than silently projecting nothing.
+- With the option present the contract IS `buildOwnComputerContract(...)`, declared once in the
+  module that owns it. Without it the seam is byte-for-byte what it was, so no existing caller
+  changes behaviour.
+- `runMission` builds the real fetchers, so every read goes through `bus.invoke()` and the
+  assignment gate, the Authority gate and the receipt ledger all still apply. The seam opens no
+  second door into the machine.
+- A mission whose execution is not `local` is refused with `OWN_COMPUTER_REQUIRES_LOCAL_EXECUTION`
+  before the mission is registered and before a single bus call is made. The own-computer context
+  is a local instrument and must never be handed to a remote-execution mission.
+
+Measured against the REAL workstation bus in an isolated `CIPHER_HOME`, with a recording provider:
+
+- `mission.ok true`; the provider received 4 projections (one per step); `omitted: []`.
+- All six sources projected with `error: null` and `refusal: null` - workspace (`fs_read`), git
+  (`git_status`), process (`process_inspect`), resource (`device_state`), terminal
+  (`NO_BUS_CAPABILITY_FOR_TERMINAL_HISTORY`) and session.
+- Workspace listing `kind: directory`, 21 entries, `truncated: false`; `AGENT_NOTES.md` read at
+  107,096 bytes, SHA-256 prefix `26cdcd32197d`; git branch `feature/plum-circuit-r5-hands`.
+
+Production `E:\CipherHome` was not written: the run redirected the home to a scratch directory
+before importing any product module, and the scratch tree was deleted.
+
+Verification: `node --check` on both files. `tests/harness-own-computer-binding.test.mjs` 4/4 (new)
+- the binding, the unchanged default, the remote refusal with zero bus calls, and the construction
+failure. Full suite: 690 tests, 685 pass, 0 fail, 5 skipped.
+
+NOT DONE, and deliberately: `file_write` is still bound to `SERVICE_FILE_WRITE_NOT_BOUND`. The
+checkpointed write path is proven (section 16), but binding a live write capability into the seam
+replaces an explicit refusal with a real mutation surface, and that decision belongs to the
+operator.
