@@ -232,3 +232,85 @@ LFM3-first layout (`routes.length === 3`, `routes[0].route_id === 'lfm3-certifie
 failing checks instead of five. The script is not part of `npm test`
 (`node --test "tests/**/*.test.mjs"`); the 24/24 results recorded in the 2026-10-28 and
 2026-10-29 documents predate the async `selectModelRoute` and the R3o fallback policy.
+
+## 10. The model-profile acceptance script is repaired (2026-12-03)
+
+`scripts/model-profile-tests.mjs` was red since 2026-11-28 and is now green. Both defects were
+in the script, not in the product:
+
+1. `selectModelRoute` is `async`, so `assert.throws` could never observe its rejection and the
+   file aborted at the first refusal check. The Barry-edition probe had the same defect: it
+   called `selectModelRoute` without awaiting it, so a refusal was never caught.
+2. The layout checks were written for the retired LFM3-first profile - three routes, LFM3
+   first, a `CONFIGURED_NOT_LIVE_TESTED` fallback.
+
+The repair keeps every original subject and changes no product code:
+
+- The three refusals are awaited through `assert.rejects`: `SELECTION_CONFIRMATION_REQUIRED`,
+  `HASH_MISMATCH` (pinned digest deliberately wrong) and `LICENSE_ACKNOWLEDGEMENT_REQUIRED`.
+- The selection / verification / boot cycle runs against a SYNTHETIC route - a 14-byte
+  artifact with a known digest, the same shape `tests/model-profile-selection.test.mjs` uses -
+  so it proves the machinery without hashing the 5,335,289,696-byte resident and writes only
+  into the script's own temp home.
+- The layout checks now name the five routes the product actually builds, the resident's
+  `local_primary` role, its UNKNOWN licence, the recommendation, `DISABLED_BY_POLICY` with an
+  empty chain, no network client and no download primitive in `profile.mjs`, external
+  candidates that cannot activate, a credential value that is never serialized, boot
+  application, refresh preserving the selection, `SUBJECT_CHANGED` isolation and the Barry
+  edition making no operator assumption.
+- Both temp directories are removed on every exit path, including a failed assertion. The
+  previous version leaked its temp home whenever it aborted.
+
+Result: `node scripts/model-profile-tests.mjs` prints `MODEL_PROFILE_ACCEPTED - 27/27` and
+exits 0. Before the repair the same file aborted with an uncaught `AssertionError` at line 46
+plus five failing checks (four after commit 6135113). The script is still outside `npm test`.
+
+One intermediate state of this file was left syntactically invalid in the working tree (nested
+single quotes inside a single-quoted string at line 189) and was repaired before this commit;
+`node --check` exits 0.
+
+Model tests re-run after the repair: `r3n-model-binding` 16/16, `model-profile-selection` 1/1,
+`model-registry` 4/4, `model-artifact-identity` 6/6, `model-swap-identity` 5/5.
+
+## 11. OPEN DEFECT: a hash timeout is recorded as a hash mismatch (2026-12-03)
+
+NOT FIXED. It needs an operator decision, because every correction touches identity-gate
+semantics or production state.
+
+`src/models/artifact-identity.mjs` hashes through `defaultHashFile`, whose deadline is
+`DEFAULT_TIMEOUT_MS = 120000`. On expiry it rejects with `HASH_TIMEOUT`, and
+`verifyArtifactIdentity` turns that into `{ ok: false, error: 'IDENTITY_UNVERIFIED' }`.
+`verifyModelRoute` in `src/models/profile.mjs` then computes `match: false` for the model file -
+the same value a wrong digest produces - so `mismatch` is true and the route is disabled:
+`verification.status = 'MISMATCH'`, `route.status = 'HASH_MISMATCH'`, `can_activate = false`,
+`activation_env = null`, and a saved selection becomes `ROUTE_FAILED_VERIFICATION`.
+`selectModelRoute` then throws `HASH_MISMATCH`.
+
+Consequence on this machine: the production resident
+`E:\models\gemma4-e4b\gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf` (5,335,289,696 bytes)
+cannot pass the identity gate. No identity cache exists at
+`E:\CipherHome\state\model-identity-cache.json`, and `writePersistent` runs only after a
+successful digest, so every attempt re-hashes the whole artifact and every attempt expires at
+120 s. The profile verify and select actions on `gemma4-e4b-primary` therefore fail after two
+minutes, and the failure is reported as a hash mismatch that was never proven.
+
+Production serving is unaffected: the certified engine is started by
+`scripts/cipher-service.cmd`, not by profile selection.
+
+Evidence that the digest takes longer than the deadline: an earlier `Get-FileHash` of the same
+artifact exceeded a 300 s budget, and the streaming SHA-256 probe started afterwards had still
+produced no result when this section was written.
+
+Corrections considered, none applied:
+
+- Give the timeout its own state (`IDENTITY_UNVERIFIED_TIMEOUT`) so it is no longer reported as
+  a mismatch and no longer wipes the route's activation data, while selection still requires
+  `verification.status === 'VERIFIED'`.
+- Make the model-digest deadline size-aware. A timeout stays a failure.
+- Change no product code: run one out-of-band full digest through `verifyArtifactIdentity`
+  with a long deadline so the production identity cache is written. Later verifies then hit
+  `readPersistent`, which re-validates size, mtime and the sample fingerprint. This writes
+  production state.
+
+NOT VERIFIED: the resident digest has still not been recomputed, so whether it matches the
+registry record and the certified pin remains unknown (section 8 still stands).
