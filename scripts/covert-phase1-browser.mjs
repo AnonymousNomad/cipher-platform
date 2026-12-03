@@ -122,7 +122,17 @@ export async function captureWork(run, label, artifactDir, expected) {
   // section crop is retained alongside it as secondary evidence.
   await page.screenshot({ path: path.join(artifactDir, `${label}.png`), timeout: 30000 });
   await page.screenshot({ path: path.join(artifactDir, `${label}-fullpage.png`), fullPage: true, timeout: 30000 });
-  await page.locator('#covert-sec').screenshot({ path: path.join(artifactDir, `${label}-section.png`) });
+  // The 00C COVERT WORKBENCH panel is a subordinate RECORD-state panel of the
+  // approved two-state command centre: the CSS-only state switch keeps it
+  // hidden while RUN or RESOURCES is selected. Reveal it the way an operator
+  // does - by selecting the RECORD tab - and only then take the secondary crop.
+  // A panel that stays hidden after that is a real failure, not a skipped step.
+  const covertSection = page.locator('#covert-sec');
+  if (!(await covertSection.isVisible())) {
+    await page.locator('label.tab-record[for="tab-record"]').click({ timeout: 30000 });
+    await covertSection.waitFor({ state: 'visible', timeout: 30000 });
+  }
+  await covertSection.screenshot({ path: path.join(artifactDir, `${label}-section.png`) });
   const ritual = await page.evaluate(() => {
     const visible = element => !!(element.offsetWidth || element.offsetHeight || element.getClientRects().length);
     const fields = [...document.querySelectorAll('input,textarea')].filter(visible).map(element => `${element.placeholder} ${element.name} ${element.id} ${element.type}`);

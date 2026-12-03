@@ -19,10 +19,19 @@ function statusBody(state) {
   };
 }
 
-function delayedUnavailableRun(switchAfterMs) {
+// The fixture models the page API captureWork actually uses, including the
+// approved two-state command centre: #covert-sec is a subordinate RECORD-state
+// panel, so it starts hidden and only becomes visible once the RECORD tab label
+// is clicked. A screenshot or waitFor against a still-hidden panel fails the way
+// Playwright's own visibility timeout does, so a harness that skips the reveal
+// cannot pass these controls.
+function delayedUnavailableRun(switchAfterMs, { recordTabReveals = true } = {}) {
   const switchAt = Date.now() + switchAfterMs;
   const currentBody = () => statusBody(Date.now() >= switchAt ? 'UNAVAILABLE' : 'DEGRADED');
   const pageShots = [];
+  const sectionShots = [];
+  const sectionCalls = [];
+  let sectionVisible = false;
   const page = {
     goto: async () => {},
     // captureWork takes the full-viewport and full-page artifacts before the
@@ -43,7 +52,27 @@ function delayedUnavailableRun(switchAfterMs) {
     },
     locator: (selector) => ({
       count: async () => selector === '#covert-rows a' ? 0 : assert.fail(`Unexpected locator count: ${selector}`),
-      screenshot: async () => assert.equal(selector, '#covert-sec'),
+      isVisible: async () => {
+        sectionCalls.push(`isVisible ${selector}`);
+        if (selector !== '#covert-sec') assert.fail(`Unexpected visibility probe: ${selector}`);
+        return sectionVisible;
+      },
+      click: async () => {
+        sectionCalls.push(`click ${selector}`);
+        if (selector !== 'label.tab-record[for="tab-record"]') assert.fail(`Unexpected click: ${selector}`);
+        if (recordTabReveals) sectionVisible = true;
+      },
+      waitFor: async (options) => {
+        sectionCalls.push(`waitFor ${selector} ${options?.state}`);
+        if (selector !== '#covert-sec') assert.fail(`Unexpected waitFor: ${selector}`);
+        if (!sectionVisible) throw new Error(`locator.waitFor: Timeout ${options?.timeout}ms exceeded: element is not visible`);
+      },
+      screenshot: async (options) => {
+        sectionCalls.push(`screenshot ${selector}`);
+        if (selector !== '#covert-sec') assert.fail(`Unexpected section screenshot: ${selector}`);
+        if (!sectionVisible) throw new Error('locator.screenshot: Timeout 30000ms exceeded: element is not visible');
+        sectionShots.push(String(options?.path || ''));
+      },
     }),
   };
   return {
@@ -52,6 +81,8 @@ function delayedUnavailableRun(switchAfterMs) {
     wire: () => ({ label: 'unavailable' }),
     currentBody,
     pageShots,
+    sectionShots,
+    sectionCalls,
   };
 }
 
@@ -66,6 +97,43 @@ test('captureWork awaits a real UNAVAILABLE response instead of accepting an asy
     assert.equal(run.pageShots.length, 2, 'both surface captures must be requested');
     assert.match(run.pageShots[0], /unavailable\.png$/);
     assert.match(run.pageShots[1], /unavailable-fullpage\.png$/);
+    assert.equal(run.sectionShots.length, 1, 'the section crop must be written after the panel is revealed');
+    assert.match(run.sectionShots[0], /unavailable-section\.png$/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('captureWork reveals the RECORD-state panel the way an operator does before the section crop', async () => {
+  const run = delayedUnavailableRun(0);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ status: 200, json: async () => run.currentBody() });
+  try {
+    const capture = await captureWork(run, 'unavailable', process.cwd(), 'UNAVAILABLE');
+    assert.equal(capture.status.state, 'UNAVAILABLE');
+    assert.deepEqual(run.sectionCalls, [
+      'isVisible #covert-sec',
+      'click label.tab-record[for="tab-record"]',
+      'waitFor #covert-sec visible',
+      'screenshot #covert-sec',
+    ]);
+    assert.equal(run.sectionShots.length, 1);
+    assert.match(run.sectionShots[0], /unavailable-section\.png$/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('captureWork fails when the COVERT panel stays hidden after the RECORD tab is selected', async () => {
+  const run = delayedUnavailableRun(0, { recordTabReveals: false });
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ status: 200, json: async () => run.currentBody() });
+  try {
+    await assert.rejects(
+      () => captureWork(run, 'unavailable', process.cwd(), 'UNAVAILABLE'),
+      /element is not visible/,
+    );
+    assert.equal(run.sectionShots.length, 0, 'no crop may be written for a panel that never became visible');
   } finally {
     globalThis.fetch = originalFetch;
   }

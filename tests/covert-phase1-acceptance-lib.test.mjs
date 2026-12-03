@@ -70,3 +70,36 @@ test('browserBundleIdentity binds the typed HTML entry to its exact module bytes
     module_sha256: sha256(moduleBytes),
   });
 });
+
+test('repoSnapshot records a tracked file deleted in the working tree instead of throwing', async t => {
+  const scratch = fs.mkdtempSync('L:/CipherScratch/covert-phase1-deleted-test-');
+  t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
+  const root = path.join(scratch, 'repo');
+  fs.mkdirSync(root, { recursive: true });
+  const env = { ...process.env, GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' };
+  const git = args => execFileSync('git', ['-C', root, ...args], {
+    env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
+  }).trim();
+
+  git(['init', '-b', 'fixture']);
+  git(['config', 'user.name', 'Phase1 Deleted Fixture']);
+  git(['config', 'user.email', 'phase1@fixture.invalid']);
+  fs.writeFileSync(path.join(root, 'kept.txt'), 'kept\n');
+  fs.writeFileSync(path.join(root, 'removed.txt'), 'removed\n');
+  git(['add', '--', 'kept.txt', 'removed.txt']);
+  git(['commit', '-m', 'deleted fixture']);
+  fs.rmSync(path.join(root, 'removed.txt'));
+
+  const snapshot = await repoSnapshot(root);
+  assert.equal(snapshot.dirty_untracked_file_count, 1);
+  assert.equal(snapshot.files.length, 1);
+  assert.equal(snapshot.files[0].missing, true);
+  assert.equal(snapshot.files[0].sha256, null);
+
+  // The before/after comparison must stay exact: restoring the file has to
+  // change the snapshot, so a file appearing or disappearing is still detected.
+  fs.writeFileSync(path.join(root, 'removed.txt'), 'restored\n');
+  const restored = await repoSnapshot(root);
+  assert.notEqual(restored.files_sha256, snapshot.files_sha256);
+  assert.equal(restored.files[0].missing, undefined);
+});

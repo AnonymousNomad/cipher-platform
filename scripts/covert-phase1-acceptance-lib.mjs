@@ -96,7 +96,17 @@ export async function repoSnapshot(root, excludedArtifact = null) {
   const rows = [];
   for (const relative of names.split('\0').filter(Boolean).sort()) {
     const file = path.join(root, relative);
-    const data = await fs.promises.readFile(file);
+    let data;
+    try { data = await fs.promises.readFile(file); }
+    catch (error) {
+      // `git ls-files -m` also reports tracked files that are deleted in the
+      // working tree, and those have no bytes to hash. Record that state
+      // explicitly so a before/after comparison still detects a file appearing
+      // or disappearing during a run. Any other read failure stays fatal.
+      if (error?.code !== 'ENOENT') throw error;
+      rows.push({ path_hash: sha256(relative), bytes: 0, sha256: null, missing: true });
+      continue;
+    }
     rows.push({ path_hash: sha256(relative), bytes: data.length, sha256: sha256(data) });
   }
   return {
