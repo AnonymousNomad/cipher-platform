@@ -70,3 +70,47 @@ src/main.mjs boots with any CIPHER_HOME, including the operator profile root, an
 creates its home layout there. A guard that refuses a CIPHER_HOME which resolves to
 the profile root, a drive root or a system directory - unless explicitly allowed -
 would have stopped this at boot.
+
+## Outcome (2026-12-03, operator decisions applied)
+
+Operator decisions: remove the created items and keep the 14 appended ledger lines;
+fail closed for an undeclared start; refuse to boot with a guarded CIPHER_HOME; leave
+the three deleted desktop-lane files as they are.
+
+### Cleanup: NOT performed
+
+The removal was authorised but this worker could not execute it. The host safety
+policy blocks permanent CLI deletes, and the runtime recoverable-delete path
+(mavis-trash) refuses any target outside the session workspace, which
+C:\Users\Grey_ is. No bypass was attempted, as the policy requires. All 12 created
+items are still in place; C:\Users\Grey_\state and state\evidence were never
+touched, and both ledgers still hold 2 and 14 lines. The operator must remove the
+items directly; the exact paths are listed above.
+
+### Product changes made in the same pass
+
+src/workstation/v0/assignment.mjs: an undeclared start is now UNASSIGNED_ACTOR
+('unassigned'), an identity no assignment in the live ledger names. Live gate probe
+against the real ledger: undeclared -> DENIED PROJECT_NOT_ASSIGNED on pc-manager
+(detail "owned by minimax"); declared minimax -> ALLOWED ACTIVE_ASSIGNMENT_MATCH;
+declared glm-zcode -> DENIED PROJECT_NOT_ASSIGNED.
+
+src/config.mjs: unsafeCipherHomeReason() refuses a CIPHER_HOME that is the profile
+root, a drive root or a Windows system directory, or an ancestor of any of them,
+and config.mjs throws CIPHER_HOME_UNSAFE at import. A home INSIDE the profile is
+still accepted - that is a separate decision, not this guard.
+
+tests/production-flag-contract.test.mjs 7/7 and tests/cipher-home-guard.test.mjs
+6/6, including a child process that must fail to import config with a guarded home.
+
+### Residual gaps recorded, not fixed
+
+- A CIPHER_HOME inside the profile (for example a path under OneDrive) is still
+  accepted by the guard.
+- scripts/engineering-battery.mjs calls actorWorker() with no actor environment, so
+  it now runs unassigned and its artifact write into E:\pc-manager is refused by the
+  gate until CIPHER_ACTOR_WORKER is set.
+- E:\NomadicLabs\WorkerHarness\PROJECT_INDEX.json (24,655 B, 2026-10-31) and
+  C:\NomadicLabs\WorkerHarness\PROJECT_INDEX.json (15,893 B, 2026-11-28) differ,
+  while both team-state.json files are byte-identical (SHA b0d94141...). The code
+  defaults to the E: index; both contain pc-manager -> E:\pc-manager.
