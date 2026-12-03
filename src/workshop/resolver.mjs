@@ -137,11 +137,13 @@ const MANUAL_DIR = path.resolve(process.cwd(), 'skills', 'cipher-workshop');
 
 export function listManuals(root = MANUAL_DIR) {
   try {
+    // The existence check has to run on the DIRENT, before the map. After the
+    // map there is no `d` in scope, and referencing it threw a ReferenceError
+    // that the catch below turned into "no manuals" for every caller.
     return fs
       .readdirSync(root, { withFileTypes: true })
-      .filter((d) => d.isDirectory())
-      .map((d) => `skills/cipher-workshop/${d.name}/SKILL.md`)
-      .filter((p) => fs.existsSync(path.join(root, d.name, 'SKILL.md')));
+      .filter((d) => d.isDirectory() && fs.existsSync(path.join(root, d.name, 'SKILL.md')))
+      .map((d) => `skills/cipher-workshop/${d.name}/SKILL.md`);
   } catch {
     return [];
   }
