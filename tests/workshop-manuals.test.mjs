@@ -93,3 +93,12 @@ test('a declared manual stays declared while only the available list is disk tru
   assert.ok(out.available_manuals.length > 0, 'the available list must not be empty while manuals exist');
   assert.equal(out.available_manuals.includes('skills/cipher-workshop/absent-manual/SKILL.md'), false);
 });
+
+test('the registry source declares no manual that has no file', () => {
+  const src = fs.readFileSync(path.resolve('src/workshop/registry.mjs'), 'utf8');
+  const declared = [...src.matchAll(/manual:\s*'(skills\/cipher-workshop\/[^/]+\/SKILL\.md)'/g)].map((m) => m[1]);
+  assert.ok(declared.length > 0, 'the fixture assumes the registry still declares manuals');
+  const missing = [...new Set(declared)].filter((p) => !fs.existsSync(path.resolve(p)));
+  assert.deepEqual(missing, [], `the registry points at manuals that do not exist: ${missing.join(', ')}`);
+});
+

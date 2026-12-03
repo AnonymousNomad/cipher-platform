@@ -70,7 +70,7 @@ const TOOL_CATALOGUE = [
     version: /gh version (\S+)/i,
     capabilities: ['pr', 'issue', 'checks', 'release'],
     authority_tier: 2,
-    manual: 'skills/cipher-workshop/gh/SKILL.md',
+    manual: null,
     ui_surface: 'code',
   },
   {
@@ -81,7 +81,7 @@ const TOOL_CATALOGUE = [
     version: /v(\S+)/,
     capabilities: ['run', 'test-runner', 'npm-scripts'],
     authority_tier: 1,
-    manual: 'skills/cipher-workshop/node/SKILL.md',
+    manual: null,
     ui_surface: 'code',
   },
   {
@@ -103,7 +103,7 @@ const TOOL_CATALOGUE = [
     version: /(\d+\.\d+\.\d+)/,
     capabilities: ['run', 'venv', 'pip'],
     authority_tier: 1,
-    manual: 'skills/cipher-workshop/python/SKILL.md',
+    manual: null,
     ui_surface: 'code',
   },
   {
@@ -114,7 +114,7 @@ const TOOL_CATALOGUE = [
     version: /pip (\S+)/i,
     capabilities: ['install', 'uninstall', 'list', 'freeze'],
     authority_tier: 2,
-    manual: 'skills/cipher-workshop/python/SKILL.md',
+    manual: null,
     ui_surface: 'code',
   },
   {
@@ -125,7 +125,7 @@ const TOOL_CATALOGUE = [
     version: /(\S+)/,
     capabilities: ['venv', 'install', 'lock', 'run'],
     authority_tier: 2,
-    manual: 'skills/cipher-workshop/python/SKILL.md',
+    manual: null,
     ui_surface: 'code',
   },
   {
@@ -169,7 +169,7 @@ const TOOL_CATALOGUE = [
     version: /(\S+)/,
     capabilities: ['build', 'test', 'run', 'clippy', 'fmt', 'publish'],
     authority_tier: 2,
-    manual: 'skills/cipher-workshop/cargo/SKILL.md',
+    manual: null,
     ui_surface: 'code',
   },
   {
@@ -180,7 +180,7 @@ const TOOL_CATALOGUE = [
     version: /(\S+)/,
     capabilities: ['compile'],
     authority_tier: 1,
-    manual: 'skills/cipher-workshop/cargo/SKILL.md',
+    manual: null,
     ui_surface: 'code',
   },
   {
@@ -204,7 +204,7 @@ const TOOL_CATALOGUE = [
     version: /(\d+\.\d+\.\d+\S*)/,
     capabilities: ['build', 'restore'],
     authority_tier: 2,
-    manual: 'skills/cipher-workshop/msbuild/SKILL.md',
+    manual: null,
     ui_surface: 'code',
     paths: [
       'C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\MSBuild\\Current\\Bin\\MSBuild.exe',
@@ -219,7 +219,7 @@ const TOOL_CATALOGUE = [
     version: /cmake version (\S+)/i,
     capabilities: ['generate', 'build', 'install'],
     authority_tier: 2,
-    manual: 'skills/cipher-workshop/cmake/SKILL.md',
+    manual: null,
     ui_surface: 'code',
     note: 'CMake is a build-system GENERATOR. It does not replace a repository\'s own authoritative build system.',
   },
@@ -242,7 +242,7 @@ const TOOL_CATALOGUE = [
     version: /(\S+)/,
     capabilities: ['test', 'list-tests'],
     authority_tier: 1,
-    manual: 'skills/cipher-workshop/cmake/SKILL.md',
+    manual: null,
     ui_surface: 'test',
   },
   {
@@ -253,7 +253,7 @@ const TOOL_CATALOGUE = [
     version: /(\S+)/,
     capabilities: ['http', 'download', 'headers'],
     authority_tier: 1,
-    manual: 'skills/cipher-workshop/curl/SKILL.md',
+    manual: null,
     ui_surface: 'research',
   },
   {
@@ -332,7 +332,7 @@ const TOOL_CATALOGUE = [
     version: null,
     capabilities: ['list-power-plans', 'active-plan', 'set-plan'],
     authority_tier: 2,
-    manual: 'skills/cipher-workshop/power/SKILL.md',
+    manual: null,
     ui_surface: 'body',
   },
   {
@@ -425,7 +425,7 @@ const TOOL_CATALOGUE = [
     version: /(\S+)/,
     capabilities: ['breakpoint', 'step', 'backtrace'],
     authority_tier: 1,
-    manual: 'skills/cipher-workshop/debugging/SKILL.md',
+    manual: null,
     ui_surface: 'debug',
   },
   {
@@ -436,7 +436,7 @@ const TOOL_CATALOGUE = [
     version: /(\S+)/,
     capabilities: ['breakpoint', 'step', 'backtrace'],
     authority_tier: 1,
-    manual: 'skills/cipher-workshop/debugging/SKILL.md',
+    manual: null,
     ui_surface: 'debug',
   },
   {
@@ -447,7 +447,7 @@ const TOOL_CATALOGUE = [
     version: /(\S+)/,
     capabilities: ['test', 'select', 'report'],
     authority_tier: 1,
-    manual: 'skills/cipher-workshop/python/SKILL.md',
+    manual: null,
     ui_surface: 'test',
   },
   {
@@ -458,7 +458,7 @@ const TOOL_CATALOGUE = [
     version: /(\S+)/,
     capabilities: ['typecheck'],
     authority_tier: 1,
-    manual: 'skills/cipher-workshop/typescript/SKILL.md',
+    manual: null,
     ui_surface: 'code',
   },
   {
@@ -469,7 +469,7 @@ const TOOL_CATALOGUE = [
     version: /v?(\S+)/,
     capabilities: ['lint'],
     authority_tier: 1,
-    manual: 'skills/cipher-workshop/typescript/SKILL.md',
+    manual: null,
     ui_surface: 'code',
   },
   {
@@ -502,7 +502,7 @@ const TOOL_CATALOGUE = [
     version: /(\S+)/,
     capabilities: ['query', 'schema'],
     authority_tier: 0,
-    manual: 'skills/cipher-workshop/data/SKILL.md',
+    manual: null,
     ui_surface: 'data',
   },
 ];
