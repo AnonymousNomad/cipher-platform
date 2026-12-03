@@ -10,9 +10,15 @@ import path from 'node:path';
 // not a usable brain: inference from an uncertified engine would make every
 // downstream receipt an unverifiable claim.
 //
-// Pinned values come from the certification record:
-  'E:\\covert-engine-lfm3-runtime\\CERTIFICATION.json';
-//   status FROZEN, token COVERT_ENGINE_POST_B5_RUNTIME_FOUNDATION_FROZEN
+// Pinned values come from the certification record that CERTIFICATION_RECORD
+// names below (E:\covert-engine-r7\CERTIFICATION.json). Read 2026-12-03:
+//   status CERTIFIED, token COVERT_ENGINE_INPROCESS_RUNTIME_R7_FROZEN,
+//   build_id and binary_sha256 both equal the pins further down this file.
+//
+// Until 2026-12-03 a bare string statement here named
+// 'E:\covert-engine-lfm3-runtime\CERTIFICATION.json', a superseded runtime this
+// module never reads (defect 8). Dead text shaped like a pin is a trap: it
+// reads as the certified basis while the exported pin says another.
 //
 // Nothing here is derived at runtime — the point of a pin is that it is
 // written down BEFORE the observation, so a later observation cannot

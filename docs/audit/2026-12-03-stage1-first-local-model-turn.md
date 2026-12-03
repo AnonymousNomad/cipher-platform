@@ -99,6 +99,7 @@ So Stage 1 gate (a) is satisfied at the ENGINE level only. Gates (b), (c) and (d
 Defects 6, 7 and 8 are product-source defects inside this repository and are fixable here. They are
 recorded rather than changed in the same step, because changing a default that selects a model
 needs its consumers mapped first.
+FIXED 2026-12-03 - see section 8.
 
 ## 6. Authority and law
 
@@ -119,3 +120,49 @@ needs its consumers mapped first.
 in section 2 are true of the files on disk. The committed evidence is this record and
 `turn-01.response.json`. The run-2 logs are additionally locked by the live engine, so they could
 not be hashed or staged at all while it runs.
+
+## 8. Defects 6, 7 and 8 - fixed 2026-12-03
+
+Consumer map first, as section 5 required. A repo-wide search for `DEFAULT_MODEL` found the
+definition and this record only: no source file, test, script or desktop file imports it. The
+export was inert, so removing it cannot change behaviour. `CIPHER_MODEL` itself is untouched:
+`src/models/profile.mjs:116` reads it as a directory ROOT, not as a model name.
+
+- Defect 6. `src/config.mjs` no longer exports `DEFAULT_MODEL`, and the comment claiming the
+  default named the LOCKED model is gone. The comment that replaces it records both measured
+  stale values (LFM3, then Qwen) and names `CERTIFIED_ENGINE_MODEL` in `src/engine/supervisor.mjs`
+  as the one source of truth. Removed rather than repointed: a second place that names the
+  resident is how the binding drifts.
+- Defect 7. `src/engine/supervisor.mjs` now describes the binding the code actually makes - the
+  Gemma-4 E4B GGUF - and restates no digest. The digest it carried, `13c16f42...`, is the
+  Qwen3.5-4B one; `scripts/cipher-service.cmd` says the same. It now lives once, as
+  `CERTIFIED_MODEL_SHA256` in `src/engine/certified-identity.mjs`.
+- Defect 8. `src/engine/certified-identity.mjs` no longer carries the bare string statement
+  naming `covert-engine-lfm3-runtime\CERTIFICATION.json`. The comment names the record the module
+  actually reads and states what that record says.
+
+Read before the comment was written, not after. `E:\covert-engine-r7\CERTIFICATION.json` reports
+status `CERTIFIED` - not `FROZEN`, which the old comment claimed for the superseded record - with
+token `COVERT_ENGINE_INPROCESS_RUNTIME_R7_FROZEN`, and a `build_id` and `binary_sha256` that both
+equal the pins in the module. `E:\covert-engine-lfm3-runtime\CERTIFICATION.json` does exist; this
+module has never read it.
+
+NOT re-verified: the resident model digest. `CERTIFIED_MODEL_SHA256` (`f9dbbe3b...`) was not
+re-hashed against `E:\models\gemma4-e4b\gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf`
+(5,335,289,696 bytes): the read exceeded a 300 s budget on E:. Section 4's statement that the model
+hash is a cached claim still stands.
+
+Verification of the change: `node --check` passes on all three files. `tests/cipher-home-guard.test.mjs`
+6/6, `tests/cipher-home-guard-surface.test.mjs` 9/9, `tests/production-flag-contract.test.mjs` 7/7,
+`tests/r3n-model-binding.test.mjs` 11/11, `tests/runtime-identity.test.mjs` 3/3,
+`tests/supervisor-ownership.test.mjs` 13 passed / 6 skipped / 0 failed with exit 0. Line endings
+unchanged (LF). The live stack was untouched: one listener on 8788 before and after, none on 8741.
+
+Observed while mapping, NOT changed here:
+
+- `tests/r3n-model-binding.test.mjs` still asserts that the profile's recommendation is
+  `qwen35-4b-primary` and still names the Qwen model path (lines 52 and 86), while the production
+  binding (`scripts/cipher-service.cmd:59`, `src/engine/supervisor.mjs:49`) is the Gemma-4 E4B.
+  The catalog and the production binding disagree about which model is primary.
+- `desktop/Install-Cipher.ps1:109` and `desktop/Build-Package.ps1:136` still carry the Qwen digest
+  `13c16f42...` as the expected model hash. The desktop lane is not touched by this fix.

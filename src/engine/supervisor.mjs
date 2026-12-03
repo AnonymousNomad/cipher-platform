@@ -40,10 +40,17 @@ export const CERTIFIED_ENGINE_EXE =
   process.env.COVERT_ENGINE_EXE ||
   'E:\\covert-engine-r7\\covert-engine.exe';
 
-// Production Resident binding (R3o): Qwen3.5-4B-Q4_K_M through the Covert
-// Engine in-process runtime. The Engine owns model load, context, sampling and
-// lifecycle; llama.dll is an in-process compute library, not a server.
-// Model SHA-256: 13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983
+// Production Resident binding: the Gemma-4 E4B uncensored GGUF (Q4_K_M)
+// through the Covert Engine in-process runtime. The Engine owns model load,
+// context, sampling and lifecycle; llama.dll is an in-process compute library,
+// not a server.
+//
+// The binding moved here from Qwen3.5-4B-Q4_K_M (R3o) to the Gemma-4 E4B
+// (R5/R6). Until 2026-12-03 this comment still named the Qwen model and a
+// Qwen digest, directly above a value that is the Gemma path (defect 7).
+// The model digest is deliberately NOT restated here - a second copy is how a
+// pin drifts. It is pinned once, as CERTIFIED_MODEL_SHA256 in
+// ./certified-identity.mjs.
 export const CERTIFIED_ENGINE_MODEL =
   process.env.COVERT_ENGINE_MODEL ||
   'E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf';
