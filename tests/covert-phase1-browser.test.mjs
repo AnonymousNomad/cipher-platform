@@ -22,8 +22,12 @@ function statusBody(state) {
 function delayedUnavailableRun(switchAfterMs) {
   const switchAt = Date.now() + switchAfterMs;
   const currentBody = () => statusBody(Date.now() >= switchAt ? 'UNAVAILABLE' : 'DEGRADED');
+  const pageShots = [];
   const page = {
     goto: async () => {},
+    // captureWork takes the full-viewport and full-page artifacts before the
+    // section crop, so the fixture must model the page API it actually uses.
+    screenshot: async (options) => { pageShots.push(String(options?.path || '')); },
     // Playwright 1.63.0's injected wait task fulfills with the async predicate's
     // Promise. Promise assimilation can therefore return false instead of waiting.
     waitForFunction: async (fn, arg) => {
@@ -47,6 +51,7 @@ function delayedUnavailableRun(switchAfterMs) {
     cipher: 'http://127.0.0.1:8799',
     wire: () => ({ label: 'unavailable' }),
     currentBody,
+    pageShots,
   };
 }
 
@@ -58,6 +63,9 @@ test('captureWork awaits a real UNAVAILABLE response instead of accepting an asy
     const capture = await captureWork(run, 'unavailable', process.cwd(), 'UNAVAILABLE');
     assert.equal(capture.status.state, 'UNAVAILABLE');
     assert.equal(capture.status.available, false);
+    assert.equal(run.pageShots.length, 2, 'both surface captures must be requested');
+    assert.match(run.pageShots[0], /unavailable\.png$/);
+    assert.match(run.pageShots[1], /unavailable-fullpage\.png$/);
   } finally {
     globalThis.fetch = originalFetch;
   }

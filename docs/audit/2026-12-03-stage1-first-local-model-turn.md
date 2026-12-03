@@ -392,3 +392,29 @@ pairing code, recovery token or QR on the operator's own device; the verificatio
 carries five states (`PINS_PRESENT_NOT_RECOMPUTED`, `VERIFIED`, `MISMATCH`,
 `IDENTITY_UNVERIFIED_TIMEOUT`, `HASH_RECORDED`); and a model verify of the resident takes about
 13 minutes, so the long-operation state must show the real deadline rather than a spinner.
+
+## 14. Two red acceptance tests repaired (2026-12-03)
+
+The suite was red at 2 of 684 before this section and is green after it. Both failures were in
+test fixtures, not in the product, and both were proven from source rather than assumed.
+
+`tests/phase4-own-computer-contract.test.mjs` case 5 failed with
+`Cannot read properties of null (reading 'capability')`. The workspace projection asks the bus to
+read the declared root, and the real `fs_read` returns a bounded directory listing for a
+directory (`src/workstation/v0/fs.mjs:112`). The test's fake bus read a directory as a file, so
+the fetcher threw, and `project()` recorded the honest result - `payload: null` with the error -
+which the assertion then dereferenced. The fake bus now mirrors the real listing, and case 5
+additionally asserts `workspace.error === null`, so the next failure of this kind names its
+cause instead of dereferencing null. 14/14.
+
+`tests/covert-phase1-browser.test.mjs` failed with `page.screenshot is not a function` at
+`scripts/covert-phase1-browser.mjs:123`. `captureWork` takes a full-viewport and a full-page
+artifact before the section crop, and the fixture modelled only `locator(...).screenshot()`. The
+fixture now models `page.screenshot`, and the test asserts that both captures are requested with
+the label-derived names. 1/1.
+
+Neither repair weakens a check: no assertion was removed or loosened, and four were added.
+
+Verification: both files alone, then the full suite - 684 tests, 679 pass, 0 fail, 5 skipped.
+The three earlier full-suite failures recorded in section 12 are the same two fixtures plus a
+load-dependent `boot-guard` R4a that passed on this run; the lane is green as measured here.

@@ -31,6 +31,23 @@ function makeBus(dir, { testExitCode = 0 } = {}) {
     if (name === 'fs_read') {
       const p = args.path;
       if (!fs.existsSync(p)) return { ok: false, name, error: 'NOT_FOUND' };
+      // The real fs_read returns a bounded listing for a directory
+      // (src/workstation/v0/fs.mjs). The workspace projection asks the bus for
+      // the declared root, so a fake bus that reads a directory as a file makes
+      // the projection fail with a reason the product never produces.
+      if (fs.statSync(p).isDirectory()) {
+        const entries = fs.readdirSync(p, { withFileTypes: true })
+          .slice(0, 100)
+          .map((e) => ({ name: e.name, type: e.isDirectory() ? 'dir' : 'file' }));
+        return wrap(name, {
+          ok: true,
+          path: p,
+          kind: 'directory',
+          entries,
+          truncated: entries.length >= 100,
+          note: 'directory listing; call fs_read with a file path to read contents',
+        });
+      }
       const text = fs.readFileSync(p, 'utf8');
       return wrap(name, { ok: true, path: p, text, bytes: text.length, sha256: sha256(text) });
     }
@@ -107,6 +124,7 @@ test('case 5 - every projected source names the bus capability, its arguments an
   const projection = await contract.project({ fetchers });
   const workspace = projection.sources.find((s) => s.id === 'workspace');
   assert.ok(workspace, 'the workspace source must be projected');
+  assert.equal(workspace.error, null, 'the workspace source must project without an error: ' + String(workspace.error));
   assert.equal(typeof workspace.payload.capability, 'string');
   assert.ok(workspace.payload.args && typeof workspace.payload.args === 'object');
   assert.equal(typeof workspace.payload.observed_at, 'string');
