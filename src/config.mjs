@@ -117,7 +117,9 @@ export const ENGINE_TOKEN_FILE =
 //
 // The resident model has ONE source of truth: CERTIFIED_ENGINE_MODEL in
 // src/engine/supervisor.mjs. Note that CIPHER_MODEL is not a model name in
-// this codebase - src/models/profile.mjs consumes it as a directory ROOT.
+// this codebase: src/models/profile.mjs:116 lists it among the LFM3 model FILE
+// candidates. (The local array is named `roots`, which is what an earlier
+// "directory ROOT" wording here misread; every candidate must stat as a file.)
 
 // The R1 vision organ: the engine-owned, admission-gated CLI (see
 // E:\covert-engine-r1-vision). Every interpret call goes through it; the CLI

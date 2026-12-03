@@ -126,7 +126,8 @@ not be hashed or staged at all while it runs.
 Consumer map first, as section 5 required. A repo-wide search for `DEFAULT_MODEL` found the
 definition and this record only: no source file, test, script or desktop file imports it. The
 export was inert, so removing it cannot change behaviour. `CIPHER_MODEL` itself is untouched:
-`src/models/profile.mjs:116` reads it as a directory ROOT, not as a model name.
+`src/models/profile.mjs:116` reads it as a model FILE candidate, not as a model name. (This
+record first said "directory ROOT"; that was wrong and section 9 corrects it.)
 
 - Defect 6. `src/config.mjs` no longer exports `DEFAULT_MODEL`, and the comment claiming the
   default named the LOCKED model is gone. The comment that replaces it records both measured
@@ -163,6 +164,71 @@ Observed while mapping, NOT changed here:
 - `tests/r3n-model-binding.test.mjs` still asserts that the profile's recommendation is
   `qwen35-4b-primary` and still names the Qwen model path (lines 52 and 86), while the production
   binding (`scripts/cipher-service.cmd:59`, `src/engine/supervisor.mjs:49`) is the Gemma-4 E4B.
-  The catalog and the production binding disagree about which model is primary.
+  The catalog and the production binding disagree about which model is primary. Resolved in
+  section 9.
 - `desktop/Install-Cipher.ps1:109` and `desktop/Build-Package.ps1:136` still carry the Qwen digest
   `13c16f42...` as the expected model hash. The desktop lane is not touched by this fix.
+
+## 9. The catalog and the profile now follow production - 2026-12-03
+
+Section 8 recorded that the catalog and the production binding disagreed about which model is
+primary. That disagreement is now closed in source.
+
+- `src/models/catalog.mjs` carries a row for the production resident
+  (`gemma4-e4b-uncensored-heretic-q4_k_m`), mapped to the canonical registry record `cipher`.
+  The row deliberately does NOT restate the resident's bytes or digest: `withRegistryIdentity`
+  projects them from the registry, and the binding test pins the projected values against that
+  record. A second copy of the resident's identity in the catalog is how the binding drifts.
+- `src/models/profile.mjs` builds `gemma4-e4b-primary` as `local_primary` and recommends it.
+  `qwen35-4b-primary` keeps its route id - saved selections, receipts, the decision record and
+  the escalation tier all name it - and keeps every R3n/R3o assertion, but its role is now
+  `local_candidate` and its label no longer claims to be the locked primary. Its model
+  candidates come from the registry record, not from a path written out a second time.
+- `ENGINE_ADMITTED_FAMILIES_DEFAULT` is reconciled to the family set the certified R7 build
+  advertises (`lfm3, lfm2, qwen2, qwen35, gemma4`), read from the live listener's `/v1/system`
+  on 2026-12-03. Until now it was the R3o-era set `(lfm3, lfm2, qwen2)`, which the engine had
+  overtaken twice. It is still used only when the live engine cannot be asked, and it is still
+  not evidence about whatever binary may be holding the port.
+- `src/models/escalation.mjs` tier 0 now names the resident the profile actually carries, and
+  the clause that claimed the engine cannot host architecture `qwen35` is corrected.
+- LICENCE: the resident's terms are UNKNOWN and are recorded as UNKNOWN.
+  `E:\models\gemma4-e4b` holds no LICENSE/LICENCE/COPYING/NOTICE file, and the upstream terms
+  of the "heretic" variant were NOT fetched because no network egress was authorised.
+  `localLicenseEvidence` no longer reports `CATALOG_ONLY` for a catalog entry that carries no
+  terms, so the route and the discovered-candidate list both say UNKNOWN. Selecting the resident
+  route therefore requires an explicit licence acknowledgement.
+- Correction to section 8: this record and `src/config.mjs` both said `CIPHER_MODEL` is consumed
+  as a directory ROOT at `src/models/profile.mjs:116`. That was wrong. Line 116 puts it in the
+  list of LFM3 model FILE candidates (the local array is named `roots`), and
+  `firstFile`/`statFile` require every candidate to stat as a file. Both statements are
+  corrected.
+
+Measured route state after the change, with the family set read from the live engine on
+127.0.0.1:8788: `gemma4-e4b-primary` is `ASSETS_PRESENT` and `can_activate`, model
+`E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf`, 5,335,289,696 bytes,
+engine `E:/covert-engine-r7/covert-engine.exe`, architecture `gemma4` admitted. The
+recommendation is `gemma4-e4b-primary` and `license_ack_required` is true because the licence
+is UNKNOWN. Automatic fallback is unchanged: `DISABLED_BY_POLICY`, empty chain.
+
+Verification: `node --check` on all five changed source files and the test.
+`tests/r3n-model-binding.test.mjs` 16/16 (was 11/11 - every R3n/R3o assertion kept, five tests
+added for the resident). `tests/model-profile-selection.test.mjs` 1/1,
+`tests/model-registry.test.mjs` 4/4, `tests/model-artifact-identity.test.mjs` 6/6,
+`tests/model-swap-identity.test.mjs` 5/5. A before/after profile diff showed the retained Qwen
+route differing only in `kind`, `label` and one evidence string - the old one claimed the
+hybrid recurrent state was "not yet sized", which the catalog already measures - and every other
+route differing only in free-RAM readings and temp-home paths.
+
+NOT VERIFIED: the resident model digest was not re-hashed (section 8 still stands). The
+resident's licence terms remain unknown. `desktop/Install-Cipher.ps1` and
+`desktop/Build-Package.ps1` still pin the Qwen digest; the desktop lane is not touched here.
+
+Pre-existing and NOT caused by this change: `scripts/model-profile-tests.mjs` fails. Run
+against a byte-exact copy of the tree at the previous commit it produced the same uncaught
+`AssertionError: Missing expected exception` at line 46 - `selectModelRoute` is async, so
+`assert.throws` cannot catch its rejection - plus five failing checks that expect the retired
+LFM3-first layout (`routes.length === 3`, `routes[0].route_id === 'lfm3-certified'`, a
+`CONFIGURED_NOT_LIVE_TESTED` fallback). After this change it fails the same way with four
+failing checks instead of five. The script is not part of `npm test`
+(`node --test "tests/**/*.test.mjs"`); the 24/24 results recorded in the 2026-10-28 and
+2026-10-29 documents predate the async `selectModelRoute` and the R3o fallback policy.

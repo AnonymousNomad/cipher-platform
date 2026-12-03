@@ -62,6 +62,58 @@ export const LICENSE = {
 // runtime or the upstream artifact. Missing expected values stay null and are
 // reported as NOT_PINNED rather than guessed.
 const CATALOG_ROWS = [
+  // R7 production resident. R5 (2026-11-16) moved the resident to this Gemma-4
+  // E4B artifact on the certified R7 Covert Engine; until 2026-12-03 the catalog
+  // had no row for it, so it reached the profile only as an unbound registry
+  // projection with runtime UNBOUND. The catalog now follows production.
+  //
+  // This row deliberately does NOT restate the resident's bytes or digest:
+  // withRegistryIdentity projects them from the canonical registry record
+  // 'cipher', and the binding test pins the projected values against that
+  // record. A second copy of the resident's identity here is how the binding
+  // drifts.
+  {
+    id: 'gemma4-e4b-uncensored-heretic-q4_k_m',
+    family: 'Gemma4',
+    display: 'Gemma-4 E4B-it "ultra-uncensored-heretic" Q4_K_M (production resident)',
+    filename_pattern: /gemma[-_. ]?4[-_. ]?e4b.*ultra[-_. ]?uncensored[-_. ]?heretic.*q4_k_m.*\.gguf$/i,
+    filename: 'gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf',
+    expected_bytes: null,
+    runtime: 'covert-engine',
+    template_filename: null,
+    // LICENCE TERMS ARE NOT KNOWN. The artifact directory holds no
+    // LICENSE/LICENCE/COPYING/NOTICE file (read 2026-12-03) and the terms of the
+    // upstream "heretic" variant were NOT fetched, because no network egress was
+    // authorised. UNKNOWN is the honest record: nothing in this project may be
+    // read as permission to redistribute it or to use it commercially.
+    license: LICENSE.UNKNOWN,
+    license_evidence: {
+      local_license_files: [],
+      checked_at: null,
+      egress_check: 'NOT_AUTHORISED',
+      note: 'No licence file exists beside the artifact and the upstream terms were not fetched. Treat the artifact as not redistributable and not commercially cleared until the operator supplies the terms.',
+    },
+    architecture: 'gemma4',
+    resource: {
+      // Size input for the RAM fit estimate only; identity is the registry's.
+      model_bytes: 5335289696,
+      // ESTIMATE, NOT MEASURED HERE. src/engine/certified-identity.mjs (R6)
+      // records that the window-sized sliding-window KV cache for this model at
+      // ctx 8192 is about 60 MiB, where the pre-R6 full-context sizing demanded
+      // 784 MiB. The figure is carried forward as an estimate.
+      kv_bytes: 62914560,
+      kv_bytes_source: 'ESTIMATED from the R6 engine record (window-sized KV ~60 MiB at ctx 8192); not measured by this catalog',
+      reserve_bytes: 1073741824,
+      // Sized from model_bytes + reserve on a 16 GB host; not a measurement.
+      recommended_ram_mb: 8192,
+    },
+    expected: {
+      model_sha256: null,
+      template_sha256: null,
+      runtime_sha256: null,
+      build_info: null,
+    },
+  },
   {
     id: 'lfm3-1.7b-q4_k_m',
     family: 'LFM3',
@@ -261,6 +313,7 @@ const CATALOG_ROWS = [
 ];
 
 const REGISTRY_IDS_BY_CATALOG = {
+  'gemma4-e4b-uncensored-heretic-q4_k_m': 'cipher',
   'lfm3-1.7b-q4_k_m': 'lfm3-1.7b',
   'qwen2.5-coder-3b-instruct': 'qwen25-coder-3b',
   'qwen3.5-4b-q4_k_m': 'cipher-forge',

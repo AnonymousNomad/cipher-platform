@@ -11,12 +11,24 @@
 // R3n layer fix:
 //   - the standalone llama.cpp cutover is REVERTED - the Covert Engine is the
 //     only authorized inference runtime and there is no second token source,
-//   - Qwen3.5-4B stays the LOCKED primary, now bound to the Covert provider,
-//   - the engine's architecture admission is reported HONESTLY, so the route is
-//     not selectable while the engine refuses architecture "qwen35",
+//   - the engine's architecture admission is reported HONESTLY, so a route is
+//     not selectable while the engine refuses its architecture,
 //   - AUTOMATIC model fallback is DISABLED. A model failure is reported, never
 //     silently replaced. The recovery route keeps its assets and stays
 //     selectable BY HAND.
+//
+// 2026-12-03 — the catalog and the profile now FOLLOW PRODUCTION. R5
+// (2026-11-16) moved the resident to Gemma-4 E4B on the certified R7 engine,
+// while the catalog and the recommendation still named Qwen3.5-4B. This file
+// was corrected with the profile, not around it:
+//   - `gemma4-e4b-primary` is the primary route and the recommendation,
+//   - `qwen35-4b-primary` KEEPS its route id (saved selections, receipts and
+//     the decision record name it) and every R3n/R3o assertion, but it is now
+//     `local_candidate` - it is no longer the production primary,
+//   - the resident's licence is UNKNOWN: no licence file exists beside the
+//     artifact and the upstream terms were not fetched (no egress authorised),
+//   - the offline engine-family default is reconciled to the certified R7 set
+//     the live listener advertises (lfm3, lfm2, qwen2, qwen35, gemma4).
 //
 // Run: node tests/r3n-model-binding.test.mjs
 
@@ -33,19 +45,80 @@ process.env.CIPHER_HOME = home;
 const SRC = 'E:/pc-manager';
 const profileUrl = pathToFileURL('E:/pc-manager/src/models/profile.mjs').href;
 const catalogUrl = pathToFileURL('E:/pc-manager/src/models/catalog.mjs').href;
+const registryUrl = pathToFileURL('E:/pc-manager/src/models/registry.mjs').href;
 const escalationUrl = pathToFileURL('E:/pc-manager/src/models/escalation.mjs').href;
 
-const { refreshModelProfile } = await import(profileUrl);
+const { refreshModelProfile, ENGINE_ADMITTED_FAMILIES_DEFAULT } = await import(profileUrl);
 const { CATALOG, catalogById } = await import(catalogUrl);
+const { registryEntry } = await import(registryUrl);
 const { escalationTiers, ESCALATION_LAWS, ESCALATION_TRIGGERS } = await import(escalationUrl);
 
 const profile = await refreshModelProfile();
 const route = (id) => profile.routes.find((r) => r.route_id === id);
+const RESIDENT = registryEntry('cipher');
 
-test('the LOCKED primary route resolves on the COVERT provider with present, size-matched assets', () => {
+test('the PRODUCTION resident route resolves on the COVERT provider with present, size-matched assets', () => {
+  const r = route('gemma4-e4b-primary');
+  assert.ok(r, 'the gemma4-e4b-primary route is missing');
+  assert.equal(r.provider, 'covert', 'the Covert Engine must be the only authorized runtime');
+  assert.equal(r.kind, 'local_primary');
+  assert.equal(r.size_matches_expected, true);
+  // The resident artifact is named by the canonical registry record, not by a
+  // second copy of the path in the profile.
+  assert.equal(r.model.path, RESIDENT.file);
+  assert.equal(r.model.bytes, RESIDENT.bytes);
+  // The chat template and tokenizer are EMBEDDED in this GGUF - there is no
+  // separate template artifact to pin, and the model hash pins them.
+  assert.equal(r.template.embedded, true);
+  assert.equal(r.tokenizer.embedded, true);
+  // LICENCE: unknown, and reported as unknown. No licence file exists beside
+  // the artifact and the upstream terms were not fetched.
+  assert.equal(r.license.name, 'UNKNOWN');
+  assert.equal(r.license.spdx, null);
+  assert.equal(r.license.commercial_use, 'UNKNOWN');
+  assert.equal(r.license.requires_acknowledgement, true);
+  assert.notEqual(r.license.status, 'CATALOG_ONLY', 'a catalog entry with no terms must not claim catalog licence evidence');
+});
+
+test('the engine architecture gate is reported HONESTLY for the resident, not assumed away', () => {
+  const r = route('gemma4-e4b-primary');
+  assert.equal(r.engine_support.required_arch_family, 'gemma4');
+  assert.ok(Array.isArray(r.engine_support.admitted_families));
+  assert.ok(r.engine_support.admitted_families.includes('lfm3'), 'the certified family set must still be reported');
+  if (r.engine_support.admitted === false) {
+    // The engine cannot serve this architecture: the route must NOT be
+    // selectable and must NOT offer an activation env that would fail at load.
+    assert.equal(r.status, 'ASSETS_PRESENT_ENGINE_ARCH_NOT_ADMITTED');
+    assert.equal(r.can_activate, false);
+    assert.equal(r.activation_env, null);
+    assert.equal(r.engine_support.blocker, 'ENGINE_FAMILY_SET_EXCLUDES_GEMMA4');
+  } else {
+    // The engine DOES admit gemma4 (the certified R7 build): the route is
+    // runnable and its activation env names the Covert engine.
+    assert.equal(r.status, 'ASSETS_PRESENT');
+    assert.equal(r.can_activate, true);
+    assert.ok(r.activation_env, 'a runnable route must carry an activation env');
+  }
+});
+
+test('the resident activation env, when present, names the COVERT engine - never a llama-server', () => {
+  const r = route('gemma4-e4b-primary');
+  if (!r.activation_env) return; // blocked at the engine gate: nothing to activate
+  const env = r.activation_env;
+  assert.equal(env.CIPHER_RESIDENT_PROVIDER, 'covert');
+  assert.ok(env.COVERT_ENGINE_EXE, 'the activation env must name the engine executable');
+  assert.equal(env.COVERT_ENGINE_MODEL, RESIDENT.file);
+  assert.match(env.CIPHER_MODEL_SHA256 || '', /^[0-9a-f]{64}$/);
+  for (const key of Object.keys(env)) {
+    assert.doesNotMatch(key, /^CIPHER_LLAMA_/, 'the retired llama-server keys must not be produced');
+  }
+});
+
+test('the retained Qwen3.5 candidate route keeps its assets, its licence and its role', () => {
   const r = route('qwen35-4b-primary');
   assert.ok(r, 'the qwen35-4b-primary route is missing');
   assert.equal(r.provider, 'covert', 'the Covert Engine must be the only authorized runtime');
+  assert.equal(r.kind, 'local_candidate', 'Qwen3.5-4B is retained, but it is no longer the production primary');
   assert.equal(r.size_matches_expected, true);
   assert.equal(r.license.name, 'Apache License 2.0');
   assert.equal(r.license.requires_acknowledgement, false);
@@ -56,28 +129,24 @@ test('the LOCKED primary route resolves on the COVERT provider with present, siz
   assert.equal(r.tokenizer.embedded, true);
 });
 
-test('the engine architecture gate is reported HONESTLY, not assumed away', () => {
+test('the engine architecture gate is reported HONESTLY for the retained candidate too', () => {
   const r = route('qwen35-4b-primary');
   assert.equal(r.engine_support.required_arch_family, 'qwen35');
   assert.ok(Array.isArray(r.engine_support.admitted_families));
   assert.ok(r.engine_support.admitted_families.includes('lfm3'), 'the certified family set must still be reported');
   if (r.engine_support.admitted === false) {
-    // The engine cannot serve this architecture yet: the route must NOT be
-    // selectable and must NOT offer an activation env that would fail at load.
     assert.equal(r.status, 'ASSETS_PRESENT_ENGINE_ARCH_NOT_ADMITTED');
     assert.equal(r.can_activate, false);
     assert.equal(r.activation_env, null);
     assert.equal(r.engine_support.blocker, 'ENGINE_FAMILY_SET_EXCLUDES_QWEN35');
   } else {
-    // The engine DOES admit qwen35 (adapted build live): the route is runnable
-    // and its activation env names the Covert engine.
     assert.equal(r.status, 'ASSETS_PRESENT');
     assert.equal(r.can_activate, true);
     assert.ok(r.activation_env, 'a runnable route must carry an activation env');
   }
 });
 
-test('the activation env, when present, names the COVERT engine - never a llama-server', () => {
+test('the candidate activation env, when present, names the COVERT engine - never a llama-server', () => {
   const r = route('qwen35-4b-primary');
   if (!r.activation_env) return; // blocked at the engine gate: nothing to activate
   const env = r.activation_env;
@@ -131,8 +200,8 @@ test('RECOVERY ARTIFACTS: the certified LFM3 route stays present, hand-selectabl
   }
 });
 
-test('the recommendation names the LOCKED primary and reports its blocker', () => {
-  assert.equal(profile.recommendation.route_id, 'qwen35-4b-primary');
+test('the recommendation names the PRODUCTION resident and reports its blocker', () => {
+  assert.equal(profile.recommendation.route_id, 'gemma4-e4b-primary');
   if (profile.recommendation.activation_state === 'BLOCKED') {
     assert.ok(
       profile.recommendation.caveats.some((c) => /not runnable|blocker|substitut/i.test(c)),
@@ -143,6 +212,22 @@ test('the recommendation names the LOCKED primary and reports its blocker', () =
       'a blocked recommendation must not offer automatic substitution',
     );
   }
+});
+
+test('the resident catalog row is projected from the canonical registry record, with an honest licence', () => {
+  const entry = catalogById('gemma4-e4b-uncensored-heretic-q4_k_m');
+  assert.ok(entry, 'the resident catalog row is missing');
+  assert.equal(entry.expected_bytes, RESIDENT.bytes);
+  assert.equal(entry.expected.model_sha256, RESIDENT.sha256);
+  assert.equal(entry.architecture, 'gemma4');
+  assert.equal(entry.runtime, 'covert-engine');
+  assert.notEqual(entry.runtime, 'UNBOUND', 'the resident is bound to the Covert Engine, not left as an unbound registry projection');
+  assert.equal(entry.qualification_scope, RESIDENT.qualification_scope);
+  assert.equal(entry.license.name, 'UNKNOWN');
+  assert.equal(entry.license.spdx, null);
+  assert.equal(entry.expected.template_sha256, null);
+  // The registry record must be PROJECTED into this row, not appended as well.
+  assert.equal(CATALOG.filter((c) => c.id === 'cipher').length, 0, 'the registry record must not also appear as an unbound additional row');
 });
 
 test('the catalog pins the model hash that was measured on disk', () => {
@@ -156,6 +241,20 @@ test('the catalog pins the model hash that was measured on disk', () => {
   // The cancelled llama-server cutover is kept as EVIDENCE, not as a pin.
   assert.ok(entry.retired_runtime, 'the cancelled cutover must stay on record');
   assert.equal(entry.expected.runtime_sha256, null, 'the Covert route must not be pinned to the retired runtime hash');
+});
+
+test('the offline engine-family default is reconciled to the certified R7 set', () => {
+  assert.deepEqual(ENGINE_ADMITTED_FAMILIES_DEFAULT, ['lfm3', 'lfm2', 'qwen2', 'qwen35', 'gemma4']);
+  const gated = route('gemma4-e4b-primary').engine_support;
+  if (/engine \/v1\/system/.test(gated.source)) {
+    // The live listener is the authority. A default that lags it makes every
+    // architecture-gated route report a blocker that no longer exists.
+    assert.deepEqual(
+      gated.admitted_families,
+      [...ENGINE_ADMITTED_FAMILIES_DEFAULT],
+      'the documented default has drifted from the live engine family set',
+    );
+  }
 });
 
 test('NO SECOND TOKEN SOURCE: the llama-server provider is gone from the runtime path', () => {
@@ -174,8 +273,12 @@ test('BOOT: a selection is applied only for the authorized provider; an unknown 
   assert.ok(['NO_PROFILE', 'NO_PENDING_SELECTION'].includes(selectionBoot.reason));
 });
 
-test('ESCALATION: the tiers are explicit and the honest limit is stated', () => {
+test('ESCALATION: the tiers are explicit, tier 0 names the resident, and the honest limit is stated', () => {
   const tiers = escalationTiers({ routes: profile.routes });
+  const tier0 = tiers.find((t) => t.tier === 0);
+  assert.ok(tier0);
+  assert.equal(tier0.available, true);
+  assert.match(tier0.label, /Gemma-4 E4B/, 'tier 0 must name the resident production actually serves');
   const tier3 = tiers.find((t) => t.tier === 3);
   assert.ok(tier3);
   assert.equal(tier3.available, false);
@@ -187,7 +290,7 @@ test('ESCALATION: the tiers are explicit and the honest limit is stated', () => 
 
 test('the catalog still carries the older candidates (nothing was deleted)', () => {
   const ids = CATALOG.map((c) => c.id);
-  for (const id of ['lfm3-1.7b-q4_k_m', 'qwen2.5-coder-3b-instruct', 'lfm2.5-1.2b-instruct-q8_0', 'qwen3.5-4b-q4_k_m']) {
+  for (const id of ['lfm3-1.7b-q4_k_m', 'qwen2.5-coder-3b-instruct', 'lfm2.5-1.2b-instruct-q8_0', 'qwen3.5-4b-q4_k_m', 'gemma4-e4b-uncensored-heretic-q4_k_m']) {
     assert.ok(ids.includes(id), `catalog entry ${id} disappeared`);
   }
 });

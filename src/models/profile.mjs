@@ -6,6 +6,7 @@ import { CIPHER_HOME, CIPHER_EDITION, CIPHER_COLLABORATOR_ID } from '../config.m
 import { which } from '../workstation/v0/proc.mjs';
 import { hardware as probeHardware } from '../workstation/v0/env.mjs';
 import { CATALOG, CATALOG_CHECKED_AT, catalogForPath, catalogById, LICENSE } from './catalog.mjs';
+import { registryEntry } from './registry.mjs';
 import { verifyArtifactIdentity } from './artifact-identity.mjs';
 
 // Per-collaborator model onboarding profile.
@@ -144,22 +145,34 @@ function engineCandidates() {
   return roots;
 }
 
-// R3o (2026-10-31): Qwen3.5-4B Q4_K_M is the LOCKED Resident model and the
-// Covert Engine stays the ONE authorized inference runtime. The R3n standalone
+// R3o (2026-10-31): Qwen3.5-4B Q4_K_M was the LOCKED Resident model and the
+// Covert Engine stayed the ONE authorized inference runtime. The R3n standalone
 // llama.cpp cutover is reverted - there is no second token source.
 //
-// The constraint is the ENGINE's admission gate, not the model file: the
-// certified Covert Engine's advertised family set is (lfm3, lfm2, qwen2) and
-// architecture "qwen35" is not in it, so the engine refuses this model until
-// the engine adaptation lands. The route below reports that honestly instead
-// of pretending the route is runnable.
+// MEASURED 2026-12-03, superseding the R3o note that used to stand here: the
+// live certified R7 engine advertises (lfm3, lfm2, qwen2, qwen35, gemma4), so
+// "architecture qwen35 is not in the engine's family set" is no longer true.
+// The route is also no longer the production primary - R5 (2026-11-16) moved
+// the resident to Gemma-4 E4B - so it is kept as a hand-selectable candidate
+// with its assets intact.
 function modelCandidatesQwen35() {
   // R3o: NOT process.env.COVERT_ENGINE_MODEL - that variable names whatever
-  // model the engine is currently serving (LFM3 on the live stack), and the
-  // locked primary must resolve to the Qwen3.5 artifact itself.
+  // model the engine is currently serving, so a route that read it could pair
+  // its pinned digest with a different artifact.
   const roots = [process.env.CIPHER_QWEN_MODEL_PATH];
   if (edition() === 'operator') roots.push('E:\\models\\qwen3.5-4b\\Qwen_Qwen3.5-4B-Q4_K_M.gguf');
   roots.push(path.join(CIPHER_HOME, 'models', 'Qwen_Qwen3.5-4B-Q4_K_M.gguf'));
+  return roots;
+}
+
+// The production resident (R5, 2026-11-16). The operator path is not written
+// out here: it is read from the canonical registry record 'cipher', so the
+// profile cannot name a different artifact than the evidence record does.
+function modelCandidatesGemma4() {
+  const roots = [process.env.CIPHER_GEMMA_MODEL_PATH];
+  const resident = registryEntry('cipher')?.file || null;
+  if (edition() === 'operator' && resident) roots.push(resident);
+  roots.push(path.join(CIPHER_HOME, 'models', 'gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf'));
   return roots;
 }
 
@@ -208,8 +221,11 @@ function localLicenseEvidence(modelPath, catalog) {
     } catch { /* no directory */ }
   }
   const base = catalog?.license || LICENSE.UNKNOWN;
-  const status = catalog && local.length ? 'CATALOG_AND_LOCAL_FILE'
-    : catalog ? 'CATALOG_ONLY'
+  // A catalog entry whose licence is UNKNOWN carries NO terms, so it must not
+  // report CATALOG_ONLY - that status says the catalog holds licence evidence.
+  const catalogTerms = !!catalog?.license && catalog.license !== LICENSE.UNKNOWN;
+  const status = catalogTerms && local.length ? 'CATALOG_AND_LOCAL_FILE'
+    : catalogTerms ? 'CATALOG_ONLY'
       : local.length ? 'LOCAL_FILE_ONLY'
         : 'UNKNOWN';
   return {
@@ -358,10 +374,21 @@ function buildLfm3Route(hardware, pathRuntime) {
 
 // R3o: the architecture gate is a property of the ENGINE BUILD. Ask the live
 // engine first - it is the authority on what it can serve - and fall back to
-// the documented default set only when it cannot be reached. An unreachable
-// engine is NOT an open gate, so the fallback is the conservative set and the
-// source is recorded either way.
-export const ENGINE_ADMITTED_FAMILIES_DEFAULT = ['lfm3', 'lfm2', 'qwen2'];
+// the documented default set only when it cannot be reached. The source is
+// recorded either way.
+//
+// The default is the family set the CERTIFIED R7 build advertises, read from
+// the live listener's GET /v1/system on 2026-12-03. Until then it was the
+// R3o-era set (lfm3, lfm2, qwen2), which the engine had overtaken twice: it
+// gained qwen35 (R3o adaptation) and then gemma4 (R5 resident change). A
+// default that lags the certified build makes every architecture-gated route
+// report a blocker that no longer exists.
+//
+// An unreachable engine is still NOT an open gate: this default is a statement
+// about the certified build, not evidence about whatever binary may be holding
+// the port. The load-time certified-identity gate decides which engine
+// actually serves a turn.
+export const ENGINE_ADMITTED_FAMILIES_DEFAULT = ['lfm3', 'lfm2', 'qwen2', 'qwen35', 'gemma4'];
 
 async function engineAdmission() {
   try {
@@ -376,12 +403,24 @@ async function engineAdmission() {
   }
   return {
     families: [...ENGINE_ADMITTED_FAMILIES_DEFAULT],
-    source: 'documented default (engine not reachable at profile refresh)',
+    source: 'certified R7 default (engine not reachable at profile refresh)',
     live: false,
   };
 }
 
-function buildQwen35Route({ id, label, kind, catalogId, hardware, modelCandidates, admission }) {
+function resourceDetail(catalog) {
+  const r = catalog?.resource || {};
+  const kv = r.kv_bytes ?? 'unknown';
+  if (r.kv_bytes_source) return `kv ${kv} bytes - ${r.kv_bytes_source}`;
+  if (r.state_bytes_total) return `kv ${kv} bytes attention-only; measured hybrid state total ${r.state_bytes_total} bytes (${r.state_measurement_source})`;
+  return `kv ${kv} bytes (attention KV only; hybrid recurrent state not yet sized)`;
+}
+
+// One route gated by the ENGINE's architecture admission. The gate is a
+// property of the engine build, so it is asked live and reported either way.
+// `blockerCode` names the refusal the route would report; it is a parameter
+// because the code must name the architecture the engine actually refused.
+function buildEngineGatedRoute({ id, label, kind, catalogId, hardware, modelCandidates, admission, blockerCode }) {
   const catalog = catalogById(catalogId);
   // The adapted engine is a COVERT ENGINE build, so it is discovered from the
   // same places as the certified one. COVERT_ENGINE_EXE is first in that list,
@@ -433,7 +472,7 @@ function buildQwen35Route({ id, label, kind, catalogId, hardware, modelCandidate
       admitted,
       admitted_families: [...admission.families],
       source: admission.source,
-      blocker: admitted === false ? 'ENGINE_FAMILY_SET_EXCLUDES_QWEN35' : null,
+      blocker: admitted === false ? blockerCode : null,
     },
     activation_env: canActivate ? {
       CIPHER_RESIDENT_PROVIDER: 'covert',
@@ -444,12 +483,12 @@ function buildQwen35Route({ id, label, kind, catalogId, hardware, modelCandidate
     evidence: [
       { source: 'filesystem', detail: `engine=${engine.file?.path || 'missing'} model=${modelPath || 'missing'}` },
       { source: 'license', detail: `${license.name} (${license.status})` },
-      { source: 'resource', detail: `model ${model.file?.bytes || 'unknown'} bytes; kv ${catalog?.resource?.kv_bytes || 'unknown'} bytes (attention KV only; hybrid recurrent state not yet sized)` },
+      { source: 'resource', detail: `model ${model.file?.bytes || 'unknown'} bytes; ${resourceDetail(catalog)}` },
       { source: 'engine_gate', detail: `architecture "${requiredFamily}" admitted=${admitted} by ${admission.source}` },
     ],
     requires: canActivate
       ? ['explicit selection', 'engine health and identity gate at load', `engine admits architecture ${requiredFamily}`]
-      : ['Covert Engine qwen35 architecture admission (engine adaptation)', 'engine health and identity gate at load'],
+      : [`Covert Engine ${requiredFamily} architecture admission (engine adaptation)`, 'engine health and identity gate at load'],
     notes: 'The Covert Engine is the only authorized inference runtime; this route changes which MODEL it serves, never who serves it. Selecting it grants no Authority and no capability: tool calls still pass through invoke() -> assignment gate -> Authority -> Resource Admission.',
   };
 }
@@ -592,7 +631,7 @@ async function discoverModelFiles(routes) {
         bytes: s.bytes,
         catalog_id: cat?.id || null,
         family: cat?.family || 'UNKNOWN',
-        license: cat ? { ...cat.license, status: 'CATALOG_ONLY' } : { ...LICENSE.UNKNOWN, status: 'UNKNOWN' },
+        license: cat ? { ...cat.license, status: cat.license === LICENSE.UNKNOWN ? 'UNKNOWN' : 'CATALOG_ONLY' } : { ...LICENSE.UNKNOWN, status: 'UNKNOWN' },
         status: 'DISCOVERED_NOT_WIRED',
         can_activate: false,
         reason: cat ? 'MODEL_NOT_SELECTED_OR_RUNTIME_NOT_CONFIGURED' : 'UNKNOWN_MODEL_FAMILY_AND_LICENSE',
@@ -605,15 +644,17 @@ async function discoverModelFiles(routes) {
 
 function recommend(routes, hardware) {
   const runnable = routes.filter((r) => r.can_activate);
-  // R3o: Qwen3.5-4B is the LOCKED primary (operator directive 2026-10-31). The
-  // recommendation names it whenever its ASSETS are present, even when the
-  // engine's architecture gate still blocks serving it. The blocker is
-  // reported in the caveats instead of being hidden by nominating a different
-  // model - naming LFM3 here would be exactly the silent substitution the
-  // directive forbids.
+  // The production resident is the primary: R5 (2026-11-16) moved the resident
+  // to Gemma-4 E4B, and on 2026-12-03 the catalog and this profile were
+  // corrected to follow the production binding instead of the R3o-era Qwen
+  // lock. The rule the R3o directive set still governs: the recommendation
+  // names the primary whenever its ASSETS are present, even when the engine's
+  // architecture gate blocks serving it, and the blocker is reported in the
+  // caveats instead of being hidden by nominating a different model.
   const assetComplete = (r) => r && !String(r.status || '').startsWith('MISSING') && r.size_matches_expected !== false;
-  const locked = routes.find((r) => r.route_id === 'qwen35-4b-primary');
+  const locked = routes.find((r) => r.route_id === 'gemma4-e4b-primary');
   const primary = (assetComplete(locked) ? locked : null)
+    || runnable.find((r) => r.route_id === 'qwen35-4b-primary')
     || runnable.find((r) => r.route_id === 'lfm3-certified')
     || runnable.find((r) => r.route_id === 'qwen-covert-certified')
     || runnable.find((r) => r.route_id === 'lfm25-recovery')
@@ -652,7 +693,7 @@ function recommend(routes, hardware) {
     why: primary.can_activate
       ? `This route has present runtime/model assets (${primary.status}) and is the strongest currently available local option.`
       : `The locked primary has present runtime/model assets (${primary.status}) but the engine cannot serve it yet; it is still the target and the blocker is reported below.`,
-    confidence: (primary.route_id === 'lfm3-certified' || primary.route_id === 'qwen35-4b-primary') ? 0.9 : 0.75,
+    confidence: (primary.route_id === 'lfm3-certified' || primary.route_id === 'qwen35-4b-primary' || primary.route_id === 'gemma4-e4b-primary') ? 0.9 : 0.75,
     activation_state: primary.can_activate ? 'RUNNABLE' : 'BLOCKED',
     license_ack_required: !!primary.license?.requires_acknowledgement,
     caveats,
@@ -671,11 +712,12 @@ function recommend(routes, hardware) {
 function fallbackFor(routes) {
   // R3o (operator directive 2026-10-31): AUTOMATIC MODEL FALLBACK IS DISABLED.
   //
-  // Qwen3.5-4B is locked. If the engine cannot serve it, the failure is
-  // reported and the defect is corrected - the Resident never silently reverts
-  // to another model. The certified LFM3 route and the other Covert routes
-  // stay in the route list with their assets intact and remain explicitly
-  // selectable BY HAND as recovery artifacts.
+  // The production resident (Gemma-4 E4B) is the primary. If the engine cannot
+  // serve it, the failure is reported and the defect is corrected - the
+  // Resident never silently reverts to another model. The retained Qwen3.5
+  // candidate, the certified LFM3 route and the other Covert routes stay in
+  // the route list with their assets intact and remain explicitly selectable
+  // BY HAND as recovery artifacts.
   const recovery = routes
     .filter((r) => r.kind === 'local_recovery' || r.kind === 'local_fallback')
     .map((r) => r.route_id);
@@ -719,13 +761,27 @@ export async function refreshModelProfile({ hardware: stageHardware = null, aiTo
   const pathRuntime = await pathWhich('covert-engine.exe');
   const admission = await engineAdmission();
   const routes = [
-    buildQwen35Route({
-      id: 'qwen35-4b-primary',
-      label: 'Qwen3.5 4B Q4_K_M on the Covert Engine (Apache-2.0) — locked primary',
+    buildEngineGatedRoute({
+      id: 'gemma4-e4b-primary',
+      label: 'Gemma-4 E4B Q4_K_M on the Covert Engine — production resident primary (licence UNKNOWN)',
       kind: 'local_primary',
+      catalogId: 'gemma4-e4b-uncensored-heretic-q4_k_m',
+      modelCandidates: modelCandidatesGemma4(),
+      admission,
+      blockerCode: 'ENGINE_FAMILY_SET_EXCLUDES_GEMMA4',
+      hardware,
+    }),
+    // The route id keeps its R3o name: saved selections, receipts, the
+    // decision record and the escalation tier all name it. Only its role
+    // changed - it is a retained candidate, not the production primary.
+    buildEngineGatedRoute({
+      id: 'qwen35-4b-primary',
+      label: 'Qwen3.5 4B Q4_K_M on the Covert Engine (Apache-2.0) — retained candidate',
+      kind: 'local_candidate',
       catalogId: 'qwen3.5-4b-q4_k_m',
       modelCandidates: modelCandidatesQwen35(),
       admission,
+      blockerCode: 'ENGINE_FAMILY_SET_EXCLUDES_QWEN35',
       hardware,
     }),
     buildLfm3Route(hardware, pathRuntime),

@@ -10,15 +10,19 @@
 // model loaded in parallel. It means a GOVERNED HAND-OFF to a route that
 // already exists in the Resident's own tool surface:
 //
-//   TIER 0  the resident model (Qwen3.5-4B on the llama.cpp Vulkan runtime)
+//   TIER 0  the resident model (production serves Gemma-4 E4B on the certified
+//           R7 Covert Engine; the R3o-era Qwen3.5-4B lock is superseded)
 //   TIER 1  a governed CHILD SESSION / delegated mission - a fresh context, a
 //           narrowed task, and its own Authority + Admission checks
 //   TIER 2  an approved local specialist tool (for example a coding CLI the
 //           operator has already configured and licensed)
 //   TIER 3  a stronger MODEL - available only as a route that passes its own
 //           Resource Admission on this machine. As of 2026-10-31 no such route
-//           exists here: the 8-9B class does not fit 6 GB of VRAM beside the
-//           resident, and the Covert Engine cannot host architecture qwen35.
+//           existed here: the 8-9B class does not fit 6 GB of VRAM beside the
+//           resident. The clause that used to stand here - "the Covert Engine
+//           cannot host architecture qwen35" - stopped being true when the
+//           engine was adapted; the live R7 listener advertises qwen35 and
+//           gemma4 (read 2026-12-03). The VRAM measurement is unchanged.
 //
 // The policy exists so the resident NEVER has to invent capability it does not
 // have: every tier has a trigger, a governance path and an honest failure.
@@ -67,12 +71,19 @@ export const ESCALATION_LAWS = [
 // reasons. `available: false` is a truthful state, not a gap in the code.
 export function escalationTiers({ hardware = null, routes = [] } = {}) {
   const routeIds = new Set((routes || []).map((r) => r.route_id));
+  // Tier 0 is whichever resident route this profile actually carries. The
+  // production resident is Gemma-4 E4B (R5, 2026-11-16); the Qwen3.5 route is
+  // retained as a hand-selectable candidate and still counts as a resident
+  // route on a machine that carries it instead.
+  const resident = routeIds.has('gemma4-e4b-primary') ? 'Gemma-4 E4B'
+    : routeIds.has('qwen35-4b-primary') ? 'Qwen3.5 4B'
+      : null;
   return [
     {
       tier: 0,
       id: 'resident-model',
-      label: 'Qwen3.5 4B (resident)',
-      available: routeIds.has('qwen35-4b-primary'),
+      label: resident ? `${resident} (resident)` : 'resident model (no resident route present)',
+      available: !!resident,
       mechanism: 'the resident model answers directly',
     },
     {
