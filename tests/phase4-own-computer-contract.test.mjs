@@ -253,3 +253,66 @@ test('case 14 - a mission that reaches nothing records zero egress attempts', as
   assert.equal(result.attempts_count, 0);
   assert.deepEqual(result.attempts, []);
 });
+
+// A FAKE BUS THAT REFUSES AT THE ASSIGNMENT GATE, shaped exactly like
+// invokeCapability() in src/workstation/index.mjs: the denial envelope carries
+// the whole gate decision beside `error` and has NO `result` key.
+function refusingBus() {
+  const denial = {
+    ok: false,
+    name: 'fs_read',
+    error: 'PROJECT_NOT_ASSIGNED',
+    assignment: {
+      gated: true,
+      tier: 'content-read',
+      capability: 'fs_read',
+      actor: 'unassigned',
+      project: { name: 'pc-manager', path: 'E:\\pc-manager' },
+      decision: 'DENIED',
+      reason: 'PROJECT_NOT_ASSIGNED',
+      detail: 'owned by minimax',
+      live_owner: 'minimax',
+      assignment_status: 'ACTIVE',
+      checked_at: '2026-12-03T00:00:00.000Z',
+    },
+    authority: { class: 0, via: 'assignment-gate', assignment: 'DENIED' },
+  };
+  return { invoke: async () => denial, invokeOperatorApproved: async () => denial };
+}
+
+test('case 15 - a gate refusal projects the gate verdict, not only the error code', async () => {
+  const mod = await loadModule('own-computer.mjs');
+  assert.equal(mod.__load_error, undefined);
+  assert.equal(typeof mod.gateRefusal, 'function', 'own-computer.mjs must export gateRefusal');
+  const contract = mod.buildOwnComputerContract({ scope: { root: 'E:/pc-manager', paths: ['E:/pc-manager/AGENT_NOTES.md'] }, grant: { approved_by: 'operator', at: '2026-12-03T00:00:00.000Z', mission: 'phase4' } });
+  const fetchers = mod.buildOwnComputerFetchers({ bus: refusingBus(), roots: ['E:/pc-manager'], repo: 'E:/pc-manager', namedFiles: ['E:/pc-manager/AGENT_NOTES.md'], session: () => ({ conversation: 'phase4' }) });
+  const projection = await contract.project({ fetchers });
+  const workspace = projection.sources.find((s) => s.id === 'workspace');
+  assert.ok(workspace, 'the workspace source must be projected');
+  assert.equal(workspace.payload.error, 'PROJECT_NOT_ASSIGNED');
+  const refusal = workspace.payload.refusal;
+  assert.ok(refusal, 'a refused source must carry the gate verdict, not only the code');
+  assert.equal(refusal.refused_by, 'assignment');
+  assert.equal(refusal.assignment.actor, 'unassigned', 'the projection must name the acting identity');
+  assert.equal(refusal.assignment.live_owner, 'minimax', 'the projection must name the live owner');
+  assert.equal(refusal.assignment.assignment_status, 'ACTIVE');
+  assert.equal(refusal.assignment.tier, 'content-read');
+  assert.equal(refusal.assignment.detail, 'owned by minimax', 'the projection must carry the gate detail');
+  assert.equal(workspace.payload.calls[0].gate.assignment.reason, 'PROJECT_NOT_ASSIGNED');
+});
+
+test('case 16 - a projection nothing refused carries no refusal anywhere', async () => {
+  const mod = await loadModule('own-computer.mjs');
+  assert.equal(mod.__load_error, undefined);
+  const dir = scratch();
+  fs.writeFileSync(path.join(dir, 'note.txt'), 'hello', 'utf8');
+  const contract = mod.buildOwnComputerContract({ scope: { root: dir, paths: [path.join(dir, 'note.txt')] }, grant: { approved_by: 'operator', at: '2026-12-03T00:00:00.000Z', mission: 'phase4' } });
+  const fetchers = mod.buildOwnComputerFetchers({ bus: makeBus(dir), roots: [dir], repo: dir, namedFiles: [path.join(dir, 'note.txt')], session: () => ({ conversation: 'phase4' }) });
+  const projection = await contract.project({ fetchers });
+  for (const source of projection.sources) {
+    assert.equal(source.payload.refusal, null, source.id + ' must carry no refusal when the bus refused nothing');
+    for (const call of source.payload.calls) {
+      assert.equal(call.gate, null, source.id + ' call ' + call.capability + ' must carry no gate verdict');
+    }
+  }
+});

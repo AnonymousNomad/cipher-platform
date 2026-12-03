@@ -418,3 +418,70 @@ Neither repair weakens a check: no assertion was removed or loosened, and four w
 Verification: both files alone, then the full suite - 684 tests, 679 pass, 0 fail, 5 skipped.
 The three earlier full-suite failures recorded in section 12 are the same two fixtures plus a
 load-dependent `boot-guard` R4a that passed on this run; the lane is green as measured here.
+
+## 15. The own-computer workspace source on the real bus (2026-12-03)
+
+### The reported failure was the probe, not the product
+
+A read-only projection of the own-computer contract through the REAL workstation bus
+(`bus.invoke`, not a fake) refused the workspace source with `PROJECT_NOT_ASSIGNED` while git,
+process, resource and session projected normally. The cause was read from the gate's own
+inputs rather than inferred:
+
+- `actorWorker()` returned `unassigned`. The probe process set neither `CIPHER_PRODUCTION=1`
+  nor `CIPHER_ACTOR_WORKER`.
+- `projectForPath('E:/pc-manager')` resolved `{ name: 'pc-manager', path: 'E:\pc-manager' }`,
+  so the project IS registered.
+- The live ledger holds exactly one ACTIVE assignment for it: owner `minimax`.
+- `fs_read` is tier `content-read`, which requires the actor to be the single ACTIVE owner.
+  `git_status` and `git_diff` are tier `metadata-read`, allowed for ANY registered project.
+  The git source succeeding therefore proved registration, not assignment - which is exactly
+  why the failure looked asymmetric.
+
+The gate refused correctly. This is the `UNASSIGNED_ACTOR` fail-closed behaviour, not a defect.
+Re-running the identical probe with `CIPHER_ACTOR_WORKER=minimax` - the worker the ledger names,
+and the worker this session is (`assignment_mine` reports `workerId: minimax`;
+`assignment_check(mode=inspect)` returns ALLOWED) - projected all six sources with
+`error: null`: workspace listing `kind: directory`, 21 entries, `truncated: false`, and
+`AGENT_NOTES.md` read at 107,096 bytes, SHA-256 prefix `26cdcd32197d`.
+
+### Defect found and fixed: a refusal lost its reason
+
+The bus already returns the whole verdict beside `error`. On an assignment denial
+`invokeCapability` returns `{ ok:false, error, name, assignment, authority }` with the full
+decision (actor, project, live owner, assignment status, tier, decision, reason, detail).
+`unwrapBusResult` kept only `{ ok, error }`, so the projection said `PROJECT_NOT_ASSIGNED` and
+nothing else. The difference between "this process declared no actor" and "another worker owns
+this project" was invisible to the reader and had to be recovered by reading the gate source and
+the live ledger.
+
+`src/harness/own-computer.mjs`:
+
+- New export `gateRefusal(envelope)` returns the gate's verdict ONLY for a real gate refusal
+  (assignment `decision === 'DENIED'`, or `error === 'AUTHORITY_REQUIRED'`). A capability that
+  answers and then reports its own failure is not a refusal, a successful call returns null, and
+  a key the bus did not send stays null. Nothing is invented.
+- `call()` returns `{ ...unwrapBusResult(envelope), gate: gateRefusal(envelope) }`. The
+  `unwrapBusResult` contract is unchanged because `src/harness/write-path.mjs` depends on it.
+- Every call record gains `gate`, and every projected entry gains `refusal` - the first refused
+  call's verdict, or null when the bus refused nothing.
+
+Measured on the real bus:
+
+| run | workspace entry `error` | `refusal` |
+|---|---|---|
+| undeclared actor | `PROJECT_NOT_ASSIGNED` | `refused_by: assignment`, `actor: unassigned`, `live_owner: minimax`, `assignment_status: ACTIVE`, `tier: content-read`, `detail: owned by minimax` |
+| declared `minimax` | `null` | `null` |
+
+The git, process, resource, terminal and session sources carried `refusal: null` in both runs,
+so the field discriminates instead of always being present.
+
+Verification: `node --check` on both changed files. `tests/phase4-own-computer-contract.test.mjs`
+16/16 (was 14/14) - case 15 locks the refusal verdict and case 16 is the negative control that
+nothing refused carries none. Full suite: 686 tests, 681 pass, 0 fail, 5 skipped.
+
+Writes: the gate records every gated decision into the authority ledger
+(`E:\CipherHome\state\evidence\authority.jsonl`) by design, so this work appended denial and
+allow records there. Every capability used is class 0 and the bus writes a receipt only for
+class >= 1, so no receipt and no other production state was written. The scratch probes lived in
+the session workspace and were deleted.
