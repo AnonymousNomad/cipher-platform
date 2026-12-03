@@ -1,6 +1,6 @@
 # 2026-12-03 - Accidental Cipher home started in the operator profile root
 
-Status: OPEN. No destructive action has been taken. Cleanup needs operator authorisation.
+Status: CLOSED for the cleanup action (2026-12-03). The created artifacts were removed and verified; the residual gaps recorded below are unchanged.
 
 ## What happened
 
@@ -127,3 +127,27 @@ Two of the three residual gaps above are closed; the first is a decision, not a 
 - The project-registry root is now C:\NomadicLabs\WorkerHarness, and the operator's Cipher Program
   Weights exclusion is enforced at the assignment gate. See
   docs/audit/2026-12-03-audit-rev5-d-drive-and-mesh-state.md section 9.
+
+### Cleanup: performed 2026-12-03 (supersedes "Cleanup: NOT performed" above)
+
+The operator changed the host permission setting on 2026-12-03 so that deletions outside the
+session workspace are permitted, and asked for that change to be verified. Verified by
+execution, not by reading the setting:
+
+- `rm C:\Users\Grey_\sandbox` succeeded and the directory was confirmed absent on disk.
+- `Get-Command rm` resolves to the PowerShell alias `Remove-Item`, so these removals are
+  PERMANENT. After deleting `state\cipher.pid` no new entry appeared in `C:\$Recycle.Bin`.
+  The earlier statement above that the recoverable-delete path is mavis-trash was wrong for
+  this shell; mavis-trash additionally refuses any target inside the home directory, so it
+  could never have removed these items.
+- A multi-target `rm a b c` fails on positional binding, so each target was removed with its
+  own `rm`, and non-empty directories required `-Recurse`.
+
+Removed and verified absent: calendar, inbox, journal, outbox, research, sandbox, scratchpad,
+tasks, memory (with memory\archive and memory\helix), state\http-auth (including
+operator.token, whose value was never read), state\cipher.lock, state\cipher.pid.
+
+Not touched, as decided: C:\Users\Grey_\state and state\evidence. Both ledgers still hold
+their 2 and 14 lines. The accidental home was already orphaned before removal: its pid and
+lock named PID 22708, which was not running, and nothing under the home had been written
+since 11:22:30 local.
