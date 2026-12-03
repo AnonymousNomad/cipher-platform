@@ -485,3 +485,47 @@ Writes: the gate records every gated decision into the authority ledger
 allow records there. Every capability used is class 0 and the bus writes a receipt only for
 class >= 1, so no receipt and no other production state was written. The scratch probes lived in
 the session workspace and were deleted.
+
+## 16. The checkpointed write path, proven against the real bus (2026-12-03)
+
+Previously unproven: every earlier exercise of `src/harness/write-path.mjs` used a fake bus, and
+running it against the live bus would have written class-1 receipts into the production ledger.
+The un-attempted option was an isolated run. This is that run.
+
+Isolation: the probe process set `CIPHER_HOME` and `CIPHER_MISSION_ROOT` to a scratch directory
+BEFORE importing any product module, so the authority ledger, the evidence ledger and every
+Cipher state file landed in the scratch home. `homePath()` resolves the home at CALL time and
+re-runs the home guard, so the redirection held for every capability. Production
+`E:\CipherHome` was neither read nor written: its newest `state/receipts` file is dated
+2026-10-25.
+
+The gate routed the run as an authorised isolated root: `projectForPath(target)` is null, the
+target is inside the Cipher home, and `checkCapability` therefore returns `NOT_GATED` with
+'authorized isolated root (CipherHome); Authority still applies'. Authority still applied -
+every class-1 action carries `via: explicit_approval` in its receipt.
+
+Measured, through `bus.invoke` and `bus.invokeOperatorApproved`:
+
+| step | result |
+|---|---|
+| scope | `ok: true`, one file, one named test, cwd inside the roots |
+| before | `962f85a27854336f3286ad54b49321f62525043b5f3508b2ecc887fdd6e7550e`, 8 bytes |
+| checkpoint | `checkpoint-faa64dbc-e473-4d62-9019-2dd8ba9e14e8.bak`, sha256 equal to `before`, 8 bytes |
+| after | `0098f96140c248fd6a883f81462b580c115899997fd82badc1486aab9f76c5d8`, 7 bytes |
+| named test | `terminal_execute`, exit_code 0, `pass 1`, `fail 0`, 123.988 ms |
+| receipt state | `COMPLETE`, `ok: true` |
+| restore | `RESTORED`, file back to `ORIGINAL` |
+
+Evidence in the isolated ledgers: 4 `action_receipt` records - `fs_write` (checkpoint),
+`fs_write` (target), `terminal_execute` (named test, 5,306 ms), `fs_write` (restore) - each
+class 1, `ok: true`, `via: explicit_approval`, `assignment: null` because the gate did not gate
+them. 9 authority decision records. The auto-receipt is a ledger entry; only `missionReceipt`
+writes the JSON copies under `state/receipts`, so an empty receipts directory is correct here,
+not a failure.
+
+NOT VERIFIED: the write path was not exercised against a REGISTERED project. In this run the
+gate returned `NOT_GATED`, so the assignment-verdict branch of a class-1 receipt was not
+exercised, and no file under `E:\pc-manager` was written. The checkpointed write path is proven
+as a mechanism, not as an authorised mutation of an owned project.
+
+The scratch home and the probe were deleted.
