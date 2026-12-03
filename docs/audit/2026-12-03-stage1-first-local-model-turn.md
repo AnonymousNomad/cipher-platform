@@ -738,3 +738,146 @@ The goal asks for memory that persists explicitly AND reversibly. Explicit persi
 (section 20). Reversibility exists only as supersession. Whether memory also gains a retraction path,
 and whether retraction hides a record or erases its bytes, is an operator decision because it
 changes what the product may do to the owner data. No retraction path was added.
+
+
+## 24. Memory retraction: a tombstone that hides the record and keeps its bytes (2026-12-03)
+
+Operator decision of 2026-12-03: memory gains a retraction path, implemented as a tombstone. The
+record is hidden from retrieval and from the Helix mirror, and its bytes stay in the ledger. This
+corrects the closing sentence of section 23.
+
+IMPLEMENTED and TESTED in commit 3f9f57d (5 files, +252/-13):
+
+- `src/memory.mjs` `retract(memoryId, { form, reason, actor })` appends one tombstone record
+  (`_tombstone: true`, `_retraction: true`, `retracted_at`, `retracted_reason`, `retracted_by`,
+  `contradicted_by: []`). It returns `{ ok: true, form, memory_id, retracted_at }`, or
+  `{ ok: false, error: 'NOT_FOUND' }` for an unknown id and `'MEMORY_ID_REQUIRED'` when no id is
+  given. An unknown id writes nothing.
+- `memoryObject` now carries `retracted`, `retracted_at`, `retracted_reason` and `retracted_by`.
+  `isStale` returns `{ stale: true, reason: 'retracted' }`. `fold()` treats a retraction as
+  terminal, so a later supersede cannot resurrect a withdrawn record, and `retrieve()` excludes
+  retracted records instead of demoting them.
+- `src/memory/helix-adapter.mjs`: every event carries `memory_id`; `sync()` skips retracted records
+  and reports `skipped_retracted`; `retractedMatcher()` hides events by `memory_id` and falls back
+  to an exact payload match for events mirrored before `memory_id` existed; `recall()` filters
+  through it and `status()` reports `hidden_retracted`.
+- `src/server.mjs`: `POST /api/memory/retract` answers 200 on success, 404 `NOT_FOUND` for an
+  unknown id and 400 otherwise.
+- `tests/memory-retraction.test.mjs`, 6 cases: excluded from retrieval; bytes kept and the
+  withdrawal reported; terminal against a later supersede; an unknown id writes nothing; the mirror
+  never recalls a retracted memory; skipped lines are reported while `memorySummary()` keeps one
+  key per form.
+
+NOT SERVED: the production daemon on 127.0.0.1:8741 runs the previous build, so this route is in
+the repository and proven by tests but not reachable until that process is restarted. A production
+restart is not authorised.
+
+## 25. Unreadable ledger lines are now reported (2026-12-03)
+
+Operator decision of 2026-12-03: memory reads report the lines they skip. Before this change
+`readJsonl` dropped any line that failed `JSON.parse` silently, which is how the zero-filled lines
+of section 22 could sit in three ledgers without any signal.
+
+- `src/store.mjs` gains `readJsonlReport(file, limit)`, returning `{ records, skipped, missing }`
+  where each skipped entry is `{ index, bytes }` with an absolute non-empty-line index. `readJsonl`
+  delegates to it and keeps its array contract for all 17 call sites.
+- `src/memory.mjs` gains `memorySkips({ limit = 50 })`, returning `{ total, by_form, lines }`.
+- `memorySummary()` is deliberately unchanged: `scripts/s3-regression.mjs:149` asserts
+  `Object.keys(memorySummary()).length === memory.FORMS.length`.
+- `src/server.mjs`: `/api/status` gains `memory_skipped` and `GET /api/memory` gains `skipped`.
+
+Measured after the repair of section 27: `memorySkips()` total 0 across all six forms.
+
+## 26. The registry no longer declares manuals that do not exist (2026-12-03)
+
+Operator decision of 2026-12-03: drop the 11 dangling manual pointers rather than write the
+manuals.
+
+Before: `src/workshop/registry.mjs` declared 18 distinct manual paths, 7 of them present on disk
+and 11 missing (cargo, cmake, curl, data, debugging, gh, msbuild, node, power, python, typescript).
+
+Commit 42e4e48 (2 files, +27/-18) replaced 18 `manual:` lines across those 11 names with
+`manual: null` (gh 1, node 1, python 4, cargo 2, msbuild 1, cmake 2, curl 1, power 1, debugging 2,
+typescript 2, data 1). The file now holds 26 `manual: null` lines, and the only remaining pointers
+are the seven manuals that exist. `null` was chosen over deleting the property to match the
+registry's existing style and the UI's existing NO MANUAL rendering.
+
+`tests/workshop-manuals.test.mjs` gained the invariant that the registry source declares no manual
+without a file, and passes 5 of 5.
+
+Follow-up commit 4c527dc removes the blank line that commit 42e4e48 left at end of that test file.
+The whitespace gate reported `new blank line at EOF` and exited 2 before that commit ran, and the
+commit landed anyway. The correction is a follow-up commit, not an amend.
+
+## 27. The three zero-filled ledger lines were repaired in place (2026-12-03)
+
+Operator decision of 2026-12-03: repair all three zero-filled ledger lines, backups first. This
+corrects section 22, which recorded that nothing was repaired.
+
+Pre-flight found the production daemon live, so the first plan was abandoned before it ran. Port
+8741 is owned by node pid 11208 running `main.mjs`; `E:\CipherHome\state\cipher.pid` names 11208
+and that process is alive. A second node process (pid 16732) runs `server.mjs`, pids 6240 and
+18336 run `main.mjs`, and port 8788 is listening (pid 2336). The three ledgers had not been written
+since 13:44:24-13:44:25 local. A rename-based rewrite could have lost an append that arrived
+mid-write, so it was never executed and nothing was written.
+
+Method actually used, safe under a live appender: the NUL prefix of the affected line becomes
+spaces, the file length is unchanged, there is no rename and no truncation, a digest
+compare-and-swap pre-check aborts if the file changed after it was read, and the write goes through
+`fs.openSync(file, 'r+')` plus `fs.writeSync(fd, out, 0, out.length, 0)`. An append that arrives
+during the write survives because the tail is never rewritten.
+
+| File | Line | NUL prefix | Line bytes | Records | Bytes |
+|---|---|---|---|---|---|
+| memory\self.jsonl | 236 | 470 | 939 | 335 -> 336 | 173,704 -> 173,704 |
+| memory\helix\events.jsonl | 352 | 342 | 683 | 534 -> 535 | 288,348 -> 288,348 |
+| state\evidence\ledger.jsonl | 1243 | 148 | 295 | 1749 -> 1750 | 550,431 -> 550,431 |
+
+| File | SHA-256 before | SHA-256 after |
+|---|---|---|
+| memory\self.jsonl | 547d2c4e2dd6f05eb51ca189e73f07fd58ac3b97f6e34946d1f1e994ac630bb5 | b5bb95d2d06c1bab00d3c4e9fae368c6e90dcd49375c424ea7d10d8bc7f132ab |
+| memory\helix\events.jsonl | 7a163c665e53631948402928ace91e628dfa65e3e571ee19b5d6da3c6fd226fe | e29241d737d72f805c9b3bbe4ca9b7c80976bbdfc12c20a6dc9cddb46a06835f |
+| state\evidence\ledger.jsonl | 72113c0ae5856795eb04aac01ce4afa8c6a31e7a7b5c2b14630ea018f429f07f | d5a5e6c3710437148f014352bd0f9d3fb1ab3ac3bedac527a08fbc7d8d815aa5 |
+
+For all three files: `untouched_lines_identical: true`, `unhandled: []`, and both backup digests
+verified against the originals.
+
+Backups, taken before any write, on two volumes:
+
+- `E:\CipherHome\state\ledger-backup-20261203\{self.jsonl,events.jsonl,ledger.jsonl}`
+- `C:\Users\Grey_\AppData\Local\NomadicLabs\cipher-ledger-backup\20261203\{self.jsonl,events.jsonl,ledger.jsonl}`
+
+The C: location is deliberately outside every OneDrive-synced folder: copying private memory
+content into a synced folder would be egress.
+
+Verified through the product reader after the repair:
+
+- `memorySkips()` total 0 across all six forms.
+- `memorySummary()`: self 336, operator 2, relationship 0, working 116, device 81, sensory 0.
+- Helix `status()`: events 535, active 108, superseded 427, mirrored 534, hidden_retracted 0,
+  last_sync 2026-12-03T19:44:25.687Z.
+- Evidence ledger: 1750 records, 0 skipped.
+
+Residual, cosmetic: the three repaired lines keep 470, 342 and 148 leading spaces. Removing them
+needs a full rewrite, which is unsafe while the daemon is live; every reader tolerates leading
+whitespace, which is why the reader above reports 0 skipped lines. The two zero-byte
+`state.json.*.tmp` files in `memory\helix` were not touched.
+
+## 28. Repository integrity, the live daemon and the suite (2026-12-03)
+
+Read-only checks:
+
+- `git fsck --no-progress --no-dangling` exited 0 with zero output in 14,730 ms across 5,871 packed
+  and 148 loose objects.
+- `git count-objects -v` reports three garbage files in `.git\objects`: `tmp_obj_yiFeef` 48 bytes
+  (2026-11-07 09:53:24), `tmp_obj_3GSiOX` 1,182 bytes (2026-10-26 18:36:49) and `tmp_obj_Gf0N9h`
+  1,200 bytes (2026-11-01 00:13:17). They are interrupted object writes, inert to git, and were
+  left alone because deletion is not authorised.
+- E: reports HealthStatus Healthy, size 878,859,776,000 bytes, 35,342,467,072 bytes free. The
+  earlier audit recorded 21.5 GB free, so free space has grown.
+- The Worker Mesh assignment for pc-manager states that a production restart of the 8741 daemon is
+  NOT authorised by the current operator directive, and the daemon still serves the previous build.
+
+Full suite on the committed tree: 702 tests, 697 pass, 0 fail, 5 skipped, 0 todo, 215,410.4957 ms.
+The same figures were measured after the code changes of sections 24 to 26 and again after the
+whitespace follow-up, so that follow-up changed nothing but the end of one test file.
