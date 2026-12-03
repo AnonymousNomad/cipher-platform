@@ -101,4 +101,3 @@ test('the registry source declares no manual that has no file', () => {
   const missing = [...new Set(declared)].filter((p) => !fs.existsSync(path.resolve(p)));
   assert.deepEqual(missing, [], `the registry points at manuals that do not exist: ${missing.join(', ')}`);
 });
-
