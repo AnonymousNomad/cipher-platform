@@ -111,3 +111,11 @@ needs its consumers mapped first.
 - No download, no paid call, no network egress, no credential change, no production restart, no model
   swap, no destructive operation, no git history rewrite. Loopback only.
 - The excluded weights path was never read, listed or touched.
+
+## 7. Addendum - two of the three artefacts are not in version control
+
+`artifacts/stage1-engine-2026-12-03/engine.stdout.log` and `engine.stderr.log` are matched by a
+.gitignore rule, so `git add` refused them and they are NOT in commit 3303f27. The hashes recorded
+in section 2 are true of the files on disk. The committed evidence is this record and
+`turn-01.response.json`. The run-2 logs are additionally locked by the live engine, so they could
+not be hashed or staged at all while it runs.
