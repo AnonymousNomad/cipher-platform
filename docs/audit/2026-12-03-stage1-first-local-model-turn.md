@@ -297,9 +297,11 @@ minutes, and the failure is reported as a hash mismatch that was never proven.
 Production serving is unaffected: the certified engine is started by
 `scripts/cipher-service.cmd`, not by profile selection.
 
-Evidence that the digest takes longer than the deadline: an earlier `Get-FileHash` of the same
-artifact exceeded a 300 s budget, and the streaming SHA-256 probe started afterwards had still
-produced no result when this section was written.
+Measured: a read-only streaming SHA-256 of the resident completed in 799.3 s, read 5,335,289,696
+bytes and matched both the registry digest and the certified pin (`match_registry_sha256=true`,
+`match_certified_pin=true`, computed digest prefix `f9dbbe3bdf39`). That is 6.7x the 120 s
+deadline, so the expiry is deterministic on this machine, not occasional. The probe was a
+scratch script in the session workspace and has been deleted.
 
 Corrections considered, none applied:
 
@@ -312,5 +314,7 @@ Corrections considered, none applied:
   `readPersistent`, which re-validates size, mtime and the sample fingerprint. This writes
   production state.
 
-NOT VERIFIED: the resident digest has still not been recomputed, so whether it matches the
-registry record and the certified pin remains unknown (section 8 still stands).
+VERIFIED 2026-12-03: the resident digest was recomputed and matches the registry record and the
+certified pin. Sections 8 and 9 recorded that it had not been re-hashed; that gap is closed.
+The probe ran outside the product, so the product's own identity gate has still never completed
+on this artifact.
