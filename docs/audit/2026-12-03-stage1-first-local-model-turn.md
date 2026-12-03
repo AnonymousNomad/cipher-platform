@@ -607,3 +607,135 @@ fail, 5 skipped.
 NOT VERIFIED: the audit of 2026-12-03 recorded 0 persisted delegation tasks and 0 routes in the
 live product. Lineage is proven at the seam against the route layer, not against a persisted
 delegation history in a live Cipher home.
+
+## 19. The skills manual listing was dead (2026-12-03)
+
+The goal requires skills to persist explicitly. `src/workshop/resolver.mjs` decides which operating
+manuals exist: `listManuals()` maps each directory under `skills/cipher-workshop` to its `SKILL.md`
+path and then filters those paths with a callback that reads `d.name`. `d` is the dirent parameter
+of the PREVIOUS callback, so it is out of scope. Every call with at least one manual directory threw
+`ReferenceError: d is not defined`, and the bare `catch` in the function returned `[]`.
+
+Measured against the real module with cwd `E:\pc-manager`, before the fix: `listManuals()` returned
+`[]` while `skills/cipher-workshop` held 7 directories and all 7 contained a `SKILL.md` (adb, ffmpeg,
+git, npm, playwright, powershell, telemetry). The same expression shape, run in isolation, threw
+`ReferenceError: d is not defined`. Consequence: `GET /api/workshop/manuals` always answered
+`available_manuals: []`, and `src/ui/circuit/app.js` falls back to that list, so the surface could
+not separate a declared manual from one that exists on disk. `src/workshop/registry.mjs` declares 18
+distinct manual paths and 11 of them have no file (cargo, cmake, curl, data, debugging, gh, msbuild,
+node, power, python, typescript); that gap was invisible for the same reason.
+
+Correction (commit `dadd635`): the existence check runs on the dirent, before the map. The returned
+shape and the fail-closed `catch` are unchanged. The same probe after the fix returns all 7 paths.
+
+Verification: `node --check` on both files. `tests/workshop-manuals.test.mjs` 4/4 (new) - disk truth
+recomputed independently inside the test, a directory without a `SKILL.md` is not listed, a missing
+manuals root fails closed with an empty list, and a declared manual stays declared while only the
+available list reflects the disk. Full suite: 695 tests, 690 pass, 0 fail, 5 skipped.
+
+NOT DONE: the 11 missing manuals are content, not code. Writing them, or dropping the pointers, is
+a product decision.
+
+## 20. Memory persists across a process boundary (2026-12-03)
+
+The goal requires memory to persist explicitly. Proven in an isolated home (`CIPHER_HOME` and
+`CIPHER_MISSION_ROOT` redirected to a scratch directory before any product import), across two
+separate node processes:
+
+- Process A (pid 10708) wrote a note, an evidence-backed fact (`assertFact`) and a sensory
+  observation, superseded the note with the fact, and ran the mirror sync
+  (`appended: 3, rejected: 0, mirrored_total: 3`).
+- Process B (pid 10552) read the same store: the same three ids, the same per-form counts
+  (`working: 3, sensory: 1`), the note folded with `contradicted_by: [<fact id>]`, and retrieval
+  returned the fact and the observation fresh and the note as `_stale: superseded`.
+- File digests were identical in both processes (`working.jsonl` `d7e67449ba288983`, `sensory.jsonl`
+  `95f96a19fdb36f3e`): reading does not rewrite the store.
+- The mirror survived as well: `status()` in process B reported `events: 3, active: 3, mirrored: 3`,
+  and bounded recall returned all three events with the right kinds (`verified_solution` for the
+  evidence-backed fact, `decision` for the note, `observation` for the sensory record).
+
+Production `E:\CipherHome\memory` was not written: all four file digests and mtimes were identical
+before and after the run (`self.jsonl` `547d2c4e2dd6f05e` at 2026-12-03T19:44:25.455Z, `working.jsonl`
+`b12b98badb1b1457`, `device.jsonl` `ba2305c85aa4a48f`, `operator.jsonl` `d2b3e4b90199f6fe`). The
+scratch tree was deleted afterwards.
+
+LABEL: library-level proof of the store and the adapter. It is NOT a proof of the HTTP route or of
+the operator-approved `helix_sync` capability.
+
+## 21. The "learning loop has no substrate" finding is corrected (2026-12-03)
+
+`docs/audit/2026-12-03-full-project-audit.md` section 3 item 4 states: "The learning loop has no
+substrate. The RESOURCES panel reads 0 long-term memory nodes and TOTAL 0. Goal Phase 5 has nothing
+to build on."
+
+Measured read-only against the production home on 2026-12-03:
+
+- Tier-A memory: 534 folded records (`self` 335, `working` 116, `device` 81, `operator` 2);
+  `relationship` and `sensory` are empty.
+- The long-term mirror the panel reads (`memory\helix\events.jsonl`, 288,348 bytes): `events: 534`,
+  `active: 108`, `superseded: 426`, `mirrored_memories: 534`, `last_sync: 2026-12-03T19:44:25.687Z`.
+- Bounded recall on `project owner assignment` returned 32 hits and selected 2 inside a 400-token
+  budget (198 tokens estimated).
+
+The substrate exists and the mirror is populated. The `0` in that capture is not explained by an
+empty store: the same capture records `05 STORAGE` UNAVAILABLE, `00B EXECUTION TIMELINE` UNAVAILABLE
+and READ_FAILED on all four Covert routes, which is what an offline capture with no daemon looks
+like. The correct statement is that the panel reading was never exercised against a running daemon,
+and the substrate claim was an inference from that capture rather than a measurement.
+
+## 22. Production ledger integrity: three zero-filled lines (2026-12-03)
+
+A bounded read-only scan of 12 files in `E:\CipherHome` (`memory/**`, `state/*.jsonl`,
+`state/evidence/ledger.jsonl`) found NUL runs in three append-only ledgers, one line each; the other
+9 files are clean.
+
+| File | Bytes | NUL bytes | Longest NUL run | Lines affected |
+|---|---|---|---|---|
+| memory\self.jsonl | 173,704 | 470 | 470 | 1 |
+| memory\helix\events.jsonl | 288,348 | 342 | 342 | 1 |
+| state\evidence\ledger.jsonl | 550,431 | 148 | 148 | 1 |
+
+`src/store.mjs` `readJsonl` skips any line that fails `JSON.parse` (`catch { /* skip malformed
+line */ }`), so each affected line is invisible to every reader. In `self.jsonl` the line at index
+236 is 939 bytes: it does not start with `{`, carries one `{"memory_id"` marker at offset 470,
+contains no control character other than NUL, and its suffix from that marker parses as a complete
+record. The lines before and after it parse. One stored memory record is therefore intact but
+preceded by 470 NUL bytes, and at least one evidence-ledger record is in the same state.
+
+This is a zero-filled region on the volume, not an application write bug: `appendJsonl` writes
+`JSON.stringify(obj)` plus a newline, which cannot emit a NUL. E: already carries recorded media
+errors and is named in the full-project audit as the only irreversible risk. This is a concrete
+instance of that risk inside the memory and evidence ledgers.
+
+NOT DONE, and deliberately: nothing was repaired. Rewriting a live owner ledger on a volume with
+recorded media errors is a data mutation and a filesystem concern, and no filesystem repair is
+authorised. The records are recoverable because the valid suffix parses, so the repair is mechanical
+once the operator authorises it. Two zero-byte leftovers from interrupted atomic writes also sit in
+`memory\helix` (`state.json.16468.1794579881595.tmp`, `state.json.29088.1795440224895.tmp`); they are
+never read and were left alone.
+
+## 23. Memory is reversible only by supersession (2026-12-03)
+
+Measured against the module, the routes and the UI, not inferred:
+
+- Explicit persistence: `addMemory` appends to `<home>/memory/<form>.jsonl`. It is reached from
+  `POST /api/memory`, from the `memory_add` capability on the workstation bus, and from three direct
+  call sites in `src/router.mjs`.
+- Reversibility: `supersede(oldId, newId)` appends a tombstone carrying `contradicted_by`. A search of
+  `src` and `src/ui` for a delete, remove, erase, purge, forget or retract path on memory returns
+  nothing, and `/api/memory` answers GET and add only. A wrong memory can be replaced but never
+  removed from retrieval; retrieval demotes a superseded record (score x0.25) instead of excluding
+  it.
+- `owner_editable: true` is written on every record and read by nothing. The product advertises an
+  owner edit surface that does not exist.
+- `retrieval_count` and `last_retrieved` are never persisted: `retrieve()` increments them on the
+  returned projection only, so every stored record keeps `retrieval_count: 0` and
+  `last_retrieved: null`. Making them real would turn a read into a write.
+- The lesson ledger states the same law for itself (`src/delegation/memory-lessons.mjs`, law 2:
+  append-only, a wrong lesson is superseded and keeps its history).
+
+The goal asks for memory that persists explicitly AND reversibly. Explicit persistence is proven
+(section 20). Reversibility exists only as supersession. Whether memory also gains a retraction path,
+and whether retraction hides a record or erases its bytes, is an operator decision because it
+changes what the product may do to the owner data. No retraction path was added.
+
