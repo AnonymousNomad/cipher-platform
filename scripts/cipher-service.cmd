@@ -24,7 +24,12 @@ set NODE_EXE=E:\nodejs\node-v26.4.0-win-x64\node.exe
 set APP_DIR=E:\pc-manager
 set API=http://127.0.0.1:8741/health
 rem Production actor identity: the daemon acts as 'cipher', not 'glm-zcode'.
-rem Development/commissioning shells do NOT set this and default to glm-zcode.
+rem A start that does NOT set CIPHER_PRODUCTION is UNASSIGNED (fail closed) and
+rem owns nothing in the Worker Mesh; it is not silently a development actor.
+rem CIPHER_HOME is deliberately NOT set here: the daemon inherits the scheduled
+rem task's environment and falls back to E:\CipherHome in src/config.mjs. A
+rem guarded home (profile root, drive root, system directory) is refused at boot
+rem and the reason lands in E:\CipherHome\state\cipher-service.err.log.
 rem ACTOR IDENTITY != MODEL IDENTITY: the Resident brain is LFM3 through Covert Engine;
 rem or Qwen (certified Covert engine); 'cipher' is always the actor.
 set CIPHER_PRODUCTION=1

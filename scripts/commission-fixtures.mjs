@@ -8,10 +8,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { assertSafeCipherHome } from '../src/home-guard.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 process.env.CIPHER_HOME = process.env.CIPHER_HOME || 'E:\\CipherHome';
+// The sandbox directory below is created BEFORE the first Cipher import, so
+// the guard in src/config.mjs cannot protect this script. Check it here.
+assertSafeCipherHome(process.env.CIPHER_HOME, 'commissioning fixtures');
 
 const EV = path.join(ROOT, 'artifacts', 'commissioning');
 fs.mkdirSync(EV, { recursive: true });

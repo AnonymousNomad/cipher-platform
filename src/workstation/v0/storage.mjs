@@ -2,6 +2,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { exec } from './proc.mjs';
+import { assertSafeCipherHome } from '../../home-guard.mjs';
 
 // Storage-health projection: live storage truth -> deterministic classification
 // -> admission consequence. The model never decides this itself.
@@ -272,11 +273,13 @@ const TTL = 60000;
 // is kept, marked stale, and the failure is recorded alongside it. The gate
 // still fails closed on what it does not know - it just no longer forgets
 // what it did know.
+// This module does not import src/config.mjs, so the boot-time guard there
+// never sees it. The guard is called OUTSIDE any try/catch on purpose: a guarded
+// home must refuse loudly at import, not degrade to "no projection".
 const PROJECTION_FILE = (() => {
-  try {
-    const home = process.env.CIPHER_HOME || '';
-    return home ? path.join(home, 'state', 'storage-projection.json') : null;
-  } catch { return null; }
+  const home = process.env.CIPHER_HOME || '';
+  if (!home) return null;
+  return path.join(assertSafeCipherHome(home, 'the storage projection'), 'state', 'storage-projection.json');
 })();
 
 function readPersistedProjection() {

@@ -1,10 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { assertSafeCipherHome } from '../home-guard.mjs';
 
 // Apply a collaborator's saved model-route selection before the provider
-// identity modules are evaluated. This module must stay dependency-free: main
-// imports it first so CIPHER_RESIDENT_PROVIDER and the model paths are set
-// before provider.mjs and the certified Engine identity read them.
+// identity modules are evaluated. This module must stay free of CIPHER MODULE
+// dependencies: main imports it first so CIPHER_RESIDENT_PROVIDER and the model
+// paths are set before provider.mjs and the certified Engine identity read
+// them. Its one import, src/home-guard.mjs, uses node builtins only and exists
+// so this module can refuse a guarded home before it reads anything.
 //
 // The selection is a local collaborator preference, not Authority. Only
 // whitelisted path/provider variables are applied; API keys and tokens are
@@ -48,7 +51,10 @@ const PATH_ASSETS = [
 
 function apply() {
   if (process.env.CIPHER_IGNORE_MODEL_PROFILE === '1') return { applied: false, reason: 'IGNORED_BY_ENV' };
-  const home = process.env.CIPHER_HOME || 'E:\\CipherHome';
+  // Refuse a guarded home BEFORE any file is read. main.mjs imports this module
+  // first, so src/config.mjs has not been evaluated yet and its boot-time
+  // refusal would otherwise come too late for this read.
+  const home = assertSafeCipherHome(process.env.CIPHER_HOME || 'E:\\CipherHome', 'the saved model-route selection');
   const file = path.join(home, 'state', 'model-profile.json');
   let profile;
   try {

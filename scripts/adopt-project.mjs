@@ -10,10 +10,14 @@
 // unreadable state file is a refusal, not a default.
 import fs from 'node:fs';
 import path from 'node:path';
+import { assertSafeCipherHome } from '../src/home-guard.mjs';
 
 const HARNESS = process.env.WORKER_HARNESS_ROOT || 'E:\\NomadicLabs\\WorkerHarness';
 const TEAM_STATE = path.join(HARNESS, 'mesh', 'team-state.json');
-const LOCAL_REGISTRY = path.join(process.env.CIPHER_HOME || 'E:\\CipherHome', 'state', 'projects.json');
+// This script never imports src/config.mjs, so it checks the home itself
+// before it can write a registry into a directory Cipher does not own.
+const HOME = assertSafeCipherHome(process.env.CIPHER_HOME || 'E:\\CipherHome', 'the local project registry');
+const LOCAL_REGISTRY = path.join(HOME, 'state', 'projects.json');
 
 const argv = process.argv.slice(2);
 const target = argv[0];

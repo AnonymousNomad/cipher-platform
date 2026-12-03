@@ -20,9 +20,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
+import { assertSafeCipherHome } from '../src/home-guard.mjs';
 
 const BASE = 'http://127.0.0.1:8741';
-const HOME = process.env.CIPHER_HOME || 'E:\\CipherHome';
+const HOME = assertSafeCipherHome(process.env.CIPHER_HOME || 'E:\\CipherHome', 'the acceptance battery');
 const imp = (r) => import(pathToFileURL(path.join('E:/pc-manager', r)).href);
 
 const { createRunScope, trackProcess, trackPort, teardownRunScope, portIsFree } = await imp('src/continuity/run-scope.mjs');

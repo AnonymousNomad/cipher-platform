@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs';
+import { unsafeCipherHomeReason } from './home-guard.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -24,36 +25,11 @@ export const SRC = here;
 // The refusal is deliberately narrow: the profile root, a drive root, or a
 // Windows system directory, or an ancestor of any of them. A home INSIDE the
 // profile is still accepted - that is a separate decision, not this guard.
-function samePath(a, b) {
-  return path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
-}
-
-function isSameOrAncestor(candidate, target) {
-  if (samePath(candidate, target)) return true;
-  const rel = path.relative(path.resolve(candidate), path.resolve(target));
-  return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
-}
-
-export function unsafeCipherHomeReason(candidate) {
-  const resolved = path.resolve(String(candidate || ''));
-  const root = path.parse(resolved).root;
-  if (resolved.toLowerCase() === root.toLowerCase()) return 'it is a drive root (' + root + ')';
-  const guarded = [
-    os.homedir(),
-    process.env.SystemRoot,
-    process.env.ProgramFiles,
-    process.env['ProgramFiles(x86)'],
-    process.env.ProgramData,
-  ].filter(Boolean);
-  for (const target of guarded) {
-    if (isSameOrAncestor(resolved, target)) {
-      return samePath(resolved, target)
-        ? 'it is the protected directory ' + resolved
-        : 'it is an ancestor of the protected directory ' + path.resolve(target);
-    }
-  }
-  return null;
-}
+// The guard itself lives in src/home-guard.mjs so that entry points which must
+// not import this module (src/models/boot-selection.mjs, standalone scripts)
+// can refuse a guarded home too. It is re-exported here because the boot
+// contract and its tests address it through config.
+export { unsafeCipherHomeReason };
 
 const CIPHER_HOME_REQUESTED = process.env.CIPHER_HOME || 'E:\\CipherHome';
 const CIPHER_HOME_UNSAFE_REASON = unsafeCipherHomeReason(CIPHER_HOME_REQUESTED);

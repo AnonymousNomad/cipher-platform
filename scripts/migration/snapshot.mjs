@@ -2,13 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { assertSafeCipherHome } from '../../src/home-guard.mjs';
 
 // Cipher migration snapshot: metadata-only manifest plus a protected copy of
 // persistent identity, memory, conversation, journal, task and project state.
 // The snapshot is written outside the repository. It does not copy logs,
 // scratch media, browser data, tokens or credential stores.
 
-const H = process.env.CIPHER_HOME || 'E:/CipherHome';
+const H = assertSafeCipherHome(process.env.CIPHER_HOME || 'E:/CipherHome', 'a migration snapshot');
 const VERSION = process.argv.includes('--version')
   ? process.argv[process.argv.indexOf('--version') + 1]
   : 'cipher-migration-v1-20261029';

@@ -24,8 +24,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { assertSafeCipherHome } from '../src/home-guard.mjs';
 
-const HOME = process.env.CIPHER_HOME || 'E:\\CipherHome';
+const HOME = assertSafeCipherHome(process.env.CIPHER_HOME || 'E:\\CipherHome', 'model comparison');
 const EXE = process.env.COVERT_ENGINE_EXE || 'E:\\covert-engine-gemma4-runtime\\covert-engine.exe';
 const DLL = process.env.COVERT_ENGINE_LLAMA_DLL || 'E:\\covert-engine-gemma4-runtime\\llama.dll';
 const TOKEN_FILE = 'C:\\Users\\Grey_\\AppData\\Local\\covert-engine\\token';
