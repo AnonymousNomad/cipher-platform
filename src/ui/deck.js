@@ -16,6 +16,7 @@
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 import { jget, jpost } from './http-client.js';
+import { routingChoices, routingSelectMarkup, routingPayload } from './local-helper-routing.js';
 import { renderDailyOperations } from './daily-operations.js';
 
 const LOCAL_HELPER_ROLES = [
@@ -45,6 +46,7 @@ function localHelperCard(task) {
   return `<article class="local-helper-task" data-local-helper-card data-task-id="${esc(id)}">
     <header><strong>${esc(task?.role?.display_name || task?.role?.id || 'Local helper')}</strong><span class="chip ${terminal ? 'dim' : 'warn'}">${esc(task?.status || 'UNKNOWN')}</span></header>
     <p>${esc(task?.objective || '')}</p>
+    ${task?.engine?.seat ? `<p class="muted" data-local-helper-seat>Answered by ${esc(task?.verification?.attribution?.seat_label || task.engine.seat)}</p>` : ''}
     ${task?.result?.text ? `<details><summary>Advisory result</summary><pre>${esc(task.result.text)}</pre></details>` : ''}
     <details><summary>Task evidence</summary><pre>${esc(JSON.stringify(evidence, null, 2))}</pre></details>
     ${!terminal && id ? `<button type="button" class="local-helper-stop" data-local-helper-cancel="${esc(id)}">Stop helper</button>` : ''}
@@ -300,11 +302,13 @@ const RENDER = {
   },
 
   async missions() {
-    const [ledger, recipes, helpers] = await Promise.all([
+    const [ledger, recipes, helpers, seats] = await Promise.all([
       jget('/api/evidence').catch(() => ({ receipts: [] })),
       jget('/api/workshop/recipes').catch(() => ({ recipes: [] })),
       jget('/api/delegation/local').catch(() => ({ tasks: [], unavailable: true })),
+      jget('/api/seats').catch(() => null),
     ]);
+    const routing = routingChoices(seats);
     const receipts = ledger?.receipts || [];
     const localTasks = helpers?.tasks || [];
     const activeLocalTasks = localTasks.filter((task) => !['COMPLETE', 'FAILED', 'CANCELLED'].includes(task.status));
@@ -315,6 +319,7 @@ const RENDER = {
         ${helpers?.unavailable ? '<p class="muted">Helper history is unavailable until this panel is opened in an authenticated operator session.</p>' : ''}
         <form class="local-helper-form" data-local-helper-form>
           <label>Helper role<select name="role">${LOCAL_HELPER_ROLES.map(([id, label]) => `<option value="${id}">${label}</option>`).join('')}</select></label>
+          ${routingSelectMarkup(routing)}
           <label>Objective<input name="objective" maxlength="4000" required placeholder="Review these supplied test results for the next useful diagnostic step"></label>
           <label>Evidence to share with this local turn<textarea name="context" maxlength="20000" rows="5" placeholder="Paste only the excerpts or observations you want the helper to see"></textarea></label>
           <label>Registered project root (optional)<input name="project_root" maxlength="1000" placeholder="Exact registered project path, for example E:\\Project"></label>
@@ -590,6 +595,12 @@ async function renderSection() {
       constraints: lines(form.get('constraints')),
       approved: form.get('approved') === 'on',
     };
+    const routingResult = routingPayload(form.get('routing'));
+    if (routingResult.ok !== true) {
+      helperStatus.textContent = 'Helper was not started: the model choice was not understood.';
+      return;
+    }
+    Object.assign(payload, routingResult.payload);
     if (!form.get('approved')) {
       helperStatus.textContent = 'Check the per-call authorization before starting inference.';
       return;
