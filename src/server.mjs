@@ -39,7 +39,7 @@ import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
 import { resolveTools, resolveManuals } from './workshop/resolver.mjs';
 import { recipeSummary } from './workshop/recipes.mjs';
-import { readSignals, topProcesses } from './workshop/telemetry.mjs';
+import { readSignals, stopTelemetry, topProcesses } from './workshop/telemetry.mjs';
 import { refreshDroidState, recordDroidAction, setDroidPresence } from './droid/bridge.mjs';
 import { droidSupervisorState, startDroid, stopDroid } from './droid/supervisor.mjs';
 import { recentEvidence, record } from './evidence.mjs';
@@ -1325,7 +1325,14 @@ export function createServer(options = {}) {
     ? options.sameDeviceBootstrap
     : !/^(0|false|no|off)$/i.test(String(process.env.CIPHER_SAME_DEVICE_BOOTSTRAP ?? '1'));
   const operatorApi = options.operatorApi ?? createCovertOperatorApi({ covertStatus: options.covertStatus });
-  return createAuthenticatedServer({ ...options, silentOrigins, sameDeviceBootstrap, access, host: HOST, port: PORT, operatorApi, serveStatic });
+  const server = createAuthenticatedServer({ ...options, silentOrigins, sameDeviceBootstrap, access, host: HOST, port: PORT, operatorApi, serveStatic });
+  // The telemetry probe is ONE long-lived typeperf child owned by the module, not by
+  // this server. Its piped stdout and stderr keep the HOST process alive after the
+  // listener closes, so an embedded server that only closed its socket could finish
+  // its work and never exit. Closing the server now stops the probe; readSignals()
+  // restarts it on demand, so a second server in the same process heals itself.
+  server.on('close', () => { stopTelemetry(); });
+  return server;
 }
 
 export function startServer() {

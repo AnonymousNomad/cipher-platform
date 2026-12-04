@@ -65,13 +65,11 @@ async function stopCipher() {
   await new Promise(resolve => server.close(resolve));
   await waitFor(async () => !(await portListening(8799)), 'Cipher port closed', 30000);
 }
-// The in-process Cipher server reads its performance counters through ONE long-lived
-// typeperf child. Nothing stops that child when the HTTP server closes, so its stdout
-// and stderr pipes keep this process alive after the report is written. Stop the probe
-// and prove the child handle is gone instead of asserting it.
-async function stopTelemetryProbe() {
-  const { stopTelemetry } = await import('../src/workshop/telemetry.mjs');
-  stopTelemetry();
+// The embedded Cipher server owns the telemetry probe: src/server.mjs stops the
+// long-lived typeperf child when the server closes. This runner only VERIFIES that no
+// child handle survives, so a regression in the product fails this run instead of
+// being masked by a local fix here.
+async function verifyTelemetryProbeStopped() {
   const until = Date.now() + 10000;
   while (Date.now() < until) {
     const resources = typeof process.getActiveResourcesInfo === 'function' ? process.getActiveResourcesInfo() : [];
@@ -193,7 +191,7 @@ try {
   await stopCovert().catch(error => report.errors.push(`Covert cleanup: ${error.message}`));
   await stopCovertLog().catch(error => report.errors.push(`Covert log cleanup: ${error.message}`));
   await stopCipher().catch(error => report.errors.push(`Cipher cleanup: ${error.message}`));
-  await stopTelemetryProbe().catch(error => report.errors.push(`telemetry probe cleanup: ${error.message}`));
+  await verifyTelemetryProbeStopped().catch(error => report.errors.push(`telemetry probe verification: ${error.message}`));
   globalThis.fetch = originalFetch;
   for (const port of ports) report.cleanup[`port_${port}_closed`] = !(await portListening(port));
   // Evidence that the teardown left nothing behind: an empty list means the process
