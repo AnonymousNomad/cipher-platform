@@ -276,10 +276,14 @@ try {
       nav_skipped_danger: [],
       nav_skipped_hidden: [],
       nav_invoked_hidden: [],
+      nav_navigations: [],
+      nav_reopened: 0,
       nav_errors: [],
       requests: [],
       failed_responses: [],
       elements: [],
+      screenshots: [],
+      screenshot_errors: [],
       failure: null,
     };
     try {
@@ -289,6 +293,16 @@ try {
       await sleep(1200);
       await dismissCommission();
       await sleep(400);
+      const shot = async (suffix) => {
+        try {
+          const file = path.join(OUT, surface.id + '-' + suffix + '.png');
+          await page.screenshot({ path: file, fullPage: false });
+          entry.screenshots.push(path.basename(file));
+        } catch (error) {
+          entry.screenshot_errors.push(String(error && error.message ? error.message : error).slice(0, 200));
+        }
+      };
+      await shot('initial');
       const base = await collect();
       entry.loaded = true;
       entry.title = base.title;
@@ -300,7 +314,7 @@ try {
       entry.visible_count = base.elements.filter((e) => e.visible).length;
       entry.views.push({ view: 'initial', url: base.url, visible: base.elements.filter((e) => e.visible).map((e) => e.signature).slice(0, 80) });
 
-      const navIndexes = await page.evaluate((selector) => {
+      const tagNavCandidates = () => page.evaluate((selector) => {
         const out = [];
         let i = 0;
         for (const el of document.querySelectorAll(selector)) {
@@ -316,14 +330,41 @@ try {
         }
         return out;
       }, ELEMENT_SELECTOR);
+      const navIndexes = await tagNavCandidates();
       entry.nav_candidates = navIndexes.length;
 
       let clicked = 0;
       for (const candidate of navIndexes) {
         if (clicked >= 40) break;
         if (DANGER.test(candidate.label)) { entry.nav_skipped_danger.push(candidate.label); continue; }
-        const before = browserRequests.length;
+        let before = browserRequests.length;
         let invoked = 'operator_click';
+        // A click can navigate: a rail link to another surface, or a reload of
+        // this one. Either replaces the document, so every tag placed up front
+        // is gone and the controls still to be pressed would be reported as
+        // failures that are the instrument's own doing. Re-open the surface,
+        // re-tag, and press the control by its label in the fresh DOM.
+        const stillHere = await page.evaluate((idx) => Boolean(document.querySelector('[data-inv-nav="' + idx + '"]')), candidate.index);
+        if (!stillHere) {
+          entry.nav_reopened++;
+          await page.goto('http://127.0.0.1:' + CIPHER_PORT + surface.path, { waitUntil: 'domcontentloaded', timeout: 120000 });
+          await sleep(1200);
+          await dismissCommission();
+          await sleep(400);
+          before = browserRequests.length;
+          const fresh = await tagNavCandidates();
+          const match = fresh.find((c) => c.label === candidate.label);
+          if (!match) {
+            entry.nav_errors.push({
+              label: candidate.label,
+              error: 'control is not present after re-opening this surface',
+              blocked: { present: false, after_reopen: true },
+            });
+            continue;
+          }
+          candidate.index = match.index;
+          candidate.visible = match.visible;
+        }
         if (!candidate.visible) {
           // The control sits inside a closed overlay (the deck stays hidden until
           // the product opens it). Invoke the PRODUCT'S OWN click handler so the
@@ -358,6 +399,9 @@ try {
                 const cls = typeof node.className === 'string' ? node.className.trim() : '';
                 return node.tagName.toLowerCase() + (node.id ? '#' + node.id : '') + (cls ? '.' + cls.split(/\s+/).join('.') : '');
               };
+              const topStyle = top ? window.getComputedStyle(top) : null;
+              const topRect = top ? top.getBoundingClientRect() : null;
+              const ancestors = (node) => { const out = []; let n = node; while (n && n.nodeType === 1 && out.length < 12) { out.push(describe(n)); n = n.parentElement; } return out; };
               return {
                 present: true,
                 rect: { x: Math.round(rect.left), y: Math.round(rect.top), w: Math.round(rect.width), h: Math.round(rect.height) },
@@ -369,19 +413,69 @@ try {
                 visibility: style.visibility,
                 display: style.display,
                 opacity: style.opacity,
+                target_position: style.position,
+                target_z_index: style.zIndex,
+                top_position: topStyle ? topStyle.position : null,
+                top_z_index: topStyle ? topStyle.zIndex : null,
+                top_pointer_events: topStyle ? topStyle.pointerEvents : null,
+                top_rect: topRect ? { x: Math.round(topRect.left), y: Math.round(topRect.top), w: Math.round(topRect.width), h: Math.round(topRect.height) } : null,
+                top_ancestors: top ? ancestors(top) : null,
+                target_ancestors: ancestors(el),
+                top_html: top ? String(top.outerHTML).slice(0, 160) : null,
+                covered_by_dialog: Boolean(top && top.closest('#deck, #panel, [role="dialog"]')),
               };
             }, candidate.index);
-            entry.nav_errors.push({
-              label: candidate.label,
-              error: redact(String(error && error.message ? error.message : error)).slice(0, 1200),
-              blocked,
-            });
-            continue;
+            // A dialog the product opened covers the controls underneath it, which
+            // is what a dialog is for. The question this instrument answers is
+            // whether a control can be pressed at all - not whether it can be
+            // pressed through an open dialog. Close it the way the operator does
+            // and try once more.
+            if (blocked && blocked.covered_by_dialog) {
+              const closed = await page.evaluate(() => {
+                const dlg = document.querySelector('#deck:not([hidden]), #panel:not([hidden]), [role="dialog"]:not([hidden])');
+                if (!dlg) return false;
+                const close = dlg.querySelector('#deck-close, #panel-close, [aria-label="Close"]');
+                if (!close) return false;
+                close.click();
+                return true;
+              });
+              if (closed) {
+                await sleep(400);
+                try {
+                  await page.click('[data-inv-nav="' + candidate.index + '"]', { timeout: 4000 });
+                  invoked = 'clicked_after_closing_dialog';
+                } catch (retryError) {
+                  entry.nav_errors.push({
+                    label: candidate.label,
+                    error: redact(String(retryError && retryError.message ? retryError.message : retryError)).slice(0, 1200),
+                    blocked,
+                    dialog_closed_first: true,
+                  });
+                  continue;
+                }
+              } else {
+                entry.nav_errors.push({
+                  label: candidate.label,
+                  error: redact(String(error && error.message ? error.message : error)).slice(0, 1200),
+                  blocked,
+                });
+                continue;
+              }
+            } else {
+              entry.nav_errors.push({
+                label: candidate.label,
+                error: redact(String(error && error.message ? error.message : error)).slice(0, 1200),
+                blocked,
+              });
+              continue;
+            }
           }
         }
         clicked++;
+        if (clicked === 1) await shot('after-first-nav');
         await sleep(900);
         const url = await page.evaluate(() => location.pathname + location.search);
+        if (url !== surface.path) entry.nav_navigations.push({ label: candidate.label, to: url });
         const visible = await visibleSignatures();
         entry.views.push({ view: 'nav:' + candidate.label.slice(0, 60), url, invoked, visible: visible.slice(0, 80) });
         entry.nav_clicked.push({ label: candidate.label, url, invoked, new_requests: browserRequests.length - before });
@@ -397,6 +491,17 @@ try {
         .map((r) => ({ method: r.method, path: r.url.replace('http://127.0.0.1:' + CIPHER_PORT, '') }));
       const unique = new Map();
       for (const r of mine) unique.set(r.method + ' ' + r.path, r);
+      // The last click may have navigated away. The final screenshot must describe
+      // THIS surface, never the page a control led to.
+      const finalUrl = await page.evaluate(() => location.pathname + location.search);
+      if (finalUrl !== surface.path) {
+        await page.goto('http://127.0.0.1:' + CIPHER_PORT + surface.path, { waitUntil: 'domcontentloaded', timeout: 120000 });
+        await sleep(1200);
+        await dismissCommission();
+        await sleep(400);
+        entry.nav_reopened++;
+      }
+      await shot('final');
       entry.requests = [...unique.values()].sort((a, b) => (a.method + a.path).localeCompare(b.method + b.path));
       entry.failed_responses = failedResponses.slice(failStart).map((r) => ({ status: r.status, path: r.url.replace('http://127.0.0.1:' + CIPHER_PORT, '') }));
     } catch (error) {
@@ -404,7 +509,7 @@ try {
     }
     report.surfaces.push(entry);
     fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(report, null, 2) + '\n');
-    console.log('SURFACE ' + entry.id + ' elements=' + entry.element_count + ' visible=' + entry.visible_count + ' nav_activated=' + entry.nav_clicked.length + ' nav_invoked_hidden=' + entry.nav_invoked_hidden.length + ' nav_danger=' + entry.nav_skipped_danger.length + ' failure=' + (entry.failure ? 'YES' : 'no'));
+    console.log('SURFACE ' + entry.id + ' elements=' + entry.element_count + ' visible=' + entry.visible_count + ' nav_activated=' + entry.nav_clicked.length + ' nav_invoked_hidden=' + entry.nav_invoked_hidden.length + ' nav_danger=' + entry.nav_skipped_danger.length + ' nav_errors=' + entry.nav_errors.length + ' nav_navigations=' + entry.nav_navigations.length + ' reopened=' + entry.nav_reopened + ' failure=' + (entry.failure ? 'YES' : 'no'));
   }
 
   const source = fs.readFileSync(path.join(REPO, 'src', 'server.mjs'), 'utf8');
@@ -533,6 +638,8 @@ for (const s of report.surfaces) {
   md.push('## ' + s.id + ' - `' + s.path + '`');
   md.push('');
   md.push(s.role + '. Title: ' + cap(s.title, 120) + '. Ready state: ' + s.ready + '. Iframes: ' + s.iframes + '.');
+  md.push('');
+  md.push('Screenshots of the live page: ' + (s.screenshots && s.screenshots.length ? s.screenshots.map((f) => '`' + path.join(OUT, f) + '`').join(', ') : 'none') + (s.screenshot_errors && s.screenshot_errors.length ? '. Screenshot failures: ' + s.screenshot_errors.join('; ') : '.'));
   if (s.failure) { md.push(''); md.push('LOAD FAILURE: ' + s.failure); }
   md.push('');
   md.push('Requests THIS surface made while it was open (unique): ' + (s.requests.length === 0 ? 'none' : s.requests.map((r) => r.method + ' ' + r.path).join(', ')));
@@ -540,13 +647,23 @@ for (const s of report.surfaces) {
   md.push('Responses of 400 or worse while this surface was open: ' + (s.failed_responses.length === 0 ? 'none' : s.failed_responses.map((r) => r.status + ' ' + r.path).join(', ')));
   md.push('');
   md.push('Navigation controls: ' + s.nav_candidates + ' candidates, ' + s.nav_clicked.length + ' activated, ' + s.nav_invoked_hidden.length + ' invoked through the product own handler while an overlay was closed, ' + s.nav_skipped_danger.length + ' vetoed as destructive-shaped.');
+  if (s.nav_navigations.length || s.nav_reopened) {
+    md.push('Left this surface by its own click: ' + (s.nav_navigations.map((n) => '"' + cap(n.label, 40) + '" -> `' + n.to + '`').join(', ') || 'no URL change recorded') + '. The surface was re-opened ' + s.nav_reopened + ' time(s) so the remaining controls were pressed on their own surface, not on the page an earlier click had navigated to.');
+  }
   if (s.nav_skipped_danger.length) {
     md.push('');
     md.push('Vetoed, never clicked: ' + s.nav_skipped_danger.map((l) => '"' + cap(l, 60) + '"').join(', '));
   }
   if (s.nav_errors.length) {
     md.push('');
-    md.push('Click errors: ' + s.nav_errors.map((e) => '"' + cap(e.label, 40) + '" -> ' + cap(e.error, 160) + (e.blocked && e.blocked.present ? ' [hit test: topmost ' + e.blocked.topmost + ', is_target=' + e.blocked.topmost_is_target + ', is_ancestor=' + e.blocked.topmost_is_ancestor + ', pointer_events=' + e.blocked.pointer_events + ', in_viewport=' + e.blocked.in_viewport + ']' : '')).join('; '));
+    md.push('Click failures. The reason is kept in full, and the hit test names what is actually on top at the centre of the control:');
+    md.push('');
+    md.push('| Control | Reason | Covering element | Is target | Is ancestor | Covering z-index / position | Control z-index / position | In viewport | Dialog closed first |');
+    md.push('|---|---|---|---|---|---|---|---|---|');
+    for (const e of s.nav_errors) {
+      const b = e.blocked && e.blocked.present ? e.blocked : null;
+      md.push('| ' + cap(e.label, 40).replace(/\|/g, '/') + ' | ' + cap(e.error, 1200).replace(/\|/g, '/').replace(/\r?\n/g, ' ') + ' | ' + (b ? b.topmost : 'n/a') + ' | ' + (b ? String(b.topmost_is_target) : 'n/a') + ' | ' + (b ? String(b.topmost_is_ancestor) : 'n/a') + ' | ' + (b ? b.top_z_index + ' / ' + b.top_position : 'n/a') + ' | ' + (b ? b.target_z_index + ' / ' + b.target_position : 'n/a') + ' | ' + (b ? String(b.in_viewport) : 'n/a') + ' | ' + (e.dialog_closed_first ? 'yes' : 'no') + ' |');
+    }
   }
   md.push('');
   md.push('| # | Element | Kind | Text | Container | Disabled | Visible initially | Size | Attributes |');

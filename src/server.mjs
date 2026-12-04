@@ -1233,7 +1233,7 @@ async function api(req, res, url, dependencies = {}) {
   // this daemon) - no tunnel, no LAN surface, still physically local.
   // Operator-only by construction: guests are refused at the transport for
   // everything but chat. Residual exposure is stated honestly: while the
-  // forward is active, any app on the TABLET could probe its own 127.0.0.1:8741
+  // forward is active, any app on the TABLET could probe the daemon port on its own 127.0.0.1
   // and fetch this offer - the same class of access local processes already
   // have to the token file on the PC.
   if (p === '/api/pairing/offer' && req.method === 'GET') {
@@ -1249,7 +1249,7 @@ async function api(req, res, url, dependencies = {}) {
       const adbPath = ['E:/Android/Sdk/platform-tools/adb.exe', 'adb'].find((c) => fs.existsSync(c));
       if (!adbPath) forward_reason = 'ADB_NOT_FOUND on this PC';
       else {
-        const r = spawnSync(adbPath, ['forward', 'tcp:8741', 'tcp:8741'], { encoding: 'utf8', timeout: 8000, windowsHide: true });
+        const r = spawnSync(adbPath, ['forward', `tcp:${PORT}`, `tcp:${PORT}`], { encoding: 'utf8', timeout: 8000, windowsHide: true });
         forwarded = r.status === 0;
         if (!forwarded) forward_reason = String(r.stderr || r.stdout || 'ADB_FORWARD_FAILED - is the tablet plugged in?').trim().slice(0, 140);
       }
@@ -1261,7 +1261,7 @@ async function api(req, res, url, dependencies = {}) {
       });
     }
     // The tablet-local loopback address: over the USB cable, no tunnel.
-    const address = 'http://127.0.0.1:8741';
+    const address = `http://127.0.0.1:${PORT}`;
     const payload = 'cipher-pair://v1?a=' + Buffer.from(address).toString('base64url') + '&t=' + token;
     let qr = null;
     try {

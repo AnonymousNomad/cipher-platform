@@ -9,7 +9,7 @@ import { organs } from '../../engine/admission.mjs';
 import { supervisorState } from '../../engine/supervisor.mjs';
 import { loadIdentity } from '../../identity.mjs';
 import { senses as sensesState } from '../../capabilities/state.mjs';
-import { CIPHER_HOME, COVERT_VISION_EXE, VERSION } from '../../config.mjs';
+import { CIPHER_HOME, COVERT_VISION_EXE, PORT, VERSION } from '../../config.mjs';
 import { homePath } from '../../home.mjs';
 import { readJson, readJsonl } from '../../store.mjs';
 import * as memory from '../../memory.mjs';
@@ -385,7 +385,7 @@ export async function contract({ fresh = false } = {}) {
       ? { count: port.count, listening: (port.ports || []).slice(0, 10) }
       : { error: port?.error || 'probe failed' },
     owned_services: {
-      cipher_daemon: { listening: 8741, identity: identity?.id ?? null },
+      cipher_daemon: { listening: PORT, identity: identity?.id ?? null },
       covert_engine: {
         port: 8788,
         build_id: CERTIFIED_BUILD_ID,

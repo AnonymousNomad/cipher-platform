@@ -19,7 +19,7 @@ async function loadOffer(){
   try {
     const r = await fetch('/api/pairing/offer?usb=1', { credentials:'same-origin' });
     j = await r.json().catch(() => null);
-    if (r.status === 401) { $('offer').classList.add('hidden'); $('paste').classList.remove('hidden'); return; }
+    if (r.status === 401) { $('offer').classList.add('hidden'); $('paste').classList.remove('hidden'); setState($('state'), 'This browser has no Cipher session yet - paste the operator token below to open one.', 'err'); return; }
   } catch (e) {
     setState($('state'), 'The daemon is unreachable (' + String(e).slice(0, 80) + ').', 'err');
     return;
