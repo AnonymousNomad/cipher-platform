@@ -23,9 +23,18 @@ carries the evidence that will close it.
 
 ## Phase 0 - close the increment already built
 
-- [ ] Full canonical suite green (node --test "tests/**/*.test.mjs").
-- [ ] Record the suite result in docs/audit/2026-12-04-seat-control-surface.md.
-- [ ] Commit the seat-choice control increment and its records.
+- [x] Full canonical suite green (node --test "tests/**/*.test.mjs") - measured
+      845 tests, 840 pass, 0 fail, 5 skipped, 211,882 ms, exit 0, immediately
+      before the commits below.
+- [x] Record the suite result in docs/audit/2026-12-04-seat-control-surface.md.
+- [x] Commit the seat-choice control increment and its records.
+
+Phase 0 closed 2026-12-04. The increment is 6141351 and the accumulated verified
+2026-12-04 work is c9f7b21, both on feature/plum-circuit-r5-hands, both after a
+mesh assignment_check(mode=mutate) returned ALLOWED. The evidence tree artifacts/
+(1,006 files, 175.1 MB) and .patched-b15/ (24 files, a copy of the Worker Mesh
+server source) are deliberately untracked; each audit record carries its report
+path and SHA-256 instead.
 
 ## Phase 1 - the complete inventory
 

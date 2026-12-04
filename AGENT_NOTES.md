@@ -10,6 +10,31 @@ packet at `E:\covert-engine-north-mini-code\records\CIPHER_PROJECT_INIT.md`.
 > the live evidence, and the boot recipe. Read it before touching anything.
 
 
+## STATUS 2026-12-04 22:29Z (PHASE 0 CLOSED - THE SEAT-CHOICE CONTROL AND THE 2026-12-04 LANES ARE COMMITTED)
+
+- **Two commits on `feature/plum-circuit-r5-hands`, each after a mesh
+  `assignment_check(mode=mutate)` returned ALLOWED.** `6141351` is the seat-choice
+  control increment (6 files, 1,154 insertions, 1 deletion). `c9f7b21` is the
+  accumulated verified 2026-12-04 work (61 files, 9,507 insertions, 711 deletions,
+  including the DSH surface removal).
+- **The suite was re-run immediately before committing, not assumed:** 845 tests,
+  840 pass, 0 fail, 5 skipped, 211,882 ms, exit 0.
+- **Staged by explicit path, never blanket.** 61 paths were named; `artifacts/`
+  (1,006 untracked files, 175.1 MB) and `.patched-b15/` (24 files, a copy of the
+  Worker Mesh server source including `token.mjs`) were asserted absent from the
+  index before the commit. The evidence tree stays on disk; each audit record
+  carries its report path and SHA-256.
+- **No secret entered either commit.** Every 64-hex value in the committed records
+  is a labelled content hash; every credential-shaped match is a variable
+  assignment, not a literal.
+- **The mesh mode enum is `inspect` / `mutate`.** The earlier `mode: "check"` attempt
+  was a wrong value, not a refusal. `covert-nightshift-integration` is ACTIVE to
+  minimax, but its mission text still says do not reset, stash, clean, blanket-stage,
+  commit or rewrite history - so Covert inspection is in lane and a Covert commit is
+  a separate decision, to be checked at the moment.
+- **Working tree after both commits:** 0 staged, 0 tracked modified, 0 untracked
+  outside `artifacts/` and `.patched-b15/`.
+
 ## STATUS 2026-12-04 22:12Z (THE OPERATOR CAN NOW CHOOSE WHICH LOCAL MODEL ANSWERS A DELEGATED TURN)
 
 - **The last gap in the "team of local models" ask is closed on the surface.** The Missions

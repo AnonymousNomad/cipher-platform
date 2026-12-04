@@ -1,6 +1,6 @@
 # 2026-12-04 - The seat choice control on the Missions local-helper form
 
-Status: IMPLEMENTED, TESTED, VERIFIED in an isolated instance. NOT owner-accepted. NOT committed.
+Status: IMPLEMENTED, TESTED, VERIFIED in an isolated instance. NOT owner-accepted. Committed as 6141351.
 
 ## 1. The gap this closes
 
@@ -57,7 +57,7 @@ in the UI and never posted. Both keys are never sent together.
   task card now reads "Answered by <seat label>" when a seat served.
 - NEW tests/local-helper-seat-control.test.mjs (7,864 bytes, 12 tests).
 - NEW scripts/prove-seat-control.mjs (29,425 bytes).
-- No other product source changed. Nothing staged. Nothing committed.
+- No other product source changed. Committed as 6141351; nothing else from this increment was staged.
 
 ## 5. Test-first evidence
 
@@ -150,7 +150,7 @@ L:\CipherScratch\seat-control-2026-12-04T22-06-07-250Z.
 - The desktop app has no delegation surface at all (section 2).
 - The server's refusal of an unconfigured seat is covered by
   tests/seat-delegation.test.mjs:146, not by this proof.
-- No owner visual acceptance. No commit.
+- No owner visual acceptance.
 
 ## 10. Artifacts
 
