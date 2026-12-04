@@ -63,6 +63,12 @@ const resourcesFullShot = path.join(outDir, 'surface-b-resources-full.png');
 const runOverflowShot = path.join(outDir, 'surface-b-run-overflow.png');
 const resourcesOverflowShot = path.join(outDir, 'surface-b-resources-overflow.png');
 const failureShot = path.join(outDir, 'surface-b-failure.png');
+// THE LAMP STATES ARE EVIDENCE, NOT ASSERTIONS. Each state the lamp can wear
+// is photographed on its own, so the colour on the lens can be judged by eye
+// and not only read from a DOM attribute.
+const lampDecodeShot = path.join(outDir, 'surface-b-lamp-decode.png');
+const lampWebShot = path.join(outDir, 'surface-b-lamp-web.png');
+const lampClosedShot = path.join(outDir, 'surface-b-lamp-closed.png');
 
 const RUN_REGIONS = [
   'cc-mission-rail', 'cc-objective', 'cc-gates', 'cc-timeline', 'cc-engine-pulse',
@@ -146,6 +152,10 @@ let processCaptures = [];
 let memoryCaptures = [];
 let engineCaptures = [];
 let pendingCaptures = [];
+let turnCaptures = [];
+let statusStrip = null;
+let lampPositive = null;
+let lampColumn = null;
 let speak = null;
 let beatRunning = [];
 let restRunning = [];
@@ -291,7 +301,8 @@ try {
     const isMemory = url.endsWith('/api/memory');
     const isEngine = url.endsWith('/api/engine');
     const isPending = url.endsWith('/api/pending');
-    if (!isTelemetry && !isProcesses && !isDelegation && !isMemory && !isEngine && !isPending) return;
+    const isTurn = url.endsWith('/api/turn');
+    if (!isTelemetry && !isProcesses && !isDelegation && !isMemory && !isEngine && !isPending && !isTurn) return;
     try {
       const body = await response.text();
       const capture = { at: seenAt, url, status, body };
@@ -300,6 +311,7 @@ try {
       else if (isMemory) memoryCaptures.push(capture);
       else if (isEngine) engineCaptures.push(capture);
       else if (isPending) pendingCaptures.push(capture);
+      else if (isTurn) turnCaptures.push(capture);
       else delegationCaptures.push(capture);
     } catch { /* the body may be unavailable after navigation */ }
   });
@@ -449,6 +461,105 @@ try {
     return { beat: panel ? panel.getAttribute('data-beat') : null, running };
   });
   beatPositive = { before: beforeBeat, after: afterBeat };
+
+  // THE LAMP ANSWERS THE TRUTH LAYER. The same captured streams receive a
+  // turn frame in the exact shape the daemon publishes, then a real tool
+  // event, then a closed-turn receipt carrying a measured rate. The lamp must
+  // answer each one. This exercises the listener path; it does not prove the
+  // engine emits such frames - only that the surface answers them when they
+  // arrive, and that the beat tempo follows the receipt.
+  const lampBefore = await beatPage.evaluate(() => {
+    const lamp = document.getElementById('cc-lamp');
+    return { act: lamp ? lamp.getAttribute('data-act') : null, cls: lamp ? lamp.getAttribute('data-cls') : null };
+  });
+  await beatPage.evaluate(() => {
+    const streams = window.__ccStreams || [];
+    const frame = JSON.stringify({
+      type: 'turn', state: 'open', phase: 'decode', at: new Date().toISOString(), tokens: null, tps: null,
+      tps_source: null, ttft_ms: null, activity: null, turn_id: 'verify-turn', source: 'chat', outcome: null, reason: null,
+    });
+    streams.forEach((stream) => { stream.dispatchEvent(new MessageEvent('message', { data: frame })); });
+  });
+  await beatPage.waitForTimeout(200);
+  const lampDecode = await beatPage.evaluate(() => {
+    const lamp = document.getElementById('cc-lamp');
+    const word = document.getElementById('cc-act-word');
+    return {
+      act: lamp ? lamp.getAttribute('data-act') : null,
+      cls: lamp ? lamp.getAttribute('data-cls') : null,
+      word: word ? String(word.textContent || '').trim() : '',
+    };
+  });
+  await beatPage.locator('#cc-status').screenshot({ path: lampDecodeShot });
+  await beatPage.evaluate(() => {
+    const streams = window.__ccStreams || [];
+    const at = new Date().toISOString();
+    const outside = JSON.stringify({
+      type: 'turn', state: 'open', phase: null, at, tokens: null, tps: null, tps_source: null,
+      ttft_ms: null, activity: 'task', turn_id: 'verify-turn', source: 'chat', outcome: null, reason: null,
+    });
+    const tool = JSON.stringify({
+      type: 'execution.trace', traceId: 'verify-trace',
+      event: {
+        id: 'verify-event', at, kind: 'tool.execution.started',
+        data: { tool: 'browser_search', args: {}, status: 'awaiting-authority-and-execution' },
+      },
+    });
+    streams.forEach((stream) => {
+      stream.dispatchEvent(new MessageEvent('message', { data: outside }));
+      stream.dispatchEvent(new MessageEvent('message', { data: tool }));
+    });
+  });
+  await beatPage.waitForTimeout(200);
+  const lampWeb = await beatPage.evaluate(() => {
+    const lamp = document.getElementById('cc-lamp');
+    const word = document.getElementById('cc-act-word');
+    return {
+      act: lamp ? lamp.getAttribute('data-act') : null,
+      cls: lamp ? lamp.getAttribute('data-cls') : null,
+      word: word ? String(word.textContent || '').trim() : '',
+    };
+  });
+  await beatPage.locator('#cc-status').screenshot({ path: lampWebShot });
+  await beatPage.evaluate(() => {
+    const streams = window.__ccStreams || [];
+    const frame = JSON.stringify({
+      type: 'turn', state: 'closed', phase: null, at: new Date().toISOString(), tokens: 12, tps: 24.5,
+      tps_source: 'engine', ttft_ms: 120, activity: 'task', turn_id: 'verify-turn', source: 'chat', outcome: 'ok', reason: null,
+    });
+    streams.forEach((stream) => { stream.dispatchEvent(new MessageEvent('message', { data: frame })); });
+  });
+  await beatPage.waitForTimeout(200);
+  const lampClosed = await beatPage.evaluate(() => {
+    const lamp = document.getElementById('cc-lamp');
+    const word = document.getElementById('cc-act-word');
+    const rate = document.getElementById('cc-rate');
+    const panel = document.getElementById('cc-engine-pulse');
+    return {
+      act: lamp ? lamp.getAttribute('data-act') : null,
+      word: word ? String(word.textContent || '').trim() : '',
+      rate: rate ? String(rate.textContent || '').trim() : '',
+      beat_ms: panel ? panel.style.getPropertyValue('--cc-beat-ms') : null,
+      beat_amp: panel ? panel.style.getPropertyValue('--cc-beat-amp') : null,
+    };
+  });
+  await beatPage.locator('#cc-status').screenshot({ path: lampClosedShot });
+  // THE SENTENCE COLUMN IS FIXED. The act word changes length from WEB to
+  // NEEDS YOU, so the plain sentence must not slide sideways when the act
+  // changes. The widest word the surface can show is measured here; the
+  // sentence must not move, and the word must be restored untouched.
+  lampColumn = await beatPage.evaluate(() => {
+    const word = document.getElementById('cc-act-word');
+    const line = document.getElementById('cc-status-line');
+    if (!word || !line) return null;
+    const original = word.textContent;
+    const before = line.getBoundingClientRect().left;
+    word.textContent = 'NEEDS YOU';
+    const widest = { left: line.getBoundingClientRect().left, word_width: word.getBoundingClientRect().width };
+    word.textContent = original;
+    return { word: String(original || '').trim(), before, widest, after: line.getBoundingClientRect().left };
+  });
+  lampPositive = { before: lampBefore, decode: lampDecode, web: lampWeb, closed: lampClosed };
   await beatPage.close();
 
   // THE APPROVAL PANEL IS CONDITIONAL BY DESIGN. It is drawn only when the
@@ -484,6 +595,26 @@ try {
       line_visible: line ? line.getBoundingClientRect().height > 0 : false,
     };
   }), SPEAKING_PANELS);
+  // THE STATUS STRIP IS MEASURED, NOT ASSERTED. It must exist, be visible, be
+  // inside the viewport, declare the route it reads, and carry a word.
+  statusStrip = await page.evaluate(() => {
+    const node = document.getElementById('cc-status');
+    if (!node) return { present: false };
+    const rect = node.getBoundingClientRect();
+    const lamp = document.getElementById('cc-lamp');
+    return {
+      present: true,
+      visible: rect.width > 0 && rect.height > 0,
+      within_viewport: rect.left >= -1 && rect.top >= -1 && rect.right <= window.innerWidth + 1 && rect.bottom <= window.innerHeight + 1,
+      route: node.getAttribute('data-route'),
+      answered: node.getAttribute('data-answered'),
+      word: String((document.getElementById('cc-act-word') || {}).textContent || '').trim(),
+      sentence: String((document.getElementById('cc-status-line') || {}).textContent || '').trim(),
+      rate: String((document.getElementById('cc-rate') || {}).textContent || '').trim(),
+      act: lamp ? lamp.getAttribute('data-act') : null,
+      cls: lamp ? lamp.getAttribute('data-cls') : null,
+    };
+  });
   report_pending = { answered: pendingAnswered, open: pendingOpen, approval_expected_visible: approvalExpectedVisible };
   overflow = overflow || {};
   overflow.run = await captureOverflow(['.missions', '.runmain', '.instruments'], runOverflowShot);
@@ -895,7 +1026,7 @@ const negativeConsoleScope = evaluateScope({ entries: negativeConsoleEntries, ex
 const negativeFailedResponsesUnaccounted = negativeFailedResponses.filter((response) => !negativeExpectations.some((expectation) => expectation.status === response.status && sameEndpoint(response.url, expectation.url)));
 
 const fileSize = (file) => { try { return fs.statSync(file).size; } catch { return 0; } };
-const captures = { run: runShot, resources: resourcesShot, record: recordShot, run_full: runFullShot, resources_full: resourcesFullShot, run_overflow: runOverflowShot, resources_overflow: resourcesOverflowShot };
+const captures = { run: runShot, resources: resourcesShot, record: recordShot, run_full: runFullShot, resources_full: resourcesFullShot, run_overflow: runOverflowShot, resources_overflow: resourcesOverflowShot, lamp_decode: lampDecodeShot, lamp_web: lampWebShot, lamp_closed: lampClosedShot };
 const captureSizes = {};
 for (const key of Object.keys(captures)) captureSizes[key] = fileSize(captures[key]);
 
@@ -1009,6 +1140,31 @@ const processBinding = {
 const approvalRegion = runRegions.find((region) => region.id === 'cc-approval') || null;
 const requiredRegions = runRegions.filter((region) => region.id !== 'cc-approval');
 
+// THE LAMP WORD IS RE-DERIVED FROM THE PAYLOADS THE BROWSER RECEIVED, the
+// same way the gate ladder is. A lamp that disagrees with its own routes is a
+// lamp that invented a reading.
+const expectedLampWord = (() => {
+  const turnLatest = turnCaptures.length ? turnCaptures[turnCaptures.length - 1] : null;
+  const turnPayload = turnLatest && turnLatest.status === 200 ? parseJsonBody(turnLatest.body) : null;
+  const pendingLatest = pendingCaptures.length ? pendingCaptures[pendingCaptures.length - 1] : null;
+  const pendingPayload = pendingLatest && pendingLatest.status === 200 ? parseJsonBody(pendingLatest.body) : null;
+  const engineLatest = engineCaptures.length ? engineCaptures[engineCaptures.length - 1] : null;
+  const enginePayload = engineLatest && engineLatest.status === 200 ? parseJsonBody(engineLatest.body) : null;
+  if (!turnPayload) return 'UNKNOWN';
+  if (turnPayload.live === true) {
+    if (turnPayload.phase === 'decode') return 'REPLYING';
+    if (turnPayload.phase === 'prefill') return 'THINKING';
+    return 'RUNNING';
+  }
+  const items = pendingPayload && Array.isArray(pendingPayload.pending) ? pendingPayload.pending : [];
+  const count = pendingPayload && typeof pendingPayload.count === 'number' ? pendingPayload.count : items.length;
+  if (pendingPayload && count > 0) return 'NEEDS YOU';
+  if (turnPayload.outcome && turnPayload.outcome !== 'ok') return 'FAULT';
+  const engineAnswered = Boolean(enginePayload) && enginePayload.ok !== false
+    && !/^(fetch failed|unreachable|timed? ?out|econnrefused|econnreset)/i.test(String(enginePayload.reason || '').trim());
+  return engineAnswered ? 'IDLE' : 'FAULT';
+})();
+
 const checks = {
   run_regions_present: requiredRegions.every((region) => region.present && region.visible)
     && Boolean(approvalRegion) && approvalRegion.present === true
@@ -1041,6 +1197,24 @@ const checks = {
     && speak.every((entry) => entry.line_present && entry.line_text.length > 0),
   approval_panel_visibility_matches_the_pending_route: Boolean(approvalRegion)
     && approvalRegion.visible === approvalExpectedVisible,
+  status_strip_present_and_declares_its_route: Boolean(statusStrip) && statusStrip.present === true
+    && statusStrip.visible === true && statusStrip.within_viewport === true
+    && statusStrip.route === '/api/turn' && statusStrip.sentence.length > 0,
+  status_lamp_word_matches_the_routes: Boolean(statusStrip) && statusStrip.word === expectedLampWord,
+  status_lamp_answers_a_real_turn_frame: Boolean(lampPositive)
+    && lampPositive.decode.act === 'replying' && lampPositive.decode.cls === 'mind'
+    && lampPositive.decode.word === 'REPLYING'
+    && lampPositive.web.act === 'web' && lampPositive.web.cls === 'machine' && lampPositive.web.word === 'WEB',
+  status_lamp_releases_the_act_when_the_turn_closes: Boolean(lampPositive)
+    && ['replying', 'thinking', 'tool', 'web', 'install', 'running'].indexOf(lampPositive.closed.act) < 0,
+  beat_tempo_follows_the_measured_rate: Boolean(lampPositive)
+    && lampPositive.closed.beat_ms === '1113ms' && lampPositive.closed.beat_amp === '0.90'
+    && lampPositive.closed.rate.indexOf('24.5 TOK/S') >= 0
+    && lampPositive.closed.rate.indexOf('(ENGINE)') >= 0
+    && lampPositive.closed.rate.indexOf('LAST TURN') >= 0,
+  status_sentence_column_does_not_move: Boolean(lampColumn)
+    && lampColumn.widest.left === lampColumn.before
+    && lampColumn.after === lampColumn.before,
   run_centre_and_seat_are_complete: Boolean(overflow && overflow.run)
     && overflow.run.columns.filter((column) => column.selector !== '.missions').every((column) => column.scrolls === false),
   resources_state_is_one_viewport: Boolean(overflow && overflow.resources) && overflow.resources.scrolled === false
@@ -1075,7 +1249,8 @@ const checks = {
   no_product_failed_responses: productFailedResponses.length === 0,
   no_unexpected_negative_control_errors: negativeConsoleScope.ok === true,
   negative_failed_responses_accounted: negativeFailedResponsesUnaccounted.length === 0,
-  captures_written: captureSizes.run > 0 && captureSizes.resources > 0 && captureSizes.record > 0,
+  captures_written: captureSizes.run > 0 && captureSizes.resources > 0 && captureSizes.record > 0
+    && captureSizes.lamp_decode > 0 && captureSizes.lamp_web > 0 && captureSizes.lamp_closed > 0,
   port_closed_after: portClosed,
 };
 const verdict = !failure && Object.keys(checks).every((key) => checks[key] === true) ? 'PASS_SURFACE_B_LIVE' : 'FAIL_SURFACE_B_LIVE';
@@ -1088,6 +1263,10 @@ const report = {
   checks,
   text_integrity: { run: textIntegrityRun, resources: textIntegrityResources },
   engine_chip: engineChip,
+  status_strip: statusStrip,
+  lamp_positive: lampPositive,
+  lamp_column: lampColumn,
+  expected_lamp_word: expectedLampWord,
   objective_note: objectiveNote,
   phases: {
     a: 'RUN - the approved first state, complete at 1440x900, one capture',

@@ -1,8 +1,10 @@
 /* ==========================================================================
    CIPHER / FIELD UNIT - THE INSTRUMENT SURFACE
    Operator decision 2026-12-04: build the instrument look into the real WORK
-   screen. This file carries the SURFACE TREATMENT ONLY. It adds no panel, no
-   reading, no route and no motion.
+   screen. This file carries the SURFACE TREATMENT ONLY. It adds no reading,
+   no route and no motion. The status strip the operator asked for on
+   2026-12-04 is styled here as a channel milled across the plate; its
+   readings come from the renderer, like every other panel's.
 
    THE ONE IDEA: a near-black plate cannot show a material, because there is
    no light on it. So the plate is LIT - one workbench lamp at the top left,
@@ -211,3 +213,31 @@ body.instrument .cc-chassis .mk{font:700 10px/1 var(--sans);font-stretch:87.5%;l
 body.instrument .cc-chassis .ln{height:1px;margin:7px 0;background:rgba(0,0,0,.7);box-shadow:0 1px 0 rgba(255,255,255,.1)}
 body.instrument .cc-chassis .sm{font:600 8px/1.5 var(--sans);font-stretch:87.5%;letter-spacing:.26em;color:#66727d;
   text-shadow:0 -1px 0 rgba(0,0,0,.8)}
+
+/* ---------- THE STATUS STRIP: a channel milled across the plate ---------- */
+body.instrument .runview .cc-status{border-bottom:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.2) 72%,rgba(0,0,0,.05));
+  box-shadow:inset 0 3px 5px rgba(0,0,0,.92),inset 0 -1px 0 rgba(255,255,255,.13)}
+/* the lamp is a lens set into the channel: a bezel, a dark glass, and the
+   colour only when the renderer says the act is real */
+body.instrument .runview .cc-status .lamp{
+  background:radial-gradient(circle at 35% 30%,#414c56,#0b0e11 72%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.9),0 1px 0 1px rgba(255,255,255,.18),inset 0 2px 3px rgba(0,0,0,.9)}
+body.instrument .runview .cc-status .lamp i{
+  background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.22),transparent 62%),#10161b}
+body.instrument .runview .cc-status .lamp[data-cls="mind"] i{
+  background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.7),transparent 58%),var(--living);
+  box-shadow:0 0 8px 2px rgba(168,85,247,.9),0 0 20px 6px rgba(168,85,247,.28)}
+body.instrument .runview .cc-status .lamp[data-cls="machine"] i{
+  background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.7),transparent 58%),var(--arctic);
+  box-shadow:0 0 8px 2px rgba(127,212,230,.85),0 0 20px 6px rgba(127,212,230,.24)}
+body.instrument .runview .cc-status .lamp[data-cls="you"] i{
+  background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.7),transparent 58%),var(--now);
+  box-shadow:0 0 8px 2px rgba(255,176,32,.85),0 0 20px 6px rgba(255,176,32,.24)}
+body.instrument .runview .cc-status .lamp[data-cls="fault"] i{
+  background:radial-gradient(circle at 38% 32%,rgba(255,255,255,.7),transparent 58%),var(--fault);
+  box-shadow:0 0 8px 2px rgba(255,77,109,.9),0 0 20px 6px rgba(255,77,109,.28)}
+body.instrument .runview .cc-status .word{
+  font-family:var(--sans);font-stretch:87.5%;letter-spacing:.24em;color:#e4ecf3;
+  text-shadow:0 -1px 0 rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.14)}
+body.instrument .runview .cc-status .line{color:#aab6c1}

@@ -66,21 +66,158 @@ const state = {
   liveEvents: [],
   sessionFault: false,
   capturedAt: '-',
+  // THE TURN TRUTH LAYER. /api/turn and the turn frames on the live stream are
+  // the platform's own record of whether the model is working.
+  turn: null,
+  turnRead: false,
+  lastTool: null,
+  lastRate: null,
 };
 
 // THE HEARTBEAT IS EVIDENCE, NOT DECORATION. It moves only while this page
 // has actually seen a thinking or token event on the live stream inside the
 // window below. A ready engine on its own is NOT enough to move the line.
 const BEAT_WINDOW_MS = 8000;
+// A tool event names what ran. It stands for the current act only while the
+// turn is still live and outside the engine; the window is how long a tool
+// name may stand for the act before the lamp falls back to what the truth
+// layer itself reports.
+const TOOL_WINDOW_MS = 15000;
 let lastTokenAt = 0;
 
 function isDecoding() {
   return lastTokenAt > 0 && (Date.now() - lastTokenAt) < BEAT_WINDOW_MS;
 }
 
+// THE BEAT ANSWERS THE TRUTH LAYER FIRST. A live turn in decode is the
+// platform's own record that output is arriving; the token event is the
+// evidence this surface already held. Either is real, so either may move the
+// line, and nothing else on this surface may move at all.
+//
+// THE TEMPO IS THE ENGINE'S OWN MEASURED RATE. The chat face already maps a
+// rate to a beat, so this surface uses the same mapping and one number means
+// the same thing on both. A rate is a receipt of a FINISHED model call: while
+// no rate has been measured the line keeps its resting tempo and the strip
+// says so. Nothing here invents a rate.
 function updateBeat() {
   const panel = $('cc-engine-pulse');
-  if (panel) panel.setAttribute('data-beat', isDecoding() ? 'true' : 'false');
+  if (!panel) return;
+  const turn = state.turn;
+  const liveDecode = Boolean(turn && turn.live && turn.phase === 'decode');
+  panel.setAttribute('data-beat', (liveDecode || isDecoding()) ? 'true' : 'false');
+  const rate = state.lastRate;
+  if (rate && Number.isFinite(rate.tps) && rate.tps > 0) {
+    const bpm = Math.max(36, Math.min(96, rate.tps * 2.2));
+    panel.style.setProperty('--cc-beat-ms', String(Math.round(60000 / bpm)) + 'ms');
+    panel.style.setProperty('--cc-beat-amp', String(Math.max(0.7, Math.min(1.6, bpm / 60)).toFixed(2)));
+  } else {
+    panel.style.removeProperty('--cc-beat-ms');
+    panel.style.removeProperty('--cc-beat-amp');
+  }
+}
+
+// A SNAPSHOT AND AN EVENT ARRIVE IN TWO SHAPES. Both are folded into ONE
+// state here, so exactly one place decides what the lamp shows.
+function applyTurn(turn) {
+  if (!turn || typeof turn !== 'object') return;
+  const live = turn.live === true || turn.state === 'open';
+  state.turn = {
+    live: live,
+    phase: (turn.phase === 'prefill' || turn.phase === 'decode') ? turn.phase : null,
+    activity: turn.activity || null,
+    tokens: turn.tokens != null ? turn.tokens : null,
+    tps: turn.tps != null ? turn.tps : null,
+    tps_source: turn.tps_source || null,
+    ttft_ms: turn.ttft_ms != null ? turn.ttft_ms : null,
+    outcome: turn.outcome || null,
+    reason: turn.reason || null,
+    turn_id: turn.turn_id || null,
+    source: turn.source || null,
+  };
+  if (!live && Number.isFinite(state.turn.tps) && state.turn.tps > 0) {
+    state.lastRate = { tps: state.turn.tps, source: state.turn.tps_source || 'not reported', at: Date.now() };
+  }
+  updateBeat();
+  renderStatus();
+}
+
+// THE CLASS OF A TOOL IS READ FROM ITS REAL NAME. A class the name does not
+// support is never shown: an uninstall is not an install, and a file read is
+// not a web search.
+function toolClass(name) {
+  const value = String(name || '').toLowerCase();
+  if (!value) return null;
+  if (/(^|_)install(_|$)/.test(value)) return 'INSTALL';
+  if (/^browser_/.test(value) || /(^|_)(search|fetch)(_|$)/.test(value)) return 'WEB';
+  return 'TOOL';
+}
+
+// THE LAMP WORD. Every branch below reads a real payload field: the turn
+// phase, a real tool name, the pending list, the engine answer, or the turn
+// route itself. There is no clock here and no default that looks like a
+// reading.
+function activityNow() {
+  if (!state.turnRead) {
+    return { act: 'unknown', cls: 'none', word: 'UNKNOWN', sentence: 'The turn state could not be read.' };
+  }
+  const turn = state.turn;
+  const live = Boolean(turn && turn.live);
+  if (live) {
+    if (turn.phase === 'decode') {
+      return { act: 'replying', cls: 'mind', word: 'REPLYING', sentence: 'It is writing to you right now.' };
+    }
+    if (turn.phase === 'prefill') {
+      return { act: 'thinking', cls: 'mind', word: 'THINKING', sentence: 'It is reading your request and has not written anything yet.' };
+    }
+    const tool = state.lastTool;
+    if (tool && (Date.now() - tool.at) < TOOL_WINDOW_MS) {
+      const kind = toolClass(tool.name);
+      if (kind === 'WEB') return { act: 'web', cls: 'machine', word: 'WEB', sentence: 'It is reaching the web with ' + tool.name + '.' };
+      if (kind === 'INSTALL') return { act: 'install', cls: 'machine', word: 'INSTALL', sentence: 'It is installing something with ' + tool.name + '.' };
+      return { act: 'tool', cls: 'machine', word: 'TOOL', sentence: 'It is running ' + tool.name + ' on your machine.' };
+    }
+    return { act: 'running', cls: 'machine', word: 'RUNNING', sentence: 'A turn is open and the model is not writing right now.' };
+  }
+  const payload = state.pending;
+  const items = payload && Array.isArray(payload.pending) ? payload.pending : [];
+  const count = payload && typeof payload.count === 'number' ? payload.count : items.length;
+  if (payload && count > 0) {
+    return { act: 'needs-you', cls: 'you', word: 'NEEDS YOU', sentence: 'It has stopped and is waiting on your decision.' };
+  }
+  if (turn && turn.outcome && turn.outcome !== 'ok') {
+    return { act: 'fault', cls: 'fault', word: 'FAULT', sentence: 'The last turn did not finish cleanly.' };
+  }
+  if (state.sessionFault) {
+    return { act: 'fault', cls: 'fault', word: 'FAULT', sentence: 'This page has no session, so nothing on it can be trusted.' };
+  }
+  if (!engineAnswered(state.engine)) {
+    return { act: 'fault', cls: 'fault', word: 'FAULT', sentence: 'The engine is not answering.' };
+  }
+  return { act: 'idle', cls: 'none', word: 'IDLE', sentence: 'Nothing is running.' };
+}
+
+// THE STATUS STRIP. The lamp carries the KIND of act, the word carries the
+// exact act, the sentence says it in plain words, and the right-hand reading
+// names the model and the last rate the engine actually measured.
+function renderStatus() {
+  const node = $('cc-status');
+  if (!node) return;
+  const act = activityNow();
+  const lamp = $('cc-lamp');
+  if (lamp) {
+    lamp.setAttribute('data-act', act.act);
+    lamp.setAttribute('data-cls', act.cls);
+  }
+  setText('cc-act-word', act.word);
+  setText('cc-status-line', act.sentence);
+  const engine = state.engine;
+  const file = engineFile(engine);
+  const model = file ? String(file) : (engineAnswered(engine) ? 'NO MODEL LOADED' : 'ENGINE NOT ANSWERED');
+  const rate = state.lastRate;
+  setText('cc-rate', rate
+    ? model + ' - LAST TURN ' + rate.tps.toFixed(1) + ' TOK/S (' + String(rate.source).toUpperCase() + ')'
+    : model + ' - NO RATE MEASURED');
+  node.setAttribute('data-answered', state.turnRead ? 'true' : 'false');
 }
 
 async function get(path) {
@@ -1074,8 +1211,9 @@ async function refresh() {
     heavy ? get('/api/workshop/processes?limit=6') : Promise.resolve(null),
     heavy ? get('/api/workshop/project-status') : Promise.resolve(null),
     get('/api/status'),
+    get('/api/turn'),
   ]);
-  const routes = ['/api/engine', '/api/models', '/api/pending', '/api/memory', '/api/delegation', '/api/delegation/continuity', '/api/workshop/telemetry', '/api/workshop/processes', '/api/workshop/project-status', '/api/status'];
+  const routes = ['/api/engine', '/api/models', '/api/pending', '/api/memory', '/api/delegation', '/api/delegation/continuity', '/api/workshop/telemetry', '/api/workshop/processes', '/api/workshop/project-status', '/api/status', '/api/turn'];
   responses.forEach((response, index) => {
     if (!response) return;
     httpStatus[routes[index]] = response.status;
@@ -1097,6 +1235,19 @@ async function refresh() {
     state.processes = responses[7].status === 200 ? responses[7].body : null;
   }
   if (responses[8]) state.projectStatus = responses[8].status === 200 ? responses[8].body : null;
+  // THE TURN ROUTE IS THE LAMP'S ONLY SOURCE OF A LIVE ACT. A route that
+  // cannot be read leaves the lamp on UNKNOWN; it never falls back to a
+  // plausible act.
+  const turnResponse = responses[10];
+  if (turnResponse) {
+    if (turnResponse.status === 200 && turnResponse.body) {
+      state.turnRead = true;
+      applyTurn(turnResponse.body);
+    } else {
+      state.turnRead = false;
+      state.turn = null;
+    }
+  }
 
   state.sessionFault = responses.some((response) => response && response.status === 401);
   state.capturedAt = new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1111,6 +1262,7 @@ function renderAll() {
   renderCurrent();
   renderTimeline();
   renderActivity();
+  renderStatus();
   renderEnginePulse();
   renderModelIdentity();
   renderLiveMetrics();
@@ -1140,7 +1292,37 @@ function connectStream() {
   source.addEventListener('message', (message) => {
     let frame = null;
     try { frame = JSON.parse(message.data); } catch (error) { return; }
-    if (!frame || frame.type === 'hello') return;
+    if (!frame) return;
+    // THE HELLO FRAME CARRIES THE TURN SNAPSHOT, so a page that opens in the
+    // middle of a turn is immediately truthful instead of waiting for the
+    // next turn event.
+    if (frame.type === 'hello') {
+      if (frame.turn) applyTurn(frame.turn);
+      return;
+    }
+    // THE TRUTH LAYER. A turn frame is the platform's own record of whether
+    // the model is working; it is folded into the one state the lamp reads.
+    if (frame.type === 'turn') {
+      applyTurn({
+        live: frame.state === 'open',
+        phase: frame.phase || null,
+        activity: frame.activity || null,
+        tokens: frame.tokens != null ? frame.tokens : null,
+        tps: frame.tps != null ? frame.tps : null,
+        tps_source: frame.tps_source || null,
+        ttft_ms: frame.ttft_ms != null ? frame.ttft_ms : null,
+        outcome: frame.outcome || null,
+        reason: frame.reason || null,
+        turn_id: frame.turn_id || null,
+        source: frame.source || null,
+      });
+    }
+    // THE TOOL THAT ACTUALLY RAN. The lamp names the act from the real tool
+    // name; a class that name does not support is never shown.
+    if (frame.type === 'execution.trace' && frame.event && String(frame.event.kind || '').indexOf('tool.execution') === 0) {
+      const tool = frame.event.data && frame.event.data.tool;
+      if (tool) state.lastTool = { name: String(tool), at: Date.now() };
+    }
     state.liveEvents.push(frame);
     if (state.liveEvents.length > 60) state.liveEvents.shift();
     if (/think|token|delta|stream/i.test(eventKindOf(frame))) {
@@ -1151,6 +1333,7 @@ function connectStream() {
     renderActivity();
     renderResourceEventLog();
     renderTicker();
+    renderStatus();
   });
   source.addEventListener('error', () => {
     setText('cc-tick-stream', 'EVENT STREAM LOST - THE BROWSER RETRIES ON ITS OWN');
@@ -1161,7 +1344,7 @@ async function start() {
   await refresh().catch(() => {});
   connectStream();
   setInterval(() => { refresh().catch(() => {}); }, 5000);
-  setInterval(updateBeat, 1000);
+  setInterval(() => { updateBeat(); renderStatus(); }, 1000);
   const probe = $('cc-probe-now');
   if (probe) probe.addEventListener('click', () => { refresh().catch(() => {}); });
   const rail = $('cc-mission-list');

@@ -261,4 +261,58 @@ test("the engine chip placeholder asserts nothing and wears no live lamp", () =>
   assert.equal(/var\(--ok\)/.test(naDot[1]), false, "the placeholder lamp must not be the live green");
 });
 
+// THE STATUS STRIP IS A NEW SURFACE, SO THE LAW HAS TO REACH IT EXPLICITLY.
+// Operator brief 2026-12-04: colour that reflects what the model is doing,
+// a heartbeat that reflects token output, the operator's resources visible,
+// and enough to understand the screen at a glance. The strip answers that
+// brief from the platform's own turn truth layer - and nothing else.
+test("the status strip declares the turn route it reads", () => {
+  assert.equal(WORK.includes('id="cc-status"'), true, "the RUN view must carry the status strip");
+  assert.equal(WORK.includes('data-route="/api/turn"'), true, "the strip must declare the route it reads");
+  assert.equal(WORK.includes('id="cc-lamp"'), true, "the strip must carry the lamp");
+  assert.equal(CC_JS.includes("get('/api/turn')"), true, "the renderer must read the turn route");
+  assert.equal(SERVER.includes("'/api/turn'"), true, "the server must serve the turn route");
+});
+
+test("every act the lamp can show is derived from a real payload field", () => {
+  assert.equal(CC_JS.includes("turn.phase === 'decode'"), true, "REPLYING must come from the decode phase");
+  assert.equal(CC_JS.includes("turn.phase === 'prefill'"), true, "THINKING must come from the prefill phase");
+  assert.equal(CC_JS.includes("function toolClass"), true, "the tool class must be a function of the real tool name");
+  assert.equal(CC_JS.includes("state.lastTool = { name: String(tool), at: Date.now() }"), true,
+    "the tool must be recorded from the event that carried it, not from a clock");
+  assert.equal(CC_JS.includes("if (!state.turnRead)"), true, "an unread turn route must be labelled");
+  assert.equal(CC_JS.includes("'The turn state could not be read.'"), true, "the unread state must say so");
+  // A CLASS THE TOOL NAME DOES NOT SUPPORT IS NEVER SHOWN.
+  assert.equal(/\(\^\|_\)install\(_\|\$\)/.test(CC_JS), true,
+    "an install must be matched on the tool name so an uninstall is not called an install");
+});
+
+test("the lamp wears only the approved state colours", () => {
+  const rules = CC_CSS.match(/\.cc-status \.lamp\[data-cls="[a-z]+"\] i\{[^}]*\}/g) || [];
+  assert.equal(rules.length, 4, "the lamp must have exactly four lit states: mind, machine, you, fault");
+  const colours = rules.map((rule) => (rule.match(/background:\s*(var\(--[a-z]+\))/) || [])[1]);
+  assert.deepEqual(colours, ["var(--living)", "var(--arctic)", "var(--now)", "var(--fault)"],
+    "violet is the mind, cyan the machine, amber the operator, red the fault");
+});
+
+test("the status sentence sits in a fixed column, whatever the act word is", () => {
+  const word = /\.cc-status \.word\{([^}]*)\}/.exec(CC_CSS);
+  assert.ok(word, "the strip must style its act word");
+  assert.equal(/min-width:\s*\d+px/.test(word[1]), true,
+    "the act word must hold a fixed column so the plain sentence does not slide when the act changes");
+  assert.equal(CC_JS.includes("'NEEDS YOU'"), true, "the widest act word must still be one the renderer can show");
+  assert.equal(CC_JS.includes("LAST TURN"), true,
+    "a measured rate is a receipt of a finished turn, so the reading must say which turn it came from");
+});
+
+test("the beat tempo and height come from the engine measured rate", () => {
+  assert.equal(CC_CSS.includes("var(--cc-beat-ms,2600ms)"), true,
+    "the beat tempo must be a variable whose default is the resting tempo");
+  assert.equal(CC_CSS.includes("var(--cc-beat-amp,1)"), true, "the beat height must follow the same measured rate");
+  assert.equal(CC_JS.includes("state.lastRate = { tps: state.turn.tps"), true,
+    "the rate must come from the closed turn receipt the truth layer publishes");
+  assert.equal(CC_JS.includes("panel.style.removeProperty('--cc-beat-ms')"), true,
+    "a surface with no measured rate must rest at the default tempo rather than invent one");
+});
+
 

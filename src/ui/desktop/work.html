@@ -106,6 +106,16 @@
   <span class="cc-screw" style="left:4px;bottom:4px;transform:rotate(115deg)" aria-hidden="true"></span>
   <span class="cc-screw" style="right:4px;bottom:4px;transform:rotate(20deg)" aria-hidden="true"></span>
 
+  <!-- THE STATUS STRIP - operator brief 2026-12-04. One lamp, one word, one
+       plain sentence, and the last rate the engine actually measured. It reads
+       /api/turn, the platform's own turn truth layer, and invents nothing. -->
+  <div class="cc-status" id="cc-status" data-route="/api/turn">
+    <span class="lamp" id="cc-lamp" data-act="reading" data-cls="none"><i></i></span>
+    <b class="word" id="cc-act-word">READING</b>
+    <p class="line" id="cc-status-line">READING /api/turn</p>
+    <span class="rate" id="cc-rate">TURN STATE NOT READ</span>
+  </div>
+
   <!-- LEFT: THE MISSION RAIL -->
   <aside class="missions" id="cc-mission-rail" data-route="/api/goals" aria-label="Missions">
     <div class="rail-h"><span>MISSION</span><span class="add" aria-hidden="true">+</span></div>

@@ -210,7 +210,31 @@
    saw on the live stream. A ready engine on its own never moves the line. */
 @keyframes cc-beat{from{transform:translateX(-24px)}to{transform:translateX(324px)}}
 .runview .ecg #cc-beat{opacity:0}
-.runview #cc-engine-pulse[data-beat="true"] .ecg #cc-beat{opacity:1;animation:cc-beat 2.6s linear infinite!important}
+.runview #cc-engine-pulse[data-beat="true"] .ecg #cc-beat{opacity:1;animation:cc-beat var(--cc-beat-ms,2600ms) linear infinite!important}
 @media (prefers-reduced-motion:reduce){
   .runview #cc-engine-pulse[data-beat="true"] .ecg #cc-beat{animation:none!important}
 }
+
+/* ---------- THE STATUS STRIP - operator brief 2026-12-04 ---------- */
+/* The strip is the first thing read on this surface: what the model is doing,
+   in one word, with the colour of the KIND of act and the word of the exact
+   act. The lamp is a lens, not a light show - it never moves. */
+.runview{grid-template-rows:auto minmax(0,1fr)}
+.cc-status{grid-column:1/-1;display:flex;align-items:center;gap:10px;min-height:26px;
+  padding:5px 12px;border-bottom:1px solid var(--line-soft);background:rgba(3,11,18,.3)}
+.cc-status .lamp{position:relative;flex:none;width:13px;height:13px;border-radius:50%;
+  background:#0a0f14;box-shadow:inset 0 1px 2px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.8),0 1px 0 1px rgba(255,255,255,.12)}
+.cc-status .lamp i{position:absolute;inset:2.5px;border-radius:50%;background:#1a222a}
+.cc-status .lamp[data-cls="mind"] i{background:var(--living);box-shadow:0 0 7px 1px rgba(168,85,247,.85)}
+.cc-status .lamp[data-cls="machine"] i{background:var(--arctic);box-shadow:0 0 7px 1px rgba(127,212,230,.8)}
+.cc-status .lamp[data-cls="you"] i{background:var(--now);box-shadow:0 0 7px 1px rgba(255,176,32,.8)}
+.cc-status .lamp[data-cls="fault"] i{background:var(--fault);box-shadow:0 0 7px 1px rgba(255,77,109,.85)}
+.cc-status .word{flex:none;min-width:76px;font:700 10px/1 var(--mono);letter-spacing:.2em;color:var(--ice)}
+.cc-status .line{margin:0;min-width:0;font:9.5px/1.35 var(--sans);color:var(--muted);
+  white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.cc-status .rate{margin-left:auto;flex:none;font:7px/1 var(--mono);letter-spacing:.1em;color:var(--faint);white-space:nowrap}
+
+/* THE BEAT HEIGHT FOLLOWS THE SAME MEASURED RATE AS ITS TEMPO. One number
+   from the engine sets both, so the line cannot show a tempo and a height
+   that disagree about the same reading. */
+.runview .ecg .live{transform:scaleY(var(--cc-beat-amp,1));transform-box:fill-box;transform-origin:center}
