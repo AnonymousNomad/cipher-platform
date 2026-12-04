@@ -10,7 +10,58 @@ packet at `E:\covert-engine-north-mini-code\records\CIPHER_PROJECT_INIT.md`.
 > the live evidence, and the boot recipe. Read it before touching anything.
 
 
-## CURRENT STATUS (2026-12-03 12:57Z - THE SURFACE B COMMAND CENTRE IS BUILT, GATED, RE-EVIDENCED AGAINST THE FINAL SOURCE AND INSPECTED; PRODUCT STILL PARTIAL)
+## CURRENT STATUS (2026-12-04 02:38Z - THE OPERATOR STATUS STRIP IS BUILT, VERIFIED, COMMITTED AND OWNER-ACCEPTED; THE REAL-MODEL GATE IS STILL NOT_RUN)
+
+- **The WORK surface now carries the operator status strip, and the operator accepted it.**
+  The RUN view carries a strip across the top of the plate: a lamp whose colour carries the KIND
+  of act, a word that carries the EXACT act, one plain sentence, and a right-hand reading naming
+  the model and the last rate the engine measured. It reads the platform's own turn truth layer
+  only - /api/turn plus turn, hello and execution.trace frames - and an unread turn route leaves
+  the lamp on UNKNOWN rather than a plausible act. Committed as 655ebb4 (six files, +490/-10);
+  the owner acceptance is recorded and committed as 1a42824 in
+  docs/audit/2026-12-04-status-strip-owner-acceptance.md.
+- **The beat tempo and height follow the engine measured rate.** One number from the closed-turn
+  receipt sets both, through the product's own mapping (bpm = clamp(tps * 2.2, 36, 96)), so the
+  CHAT face and the RUN face mean the same thing by the same number. With no measured rate the
+  line rests at the default tempo and the strip says NO RATE MEASURED.
+- **The live verifier now PHOTOGRAPHS each lamp state** (surface-b-lamp-decode.png, -web.png,
+  -closed.png) and the report carries lamp_positive, lamp_column and expected_lamp_word. Three
+  states were read by eye: violet REPLYING, cyan WEB (from a real browser_search tool event)
+  and red FAULT.
+- **Two defects in this slice were found BY EYE and fixed at the cause.** The plain sentence
+  slid sideways when the act word changed length; the word now holds a fixed 76 px column and
+  the sentence stays at x=121 for the widest word the surface can show. The rate line read
+  ENGINE NOT ANSWERED - 24.5 TOK/S, which contradicts itself; it now names the turn the rate
+  came from (LAST TURN 24.5 TOK/S (ENGINE)), because a rate is a receipt of a FINISHED model
+  call and a live turn publishes tps: null.
+- **No context-window fill is shown, and none was invented.** No route on this platform
+  publishes how full the context window is. An example sentence shown to the operator earlier in
+  this session carried a window percentage; it is not in the build and the acceptance record
+  says so.
+- **Evidence on the final source.** Focused contracts 44/44 pass. The live verifier returns
+  PASS_SURFACE_B_LIVE with every check true and failure: null
+  (artifacts/surface-b-live-2026-12-04T02-24-19-942Z/report.json). The full suite on a fresh run
+  is 723 tests / 718 pass / 0 fail / 0 cancelled / 5 skipped / 0 todo.
+- **The four failures retained on 2026-12-03 do NOT reproduce in this environment.** The three
+  files that carried them (covert-phase1-browser.test.mjs, l3-goal-recovery.test.mjs,
+  runtime-identity.test.mjs) were run on their own and pass 11/11. That record attributed them
+  to the absence of a live engine; a live covert-engine process is listening on 8788 here and
+  the production daemon on 8741 was never touched.
+- **What is NOT claimed.** No picture of this surface with a REAL engine answering exists - every
+  capture came from the verifier's isolated scratch home, where no engine answers, so the lamp
+  reads FAULT there. The amber NEEDS YOU state was never photographed. The normal form of the
+  rate reading (model name plus a measured rate) has not been seen with a real engine. The
+  real-model gate is still NOT_RUN: no model was loaded, no provider was contacted, no credits
+  were spent, no network egress was made. Phases 4 (own-computer write path), 5 (the Droid as a
+  real agent) and 6 (full acceptance) are still unbuilt.
+- **Preservation:** Cipher is feature/plum-circuit-r5-hands at 1a42824 with an EMPTY Git index
+  and 163 porcelain entries; Covert was re-read this session and is unchanged at the same head
+  with an empty index. Nothing was deleted, no service was restarted, no production listener was
+  touched, no model or weight was loaded, no provider was contacted, no download and no
+  deployment occurred. Worker Mesh assignment.check returned ALLOWED before every mutation and
+  every commit; the HEAVY_CPU lease taken for the verifier was released.
+
+## STATUS 2026-12-03 12:57Z (SUPERSEDED BY THE 2026-12-04 ENTRY ABOVE - RETAINED AS HISTORY)
 
 - **CIPHER / CLOUD is now a third Cipher Platform surface, running on our own harness.**
   `src/ui/desktop/cloud.html` is a deliberate surface, not a renamed specimen: the nav reads
@@ -192,6 +243,17 @@ packet at `E:\covert-engine-north-mini-code\records\CIPHER_PROJECT_INIT.md`.
   Mesh `assignment.check` returned ALLOWED for both owned projects before these records were written.
 
 ## RUNNING LOG
+
+---
+## RUNNING LOG
+
+---
+## [2026-12-04 02:38Z] Actor: minimax
+**Type:** implementation
+
+**Summary:** The operator status strip was built into the RUN view, verified by contract, by the live verifier and by eye, committed as 655ebb4, and owner-accepted and recorded as 1a42824. The full suite is 723 tests / 718 pass / 0 fail / 5 skipped, and the four failures retained on 2026-12-03 do not reproduce here.
+
+**Details:** The operator approved the instrument surface and then chose to build the design brief: activity colour plus the exact word, a heartbeat that follows real token output, his resources on screen, and one plain sentence at the top. The strip answers that from the platform's own turn truth layer and nothing else. The lamp never animates; the engine beat remains the only motion on the surface. Verification was threefold: 44 focused contracts (the strip declares /api/turn, every act comes from a real payload field, the lamp wears only the four approved colours, the beat tempo and height come from the measured rate, and the sentence column is fixed); the live verifier with every check true, now photographing each lamp state; and a by-eye reading of the full frame and of the three lamp captures, which is how two of my own defects were found. The operator approved the build through the questionnaire and the acceptance is recorded separately from the evidence, so the verifier report still reads NOT_GRANTED. The 2026-12-03 record attributed four failures to the absence of a live engine; the three files that carried them pass 11/11 here, with a live covert-engine listening on 8788. What is NOT claimed: no model was loaded, the real-model gate is still NOT_RUN, no capture of this surface with a real engine exists, the amber NEEDS YOU state was never photographed, and Phases 4, 5 and 6 are unbuilt.
 
 ---
 ## [2026-12-03 12:57Z] Actor: minimax
