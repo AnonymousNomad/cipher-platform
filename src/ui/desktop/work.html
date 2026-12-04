@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="/assets/icon-256.png">
 <link rel="stylesheet" href="/desktop/design-work-ui.css">
 <link rel="stylesheet" href="/desktop/design-command-centre.css">
+<link rel="stylesheet" href="/desktop/design-instrument.css">
 <style>
 /* The retained RECORD stack's own styles, carried over from the previous
    work.html unchanged in effect. The record state is preserved, not replaced. */
@@ -51,7 +52,12 @@
 .op-dot{width:18px;height:18px;border-radius:50%;border:1px solid var(--steel);display:grid;place-items:center;font:7px var(--mono);color:var(--ice);background:radial-gradient(circle at 40% 35%,rgb(79,139,161),rgb(11,36,48) 68%)}
 </style>
 </head>
-<body>
+<body class="instrument">
+<!-- THE PLATE GRAIN. Two stretched noise layers read as brushed metal and one fine
+     layer reads as the sensor. They are fixed, static and behind the shell. -->
+<svg class="cc-brush" aria-hidden="true"><filter id="cc-brush-a" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0012 1.3" numOctaves="4" seed="11"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.2 0 0 0 -.45"/></filter><rect width="100%" height="100%" filter="url(#cc-brush-a)"/></svg>
+<svg class="cc-brush2" aria-hidden="true"><filter id="cc-brush-b" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0009 1.5" numOctaves="3" seed="29"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 -.45"/></filter><rect width="100%" height="100%" filter="url(#cc-brush-b)"/></svg>
+<svg class="cc-grain" aria-hidden="true"><filter id="cc-grain-a" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.2 0 0 0 -.45"/></filter><rect width="100%" height="100%" filter="url(#cc-grain-a)"/></svg>
 <!-- THE STATE SWITCH. The radio inputs MUST be siblings BEFORE .app: the
      CSS-only switch reaches the views through the sibling combinator, so a
      radio placed inside .app cannot select them. The approved command centre
@@ -94,6 +100,11 @@
 
 <!-- ======================= THE RUN STATE ======================= -->
 <section class="runview" id="cc-run" aria-label="RUN state">
+  <!-- THE CHASSIS FASTENERS. Decoration only: they read no route and carry no state. -->
+  <span class="cc-screw" style="left:4px;top:4px;transform:rotate(0deg)" aria-hidden="true"></span>
+  <span class="cc-screw" style="right:4px;top:4px;transform:rotate(52deg)" aria-hidden="true"></span>
+  <span class="cc-screw" style="left:4px;bottom:4px;transform:rotate(115deg)" aria-hidden="true"></span>
+  <span class="cc-screw" style="right:4px;bottom:4px;transform:rotate(20deg)" aria-hidden="true"></span>
 
   <!-- LEFT: THE MISSION RAIL -->
   <aside class="missions" id="cc-mission-rail" data-route="/api/goals" aria-label="Missions">
@@ -127,6 +138,13 @@
       <p class="pan-say" id="cc-say-authority"></p>
     </div>
     <div class="rail-foot" id="cc-rail-foot">SOURCE /api/goals</div>
+    <!-- THE MAKER'S MARK. Engraved into the plate where the rail runs out. It is a
+         chassis marking, not a panel: it reads no route and states no reading. -->
+    <div class="cc-chassis" aria-hidden="true">
+      <div class="mk">CIPHER FIELD UNIT</div>
+      <div class="ln"></div>
+      <div class="sm">LOCAL-FIRST DEVELOPMENT CONSOLE</div>
+    </div>
   </aside>
 
   <!-- CENTRE: OBJECTIVE, GATE LADDER, TIMELINE -->

@@ -13,6 +13,7 @@ const WORK_JS = read("../src/ui/desktop/work.js");
 const CC_JS = readIf("../src/ui/desktop/command-centre.js");
 const CSS = read("../src/ui/desktop/design-work-ui.css");
 const CC_CSS = readIf("../src/ui/desktop/design-command-centre.css");
+const INSTRUMENT_CSS = readIf("../src/ui/desktop/design-instrument.css");
 const INDEX = read("../src/ui/desktop/index.html");
 const SERVER = read("../src/server.mjs");
 
@@ -88,7 +89,8 @@ test("no surface file invents a reading", () => {
     "work.js": WORK_JS,
     "command-centre.js": CC_JS,
     "design-work-ui.css": CSS,
-    "design-command-centre.css": CC_CSS
+    "design-command-centre.css": CC_CSS,
+    "design-instrument.css": INSTRUMENT_CSS
   };
   for (const [name, body] of Object.entries(files)) {
     for (const token of INVENTED_READINGS) {
@@ -130,6 +132,13 @@ test("the command centre animates nothing except the engine heartbeat", () => {
     "the heartbeat must be bound to the engine pulse beat element behind data-beat");
   assert.equal(CC_CSS.includes("prefers-reduced-motion:reduce"), true,
     "the heartbeat must be disabled under reduced motion");
+  // THE INSTRUMENT LAYER IS A SURFACE TREATMENT, NOT A MOTION SOURCE. It is a
+  // new stylesheet on this surface, so the same law has to reach it explicitly:
+  // the file must declare no keyframe and no moving animation of its own.
+  assert.equal(INSTRUMENT_CSS.includes("@keyframes"), false, "the instrument layer must declare no keyframe");
+  const instrumentDeclared = INSTRUMENT_CSS.match(/animation\s*:[^;\"\x27]+/g) || [];
+  const instrumentMoving = instrumentDeclared.filter((rule) => !/animation\s*:\s*none/.test(rule));
+  assert.equal(instrumentMoving.length, 0, "the instrument layer must animate nothing: " + instrumentMoving.join(" | "));
 });
 
 test("the command-centre views neutralise inherited motion", () => {
