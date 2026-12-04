@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { authorityEvents, browserBundleIdentity, classifyAdapterLedger, classifyUiLedger, negativeControls, portListening, productionListeners, publicRepoSnapshot, repoSnapshot, safePath, sleep, waitFor, writeJson } from './covert-phase1-acceptance-lib.mjs';
+import { attachChildLog, authorityEvents, browserBundleIdentity, classifyAdapterLedger, classifyUiLedger, negativeControls, portListening, productionListeners, publicRepoSnapshot, repoSnapshot, safePath, sleep, waitFor, withDeadline, writeJson } from './covert-phase1-acceptance-lib.mjs';
 import { captureCovert, captureSurface, captureWork, launchBrowser } from './covert-phase1-browser.mjs';
 import { OPERATION_POLICY } from 'file:///E:/covert-nightshift-integration/common/security/operation-policy.mjs';
 
@@ -27,6 +27,7 @@ const websockets = [];
 const cipherRequests = [];
 const observations = [];
 let covertChild = null;
+let covertLog = null;
 let cipherServer = null;
 let browserRun = null;
 let before = null;
@@ -38,7 +39,7 @@ async function stopBrowser() { if (browserRun) { await browserRun.close(); brows
 // Every network wait in this harness gets an explicit deadline. An unbounded await
 // is a measurement defect: it can consume the whole run budget and destroy the
 // report it was supposed to produce.
-const deadline = (promise, ms, label) => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('DEADLINE ' + label)), ms))]);
+const deadline = withDeadline;
 async function stopCovert() {
   if (!covertChild) return;
   const child = covertChild;
@@ -50,6 +51,12 @@ async function stopCovert() {
   }
   for (const port of [4174, 4780, 4781, 4782]) await waitFor(async () => !(await portListening(port)), `Covert port ${port} closed`, 30000);
 }
+async function stopCovertLog() {
+  if (!covertLog) return;
+  const log = covertLog;
+  covertLog = null;
+  await log.close();
+}
 async function stopCipher() {
   if (!cipherServer) return;
   const server = cipherServer;
@@ -57,6 +64,21 @@ async function stopCipher() {
   server.closeAllConnections?.();
   await new Promise(resolve => server.close(resolve));
   await waitFor(async () => !(await portListening(8799)), 'Cipher port closed', 30000);
+}
+// The in-process Cipher server reads its performance counters through ONE long-lived
+// typeperf child. Nothing stops that child when the HTTP server closes, so its stdout
+// and stderr pipes keep this process alive after the report is written. Stop the probe
+// and prove the child handle is gone instead of asserting it.
+async function stopTelemetryProbe() {
+  const { stopTelemetry } = await import('../src/workshop/telemetry.mjs');
+  stopTelemetry();
+  const until = Date.now() + 10000;
+  while (Date.now() < until) {
+    const resources = typeof process.getActiveResourcesInfo === 'function' ? process.getActiveResourcesInfo() : [];
+    if (!resources.includes('ProcessWrap')) { report.cleanup.telemetry_probe_stopped = true; return; }
+    await sleep(100);
+  }
+  report.cleanup.telemetry_probe_stopped = false;
 }
 async function startBrowser() {
   await stopBrowser();
@@ -95,9 +117,8 @@ try {
     COVERT_FACADE_URL: facade, COVERT_UI_URL: ui, COVERT_HOST: '127.0.0.1', COVERT_PORT: '4898', COVERT_TOKEN_FILE: path.join(scratch, 'no-engine-token'),
   };
   Object.assign(process.env, env);
-  const log = fs.createWriteStream(path.join(scratch, 'covert-launch.log'), { flags: 'a' });
   covertChild = spawn(process.execPath, ['scripts/start.mjs', '--frontend=typed'], { cwd: COVERT, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
-  covertChild.stdout.pipe(log); covertChild.stderr.pipe(log);
+  covertLog = attachChildLog(covertChild, path.join(scratch, 'covert-launch.log'));
   await waitFor(async () => {
     if (covertChild?.exitCode !== null) throw new Error('COVERT_LAUNCH_EXIT');
     const response = await originalFetch(`${facade}/api/health`, { signal: AbortSignal.timeout(1000) });
@@ -170,9 +191,14 @@ try {
 } finally {
   await stopBrowser().catch(error => report.errors.push(`browser cleanup: ${error.message}`));
   await stopCovert().catch(error => report.errors.push(`Covert cleanup: ${error.message}`));
+  await stopCovertLog().catch(error => report.errors.push(`Covert log cleanup: ${error.message}`));
   await stopCipher().catch(error => report.errors.push(`Cipher cleanup: ${error.message}`));
+  await stopTelemetryProbe().catch(error => report.errors.push(`telemetry probe cleanup: ${error.message}`));
   globalThis.fetch = originalFetch;
   for (const port of ports) report.cleanup[`port_${port}_closed`] = !(await portListening(port));
+  // Evidence that the teardown left nothing behind: an empty list means the process
+  // can exit on its own instead of waiting for an external reaper.
+  report.cleanup.active_resources = typeof process.getActiveResourcesInfo === 'function' ? process.getActiveResourcesInfo() : null;
   after = { cipher: await repoSnapshot(ROOT, excluded), covert: await repoSnapshot(COVERT), production: await productionListeners() };
   report.after = { cipher: publicRepoSnapshot(after.cipher), covert: publicRepoSnapshot(after.covert), production: after.production };
   report.cleanup.repositories_preserved = before && JSON.stringify(before.cipher) === JSON.stringify(after.cipher) && JSON.stringify(before.covert) === JSON.stringify(after.covert);

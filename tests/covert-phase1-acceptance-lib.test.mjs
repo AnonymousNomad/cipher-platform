@@ -3,7 +3,8 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { classifyUiLedger, repoSnapshot, sha256 } from '../scripts/covert-phase1-acceptance-lib.mjs';
+import { PassThrough } from 'node:stream';
+import { attachChildLog, classifyUiLedger, repoSnapshot, sha256, waitFor, withDeadline } from '../scripts/covert-phase1-acceptance-lib.mjs';
 import * as acceptanceLib from '../scripts/covert-phase1-acceptance-lib.mjs';
 
 test('UI ledger accepts only the WebSocket counterpart of the facade origin', () => {
@@ -102,4 +103,48 @@ test('repoSnapshot records a tracked file deleted in the working tree instead of
   const restored = await repoSnapshot(root);
   assert.notEqual(restored.files_sha256, snapshot.files_sha256);
   assert.equal(restored.files[0].missing, undefined);
+});
+
+test('withDeadline clears its deadline timer when the guarded work settles', async () => {
+  const originalClear = globalThis.clearTimeout;
+  const cleared = [];
+  globalThis.clearTimeout = timer => { cleared.push(timer); return originalClear(timer); };
+  try {
+    assert.equal(await withDeadline(Promise.resolve('ok'), 60000, 'unit'), 'ok');
+    assert.equal(cleared.length, 1, 'a settled wait must not leave its deadline timer pending');
+    await assert.rejects(() => withDeadline(new Promise(() => {}), 20, 'unit'), /DEADLINE unit/);
+    assert.equal(cleared.length, 2, 'an expired deadline must also be cleared');
+  } finally {
+    globalThis.clearTimeout = originalClear;
+  }
+});
+
+test('waitFor clears the deadline timer of every attempt', async () => {
+  const originalClear = globalThis.clearTimeout;
+  let cleared = 0;
+  globalThis.clearTimeout = timer => { cleared += 1; return originalClear(timer); };
+  try {
+    assert.equal(await waitFor(async () => 'ready', 'unit', 1000), 'ready');
+    assert.ok(cleared >= 1, 'the attempt deadline timer must be cleared');
+  } finally {
+    globalThis.clearTimeout = originalClear;
+  }
+});
+
+test('attachChildLog ends the log stream so the acceptance process can exit', async t => {
+  const scratch = fs.mkdtempSync('L:/CipherScratch/covert-phase1-log-test-');
+  t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
+  const file = path.join(scratch, 'covert-launch.log');
+  const child = { stdout: new PassThrough(), stderr: new PassThrough() };
+  const log = attachChildLog(child, file);
+  child.stdout.write('out\n');
+  child.stderr.write('err\n');
+  await new Promise(resolve => setImmediate(resolve));
+  await log.close();
+  assert.equal(log.stream.writableEnded, true, 'an open write stream would keep the process alive');
+  const written = fs.readFileSync(file, 'utf8');
+  assert.ok(written.includes('out\n'), written);
+  assert.ok(written.includes('err\n'), written);
+  await log.close();
+  assert.equal(log.stream.writableEnded, true, 'closing twice must stay harmless');
 });

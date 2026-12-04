@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { captureWork } from '../scripts/covert-phase1-browser.mjs';
+import { captureWork, closeBrowserRun } from '../scripts/covert-phase1-browser.mjs';
 
 function statusBody(state) {
   return {
@@ -137,4 +137,28 @@ test('captureWork fails when the COVERT panel stays hidden after the RECORD tab 
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('closeBrowserRun closes the context, the browser and the launch server in that order', async () => {
+  const calls = [];
+  const uiLedger = [{ path: '/api/health' }, { path: '/api/workspace' }];
+  await closeBrowserRun({
+    context: { close: async () => { calls.push('context'); } },
+    browser: { close: async () => { calls.push('browser'); } },
+    server: { kill: async options => { calls.push(`server:${options?.timeout}`); } },
+    uiLedger,
+  }, 1000);
+  assert.deepEqual(calls, ['context', 'browser', 'server:10000']);
+  assert.ok(uiLedger.every(row => typeof row.browser_close_at === 'string'));
+});
+
+test('closeBrowserRun bounds every step so a stuck teardown cannot hang a finished run', async () => {
+  const calls = [];
+  await closeBrowserRun({
+    context: { close: () => new Promise(() => {}) },
+    browser: { close: async () => { calls.push('browser'); } },
+    server: { kill: async () => { calls.push('server'); } },
+    uiLedger: [],
+  }, 50);
+  assert.deepEqual(calls, ['browser', 'server']);
 });

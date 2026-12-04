@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { safePath, waitFor } from './covert-phase1-acceptance-lib.mjs';
+import { safePath, waitFor, withDeadline } from './covert-phase1-acceptance-lib.mjs';
 
 const { chromium } = createRequire(path.join('E:/covert-nightshift-integration/package.json'))('@playwright/test');
 
@@ -62,11 +62,20 @@ export async function launchBrowser({ facade, ui, cipher, uiLedger, websockets, 
     page.on('websocket', socket => websockets.push(safePath(socket.url())));
     return local;
   };
-  return { server, browser, context, cipher, wire, close: async () => {
-    const closedAt = new Date().toISOString();
-    for (const row of uiLedger) row.browser_close_at = closedAt;
-    await server.kill({ timeout: 10000 }).catch(() => {});
-  } };
+  return { server, browser, context, cipher, wire, close: () => closeBrowserRun({ context, browser, server, uiLedger }) };
+}
+
+// Killing the launch server alone is not a teardown: the connected client and its
+// context keep their own handles, and an open handle is why a finished run can
+// refuse to exit. Every step is bounded so a stuck close cannot hang the run, and a
+// failed step never prevents the later ones.
+export async function closeBrowserRun({ context, browser, server, uiLedger }, timeoutMs = 15000) {
+  const closedAt = new Date().toISOString();
+  for (const row of uiLedger) row.browser_close_at = closedAt;
+  const step = (label, run) => withDeadline(Promise.resolve().then(run), timeoutMs, label).catch(() => {});
+  await step('browser context close', () => context.close());
+  await step('browser close', () => browser.close());
+  await step('browser server kill', () => server.kill({ timeout: 10000 }));
 }
 
 export async function covertStatus(page) {

@@ -48,6 +48,43 @@ export function portListening(port, timeoutMs = 500) {
   });
 }
 
+// A deadline guard that clears its own timer when the guarded work settles. An
+// uncleared timer is an open handle: it keeps the process alive long after the work
+// finished, which is how an acceptance run can print its verdict and then refuse to
+// exit.
+function rejectAfter(ms, message) {
+  let timer = null;
+  const guard = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); });
+  guard.clear = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  return guard;
+}
+
+export async function withDeadline(promise, ms, label) {
+  const guard = rejectAfter(ms, 'DEADLINE ' + label);
+  try { return await Promise.race([promise, guard]); }
+  finally { guard.clear(); }
+}
+
+// The Covert child writes stdout and stderr into one append-only log. The stream
+// must be ended once the child is gone: an open write stream is an open file handle
+// and keeps the acceptance process alive after it has printed its verdict.
+export function attachChildLog(child, file) {
+  const stream = fs.createWriteStream(file, { flags: 'a' });
+  child.stdout.pipe(stream);
+  child.stderr.pipe(stream);
+  let closing = null;
+  return {
+    stream,
+    close() {
+      if (!closing) {
+        try { child.stdout.unpipe(stream); child.stderr.unpipe(stream); } catch {}
+        closing = new Promise(resolve => stream.end(resolve));
+      }
+      return closing;
+    },
+  };
+}
+
 export async function waitFor(predicate, label, timeoutMs = 60000) {
   const deadline = Date.now() + timeoutMs;
   let last;
@@ -57,10 +94,10 @@ export async function waitFor(predicate, label, timeoutMs = 60000) {
       // must not be able to consume the whole run budget. Bound each attempt by the
       // remaining wait budget so the harness always reaches its report.
       const remaining = Math.max(1, deadline - Date.now());
-      const value = await Promise.race([
-        predicate(),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('PREDICATE_DEADLINE ' + label)), remaining)),
-      ]);
+      const guard = rejectAfter(remaining, 'PREDICATE_DEADLINE ' + label);
+      let value;
+      try { value = await Promise.race([predicate(), guard]); }
+      finally { guard.clear(); }
       if (value) return value; last = value;
     }
     catch (error) { last = String(error?.code || error?.message || error).slice(0, 160); }
