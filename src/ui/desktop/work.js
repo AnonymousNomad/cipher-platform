@@ -189,7 +189,7 @@ async function probeEngine() {
   // never reached the engine - a failing result wearing a passing label.
   // So: a gate verdict requires (a) the engine to have answered, and (b) every
   // verdict-bearing fact to be present density. Absent either, say NOT EVALUATED.
-  const engineAnswered = b.ok !== false && !/^(fetch failed|unreachable|timed? ?out|econnrefused|econnreset)/i.test(String(b.reason || '').trim());
+  const engineAnswered = b.ok !== false && b.reachable !== false && !/^(fetch failed|unreachable|timed? ?out|econnrefused|econnreset)/i.test(String(b.reason || '').trim());
   const buildObserved = typeof b.build_id_observed === 'string' && b.build_id_observed.length > 0;
   const gateEvaluated = engineAnswered && buildObserved;
 

@@ -755,7 +755,7 @@ window.__cipherShell = {
   getState: () => ({ mode, view, activity, lensOpen, workflowRunning, streaming: Boolean(window.__cipherChat?.isStreaming()) }),
   setMode, setView, setActivity,
   openLens, closeLens, selectLensNode: (id) => selectLensNode(id), applyLensFilter, setLensZoom,
-  runWorkflow, holdWorkflow,
+  runWorkflow,
   isPaletteOpen: () => paletteOpen,
   actionCount: ACTIONS.length,
 };

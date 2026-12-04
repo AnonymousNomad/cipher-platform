@@ -190,6 +190,9 @@ function activityNow() {
   if (state.sessionFault) {
     return { act: 'fault', cls: 'fault', word: 'FAULT', sentence: 'This page has no session, so nothing on it can be trusted.' };
   }
+  if (engineBusy(state.engine)) {
+    return { act: 'running', cls: 'machine', word: 'BUSY', sentence: 'The engine is busy answering a turn.' };
+  }
   if (!engineAnswered(state.engine)) {
     return { act: 'fault', cls: 'fault', word: 'FAULT', sentence: 'The engine is not answering.' };
   }
@@ -573,9 +576,21 @@ function renderActivity() {
 function engineAnswered(engine) {
   if (!engine || typeof engine !== 'object') return false;
   if (engine.ok === false) return false;
+  // The route reports reachability directly, and an aborted probe carries a
+  // reason the transport regex below does not match - PROBE_TIMEOUT. Without
+  // this a probe that never reached the engine read as an engine that answered
+  // and was merely not ready.
+  if (engine.reachable === false) return false;
   const reason = String(engine.reason || '').trim();
   if (/^(fetch failed|unreachable|timed? ?out|econnrefused|econnreset)/i.test(reason)) return false;
   return true;
+}
+
+// A probe that aborts while a turn is live is a BUSY engine, not an absent
+// one. The route says so, and it says nothing was evaluated - so no verdict
+// may be painted from it.
+function engineBusy(engine) {
+  return Boolean(engine && engine.busy === true);
 }
 
 function engineFile(engine) {
@@ -605,26 +620,29 @@ function engineContext(engine) {
 function renderEngineChip() {
   const engine = state.engine;
   const answered = engineAnswered(engine);
+  const busy = engineBusy(engine);
   const ready = answered && engine.ready === true;
-  const label = !answered ? 'UNREACHABLE' : ready ? 'READY' : 'NOT READY';
+  const label = busy ? 'BUSY' : !answered ? 'UNREACHABLE' : ready ? 'READY' : 'NOT READY';
   const chip = document.getElementById('eng');
   const text = document.getElementById('eng-text');
-  if (chip) chip.className = 'eng' + (answered && ready ? '' : ' err');
+  // A working brain is never painted as a fault: busy is not an error state.
+  if (chip) chip.className = 'eng' + (ready || busy ? '' : ' err');
   if (text) text.textContent = label;
 }
 
 function renderEnginePulse() {
   const engine = state.engine;
   const answered = engineAnswered(engine);
+  const busy = engineBusy(engine);
   const ready = answered && engine.ready === true;
   const certified = answered && engine.certified === true;
   const buildObserved = answered && typeof engine.build_id_observed === 'string' && engine.build_id_observed.length > 0;
   const mismatch = answered && engine.identity_mismatch === true;
-  setText('cc-pulse-big', !answered ? 'UNREACHABLE' : ready ? 'READY' : 'NOT READY');
-  setText('cc-pulse-label', answered ? 'ENGINE STATE' : 'ENGINE NOT ANSWERED');
-  setText('cc-pulse-alt', !answered ? 'UNKNOWN' : buildObserved ? (mismatch ? 'MISMATCH' : 'MATCH') : 'UNVERIFIED');
+  setText('cc-pulse-big', busy ? 'BUSY' : !answered ? 'UNREACHABLE' : ready ? 'READY' : 'NOT READY');
+  setText('cc-pulse-label', busy ? 'ENGINE BUSY' : answered ? 'ENGINE STATE' : 'ENGINE NOT ANSWERED');
+  setText('cc-pulse-alt', busy ? 'NOT EVALUATED' : !answered ? 'UNKNOWN' : buildObserved ? (mismatch ? 'MISMATCH' : 'MATCH') : 'UNVERIFIED');
   setText('cc-pulse-alt-label', 'BUILD GATE');
-  setText('cc-pulse-state', answered ? (ready ? 'READY' : 'NOT READY') : 'UNREACHABLE');
+  setText('cc-pulse-state', busy ? 'BUSY' : answered ? (ready ? 'READY' : 'NOT READY') : 'UNREACHABLE');
   const sys = (engine && engine.system) || {};
   const eng = sys.engine || {};
   const file = engineFile(engine);
@@ -645,11 +663,12 @@ function renderEnginePulse() {
   updateBeat();
   shape('cc-engine-pulse', answered);
   say('cc-say-pulse',
-    !answered ? 'The engine did not answer, so there is nothing to read here.'
-      : !ready ? 'The engine answered and says it is not ready.'
-        : decoding ? 'It is alive and writing right now.'
-          : 'It is alive and ready. Nothing is being written right now, so the line is flat.',
-    answered && ready);
+    busy ? 'It is busy answering a turn, so this probe read nothing.'
+      : !answered ? 'The engine did not answer, so there is nothing to read here.'
+        : !ready ? 'The engine answered and says it is not ready.'
+          : decoding ? 'It is alive and writing right now.'
+            : 'It is alive and ready. Nothing is being written right now, so the line is flat.',
+    ready);
   renderEngineChip();
 }
 
