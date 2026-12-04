@@ -991,7 +991,9 @@ export async function runGoal(goalId, { onProgress = null, chat = undefined, inv
       attempt.verdict = 'DEFERRED';
       attempt.summary = waitingOnOperator
         ? 'the platform needs the operator to approve one step; the goal is waiting'
-        : `the engine was not available (${failureKind}); the goal waited for it`;
+        : failureKind === 'ENGINE_BUSY'
+          ? 'the engine was busy answering another turn (ENGINE_BUSY); the goal waited for it'
+          : `the engine was not available (${failureKind}); the goal waited for it`;
       attempt.deferred_at = now();
       attempt.pending_id = out?.failure?.pending_id ?? out?.pending_id ?? null;
       attempt.execution_trace = out?.execution_trace || trace.complete({ status: 'completed-with-failure' });

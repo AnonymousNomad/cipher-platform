@@ -27,7 +27,11 @@ export function projectDelegationRuntimeOwner(taskId, owner, observedAt) {
   if (typeof taskId !== 'string' || !taskId.trim()
       || !owner || typeof owner !== 'object' || Array.isArray(owner)) return null;
 
-  if (owner.kind === 'local-resident') {
+  // A seat run is the same shape of owner as a resident run: an in-process
+  // local operation with a controller and no pid. MEASURED 2026-12-04: a
+  // 'local-seat' handle fell through to the child-process projection, so a
+  // live seat turn was reported as an unproven process owner.
+  if (owner.kind === 'local-resident' || owner.kind === 'local-seat') {
     let localOperationActive = false;
     try {
       localOperationActive = owner.controller?.signal?.aborted === false;
@@ -38,7 +42,7 @@ export function projectDelegationRuntimeOwner(taskId, owner, observedAt) {
       source: 'DELEGATION_ACTIVE_HANDLE',
       status: 'ACTIVE',
       ownerTaskId: taskId,
-      ownerKind: 'LOCAL_RESIDENT',
+      ownerKind: owner.kind === 'local-seat' ? 'LOCAL_SEAT' : 'LOCAL_RESIDENT',
       ownerPid: null,
       processPid: null,
       processAlive: false,

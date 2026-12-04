@@ -252,6 +252,34 @@ test('ACCEPTANCE CONTRACT: the classifier grades outcomes, not routing', () => {
   assert.equal(empty.outcome, 'dead_end');
 });
 
+test('ACCEPTANCE CONTRACT: an engine that was BUSY is a resource limit, not a dead end', () => {
+  // MEASURED 2026-12-04: the resident files a turn the certified engine refused
+  // because it was serving another turn under ENGINE_BUSY. The task was never
+  // attempted - exactly as with ENGINE_UNAVAILABLE - so it is a resource limit.
+  // Grading it as a dead end would report an environmental wait as an
+  // orchestration defect, which is the opposite of what that class is for.
+  const busy = classifyOutcome({
+    reply: 'I could not complete that: my certified local model is busy answering another turn (ENGINE_BUSY).',
+    failure: { kind: 'ENGINE_BUSY' },
+  });
+  assert.equal(busy.outcome, 'limit_exceeded', 'a busy engine is a resource limit');
+  assert.ok(busy.reasons.some((r) => /busy/i.test(r)), 'the reason must say the engine was busy, not absent');
+
+  const absent = classifyOutcome({
+    reply: 'I could not complete that: the certified model did not answer (MODEL_NOT_LOADED).',
+    failure: { kind: 'ENGINE_UNAVAILABLE' },
+  });
+  assert.equal(absent.outcome, 'limit_exceeded', 'an absent engine stays a resource limit');
+
+  // The dead-end class is unchanged: a failure that is neither a limit nor a
+  // governance refusal still ends without an answer.
+  const deadEnd = classifyOutcome({
+    reply: 'I already attempted fs_read with those exact arguments and it failed. Failure class: REPEATED_TOOL_FAILURE.',
+    failure: { kind: 'REPEATED_TOOL_FAILURE' },
+  });
+  assert.equal(deadEnd.outcome, 'dead_end', 'an orchestration dead end is still a dead end');
+});
+
 test('ACCEPTANCE CONTRACT: a dead end is not reported as a governed refusal', () => {
   // The correction this locks: a repeated tool failure that ends the turn
   // without an answer is a DEAD END. It is not a resource limit, and it is

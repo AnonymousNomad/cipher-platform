@@ -184,7 +184,17 @@ export function inspectDelegationContinuity(task, runtime = null, {
     && runtime?.processPid === null
     && runtime?.processAlive === false
     && runtime?.localOperationActive === true;
-  const liveOwnerMatched = childProcessOwnerMatched || localResidentOwnerMatched;
+  // A seat run is the same in-process shape as a resident run: no pid, its own
+  // controller. It is matched separately so the record says WHICH local
+  // operation owns the task instead of reporting an unproven process owner.
+  const localSeatOwnerMatched = commonOwnerMatch
+    && runtime?.ownerKind === 'LOCAL_SEAT'
+    && (task?.pid === null || task?.pid === undefined)
+    && runtime?.ownerPid === null
+    && runtime?.processPid === null
+    && runtime?.processAlive === false
+    && runtime?.localOperationActive === true;
+  const liveOwnerMatched = childProcessOwnerMatched || localResidentOwnerMatched || localSeatOwnerMatched;
 
   if (reasonCodes.length === 0 && liveOwnerMatched
       && status !== 'DISPATCHING' && status !== 'RUNNING') {
@@ -197,11 +207,15 @@ export function inspectDelegationContinuity(task, runtime = null, {
         classification = 'ACTIVE';
         reasonCodes.push(localResidentOwnerMatched
           ? 'CURRENT_TASK_BOUND_LOCAL_RESIDENT_HANDLE_MATCHED'
-          : 'CURRENT_TASK_BOUND_PROCESS_HANDLE_MATCHED');
+          : localSeatOwnerMatched
+            ? 'CURRENT_TASK_BOUND_LOCAL_SEAT_HANDLE_MATCHED'
+            : 'CURRENT_TASK_BOUND_PROCESS_HANDLE_MATCHED');
       } else {
-        const localResidentObservation = runtime?.ownerKind === 'LOCAL_RESIDENT';
-        fail(localResidentObservation
-          ? observationFresh ? 'LIVE_LOCAL_RESIDENT_OWNER_NOT_PROVEN' : 'FRESH_LOCAL_RESIDENT_OWNER_OBSERVATION_UNAVAILABLE'
+        const localOwnerKind = runtime?.ownerKind === 'LOCAL_RESIDENT' || runtime?.ownerKind === 'LOCAL_SEAT'
+          ? runtime.ownerKind
+          : null;
+        fail(localOwnerKind
+          ? observationFresh ? `LIVE_${localOwnerKind}_OWNER_NOT_PROVEN` : `FRESH_${localOwnerKind}_OWNER_OBSERVATION_UNAVAILABLE`
           : observationFresh ? 'LIVE_PROCESS_OWNER_NOT_PROVEN' : 'FRESH_PROCESS_OWNER_OBSERVATION_UNAVAILABLE');
       }
     } else if (status === 'CANCELLED') {

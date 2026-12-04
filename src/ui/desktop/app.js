@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 const el = {
   eng: $('eng'), engText: $('eng-text'), stateNote: $('state-note'),
   streamChip: $('stream-chip'), streamText: $('stream-text'),
-  stIdle: $('st-idle'), stThink: $('st-think'), stDone: $('st-done'), stError: $('st-error'),
+  stIdle: $('st-idle'), stWork: $('st-work'), stThink: $('st-think'), stDone: $('st-done'), stError: $('st-error'),
   scroll: $('scroll'), col: $('col'), composer: $('composer'), message: $('message'),
   send: $('send'), hint: $('hint'), footMode: $('foot-mode'),
   rail: $('rail'), railSess: $('rail-sess'), railMode: $('rail-mode'), histCount: $('hist-count'),
@@ -16,7 +16,8 @@ const el = {
   cluster: $('pslot'), heart: $('heart'), beatSrc: $('beat-src'), stateAct: $('state-act'),
   mTurn: $('m-turn'), mTtft: $('m-ttft'), mToks: $('m-toks'), mTokens: $('m-ctx'),
   traceList: $('trace-list'), traceCount: $('trace-count'),
-  ecModel: $('ec-model'), ecDetail: $('ec-detail'),
+  ecModel: $('ec-model'), ecDetail: $('ec-detail'), ecDot: $('ec-dot'), engineCard: $('engine-card'),
+  presenceTag: $('presence-tag'), presenceWord: $('presence-word'),
   modeInstant: $('mode-instant'), modeThinking: $('mode-thinking'), newThread: $('new-thread'),
 };
 
@@ -279,6 +280,12 @@ function applyPresence(face) {
       : (mode === 'conversation' ? 'CONVO' : '');
   }
 
+  // The header tag claims LIVE only while a turn is genuinely open. It used to
+  // be static markup with an always-on blink, so a faulted machine with no
+  // engine still wore a live violet lamp in the corner of the panel.
+  if (el.presenceTag) el.presenceTag.classList.toggle('on', S.turnLive === true);
+  if (el.presenceWord) el.presenceWord.textContent = S.turnLive === true ? 'LIVE' : '';
+
   // The measured rate is the ENGINE's. It is only known after a turn has
   // finished, so a live conversation beats at the last MEASURED rate and an
   // unmeasured heart holds the calm floor.
@@ -321,9 +328,18 @@ function applyTurn(turn) {
   const outcome = turn.outcome || null;
   S.turnLive = live;
   S.turnPhase = phase;
-  if (turn.activity) S.activity = turn.activity;
-  if (live && !turn.activity) S.activity = null;
+  // The KIND of work is only true while the turn is open. It used to stick: a
+  // closing event that carried an activity left the slot in conversation mode,
+  // so a closed turn kept a beating heart on an idle screen - a decoration
+  // pretending to be a signal, and the exact thing this surface's own law
+  // forbids. Nothing happening means the slot is empty.
+  S.activity = live ? (turn.activity || null) : null;
   if (!live && outcome) S.lastOutcome = outcome;
+  // A turn that closed as a fault is the moment the brain may have gone. The
+  // card polls every 10 s, so without this it kept painting READY for an
+  // engine that was already dead - measured at 9.5 s in the engine-kill fault
+  // run, while the route had known since the first millisecond. Re-read now.
+  if (!live && outcome === 'fault') refreshEngine();
   // The measured rate is the ENGINE's own. It becomes the heartbeat's tempo.
   if (!live && Number.isFinite(turn.tps) && turn.tps > 0) {
     S.beatBpm = Math.max(36, Math.min(96, turn.tps * 2.2));
@@ -578,7 +594,9 @@ function applyMark(out) {
   if (m && m.total_ms != null) setMeter(el.mTurn, (m.total_ms / 1000).toFixed(1) + ' s');
   if (u && u.total_tokens != null) setMeter(el.mTokens, String(u.total_tokens));
   if (m && m.fingerprint) el.footMode.textContent = 'MARK ' + String(m.fingerprint).toUpperCase();
-  if (m && m.build) el.ecDetail.textContent = String(m.build);
+  // The turn mark is a RECEIPT of one turn; the card detail line is the
+  // engine own live reading. Overwriting one with the other is how a failed
+  // probe stayed invisible - the mark repainted the line after every turn.
 }
 
 async function send() {
@@ -599,7 +617,17 @@ async function send() {
     ai = aiShell();
     const sum = summaryOf(out.execution_trace);
     if (sum.source !== "absent") ai.row.insertBefore(reasoningBlock(sum), ai.prose);
-    ai.prose.innerHTML = proseHtml(String(out.reply || "")) || "<p>(empty reply)</p>";
+    const reply = String(out.reply || "");
+    ai.prose.innerHTML = proseHtml(reply) || "<p>(empty reply)</p>";
+    // The row's edge is a claim about what the model did. A turn that closed
+    // cleanly but carried no reply is not a living answer, so it does not wear
+    // the living edge. The turn contract itself is unchanged.
+    // The route says whether this reply came through a certified engine. When
+    // it did not, the row must not wear the living edge: those words are the
+    // daemon's own, not the model's. The status note already says so in
+    // words; this makes the shape say it too.
+    const certified = !(out.engine_gate && out.engine_gate.certified === false);
+    ai.row.className = "msg-ai " + (reply.trim() ? (certified ? "answered" : "unverified") : "empty");
     applyMark(out);
     setState("done");
     const mark = out.mark || null;
@@ -613,6 +641,7 @@ async function send() {
     const ms = e && e.ms ? " - " + e.ms + " ms" : "";
     note(code + ms + " - the turn did not complete");
     if (!ai) ai = aiShell();
+    ai.row.className = "msg-ai fault";
     ai.prose.innerHTML = "<p>No reply arrived. The daemon reported <code>" + esc(code) + "</code> for this turn.</p>";
   } finally {
     setBusy(false);
@@ -687,35 +716,114 @@ async function preload() {
 
 // ---- wiring --------------------------------------------------------------
 
+// The daemon answers /api/engine even when the engine itself is unreachable.
+// A readiness verdict needs the engine to have answered AND a build identity
+// to have been observed - otherwise the honest verdict is NOT EVALUATED.
+// This is the same law the command centre applies to the same route.
+function engineAnswered(engine) {
+  if (!engine || typeof engine !== 'object') return false;
+  if (engine.ok === false) return false;
+  // The route reports reachability directly, and an aborted probe carries a
+  // message the transport regex below does not match. Without this a probe
+  // that never reached the engine read as an engine that answered and was
+  // merely not ready - which is how the card said "no model loaded" while a
+  // model was answering a turn.
+  if (engine.reachable === false) return false;
+  const reason = String(engine.reason || '').trim();
+  if (/^(fetch failed|unreachable|timed? ?out|econnrefused|econnreset)/i.test(reason)) return false;
+  return true;
+}
+
+// The loaded file comes from the engine's own /v1/system projection.
+// model_identity is a digest envelope, never a filename holder.
+function engineFile(engine) {
+  const sys = (engine && engine.system) || {};
+  const eng = sys.engine || {};
+  const cfg = sys.config || {};
+  if (typeof eng.model === 'string' && eng.model.trim()) return eng.model.trim();
+  if (typeof cfg.model_path === 'string' && cfg.model_path.trim()) {
+    return cfg.model_path.trim().split(/[\\/]/).filter(Boolean).pop() || null;
+  }
+  return null;
+}
+
+// THE LAMP IS THE VERDICT. The card's lamp was static markup painted green by
+// the stylesheet, so an engine that never answered still wore a healthy lamp
+// beside the words "engine not answered". It is now written by the same verdict
+// the words come from.
+function setEngineLamp(kind) {
+  if (!el.ecDot) return;
+  el.ecDot.className = 'dot' + (kind === 'ok' ? '' : ' ' + kind);
+}
+
+// The light pipe on the engine panel means the route answered. It is not a
+// verdict and it is not decoration: no answer, no pipe.
+function setEngineCardAnswered(answered) {
+  if (el.engineCard) el.engineCard.dataset.answered = answered ? 'true' : 'false';
+}
+
 async function refreshEngine() {
   // No session, no probe: an unauthenticated GET would only paint a 401 in the
   // console and tell the operator nothing the state rail does not already say.
-  if (!S.csrf) { setEngine(false, 'NO SESSION'); return; }
+  if (!S.csrf) {
+    setEngine(false, 'NO SESSION');
+    // The card used to keep whatever it last painted, so a machine with no
+    // session could still name a model under a green lamp.
+    setEngineLamp('bad');
+    setEngineCardAnswered(false);
+    if (el.ecModel) el.ecModel.textContent = 'no session';
+    if (el.ecDetail) el.ecDetail.textContent = 'the daemon granted no session on this PC';
+    return;
+  }
   try {
-    const e = await api.engine();
-    const ready = e && e.ready === true;
-    setEngine(ready, ready ? "READY" : "NOT READY");
+    const res = await api.engine();
+    // The transport hands back { body, ms }; the projection IS the body.
+    // Binding the envelope made every field this card reads undefined, so it
+    // painted NOT READY / "no model loaded" / "build not observed" while a
+    // model was loaded and answering turns. The route always names its
+    // provider, so a body without one is not the projection - an unparseable
+    // answer or a bare error - and no verdict may be painted from it.
+    const e = res && res.body && typeof res.body === 'object' && typeof res.body.provider === 'string' ? res.body : null;
+    const answered = engineAnswered(e);
+    // A probe that aborts while a turn is live is a BUSY engine, not an absent
+    // one. The route says so; the card must not paint a working brain red.
+    const busy = Boolean(e && e.busy === true);
+    const staleAge = busy && typeof e.stale_age_ms === "number" ? Math.max(0, Math.round(e.stale_age_ms / 1000)) : null;
+    const ready = answered && e.ready === true;
+    setEngine(ready || busy, busy ? "BUSY" : !answered ? "UNREACHABLE" : ready ? "READY" : "NOT READY");
+    setEngineLamp(ready ? 'ok' : (busy || answered) ? 'warn' : 'bad');
+    setEngineCardAnswered(answered || busy);
     // The engine's own state decides between a RESTING orb and an ABSENT
     // one. A grey orb that claims to be idle is a lie; grey means "there is
     // no engine here". A live turn always outranks the resting state.
     S.engineReady = ready;
     resolveFace();
+    // Reading the name from the digest envelope made this card say "no model
+    // loaded" while a model was loaded and answering a turn.
+    const file = engineFile(e);
     if (el.ecModel) {
-      const ident = e && e.model_identity ? e.model_identity : null;
-      const name = ident && (ident.file_name || ident.name)
-        ? String(ident.file_name || ident.name)
-        : "no model loaded";
-      el.ecModel.textContent = name;
+      el.ecModel.textContent = file
+        ? (staleAge === null ? file : file + " - observed " + staleAge + " s ago")
+        : answered ? "no model loaded" : busy ? "engine busy - no reading yet" : "engine not answered";
     }
     if (el.ecDetail) {
-      const build = e && (e.build_id_observed || e.build_id_expected)
-        ? String(e.build_id_observed || e.build_id_expected)
-        : "build unavailable";
+      // A PIN IS NOT AN OBSERVATION. Falling back to build_id_expected made
+      // this line print the certified id whether the engine answered or not.
+      const observed = (answered || busy) && typeof e.build_id_observed === "string" && e.build_id_observed.trim().length > 0;
+      const build = busy
+        ? (observed ? String(e.build_id_observed) + " - observed " + (staleAge === null ? "?" : staleAge) + " s ago" : "build not observed")
+        : !answered ? "engine not answered" : observed ? String(e.build_id_observed) : "build not observed";
       const reason = e && e.reason ? String(e.reason) : "";
       el.ecDetail.textContent = reason ? build + " - " + reason : build;
     }
   } catch (e) {
     setEngine(false, "UNREACHABLE");
+    // A probe that threw left the card showing its last good reading, so the
+    // topbar said UNREACHABLE while the card still named a model and a build.
+    setEngineLamp('bad');
+    setEngineCardAnswered(false);
+    if (el.ecModel) el.ecModel.textContent = 'engine not answered';
+    if (el.ecDetail) el.ecDetail.textContent = 'the probe failed - no reading';
   }
 }
 

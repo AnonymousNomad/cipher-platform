@@ -38,6 +38,12 @@ const MISSION_ROOT = path.resolve(CIPHER_MISSION_ROOT);
 const MISSION_MIN_FREE_BYTES = Number(process.env.CIPHER_MISSION_MIN_FREE_BYTES || 1024 * 1024 * 1024);
 const active = new Map();
 
+// A local turn has no pid: it is stopped through its own controller. BOTH
+// local kinds must be listed here. MEASURED 2026-12-04: a seat run carries
+// kind 'local-seat', so a cancel() that only knew 'local-resident' reported
+// success, freed the admission slot and left the seat generating tokens.
+const LOCAL_CONTROLLER_KINDS = new Set(['local-resident', 'local-seat']);
+
 function now() { return new Date().toISOString(); }
 function ensureDir() { fs.mkdirSync(DIR, { recursive: true }); }
 function taskPath(id) { return path.join(DIR, `${id}.json`); }
@@ -361,6 +367,8 @@ export function localHelperTaskView(task) {
     updated_at: task.updated_at || null,
     completed_at: task.completed_at || null,
     dispatch_status: String(task.dispatch_status || 'UNKNOWN'),
+    seat: task.seat ? String(task.seat) : null,
+    job: task.job ? String(task.job) : null,
     project: typeof task.project_name === 'string' ? task.project_name : null,
     evidence_files: Array.isArray(task.project_evidence)
       ? task.project_evidence.slice(0, 3).map((file) => ({
@@ -476,12 +484,20 @@ async function startLocalDispatch(id, { context = '', readEvidence = null, runHe
   }
 
   const controller = new AbortController();
-  const run = { kind: 'local-resident', pid: null, child: null, model: null, model_policy: 'CURRENT_CERTIFIED_RESIDENT_MODEL', controller };
+  const seatRequested = Boolean(task.seat || task.job);
+  const run = {
+    kind: seatRequested ? 'local-seat' : 'local-resident',
+    pid: null,
+    child: null,
+    model: null,
+    model_policy: seatRequested ? 'NAMED_LOCAL_SEAT' : 'CURRENT_CERTIFIED_RESIDENT_MODEL',
+    controller,
+  };
   active.set(id, run);
   task.status = 'RUNNING';
-  task.dispatch_status = 'LOCAL_RESIDENT_CONTEXT_RUNNING';
+  task.dispatch_status = seatRequested ? 'LOCAL_SEAT_CONTEXT_RUNNING' : 'LOCAL_RESIDENT_CONTEXT_RUNNING';
   task.adapter = await adapterState(task.specialist?.id);
-  addHistory(task, 'LOCAL_CONTEXT_STARTED', { role: task.specialist?.id, tools: 'NONE' });
+  addHistory(task, 'LOCAL_CONTEXT_STARTED', { role: task.specialist?.id, tools: 'NONE', seat: task.seat || null, job: task.job || null });
   writeTask(task);
 
   try {
@@ -578,13 +594,21 @@ async function startLocalDispatch(id, { context = '', readEvidence = null, runHe
       };
       latest.engine = outcome.engine;
       latest.usage = outcome.timings;
+      // WHO ANSWERED, ON THE RECORD ITSELF. The task was created expecting the
+      // resident; when a seat served, the outcome's attribution is the truth
+      // and the created default is a false claim. MEASURED 2026-12-04: a seat
+      // turn left `attribution.shared_model: true` beside a verification block
+      // that said an independent model answered.
+      latest.attribution = { ...latest.attribution, ...(outcome.attribution || {}) };
       latest.verification = {
         result_received: Boolean(text.trim()),
         tool_calls: 0,
         tools_available: false,
         memory_write: false,
         attribution: outcome.attribution,
-        note: 'This is same-model advisory output in a fresh context. Cipher must independently verify any factual claim before acting.',
+        note: outcome.attribution?.independent_model === true
+          ? 'This is INDEPENDENT-MODEL advisory output from a separate local seat in a fresh context. It is not the resident model, and a different model agreeing is not proof. Cipher must independently verify any factual claim before acting.'
+          : 'This is same-model advisory output in a fresh context. Cipher must independently verify any factual claim before acting.',
       };
       addHistory(latest, 'LOCAL_ADVISORY_COMPLETED', { result_bytes: text.length, result_sha256: latest.result.sha256 });
     } else {
@@ -896,6 +920,8 @@ export async function create({
   context = '',
   evidence_paths: evidencePathsInput = undefined,
   delegations = [],
+  seat = null,
+  job = null,
 } = {}, { localHelperCapability = false, readEvidence = null, runHelper = runLocalHelper } = {}) {
   const body = String(objective || '').trim();
   if (!body) return { ok: false, error: 'OBJECTIVE_REQUIRED' };
@@ -915,6 +941,18 @@ export async function create({
   }
   if (localHelper && typeof context !== 'string') {
     return { ok: false, error: 'LOCAL_HELPER_CONTEXT_MUST_BE_TEXT' };
+  }
+  // A seat is a LOCAL engine endpoint on this machine. An external specialist
+  // has its own route and its own egress statement; naming a seat there would
+  // be a second, undeclared route.
+  if (!localHelper && (seat || job)) {
+    return { ok: false, error: 'SEAT_REQUIRES_LOCAL_HELPER' };
+  }
+  if (localHelper && seat != null && typeof seat !== 'string') {
+    return { ok: false, error: 'LOCAL_HELPER_SEAT_MUST_BE_TEXT' };
+  }
+  if (localHelper && job != null && typeof job !== 'string') {
+    return { ok: false, error: 'LOCAL_HELPER_JOB_MUST_BE_TEXT' };
   }
   if (!localHelper && typeof context === 'string' && context.length > 0) {
     return { ok: false, error: 'EXTERNAL_CONTEXT_REQUIRES_SEPARATE_DISCLOSURE' };
@@ -1031,6 +1069,10 @@ export async function create({
   if (localHelper) {
     task.project_name = root.project_name || null;
     task.evidence_paths = evidencePaths;
+    // The seat or job the operator named, recorded ON THE TASK so the receipt,
+    // the task view and the dispatch all read the same request.
+    task.seat = seat ? String(seat).trim() : null;
+    task.job = job ? String(job).trim() : null;
     task.context_bytes = Buffer.byteLength(context, 'utf8');
     task.context_sha256 = crypto.createHash('sha256').update(context).digest('hex');
   }
@@ -1063,6 +1105,8 @@ export async function createLocalHelper({
   evidence_paths: evidencePaths = undefined,
   acceptance_criteria: acceptance = [],
   constraints = [],
+  seat = null,
+  job = null,
 } = {}, { readEvidence = null, runHelper = runLocalHelper } = {}) {
   const selectedRole = String(role || '').trim();
   if (!isLocalHelper(selectedRole)) return { ok: false, error: 'LOCAL_HELPER_ROLE_UNAVAILABLE' };
@@ -1074,6 +1118,8 @@ export async function createLocalHelper({
     evidence_paths: evidencePaths,
     acceptance_criteria: acceptance,
     constraints,
+    seat,
+    job,
     permissions: {},
   }, { localHelperCapability: true, readEvidence, runHelper });
 }
@@ -1085,7 +1131,7 @@ export async function cancel(id, reason = 'operator_cancelled') {
     return { ok: true, task, note: 'terminal_state_unchanged' };
   }
   const running = active.get(id);
-  if (running?.kind === 'local-resident') running.controller?.abort(new Error('local helper cancelled'));
+  if (LOCAL_CONTROLLER_KINDS.has(running?.kind)) running.controller?.abort(new Error('local helper cancelled'));
   // THE CLAW IS STOPPED THROUGH ITS OWN CONTROLLER. It has no pid, so a
   // pid-only cancel would return "ok" and leave the loop running - and a run
   // that keeps going after a cancel is exactly how a cancelled task ends up

@@ -42,14 +42,29 @@ export function assertHttpAuthToolAccess(home, target) {
     if (!['ENOENT', 'ENOTDIR'].includes(error.code)) throw error;
   }
 }
-function privateDirectory(directory) {
+function privateDirectory(directory, execFileSyncImpl = execFileSync) {
   fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
   if (fs.lstatSync(directory).isSymbolicLink()) throw new Error('HTTP_AUTH_STORE_UNSAFE');
   if (process.platform === 'win32') {
     const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-    execFileSync(powershell, ['-NoProfile', '-NonInteractive', '-File',
-      fileURLToPath(new URL('./ps/protect-http-auth.ps1', import.meta.url)), '-Directory', directory],
-    { windowsHide: true, stdio: 'ignore', timeout: 10000 });
+    // MEASURED 2026-12-04: this hardening step is a PowerShell start, and under
+    // load it took 10.4 s - so the 10 s deadline killed it, ensureHttpToken
+    // threw HTTP_AUTH_STORE_UNAVAILABLE, and a daemon could not provision its
+    // own token at all. A deadline is not a proof that hardening failed: one
+    // retry with a longer deadline decides it.
+    let lastError = null;
+    for (const timeout of [20000, 60000]) {
+      try {
+        execFileSyncImpl(powershell, ['-NoProfile', '-NonInteractive', '-File',
+          fileURLToPath(new URL('./ps/protect-http-auth.ps1', import.meta.url)), '-Directory', directory],
+        { windowsHide: true, stdio: 'ignore', timeout });
+        lastError = null;
+        break;
+      } catch (e) {
+        lastError = e;
+      }
+    }
+    if (lastError) throw lastError;
   } else fs.chmodSync(directory, 0o700);
 }
 export function readHttpToken(home) {
@@ -60,10 +75,13 @@ export function readHttpToken(home) {
     return /^[a-f0-9]{64}$/.test(value) ? value : null;
   } catch { return null; }
 }
-export function ensureHttpToken(home) {
+// The hardening step is injectable so a test can produce the exact event - a
+// first attempt killed by its deadline, then a retry with a longer one -
+// without depending on how fast this machine starts PowerShell.
+export function ensureHttpToken(home, { execFileSyncImpl = execFileSync } = {}) {
   const file = httpTokenPath(home);
   try {
-    privateDirectory(path.dirname(file));
+    privateDirectory(path.dirname(file), execFileSyncImpl);
     if (!fs.existsSync(file)) {
       try { fs.writeFileSync(file, crypto.randomBytes(32).toString('hex'), { flag: 'wx', mode: 0o600 }); }
       catch (e) { if (e.code !== 'EEXIST') throw e; }

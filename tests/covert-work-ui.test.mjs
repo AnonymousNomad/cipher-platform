@@ -97,3 +97,47 @@ test('CHAT source: recovery token handlers are gone; honest no-session panel rem
   assert.ok(html.includes('failure state'));
   assert.ok(script.includes('showPair()'));
 });
+
+test('CHAT source: the engine card never prints a pin as an observation, nor a digest envelope as a filename', () => {
+  const script = fs.readFileSync(new URL('../src/ui/desktop/app.js', import.meta.url), 'utf8');
+  // A pin is not an observation. The card used to fall back to the expected
+  // build id, so it printed the certified id whether the engine answered or not.
+  assert.equal(script.includes('e.build_id_expected'), false, 'the card must not fall back to the expected build id');
+  // model_identity is a digest envelope, never a filename holder.
+  assert.equal(script.includes('e.model_identity'), false, 'the card must not read the digest envelope');
+  assert.equal(script.includes('ident.file_name'), false, 'the card must not read a filename from the envelope');
+  assert.equal(script.includes('ident.name'), false, 'the card must not read a name from the envelope');
+  // The readings now come from the observed engine state, under the same law
+  // the command centre applies to the same route.
+  assert.ok(script.includes('function engineAnswered('), 'an answered/not-answered predicate must exist');
+  assert.ok(script.includes('function engineFile('), 'the loaded file must be read from the engine projection');
+  assert.ok(script.includes('engineFile(e)'), 'the card must use the observed file');
+  assert.ok(script.includes('!answered ? "UNREACHABLE"'), 'an engine that did not answer is UNREACHABLE, not NOT READY');
+  assert.ok(script.includes('"build not observed"'), 'an unobserved build must be reported, not invented');
+  assert.ok(script.includes('"engine not answered"'), 'an absent engine must be named');
+  assert.ok(script.includes('engine.reachable === false'), 'a probe that reports unreachable is not an answered engine');
+});
+
+test('BUSY ENGINE: a probe that aborts during a live turn is busy, not absent', () => {
+  const client = fs.readFileSync(new URL('../src/engine/covert-client.mjs', import.meta.url), 'utf8');
+  const provider = fs.readFileSync(new URL('../src/engine/provider.mjs', import.meta.url), 'utf8');
+  const server = fs.readFileSync(new URL('../src/server.mjs', import.meta.url), 'utf8');
+  const script = fs.readFileSync(new URL('../src/ui/desktop/app.js', import.meta.url), 'utf8');
+  // The client must classify a deadline, not hand back an opaque string.
+  assert.ok(client.includes('timed_out'), 'a probe deadline must be classified at the transport');
+  assert.ok(client.includes('probe_timeout'), 'health must report whether the probe timed out');
+  assert.ok(client.includes("'PROBE_TIMEOUT'"), 'a timed-out probe must be named');
+  // The projection must be TOLD a turn is live, and must keep the last real
+  // observation instead of erasing it.
+  assert.ok(provider.includes('options.turnLive === true'), 'the projection must accept turn liveness');
+  assert.ok(provider.includes('ENGINE_BUSY_PROBE_TIMEOUT'), 'a busy probe must have its own reason');
+  assert.ok(provider.includes('stale_age_ms'), 'a stale reading must carry its age');
+  assert.ok(provider.includes('evaluated'), 'nothing evaluated must be stated, not implied');
+  assert.ok(provider.includes('lastObserved'), 'the last real observation must be retained');
+  assert.ok(server.includes('providerHealth({ turnLive: turn.live === true })'), 'the route must pass turn liveness');
+  // The card must paint a working brain as BUSY, and must never let a turn
+  // mark repaint the engine line.
+  assert.ok(script.includes('e.busy === true'), 'the card must read the busy verdict');
+  assert.ok(script.includes('"BUSY"'), 'the card must have a BUSY badge');
+  assert.equal(script.includes('el.ecDetail.textContent = String(m.build)'), false, 'the turn mark must not repaint the engine line');
+});

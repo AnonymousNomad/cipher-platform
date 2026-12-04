@@ -35,9 +35,22 @@ export async function providerChat(opts = {}) {
   return covertClient.chat(opts);
 }
 
-export async function providerHealth() {
+// The last system body the engine actually returned. A probe that aborts while
+// a turn is live must not ERASE what was observed a moment ago - it must report
+// it as stale, with its age. Erasing it is how a card that had a model loaded
+// came to say "no model loaded" while that model was answering a turn.
+let lastObserved = null;
+
+export async function providerHealth(options = {}) {
   const h = await covertClient.health();
-  const system = h.system || {};
+  const turnLive = options.turnLive === true;
+  // A probe that aborts on a live turn is a BUSY engine, not an absent one.
+  const busy = turnLive && h.reachable !== true && h.probe_timeout === true;
+  const staleAgeMs = busy && lastObserved ? Date.now() - lastObserved.at_ms : null;
+  const system = h.system || (busy && lastObserved ? lastObserved.system : {}) || {};
+  if (h.reachable === true && h.system) {
+    lastObserved = { at_ms: Date.now(), system: h.system };
+  }
   const engine = system.engine || {};
   const device = system.execution?.device || {};
   const backendPolicy = device.backend_policy || null;
@@ -56,10 +69,15 @@ export async function providerHealth() {
   const providerObserved = serviceObserved || inferenceOwner || 'covert-engine';
   const identityMismatch = Boolean(buildIdObserved) && buildIdObserved !== CERTIFIED_BUILD_ID;
   const ready = Boolean(h.reachable && loaded && (phase === 'READY' || phase === 'ACTIVE'));
-  const reason = identityMismatch
-    ? 'BUILD_ID_MISMATCH'
-    : !h.reachable
-    ? h.reason || 'UNREACHABLE'
+  // A busy probe evaluates NOTHING, so it outranks every verdict - including a
+  // mismatch read from the stale observation. Reporting a verdict that was
+  // never evaluated is exactly the failure this projection exists to prevent.
+  const reason = busy
+    ? 'ENGINE_BUSY_PROBE_TIMEOUT'
+    : identityMismatch
+      ? 'BUILD_ID_MISMATCH'
+      : !h.reachable
+      ? h.reason || 'UNREACHABLE'
     : !loaded
       ? 'MODEL_NOT_LOADED'
       : phase && phase !== 'READY' && phase !== 'ACTIVE'
@@ -76,6 +94,13 @@ export async function providerHealth() {
     build_id_expected: CERTIFIED_BUILD_ID,
     identity_mismatch: identityMismatch,
     ready,
+    // On a busy probe NOTHING was evaluated: ready/certified are false because
+    // the engine did not answer in time, NOT because it failed. evaluated says
+    // which, so a reader never has to guess.
+    evaluated: !busy,
+    busy,
+    stale: staleAgeMs !== null,
+    stale_age_ms: staleAgeMs,
     certified: ready && !identityMismatch,
     reason,
     // Backend/build lineage is not the model identity. Never label this as
@@ -91,9 +116,9 @@ export async function providerHealth() {
     model_identity: modelIdentity && modelIdentity.status !== 'UNKNOWN'
       ? {
         ...modelIdentity,
-        sha256_observed: h?.system?.engine?.model_sha256
+        sha256_observed: system?.engine?.model_sha256
           || h?.model_sha256_observed
-          || h?.system?.engine?.model?.model_sha256
+          || system?.engine?.model?.model_sha256
           || null,
         sha256_expected: h?.model_sha256_expected || null,
       }

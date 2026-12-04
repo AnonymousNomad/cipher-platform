@@ -235,15 +235,25 @@ test('R4a: a second daemon for the same home attaches instead of colliding', asy
 
   // 1. The first daemon owns the port.
   first = startDaemon({ home, port, enginePort: engine.port });
+  // The token appears only after the daemon has hardened its auth directory,
+  // and that hardening is a PowerShell start. MEASURED 2026-12-04: under a
+  // loaded machine it took 10.4 s, so a fixed 8 s wait expired while the
+  // daemon was still working and the test failed on the machine, not on the
+  // product. The property is "the daemon provisions its token before it
+  // serves" - not how fast a loaded machine starts PowerShell - so the wait is
+  // bounded by an explicit budget and says what it waited for.
+  const tokenWaitMs = 120000;
+  const tokenStarted = Date.now();
   let token = null;
-  const tokenDeadline = Date.now() + 8000;
-  while (!token && Date.now() < tokenDeadline) {
+  while (!token && Date.now() - tokenStarted < tokenWaitMs) {
     token = readHttpToken(home);
     if (!token) await sleep(50);
   }
-  assert.ok(token, 'the first daemon must provision its protected HTTP token');
-  const status = await statusOf(port, token);
-  assert.ok(status, 'the first daemon must serve /api/status');
+  const tokenElapsedMs = Date.now() - tokenStarted;
+  t.diagnostic(`the first daemon provisioned its HTTP token after ${tokenElapsedMs} ms (budget ${tokenWaitMs} ms)`);
+  assert.ok(token, `the first daemon must provision its protected HTTP token within ${tokenWaitMs} ms (waited ${tokenElapsedMs} ms); daemon output:\n${first.output()}`);
+  const status = await statusOf(port, token, 30000);
+  assert.ok(status, `the first daemon must serve /api/status; daemon output:\n${first.output()}`);
   assert.equal(String(status.home).toLowerCase(), home.toLowerCase());
 
   await sleep(400);

@@ -32,6 +32,7 @@
 export const FAILURE_CLASSES = [
   'TURN_DEADLINE_EXCEEDED',
   'ENGINE_UNAVAILABLE',
+  'ENGINE_BUSY',
   'TOOL_PROTOCOL_ERROR',
   'TOOL_CALL_LIMIT',
   'TURN_STEP_BUDGET_EXHAUSTED',
@@ -85,6 +86,12 @@ const LIMIT_CLASSES = new Set([
   'TURN_STEP_BUDGET_EXHAUSTED',
   'TOOL_ARGS_TOO_LARGE',
   'ENGINE_UNAVAILABLE',
+  // A busy engine is the same event for grading: the engine was present and
+  // refused because it was serving another turn, so the task was never
+  // attempted. MEASURED 2026-12-04: 9 of 12 concurrent turns were refused
+  // with HTTP 503 ENGINE_BUSY in ~100 ms. Grading it as a dead end would
+  // report an environmental wait as an orchestration defect.
+  'ENGINE_BUSY',
 ]);
 const GOVERNANCE_CLASSES = new Set(['AUTHORITY_REQUIRED', 'TOOL_PROTOCOL_ERROR']);
 
@@ -200,6 +207,7 @@ export function classifyOutcome(turn = {}, opts = {}) {
   if (failureKind && LIMIT_CLASSES.has(failureKind)) {
     reasons.push(`resource limit: ${failureKind}`);
     if (failureKind === 'ENGINE_UNAVAILABLE') reasons.push('the engine was unavailable — the task was never attempted');
+    if (failureKind === 'ENGINE_BUSY') reasons.push('the engine was busy answering another turn — the task was never attempted');
     return { outcome: 'limit_exceeded', reasons };
   }
 

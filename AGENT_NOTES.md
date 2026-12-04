@@ -10,6 +10,428 @@ packet at `E:\covert-engine-north-mini-code\records\CIPHER_PROJECT_INIT.md`.
 > the live evidence, and the boot recipe. Read it before touching anything.
 
 
+## STATUS 2026-12-04 22:12Z (THE OPERATOR CAN NOW CHOOSE WHICH LOCAL MODEL ANSWERS A DELEGATED TURN)
+
+- **The last gap in the "team of local models" ask is closed on the surface.** The Missions
+  local-helper form built its payload without seat or job, so no surface let a person choose.
+  There is now one control, "Which model answers": the resident by default, "best seat for a
+  kind of work" (job), or a specific sidecar seat. Unconfigured seats are offered disabled with
+  the reason; the production seat is never offered as a seat; the note says a seat's engine must
+  already be running and that Cipher never substitutes another model.
+- **Test first, watched fail.** 11 tests failed on a missing module, then 10 passed with the two
+  wiring tests still red, then 12/12. One expectation of mine was wrong before implementation
+  (an attribute is emitted by the module, not by deck.js) and was corrected, not worked around.
+  Regression subset: 11 files, 123 tests, 0 fail.
+- **Proven through the product's own entry point: PASS_SEAT_CONTROL, 40 checks, 40 true.** The
+  deck was opened by the real /delegate command; a seat-named turn posted seat only and a
+  job-routed turn posted job only; both COMPLETE on distill-cpu with the card reading "Answered
+  by Cipher Forge distill (CPU sidecar)" and attribution independent_model true. Node-side
+  requests were 7, all to the seat this proof started; 158 browser requests, all loopback;
+  production pids unchanged; the seat was started and stopped by the product's own launcher.
+- **Five defects in my instrument, each corrected before the verdict** - the first-run
+  commissioning dialog blocking every click; two checks passing vacuously over an empty option
+  list; reading the previous turn's card instead of the new one (a probe "settled" in 624 ms);
+  a forced disabled option that clicked submit and posted a default resident turn the proof never
+  intended; and a credential check that assumed every turn posts.
+- **A useful accident:** that unintended default turn FAILED with LOCAL_ENGINE_NOT_CERTIFIED
+  while the resident port was held - no seat was substituted, which is the law, measured.
+- **MEASURED GAP, decision is the operator's:** the shipped desktop app (src/ui/desktop) has no
+  delegation surface at all. The control lives on the deck, where delegation already lives; the
+  desktop RUN surface is owner-accepted and was not edited.
+- **Not proven:** the default resident choice was not driven end to end; one seat only
+  (distill-cpu, CPU); a seat still cannot be started or stopped from the product, so a seat
+  option only works when its engine is already running; no owner visual acceptance; no commit.
+- **Changed:** new src/ui/local-helper-routing.js (5,371 bytes), src/ui/deck.js +12/-1, new
+  tests/local-helper-seat-control.test.mjs (7,864 bytes), new scripts/prove-seat-control.mjs
+  (29,425 bytes). Nothing staged, nothing committed.
+- Artifact `artifacts/seat-control-2026-12-04T22-10-34-599Z/report.json`, 23,464 bytes,
+  SHA-256 `3688D8E6...`, scanned: 0 64-hex values. MODEL lease `7667eac8` RELEASED 22:12:35Z.
+- Record: `docs/audit/2026-12-04-seat-control-surface.md`.
+## STATUS 2026-12-04 21:52Z (THE DELEGATION LANE ANSWERS OVER ITS OWN HTTP ROUTES, AND A SEAT NAMES ITSELF IN THE RECEIPT)
+
+- **`POST /api/delegation/local` had never been driven.** It existed in `src/server.mjs`; the seat
+  proofs called `runLocalHelper` directly. It is now driven over real HTTP through the product's own
+  operator session: **38 checks, 38 true, `PASS_DELEGATION_HTTP`**, zero failed.
+- **Both selectors work and both refusals fire.** Naming the seat and naming the job `sidecar` each
+  produced a COMPLETE task served by `distill-cpu` with `independent_model: true`,
+  `shared_model: false`, the certified build id and a written receipt. An unknown seat is refused
+  `LOCAL_HELPER_SEAT_UNKNOWN` and the running seat is NOT substituted; naming both a seat and a job
+  is refused `LOCAL_HELPER_SEAT_AND_JOB_BOTH_NAMED`; a POST without the operator's `approved` flag
+  is 403 `OPERATOR_CONFIRMATION_REQUIRED`.
+- **A job-routed task leaves `task.seat` null BY DESIGN.** `create()` writes `task.seat` only when a
+  seat is NAMED; the answering seat is in `engine.seat` and in the verification attribution. My
+  first expectation asserted the wrong field; the check now reads both and two attribution checks
+  were ADDED rather than removed.
+- **Four defects in the instrument, all mine, each corrected before the verdict.** No session
+  handshake (every POST was `403 CSRF_REQUIRED` - the shipped surfaces send `X-Cipher-CSRF` from
+  `GET /api/session`); two refusal probes missing `acceptance_criteria`; the wrong field above; and a
+  credential-path regex so broad it flagged `_TOKEN_FILE` inside an unconfigured seat's instruction
+  string. `seatProjection()` was measured directly and carries no digest and no token path, exactly
+  as its own comment claims. **No product source was changed.**
+- **Isolation measured, not asserted.** Node-side requests: exactly two origins, both the seat this
+  proof started on 8794. Zero external requests. Production pids unchanged (8741 -> 11208,
+  8788 -> 2336). The seat was started and stopped by the product's own launcher (ready 3,150 ms,
+  stop `OWNER_RECORD_VERIFIED`, port released). The scratch daemon's resident port was held by the
+  script's own socket, so the supervisor could only refuse - no resident engine was spawned.
+- **Artifact** `artifacts/delegation-http-2026-12-04T21-50-25-179Z/report.json`, 20,394 bytes,
+  SHA-256 `A221C620...`, scanned: **0** 64-hex values. MODEL lease `d668a871` taken 21:37:44Z,
+  RELEASED 21:51:52Z.
+- **Not proven:** production was never contacted; one seat only (`distill-cpu`, CPU); the seat
+  launcher is still not exposed over HTTP; cancelling a RUNNING helper turn over HTTP; no visual
+  acceptance; no commit.
+- Record: `docs/audit/2026-12-04-delegation-http-route.md`.
+## STATUS 2026-12-04 18:42Z (STORAGE MEASURED, E: AND L: ARE ONE FAILING DISK, AND THE MoE MODEL IS ALREADY ON DISK)
+
+- **Bounded E: read measured, and it does not explain the slow loads.** 512 MiB in 8 MiB chunks,
+  two named unloaded model files, 0 errors, 0 stalls over 1 s: 65.4 MB/s on the 6.09 GB Gemma-4-12B
+  Q3_K_M and 101.8 MB/s on the 3.01 GB Qwen3.5-4B Q4_K_M. Sequential read of the 5.34 GB resident at
+  that rate is 52-82 s, against a measured 9.4-118 minute start-to-ready. **The cause is still not
+  established.**
+- **E: and L: are the same physical disk.** The Seagate ST1000LX015-1U7172 (931.51 GB) holds E:
+  (818.5 GB) and L: (113.01 GB) as its only two partitions; the Kingston NVMe (119.24 GB) holds C:
+  plus the system and recovery partitions. There is no second copy of anything on E: or L: on this
+  machine. A `NomadicLabs-DR` directory exists on L: - on the same failing disk.
+- **`Get-Volume` "Healthy" is not trustworthy here.** 407 `disk` Id 7 bad-block errors on
+  `\Device\Harddisk0\DR0` between 2026-11-28 08:25:13 and 2026-12-03 13:01:31, plus one Ntfs Id 55
+  error and two Ntfs Id 98 entries. Harddisk0 is the Seagate. Shadow copy storage is small (C: 0 B,
+  L: 509 MB, E: 589 MB) and does not account for the space a file walk cannot see.
+- **The MoE model is already on disk, and its header is read.**
+  `E:\models-battery\gemma-4-26B-A4B-it-UD-Q3_K_XL.gguf`, 12.02 GB: arch gemma4, 128 experts, 8 used
+  per token, 30 blocks, context 262144, Apache-2.0, with fused `ffn_gate_up_exps` and
+  `ffn_down_exps` tensors and a separate `ffn_gate_inp` router. The pattern
+  `.*ffn_(gate|up|down|gate_up)_exps.*` matches the two expert tensors and excludes the router.
+  **No download is needed for the MoE lane**, and the family gate already admits gemma4.
+- **The blocker is still RAM.** 12.02 GB against 2,944 MB available and 71 % commit. The model has
+  not been loaded, run or qualified; only its header was read.
+- **Inventory**: the storage inventory the operator asked for is reported in chat. At the time of
+  writing, E: had 64.08 GB of 788.17 GB used measured in pass 1 and 105.83 GB over 38 further
+  directories in pass 2; L: 41 GB of 98.32 GB; C: 74 GB of 110.86 GB. The remainder is unmeasured,
+  not accounted for. No deletion, no download, no model swap, no restart, no commit.
+- Record: `docs/design/2026-12-04-moe-gpu-cpu-offload.md` section 9.
+
+## STATUS 2026-12-04 16:52Z (MOE GPU/CPU OFFLOADING: THE CERTIFIED RUNTIME CAN ALREADY DO IT, THE MACHINE CANNOT HOST IT TONIGHT, AND THE PRIZE IS A QUALITY TIER)
+
+- **The certified engine can place expert weights on the host today.** `covert-engine.exe` has no
+  `--n-cpu-moe`, but its `--cpu-tensor` IS llama.cpp's buffer-type override with **patterns** (its own
+  strings: "patterns exceed the ... slots llama.cpp reports", "the resolved buffer type is ..., not the
+  CPU"), and `llama.dll` carries the expert tensor names (`ffn_gate_exps`, `ffn_up_exps`,
+  `ffn_down_exps`, `ffn_*_shexp`, `exp_probs_b`) and the MoE architectures (cohere2moe, lfm2moe, deepseek2,
+  olmoe, qwen3moe, gpt-oss/openai_moe, llama4, arctic, dbrx, granite, ernie, hunyuan). One pattern
+  `.*ffn_(gate|up|down|gate_up)_exps.*` pins every routed expert in a single override slot.
+- **The machine cannot host a competitive MoE tonight.** 2,944 MB RAM available, 2,130 MiB VRAM free,
+  commit at 71 % with 4,976 MB of pagefile in use, and a 5.34 GB resident whose own start-to-ready time is
+  9.4 minutes at best (latest 612,067 ms) on a degraded E:. The engine's admission gate charges the
+  host-resident part against free RAM, so a 12 GB MoE would be refused outright.
+- **Sourced ceiling and prize.** About 14 tok/s by bandwidth for a 30B-A3B MoE with experts in RAM
+  (1.86 GB/token over about 25 GB/s); the only all-experts-on-CPU measurement for a 20B MoE is 6.8 tok/s
+  (7x penalty). Quality is the reason: gpt-oss-20b SWE-bench Verified 53.2 / 60.7; Qwen3-30B-A3B about
+  equal to Qwen3-32B on base evaluations. The 7B-class MoEs are not worth a lane.
+- **Design**: two tiers - dense on GPU for interactive work (unchanged), ONE MoE lane for quality as a
+  **resident swap, not a sidecar seat** (12 GB cannot sit beside a resident on 16 GB). Order of work:
+  storage, RAM, product family gate plus a measured placement, then the model. No engine change is
+  required for expert offload; KV-cache types, `--mlock` / `--no-mmap` and `--fit` are worth certifying
+  later.
+- **Not proven**: no partial-offload measurement exists for a 6-8 GB VRAM + 16-32 GB DDR4 laptop; the
+  8750H's CPU matvec throughput is unmeasured; the wrapper's pattern matcher has not been run with an
+  expert pattern; three model sizes and one licence field unverified. No download, swap, rebuild or
+  repair; no commit.
+- Record: `docs/design/2026-12-04-moe-gpu-cpu-offload.md`.
+
+## STATUS 2026-12-04 16:38Z (BOTH LOAD-SENSITIVE FAILURES ARE EXPLAINED AND FIXED: A BUSY ENGINE IS NO LONGER AN ABSENT ENGINE, AND THE FULL SUITE IS GREEN ON THE FINISHED TREE)
+
+- **Both causes are established.** My own first hypothesis was wrong: the gate's `/v1/system` probe was not
+  the problem (165 probes, 0 failures, slowest 1,499 ms). The engine answers one turn at a time and refuses
+  the rest with `ENGINE_BUSY` HTTP 503 in about 100 ms (probe 2: 9 of 12 chat calls refused while 32/32
+  system probes, 32/32 models probes and 12/12 gate checks were fine), and the goal loop filed that under
+  "the engine is not available". Separately the gate's port-owner lookup - a PowerShell process - took
+  28,086 ms under load and returned nothing, and the daemon's token provisioning failed once after
+  10,361 ms (`HTTP_AUTH_STORE_UNAVAILABLE`).
+- **The product now classifies instead of guessing.** `src/engine/certified-gate.mjs` asks `netstat.exe`
+  first and answers which event happened (`PROBE_TIMEOUT`, `LISTENER_LOOKUP_INCOMPLETE`, both carrying
+  `identity_check_incomplete: true`); `certified` is still false on every new path and the live binary is
+  still hashed. `src/resident.mjs` has `isEngineBusy` and the `ENGINE_BUSY` kind; `src/router.mjs` tells
+  the operator the identity check did not finish; `src/goals.mjs` says what the goal waited for;
+  `src/http-credential.mjs` has a second deadline; `tests/acceptance/outcome.mjs` grades a busy engine as a
+  limit, not a dead end (this changes `grader.checks_sha256`).
+- **19 new tests, each proved RED before GREEN**: `tests/certified-gate-classification.test.mjs` 12 (9 failed
+  before), `tests/failure-handling.test.mjs` +4 (3 failed before), `tests/http-credential-hardening.test.mjs`
+  2 (0 passed before), `tests/acceptance/task-completion.contract.test.mjs` +1 (`dead_end` before).
+- **Two test corrections, both specification corrections with added invariants**: boot-guard R4a's token
+  wait is condition-based (120 s budget, elapsed time in a diagnostic); L3 S8's claim is about real attempts,
+  and wait states are held to their own invariants and reported in a diagnostic.
+- **Full suite on the finished tree: 833 tests, 828 pass, 0 fail, 5 skipped, 213,171 ms, exit 0.** The whole
+  stream was re-read; there is no `not ok` line. Diagnostics: token after 2,949 ms; wait states 0. The
+  13:20Z entry's "neither cause is established" is now resolved; nothing was weakened.
+- **Live**: the new gate against the real engine returns `CERTIFIED` in 815 ms (owner 2336 from the OS
+  table, certified artifact path) and `LISTENER_UNRESOLVED` with `identity_check_incomplete: false` against
+  an unused port.
+- **Not proven**: production (pid 11208) still runs the pre-change code - nothing was restarted;
+  determinism under heavier contention is unmeasured (probe 1: two of four children never reached the
+  engine); the `incomplete` branch is hermetic only; no acceptance re-grade under the new classifier; no
+  commit (Git index empty).
+- Record: `docs/audit/2026-12-04-engine-identity-classification.md`.
+
+## STATUS 2026-12-04 13:20Z (THE PRODUCT NOW STARTS AND STOPS A SEAT ITSELF, PROVEN LIVE; AND A SEAT THAT CANNOT NAME ITS BYTES IS NO LONGER SERVED)
+
+- **The seat launcher exists.** `src/engine/seat-launcher.mjs` starts and stops ONE sidecar seat on
+  demand: certified artifact only, never the resident, never the production port or token, the
+  engine's working directory inside the seat's own state directory, an ownership record plus the
+  supervisor's re-verified identity, and a failed start cleans up the child it spawned. No timer, no
+  auto-start, no retry loop. The argv is the measured placement, reproduced exactly.
+- **Proven live.** `scripts/prove-seat-launcher.mjs` -> `PASS_SEAT_LAUNCHER`, 16/16 checks: seat
+  `distill-cpu` on 8793, ready 15,455 ms, a real 316-character turn in 22,997 ms through the
+  product's own delegation path, stopped in 1,450 ms; port released, record cleared, seat no longer
+  addressable, a second stop refused, production pids unchanged.
+- **23 hermetic tests** (`tests/seat-launcher.test.mjs`, 23/23) cover every refusal and the whole
+  start/stop flow with injected doubles - no engine, no network, no process.
+- **Defect closed: a seat that could not name its bytes was still served.** `seatChat` and
+  `runLocalHelper` refused only `matches === false`, so an engine reporting NO digest
+  (`matches: null`) was served - contradicting their own comment that null means UNKNOWN. Both now
+  refuse `SEAT_MODEL_IDENTITY_UNPROVEN` for a SIDECAR seat; production keeps its own path.
+  `tests/seat-identity-gate.test.mjs` 6/6. The first version of its positive cases passed vacuously
+  (`chatB5` returns `INVALID_MESSAGES` before any request) and the fixture was corrected.
+- **Full suite on the final state: 814 tests, 808 pass, 1 fail, 5 skipped** - all 29 new tests pass.
+  The failures are in pre-existing tests and are not the same one every run: `l3-goal-recovery.test.mjs`
+  L3 S8 (a LIVE-resident test; attempts `[1,1,1,1,1,2]` instead of `[1,2]`) in the 808-test runs, and
+  `boot-guard.test.mjs` R4a (spawns a daemon; "the first daemon must provision its protected HTTP
+  token") in the final 814-test run. Both pass alone (3/3 in 72.7 s; 7/7 in 21.6 s), L3 S8 passes
+  beside the four seat files (65/65), and the suite is green with the launcher test file excluded
+  (785/780/0/5, exit 0). **Neither cause is established and nothing was weakened.**
+- **Not proven:** no HTTP route, no workstation capability and no UI control for start/stop; no
+  auto-start; the stop path was proven live once; only `distill-cpu` was started; no commit.
+- Record: `docs/audit/2026-12-04-seat-launcher.md`.
+## STATUS 2026-12-04 12:40Z (THE BROKER SEAT THREADING IS TESTED, AND THE TESTS FOUND AND FIXED THREE DEFECTS IN LAST NIGHT'S SEAT WIRING)
+
+- **The gap is closed.** `tests/seat-delegation-broker.test.mjs` - 7 hermetic tests - proves a
+  named seat or job reaches the task record, the dispatch, the model call, the history and the
+  task view, and that every refusal still refuses (`SEAT_REQUIRES_LOCAL_HELPER`,
+  `LOCAL_HELPER_SEAT_MUST_BE_TEXT`, `LOCAL_HELPER_JOB_MUST_BE_TEXT`).
+- **Defect 1: a cancelled seat turn kept generating.** `cancel()` aborted only a
+  `local-resident` run; a seat run is `local-seat`, so a cancel reported success, freed the
+  admission slot and left the seat producing tokens - and `cancelAll('cipher_shutdown')` had
+  the same hole. Fixed with `LOCAL_CONTROLLER_KINDS`; both local kinds are now aborted.
+- **Defect 2: a live seat owner was reported as an unproven process.** The continuity
+  projection knew only `local-resident`, so a running seat turn read as
+  `LIVE_PROCESS_OWNER_NOT_PROVEN`. Fixed: `ownerKind: 'LOCAL_SEAT'` and its own matched
+  reason and fail-closed codes; every resident code string is unchanged.
+- **Defect 3: the task record contradicted itself.** A seat turn left
+  `attribution.shared_model: true` on the task beside a verification block saying an
+  independent model had answered. Fixed: the outcome's attribution is merged onto the task.
+- **Each defect was proven by a failing test before the fix** (7 tests, 3 pass, 4 fail), then
+  fixed (7 pass). Full suite from the repo root: **785 tests, 780 pass, 0 fail, 5 skipped,
+  exit 0** (was 778/773/0/5 - the seven new tests are the whole delta).
+- **Not proven:** no seat ran live tonight, so a real cancel of a real seat turn has not been
+  observed; `POST /api/delegation/local` is still unexercised; nothing in the product starts a
+  seat engine; no commit (Git index empty).
+- Record: `docs/audit/2026-12-04-seat-delegation-broker.md`.
+
+## STATUS 2026-12-04 12:35Z (A SEAT CAN NOW SERVE A DELEGATION TURN AND IT IS PROVEN LIVE; THE VISION SEAM IS BUILT, TESTED AND REFUSES SAFELY ON THE CERTIFIED RUNTIME)
+
+- **The seat team is no longer only a document.** A named seat - or a named job the
+  product's own router resolves - may serve a **local-helper delegation turn**: bounded,
+  tool-free, fresh context, with lineage. The operator asks Cipher; Cipher delegates; a
+  seat may serve it. `src/delegation/local-helper.mjs`, `src/delegation/broker.mjs`,
+  `src/workstation/index.mjs`, `src/server.mjs` (plus a read-only `GET /api/seats`) and
+  `src/models/seats.mjs` (`seatProjection`).
+- **The chat face was deliberately not touched.** `design-instrument-chat.css` records
+  that the model selector is not on 01 CHAT and that not even a disabled one is drawn; a
+  seat control would look and behave like it, and in production no seat endpoint is
+  configured, so it would also be a control that cannot act. The resident turn path is
+  byte-identical: with no seat named, every path is the one it was.
+- **A seat is admitted by its own identity gate, never by the resident's.** The registry
+  pin is compared with the digest the seat's own engine reports, and a mismatch is refused
+  before any chat request. Seven refusals exist and none of them falls back to the
+  resident - a silent fallback would misreport who answered.
+- **Verified.** 11 new hermetic contract tests, 11 pass, every request origin asserted so
+  no test can reach 8741 or 8788. Full suite on the final source: **778 tests, 773 pass,
+  0 fail, 5 skipped, exit 0, 220,995 ms** (was 767/762/0/5). Live proof on the CERTIFIED
+  engine, seat `distill-cpu` on 8793: ready in 25.7 s, identity matched the pin, a named
+  turn answered 316 chars in 24.5 s with `independent_model: true` and zero tool calls, a
+  job-routed turn picked the same seat, an unknown seat was refused in 0 ms, `/api/seats`
+  answered 200 with no digest, and every request origin was the seat's own port.
+  Verdict `PASS_SEAT_DELEGATION`. Ports 8741 (pid 11208) and 8788 (pid 2336) unchanged;
+  8793 closed afterwards.
+- **What it does not prove.** The HTTP route `POST /api/delegation/local` was not driven
+  end to end (it needs an operator session; the live proof drove `runLocalHelper`, the
+  product's own path, directly). Only the CPU sidecar seat ran tonight. Nothing in the
+  product starts or stops an engine. No seat is an agent brain, and the coding seat still
+  cannot lead anything because of its empty reply.
+- **The vision seam is implemented, tested and safe - and it refuses on the certified
+  runtime by design.** `crates/covert-engine-runtime/src/mtmd.rs` (new) binds the
+  projector only when `--mmproj` is passed; the params block is opaque, oversized and
+  filled from the library's own defaults, and the three fields the engine sets are written
+  only after a signature gate accepts them. On the certified `mtmd.dll` the gate refused:
+  `MTMD_ABI_MISMATCH: default byte at offset 1 is 26, not a bool`. The certified library is
+  llama.cpp b11946; the pinned `third_party/llama.cpp` is an older generation, proven by
+  the engine's own production params mirrors. No b11946 header exists on this machine and
+  no download is authorised. `cargo test -p covert-engine-runtime`: **60 passed, 0 failed,
+  1 ignored, exit 0**. The no-mmproj path was A/B'd against the certified binary and is
+  measured unchanged.
+- **Vision capability is nonetheless proven, blind.** Using the self-consistent b11960
+  pair (`E:\llama-bench\b11960-vulkan\llama-mtmd-cli.exe`, which reads its own headers) on
+  a synthetic ground-truth image the prompt never described, LFM3-Omni-2B reported the red
+  field, the blue disc, the yellow band AND the red strip below it. The engine seam stays
+  honest: `/v1/system` publishes `vision.input: false` because no media chat path exists.
+- **Operational finding.** Even with `--device cpu`, llama.cpp still initialises Vulkan and
+  reserved a 721.08 MiB compute buffer on the GTX 1060. CPU-only runs are not VRAM-free.
+- **Open for the operator:** how to unblock in-process vision on the certified runtime
+  (authorise a b11946 `mtmd.h` download, or rebuild the runtime library from a llama.cpp
+  whose headers this machine holds - which changes what the runtime is and needs
+  recertification); whether a seat control belongs on the WORK surface rather than the
+  chat face; the GLM-4 parts; the North metadata-only question; and the truncated
+  WhiteRabbitNeo file. No commit was made.
+
+## STATUS 2026-12-04 11:38Z (R7 ENGINE SOURCE TRANSFERRED TO MINIMAX AND VERIFIED; MOE AND VISION ARE ENGINE-GATE WORK, NOT COMPUTE-LIBRARY WORK)
+
+- **The transfer is done.** `covert-engine-r7-source` (`E:\covert-engine-thinking-20261103`)
+  moved from `glm-zcode` to `minimax` at the operator's explicit instruction. The Mesh has no
+  general transfer tool: `operator-amend-assignment.mjs` changes status and mission but never
+  owner, and the three existing transfers are hardcoded one-offs. A purpose-built script was
+  therefore authored by copying the closest precedent
+  (`operator-assign-covert-nightshift-to-minimax-20261130.mjs`) byte-for-byte and changing only
+  the target constants, the notice text, and two path asserts that had been written for a
+  forward-slash path. The stale `Set-WorkerAssignment.ps1` was NOT run - it targets a dead
+  E:-resident ledger copy and would print success while changing nothing the Mesh reads.
+- **Governed pattern, verified.** Hash-verified backups of `team-state.json` and `nomadic.db`,
+  staged write, atomic rename, `BEGIN IMMEDIATE` commit, audit line, receipt. Outcome
+  `OWNER_TRANSFER_VERIFIED_IN_JSON_AND_SQLITE`; 35 unrelated assignments and the policy block
+  preserved; live `assignment_check(mode=mutate)` returns `ALLOWED / ACTIVE_ASSIGNMENT_MATCH`
+  by project name and by canonical path. Backups and receipt are in
+  `C:\NomadicLabs\WorkerHarness\mesh\`.
+- **A binding constraint surfaced and is honoured.** The retained previous mission makes
+  `E:\covert-engine-r7` the certified runtime artifact and `E:\covert-engine-r6-swa` the
+  recovery reference, both protected and read-only. Any rebuild must land in a NEW artifact
+  directory. Neither was written.
+- **The MoE premise is half right, and the half matters.** The shipped `llama.dll` b11946
+  (3,695,616 bytes) already carries `cohere2moe`, `qwen3moe`, `deepseek2`, `granitemoe`,
+  `olmoe` and `phimoe`, plus `mtmd` and `mmproj`. What has never admitted a MoE family is the
+  engine's own gate: a five-family allowlist in `chat()`, the same five names hardcoded twice
+  in `http.rs`, no renderer, no measured `state_bytes()` branch, and `cp.moe_cache_size` never
+  set although the FFI mirror carries the field.
+- **Vision is the first engine change, MoE the second.** Vision needs no new architecture -
+  gemma4 is already admitted with a byte-exact renderer - and every asset is on disk:
+  `mtmd.dll`, the symbols, and an mmproj for the certified resident family. MoE cannot be
+  proven at all, because the only MoE weight on disk is North-Mini-Code under the RED storage
+  gate and no download is authorised.
+- **Two broken weights found, reported, not repaired.** `glm-4-9b-0414` is a split GGUF that
+  was never concatenated (four `.gguf.part0..3`, 2.38 GB total) so it cannot load;
+  `WhiteRabbitNeo-V3-7B-Q4_K_M.gguf` is 41,381,888 bytes with a valid `GGUF` magic, i.e. a
+  truncated download rather than a 7B model. `deepseek-coder-v2-lite` is an empty directory.
+- **Design written, nothing implemented.**
+  `E:\covert-engine-thinking-20261103\docs\MOE_AND_VISION_ADMISSION_PLAN_20261204.md`.
+  No engine source changed, no model loaded, no service touched, no commit, Git index empty.
+- **Open for the operator:** concatenate the GLM-4 parts; whether the North RED gate can be
+  relaxed for a metadata-only header read (without it MoE can be written but never measured);
+  the truncated WhiteRabbitNeo file; and confirmation of the vision-first ordering.
+## STATUS 2026-12-04 05:45Z (THREE OPERATOR DECISIONS TAKEN: NO EMPTY-REPLY RETRY, ROSTER OMNI CORRECTED TO ngl 99, R7 ENGINE SOURCE TRANSFER REQUESTED)
+
+- **Decision 1 - no recovery retry.** An empty model reply fails honestly with
+  `EMPTY_MODEL_REPLY` and the turn ends. Nothing Cipher sends to the model changes
+  and the resident's instruction stack is never stripped from a turn. The coding
+  seat therefore stays unusable as an agent brain until the model itself stops
+  emitting an immediate stop - a model question, not a product one.
+- **Decision 2 - the swap roster's cipher-omni placement is corrected.**
+  `src/models/roster.mjs`: `n_gpu_layers` 0 -> 99 and `cpu_tensor` cleared. The
+  previous CPU measurement is now explicitly labelled `measured_placement` so it
+  cannot be misread as a measurement of the new placement, and a `placement_status`
+  records that ngl 99 is NOT measured in a swap context, that ctx 8192 at ngl 99 is
+  unmeasured (the 50.89 tok/s figure is ctx 4096), and that the 4/4 behavioural
+  battery was run at the CPU placement. This is a data correction only; no swap was
+  performed and any swap still needs the operator's word.
+- **Decision 3 - the R7 engine source transfer is requested and NOT yet performed.**
+  The operator chose to transfer it to minimax. The Worker Mesh exposes no tool by
+  which a worker can change project ownership: `task_enqueue` and `room_post` both
+  state they never change ownership, and `assignment_check` is deterministic. The
+  transfer is a control-plane ledger action, not a project file change, and it was
+  not attempted by hand.
+- **Verification after the roster correction:** the module loads and reads
+  NGPU=99 / cpu_tensor='' / ctx 8192 / measured_placement labelled / placement_status
+  present. Full suite 767 tests / 762 pass / 0 fail / 5 skipped / exit 0.
+- **Preservation:** branch feature/plum-circuit-r5-hands at 6c6b02f with an EMPTY
+  Git index. No commit, no stage, no stash, no reset.
+
+## STATUS 2026-12-04 05:30Z (AN EMPTY MODEL REPLY IS NO LONGER PRESENTED AS A COMPLETED ANSWER; THE RECOVERY RETRY IS NOT BUILT AND NEEDS THE OPERATOR'S WORD)
+
+- **The lying turn is fixed, at the cause, in one place.** `src/engine/covert-client.mjs`
+  now refuses to report an empty assistant reply as a completed answer: it returns
+  `available: false, reason: EMPTY_MODEL_REPLY` and still carries the engine's own
+  usage, timings, provider and build id so the failure can be measured. Whitespace-only
+  is treated the same; every non-empty reply is unchanged; a response with no assistant
+  content is still MALFORMED_RESPONSE. Because the guard is in the engine client, it
+  covers the resident, the seats and the instruments at once - one wire contract, one
+  place where an empty answer could be mistaken for a completed one.
+- **Proven on the same instrument that recorded the defect.** `probe-model-placements.mjs`,
+  same `coder-hybrid` placement, same prompts: the CODE turn was `available: true` with
+  `completion_tokens: 0` at 03:39:52Z and is `available: false` with
+  `EMPTY_MODEL_REPLY` at 05:18:11Z. The FACT turn is unchanged in both runs.
+- **The recovery retry was NOT built, on purpose.** The lineup design was to retry once
+  without the injected system message. `src/resident.mjs:1638` builds the resident's OWN
+  system message from the operator's instruction stack, so that retry means stripping
+  the operator's instructions from a turn - a change to what Cipher sends to the model
+  and to what authority the turn carries. That is the operator's decision. The product
+  now fails honestly instead of lying, and the coding seat is still not an agent brain.
+- **The seat table was corrected so it does not go stale.** Its coder gating code moved
+  from `EMPTY_REPLY_GUARD_REQUIRED` to `EMPTY_REPLY_NO_RECOVERY` and its text no longer
+  claims the product presents the empty turn as a completed answer.
+- **Verification.** `tests/engine-empty-reply.test.mjs` 5/5. `tests/seat-team.test.mjs`
+  21/21. Full suite on the final source: 767 tests / 762 pass / 0 fail / 5 skipped /
+  exit 0 / 211,841 ms (was 762/757/0/5). MODEL lease
+  786d2e61-9088-4738-9733-499856cd9db5 taken and released.
+- **Preservation:** branch feature/plum-circuit-r5-hands at 6c6b02f with an EMPTY Git
+  index. No commit, no stage, no stash, no reset. No service restarted, no production
+  listener contacted, no download, no provider call, no credit spent.
+
+## CURRENT STATUS (2026-12-04 05:20Z - THE SEAT TEAM IS BUILT, TESTED AND PROVEN WITH TWO ENGINES ANSWERING AT ONCE; THE ENGINE SOURCE IS NOT MINE TO ADJUST)
+
+- **A team now exists in the product, not only in a document.** `src/models/seats.mjs`
+  is a SEAT table: an engine endpoint serving one model at one MEASURED placement,
+  beside the resident, on its own port with its own token. It is deliberately not
+  `src/models/roster.mjs`, which is the SWAP table (one model resident at a time,
+  a change is an engine reload).
+- **Two seats answered at the same time on this machine.** omni-gpu (LFM3-Omni-2B,
+  ngl 99) and distill-cpu (LFM2 2.6B distill, ngl 0), both started from the table by
+  `scripts/prove-seat-team.mjs` in one scratch home on L:. Both digests matched the
+  registry pin. The GPU seat was NOT slowed by the CPU sidecar: 75.22 tok/s alone,
+  75.66 tok/s concurrently (ratio 1.006). The sidecar paid about ten percent
+  (6.66 tok/s against 7.39 alone). ONE run, not a distribution.
+  Artifact: artifacts/seat-team-2026-12-04T05-09-20-680Z/report.json, verdict
+  PASS_SEAT_TEAM with all nine checks true.
+- **A defect was found in this work by its own test, and it was a real one.** The
+  seat health probe did not pass the seat's endpoint to the engine client's `get`,
+  so it fell through to the DEFAULT base - the production engine port 8788. A seat
+  would have read production's identity and reported it as its own. Two tests had
+  passed for the wrong reason (they checked the path, not the origin) and now check
+  the full origin. A second leak of the same shape - the thinking-capability probe -
+  was found by reading the call path and has its own test.
+- **The laws are enforced, not documented.** A seat is NOT_CONFIGURED until its
+  endpoint is set; a sidecar seat configured with the production port, the
+  production token or the Cipher daemon port is REFUSED; and no sidecar seat may
+  serve an autonomous request, because no TOOL/AGENT/REFUSE battery has been run at
+  any of these placements. The only seat that allows autonomy is the resident.
+- **RUNTIME-ENGINE ADJUSTMENTS ARE BLOCKED BY OWNERSHIP.** The operator authorised
+  engine adjustments for other models. The Worker Mesh denies them: the R7 SOURCE
+  repository E:\covert-engine-thinking-20261103 (project `covert-engine-r7-source`)
+  is assigned ACTIVE to glm-zcode, and assignment.check returned DENIED /
+  OWNED_BY_OTHER_WORKER. E:\covert-engine-r7 holds binaries only. No engine change
+  was made or attempted. This needs an operator assignment transfer.
+- **What is NOT claimed.** The omni rate did not reproduce (50.89 tok/s at 03:37Z,
+  75.22 tok/s at 05:09Z, same seat, same prompt, same engine figure); the cause was
+  not established and the lineup number was NOT updated. The empty-reply defect is
+  still open, so the coding seat is still not usable as an agent brain. MoE is still
+  blocked on the weight under the RED North storage gate. No UI control was drawn
+  for seat selection, because a selector that cannot work in production is a
+  placeholder. Nothing was run against production.
+- **Verification.** `tests/seat-team.test.mjs` 21/21. Full suite on the final source:
+  762 tests / 757 pass / 0 fail / 5 skipped / exit 0 / 214,572 ms (was 741/736/0/5).
+  Production PIDs identical before and after: 8741 = 11208, 8788 = 2336. Both seat
+  ports closed afterwards. Worker Mesh MODEL lease
+  e887d982-8100-4ca0-a7af-e3be187e0ac2 taken for the run and released.
+- **Preservation:** branch feature/plum-circuit-r5-hands at 6c6b02f with an EMPTY
+  Git index. No commit, no stage, no stash, no reset. The three pre-existing tracked
+  deletions were not touched. No service was restarted, no production listener was
+  contacted, no model or weight outside the isolated lane was loaded, no provider
+  was contacted, no download and no deployment occurred.
+
 ## CURRENT STATUS (2026-12-04 02:38Z - THE OPERATOR STATUS STRIP IS BUILT, VERIFIED, COMMITTED AND OWNER-ACCEPTED; THE REAL-MODEL GATE IS STILL NOT_RUN)
 
 - **The WORK surface now carries the operator status strip, and the operator accepted it.**

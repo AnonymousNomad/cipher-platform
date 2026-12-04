@@ -126,6 +126,8 @@ const REGISTRY = {
         evidence_paths: a?.evidence_paths,
         acceptance_criteria: a?.acceptance_criteria,
         constraints: a?.constraints,
+        seat: a?.seat ?? null,
+        job: a?.job ?? null,
       }, {
         readEvidence: async ({ projectRoot, paths, signal } = {}) => withExecutionTraceContext(null, async () => {
           if (signal?.aborted) return { ok: false, error: 'CANCELLED' };

@@ -343,8 +343,11 @@ button:focus-visible,a:focus-visible,label:focus-visible,[tabindex]:focus-visibl
 #st-done:checked ~ .app .p-done,
 #st-error:checked ~ .app .p-error{display:block}
 .ps-head{display:flex;align-items:center;justify-content:space-between;font:7px var(--mono);letter-spacing:.2em;color:var(--faint)}
-.ps-head .live{display:inline-flex;align-items:center;gap:5px;color:var(--living-pale)}
-.ps-head .live .d{width:4px;height:4px;border-radius:50%;background:var(--living);box-shadow:0 0 7px var(--living);animation:blink 1.4s steps(1) infinite}
+.ps-head .live{display:inline-flex;align-items:center;gap:5px;color:var(--faint)}
+.ps-head .live.on{color:var(--living-pale)}
+.ps-head .live .d{width:4px;height:4px;border-radius:50%;background:#1a222a;box-shadow:inset 0 1px 1px rgba(0,0,0,.9)}
+.ps-head .live.on .d{background:var(--living);box-shadow:0 0 7px var(--living)}
+.ps-head .live #presence-word:empty{display:none}
 /* ---------- ORB v2 --------------------------------------------------
    The membrane is ALMOST TRANSLUCENT: the presence panel shows through it,
    and the HUE IS THE STATE. One custom property drives every layer, so
@@ -499,6 +502,7 @@ button:focus-visible,a:focus-visible,label:focus-visible,[tabindex]:focus-visibl
 .engcard .ec-h{display:flex;align-items:center;gap:6px;font:7px var(--mono);letter-spacing:.14em;color:var(--faint)}
 .engcard .ec-h .dot{width:4px;height:4px;border-radius:50%;background:var(--ok);box-shadow:0 0 6px var(--ok)}
 .engcard .ec-h .dot.bad{background:var(--fault);box-shadow:0 0 6px var(--fault)}
+.engcard .ec-h .dot.warn{background:var(--now);box-shadow:0 0 6px var(--now)}
 .engcard b{display:block;margin-top:6px;font:10.5px var(--mono);color:var(--ice);font-weight:400;letter-spacing:.02em}
 .engcard span{display:block;margin-top:3px;font:7.5px var(--mono);color:var(--faint);letter-spacing:.04em}
 .engcard .path{margin-top:5px;font-size:7px;color:var(--faint);word-break:break-all}

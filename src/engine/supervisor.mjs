@@ -468,7 +468,7 @@ export function resolveProcessImageWithRetry(readImage, attempts = 3) {
   return '';
 }
 
-function verifyOwnership(record) {
+export function verifyOwnership(record) {
   if (!record || !record.pid) return { ok: false, reason: 'NO_OWNED_ENGINE' };
   const image = resolveProcessImageWithRetry(() => processImageName(record.pid), 3);
   if (!image) {

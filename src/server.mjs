@@ -13,6 +13,7 @@ import * as memory from './memory.mjs';
 import * as pending from './pending.mjs';
 import * as goals from './goals.mjs';
 import * as modelSwap from './models/swap.mjs';
+import { seatProjection } from './models/seats.mjs';
 import * as godot from './workstation/caps/godot.mjs';
 import { pluginManager } from './plugins/manager.mjs';
 import * as journal from './journal.mjs';
@@ -288,6 +289,13 @@ async function api(req, res, url, dependencies = {}) {
   // --------------------------------------------------- collaborator assessment
   // Work-evidence only. This endpoint never grants Authority or mutates a
   // project; corrections are the collaborator's local decisions.
+  // THE TEAM, READ-ONLY. Which seats exist, what each may serve, and whether
+  // it is addressable right now - with no digest and no token path in the
+  // answer. It grants nothing and starts nothing.
+  if (p === '/api/seats' && req.method === 'GET') {
+    return sendJson(res, 200, seatProjection());
+  }
+
   if (p === '/api/delegation' && req.method === 'GET') {
     return sendJson(res, 200, await delegation.summary());
   }
@@ -319,7 +327,10 @@ async function api(req, res, url, dependencies = {}) {
     const request = await opBody(req);
     if (request.approved !== true) throw new HttpError(403, 'OPERATOR_CONFIRMATION_REQUIRED');
     const { approved: _approved, ...body } = request;
-    const allowed = new Set(['role', 'objective', 'context', 'project_root', 'evidence_paths', 'acceptance_criteria', 'constraints']);
+    // `seat` and `job` name WHICH local engine may serve this advisory turn.
+    // Naming one is not a model swap: the resident keeps serving every other
+    // turn, and a named seat that cannot serve is refused, never substituted.
+    const allowed = new Set(['role', 'objective', 'context', 'project_root', 'evidence_paths', 'acceptance_criteria', 'constraints', 'seat', 'job']);
     if (Object.keys(body).some((key) => !allowed.has(key))) throw new HttpError(400, 'INVALID_LOCAL_HELPER_REQUEST');
     const result = await invokeOperatorApproved('local_helper_create', body);
     if (result?.ok && result.result?.ok === true) {
@@ -853,7 +864,9 @@ async function api(req, res, url, dependencies = {}) {
     const turn = turnState.snapshot();
     return sendJson(res, 200, {
       provider: providerName(),
-      ...(await providerHealth()),
+      // A probe that aborts while this turn is live is a BUSY engine, not an
+      // absent one. The projection cannot know that without being told.
+      ...(await providerHealth({ turnLive: turn.live === true })),
       supervisor: providerSupervisorState(),
       // `live` + `phase` only. The face needs to know whether the brain is
       // working and how far in it is; it does not need the token receipt here.

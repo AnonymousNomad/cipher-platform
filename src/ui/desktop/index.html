@@ -7,6 +7,8 @@
 <title>CIPHER / FIELD UNIT</title>
 <link rel="icon" type="image/png" href="/assets/icon-256.png">
 <link rel="stylesheet" href="/desktop/design-chat-ui.css">
+<link rel="stylesheet" href="/desktop/design-instrument.css">
+<link rel="stylesheet" href="/desktop/design-instrument-chat.css">
 <style>
 .lx-nav{display:flex;align-items:center;gap:2px;margin-left:8px}
 .lx-nav a{position:relative;display:inline-flex;align-items:baseline;gap:6px;padding:5px 9px;font:8.5px var(--mono);letter-spacing:.14em;color:var(--muted);text-decoration:none}
@@ -54,7 +56,13 @@
 .lx-end{display:flex;justify-content:flex-end}
 </style>
 </head>
-<body>
+<body class="instrument">
+<!-- THE PLATE GRAIN. Two stretched noise layers read as brushed metal and one fine
+     layer reads as the sensor. They are fixed, static and behind the shell. The
+     same three layers the accepted WORK surface uses, byte for byte. -->
+<svg class="cc-brush" aria-hidden="true"><filter id="cc-brush-a" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0012 1.3" numOctaves="4" seed="11"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.2 0 0 0 -.45"/></filter><rect width="100%" height="100%" filter="url(#cc-brush-a)"/></svg>
+<svg class="cc-brush2" aria-hidden="true"><filter id="cc-brush-b" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0009 1.5" numOctaves="3" seed="29"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 -.45"/></filter><rect width="100%" height="100%" filter="url(#cc-brush-b)"/></svg>
+<svg class="cc-grain" aria-hidden="true"><filter id="cc-grain-a" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.2 0 0 0 -.45"/></filter><rect width="100%" height="100%" filter="url(#cc-grain-a)"/></svg>
 <!-- THE APP SHELL. Without this wrapper the height:100vh grid never applies,
      the panels collapse to their content height, and the composer floats at
      the top of an empty screen instead of sitting at the foot of the thread. -->
@@ -91,6 +99,11 @@
     <span class="sb-note" id="state-note">checking session</span>
   </nav>
   <div class="body">
+    <!-- THE CHASSIS FASTENERS. Decoration only: they read no route and carry no state. -->
+    <span class="cc-screw" style="left:4px;top:4px;transform:rotate(0deg)" aria-hidden="true"></span>
+    <span class="cc-screw" style="right:4px;top:4px;transform:rotate(52deg)" aria-hidden="true"></span>
+    <span class="cc-screw" style="left:4px;bottom:4px;transform:rotate(115deg)" aria-hidden="true"></span>
+    <span class="cc-screw" style="right:4px;bottom:4px;transform:rotate(20deg)" aria-hidden="true"></span>
     <aside class="history" aria-label="History">
       <button class="newthread" type="button" id="new-thread"><span>NEW THREAD</span><span class="plus">+</span></button>
       <div class="search"><span id="hist-count">CONNECTING</span></div>
@@ -99,6 +112,13 @@
         <div class="rf"><span>SESSION</span><b id="rail-sess">-</b></div>
         <div class="rf"><span>MODE</span><b id="rail-mode">THINKING</b></div>
         <div class="rf"><span class="lock">LOCAL</span><b>LOOPBACK</b></div>
+      </div>
+      <!-- THE MAKER'S MARK. Engraved into the plate where the rail runs out. It is a
+           chassis marking, not a panel: it reads no route and states no reading. -->
+      <div class="cc-chassis" aria-hidden="true">
+        <div class="mk">CIPHER FIELD UNIT</div>
+        <div class="ln"></div>
+        <div class="sm">LOCAL-FIRST DEVELOPMENT CONSOLE</div>
       </div>
     </aside>
     <main class="thread" aria-label="Conversation">
@@ -151,38 +171,43 @@
       </div>
     </main>
     <aside class="presence" aria-label="Presence">
-      <div class="ps-head"><span>PRESENCE</span><span class="live" id="presence-tag"><span class="d"></span>LIVE</span></div>
-      <!-- THE PRESENCE SLOT: ONE element that CHANGES FORM.
-           NOTHING at all when nothing is happening - silence is itself an
-           honest signal, and it keeps an idle screen completely still.
-           The HEARTBEAT while the model is talking, pulsing at the engine's
-           real output speed. The ORB when it is actually doing a task.
-           One presence, two forms, NEVER both. -->
-      <div class="pslot" id="pslot" data-mode="none">
-        <div class="heart" id="heart" role="img" aria-label="Conversation heartbeat">
-          <span class="hring r2"></span><span class="hring r1"></span><span class="hcore"></span>
+      <!-- THE PRESENCE PANEL. One pocket, so the header, the presence window and
+           the readings belong to the same instrument the WORK seat uses. -->
+      <div class="pan" id="presence-panel">
+        <div class="ps-head"><span class="t"><i class="n">01</i>PRESENCE</span><span class="live" id="presence-tag"><span class="d"></span><span id="presence-word"></span></span></div>
+        <!-- THE PRESENCE SLOT: ONE element that CHANGES FORM.
+             NOTHING at all when nothing is happening - silence is itself an
+             honest signal, and it keeps an idle screen completely still.
+             The HEARTBEAT while the model is talking, pulsing at the engine's
+             real output speed. The ORB when it is actually doing a task.
+             One presence, two forms, NEVER both. -->
+        <div class="pslot" id="pslot" data-mode="none">
+          <div class="heart" id="heart" role="img" aria-label="Conversation heartbeat">
+            <span class="hring r2"></span><span class="hring r1"></span><span class="hcore"></span>
+          </div>
+          <div class="orb orb--idle" id="orb" role="img" aria-label="Task orb">
+            <span class="halo"></span><span class="ring"></span><span class="ring2"></span><span class="ticks"></span>
+            <span class="sonar"></span><span class="sonar s2"></span><span class="sweep"></span><span class="core"></span>
+          </div>
+          <div class="beatsrc" id="beat-src">BEAT 36 BPM - SOURCE NONE</div>
         </div>
-        <div class="orb orb--idle" id="orb" role="img" aria-label="Task orb">
-          <span class="halo"></span><span class="ring"></span><span class="ring2"></span><span class="ticks"></span>
-          <span class="sonar"></span><span class="sonar s2"></span><span class="sweep"></span><span class="core"></span>
-        </div>
-        <div class="beatsrc" id="beat-src">BEAT 36 BPM - SOURCE NONE</div>
+        <div class="ps-state"><b id="orb-state">IDLE</b><span id="orb-clock">00:00</span></div>
+        <p class="ps-name" id="orb-name">Standing by</p>
+        <p class="ps-sub" id="orb-sub">No turn in flight. The orb holds still.</p>
       </div>
-      <div class="ps-state"><b id="orb-state">IDLE</b><span id="orb-clock">00:00</span></div>
-      <p class="ps-name" id="orb-name">Standing by</p>
-      <p class="ps-sub" id="orb-sub">No turn in flight. The orb holds still.</p>
       <div class="meters">
+        <div class="sect-h"><span class="t"><i class="n">02</i>METRICS</span></div>
         <div class="meter"><span class="ml">TURN</span><span class="mv dim" id="m-turn">-</span></div>
         <div class="meter"><span class="ml">TTFT</span><span class="mv dim" id="m-ttft">-</span></div>
         <div class="meter"><span class="ml">TOK/S</span><span class="mv dim" id="m-toks">-</span></div>
         <div class="meter"><span class="ml">TOKENS</span><span class="mv dim" id="m-ctx">-</span></div>
       </div>
       <div class="sect">
-        <div class="sect-h"><span>TRACE</span><b id="trace-count">EMPTY</b></div>
+        <div class="sect-h"><span class="t"><i class="n">03</i>TRACE</span><b id="trace-count">EMPTY</b></div>
         <div id="trace-list"></div>
       </div>
       <div class="engcard" id="engine-card">
-        <div class="ec-h"><span class="dot"></span>ENGINE</div>
+        <div class="ec-h"><span class="dot" id="ec-dot"></span><span class="t"><i class="n">04</i>ENGINE</span></div>
         <b id="ec-model">checking</b>
         <span id="ec-detail">-</span>
       </div>

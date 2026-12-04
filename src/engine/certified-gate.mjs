@@ -33,6 +33,16 @@ import { certifiedDigests } from '../models/certification.mjs';
 //   BUILD_ID_MISMATCH / BINARY_HASH_MISMATCH / LISTENER_UNRESOLVED
 //   MODEL_HASH_MISMATCH / MODEL_IDENTITY_UNAVAILABLE (when a model hash is pinned)
 //   CERTIFIED
+//
+// A check that could not be COMPLETED is not a statement about the engine.
+// MEASURED 2026-12-04: under load the port-owner lookup took 28 s and returned
+// nothing, and a probe deadline means a socket accepted the request and did
+// not answer in time. Both were reported with the vocabulary of an engine
+// that is absent or wrong, so the router told the operator it could not reach
+// a model that had answered and matched its build id and model digest.
+// Those events now carry identity_check_incomplete: true and their own
+// reasons - PROBE_TIMEOUT, LISTENER_LOOKUP_INCOMPLETE - so a reader never has
+// to guess whether the engine was judged or merely not finished with.
 
 const PORT_PROBE_UNUSED = null;
 
@@ -52,37 +62,60 @@ function sha256File(file, maxBytes = 64 * 1024 * 1024) {
 }
 
 // Resolve the PID that owns the loopback engine port.
-// Get-NetTCPConnection is the primary probe but it is intermittently slow or
-// unavailable on this host, so we fall back to netstat and retry once.
-async function listenerPid(port) {
-  const psScript = `$ErrorActionPreference='SilentlyContinue'
+//
+// MEASURED 2026-12-04: both probes ran INSIDE a PowerShell process, so every
+// lookup paid a PowerShell start; under load one took 28 s and returned
+// nothing, and the gate reported LISTENER_UNRESOLVED - the same word it uses
+// when the port has no owner at all. netstat.exe answers the same question
+// from the OS's own table without a shell, so it goes first and PowerShell is
+// the fallback.
+//
+// The answer says WHICH event happened: an owner was found, a lookup completed
+// and there is no owner, or no lookup completed at all.
+async function listenerPid(port, execImpl = exec) {
+  const netstat = async () => {
+    const r = await execImpl('netstat.exe', ['-ano', '-p', 'TCP'], { timeoutMs: 15000 });
+    if (r.timedOut || r.error === 'SPAWN_FAILED' || r.error === 'ENOENT') return { completed: false, pid: null };
+    let pid = null;
+    for (const line of String(r.stdout || '').split(/\r?\n/)) {
+      const m = line.match(/^\s*TCP\s+\S+:(\d+)\s+\S+\s+LISTENING\s+(\d+)\s*$/);
+      if (m && Number(m[1]) === Number(port)) { pid = Number(m[2]); break; }
+    }
+    return { completed: true, pid: Number.isFinite(pid) && pid > 0 ? pid : null };
+  };
+  const powershell = async () => {
+    const script = `$ErrorActionPreference='SilentlyContinue'
 $c = Get-NetTCPConnection -State Listen -LocalPort ${port}
 if ($c) { $c | Select-Object -First 1 -ExpandProperty OwningProcess }`;
-  const netScript = `$ErrorActionPreference='SilentlyContinue'
-netstat -ano -p TCP | Select-String -Pattern (':${port}\\s+\\S+\\s+LISTENING\\s+(\\d+)') | ForEach-Object { $_.Matches[0].Groups[1].Value } | Select-Object -First 1`;
-
-  for (const script of [psScript, netScript]) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const r = await exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], { timeoutMs: 20000 });
-      const pid = Number((r.stdout || '').trim().split(/\s+/)[0]);
-      if (Number.isFinite(pid) && pid > 0) return pid;
+    const r = await execImpl('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], { timeoutMs: 20000 });
+    if (r.timedOut || r.error === 'SPAWN_FAILED' || r.error === 'ENOENT') return { completed: false, pid: null };
+    const pid = Number(String(r.stdout || '').trim().split(/\s+/)[0]);
+    return { completed: true, pid: Number.isFinite(pid) && pid > 0 ? pid : null };
+  };
+  let completed = false;
+  for (const probe of [netstat, powershell]) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const r = await probe();
+      if (r.completed) completed = true;
+      if (r.pid) return { pid: r.pid, lookup: 'resolved' };
     }
   }
-  return null;
+  return { pid: null, lookup: completed ? 'no-owner' : 'incomplete' };
 }
 
 // Resolve the executable path of a PID (read-only).
-async function processPath(pid) {
+async function processPath(pid, execImpl = exec) {
   const script = `$ErrorActionPreference='SilentlyContinue'
 $p = Get-CimInstance Win32_Process -Filter "ProcessId = ${pid}"
 if ($p) { $p.ExecutablePath }`;
-  const r = await exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], { timeoutMs: 20000 });
-  const p = (r.stdout || '').trim();
-  return p || null;
+  const r = await execImpl('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], { timeoutMs: 20000 });
+  if (r.timedOut || r.error === 'SPAWN_FAILED' || r.error === 'ENOENT') return { path: null, completed: false };
+  const p = String(r.stdout || '').trim();
+  return { path: p || null, completed: true };
 }
 
 // The gate. Returns a verdict object; never throws, never guesses.
-export async function verifyCertifiedEngine({ port = ENGINE_PORT } = {}) {
+export async function verifyCertifiedEngine({ port = ENGINE_PORT, execImpl = exec } = {}) {
   const rec = readCertification();
   const base = {
     checked_at: new Date().toISOString(),
@@ -102,9 +135,17 @@ export async function verifyCertifiedEngine({ port = ENGINE_PORT } = {}) {
 
   const sys = await engineSystem();
   if (!sys?.ok) {
+    // A probe that ABORTS is not an engine that is ABSENT. On loopback the
+    // socket connects at once, so a deadline means something accepted the
+    // request and did not answer in time. The client already distinguishes the
+    // two events (timed_out); collapsing them here is what let the router say
+    // "I can't reach my certified local model" about a model that was busy.
+    const unauthorized = sys?.status === 401 || sys?.status === 403;
+    const deadline = sys?.timed_out === true;
     return {
       ...base,
-      reason: sys?.status === 401 || sys?.status === 403 ? 'UNAUTHORIZED' : 'ENGINE_UNREACHABLE',
+      reason: unauthorized ? 'UNAUTHORIZED' : deadline ? 'PROBE_TIMEOUT' : 'ENGINE_UNREACHABLE',
+      identity_check_incomplete: deadline,
       detail: sys?.error || null,
     };
   }
@@ -137,6 +178,7 @@ export async function verifyCertifiedEngine({ port = ENGINE_PORT } = {}) {
       return {
         ...base,
         reason: 'MODEL_IDENTITY_UNAVAILABLE',
+        identity_check_incomplete: m?.timed_out === true,
         build_id_observed: observedBuild,
         model: modelFileName,
         model_sha256_expected: CERTIFIED_MODEL_SHA256,
@@ -164,18 +206,45 @@ export async function verifyCertifiedEngine({ port = ENGINE_PORT } = {}) {
     };
   }
 
-  const pid = port ? await listenerPid(port) : null;
+  const listener = port ? await listenerPid(port, execImpl) : { pid: null, lookup: 'no-owner' };
+  const pid = listener.pid;
   if (!pid) {
-    return { ...base, reason: 'LISTENER_UNRESOLVED', build_id_observed: observedBuild };
+    // A lookup that never completed is not a port without an owner. The
+    // engine answered and its build id already matched; what is missing is
+    // the owner's image path, so nothing about the engine has been evaluated.
+    const incomplete = listener.lookup === 'incomplete';
+    return {
+      ...base,
+      reason: incomplete ? 'LISTENER_LOOKUP_INCOMPLETE' : 'LISTENER_UNRESOLVED',
+      identity_check_incomplete: incomplete,
+      build_id_observed: observedBuild,
+    };
   }
-  const exePath = await processPath(pid);
+  const exe = await processPath(pid, execImpl);
+  const exePath = exe.path;
   if (!exePath) {
-    return { ...base, reason: 'LISTENER_UNRESOLVED', build_id_observed: observedBuild, listener_pid: pid };
+    const incomplete = !exe.completed;
+    return {
+      ...base,
+      reason: incomplete ? 'LISTENER_LOOKUP_INCOMPLETE' : 'LISTENER_UNRESOLVED',
+      identity_check_incomplete: incomplete,
+      build_id_observed: observedBuild,
+      listener_pid: pid,
+    };
   }
 
   const hashed = await sha256File(exePath);
   if (!hashed.ok) {
-    return { ...base, reason: 'LISTENER_UNRESOLVED', build_id_observed: observedBuild, listener_pid: pid, listener_path: exePath };
+    // The bytes could not be read, so the binary was never judged.
+    return {
+      ...base,
+      reason: 'LISTENER_LOOKUP_INCOMPLETE',
+      identity_check_incomplete: true,
+      build_id_observed: observedBuild,
+      listener_pid: pid,
+      listener_path: exePath,
+      detail: hashed.error || null,
+    };
   }
   if (hashed.sha256 !== CERTIFIED_BINARY_SHA256) {
     return {

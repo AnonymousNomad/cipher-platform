@@ -3,20 +3,37 @@ import { ENGINE_HOST, ENGINE_PORT, ENGINE_TOKEN_FILE } from '../config.mjs';
 
 const BASE = `http://${ENGINE_HOST}:${ENGINE_PORT}`;
 
-export function readToken() {
+// The endpoint this module talks to by default is the production engine. A SEAT
+// passes its own endpoint (host, port and token file) so a second engine can be
+// addressed without a second copy of this wire contract. With no endpoint the
+// base and the token file are exactly what they were.
+function endpointBase(endpoint) {
+  if (!endpoint || !endpoint.host || !endpoint.port) return BASE;
+  return `http://${endpoint.host}:${endpoint.port}`;
+}
+
+function endpointTokenFile(endpoint) {
+  return (endpoint && endpoint.token_file) || ENGINE_TOKEN_FILE;
+}
+
+export function readTokenFrom(file) {
   try {
-    return fs.readFileSync(ENGINE_TOKEN_FILE, 'utf8').trim() || null;
+    return fs.readFileSync(file, 'utf8').trim() || null;
   } catch {
     return null;
   }
 }
 
-async function get(path, { token, timeoutMs = 3000 } = {}) {
-  const tk = token ?? readToken();
+export function readToken() {
+  return readTokenFrom(ENGINE_TOKEN_FILE);
+}
+
+async function get(path, { token, timeoutMs = 3000, endpoint } = {}) {
+  const tk = token ?? readTokenFrom(endpointTokenFile(endpoint));
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(`${BASE}${path}`, {
+    const res = await fetch(`${endpointBase(endpoint)}${path}`, {
       headers: tk ? { Authorization: `Bearer ${tk}` } : {},
       signal: ctrl.signal,
     });
@@ -29,24 +46,39 @@ async function get(path, { token, timeoutMs = 3000 } = {}) {
     }
     return { ok: res.ok, status: res.status, body };
   } catch (err) {
-    return { ok: false, status: 0, error: String(err?.message || err) };
+    // A deadline that fired is not the same event as a refused socket. The
+    // caller must be able to tell them apart, or a busy engine reads as an
+    // absent one.
+    const timedOut = err?.name === 'AbortError' || ctrl.signal.aborted === true;
+    return { ok: false, status: 0, error: String(err?.message || err), timed_out: timedOut };
   } finally {
     clearTimeout(timer);
   }
 }
 
-export async function health() {
-  const token = readToken();
+export async function health({ timeoutMs = 5000, endpoint } = {}) {
+  const tokenFile = endpointTokenFile(endpoint);
+  const token = readTokenFrom(tokenFile);
   if (!token) {
-    return { reachable: false, reason: 'NO_TOKEN', tokenFile: ENGINE_TOKEN_FILE };
+    return { reachable: false, probe_timeout: false, reason: 'NO_TOKEN', tokenFile };
   }
   // A local control-plane probe still competes with CPU/disk work. 1.2 s
   // produced false ENGINE_UNREACHABLE verdicts under load; 5 s is honest.
-  const r = await get('/v1/system', { token, timeoutMs: 5000 });
+  // A probe that ABORTS is not an engine that is absent. The engine answers on
+  // the same loopback socket that carries a generation, so a working engine can
+  // miss the deadline. probe_timeout says which event happened instead of
+  // handing the caller an opaque transport string it cannot classify.
+  const r = await get('/v1/system', { token, timeoutMs, endpoint });
   if (!r.ok) {
-    return { reachable: false, reason: r.error || `HTTP_${r.status}`, tokenFile: ENGINE_TOKEN_FILE };
+    const timedOut = r.timed_out === true;
+    return {
+      reachable: false,
+      probe_timeout: timedOut,
+      reason: timedOut ? 'PROBE_TIMEOUT' : (r.error || `HTTP_${r.status}`),
+      tokenFile,
+    };
   }
-  return { reachable: true, system: r.body };
+  return { reachable: true, probe_timeout: false, system: r.body };
 }
 
 export const system = () => get('/v1/system', { timeoutMs: 5000 });
@@ -122,18 +154,22 @@ const DEFAULT_TIMEOUT_MS = 60_000;
 // The probe result is cached briefly: it changes only when the Engine is
 // replaced, and a probe per request would add a round trip to every turn.
 const STREAM_CAPABILITY_TTL_MS = 60_000;
-let systemCapabilities = { value: null, checkedAt: 0 };
+// Keyed by endpoint: a seat's engine and the production engine are different
+// processes, and one cache entry must never answer for the other.
+const systemCapabilities = new Map();
 
-async function engineCapabilities() {
+async function engineCapabilities(endpoint) {
+  const base = endpointBase(endpoint);
   const now = Date.now();
-  if (systemCapabilities.value && now - systemCapabilities.checkedAt < STREAM_CAPABILITY_TTL_MS) {
-    return systemCapabilities.value;
+  const cached = systemCapabilities.get(base);
+  if (cached && cached.value && now - cached.checkedAt < STREAM_CAPABILITY_TTL_MS) {
+    return cached.value;
   }
-  const tk = readToken();
+  const tk = readTokenFrom(endpointTokenFile(endpoint));
   if (!tk) return {};
   let value = {};
   try {
-    const res = await fetch(`${BASE}/v1/system`, { headers: { Authorization: `Bearer ${tk}` } });
+    const res = await fetch(`${base}/v1/system`, { headers: { Authorization: `Bearer ${tk}` } });
     if (res.ok) {
       const j = await res.json();
       value = {
@@ -146,7 +182,7 @@ async function engineCapabilities() {
   } catch {
     value = {};
   }
-  systemCapabilities = { value, checkedAt: now };
+  systemCapabilities.set(base, { value, checkedAt: now });
   return value;
 }
 
@@ -157,10 +193,10 @@ async function engineCapabilities() {
 /// surface. A transport failure returns `{ ok: false, retryable: true }` so
 /// the caller can fall back to the buffered path rather than failing the
 /// turn.
-async function chatStreamingRequest(body, tk, ctrl, onDelta, onReasoningSummary) {
+async function chatStreamingRequest(body, tk, ctrl, onDelta, onReasoningSummary, base) {
   let res;
   try {
-    res = await fetch(`${BASE}/v1/chat`, {
+    res = await fetch(`${base}/v1/chat`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${tk}`,
@@ -303,8 +339,10 @@ export async function chatB5({
   onDelta,
   onReasoningSummary,
   signal: externalSignal,
+  endpoint,
 } = {}) {
-  const tk = readToken();
+  const base = endpointBase(endpoint);
+  const tk = readTokenFrom(endpointTokenFile(endpoint));
   if (!tk) {
     return { available: false, reason: 'NO_TOKEN', error: 'Engine bearer token missing', status: 0 };
   }
@@ -319,7 +357,7 @@ export async function chatB5({
     let declaredReasoningSummary = false;
     let thinkingCapabilities = null;
     if (thinking) {
-      const capability = await get('/v1/system', { token: tk, timeoutMs: Math.min(timeoutMs, 5000) });
+      const capability = await get('/v1/system', { token: tk, timeoutMs: Math.min(timeoutMs, 5000), endpoint });
       if (!capability.ok || capability.body?.capabilities?.thinking !== true) {
         return { available: false, reason: 'THINKING_RUNTIME_UNAVAILABLE', status: capability.status };
       }
@@ -373,7 +411,7 @@ export async function chatB5({
               reasoning_summary: thinkingCapabilities.reasoning_summary === true,
               thinking_streaming: thinkingCapabilities.thinking_streaming === true,
             }
-          : await engineCapabilities())
+          : await engineCapabilities(endpoint))
       : {};
     declaredReasoningSummary ||= declaredCapabilities.reasoning_summary === true;
     if (
@@ -387,6 +425,7 @@ export async function chatB5({
         ctrl,
         onDelta,
         declaredReasoningSummary ? onReasoningSummary : undefined,
+        base,
       );
       if (s.ok) {
         j = s.json;
@@ -401,7 +440,7 @@ export async function chatB5({
       for (let attempt = 0; attempt < 2; attempt += 1) {
         attemptUsed = attempt;
         try {
-          res = await fetch(`${BASE}/v1/chat`, {
+          res = await fetch(`${base}/v1/chat`, {
             method: 'POST',
             headers: {
               Authorization: `Bearer ${tk}`,
@@ -450,6 +489,31 @@ export async function chatB5({
         reason: 'MALFORMED_RESPONSE',
         error: 'engine response carried no assistant content',
         status,
+        raw: j,
+      };
+    }
+    // An empty answer is not an answer. The engine can return HTTP 200 with a
+    // well-formed envelope and no assistant text at all - measured on this
+    // machine, a system prompt combined with a reply-with-code-only instruction
+    // makes Qwen2.5-Coder-3B emit an immediate stop. Reporting that as a
+    // completed answer tells the operator a turn succeeded when nothing was
+    // produced, so it is reported as what it is: the model returned nothing.
+    //
+    // The receipt still carries what the engine itself reported, so the failure
+    // can be measured rather than guessed at.
+    if (reply.trim().length === 0) {
+      return {
+        available: false,
+        reason: 'EMPTY_MODEL_REPLY',
+        error: 'the model returned no answer text',
+        status,
+        usage: j?.usage ?? null,
+        timings: j?.timings ?? null,
+        engine: j?.engine ?? j?.identity ?? null,
+        provider: j?.engine?.service || j?.engine?.provider || 'covert-engine',
+        engine_build_id: j?.engine?.build_id || null,
+        streamed,
+        parity: j?.parity ?? null,
         raw: j,
       };
     }

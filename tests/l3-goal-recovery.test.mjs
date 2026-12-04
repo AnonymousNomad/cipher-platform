@@ -13,7 +13,11 @@
 //      honestly at the defers budget - never MET, honest stopped_reason;
 //   3. under the LIVE certified resident, a goal whose criterion
 //      deterministically fails exhausts at exactly the step budget with the
-//      attempt hook fired at every boundary - never MET.
+//      attempt hook fired at every boundary - never MET. The certified
+//      resident serves one turn at a time, so this goal can record WAIT
+//      STATES first (MEASURED 2026-12-04: a concurrent turn is refused with
+//      HTTP 503 ENGINE_BUSY in ~100 ms). A wait state is held to its own
+//      invariants and never counts as an attempt.
 //
 // Tests 2 and 3 run the REAL goal loop in child processes with their own
 // CIPHER_HOME; test 3 talks to the real engine on the certified port, which
@@ -136,7 +140,7 @@ test('L3 S8: a dead engine is waited for with backoff, then the goal exhausts ho
   }
 });
 
-test('L3 S8: under the live resident a deterministically failing goal exhausts at the step budget, hook fired at every boundary', () => {
+test('L3 S8: under the live resident a deterministically failing goal exhausts at the step budget, hook fired at every boundary', (t) => {
   const script = `
     import fs from 'node:fs';
     import { pathToFileURL } from 'node:url';
@@ -175,13 +179,25 @@ test('L3 S8: under the live resident a deterministically failing goal exhausts a
     });
     const done = await goals.runGoal(goal.id);
     const hookLog = fs.readFileSync(process.env.CIPHER_L3_HOOK_LOG, 'utf8').trim().split('\\n').filter(Boolean).map((l) => JSON.parse(l));
+    // A WAIT STATE is not an attempt: the engine was busy or absent, so the
+    // loop recorded a deferral under the number of the attempt it precedes and
+    // did not spend the step budget. Both kinds of record are reported, and the
+    // real attempts are separated here so each one can be named.
     process.stdout.write(JSON.stringify({
       status: done.status,
       stopped_reason: done.stopped_reason,
-      attempts: done.attempts.map((a) => ({ n: a.n, verdict: a.verdict, engineServed: Boolean(a.engine?.run_id) })),
+      attempts: done.attempts.map((a) => ({
+        n: a.n,
+        verdict: a.verdict,
+        engineServed: Boolean(a.engine?.run_id),
+        deferred: Boolean(a.deferred_at),
+        summary: String(a.summary || ''),
+      })),
       anyMet: done.attempts.some((a) => a.verdict === 'MET'),
       missingFileHeld: !fs.existsSync(path.join(workspace, 'l3s8-never-created-9F3B1C47AE.txt')),
-      attemptChecks: done.attempts.map((a) => a.checks.map((c) => ({ criterion: c.criterion, status: c.status }))),
+      attemptChecks: done.attempts
+        .filter((a) => a.verdict !== 'DEFERRED')
+        .map((a) => a.checks.map((c) => ({ criterion: c.criterion, status: c.status }))),
       hookBoundaries: hookLog.map((h) => h.n),
     }));
   `;
@@ -198,16 +214,35 @@ test('L3 S8: under the live resident a deterministically failing goal exhausts a
     assert.match(out.stopped_reason, /step budget reached \(2\)/, `honest reason, got: ${out.stopped_reason}`);
     assert.equal(out.anyMet, false, 'an unverified filesystem criterion must never be claimed MET');
     assert.equal(out.missingFileHeld, true, 'the answer-only step must not create the acceptance file');
-    assert.deepEqual(out.attempts.map((a) => a.n), [1, 2], 'exactly two attempts at max_steps 2');
-    for (const a of out.attempts) {
-      assert.equal(a.verdict, 'NOT_MET', `each attempt failed the criterion honestly, got ${a.verdict}`);
-      assert.equal(a.engineServed, true, 'the real resident brain served each attempt (engine accounting recorded)');
+    // MEASURED 2026-12-04: the certified resident serves ONE turn at a time
+    // and refuses a concurrent turn with HTTP 503 ENGINE_BUSY, so a goal
+    // running beside other live work records wait states before the engine
+    // serves it. A wait state is not an attempt - it carries the number of the
+    // attempt it precedes and never spends the step budget - so the budget
+    // claim is about the REAL attempts, and every wait is held to its own
+    // invariants instead of being forbidden.
+    const real = out.attempts.filter((a) => a.verdict !== 'DEFERRED');
+    const waits = out.attempts.filter((a) => a.verdict === 'DEFERRED');
+    t.diagnostic(`wait states before the engine served the goal: ${waits.length}` +
+      (waits.length ? ` (${[...new Set(waits.map((w) => w.summary))].join(' | ')})` : ''));
+    assert.equal(real.length, 2, `exactly two real attempts at max_steps 2, got ${real.length}`);
+    assert.deepEqual(real.map((a) => a.n), [1, 2], 'the real attempts are numbered 1 and 2');
+    for (const a of real) {
+      assert.equal(a.verdict, 'NOT_MET', `each real attempt failed the criterion honestly, got ${a.verdict}`);
+      assert.equal(a.engineServed, true, 'the real resident brain served each real attempt (engine accounting recorded)');
     }
     assert.deepEqual(out.attemptChecks, [
       [{ criterion: 'file exists: l3s8-never-created-9F3B1C47AE.txt', status: 'FAILED' }],
       [{ criterion: 'file exists: l3s8-never-created-9F3B1C47AE.txt', status: 'FAILED' }],
-    ], 'both attempts fail for the intended filesystem reason, not a text-generation accident');
-    assert.deepEqual(out.hookBoundaries, [1, 2], 'the attempt-boundary hook fired at every boundary, in order');
+    ], 'both real attempts fail for the intended filesystem reason, not a text-generation accident');
+    assert.equal(out.attempts.length, real.length + waits.length, 'every record is a real attempt or a wait state, nothing else');
+    for (const w of waits) {
+      assert.equal(w.deferred, true, 'every wait state carries deferred_at');
+      assert.ok(w.summary.length > 0, 'every wait state says why it waited');
+      assert.ok(w.n === 1 || w.n === 2, `a wait state belongs to the attempt it precedes, got ${w.n}`);
+    }
+    assert.deepEqual(out.hookBoundaries, out.attempts.map((a) => a.n),
+      'the attempt-boundary hook fired exactly once per recorded record, in order');
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }

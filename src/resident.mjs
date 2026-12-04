@@ -1537,6 +1537,7 @@ function compactEnvelope(inv) {
 const FAILURE_KINDS = [
   'TURN_DEADLINE_EXCEEDED',
   'ENGINE_UNAVAILABLE',
+  'ENGINE_BUSY',
   'TOOL_PROTOCOL_ERROR',
   'TOOL_CALL_LIMIT',
   'TURN_STEP_BUDGET_EXHAUSTED',
@@ -1564,6 +1565,19 @@ export function failureReply(kind, headline, { cause = [], observed = [], next =
 export function failureKind(reply) {
   const m = String(reply || '').match(/Failure class: ([A-Z_]+)\./);
   return m ? m[1] : null;
+}
+
+// Is this an engine that refused because it is BUSY, rather than one that is
+// absent? The engine says so itself: MEASURED 2026-12-04 the certified resident
+// serves one turn at a time and answers a concurrent /v1/chat with HTTP 503
+// and the code ENGINE_BUSY in ~100 ms. The HTTP statuses that carry the same
+// meaning are listed so a gateway that answers 503 without that code is still
+// read as busy rather than as broken.
+export function isEngineBusy(result) {
+  const reason = String(result?.reason || '');
+  if (reason === 'ENGINE_BUSY' || reason === 'HTTP_503' || reason === 'HTTP_429') return true;
+  const status = Number(result?.status);
+  return status === 503 || status === 429;
 }
 
 // ---- the turn --------------------------------------------------------------
@@ -2201,21 +2215,33 @@ export async function residentTurn(message, opts = {}) {
     }
     if (!r || !r.available) {
       const reason = r?.reason || 'unavailable';
+      // An engine that answers "I am busy" is not an engine that is absent.
+      // MEASURED 2026-12-04: 9 of 12 concurrent turns were refused with HTTP
+      // 503 ENGINE_BUSY in ~100 ms. Filing that under ENGINE_UNAVAILABLE told
+      // the goal ledger the engine was gone when it was present and working,
+      // so the two wait states could not be told apart in a receipt.
+      const busy = isEngineBusy(r);
       const failure = {
-        kind: 'ENGINE_UNAVAILABLE',
-        cause: [`the certified engine did not answer (${reason})`],
+        kind: busy ? 'ENGINE_BUSY' : 'ENGINE_UNAVAILABLE',
+        cause: [busy
+          ? `the certified engine refused the turn because it is busy (${reason})`
+          : `the certified engine did not answer (${reason})`],
         observed: [
           `${timings.model_calls.length} model call(s) attempted this turn`,
           `${toolCalls.length} tool call(s) executed`,
           r?.error ? `engine error: ${typeof r.error === 'string' ? r.error : JSON.stringify(r.error).slice(0, 200)}` : null,
         ],
-        next: ['say "diagnose yourself" to inspect the engine, then retry the request'],
+        next: [busy
+          ? 'wait for the turn in flight to finish, then retry the request'
+          : 'say "diagnose yourself" to inspect the engine, then retry the request'],
       };
       return finish({
         state: 'concerned',
         reply: failureReply(
-          'ENGINE_UNAVAILABLE',
-          `I could not complete that: the certified model did not answer (${reason}).`,
+          busy ? 'ENGINE_BUSY' : 'ENGINE_UNAVAILABLE',
+          busy
+            ? `I could not complete that: my certified local model is busy answering another turn (${reason}).`
+            : `I could not complete that: the certified model did not answer (${reason}).`,
           failure,
         ),
         engine: lastEngine,

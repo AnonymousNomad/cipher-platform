@@ -1102,6 +1102,12 @@ async function handleMessageInner(message, ctx = {}) {
     stage: 'model-admission',
   });
   const gate = await providerGate();
+  // A gate that could not COMPLETE is not a statement about the engine. The
+  // engine may have answered and matched its build id and model digest, and
+  // only the port-owner lookup or a probe deadline failed to finish. Saying
+  // "I can't reach my certified local model" then is false, so an incomplete
+  // check is its own class: retryable, and said as what it is.
+  const gateIncomplete = gate.identity_check_incomplete === true;
   if (!gate.certified) {
     memory.addMemory({ form: 'working', text: `O: ${raw}`, tags: ['unrouted'], source: 'chat' });
     return {
@@ -1111,6 +1117,7 @@ async function handleMessageInner(message, ctx = {}) {
         certified: false,
         provider: gate.provider ?? 'covert-engine',
         reason: gate.reason,
+        identity_check_incomplete: gateIncomplete,
         detail: gate.admission?.detail ?? gate.detail ?? null,
         admission: gate.admission ?? null,
       },
@@ -1123,14 +1130,19 @@ async function handleMessageInner(message, ctx = {}) {
       // RETRYABLE_FAILURES already waits for; the defers budget still bounds
       // the waiting, and the exhaustion stays honest.
       failure: {
-        kind: 'ENGINE_UNAVAILABLE',
-        cause: [`the certified engine gate is not satisfied (${gate.reason})`],
-        observed: ['the resident model was not reached; the turn was answered by the engine-down fallback'],
-        next: ['start the certified engine, then retry'],
+        kind: gateIncomplete ? 'ENGINE_BUSY' : 'ENGINE_UNAVAILABLE',
+        cause: [gateIncomplete
+          ? `the certified engine's identity check did not complete (${gate.reason}); nothing was evaluated`
+          : `the certified engine gate is not satisfied (${gate.reason})`],
+        observed: [gateIncomplete
+          ? 'the engine was not judged: the identity check did not finish, so this says nothing about the engine'
+          : 'the resident model was not reached; the turn was answered by the engine-down fallback'],
+        next: [gateIncomplete ? 'retry the turn' : 'start the certified engine, then retry'],
       },
-      reply:
-        "I can't reach my certified local model right now, so I can only do the concrete things — " +
-        'device state, documents, notes, tasks. Say "what can you do?" for the list.',
+      reply: gateIncomplete
+        ? 'My certified local model did not finish its identity check in time, so I have not asked it anything yet. Nothing was evaluated - retry the turn.'
+        : "I can't reach my certified local model right now, so I can only do the concrete things — " +
+          'device state, documents, notes, tasks. Say "what can you do?" for the list.',
     };
   }
 
