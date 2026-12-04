@@ -101,13 +101,14 @@
     <div class="cc-mission-list" id="cc-mission-list">
       <div class="cc-empty">READING /api/goals</div>
     </div>
-    <div class="rail-sect">
+    <div class="rail-sect" id="cc-activity-sect" data-route="/api/events">
       <div class="rail-h"><span>ACTIVITY</span><span id="cc-activity-count">-</span></div>
       <div class="cc-activity" id="cc-activity">
         <div class="cc-empty">READING /api/events</div>
       </div>
+      <p class="pan-say" id="cc-say-activity"></p>
     </div>
-    <div class="rail-sect">
+    <div class="rail-sect" id="cc-current-sect" data-route="/api/goals">
       <div class="rail-h"><span>CURRENT</span></div>
       <div class="mini-card" id="cc-current-card">
         <div class="mc-h"><span>STEP</span><b id="cc-current-step">-</b></div>
@@ -115,6 +116,15 @@
         <div class="mc-r"><span>ELAPSED</span><b id="cc-current-elapsed">-</b></div>
         <div class="mc-r"><span>STOPS</span><b id="cc-current-stops">-</b></div>
       </div>
+      <p class="pan-say" id="cc-say-current"></p>
+    </div>
+    <div class="rail-sect" id="cc-authority" data-route="/api/pending">
+      <div class="rail-h"><span>AUTHORITY</span><span id="cc-authority-count">-</span></div>
+      <div class="mini-card">
+        <div class="mc-r"><span>WAITING</span><b id="cc-authority-waiting">-</b></div>
+        <div class="mc-r"><span>ASKED</span><b id="cc-authority-asked">-</b></div>
+      </div>
+      <p class="pan-say" id="cc-say-authority"></p>
     </div>
     <div class="rail-foot" id="cc-rail-foot">SOURCE /api/goals</div>
   </aside>
@@ -134,6 +144,7 @@
         <span>PLAN<b id="cc-plan-id">-</b></span>
         <span>SOURCE<b id="cc-plan-source">/api/plan/current</b></span>
       </div>
+      <p class="pan-say" id="cc-say-objective"></p>
       <div class="obj-actions">
         <button class="wbtn" type="button" disabled title="No pause route is bound in this surface">PAUSE</button>
         <button class="wbtn danger" type="button" disabled title="No stop control is bound in this surface">STOP</button>
@@ -150,6 +161,7 @@
         <span class="m" id="cc-timeline-count">READING</span>
         <div class="filters"><span class="on">ALL</span><span>TOOL</span><span>GATE</span></div>
       </div>
+      <p class="pan-say" id="cc-say-timeline"></p>
       <div class="trace-list" id="cc-trace-list">
         <div class="cc-empty">READING /api/events</div>
       </div>
@@ -168,9 +180,10 @@
         <svg class="ecg" id="cc-ecg" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true">
           <path class="grid" d="M0 16H300M0 32H300M0 48H300"></path>
           <path class="base" d="M0 32H300"></path>
+          <g class="beat" id="cc-beat"><path class="live" d="M-16 32H-7L-4 21L1 43L4 32H16"></path></g>
         </svg>
         <div class="pulse-rows" id="cc-pulse-rows"></div>
-        <div class="src">FLAT BASELINE - NO HEARTBEAT SAMPLES ARE RECORDED BY /api/engine</div>
+        <p class="pan-say" id="cc-say-pulse"></p>
       </div>
     </section>
 
@@ -183,6 +196,7 @@
           <div class="sub" id="cc-model-sub">ROSTER /api/models - BINDING /api/engine</div>
           <div class="rows" id="cc-model-rows"></div>
           <div class="file" id="cc-model-file">-</div>
+          <p class="pan-say" id="cc-say-model"></p>
         </div>
       </div>
     </section>
@@ -198,7 +212,7 @@
         <div class="metric-row"><span>DISK USED</span><b id="cc-m-disk">-</b></div>
         <div class="metric-row"><span>NETWORK</span><b id="cc-m-net">-</b></div>
         <div class="metric-row"><span>GPU</span><b id="cc-m-gpu">-</b></div>
-        <div class="src">ONE SAMPLE - NO SERIES IS RECORDED, SO THE SPARK IS A FLAT LINE</div>
+        <p class="pan-say" id="cc-say-metrics"></p>
       </div>
     </section>
 
@@ -209,7 +223,7 @@
         <div class="ap-path" id="cc-approval-path">-</div>
         <p class="ap-why" id="cc-approval-why">-</p>
         <div class="ap-acts"><label class="wbtn" for="tab-record">OPEN IN RECORD</label></div>
-        <div class="ap-foot" id="cc-approval-foot">SOURCE /api/pending - THE DECISION IS TAKEN IN THE RECORD STATE</div>
+        <p class="pan-say" id="cc-say-approval"></p>
       </div>
     </section>
 
@@ -219,7 +233,7 @@
         <div class="mem-top"><b id="cc-memory-count">-</b><span>LONG-TERM MEMORY NODES</span></div>
         <div class="mem-grid" id="cc-memory-grid"></div>
         <svg class="constel" id="cc-constel" viewBox="0 0 280 46" aria-hidden="true"></svg>
-        <div class="src">NODES PLOTTED FROM RECORD IDS - POSITIONS ARE NOT A MEASUREMENT</div>
+        <p class="pan-say" id="cc-say-memory"></p>
       </div>
     </section>
   </aside>

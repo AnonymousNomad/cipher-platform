@@ -12,7 +12,9 @@
      3. the record-view container;
      4. the motion neutraliser.
 
-   IT DECLARES NO KEYFRAMES. The command centre does not move on its own.
+   IT DECLARES ONE KEYFRAME - cc-beat, the engine heartbeat - and nothing
+   else on this surface moves. Every other animation and transition is
+   neutralised, and the heartbeat itself is disabled under reduced motion.
    ========================================================================== */
 
 /* ---------- the shell ---------- */
@@ -157,3 +159,58 @@
    and the live gate no_truncated_text_in_command_centre proves that no text
    in either command-centre state is clipped. */
 .runview .step .sb,.resview .step .sb{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5;overflow-wrap:anywhere}
+
+/* ==========================================================================
+   THE FIVE ADVANCES - operator decision 2026-12-04, built into the surface.
+     1  violet is the living edge       2  the heartbeat is the only motion
+     3  one plain sentence per panel    4  honesty is shape
+     5  only the stamp asks
+   ========================================================================== */
+
+/* ---------- 1. THE VIOLET LIVING EDGE ---------- */
+/* Violet is the part of the machine that is awake. Cyan stays structure and
+   red stays fault; nothing else on this surface is allowed a colour. */
+.runview .objective::after{background:linear-gradient(180deg,var(--living),rgba(168,85,247,.06))}
+.runview .objective[data-answered="false"]::after{background:none}
+.runview .step.active{box-shadow:inset 2px 0 0 var(--living)}
+.runview #cc-engine-pulse[data-answered="true"]{border-left-color:var(--living)}
+.runview #cc-approval[data-answered="true"]{border-left-color:var(--living)}
+
+/* ---------- 4. HONESTY IS SHAPE ---------- */
+/* A panel whose route produced a reading wears a solid left edge. A panel
+   whose route produced nothing wears none, so the shape alone tells the
+   operator whether the numbers on it are real. */
+.runview .pan{border-left:2px solid var(--arctic)}
+.runview .pan[data-answered="false"]{border-left-color:transparent}
+.runview .rail-sect{position:relative}
+.runview .rail-sect::before{content:"";position:absolute;left:-11px;top:10px;bottom:0;width:2px;background:var(--arctic)}
+.runview .rail-sect[data-answered="false"]::before{background:none}
+.runview #cc-authority[data-answered="true"]::before{background:var(--living)}
+.runview .trace{position:relative}
+.runview .trace::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--arctic)}
+.runview .trace[data-answered="false"]::before{background:none}
+
+/* ---------- 3. ONE PLAIN SENTENCE UNDER EVERY PANEL ---------- */
+/* The sentence is written by the renderer from the payload that panel read.
+   It is never a second copy of the jargon above it, and it is never clipped:
+   a sentence the operator cannot read is not a sentence. */
+.pan-say{margin:5px 0 0;font:8.5px/1.45 var(--sans);color:var(--muted);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.pan-say.alive{color:var(--living-pale)}
+.runview .pan-say{margin:4px 0 0}
+/* THE SEAT FILLS ITS COLUMN. With the stamp hidden there is nothing below the
+   memory panel, and a void at the foot of the right column reads as a layout
+   fault. The last panel takes the leftover height; nothing is clipped. */
+.runview .instruments>.pan:last-child{flex:1 1 auto}
+.runview .objective .pan-say{margin:6px 0 0}
+
+/* ---------- 2. THE HEARTBEAT IS THE ONLY MOTION ---------- */
+/* Everything else on this surface is frozen by the neutraliser above. This
+   one animation is the single permitted exception and it is bound to
+   data-beat, which the renderer sets only from a token event it actually
+   saw on the live stream. A ready engine on its own never moves the line. */
+@keyframes cc-beat{from{transform:translateX(-24px)}to{transform:translateX(324px)}}
+.runview .ecg #cc-beat{opacity:0}
+.runview #cc-engine-pulse[data-beat="true"] .ecg #cc-beat{opacity:1;animation:cc-beat 2.6s linear infinite!important}
+@media (prefers-reduced-motion:reduce){
+  .runview #cc-engine-pulse[data-beat="true"] .ecg #cc-beat{animation:none!important}
+}

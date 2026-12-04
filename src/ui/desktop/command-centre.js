@@ -68,6 +68,21 @@ const state = {
   capturedAt: '-',
 };
 
+// THE HEARTBEAT IS EVIDENCE, NOT DECORATION. It moves only while this page
+// has actually seen a thinking or token event on the live stream inside the
+// window below. A ready engine on its own is NOT enough to move the line.
+const BEAT_WINDOW_MS = 8000;
+let lastTokenAt = 0;
+
+function isDecoding() {
+  return lastTokenAt > 0 && (Date.now() - lastTokenAt) < BEAT_WINDOW_MS;
+}
+
+function updateBeat() {
+  const panel = $('cc-engine-pulse');
+  if (panel) panel.setAttribute('data-beat', isDecoding() ? 'true' : 'false');
+}
+
 async function get(path) {
   const started = performance.now();
   try {
@@ -160,6 +175,24 @@ function kv(pairs) {
   return pairs.map((pair) => el('dt', {}, pair[0]) + el('dd', pair[2] ? { class: pair[2] } : {}, pair[1])).join('');
 }
 
+// THE PLAIN SENTENCE. Every panel says one line a person would say out loud,
+// derived from the payload that panel actually read. It is never a second
+// copy of the jargon above it.
+function say(id, text, alive) {
+  const node = $(id);
+  if (!node) return;
+  node.textContent = text;
+  node.className = 'pan-say' + (alive ? ' alive' : '');
+}
+
+// HONESTY IS SHAPE. A panel whose route produced a reading wears a solid
+// left edge. A panel whose route produced nothing wears none, so the shape
+// alone tells the operator whether the numbers on it are real.
+function shape(id, answered) {
+  const node = $(id);
+  if (node) node.setAttribute('data-answered', answered ? 'true' : 'false');
+}
+
 // The HTTP status of every route this module reads, so a panel can say WHY
 // it is empty instead of only saying that it is empty.
 const httpStatus = {};
@@ -225,6 +258,15 @@ function renderObjective() {
   setText('cc-objective-note', plan
     ? 'PLAN OF RECORD - ' + (Array.isArray(plan.acceptance) && plan.acceptance.length ? plan.acceptance.length + ' ACCEPTANCE CRITERIA' : 'NO ACCEPTANCE CRITERIA RECORDED')
     : 'NO PLAN OF RECORD - THE GOAL LEDGER IS THE ONLY SOURCE');
+  const pendingItems = state.pending && Array.isArray(state.pending.pending) ? state.pending.pending : [];
+  const pendingCount = state.pending && typeof state.pending.count === 'number' ? state.pending.count : pendingItems.length;
+  const waiting = Boolean(state.pending) && pendingCount > 0;
+  shape('cc-objective', Boolean(plan) || Boolean(goal));
+  say('cc-say-objective',
+    !plan && !goal ? 'There is no plan of record, so there is nothing to work through.'
+      : waiting ? 'It is waiting on a decision before it carries on.'
+        : 'It is working through the plan of record.',
+    Boolean(plan) || Boolean(goal));
 }
 
 // A gate is bound to a RECORDED step that names it. Nothing is inferred
@@ -282,6 +324,8 @@ function renderCurrent() {
   setText('cc-current-count', steps.length ? verified + ' / ' + steps.length : '-');
   setText('cc-current-elapsed', elapsedSince(goal && goal.created_at));
   setText('cc-current-stops', goal && goal.stops != null ? String(goal.stops) : 'UNKNOWN');
+  shape('cc-current-sect', Boolean(goal && goal.id));
+  say('cc-say-current', goal && goal.id ? 'This is the run it is on.' : 'There is no run to show.', Boolean(goal && goal.id));
 }
 
 function eventKindOf(event) {
@@ -343,6 +387,8 @@ function renderTimeline() {
   if (!host) return;
   const all = state.recordedEvents.concat(state.liveEvents);
   setText('cc-timeline-count', all.length + (all.length === 1 ? ' EVENT' : ' EVENTS'));
+  shape('cc-timeline', all.length > 0);
+  say('cc-say-timeline', all.length ? 'This is what it did, oldest at the top.' : 'Nothing has happened yet.', all.length > 0);
   if (!all.length) {
     host.innerHTML = el('div', { class: 'cc-empty' }, 'NO EVENTS OBSERVED');
     return;
@@ -355,7 +401,7 @@ function renderTimeline() {
     return el('div', { class: 'ev ' + eventClass(label) },
       el('time', {}, clockTime(stamp)) +
       el('span', { class: 'node' }) +
-      el('div', { class: 'ev-card' },
+      el('div', { class: 'ev-card' + (label === 'THINKING' ? ' think' : '') },
         el('div', { class: 'ev-h' },
           el('span', { class: 't' }, label + ' - ' + kind) +
           el('span', { class: 'r' }, clockTime(stamp))) +
@@ -368,6 +414,8 @@ function renderActivity() {
   if (!host) return;
   const all = state.liveEvents.concat(state.recordedEvents);
   setText('cc-activity-count', all.length ? String(all.length) : '-');
+  shape('cc-activity-sect', all.length > 0);
+  say('cc-say-activity', all.length ? 'These are the most recent things that happened.' : 'Nothing has happened yet, so this panel has no edge.', all.length > 0);
   if (!all.length) {
     host.innerHTML = el('div', { class: 'cc-empty' }, 'NO EVENTS OBSERVED');
     return;
@@ -456,6 +504,15 @@ function renderEnginePulse() {
   const pulseShown = pulsePairs.slice(0, 4);
   if (pulsePairs.length > 4) pulseShown.push(['MORE FIELDS', String(pulsePairs.length - 4), '']);
   setHtml('cc-pulse-rows', kv(pulseShown));
+  const decoding = isDecoding();
+  updateBeat();
+  shape('cc-engine-pulse', answered);
+  say('cc-say-pulse',
+    !answered ? 'The engine did not answer, so there is nothing to read here.'
+      : !ready ? 'The engine answered and says it is not ready.'
+        : decoding ? 'It is alive and writing right now.'
+          : 'It is alive and ready. Nothing is being written right now, so the line is flat.',
+    answered && ready);
   renderEngineChip();
 }
 
@@ -490,6 +547,12 @@ function renderModelIdentity() {
   if (modelPairs.length > 4) modelShown.push(['MORE FIELDS', String(modelPairs.length - 4), '']);
   setHtml('cc-model-rows', kv(modelShown));
   setText('cc-model-file', file ? String(file) : 'NO LOADED MODEL FILE REPORTED');
+  shape('cc-model-identity', Boolean(models) && answered);
+  say('cc-say-model',
+    !answered ? 'The engine did not answer, so no model can be named.'
+      : !file ? 'No model is loaded, so nothing can answer.'
+        : 'This is the model that will answer.',
+    answered && Boolean(file));
 }
 
 function gpuText(entry) {
@@ -517,18 +580,47 @@ function renderLiveMetrics() {
   setText('cc-m-disk', signalText(signal(signals, 'disk_used_pct')));
   setText('cc-m-net', signalText(signal(signals, 'network_bytes_per_sec')));
   setText('cc-m-gpu', gpuText(signal(signals, 'gpu')));
+  // THE SENTENCE MUST NOT CLAIM MORE THAN THE PANEL DELIVERS. A signal the
+  // probe could not read is LABELLED, never zeroed, so a panel that carries
+  // one unavailable line must not say every reading is real.
+  const entries = ['cpu_load_pct', 'ram_used_pct', 'disk_used_pct', 'network_bytes_per_sec', 'gpu']
+    .map((key) => signal(signals, key));
+  const allRead = Boolean(signals) && entries.every((entry) => entry.state === 'VALUE');
+  const anyRead = Boolean(signals) && entries.some((entry) => entry.state === 'VALUE');
+  shape('cc-live-metrics', Boolean(signals));
+  say('cc-say-metrics',
+    !signals ? 'The machine readings did not come back, so there are no numbers here.'
+      : allRead ? 'These are real readings from this machine.'
+        : anyRead ? 'Most readings came back. The ones that could not be taken are labelled instead of guessed.'
+          : 'None of the machine readings could be taken, so every line is labelled.',
+    anyRead);
 }
 
 function renderApproval() {
   const payload = state.pending;
+  const panel = $('cc-approval');
+  const routeAnswered = Boolean(payload);
   const items = payload && Array.isArray(payload.pending) ? payload.pending : [];
   const count = payload && typeof payload.count === 'number' ? payload.count : items.length;
-  setText('cc-approval-state', count ? count + ' OPEN' : 'NONE OPEN');
+  const open = routeAnswered && count > 0;
+  // ONLY THE STAMP ASKS. When the route answered and nothing is waiting on
+  // the operator, the panel is not drawn at all. When the route did NOT
+  // answer the panel stays and says so - a failure is never hidden.
+  if (panel) panel.hidden = routeAnswered && !open;
+  shape('cc-approval', routeAnswered);
+  setText('cc-approval-state', !routeAnswered ? 'UNREACHABLE' : count ? count + ' OPEN' : 'NONE OPEN');
+  if (!routeAnswered) {
+    setText('cc-approval-obj', 'THE APPROVAL LIST DID NOT ANSWER');
+    setText('cc-approval-path', '-');
+    setText('cc-approval-why', 'The route did not answer, so nothing is known about pending decisions.');
+    say('cc-say-approval', 'The approval list did not come back, so I cannot tell you whether anything is waiting.', false);
+    return;
+  }
   if (!items.length) {
     setText('cc-approval-obj', 'NO PENDING APPROVAL');
     setText('cc-approval-path', '-');
     setText('cc-approval-why', 'Nothing is waiting on the operator.');
-    setText('cc-approval-foot', 'SOURCE /api/pending - THE DECISION IS TAKEN IN THE RECORD STATE');
+    say('cc-say-approval', 'Nothing is waiting on you.', false);
     return;
   }
   const item = items[0] && typeof items[0] === 'object' ? items[0] : {};
@@ -539,7 +631,27 @@ function renderApproval() {
   setText('cc-approval-obj', objective || 'PENDING ITEM RECORDED - NO SUMMARY FIELD IS EXPOSED');
   setText('cc-approval-path', target || 'FIELDS: ' + (keys || 'none'));
   setText('cc-approval-why', why || 'The route reports the item but no reason text.');
-  setText('cc-approval-foot', 'SOURCE /api/pending - FIELD NAMES: ' + (keys || 'none'));
+  say('cc-say-approval', 'This run cannot carry on until you decide.', true);
+}
+
+// THE AUTHORITY RAIL. It reads the same /api/pending the stamp reads, so the
+// rail and the stamp can never disagree about whether anything is waiting.
+function renderAuthority() {
+  const payload = state.pending;
+  const answered = Boolean(payload);
+  const items = payload && Array.isArray(payload.pending) ? payload.pending : [];
+  const count = payload && typeof payload.count === 'number' ? payload.count : items.length;
+  shape('cc-authority', answered);
+  setText('cc-authority-count', answered ? (count ? count + ' WAITING' : 'CLEAR') : 'UNREACHABLE');
+  setText('cc-authority-waiting', answered ? String(count) : '-');
+  const first = items[0] && typeof items[0] === 'object' ? items[0] : null;
+  const askedAt = first ? (first.at || first.created_at || first.requested_at || first.updated_at || null) : null;
+  setText('cc-authority-asked', askedAt ? elapsedSince(askedAt) + ' ago' : (answered ? (count ? 'not reported' : 'nothing asked') : '-'));
+  say('cc-say-authority',
+    !answered ? 'The approval list did not come back.'
+      : count ? 'It is waiting on you.'
+        : 'Nothing is waiting on you.',
+    answered && count > 0);
 }
 
 function hashOf(value) {
@@ -580,6 +692,12 @@ function renderMemory() {
     ? keys.slice(0, 6).map((key) => el('span', {}, key) + el('b', {}, String(forms[key]))).join('')
     : el('span', {}, 'NO RECORDS'));
   renderConstel(records);
+  shape('cc-memory', Boolean(payload));
+  say('cc-say-memory',
+    !payload ? 'The memory list did not come back.'
+      : count ? 'It remembers things from earlier sessions. The dots are placed by record id, not by any measurement.'
+        : 'It has nothing remembered yet.',
+    Boolean(payload) && count > 0);
 }
 // ---- the RESOURCES state -------------------------------------------------
 
@@ -997,6 +1115,7 @@ function renderAll() {
   renderModelIdentity();
   renderLiveMetrics();
   renderApproval();
+  renderAuthority();
   renderMemory();
   renderMetricStrip();
   renderResourceEngine();
@@ -1024,6 +1143,10 @@ function connectStream() {
     if (!frame || frame.type === 'hello') return;
     state.liveEvents.push(frame);
     if (state.liveEvents.length > 60) state.liveEvents.shift();
+    if (/think|token|delta|stream/i.test(eventKindOf(frame))) {
+      lastTokenAt = Date.now();
+      updateBeat();
+    }
     renderTimeline();
     renderActivity();
     renderResourceEventLog();
@@ -1038,6 +1161,7 @@ async function start() {
   await refresh().catch(() => {});
   connectStream();
   setInterval(() => { refresh().catch(() => {}); }, 5000);
+  setInterval(updateBeat, 1000);
   const probe = $('cc-probe-now');
   if (probe) probe.addEventListener('click', () => { refresh().catch(() => {}); });
   const rail = $('cc-mission-list');

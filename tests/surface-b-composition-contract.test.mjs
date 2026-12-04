@@ -104,14 +104,32 @@ test("no surface file invents a reading", () => {
 // files only, and a NEW case below requires the command centre to NEUTRALISE the
 // inherited motion it did not ask for. The check is not weakened: it is moved to
 // the files this slice owns and joined by a stronger requirement.
-test("the command-centre files add no animation of their own", () => {
-  for (const [name, body] of Object.entries({ "work.html": WORK, "work.js": WORK_JS, "command-centre.js": CC_JS, "design-command-centre.css": CC_CSS })) {
+// OWNER DECISION 2026-12-04: the engine heartbeat is the one permitted motion
+// on this surface. The rule is not loosened, it is made exact. The command
+// centre may declare ONE keyframe, it must be named cc-beat, it must be bound
+// to the engine pulse beat element behind data-beat="true", and it must be
+// disabled under prefers-reduced-motion. Every other animation declaration
+// must still be animation:none. The live verifier exercises the beat rather
+// than trusting this text.
+test("the command centre animates nothing except the engine heartbeat", () => {
+  for (const [name, body] of Object.entries({ "work.html": WORK, "work.js": WORK_JS, "command-centre.js": CC_JS })) {
     assert.equal(body.includes("@keyframes"), false, name + " declares a keyframe animation");
     const animations = body.match(/animation\s*:[^;\"\x27]+/g) || [];
     for (const rule of animations) {
       assert.equal(/animation\s*:\s*none/.test(rule), true, name + " animates on its own: " + rule);
     }
   }
+  const keyframes = CC_CSS.match(/@keyframes\s+([A-Za-z0-9_-]+)/g) || [];
+  assert.equal(keyframes.length, 1, "the command centre must declare exactly one keyframe");
+  assert.equal(keyframes[0], "@keyframes cc-beat", "the only keyframe must be the engine heartbeat");
+  const declared = CC_CSS.match(/animation\s*:[^;\"\x27]+/g) || [];
+  const moving = declared.filter((rule) => !/animation\s*:\s*none/.test(rule));
+  assert.equal(moving.length, 1, "the command centre must animate exactly one thing: " + moving.join(" | "));
+  assert.equal(/animation\s*:\s*cc-beat\s/.test(moving[0]), true, "the only animation must be the heartbeat");
+  assert.equal(CC_CSS.includes('#cc-engine-pulse[data-beat="true"] .ecg #cc-beat'), true,
+    "the heartbeat must be bound to the engine pulse beat element behind data-beat");
+  assert.equal(CC_CSS.includes("prefers-reduced-motion:reduce"), true,
+    "the heartbeat must be disabled under reduced motion");
 });
 
 test("the command-centre views neutralise inherited motion", () => {

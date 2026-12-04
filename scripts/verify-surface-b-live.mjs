@@ -8,8 +8,10 @@
 //   3. THE COMPOSITION IS ONE VIEWPORT: the header starts at the top of the
 //      window, the ticker is inside the window, and the state radios leave
 //      the layout instead of opening a native radio row above the shell.
-//   4. THE COMMAND CENTRE DOES NOT MOVE. The resting instrument has zero
-//      running animations.
+//   4. THE COMMAND CENTRE RESTS STILL, AND THE ENGINE PULSE IS THE ONLY
+//      MOTION IT IS ALLOWED. The resting instrument has zero running
+//      animations. The beat is then forced on and must be the single running
+//      animation on the surface, and forced off again must return to stillness.
 //   5. THE READINGS ARE TRACEABLE. The metric strip values, the memory count
 //      and the engine state are checked against the payloads the routes
 //      actually returned.
@@ -65,6 +67,18 @@ const failureShot = path.join(outDir, 'surface-b-failure.png');
 const RUN_REGIONS = [
   'cc-mission-rail', 'cc-objective', 'cc-gates', 'cc-timeline', 'cc-engine-pulse',
   'cc-model-identity', 'cc-live-metrics', 'cc-approval', 'cc-memory',
+];
+const SPEAKING_PANELS = [
+  ['cc-objective', 'cc-say-objective'],
+  ['cc-timeline', 'cc-say-timeline'],
+  ['cc-engine-pulse', 'cc-say-pulse'],
+  ['cc-model-identity', 'cc-say-model'],
+  ['cc-live-metrics', 'cc-say-metrics'],
+  ['cc-approval', 'cc-say-approval'],
+  ['cc-memory', 'cc-say-memory'],
+  ['cc-activity-sect', 'cc-say-activity'],
+  ['cc-current-sect', 'cc-say-current'],
+  ['cc-authority', 'cc-say-authority'],
 ];
 const RESOURCE_CARDS = [
   'rc-engine', 'rc-roster', 'rc-claw', 'rc-host', 'rc-storage',
@@ -131,6 +145,15 @@ let delegationCaptures = [];
 let processCaptures = [];
 let memoryCaptures = [];
 let engineCaptures = [];
+let pendingCaptures = [];
+let speak = null;
+let beatRunning = [];
+let restRunning = [];
+let beatSeen = false;
+let beatForeign = [];
+let beatPositive = null;
+let approvalExpectedVisible = false;
+let report_pending = null;
 let domReadAt = 0;
 let settleInfo = null;
 let processDom = null;
@@ -267,7 +290,8 @@ try {
     const isDelegation = url.includes('/api/delegation') && !url.includes('/api/delegation/continuity');
     const isMemory = url.endsWith('/api/memory');
     const isEngine = url.endsWith('/api/engine');
-    if (!isTelemetry && !isProcesses && !isDelegation && !isMemory && !isEngine) return;
+    const isPending = url.endsWith('/api/pending');
+    if (!isTelemetry && !isProcesses && !isDelegation && !isMemory && !isEngine && !isPending) return;
     try {
       const body = await response.text();
       const capture = { at: seenAt, url, status, body };
@@ -275,6 +299,7 @@ try {
       else if (isProcesses) processCaptures.push(capture);
       else if (isMemory) memoryCaptures.push(capture);
       else if (isEngine) engineCaptures.push(capture);
+      else if (isPending) pendingCaptures.push(capture);
       else delegationCaptures.push(capture);
     } catch { /* the body may be unavailable after navigation */ }
   });
@@ -346,6 +371,120 @@ try {
     animationSamples.push(await measureAnimations());
     await page.waitForTimeout(400);
   }
+
+  // THE HEARTBEAT CONTROL. The beat is not asserted, it is exercised. The
+  // surface re-asserts the beat state every second from the token evidence it
+  // holds, so a single forced sample races that timer; the control therefore
+  // samples across a window while holding the attribute and requires: at least
+  // one sample shows the beat, NO sample ever shows any other animation, and
+  // every sample after restoring is still. A surface that merely never moves
+  // would pass a stillness check and fail this one.
+  const beatBefore = await page.evaluate(() => {
+    const panel = document.getElementById('cc-engine-pulse');
+    return panel ? panel.getAttribute('data-beat') : null;
+  });
+  const beatSamples = [];
+  for (let sample = 0; sample < 12; sample += 1) {
+    await page.evaluate(() => {
+      const panel = document.getElementById('cc-engine-pulse');
+      if (panel) panel.setAttribute('data-beat', 'true');
+    });
+    await page.waitForTimeout(60);
+    beatSamples.push(await measureAnimations());
+  }
+  beatRunning = beatSamples.reduce((all, sample) => all.concat(sample.items.filter((item) => item.play_state === 'running')), []);
+  beatSeen = beatRunning.some((item) => item.name === 'cc-beat' && item.target === 'cc-beat');
+  beatForeign = beatRunning.filter((item) => !(item.name === 'cc-beat' && item.target === 'cc-beat'));
+  await page.evaluate((value) => {
+    const panel = document.getElementById('cc-engine-pulse');
+    if (panel) panel.setAttribute('data-beat', value == null ? 'false' : value);
+  }, beatBefore);
+  const restSamples = [];
+  for (let sample = 0; sample < 6; sample += 1) {
+    await page.waitForTimeout(60);
+    restSamples.push(await measureAnimations());
+  }
+  restRunning = restSamples.reduce((all, sample) => all.concat(sample.items.filter((item) => item.play_state === 'running')), []);
+
+  // THE POSITIVE BEAT CONTROL. The control above proves the binding and the
+  // exclusivity. This one proves the DECISION: a token event on the live
+  // stream is what turns the beat on. No engine runs in this isolated home, so
+  // a fresh page is opened with its EventSource captured and a synthetic
+  // thinking frame is dispatched on it. That exercises the real listener
+  // path. It does NOT prove that the engine emits such frames - only that the
+  // surface answers them when they arrive.
+  await browserContext.addInitScript(() => {
+    const Real = window.EventSource;
+    window.__ccStreams = [];
+    window.EventSource = class extends Real {
+      constructor(url) { super(url); window.__ccStreams.push(this); }
+    };
+  });
+  const beatPage = await browserContext.newPage();
+  await beatPage.goto('http://127.0.0.1:8797/desktop/work.html', { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await beatPage.waitForFunction(() => document.querySelectorAll('#cc-gates .step').length === 6, undefined, { timeout: 90000 });
+  await beatPage.waitForTimeout(1500);
+  const beforeBeat = await beatPage.evaluate(() => {
+    const panel = document.getElementById('cc-engine-pulse');
+    return { beat: panel ? panel.getAttribute('data-beat') : null, streams: (window.__ccStreams || []).length };
+  });
+  // The surface opens more than one event stream - the command centre's own
+  // reader and the retained record stack's. The frame is dispatched on every
+  // captured stream so the command centre's real listener cannot be missed by
+  // an ordering assumption.
+  await beatPage.evaluate(() => {
+    const streams = window.__ccStreams || [];
+    const frame = JSON.stringify({ type: 'turn.thinking', at: new Date().toISOString() });
+    streams.forEach((stream) => { stream.dispatchEvent(new MessageEvent('message', { data: frame })); });
+  });
+  await beatPage.waitForTimeout(200);
+  const afterBeat = await beatPage.evaluate(() => {
+    const panel = document.getElementById('cc-engine-pulse');
+    const running = (document.getAnimations ? document.getAnimations() : [])
+      .filter((animation) => animation.playState === 'running')
+      .map((animation) => ({
+        name: animation.animationName,
+        target: animation.effect && animation.effect.target ? animation.effect.target.id : null,
+      }));
+    return { beat: panel ? panel.getAttribute('data-beat') : null, running };
+  });
+  beatPositive = { before: beforeBeat, after: afterBeat };
+  await beatPage.close();
+
+  // THE APPROVAL PANEL IS CONDITIONAL BY DESIGN. It is drawn only when the
+  // route answered with at least one open decision, or when the route did not
+  // answer at all - a failure is never hidden. The expectation is taken from
+  // the payload the browser actually received, not from the DOM.
+  const pendingLatest = pendingCaptures.length ? pendingCaptures[pendingCaptures.length - 1] : null;
+  let pendingAnswered = false;
+  let pendingOpen = 0;
+  if (pendingLatest && pendingLatest.status === 200) {
+    const parsed = parseJsonBody(pendingLatest.body);
+    if (parsed) {
+      pendingAnswered = true;
+      const list = Array.isArray(parsed.pending) ? parsed.pending : [];
+      pendingOpen = typeof parsed.count === 'number' ? parsed.count : list.length;
+    }
+  }
+  approvalExpectedVisible = !pendingAnswered || pendingOpen > 0;
+
+  // EVERY PANEL SPEAKS ONE PLAIN SENTENCE AND STATES WHETHER ITS ROUTE
+  // ANSWERED. The sentence is the operator's plain reading; the attribute is
+  // the shape rule. Both are measured, not asserted.
+  speak = await page.evaluate((pairs) => pairs.map((pair) => {
+    const panel = document.getElementById(pair[0]);
+    const line = document.getElementById(pair[1]);
+    return {
+      panel: pair[0],
+      line: pair[1],
+      present: Boolean(panel),
+      answered: panel ? panel.getAttribute('data-answered') : null,
+      line_present: Boolean(line),
+      line_text: line ? String(line.textContent || '').trim() : '',
+      line_visible: line ? line.getBoundingClientRect().height > 0 : false,
+    };
+  }), SPEAKING_PANELS);
+  report_pending = { answered: pendingAnswered, open: pendingOpen, approval_expected_visible: approvalExpectedVisible };
   overflow = overflow || {};
   overflow.run = await captureOverflow(['.missions', '.runmain', '.instruments'], runOverflowShot);
 
@@ -867,9 +1006,15 @@ const processBinding = {
           : 'THE RENDERED ROWS MATCH NO CAPTURED PROCESS RESPONSE'))),
 };
 
+const approvalRegion = runRegions.find((region) => region.id === 'cc-approval') || null;
+const requiredRegions = runRegions.filter((region) => region.id !== 'cc-approval');
+
 const checks = {
-  run_regions_present: runRegions.length === RUN_REGIONS.length && runRegions.every((region) => region.present && region.visible),
-  run_regions_within_viewport: runRegions.length === RUN_REGIONS.length && runRegions.every((region) => region.within_viewport === true),
+  run_regions_present: requiredRegions.every((region) => region.present && region.visible)
+    && Boolean(approvalRegion) && approvalRegion.present === true
+    && (approvalExpectedVisible ? approvalRegion.visible === true : approvalRegion.visible === false),
+  run_regions_within_viewport: requiredRegions.every((region) => region.within_viewport === true)
+    && (!approvalExpectedVisible || (Boolean(approvalRegion) && approvalRegion.within_viewport === true)),
   resource_cards_present: resourceCards.length === RESOURCE_CARDS.length && resourceCards.every((card) => card.present && card.visible),
   resource_cards_within_viewport: resourceCards.length === RESOURCE_CARDS.length && resourceCards.every((card) => card.within_viewport === true),
   every_region_declares_its_route: runRegions.every((region) => Boolean(region.route)) && resourceCards.every((card) => Boolean(card.route)),
@@ -883,6 +1028,19 @@ const checks = {
     && (!resourcesGeometry.runview || resourcesGeometry.runview.width === 0),
   approved_state_switch_present: switchOk,
   command_centre_does_not_move: noMotion,
+  heartbeat_is_the_only_motion: beatSeen === true && beatForeign.length === 0 && restRunning.length === 0,
+  heartbeat_answers_a_token_event: Boolean(beatPositive)
+    && beatPositive.before.beat === 'false' && beatPositive.before.streams >= 1
+    && beatPositive.after.beat === 'true'
+    && beatPositive.after.running.length === 1
+    && beatPositive.after.running[0].name === 'cc-beat'
+    && beatPositive.after.running[0].target === 'cc-beat',
+  every_run_panel_states_whether_its_route_answered: Boolean(speak)
+    && speak.every((entry) => entry.present && (entry.answered === 'true' || entry.answered === 'false')),
+  every_run_panel_speaks_one_plain_sentence: Boolean(speak)
+    && speak.every((entry) => entry.line_present && entry.line_text.length > 0),
+  approval_panel_visibility_matches_the_pending_route: Boolean(approvalRegion)
+    && approvalRegion.visible === approvalExpectedVisible,
   run_centre_and_seat_are_complete: Boolean(overflow && overflow.run)
     && overflow.run.columns.filter((column) => column.selector !== '.missions').every((column) => column.scrolls === false),
   resources_state_is_one_viewport: Boolean(overflow && overflow.resources) && overflow.resources.scrolled === false
@@ -967,6 +1125,10 @@ const report = {
   raw_payloads: rawPayloads,
   field_unit_home: { shown: fieldUnitHome, expected: home, ok: fieldUnitHome === home },
   honesty,
+  speak,
+  heartbeat_control: { beat_running: beatRunning, beat_seen: beatSeen, beat_foreign: beatForeign, rest_running: restRunning },
+  beat_positive: beatPositive,
+  pending_route: report_pending,
   animation_samples: animationSamples,
   running_animation_count: runningAnimations.length,
   record_animation: recordAnimation,
