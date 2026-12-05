@@ -255,8 +255,10 @@ async function refresh() {
     const state = await call('/api/cloud/state');
     renderState(state);
   } catch (e) {
-    note('the cloud projection failed: ' + (e.code || 'unknown'));
-    if (el.routeText) el.routeText.textContent = 'UNREACHABLE';
+    // THE PAGE MUST NAME THE ROUTE IT COULD NOT READ: an unreadable
+    // projection is not an empty one.
+    note('the cloud projection failed - /api/cloud/state could not be read: ' + (e.code || 'unknown'));
+    if (el.routeText) el.routeText.textContent = 'UNREACHABLE - /api/cloud/state';
     if (el.routeChip) el.routeChip.className = 'eng err';
   }
 }
@@ -330,8 +332,8 @@ async function boot() {
     S.csrf = null;
   }
   if (!S.csrf) {
-    note('no operator session - this surface cannot read the harness projection');
-    if (el.routeText) el.routeText.textContent = 'NO SESSION';
+    note('no operator session - /api/session granted none, so this surface cannot read the harness projection');
+    if (el.routeText) el.routeText.textContent = 'NO SESSION - /api/session';
     if (el.routeChip) el.routeChip.className = 'eng err';
     return;
   }

@@ -8,6 +8,12 @@ export async function fetchJson(route, options = {}, timeoutMs = 8000) {
     const data = await response.json();
     if (!response.ok) throw new Error(data?.error || 'Request failed');
     return data;
+  } catch (error) {
+    // A READ THAT FAILED MUST BE ABLE TO NAME ITS ROUTE. A surface that renders
+    // "could not load" without saying which route it could not read leaves the
+    // operator unable to tell an absent value from an unreadable source.
+    if (error && typeof error === 'object' && !error.route) error.route = route;
+    throw error;
   } finally { if (timer) clearTimeout(timer); }
 }
 

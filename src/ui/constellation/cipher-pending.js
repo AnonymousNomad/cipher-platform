@@ -39,12 +39,12 @@ function el(tag, cls, text) {
 
 let current = [];
 
-function renderPending(list) {
+function renderPending(list, unreadable) {
   current = list || [];
   const host = $('#pending-list');
   const count = $('#pending-count');
   if (!host) return;
-  if (count) count.textContent = current.length ? String(current.length).padStart(2, '0') : 'NONE';
+  if (count) count.textContent = unreadable ? 'UNREADABLE' : current.length ? String(current.length).padStart(2, '0') : 'NONE';
 
   // The legacy permission buttons now have something real to control.
   const approve = $('#perm-approve');
@@ -53,9 +53,15 @@ function renderPending(list) {
   const openApproval = current.find((p) => p.kind === 'approval');
   if (approve) approve.hidden = !openApproval;
   if (deny) deny.hidden = !openApproval;
-  if (head) head.textContent = openApproval ? 'PENDING APPROVAL — DECIDE BELOW' : 'NOTHING WAITING ON YOU';
+  if (head) head.textContent = unreadable ? 'COULD NOT READ /api/pending' : openApproval ? 'PENDING APPROVAL — DECIDE BELOW' : 'NOTHING WAITING ON YOU';
 
   host.replaceChildren();
+  if (unreadable) {
+    // AN UNREADABLE QUEUE IS NOT AN EMPTY QUEUE. Saying "nothing waiting on you"
+    // while the read failed tells the operator to stop looking.
+    host.appendChild(el('div', 'pending-empty', String(unreadable)));
+    return;
+  }
   if (!current.length) {
     host.appendChild(el('div', 'pending-empty', 'NOTHING WAITING ON YOU'));
     return;
@@ -115,8 +121,8 @@ async function refreshPending() {
   try {
     const r = await apiGet('/api/pending');
     renderPending(r?.pending || []);
-  } catch {
-    renderPending([]);
+  } catch (e) {
+    renderPending([], '/api/pending could not be read: ' + String(e?.message || e));
   }
 }
 

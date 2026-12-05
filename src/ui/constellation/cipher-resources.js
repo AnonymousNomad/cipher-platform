@@ -70,10 +70,12 @@ function renderResources(d, err) {
 async function loadResources() {
   try {
     const r = await fetch('/api/device', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-    if (!r.ok) { renderResources(null, `HTTP_${r.status}`); return; }
+    if (!r.ok) { renderResources(null, `HTTP_${r.status} - /api/device did not answer`); return; }
     renderResources(await r.json(), null);
   } catch (e) {
-    renderResources(null, 'UNAVAILABLE');
+    // THE PANEL MUST NAME THE ROUTE IT COULD NOT READ: an unreadable machine
+    // reading is not a machine with no reading.
+    renderResources(null, 'UNAVAILABLE - /api/device could not be read');
   }
 }
 

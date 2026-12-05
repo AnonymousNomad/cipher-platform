@@ -15,7 +15,7 @@ const thinkButton=$('#thinking-toggle'),thinkStatus=$('#thinking-status');
 const DRAFT_PREFIX='cipher-constellation-draft-v2-';
 let activeDraftKey=DRAFT_PREFIX+(document.body.dataset.mode||'chat');
 let busy=false,authorized=false,csrf='',controller=null,pinned=true,stream=null,tickTimer=null;
-let pending=null,ownTraceId=null,startedAt=0,observedDeltas=0,observedEvents=0;
+let pending=null,ownTraceId=null,startedAt=0,observedDeltas=0,observedEvents=0,streamLost=false;
 
 function el(tag,cls,text) {
   const node=document.createElement(tag);
@@ -137,7 +137,7 @@ async function loadHistory(){
     for(const turn of turns)formatHistoryTurn(turn);
     pinned=true;scrollBottom(true);
     log('Restored '+turns.length+' actual recorded Cipher turns');
-  }catch(error){addSystemRow('History cannot be loaded: '+String(error?.message||'UNKNOWN'));}
+  }catch(error){addSystemRow('/api/chat/history could not be read: '+String(error?.message||'UNKNOWN'));}
 }
 function extractModel(engine){
   const obj=engine||{};
@@ -152,13 +152,16 @@ async function loadState(){
     const health=$('#cipher-health-runtime');
     if(health)health.textContent='LOCAL SERVICE  ·  '+Math.floor((status.uptime_s||0)/60)+' MIN';
     document.dispatchEvent(new CustomEvent('cipher:status',{detail:{status}}));
-  }catch(error){log('Live status unavailable: '+String(error?.message),true);}
+  }catch(error){log('/api/status could not be read - live status unavailable: '+String(error?.message),true);}
   try{
     const engine=await jget('/api/engine');
     modelName.textContent=extractModel(engine);
     document.dispatchEvent(new CustomEvent('cipher:engine',{detail:{engine}}));
-  }catch{
-    modelName.textContent='UNVERIFIED';
+  }catch(error){
+    // AN UNREADABLE ENGINE ROUTE IS NOT AN UNVERIFIED MODEL. The pill names the
+    // route it could not read instead of wearing a word that means something else.
+    modelName.textContent='UNREADABLE - /api/engine';
+    log('/api/engine could not be read - no model name is shown: '+String(error?.message||'UNKNOWN'),true);
   }
 }
 async function refreshThinking(){
@@ -173,8 +176,8 @@ async function refreshThinking(){
     thinkStatus.textContent=available?'MODEL THINKING AVAILABLE':'SUMMARY / TRACE ONLY';
     thinkStatus.title=available?'Reasoning summaries appear only if emitted by the model':'Raw private chain-of-thought is not available';
   }catch{
-    thinkButton.disabled=true;thinkButton.textContent='THINKING UNAVAILABLE';
-    thinkStatus.textContent='TRACE ONLY';
+    thinkButton.disabled=true;thinkButton.textContent='THINKING UNAVAILABLE - /api/thinking';
+    thinkStatus.textContent='COULD NOT READ /api/thinking';
   }
 }
 if(thinkButton)thinkButton.addEventListener('click',async()=>{
@@ -196,7 +199,7 @@ function showProgress(message){
 function connectActivityStream(){
   if(stream){stream.close();stream=null;}
   stream=openEventStream('/api/events',{
-    onOpen:()=>log('Live execution-event stream connected'),
+    onOpen:()=>{streamLost=false;log('Live execution-event stream connected');},
     onMessage:({data})=>{
       if(!busy||!pending)return;
       let event;try{event=JSON.parse(data);}catch{return;}
@@ -212,7 +215,18 @@ function connectActivityStream(){
         showProgress('Local model event stream is emitting output ('+observedDeltas+')');
       }
     },
-    onError:()=>{if(busy)showProgress('Awaiting backend response');}
+    onError:()=>{
+      // A DEAD STREAM IS NOT A BACKEND THAT IS STILL ANSWERING. Saying
+      // "awaiting backend response" here claimed the backend was working
+      // while the feed that carries its progress was gone, and nothing
+      // ever re-opened it.
+      const first=!streamLost;
+      streamLost=true;
+      log('Event stream lost - /api/events did not answer',true);
+      if(busy)showProgress('EVENT STREAM LOST - /api/events - last known progress held, re-opening');
+      else if(first)addSystemRow('EVENT STREAM LOST - /api/events did not answer. Nothing shown here is live until the stream returns; it is being re-opened.');
+      setTimeout(connectActivityStream,4000);
+    }
   });
 }
 async function connectSession(){
@@ -230,9 +244,9 @@ async function connectSession(){
     connectActivityStream();
     log('Authenticated Cipher session and real API connected');
   }catch{
-    authorized=false;setConnection('ACCESS REQUIRED',false);
-    addSystemRow('Open Cipher from its authenticated desktop application. A plain browser has no operator session. No request has been sent.');
-    log('Operator session missing',true);
+    authorized=false;setConnection('ACCESS REQUIRED - /api/session',false);
+    addSystemRow('/api/session did not grant an operator session. Open Cipher from its authenticated desktop application. A plain browser has no operator session. No request has been sent.');
+    log('/api/session could not be read - operator session missing',true);
   }
   updateControls();
 }

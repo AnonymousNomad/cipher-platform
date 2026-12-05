@@ -132,6 +132,16 @@ Every line below is measured, with the commit or record that holds it.
   still served by a SECOND daemon process on the same home; no listener and no child survived.
   18 pass, 0 fail, 0 review, 2 declared NOT MEASURED. Full suite 1037 tests, 1032 pass,
   0 fail, 5 skipped. Record: docs/audit/2026-12-05-endurance.md.
-- **Still open.** The full ten-surface walkthrough record; the two Phase 3 cases declared NOT
-  MEASURED; the Phase 1 Covert inventory is STATIC, not driven, so that bullet stays unticked;
-  Phase 6 installation and acceptance; Phase 7 release.
+- **Phase 2, the ten-surface honesty batch.** Ten UI files were patched so a view that cannot
+  read a route names that route instead of showing a stale or invented reading. Three contracts
+  were written against the shipped code and measured RED first: surface-route-honesty 23 of 48
+  failing with 0 failing controls, then GREEN 48/48; circuit-route-honesty 6/6; stream-loss
+  honesty 7/7. Full suite on that tree: 1085 tests, 1080 pass, 0 fail, 5 skipped.
+- **Phase 2, the post-fix walkthrough.** The instrument was re-run on that exact tree against an
+  isolated daemon on 8799: VERDICT PASS_WITH_REVIEWS, 0 defects, 121 reviews, 237 probes, 0 external
+  origins, production 8741/8788 never contacted. Of the 121 reviews, 58 name the dead route in the
+  changed text, 2 name it only inside the instrument scope, and 62 do not name it. The desktop-chat
+  offline state was found by reading the rendered screenshot, not by any contract, and is not fixed.
+- **Still open.** Those 121 reviews and the desktop-chat offline state; the two Phase 3 cases
+  declared NOT MEASURED; the Phase 1 Covert inventory is STATIC, not driven, so that bullet stays
+  unticked; Phase 6 installation and acceptance; Phase 7 release.

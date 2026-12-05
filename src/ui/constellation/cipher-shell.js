@@ -496,8 +496,8 @@ async function renderTask() {
     display('task-progress-label',open.length+' OPEN TASKS · READ-ONLY LOCAL LEDGER');
     display('live-work-grant','NO EXECUTION PERMISSION IMPLIED');
   } catch(error) {
-    ol.replaceChildren(el('li','', 'Task ledger unavailable: '+String(error?.message||'unknown error')));
-    display('task-progress-label','UNAVAILABLE / AUTHORIZATION REQUIRED');
+    ol.replaceChildren(el('li','', 'Task ledger unavailable - /api/tasks could not be read: '+String(error?.message||'unknown error')));
+    display('task-progress-label','UNAVAILABLE - /api/tasks NOT READ');
   }
 }
 function updateGrants(){ /* Only the backend controls real grants, never the view. */ }
@@ -545,8 +545,8 @@ async function refreshMemory(){
     if(request!==memoryRequest)return;
     memoryLoaded=false;memoryItems=[];
     const host=$('#memory-mini');
-    host.replaceChildren(el('p','', 'Local memory unavailable: '+String(error?.message||'ACCESS_REQUIRED')));
-    display('memory-status','UNAVAILABLE');
+    host.replaceChildren(el('p','', 'Local memory unavailable - /api/memory could not be read: '+String(error?.message||'ACCESS_REQUIRED')));
+    display('memory-status','UNAVAILABLE - /api/memory');
     if(lensOpen)buildLens();
   }
 }

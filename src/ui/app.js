@@ -653,6 +653,8 @@ function connect() {
   es = new EventSource('/api/events');
   es.onopen = () => {
     setLink(true);
+    const pill = $('#link-text');
+    if (pill) pill.dataset.streamLost = '';
     if (accessEnded) {
       accessEnded = false;
       $('#input').disabled = false;
@@ -704,6 +706,16 @@ function connect() {
   };
   es.onerror = async () => {
     setLink(false);
+    // A LOST STREAM IS NOT A QUIET ONE. The pill is on every view, so the
+    // stream that died is named there; the log says it once per outage.
+    const pill = $('#link-text');
+    if (pill) {
+      pill.textContent = 'offline - /api/events';
+      if (pill.dataset.streamLost !== '1') {
+        pill.dataset.streamLost = '1';
+        say('system', 'EVENT STREAM LOST - /api/events did not answer. Nothing shown here is live until the stream returns; it is being re-opened.');
+      }
+    }
     es.close();
     try {
       const session = await jget('/api/session');
@@ -1298,7 +1310,13 @@ async function openSurface(name) {
     body.innerHTML = await LOADERS[name]();
     bindPanelActions(name);
   } catch (error) {
-    body.innerHTML = '<div class="empty">Could not load ' + esc(name) + ' - ' + esc(paneReason(error)) + '.</div>';
+    // A PANEL THAT FAILED MUST NAME THE ROUTE IT COULD NOT READ. The shared
+    // client carries the route on the error; a failure that carries none is
+    // named as what it is, without inventing a route.
+    const route = error && error.route ? String(error.route) : null;
+    body.innerHTML = route
+      ? '<div class="empty">Could not read ' + esc(route) + ' - ' + esc(paneReason(error)) + '. The ' + esc(name) + ' panel shows nothing it could not read.</div>'
+      : '<div class="empty">Could not load ' + esc(name) + ' - ' + esc(paneReason(error)) + '.</div>';
   }
 }
 

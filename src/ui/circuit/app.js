@@ -23,7 +23,7 @@ const TABS = [
   { id: 'winding', label: 'WINDING' },
 ];
 let active = 'switchboard';
-const S = { status: null, engine: null, memory: null, helix: null, registry: null, evidence: null, authority: null, tasks: null, history: null, manuals: null, trace: null, caps: null, note: 'READING LOCAL API', unauthorized: false };
+const S = { status: null, engine: null, memory: null, helix: null, registry: null, evidence: null, authority: null, tasks: null, history: null, manuals: null, trace: null, caps: null, note: 'READING LOCAL API', unauthorized: false, unreadable: [], streamLost: false };
 
 const $ = (s, r = document) => r.querySelector(s);
 const el = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h != null) n.innerHTML = h; return n; };
@@ -156,13 +156,22 @@ async function load() {
     api('/api/workshop/registry'), api('/api/evidence'), api('/api/authority'),
     api('/api/tasks'), api('/api/chat/history'), api('/api/workshop/manuals'), api('/api/capabilities'),
   ]);
-  const pick = (r) => (r.ok ? r.data : null);
-  S.status = pick(st); S.engine = pick(en); S.memory = pick(me); S.helix = pick(hx);
-  S.registry = pick(rg); S.evidence = pick(ev); S.authority = pick(au);
-  S.tasks = pick(tk); S.history = pick(hi); S.manuals = pick(mn); S.caps = pick(cp);
+  // A ROUTE THAT DID NOT ANSWER IS NOT A VALUE THAT IS ABSENT. Each source is
+  // taken by name, so the rack can say which source it could not read instead of
+  // falling back to UNKNOWN while the telemetry still claims the API is live.
+  const unreadable = [];
+  const take = (route, r) => {
+    if (r && r.ok) return r.data;
+    if (!(r && r.auth)) unreadable.push(route);
+    return null;
+  };
+  S.status = take('/api/status', st); S.engine = take('/api/engine', en); S.memory = take('/api/memory', me); S.helix = take('/api/memory/helix', hx);
+  S.registry = take('/api/workshop/registry', rg); S.evidence = take('/api/evidence', ev); S.authority = take('/api/authority', au);
+  S.tasks = take('/api/tasks', tk); S.history = take('/api/chat/history', hi); S.manuals = take('/api/workshop/manuals', mn); S.caps = take('/api/capabilities', cp);
   const denied = [st, en, me, rg, ev].filter((r) => r && r.auth).length;
   S.unauthorized = denied > 0;
-  S.note = denied ? 'AUTHORIZE TO READ' : 'LIVE · LOCAL API';
+  S.unreadable = unreadable;
+  S.note = denied ? 'AUTHORIZE TO READ' : (unreadable.length ? 'UNREADABLE - ' + unreadable.join(', ') : 'LIVE · LOCAL API');
   render();
 }
 
@@ -340,6 +349,9 @@ function viewGround() {
 
 function viewSchedule() {
   const out = [];
+  // AN UNREADABLE REGISTRY IS NOT AN EMPTY ONE. The loader records the routes it
+  // could not read; this lens shows that instead of "NO REGISTRY" and zero counts.
+  const unreadable = Array.isArray(S.unreadable) && S.unreadable.includes('/api/workshop/registry');
   const entries = S.registry?.entries || [];
   const cats = S.registry?.categories || [];
   const rows = entries.slice(0, 60).map((e) => {
@@ -350,11 +362,16 @@ function viewSchedule() {
       <span class="lb">${esc((e.capabilities || []).slice(0, 3).join(' '))}<small>${esc(e.category || '')} · ${esc(e.kind || '')}${e.manual ? ' · manual' : ' · NO MANUAL'}</small></span>
       <span class="big">${esc(TIERS[tier] || '?').slice(0, 4)}</span></div>`;
   }).join('');
-  out.push(pan('01', 'PANEL SCHEDULE', `${entries.length} CAPABILITIES`, rows || '<div class="empty">NO REGISTRY</div>', 'flush'));
+  out.push(pan('01', 'PANEL SCHEDULE', unreadable ? 'UNREADABLE' : `${entries.length} CAPABILITIES`,
+    unreadable ? '<div class="empty">COULD NOT READ /api/workshop/registry - no capability schedule is shown</div>' : rows || '<div class="empty">NO REGISTRY</div>', 'flush'));
   const tc = TIERS.map((t, i) => ({ t, n: entries.filter((e) => Number(e.authority_tier) === i).length }));
-  out.push(pan('02', 'AUTHORITY TIERS', 'TIER = RING SEGMENTS', tc.map((t) =>
+  out.push(pan('02', 'AUTHORITY TIERS', unreadable ? 'UNREADABLE' : 'TIER = RING SEGMENTS', unreadable
+    ? '<div class="empty">COULD NOT READ /api/workshop/registry - no tier counts are shown</div>'
+    : tc.map((t) =>
     `<div class="row"><span class="tag ${t.n ? 'ok' : ''}">${t.t.slice(0, 4)}</span><span class="lb">${t.t}</span><span class="big">${t.n}</span></div>`).join('')));
-  out.push(pan('03', 'CATEGORIES', `${cats.length}`, cats.map((c) =>
+  out.push(pan('03', 'CATEGORIES', unreadable ? 'UNREADABLE' : `${cats.length}`, unreadable
+    ? '<div class="empty">COULD NOT READ /api/workshop/registry - no categories are shown</div>'
+    : cats.map((c) =>
     `<div class="row"><span class="tag">${esc(String(c.id).toUpperCase().slice(0, 12))}</span><span class="lb">${esc(c.id)}</span><span class="big ok">${c.ready}</span></div>`).join('') || '<div class="empty">NONE</div>', 'flush'));
   return out.join('');
 }
@@ -429,6 +446,12 @@ function render() {
         <button id="op-auth" style="background:rgba(91,33,182,.30);border:1px solid var(--neon-deep);color:var(--neon-pale);font:8px var(--mono);letter-spacing:.18em;padding:0 13px;cursor:pointer">AUTHORIZE</button>
       </div><div id="op-auth-msg" style="margin-top:7px;font:8px var(--mono);color:var(--red)"></div></div></section>` + html;
   }
+  // THE STREAM IS A SOURCE TOO. A lost stream is not an empty one: the rack
+  // says which source is gone and that what it still shows is a held reading.
+  if (S.streamLost) {
+    html = `<section class="pan" style="grid-column:span 3"><div class="pan-h"><span class="n">00</span><span class="t">EVENT STREAM</span><span class="m">STREAM LOST</span></div>
+      <div class="pan-b"><div style="font:11px/1.6 var(--sans);color:var(--chrome)">/api/events did not answer. Every reading below is the last one this rack could take, not a current one. The stream is being re-opened.</div></div></section>` + html;
+  }
   rack.innerHTML = html;
   const authBtn = document.getElementById('op-auth');
   if (authBtn) authBtn.addEventListener('click', async () => {
@@ -462,6 +485,7 @@ function renderTel() {
     { l: 'RECEIPTS', v: S.evidence?.receipts?.length != null ? String(S.evidence.receipts.length) : 'UNKNOWN', d: 'idle' },
     { l: 'UPTIME', v: S.status?.uptime_s != null ? `${Math.floor(S.status.uptime_s / 60)}m` : 'UNKNOWN', d: 'idle' },
     { l: 'MODE', v: S.note, d: 'idle' },
+    { l: 'STREAM', v: S.streamLost ? 'STREAM LOST' : 'LIVE', d: S.streamLost ? 'bad' : 'ok' },
   ];
   $('#tel').innerHTML = items.map((i) => `<div class="t"><label>${i.l}</label><span><span class="dot ${i.d}"></span> ${esc(i.v)}</span></div>`).join('');
 }
@@ -471,8 +495,8 @@ function renderTicker() {
   const evs = tr?.events || [];
   const last = evs[evs.length - 1];
   const run = lastTracedTurn()?.mark?.run || 'UNKNOWN';
-  $('#tk-state').textContent = tr ? 'ACTIVE' : (S.unauthorized ? 'ACCESS REQUIRED' : 'STANDBY');
-  $('#tk-dot').className = 'dot ' + (tr ? 'live' : S.unauthorized ? 'bad' : 'idle');
+  $('#tk-state').textContent = S.streamLost ? 'STREAM LOST' : (tr ? 'ACTIVE' : (S.unauthorized ? 'ACCESS REQUIRED' : 'STANDBY'));
+  $('#tk-dot').className = 'dot ' + (S.streamLost ? 'bad' : tr ? 'live' : S.unauthorized ? 'bad' : 'idle');
   $('#tk-count').textContent = String(evs.length);
   $('#tk-stream').innerHTML = last
     ? `<b>${esc(last.kind)}</b> ${esc(short(last.data?.tool || last.data?.message || last.data?.text || '', 110))}`
@@ -515,8 +539,18 @@ function buildTabs() {
 buildTabs();
 load();
 setInterval(load, 6000);
-try {
-  const es = new EventSource('/api/events');
+// THE EVENT STREAM IS NOT OPTIONAL TO HONESTY. A lost stream is shown, the
+// last trace stops being presented as a live one, and the stream is re-opened.
+function connectStream() {
+  let es;
+  try { es = new EventSource('/api/events'); } catch { S.streamLost = true; render(); setTimeout(connectStream, 4000); return; }
+  es.addEventListener('open', () => { if (S.streamLost) { S.streamLost = false; render(); } });
   es.addEventListener('message', (e) => { try { const d = JSON.parse(e.data); if (d?.type === 'execution.trace') { S.trace = d.event?.trace || S.trace; render(); } } catch { /* ignore */ } });
-  es.onerror = () => es.close();
-} catch { /* SSE optional */ }
+  es.onerror = () => {
+    es.close();
+    S.streamLost = true;
+    render();
+    setTimeout(connectStream, 4000);
+  };
+}
+connectStream();

@@ -540,7 +540,7 @@ function connectEvents() {
   });
   es.addEventListener('error', function () {
     el.streamChip.className = 'eng stream err';
-    el.streamText.textContent = 'STREAM LOST';
+    el.streamText.textContent = 'STREAM LOST - /api/events';
   });
   return es;
 }
@@ -562,11 +562,11 @@ function showPair() {
   el.col.replaceChildren(panel);
   setState('idle');
   setBusy(false);
-  note('no session - this PC has none yet');
+  note('no session - /api/session granted none on this PC');
   const state = $('pair-state');
   if (state) {
     state.className = 'lx-pair-state err';
-    state.textContent = 'the daemon did not grant a same-device session';
+    state.textContent = 'the daemon did not grant a same-device session - /api/session answered without one';
   }
 }
 
@@ -672,7 +672,7 @@ async function boot() {
       note("connected - no history yet");
     }
   } catch (e) {
-    note("connected, but history failed: " + (e.code || "unknown"));
+    note("connected, but /api/chat/history could not be read: " + (e.code || "unknown"));
   }
   connectEvents();
   // Read the truth layer once. If this daemon does not publish it, the face
@@ -682,7 +682,7 @@ async function boot() {
     applyTurn(t.body);
   } catch (e) {
     setState('idle');
-    note('this daemon does not publish turn truth (' + (e.code || 'unknown') + ') - the orb stays idle');
+    note('/api/turn could not be read (' + (e.code || 'unknown') + ') - the orb stays idle');
   }
 }
 
@@ -706,7 +706,8 @@ async function preload() {
     if (e && e.code === 'DAEMON_UNREACHABLE') {
       S.offline = true;
       setEngine(false, 'UNREACHABLE');
-      setState('fault');
+      // A DEAD DAEMON MUST NAME THE ROUTE THAT PROVED IT.
+      setState('fault', '/api/session could not be read - the daemon did not answer');
     return 'offline';
     }
     S.offline = false;
@@ -822,8 +823,11 @@ async function refreshEngine() {
     // topbar said UNREACHABLE while the card still named a model and a build.
     setEngineLamp('bad');
     setEngineCardAnswered(false);
-    if (el.ecModel) el.ecModel.textContent = 'engine not answered';
-    if (el.ecDetail) el.ecDetail.textContent = 'the probe failed - no reading';
+    // THE CARD MUST NAME THE ROUTE THAT DID NOT ANSWER. "engine not answered"
+    // alone cannot be told apart from an engine that answered and is not ready.
+    const route = e && e.path ? String(e.path) : '/api/engine';
+    if (el.ecModel) el.ecModel.textContent = 'engine not answered - ' + route;
+    if (el.ecDetail) el.ecDetail.textContent = 'the probe failed - ' + route + ' did not answer - no reading';
   }
 }
 

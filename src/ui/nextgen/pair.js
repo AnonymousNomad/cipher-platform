@@ -21,11 +21,11 @@ async function loadOffer(){
     j = await r.json().catch(() => null);
     if (r.status === 401) { $('offer').classList.add('hidden'); $('paste').classList.remove('hidden'); setState($('state'), 'This browser has no Cipher session yet - paste the operator token below to open one.', 'err'); return; }
   } catch (e) {
-    setState($('state'), 'The daemon is unreachable (' + String(e).slice(0, 80) + ').', 'err');
+    setState($('state'), 'The daemon is unreachable - /api/pairing/offer could not be read (' + String(e).slice(0, 80) + ').', 'err');
     return;
   }
   if (!j || !j.available) {
-    setState($('state'), (j && j.reason) || 'PAIRING_UNAVAILABLE', 'err');
+    setState($('state'), '/api/pairing/offer answered: ' + ((j && j.reason) || 'PAIRING_UNAVAILABLE'), 'err');
     return;
   }
   $('paste').classList.add('hidden');
