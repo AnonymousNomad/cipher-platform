@@ -39,7 +39,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
-import { resolveCredentialEnv } from 'file:///C:/NomadicLabs/crew-mesh/src/dsh-headless-runner.mjs';
+import { pathToFileURL } from 'node:url';
 
 export const DSH_ADAPTER_ID = 'dsh';
 
@@ -153,9 +153,43 @@ function overlayPresent() {
   try { return fs.statSync(DSH_HEADLESS_OVERLAY).isFile(); } catch { return false; }
 }
 
+// THE EXTERNAL RUNNER IS OPTIONAL AND MUST NEVER TAKE THE PRODUCT DOWN.
+//
+// The credential resolver lives in the crew-mesh checkout, OUTSIDE this
+// repository. A static import made the whole daemon depend on it: on a machine
+// without that checkout src/server.mjs could not start at all, because it
+// imports this adapter at boot. It is now loaded once, from the ONE configured
+// path (CIPHER_DSH_RUNNER, the same path the spawn uses), and a failure is
+// RECORDED rather than thrown: the product boots, every other specialist kind
+// still resolves, and the DSH route fails closed with DSH_RUNNER_UNAVAILABLE.
+let resolveCredentialEnv = null;
+let runnerLoadError = null;
+try {
+  ({ resolveCredentialEnv } = await import(pathToFileURL(DSH_RUNNER).href));
+} catch (error) {
+  runnerLoadError = error;
+}
+
+export function runnerState() {
+  if (typeof resolveCredentialEnv === 'function') {
+    return { available: true, reason: null, detail: null };
+  }
+  return {
+    available: false,
+    reason: 'DSH_RUNNER_UNAVAILABLE',
+    detail: String((runnerLoadError && (runnerLoadError.code || runnerLoadError.message))
+      || 'the runner module does not export resolveCredentialEnv'),
+  };
+}
+
 export function credentialEnvForDsh() {
   // The existing local runner resolves the configured credentials into memory.
   // Values are never logged, persisted in a task record, or returned to a UI.
+  if (typeof resolveCredentialEnv !== 'function') {
+    const error = new Error('the DSH credential runner is not available: ' + runnerState().detail);
+    error.code = 'DSH_RUNNER_UNAVAILABLE';
+    throw error;
+  }
   return resolveCredentialEnv({
     credentialsPath: DSH_CREDENTIALS,
     names: ['AMD_TOKEN_PLAN_API_KEY', 'AMD_TOKEN_PLAN2_API_KEY'],
@@ -184,7 +218,10 @@ export function routeAvailability(model) {
   try {
     hasCredential = Object.keys(credentialEnvForDsh()).length > 0;
   } catch {
-    return { state: 'UNKNOWN', known: false, reason: 'CREDENTIALS_UNREADABLE' };
+    // A missing runner is its own answer: the route cannot run at all, and the
+    // reason must say so instead of blaming the credential file.
+    const runner = runnerState();
+    return { state: 'UNKNOWN', known: false, reason: runner.available ? 'CREDENTIALS_UNREADABLE' : runner.reason };
   }
   if (!hasCredential) return { state: 'UNPUBLISHED', known: true, reason: 'PROVIDER_CREDENTIAL_ABSENT' };
 
