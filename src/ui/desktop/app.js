@@ -44,6 +44,8 @@ const S = {
   beatSource: 'none',
   trace: [],
   offline: false,
+  offlineRoute: null,
+  recoverTimer: null,
 };
 
 const MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -223,9 +225,12 @@ const VIEW = {
   thinking: { cls: 'orb--thinking', label: 'THINKING', name: 'Reasoning',  sub: 'The local engine is producing tokens right now.' },
   done:     { cls: 'orb--done',     label: 'COMPLETE', name: 'Delivered',  sub: 'The turn closed cleanly. The receipt is measured.' },
   fault:    { cls: 'orb--fault',    label: 'FAULT',    name: 'Fault',      sub: 'The turn closed with a failure. Nothing here is guessed.' },
+  // A dead daemon is NOT a turn that failed. Nothing was sent, so nothing
+  // closed, and the fault copy above would be a lie on this surface.
+  offline:  { cls: 'orb--unavailable', label: 'NO DAEMON', name: 'Daemon down', sub: 'The daemon did not answer. No turn was sent.' },
 };
 
-const CHIP = { idle: 'stIdle', unavailable: 'stError', working: 'stWork', thinking: 'stThink', done: 'stDone', fault: 'stError' };
+const CHIP = { idle: 'stIdle', unavailable: 'stError', working: 'stWork', thinking: 'stThink', done: 'stDone', fault: 'stError', offline: 'stError' };
 
 function setState(name) {
   const view = VIEW[name] || VIEW.idle;
@@ -269,7 +274,7 @@ function applyPresence(face) {
   let mode = 'none';
   if (activity === 'conversation') mode = 'conversation';
   else if (activity === 'task') mode = 'task';
-  else if (face === 'fault') mode = 'fault';
+  else if (face === 'fault' || face === 'offline') mode = 'fault';
   slot.dataset.mode = mode;
 
   // The rail carries the same truth one layer up: the chip says which state,
@@ -299,7 +304,9 @@ function applyPresence(face) {
 
 function resolveFace() {
   let face = 'idle';
-  if (S.turnLive) {
+  if (S.offline) {
+    face = 'offline';
+  } else if (S.turnLive) {
     face = S.turnPhase ? 'thinking' : 'working';
   } else if (S.lastOutcome === 'fault') {
     face = 'fault';
@@ -568,6 +575,11 @@ function showPair() {
     state.className = 'lx-pair-state err';
     state.textContent = 'the daemon did not grant a same-device session - /api/session answered without one';
   }
+  const where = $('pair-where');
+  if (where) {
+    const origin = (typeof location !== 'undefined' && location && location.origin) ? String(location.origin) : 'this origin';
+    where.textContent = 'the daemon at ' + origin + ' did not serve this page a session';
+  }
 }
 
 function hidePair() {
@@ -705,14 +717,44 @@ async function preload() {
     // glance and are nothing alike. Only a transport fault is a fault.
     if (e && e.code === 'DAEMON_UNREACHABLE') {
       S.offline = true;
-      setEngine(false, 'UNREACHABLE');
-      // A DEAD DAEMON MUST NAME THE ROUTE THAT PROVED IT.
-      setState('fault', '/api/session could not be read - the daemon did not answer');
-    return 'offline';
+      // THE ROUTE THAT PROVED IT TRAVELS WITH THE STATE, so the surface that
+      // paints the fault names the route instead of a hardcoded port.
+      S.offlineRoute = e && e.path ? String(e.path) : '/api/session';
+      return 'offline';
     }
     S.offline = false;
     return 'unpaired';
   }
+}
+
+// A DEAD DAEMON IS NOT A FAILED TURN. Nothing was sent, so nothing closed.
+// Every surface that would otherwise keep a placeholder says what is true,
+// names the route that proved it, and names the origin the page actually asked.
+function paintOffline(route) {
+  S.offline = true;
+  S.offlineRoute = String(route || '/api/session');
+  const where = (typeof location !== 'undefined' && location && location.origin) ? String(location.origin) : 'this origin';
+  note(S.offlineRoute + ' did not answer at ' + where + ' - the daemon is not running, or not reachable from this page');
+  setEngine(false, 'UNREACHABLE');
+  setEngineLamp('bad');
+  setEngineCardAnswered(false);
+  if (el.ecModel) el.ecModel.textContent = 'not probed - the daemon is down';
+  if (el.ecDetail) el.ecDetail.textContent = S.offlineRoute + ' did not answer, so /api/engine was never asked';
+  setHistState('NO DAEMON', 'OFFLINE');
+  if (el.rail) {
+    const row = document.createElement('p');
+    row.style.cssText = 'font:8px var(--mono);color:var(--faint);padding:2px 0';
+    row.textContent = 'No history - ' + S.offlineRoute + ' did not answer.';
+    el.rail.replaceChildren(row);
+  }
+  if (el.col) {
+    const card = document.createElement('div');
+    card.className = 'msg-ai fault';
+    card.innerHTML = '<p>The daemon did not answer <code>' + esc(S.offlineRoute) + '</code> at <code>' + esc(where) + '</code>.</p>'
+      + '<p>No turn was sent, so nothing here is a reply. This page retries every 5 seconds and recovers on its own.</p>';
+    el.col.replaceChildren(card);
+  }
+  resolveFace();
 }
 
 // ---- wiring --------------------------------------------------------------
@@ -858,10 +900,8 @@ async function start() {
   if (reach === 'offline') {
     // The mirror cannot be read either. Say the fault once and stop pretending
     // a heartbeat is running; the retry probe below will recover on its own.
-    note('the daemon did not answer - it is not running, or not on 127.0.0.1:8741');
-    setEngine(false, 'UNREACHABLE');
-    setState('fault');
-    setInterval(recover, 5000);
+    paintOffline(S.offlineRoute || '/api/session');
+    S.recoverTimer = setInterval(recover, 5000);
     return;
   }
   refreshEngine();
@@ -872,14 +912,25 @@ async function start() {
 // A dead daemon is a fault that outranks "unpaired"; when it returns, the page
 // says so and drops back into its normal handshake.
 async function recover() {
+  // The retry is armed once and dropped once. Without this a recovered daemon
+  // kept polling every 5 s, and every poll re-ran boot() - which replaced the
+  // thread the operator was reading.
+  if (!S.recoverTimer) return;
   try {
     const s = await api.session();
     S.offline = false;
     S.csrf = s && s.body && s.body.csrf ? s.body.csrf : null;
+    clearInterval(S.recoverTimer);
+    S.recoverTimer = null;
+    resolveFace();
+    refreshEngine();
     boot();
     setInterval(refreshEngine, 10000);
   } catch (e) {
-    if (e && e.code === 'DAEMON_UNREACHABLE') setState('fault');
+    if (e && e.code === 'DAEMON_UNREACHABLE') {
+      S.offline = true;
+      resolveFace();
+    }
   }
 }
 

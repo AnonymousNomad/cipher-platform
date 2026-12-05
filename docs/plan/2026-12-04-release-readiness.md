@@ -142,6 +142,15 @@ Every line below is measured, with the commit or record that holds it.
   origins, production 8741/8788 never contacted. Of the 121 reviews, 58 name the dead route in the
   changed text, 2 name it only inside the instrument scope, and 62 do not name it. The desktop-chat
   offline state was found by reading the rendered screenshot, not by any contract, and is not fixed.
-- **Still open.** Those 121 reviews and the desktop-chat offline state; the two Phase 3 cases
-  declared NOT MEASURED; the Phase 1 Covert inventory is STATIC, not driven, so that bullet stays
-  unticked; Phase 6 installation and acceptance; Phase 7 release.
+- **Phase 2, batch 3 - the desktop-chat offline state.** The rendered screenshot of the
+  post-fix walkthrough showed a dead daemon claiming a turn had closed, naming no route,
+  hardcoding 127.0.0.1:8741 and leaving the CONNECTING and checking placeholders on screen. The
+  root cause was a setState that takes one parameter, so the route name passed to it was
+  discarded. A new contract asserts VISIBLE text and seeds its placeholders from the shipped
+  HTML: RED 12 tests, 2 pass (both controls), 10 fail; GREEN 12/12. Full suite 1097 tests,
+  1092 pass, 0 fail, 5 skipped. Record: docs/audit/2026-12-05-desktop-offline-honesty.md.
+- **Still open.** Those 121 reviews - the desktop-chat rows are NOT closed by batch 3, because the
+  walkthrough has not been re-run on this tree; the two Phase 3 cases declared NOT MEASURED; the
+  Phase 1 Covert inventory is STATIC, not driven, so that bullet stays unticked; the pending
+  ledger persisting full tool args (recorded, not fixed); Phase 6 installation and acceptance;
+  Phase 7 release.
