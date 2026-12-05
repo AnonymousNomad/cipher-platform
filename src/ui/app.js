@@ -727,6 +727,35 @@ function statLine(k, v, cls = '') {
 }
 function unwrap(o) { return o && typeof o === 'object' && 'result' in o ? o.result : o; }
 
+// AN UNREADABLE PANE IS NOT AN EMPTY ONE. Each pane below ships a static
+// placeholder that states a fact ("No memories yet."). Leaving that text in
+// place when the route behind the pane could not be read is a false claim, so
+// a failed read names the route and the reason. A reading the pane still holds
+// from before is kept and labelled as the last one it could take - a
+// last-known reading is never presented as a current one.
+const paneHeld = new Map();
+
+function paneReason(error) {
+  const message = error && error.message ? String(error.message) : '';
+  if (!message) return 'the route did not answer';
+  if (/failed to fetch|networkerror|load failed/i.test(message)) return 'the route did not answer';
+  if (/abort/i.test(message)) return 'the read timed out';
+  return message;
+}
+
+function paneUnreadable(selector, route, error) {
+  const node = $(selector);
+  if (!node) return;
+  const line = '<p class="muted">Could not read ' + esc(route) + ' - ' + esc(paneReason(error)) + '.</p>';
+  const held = paneHeld.get(selector);
+  node.innerHTML = held ? line + '<p class="muted">LAST READING IT COULD TAKE</p>' + held : line;
+}
+
+function paneRendered(selector) {
+  const node = $(selector);
+  if (node) paneHeld.set(selector, node.innerHTML);
+}
+
 /* --------------------------------------------------- live panel refresh */
 async function refreshContext() {
   try {
@@ -739,7 +768,8 @@ async function refreshContext() {
       statLine('Memories', String(total), 'dim'),
       statLine('Open tasks', String(st.open_tasks ?? 0), (st.open_tasks ?? 0) > 0 ? '' : 'dim'),
     ].join('');
-  } catch { /* the pane keeps its last truth */ }
+    paneRendered('#ctx-body');
+  } catch (error) { paneUnreadable('#ctx-body', '/api/status', error); }
 }
 
 async function refreshMemories() {
@@ -754,7 +784,8 @@ async function refreshMemories() {
           )
           .join('')
       : '<p class="muted">No memories yet.</p>';
-  } catch { /* keep last truth */ }
+    paneRendered('#mem-body');
+  } catch (error) { paneUnreadable('#mem-body', '/api/memory', error); }
 }
 
 async function refreshTasks() {
@@ -769,40 +800,50 @@ async function refreshTasks() {
           )
           .join('')
       : '<p class="muted">Nothing pending.</p>';
-  } catch { /* keep last truth */ }
+    paneRendered('#task-body');
+  } catch (error) { paneUnreadable('#task-body', '/api/tasks', error); }
 }
 
 async function refreshWorkstation() {
   try {
+    // A ROUTE THAT DID NOT ANSWER IS NOT A FEATURE THAT IS UNAVAILABLE. Each
+    // read records its own failure, so the row it feeds says the route could
+    // not be read instead of claiming this workstation has no such feature.
+    const failed = [];
+    const read = (route) => jget(route).catch((error) => { failed.push(route); return null; });
     const [dev, eng, adbRaw, adbDevRaw, browRaw] = await Promise.all([
-      jget('/api/device').catch(() => null),
-      jget('/api/engine').catch(() => ({ reachable: null })),
-      jget('/api/adb/status').catch(() => ({})),
-      jget('/api/adb/devices').catch(() => ({})),
-      jget('/api/browser/status').catch(() => ({})),
+      read('/api/device'),
+      read('/api/engine'),
+      read('/api/adb/status'),
+      read('/api/adb/devices'),
+      read('/api/browser/status'),
     ]);
+    const unread = (route) => (failed.includes(route) ? 'could not read ' + route : '');
     const adb = unwrap(adbRaw) || {};
     const adbDev = unwrap(adbDevRaw) || {};
     const devices = Array.isArray(adbDev.devices) ? adbDev.devices : [];
     const brow = unwrap(browRaw) || {};
     const providerLabel = eng?.runtime_label || eng?.provider || eng?.system?.service || 'covert-engine';
     const providerReady = eng?.ready === true || eng?.supervisor?.ready === true || (eng?.reachable === true && eng?.ready !== false);
-    const brain = providerReady
-      ? { t: `${providerLabel} ready`, c: 'good' }
-      : eng?.reachable === false
-        ? { t: `offline — ${eng?.reason || eng?.supervisor?.reason || 'unreachable'}`, c: 'warn' }
-        : eng?.reachable === true
-          ? { t: `starting — ${eng?.reason || eng?.supervisor?.reason || 'not ready'}`, c: 'warn' }
-          : { t: 'not checked', c: 'dim' };
+    const brain = unread('/api/engine')
+      ? { t: unread('/api/engine'), c: 'bad' }
+      : providerReady
+        ? { t: `${providerLabel} ready`, c: 'good' }
+        : eng?.reachable === false
+          ? { t: `offline — ${eng?.reason || eng?.supervisor?.reason || 'unreachable'}`, c: 'warn' }
+          : eng?.reachable === true
+            ? { t: `starting — ${eng?.reason || eng?.supervisor?.reason || 'not ready'}`, c: 'warn' }
+            : { t: 'not checked', c: 'dim' };
     $('#ws-body').innerHTML = [
       statLine('Brain', brain.t, brain.c),
-      statLine('Host', dev?.host ? esc(dev.host) : '—', 'dim'),
-      statLine('CPU', dev?.cpu ? `${esc(dev.cpu.cores)} cores` : '—', 'dim'),
-      statLine('RAM', dev?.mem ? `${dev.mem.free_gb} GB free` : '—', 'dim'),
-      statLine('ADB', adb.available ? 'ready' : 'unavailable', adb.available ? '' : 'dim'),
-      statLine('Tablet', devices.length ? `${devices.length} connected` : 'not connected', devices.length ? '' : 'dim'),
-      statLine('Web', brow.available ? 'ready' : 'unavailable', brow.available ? '' : 'dim'),
+      statLine('Host', unread('/api/device') || (dev?.host ? esc(dev.host) : '—'), unread('/api/device') ? 'bad' : 'dim'),
+      statLine('CPU', unread('/api/device') || (dev?.cpu ? `${esc(dev.cpu.cores)} cores` : '—'), unread('/api/device') ? 'bad' : 'dim'),
+      statLine('RAM', unread('/api/device') || (dev?.mem ? `${dev.mem.free_gb} GB free` : '—'), unread('/api/device') ? 'bad' : 'dim'),
+      statLine('ADB', unread('/api/adb/status') || (adb.available ? 'ready' : 'unavailable'), unread('/api/adb/status') ? 'bad' : (adb.available ? '' : 'dim')),
+      statLine('Tablet', unread('/api/adb/devices') || (devices.length ? `${devices.length} connected` : 'not connected'), unread('/api/adb/devices') ? 'bad' : (devices.length ? '' : 'dim')),
+      statLine('Web', unread('/api/browser/status') || (brow.available ? 'ready' : 'unavailable'), unread('/api/browser/status') ? 'bad' : (brow.available ? '' : 'dim')),
     ].join('');
+    paneRendered('#ws-body');
   } catch { /* keep last truth */ }
 }
 
@@ -821,7 +862,8 @@ async function refreshAbilities() {
       (caps.length > shown.length
         ? `<div class="muted" style="margin-top:8px">+${caps.length - shown.length} more abilities</div>`
         : '');
-  } catch { /* keep last truth */ }
+    paneRendered('#tools-body');
+  } catch (error) { paneUnreadable('#tools-body', '/api/capabilities', error); }
 }
 
 async function refreshAuthority() {
@@ -836,7 +878,8 @@ async function refreshAuthority() {
         ? [statLine('Recent refusals', String(denied.length), 'warn')]
         : []),
     ].join('') || '<p class="muted">No authority recorded.</p>';
-  } catch { /* keep last truth */ }
+    paneRendered('#auth-body');
+  } catch (error) { paneUnreadable('#auth-body', '/api/authority', error); }
 }
 
 async function refreshPanels() {
