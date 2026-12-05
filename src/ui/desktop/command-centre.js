@@ -337,6 +337,25 @@ function shape(id, answered) {
 // it is empty instead of only saying that it is empty.
 const httpStatus = {};
 
+// AN UNREADABLE ROUTE IS NOT AN EMPTY ONE. "No goal recorded" is a claim
+// about the ledger, and a ledger that could not be read is not an empty
+// ledger; a plan route that did not answer is not a plan that does not
+// exist. httpStatus already holds the status of every route this module
+// reads, so a panel whose route produced nothing names the failure instead
+// of inventing an empty state - and a panel still holding a reading from
+// before the route died says so rather than presenting it as current.
+function routeFault(route) {
+  const status = httpStatus[route];
+  if (status === undefined || status === 200) return '';
+  return explain(status);
+}
+
+// The route that supplies the selected goal. With no selection the list
+// route is the source; with a selection the single-goal route is.
+function goalRoute() {
+  return state.selectedGoalId ? '/api/goals/:id' : '/api/goals';
+}
+
 // ---- the RUN state -------------------------------------------------------
 
 function statusDot(status) {
@@ -351,9 +370,10 @@ function renderMissionRail() {
   const list = $('cc-mission-list');
   if (!list) return;
   const goals = state.goals;
+  const fault = routeFault('/api/goals');
   if (!goals.length) {
-    list.innerHTML = el('div', { class: 'cc-empty' }, 'NO GOAL RECORDED');
-    setText('cc-rail-foot', 'SOURCE /api/goals - THE GOAL LEDGER IS EMPTY');
+    list.innerHTML = el('div', { class: 'cc-empty' }, fault ? 'THE GOAL LEDGER COULD NOT BE READ' : 'NO GOAL RECORDED');
+    setText('cc-rail-foot', 'SOURCE /api/goals - ' + (fault ? fault : 'THE GOAL LEDGER IS EMPTY'));
     return;
   }
   list.innerHTML = goals.slice(0, 12).map((goal) => {
@@ -376,37 +396,49 @@ function renderMissionRail() {
       el('span', { class: 'mm' }, workspace) +
       el('span', { class: 'mm' }, updated));
   }).join('');
-  setText('cc-rail-foot', 'SOURCE /api/goals - ' + goals.length + ' RECORDED');
+  // A list read before the route died is still shown, and the foot says the
+  // route did not answer just now - a last-known reading is never a fresh one.
+  setText('cc-rail-foot', 'SOURCE /api/goals - ' + goals.length + ' RECORDED' + (fault ? ' - ' + fault : ''));
 }
 
 function renderObjective() {
   const plan = state.plan;
   const goal = state.goal;
+  const fault = routeFault('/api/plan/current');
+  const goalFault = routeFault(goalRoute());
   const objective = plan && plan.objective ? plan.objective : (goal && goal.objective ? goal.objective : null);
-  setText('cc-objective-text', objective || 'NO OBJECTIVE RECORDED');
-  const status = plan ? String(plan.status || 'unknown') : (goal ? String(goal.status || 'unknown') : 'NO PLAN');
+  // A HEADLINE IS A CLAIM. With no objective read, the panel may say "none
+  // recorded" only when the routes that would have carried one ANSWERED; a
+  // route that did not answer is named as the reason instead.
+  setText('cc-objective-text', objective || (fault || goalFault
+    ? (fault ? 'THE PLAN OF RECORD COULD NOT BE READ' : 'THE GOAL COULD NOT BE READ')
+    : 'NO OBJECTIVE RECORDED'));
+  const status = plan ? String(plan.status || 'unknown')
+    : (goal ? String(goal.status || 'unknown') : (fault ? 'UNREADABLE' : 'NO PLAN'));
   const tag = $('cc-plan-state');
   if (tag) {
     tag.textContent = status;
     tag.className = 'tag ' + (status === 'awaiting_approval' ? 'wait' : status === 'approved' ? 'ok' : 'dim');
   }
   setText('cc-elapsed', elapsedSince((goal && goal.created_at) || (plan && plan.created_at)));
-  setText('cc-goal-id', goal && goal.id ? goal.id : 'NO GOAL RECORDED');
-  setText('cc-workspace', goal && goal.workspace ? goal.workspace : 'NO WORKSPACE RECORDED');
-  setText('cc-plan-id', plan && plan.id ? plan.id + ' v' + plan.version : 'NO PLAN OF RECORD');
+  setText('cc-goal-id', goal && goal.id ? goal.id : (goalFault ? 'UNREADABLE' : 'NO GOAL RECORDED'));
+  setText('cc-workspace', goal && goal.workspace ? goal.workspace : (goalFault ? 'UNREADABLE' : 'NO WORKSPACE RECORDED'));
+  setText('cc-plan-id', plan && plan.id ? plan.id + ' v' + plan.version : (fault ? 'UNREADABLE' : 'NO PLAN OF RECORD'));
   setText('cc-plan-source', state.planSource);
   setText('cc-objective-note', plan
-    ? 'PLAN OF RECORD - ' + (Array.isArray(plan.acceptance) && plan.acceptance.length ? plan.acceptance.length + ' ACCEPTANCE CRITERIA' : 'NO ACCEPTANCE CRITERIA RECORDED')
-    : 'NO PLAN OF RECORD - THE GOAL LEDGER IS THE ONLY SOURCE');
+    ? 'PLAN OF RECORD - ' + (Array.isArray(plan.acceptance) && plan.acceptance.length ? plan.acceptance.length + ' ACCEPTANCE CRITERIA' : 'NO ACCEPTANCE CRITERIA RECORDED') + (fault ? ' - ' + fault : '')
+    : (fault ? 'THE PLAN ROUTE DID NOT ANSWER - ' + fault : 'NO PLAN OF RECORD - THE GOAL LEDGER IS THE ONLY SOURCE'));
   const pendingItems = state.pending && Array.isArray(state.pending.pending) ? state.pending.pending : [];
   const pendingCount = state.pending && typeof state.pending.count === 'number' ? state.pending.count : pendingItems.length;
   const waiting = Boolean(state.pending) && pendingCount > 0;
-  shape('cc-objective', Boolean(plan) || Boolean(goal));
+  shape('cc-objective', (Boolean(plan) || Boolean(goal)) && !fault);
   say('cc-say-objective',
-    !plan && !goal ? 'There is no plan of record, so there is nothing to work through.'
-      : waiting ? 'It is waiting on a decision before it carries on.'
-        : 'It is working through the plan of record.',
-    Boolean(plan) || Boolean(goal));
+    fault ? (plan ? 'The plan route did not answer just now, so this is the plan it was last seen with.'
+      : 'The plan route did not answer, so there is nothing to work through.')
+      : !plan && !goal ? 'There is no plan of record, so there is nothing to work through.'
+        : waiting ? 'It is waiting on a decision before it carries on.'
+          : 'It is working through the plan of record.',
+    (Boolean(plan) || Boolean(goal)) && !fault);
 }
 
 // A gate is bound to a RECORDED step that names it. Nothing is inferred
@@ -427,6 +459,11 @@ function findGateStep(gate) {
 function gateVerdict(step) {
   const goal = state.goal;
   const attempts = goal && Array.isArray(goal.attempts) ? goal.attempts : [];
+  // A VERDICT IS READ FROM THE GOAL'S OWN ATTEMPTS. If the goal route did
+  // not answer, "no attempt recorded" would be a claim the panel cannot
+  // support, so the rung says the attempts could not be read.
+  const goalFault = routeFault(goalRoute());
+  if (goalFault) return { cls: '', dot: 'idle', text: 'ATTEMPTS COULD NOT BE READ - ' + goalFault };
   const matching = attempts.filter((attempt) => attempt && String(attempt.step_id || '') === String(step.id || ''));
   if (!matching.length) return { cls: '', dot: 'idle', text: 'NOT EVALUATED - NO ATTEMPT RECORDED' };
   const last = matching[matching.length - 1];
@@ -444,9 +481,15 @@ function gateVerdict(step) {
 function renderGates() {
   const host = $('cc-gates');
   if (!host) return;
+  // THE LADDER IS BUILT FROM THE PLAN OF RECORD. A plan that could not be
+  // read cannot show that no step names a gate, so every rung says the plan
+  // could not be read instead of claiming the ladder is unevaluated.
+  const planFault = routeFault('/api/plan/current');
   host.innerHTML = GATE_LADDER.map((gate, index) => {
     const step = findGateStep(gate);
-    const verdict = step ? gateVerdict(step) : { cls: '', dot: 'idle', text: 'NO STEP NAMED ' + gate };
+    const verdict = planFault
+      ? { cls: '', dot: 'idle', text: 'PLAN COULD NOT BE READ - ' + planFault }
+      : step ? gateVerdict(step) : { cls: '', dot: 'idle', text: 'NO STEP NAMED ' + gate };
     return el('div', { class: 'step ' + verdict.cls },
       el('span', { class: 'sn' }, String(index + 1).padStart(2, '0')) +
       el('span', { class: 'sl' }, el('span', { class: 'dot ' + verdict.dot }) + gate) +
@@ -457,15 +500,21 @@ function renderGates() {
 function renderCurrent() {
   const goal = state.goal;
   const plan = state.plan;
+  const fault = routeFault(goalRoute());
   const steps = plan && Array.isArray(plan.steps) ? plan.steps : [];
   const attempts = goal && Array.isArray(goal.attempts) ? goal.attempts : [];
   const verified = attempts.filter((attempt) => attempt && String(attempt.verdict || '').toUpperCase() === 'VERIFIED').length;
-  setText('cc-current-step', goal && goal.id ? shortId(goal.id) : 'NO GOAL');
+  setText('cc-current-step', goal && goal.id ? shortId(goal.id) : (fault ? 'UNREADABLE' : 'NO GOAL'));
   setText('cc-current-count', steps.length ? verified + ' / ' + steps.length : '-');
   setText('cc-current-elapsed', elapsedSince(goal && goal.created_at));
   setText('cc-current-stops', goal && goal.stops != null ? String(goal.stops) : 'UNKNOWN');
-  shape('cc-current-sect', Boolean(goal && goal.id));
-  say('cc-say-current', goal && goal.id ? 'This is the run it is on.' : 'There is no run to show.', Boolean(goal && goal.id));
+  shape('cc-current-sect', Boolean(goal && goal.id) && !fault);
+  say('cc-say-current',
+    fault ? (goal && goal.id
+      ? 'The goal route did not answer just now, so this is the run it was last seen on.'
+      : 'The goal route did not answer, so no run can be named here.')
+      : goal && goal.id ? 'This is the run it is on.' : 'There is no run to show.',
+    Boolean(goal && goal.id) && !fault);
 }
 
 function eventKindOf(event) {
