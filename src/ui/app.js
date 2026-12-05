@@ -751,6 +751,21 @@ function paneUnreadable(selector, route, error) {
   node.innerHTML = held ? line + '<p class="muted">LAST READING IT COULD TAKE</p>' + held : line;
 }
 
+// A PANE THAT RETURNS A STRING obeys the same law as a pane that writes into
+// the page: a read that failed keeps its route and its reason, so the pane can
+// name what it could not read instead of rendering a state nobody reported.
+async function askRoute(route) {
+  try {
+    return { route: route, value: await jget(route) };
+  } catch (error) {
+    return { route: route, error: error };
+  }
+}
+
+function unreadableLine(route, error) {
+  return '<p class="muted">Could not read ' + esc(route) + ' - ' + esc(paneReason(error)) + '.</p>';
+}
+
 function paneRendered(selector) {
   const node = $(selector);
   if (node) paneHeld.set(selector, node.innerHTML);
@@ -896,12 +911,25 @@ async function refreshPanels() {
 /* ------------------------------------------------------------- surfaces */
 const LOADERS = {
   async workbench() {
-    const [st, vmRaw, vpRaw, camRaw, dev, adbRaw, adbStatRaw, browRaw, eng] = await Promise.all([
-      jget('/api/status'), jget('/api/vision/mode'), jget('/api/voice/profile'),
-      jget('/api/camera/status'), jget('/api/device'), jget('/api/adb/devices'),
-      jget('/api/adb/status'), jget('/api/browser/status'),
-      jget('/api/engine').catch(() => ({ reachable: null })),
+    const [stRead, vmRead, vpRead, camRead, devRead, adbRead, adbStatRead, browRead, engRead] = await Promise.all([
+      askRoute('/api/status'), askRoute('/api/vision/mode'), askRoute('/api/voice/profile'),
+      askRoute('/api/camera/status'), askRoute('/api/device'), askRoute('/api/adb/devices'),
+      askRoute('/api/adb/status'), askRoute('/api/browser/status'), askRoute('/api/engine'),
     ]);
+    // A dead route never renders a state: no 'starting' engine, no
+    // 'speak allowed', no camera 'off', no adb 'not installed'. The pane still
+    // shows everything it could read and names every route it could not.
+    const reads = [stRead, vmRead, vpRead, camRead, devRead, adbRead, adbStatRead, browRead, engRead];
+    const unreadableReads = reads.filter((read) => read.error).map((read) => unreadableLine(read.route, read.error)).join('');
+    const st = stRead.value || {};
+    const vmRaw = vmRead.value;
+    const vpRaw = vpRead.value;
+    const camRaw = camRead.value;
+    const dev = devRead.value || {};
+    const adbRaw = adbRead.value;
+    const adbStatRaw = adbStatRead.value;
+    const browRaw = browRead.value;
+    const eng = engRead.value || {};
     const vm = vmRaw?.mode !== undefined ? vmRaw : unwrap(vmRaw) || {};
     const vp = unwrap(vpRaw) || {};
     const cam = unwrap(camRaw) || {};
@@ -917,38 +945,45 @@ const LOADERS = {
         : { text: `starting — ${eng.reason || eng.supervisor?.reason || 'not ready'}`, ok: false };
     const disks = Array.isArray(dev.disks) ? dev.disks : [];
     const r = [];
-    r.push(group('Cipher', [
-      row('Name', esc(st.name)),
-      row('Home', `<code>${esc(st.home)}</code>`),
-      row('Version', esc(st.version)),
-      row('Brain', brain.text, brain.ok),
-    ]));
-    r.push(group('Senses', [
-      row('Eyes (screen)', `mode ${esc(vm.mode || 'OFF')}`, (vm.mode || 'OFF') !== 'OFF'),
-      row('Voice', vp.muted ? 'muted' : 'speak allowed', !vp.muted),
-      row('Camera', cam.enabled ? 'consent ON — private' : 'off', !!cam.enabled),
-    ]));
-    r.push(group('Laptop', [
-      row('Host', esc(dev.host)),
-      row('OS', esc(dev.platform ? `${dev.platform} ${dev.release || ''}` : '')),
-      row('CPU', dev.cpu ? `${esc(dev.cpu.model)} · ${esc(dev.cpu.cores)} cores` : '—'),
-      row('RAM', dev.mem ? `${esc(dev.mem.used_pct)}% used · ${esc(dev.mem.free_gb)} GB free` : '—',
-        dev.mem ? (dev.mem.free_gb < 2 ? false : true) : undefined),
-      ...disks.map((d) =>
-        row(`Disk ${esc(d.mount)}`, `${esc(d.free_gb)} GB free · ${esc(d.used_pct)}%`,
-          Number(d.free_gb) < 5 ? false : true),
-      ),
-    ]));
+    if (unreadableReads) r.push(unreadableReads);
+    const cipherRows = [];
+    if (!stRead.error) {
+      cipherRows.push(row('Name', esc(st.name)));
+      cipherRows.push(row('Home', `<code>${esc(st.home)}</code>`));
+      cipherRows.push(row('Version', esc(st.version)));
+    }
+    if (!engRead.error) cipherRows.push(row('Brain', brain.text, brain.ok));
+    if (cipherRows.length) r.push(group('Cipher', cipherRows));
+    const senseRows = [];
+    if (!vmRead.error) senseRows.push(row('Eyes (screen)', `mode ${esc(vm.mode || 'OFF')}`, (vm.mode || 'OFF') !== 'OFF'));
+    if (!vpRead.error) senseRows.push(row('Voice', vp.muted ? 'muted' : 'speak allowed', !vp.muted));
+    if (!camRead.error) senseRows.push(row('Camera', cam.enabled ? 'consent ON — private' : 'off', !!cam.enabled));
+    if (senseRows.length) r.push(group('Senses', senseRows));
+    if (!devRead.error) {
+      r.push(group('Laptop', [
+        row('Host', esc(dev.host)),
+        row('OS', esc(dev.platform ? `${dev.platform} ${dev.release || ''}` : '')),
+        row('CPU', dev.cpu ? `${esc(dev.cpu.model)} · ${esc(dev.cpu.cores)} cores` : '—'),
+        row('RAM', dev.mem ? `${esc(dev.mem.used_pct)}% used · ${esc(dev.mem.free_gb)} GB free` : '—',
+          dev.mem ? (dev.mem.free_gb < 2 ? false : true) : undefined),
+        ...disks.map((d) =>
+          row(`Disk ${esc(d.mount)}`, `${esc(d.free_gb)} GB free · ${esc(d.used_pct)}%`,
+            Number(d.free_gb) < 5 ? false : true),
+        ),
+      ]));
+    }
     const adev = Array.isArray(adb.devices) ? adb.devices : [];
-    r.push(group('Tablet', [
-      row('ADB', esc(adbStat.adb || (adbStat.available ? 'available' : 'not installed')), !!adbStat.available),
-      row('Connected', adev.length ? adev.map((d) => `${esc(d.model)} <code>${esc(d.serial)}</code>`).join(', ') : 'none (optional)', adev.length > 0),
-    ]));
-    r.push(group('Web', [
-      row('Open / search', brow.available ? 'ready' : 'unavailable', !!brow.available),
-      row('Read pages', brow.read ? 'ready' : 'unavailable', !!brow.read),
-      row('Live tab', brow.live_tab ? 'ready' : 'needs CDP bridge', !!brow.live_tab),
-    ]));
+    const tabletRows = [];
+    if (!adbStatRead.error) tabletRows.push(row('ADB', esc(adbStat.adb || (adbStat.available ? 'available' : 'not installed')), !!adbStat.available));
+    if (!adbRead.error) tabletRows.push(row('Connected', adev.length ? adev.map((d) => `${esc(d.model)} <code>${esc(d.serial)}</code>`).join(', ') : 'none (optional)', adev.length > 0));
+    if (tabletRows.length) r.push(group('Tablet', tabletRows));
+    const webRows = [];
+    if (!browRead.error) {
+      webRows.push(row('Open / search', brow.available ? 'ready' : 'unavailable', !!brow.available));
+      webRows.push(row('Read pages', brow.read ? 'ready' : 'unavailable', !!brow.read));
+      webRows.push(row('Live tab', brow.live_tab ? 'ready' : 'needs CDP bridge', !!brow.live_tab));
+    }
+    if (webRows.length) r.push(group('Web', webRows));
     r.push(actions([{ act: 'capture', label: 'Capture screen now' }]));
     return r.join('');
   },
@@ -1262,8 +1297,8 @@ async function openSurface(name) {
   try {
     body.innerHTML = await LOADERS[name]();
     bindPanelActions(name);
-  } catch {
-    body.innerHTML = '<div class="empty">Could not load.</div>';
+  } catch (error) {
+    body.innerHTML = '<div class="empty">Could not load ' + esc(name) + ' - ' + esc(paneReason(error)) + '.</div>';
   }
 }
 

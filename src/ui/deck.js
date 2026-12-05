@@ -118,19 +118,25 @@ function unreadable(route, error) {
 const RENDER = {
   async home() {
     const [status, tel, reg, droid, tasks, initiative, continuity, mesh, projectStatus] = await Promise.all([
-      jget('/api/status').catch(() => null),
-      jget('/api/workshop/telemetry').catch(() => null),
-      jget('/api/workshop/registry').catch(() => null),
-      jget('/api/droid/state').catch(() => null),
-      jget('/api/tasks').catch(() => null),
-      jget('/api/initiative').catch(() => null),
-      jget('/api/delegation/continuity').catch(() => null),
-      jget('/api/mesh/state').catch(() => null),
-      jget('/api/workshop/project-status').catch(() => null),
+      ask('/api/status'),
+      ask('/api/workshop/telemetry'),
+      ask('/api/workshop/registry'),
+      ask('/api/droid/state'),
+      ask('/api/tasks'),
+      ask('/api/initiative'),
+      ask('/api/delegation/continuity'),
+      ask('/api/mesh/state'),
+      ask('/api/workshop/project-status'),
     ]);
-    const s = tel?.signals || {};
+    // Every read this section depends on is named where it failed. A dead route
+    // is never rendered as an empty one, and the section never claims the
+    // machine is calm while something it asked for never answered.
+    const reads = [status, tel, reg, droid, tasks, initiative, continuity, mesh, projectStatus];
+    const dead = reads.filter((read) => read.error);
+    const unreadableReads = dead.map((read) => unreadable(read.route, read.error)).join('');
+    const s = tel.value?.signals || {};
     const attention = [];
-    if (!tel) attention.push('Workstation readings could not be loaded. Open BODY and refresh the hardware snapshot.');
+    if (tel.error) attention.push('The workstation readings are unknown because the telemetry route could not be read. Open BODY and refresh the hardware snapshot.');
 
     const disk = reading(s.disk_free_gb, 'GB free');
     if (s.disk_used_pct?.state === 'VALUE' && s.disk_used_pct.value >= 90) {
@@ -143,32 +149,39 @@ const RENDER = {
     }
     if (s.gpu?.state === 'UNSUPPORTED') attention.push('GPU telemetry is not available on this host.');
     if (s.cpu_package_temp_c?.state === 'UNSUPPORTED') attention.push('CPU package temperature is not readable read-only.');
-    if (droid?.engine && droid.engine !== 'ready') attention.push(`The certified engine is ${droid.engine}.`);
+    if (droid.value?.engine && droid.value.engine !== 'ready') attention.push(`The certified engine is ${droid.value.engine}.`);
+    if (dead.length) attention.push(`This list is incomplete: ${dead.length} route${dead.length === 1 ? '' : 's'} could not be read.`);
 
-    const ready = reg?.counts?.READY ?? 0;
-    const total = reg?.entries?.length ?? 0;
-    const building = reg?.building === true;
+    const ready = reg.value?.counts?.READY;
+    const total = reg.value?.entries?.length;
+    const building = reg.value?.building === true;
+    // A count the registry did not report is not a count of zero.
+    const abilities = reg.error || (!building && (typeof ready !== 'number' || typeof total !== 'number'))
+      ? ''
+      : stat('Abilities ready', building ? 'still measuring' : `${ready} / ${total}`, building ? 'dim' : ready === total ? 'good' : '');
     const dailyOperations = renderDailyOperations({
-      status,
-      telemetry: tel,
-      registry: reg,
-      initiative,
-      tasks,
-      continuity,
-      mesh,
-      projectStatus,
+      status: status.value,
+      telemetry: tel.value,
+      registry: reg.value,
+      initiative: initiative.value,
+      tasks: tasks.value,
+      continuity: continuity.value,
+      mesh: mesh.value,
+      projectStatus: projectStatus.value,
       observedAt: new Date().toISOString(),
     });
 
     return `
+      ${unreadableReads}
       <div class="deck-split">
         <section>
           <h3>Is Cipher okay?</h3>
-          ${stat('Presence', esc(droid?.state || 'unknown'))}
-          ${stat('Engine', esc(droid?.engine || 'unknown'), droid?.engine === 'ready' ? 'good' : 'warn')}
-          ${stat('Microphone', esc(droid?.mic || 'muted'))}
-          ${stat('Mission', esc(droid?.mission || 'none'))}
-          ${stat('Uptime', status ? `${Math.floor((status.uptime_s || 0) / 60)} min` : '—', 'dim')}
+          ${droid.error ? '' : `
+          ${stat('Presence', esc(droid.value?.state || 'unknown'))}
+          ${stat('Engine', esc(droid.value?.engine || 'unknown'), droid.value?.engine === 'ready' ? 'good' : 'warn')}
+          ${stat('Microphone', esc(droid.value?.mic || 'muted'))}
+          ${stat('Mission', esc(droid.value?.mission || 'none'))}`}
+          ${stat('Uptime', status.value ? `${Math.floor((status.value.uptime_s || 0) / 60)} min` : '—', 'dim')}
         </section>
         <section>
           <h3>Is the workstation okay?</h3>
@@ -176,7 +189,7 @@ const RENDER = {
           ${stat('RAM', reading(s.ram_used_pct, '%').html)}
           ${stat('Disk free', reading(s.disk_free_gb, 'GB').html)}
           ${stat('GPU', reading(s.gpu).html, reading(s.gpu).cls)}
-          ${stat('Abilities ready', building ? 'still measuring' : `${ready} / ${total}`, building ? 'dim' : ready === total ? 'good' : '')}
+          ${abilities}
         </section>
       </div>
       ${dailyOperations}
