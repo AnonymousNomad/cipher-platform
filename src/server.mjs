@@ -475,6 +475,7 @@ async function api(req, res, url, dependencies = {}) {
 
   if (p === '/api/identity') {
     if (req.method === 'GET') return sendJson(res, 200, loadIdentity());
+    if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return sendJson(res, 405, { error: 'METHOD_NOT_ALLOWED' }); }
     return sendJson(res, 200, updateIdentity(await readBody(req)));
   }
 
@@ -761,6 +762,7 @@ async function api(req, res, url, dependencies = {}) {
       const recs = query ? memory.retrieve(query, 20) : memory.allMemories(form, 200);
       return sendJson(res, 200, { count: recs.length, records: recs, skipped: memory.memorySkips() });
     }
+    if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return sendJson(res, 405, { error: 'METHOD_NOT_ALLOWED' }); }
     return sendJson(res, 200, memory.addMemory(await readBody(req)));
   }
   // Withdraw a memory. Append-only: the bytes stay in the file and retrieval
@@ -811,6 +813,7 @@ async function api(req, res, url, dependencies = {}) {
 
   if (p === '/api/tasks') {
     if (req.method === 'GET') return sendJson(res, 200, { tasks: tasks.loadTasks() });
+    if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return sendJson(res, 405, { error: 'METHOD_NOT_ALLOWED' }); }
     return sendJson(res, 200, tasks.addTask(await readBody(req)));
   }
 
@@ -1025,6 +1028,7 @@ async function api(req, res, url, dependencies = {}) {
       const r = await invokeOperatorApproved('vision_mode');
       return sendJson(res, 200, { mode: r?.result?.mode ?? r?.result ?? r ?? 'OFF' });
     }
+    if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return sendJson(res, 405, { error: 'METHOD_NOT_ALLOWED' }); }
     const { mode } = await opBody(req);
     return sendJson(res, 200, await invokeOperatorApproved('vision_mode', { mode }));
   }
@@ -1064,6 +1068,7 @@ async function api(req, res, url, dependencies = {}) {
       requireOperator(req);
       return sendJson(res, 200, await invokeOperatorApproved('voice_profile'));
     }
+    if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return sendJson(res, 405, { error: 'METHOD_NOT_ALLOWED' }); }
     return sendJson(res, 200, await invokeOperatorApproved('voice_profile', await opBody(req)));
   }
   if (p === '/api/voice/speak' && req.method === 'POST') {
@@ -1178,7 +1183,8 @@ async function api(req, res, url, dependencies = {}) {
     if (req.method === 'GET') {
       return sendJson(res, 200, { grants: authority.grants(), recent: authority.recentDecisions(50) });
     }
-    return sendJson(res, 200, { error: 'METHOD' });
+    res.setHeader('Allow', 'GET');
+    return sendJson(res, 405, { error: 'METHOD_NOT_ALLOWED' });
   }
 
   // Mission receipts, for the MISSIONS surface. Only summary fields are
