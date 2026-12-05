@@ -42,7 +42,7 @@ export function assertHttpAuthToolAccess(home, target) {
     if (!['ENOENT', 'ENOTDIR'].includes(error.code)) throw error;
   }
 }
-function privateDirectory(directory, execFileSyncImpl = execFileSync) {
+export function privateDirectory(directory, execFileSyncImpl = execFileSync) {
   fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
   if (fs.lstatSync(directory).isSymbolicLink()) throw new Error('HTTP_AUTH_STORE_UNSAFE');
   if (process.platform === 'win32') {

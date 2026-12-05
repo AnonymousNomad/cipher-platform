@@ -20,7 +20,30 @@ const SECRET_TEXT = [
   /AKIA[0-9A-Z]{16}/g,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
 ];
+// A credential word followed by a value, in prose as well as in a header:
+// "the operator token is <hex>", "the bearer is <hex>". A bare digest in
+// ordinary prose ("the model digest is <hex>") is evidence, not a credential,
+// so the discriminator is the WORD and never the hex.
+const SECRET_NEAR = /\b(?:token|secret|password|passwd|credential|credentials|api[_-]?key|access[_-]?token|auth[_-]?token|refresh[_-]?token|client[_-]?secret|private[_-]?key|authorization|bearer)\b[\s:=,"'-]{0,8}(?:is|was|are|of|to)?[\s:="'-]{0,8}([A-Za-z0-9._~+\/_-]{16,})/gi;
+// A pairing URL carries its grant in the query string.
+const SECRET_PAIR = /([?&]t=)[A-Za-z0-9]{16,}/g;
 const activeExecutionTrace = new AsyncLocalStorage();
+
+// THE ONE REDACTION POLICY OF THIS CODEBASE. Callers that already bound their
+// own lengths use this; the trace sanitiser below adds its own bound.
+export function scrubSecretText(value) {
+  let text = String(value == null ? '' : value);
+  for (const pattern of SECRET_TEXT) text = text.replace(pattern, '<redacted>');
+  text = text.replace(SECRET_NEAR, (match, found) => match.slice(0, match.length - found.length) + '<redacted>');
+  text = text.replace(SECRET_PAIR, '$1<redacted>');
+  // Keep useful paths while avoiding publication of the Windows account name.
+  text = text.replace(/([A-Z]:\\Users\\)[^\\\s]+/gi, '$1<user>');
+  return text;
+}
+
+export function isSecretKey(key) {
+  return SECRET_KEY.test(String(key));
+}
 
 export function withExecutionTraceContext(trace, operation) {
   if (!trace) return operation();
@@ -81,10 +104,7 @@ export async function executeTracedTool(trace, tool, args, execute) {
 }
 
 function cleanString(value) {
-  let text = String(value);
-  for (const pattern of SECRET_TEXT) text = text.replace(pattern, '<redacted>');
-  // Keep useful paths while avoiding publication of the Windows account name.
-  text = text.replace(/([A-Z]:\\Users\\)[^\\\s]+/gi, '$1<user>');
+  let text = scrubSecretText(value);
   if (text.length > MAX_STRING) text = `${text.slice(0, MAX_STRING)}…[truncated]`;
   return text;
 }

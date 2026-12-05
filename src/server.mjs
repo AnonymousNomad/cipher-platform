@@ -26,6 +26,7 @@ import {
   stopProviderSupervisor,
 } from './engine/provider.mjs';
 import { recentChatTurns } from './session.mjs';
+import { scrubSecretText } from './execution-trace.mjs';
 import * as commission from './discovery/commission.mjs';
 import * as assessment from './assessment/assessment.mjs';
 import * as editionLetter from './edition/letter.mjs';
@@ -72,10 +73,10 @@ function writeShutdownState(step, detail = {}) {
 async function shutdownCipher() {
   writeShutdownState('requested');
   let children = null;
-  try { children = await delegation.cancelAll('cipher_shutdown'); } catch (e) { children = { ok: false, error: String(e?.message || e) }; }
+  try { children = await delegation.cancelAll('cipher_shutdown'); } catch (e) { children = { ok: false, error: safeDetail(e) }; }
   writeShutdownState('children_cancelled', { children });
   let stop = null;
-  try { stop = stopProviderSupervisor(); } catch (e) { stop = { error: String(e?.message || e) }; }
+  try { stop = stopProviderSupervisor(); } catch (e) { stop = { error: safeDetail(e) }; }
   writeShutdownState('supervisor_stopped', { stop });
   try { record('shutdown', { via: 'api/shutdown', graceful: true, children, stop }); } catch { /* best-effort */ }
   try { journal.writeJournal('Going quiet (operator-requested shutdown).', { event: 'shutdown', children, stop }); } catch { /* best-effort */ }
@@ -174,6 +175,11 @@ async function workshopRegistry() {
   return registryCache;
 }
 
+// A downstream message may embed a credential, a path or a host. What reaches
+// a response body or a persisted state line is the scrubbed text, never the
+// raw error object.
+const safeDetail = (e) => scrubSecretText(e && e.message ? String(e.message) : String(e));
+
 function planFailure(res, error) {
   const code = error?.code || 'PLAN_REQUEST_FAILED';
   const status = ['PLAN_NOT_FOUND', 'GOAL_NOT_FOUND'].includes(code) ? 404
@@ -181,7 +187,7 @@ function planFailure(res, error) {
       : code === 'PLAN_DRAFT_UNAVAILABLE' ? 503 : 400;
   return sendJson(res, status, {
     error: code,
-    message: String(error?.message || error),
+    message: safeDetail(error),
     detail: error?.detail ?? null,
   });
 }
@@ -262,7 +268,7 @@ async function api(req, res, url, dependencies = {}) {
         reason: body.reason || 'first-run',
       }));
     } catch (e) {
-      return sendJson(res, 400, { ok: false, error: e.code || 'COMMISSION_START_FAILED', detail: String(e.message || e) });
+      return sendJson(res, 400, { ok: false, error: e.code || 'COMMISSION_START_FAILED', detail: safeDetail(e) });
     }
   }
   if (p === '/api/commission/refresh' && req.method === 'POST') {
@@ -270,7 +276,7 @@ async function api(req, res, url, dependencies = {}) {
     try {
       return sendJson(res, 200, commission.refreshCommission({ roots: body.roots || null }));
     } catch (e) {
-      return sendJson(res, 400, { ok: false, error: e.code || 'COMMISSION_REFRESH_FAILED', detail: String(e.message || e) });
+      return sendJson(res, 400, { ok: false, error: e.code || 'COMMISSION_REFRESH_FAILED', detail: safeDetail(e) });
     }
   }
   if (p === '/api/commission/briefing' && req.method === 'GET') {
@@ -375,7 +381,7 @@ async function api(req, res, url, dependencies = {}) {
       });
       return sendJson(res, 200, { ok: true, assessment: out.assessment, item: out.item, correction: out.correction });
     } catch (e) {
-      return sendJson(res, 400, { ok: false, error: e.code || 'ASSESSMENT_ACTION_FAILED', detail: String(e.message || e) });
+      return sendJson(res, 400, { ok: false, error: e.code || 'ASSESSMENT_ACTION_FAILED', detail: safeDetail(e) });
     }
   }
 
@@ -395,7 +401,7 @@ async function api(req, res, url, dependencies = {}) {
       const profile = await modelProfile.refreshModelProfile();
       return sendJson(res, 200, { ok: true, profile: modelProfile.modelProfileStatus(), recommendation: profile.recommendation });
     } catch (e) {
-      return sendJson(res, 500, { ok: false, error: e.code || 'MODEL_PROFILE_REFRESH_FAILED', detail: String(e.message || e) });
+      return sendJson(res, 500, { ok: false, error: e.code || 'MODEL_PROFILE_REFRESH_FAILED', detail: safeDetail(e) });
     }
   }
   if (p === '/api/model/select' && req.method === 'POST') {
@@ -409,7 +415,7 @@ async function api(req, res, url, dependencies = {}) {
       });
       return sendJson(res, 200, { ok: true, profile });
     } catch (e) {
-      return sendJson(res, 400, { ok: false, error: e.code || 'MODEL_SELECTION_FAILED', detail: String(e.message || e), status: e.status || null });
+      return sendJson(res, 400, { ok: false, error: e.code || 'MODEL_SELECTION_FAILED', detail: safeDetail(e), status: e.status || null });
     }
   }
   if (p === '/api/model/verify' && req.method === 'POST') {
@@ -418,7 +424,7 @@ async function api(req, res, url, dependencies = {}) {
       const profile = await modelProfile.verifyModelRoute({ route_id: body.route_id, confirm: body.confirm === true });
       return sendJson(res, 200, { ok: true, profile });
     } catch (e) {
-      return sendJson(res, 400, { ok: false, error: e.code || 'MODEL_VERIFICATION_FAILED', detail: String(e.message || e) });
+      return sendJson(res, 400, { ok: false, error: e.code || 'MODEL_VERIFICATION_FAILED', detail: safeDetail(e) });
     }
   }
 
@@ -549,7 +555,7 @@ async function api(req, res, url, dependencies = {}) {
         bus.publish({ type: 'goal', goal_id: goal.id, phase: 'created', objective: goal.objective });
         return sendJson(res, 201, { goal });
       } catch (e) {
-        return sendJson(res, 400, { error: e.code || 'GOAL_CREATE_FAILED', message: String(e.message || e) });
+        return sendJson(res, 400, { error: e.code || 'GOAL_CREATE_FAILED', message: safeDetail(e) });
       }
     }
   }
@@ -700,7 +706,7 @@ async function api(req, res, url, dependencies = {}) {
       const list = await mgr.installBuiltIn(body?.id);
       return sendJson(res, 200, { ok: true, plugins: list });
     } catch (e) {
-      return sendJson(res, 400, { ok: false, error: String(e?.message || e) });
+      return sendJson(res, 400, { ok: false, error: safeDetail(e) });
     }
   }
   if (p === '/api/plugins/scaffold' && req.method === 'POST') {
@@ -711,7 +717,7 @@ async function api(req, res, url, dependencies = {}) {
       const list = await mgr.scaffold(body?.id);
       return sendJson(res, 200, { ok: true, plugins: list });
     } catch (e) {
-      return sendJson(res, 400, { ok: false, error: String(e?.message || e) });
+      return sendJson(res, 400, { ok: false, error: safeDetail(e) });
     }
   }
   if (p === '/api/plugins/trust' && req.method === 'POST') {
@@ -722,7 +728,7 @@ async function api(req, res, url, dependencies = {}) {
       const list = await mgr.setTrust(body?.id, body?.trusted === true);
       return sendJson(res, 200, { ok: true, plugins: list });
     } catch (e) {
-      return sendJson(res, 400, { ok: false, error: String(e?.message || e) });
+      return sendJson(res, 400, { ok: false, error: safeDetail(e) });
     }
   }
   if (p === '/api/plugins/execute' && req.method === 'POST') {
@@ -733,7 +739,7 @@ async function api(req, res, url, dependencies = {}) {
       const result = await mgr.execute(body?.id, body?.payload || {}, { workspace: body?.workspace ?? null });
       return sendJson(res, 200, { ok: true, result });
     } catch (e) {
-      return sendJson(res, 400, { ok: false, error: String(e?.message || e) });
+      return sendJson(res, 400, { ok: false, error: safeDetail(e) });
     }
   }
 
@@ -748,7 +754,7 @@ async function api(req, res, url, dependencies = {}) {
       const code = result.ok ? 200 : 400;
       return sendJson(res, code, result);
     } catch (e) {
-      return sendJson(res, 400, { ok: false, error: 'GODOT_EXPORT_FAILED', detail: String(e?.message || e) });
+      return sendJson(res, 400, { ok: false, error: 'GODOT_EXPORT_FAILED', detail: safeDetail(e) });
     }
   }
   if (p === '/api/godot/presets' && req.method === 'GET') {

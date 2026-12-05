@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { ENGINE_HOST, ENGINE_PORT, ENGINE_TOKEN_FILE } from '../config.mjs';
+import { scrubSecretText } from '../execution-trace.mjs';
 
 const BASE = `http://${ENGINE_HOST}:${ENGINE_PORT}`;
 
@@ -50,7 +51,7 @@ async function get(path, { token, timeoutMs = 3000, endpoint } = {}) {
     // caller must be able to tell them apart, or a busy engine reads as an
     // absent one.
     const timedOut = err?.name === 'AbortError' || ctrl.signal.aborted === true;
-    return { ok: false, status: 0, error: String(err?.message || err), timed_out: timedOut };
+    return { ok: false, status: 0, error: scrubSecretText(String(err?.message || err)), timed_out: timedOut };
   } finally {
     clearTimeout(timer);
   }
@@ -96,8 +97,8 @@ export function subscribe(onEvent, onError) {
   const ctrl = new AbortController();
   (async () => {
     try {
-      const res = await fetch(`${BASE}/v1/events?token=${encodeURIComponent(token)}`, {
-        headers: { Accept: 'text/event-stream' },
+      const res = await fetch(`${BASE}/v1/events`, {
+        headers: { Accept: 'text/event-stream', Authorization: `Bearer ${token}` },
         signal: ctrl.signal,
       });
       if (!res.ok || !res.body) throw new Error(`HTTP_${res.status}`);
@@ -208,7 +209,7 @@ async function chatStreamingRequest(body, tk, ctrl, onDelta, onReasoningSummary,
     });
   } catch (err) {
     if (err?.name === 'AbortError') throw err;
-    return { ok: false, retryable: true, reason: 'UNREACHABLE', error: String(err?.message || err), status: 0 };
+    return { ok: false, retryable: true, reason: 'UNREACHABLE', error: scrubSecretText(String(err?.message || err)), status: 0 };
   }
 
   if (!res.ok) {
@@ -547,7 +548,7 @@ export async function chatB5({
         ? { available: false, reason: 'CANCELLED', error: 'request was cancelled', status: 0 }
         : { available: false, reason: 'TIMEOUT', error: 'request timed out', status: 0 };
     }
-    return { available: false, reason: 'UNREACHABLE', error: String(err?.message || err), status: 0 };
+    return { available: false, reason: 'UNREACHABLE', error: scrubSecretText(String(err?.message || err)), status: 0 };
   } finally {
     clearTimeout(timer);
     externalSignal?.removeEventListener('abort', abortFromCaller);

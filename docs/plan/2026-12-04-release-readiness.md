@@ -149,8 +149,19 @@ Every line below is measured, with the commit or record that holds it.
   discarded. A new contract asserts VISIBLE text and seeds its placeholders from the shipped
   HTML: RED 12 tests, 2 pass (both controls), 10 fail; GREEN 12/12. Full suite 1097 tests,
   1092 pass, 0 fail, 5 skipped. Record: docs/audit/2026-12-05-desktop-offline-honesty.md.
+- **Phase 4, secret handling.** Eleven source files were patched so a credential
+  cannot leave a request or a secret file and land in a log line, a receipt, a
+  persisted chat turn or memory record, a URL, an on-screen field, or a
+  directory another account can read. The contract measured 13 cases RED, then
+  three form-level cases were REWRITTEN to judge behaviour instead of the
+  absence of a word in a file - the same mistake that let a discarded setState
+  argument pass a contract - which made it 15 cases RED, then 15/15 GREEN. The
+  rewrite found more than the two sweeps did: the sweeps named one raw echo in
+  the engine client and the contract found three, plus a status log line and
+  the approval panel. Full suite 1112 tests, 1107 pass, 0 fail, 5 skipped.
+  Record: docs/audit/2026-12-05-secret-handling.md.
 - **Still open.** Those 121 reviews - the desktop-chat rows are NOT closed by batch 3, because the
   walkthrough has not been re-run on this tree; the two Phase 3 cases declared NOT MEASURED; the
   Phase 1 Covert inventory is STATIC, not driven, so that bullet stays unticked; the pending
-  ledger persisting full tool args (recorded, not fixed); Phase 6 installation and acceptance;
+  routes returning full tool args to the browser, with one shipped script reading them from the response (measured, recorded, not fixed); Phase 6 installation and acceptance;
   Phase 7 release.

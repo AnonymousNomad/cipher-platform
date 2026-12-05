@@ -6,6 +6,8 @@ import os from 'node:os';
 import { randomBytes, createHash } from 'node:crypto';
 import { ENGINE_HOST, ENGINE_PORT, ENGINE_TOKEN_FILE, CIPHER_HOME } from '../config.mjs';
 import { health } from './covert-client.mjs';
+import { privateDirectory } from '../http-credential.mjs';
+import { scrubSecretText } from '../execution-trace.mjs';
 import { CERTIFIED_BUILD_ID, CERTIFIED_BINARY_SHA256 } from './certified-identity.mjs';
 
 // Engine supervisor.
@@ -550,6 +552,20 @@ function artifactPresent() {
  *   - the value is never logged, never echoed and never returned.
  */
 export function ensureEngineToken(tokenFile = ENGINE_TOKEN_FILE) {
+  // The operator token directory is hardened before anything is written to it;
+  // the engine token directory was not, so a token provisioned here could be
+  // readable by every other account on this machine.
+  try {
+    privateDirectory(path.dirname(tokenFile));
+  } catch (err) {
+    return {
+      ok: false,
+      created: false,
+      reason: 'TOKEN_DIR_UNSAFE',
+      token_file: tokenFile,
+      error: scrubSecretText(String(err?.message || err)),
+    };
+  }
   try {
     const existing = fs.readFileSync(tokenFile, 'utf8').trim();
     if (existing.length >= 16) {
@@ -571,7 +587,7 @@ export function ensureEngineToken(tokenFile = ENGINE_TOKEN_FILE) {
       created: false,
       reason: 'TOKEN_PROVISION_FAILED',
       token_file: tokenFile,
-      error: String(err?.message || err),
+      error: scrubSecretText(String(err?.message || err)),
     };
   }
 }

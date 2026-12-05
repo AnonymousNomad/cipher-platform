@@ -16,6 +16,7 @@ import { providerHealth, startProviderSupervisor, stopProviderSupervisor } from 
 import { buildRegistry } from './workshop/registry.mjs';
 import { applyPersistedSelection } from './models/swap.mjs';
 import { readHttpToken } from './http-credential.mjs';
+import { scrubSecretText } from './execution-trace.mjs';
 
 const args = new Set(process.argv.slice(2));
 
@@ -63,13 +64,13 @@ async function stopDaemon() {
 if (args.has('--stop')) {
   stopDaemon()
     .catch((err) => {
-      console.error('stop failed:', err);
+      console.error('stop failed:', scrubSecretText(err && err.message ? err.message : err));
       process.exit(1);
     })
     .then(() => process.exit(0));
 } else {
   boot().catch((err) => {
-    console.error('Cipher failed to boot:', err);
+    console.error('Cipher failed to boot:', scrubSecretText(err && err.message ? err.message : err));
     process.exit(1);
   });
 }
@@ -77,10 +78,10 @@ if (args.has('--stop')) {
 // A daemon that dies without saying why is indistinguishable from a daemon
 // that was never started. Every exit path is made observable.
 process.on('unhandledRejection', (reason) => {
-  console.error(`[cipher] unhandled rejection: ${reason?.stack || reason}`);
+  console.error('[cipher] unhandled rejection: ' + scrubSecretText(reason && reason.stack ? reason.stack : reason));
 });
 process.on('uncaughtException', (err) => {
-  console.error(`[cipher] uncaught exception: ${err?.stack || err}`);
+  console.error('[cipher] uncaught exception: ' + scrubSecretText(err && err.stack ? err.stack : err));
   process.exit(1);
 });
 process.on('exit', (code) => {
@@ -152,17 +153,17 @@ async function boot() {
       const probe = await probeBackendImpl({ host: HOST, port: PORT, home: CIPHER_HOME, bearer: readHttpToken(CIPHER_HOME), requireAuth: true });
       const decision = decideBoot({ probe, host: HOST, port: PORT, home: CIPHER_HOME, attempt, maxAttempts: 3 });
       if (decision.action === 'attach') {
-        console.log(decision.message);
+        console.log(scrubSecretText(decision.message));
         // This loser owns no listener/model. Let pending native HTTP handles
         // finish closing rather than forcing process exit during their teardown.
         process.exitCode = 0;
         return;
       }
       if (decision.action === 'retry') {
-        console.log(decision.message);
+        console.log(scrubSecretText(decision.message));
         continue;
       }
-      console.error(decision.message);
+      console.error(scrubSecretText(decision.message));
       process.exitCode = 1;
       return;
     }
@@ -222,7 +223,7 @@ async function boot() {
   console.log(`  identity : ${identity.name} (${identity.id})`);
   console.log(`  home     : ${CIPHER_HOME}`);
   console.log(`  url      : ${url}`);
-  console.log(`  engine   : ${h.reachable ? 'reachable' : `starting (${h.reason})`}`);
+  console.log(`  engine   : ${h.reachable ? 'reachable' : `starting (${scrubSecretText(h.reason)})`}`);
 
   // PID file: the service launcher and --stop use it to address THIS daemon
   // precisely (never kill-by-name, which would endanger unrelated node runs).

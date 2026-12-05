@@ -1,6 +1,6 @@
 import { appendJsonl, readJsonl } from './store.mjs';
 import { homePath } from './home.mjs';
-import { sanitizeTraceValue } from './execution-trace.mjs';
+import { sanitizeTraceValue, scrubSecretText } from './execution-trace.mjs';
 
 // Bounded, local conversation continuity for the desktop surface. This is not
 // Cipher's durable identity or memory; those remain in memory/*.jsonl and
@@ -9,8 +9,8 @@ import { sanitizeTraceValue } from './execution-trace.mjs';
 const FILE = () => homePath('state', 'chat-session.jsonl');
 
 export function appendChatTurn({ operator, reply, intent = null, state = null, mark = null, execution_trace = null } = {}) {
-  const op = String(operator || '').trim();
-  const rp = String(reply || '').trim();
+  const op = scrubSecretText(operator || '').trim();
+  const rp = scrubSecretText(reply || '').trim();
   if (!op || !rp) return null;
   const rec = {
     ts: new Date().toISOString(),

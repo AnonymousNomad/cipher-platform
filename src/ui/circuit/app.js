@@ -442,7 +442,7 @@ function render() {
     html = `<section class="pan" style="grid-column:span 3"><div class="pan-h"><span class="n">00</span><span class="t">AUTHORIZE</span><span class="m">ACCESS REQUIRED</span></div>
       <div class="pan-b"><div style="font:11px/1.6 var(--sans);color:var(--chrome)">Every <span style="font:11px var(--mono);color:var(--sapphire-pale)">/api</span> route needs an operator session. Open the rack from Cipher.exe and it is already authorized — or paste the token once from <span style="font:11px var(--mono);color:var(--sapphire-pale)">CipherHome/state/http-auth/operator.token</span>.</div>
       <div style="display:flex;gap:7px;margin-top:9px">
-        <input id="op-token" placeholder="OPERATOR TOKEN · 64 HEX" style="flex:1;background:rgba(5,7,12,.7);border:1px solid rgba(62,123,212,.22);color:var(--ink);font:11px var(--mono);padding:6px 7px">
+        <input id="op-token" type="password" placeholder="OPERATOR TOKEN · 64 HEX" style="flex:1;background:rgba(5,7,12,.7);border:1px solid rgba(62,123,212,.22);color:var(--ink);font:11px var(--mono);padding:6px 7px">
         <button id="op-auth" style="background:rgba(91,33,182,.30);border:1px solid var(--neon-deep);color:var(--neon-pale);font:8px var(--mono);letter-spacing:.18em;padding:0 13px;cursor:pointer">AUTHORIZE</button>
       </div><div id="op-auth-msg" style="margin-top:7px;font:8px var(--mono);color:var(--red)"></div></div></section>` + html;
   }

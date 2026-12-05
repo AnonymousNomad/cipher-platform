@@ -1,7 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { listCapabilities, invoke } from './workstation/index.mjs';
-import { currentExecutionTrace, executeTracedTool } from './execution-trace.mjs';
+import { scrubSecretText, currentExecutionTrace, executeTracedTool } from './execution-trace.mjs';
 import { buildResidentProjection, normalizeToolIntent } from './resident-projection.mjs';
 import {
   firstBalancedObject,
@@ -512,7 +512,7 @@ function describeToolArgs(args) {
   const parts = [];
   for (const [k, v] of Object.entries(args)) {
     if (v === null || v === undefined) continue;
-    const s = typeof v === 'string' ? v : JSON.stringify(v);
+    const s = scrubSecretText(typeof v === 'string' ? v : JSON.stringify(v));
     if (s === undefined || s === null) continue;
     parts.push(`${k}=${s.length > 120 ? s.slice(0, 117) + '...' : s}`);
   }

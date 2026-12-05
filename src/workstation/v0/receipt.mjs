@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { homePath } from '../../home.mjs';
 import { record, recentEvidence } from '../../evidence.mjs';
+import { scrubSecretText, isSecretKey } from '../../execution-trace.mjs';
 
 // Mission Receipts. Every class-1/2 action leaves a receipt in the machine
 // evidence ledger (the "no claim without a receipt" law). A Mission Receipt is
@@ -79,8 +80,8 @@ function summarize(args) {
   if (!args || typeof args !== 'object') return null;
   const out = {};
   for (const [k, v] of Object.entries(args)) {
-    if (k === 'approval' || k === 'token' || k === 'password' || k === 'secret') continue;
-    if (typeof v === 'string') out[k] = v.length > 200 ? `${v.slice(0, 200)}…` : v;
+    if (k === 'approval' || isSecretKey(k)) continue;
+    if (typeof v === 'string') { const clean = scrubSecretText(v); out[k] = clean.length > 200 ? `${clean.slice(0, 200)}…` : clean; }
     else if (typeof v === 'number' || typeof v === 'boolean' || v == null) out[k] = v;
     else if (Array.isArray(v)) out[k] = `array(${v.length})`;
     else out[k] = typeof v;

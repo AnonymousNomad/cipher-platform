@@ -2,6 +2,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { homePath } from './home.mjs';
 import { appendJsonl, readJsonl, readJsonlReport } from './store.mjs';
+import { scrubSecretText } from './execution-trace.mjs';
 
 // Multiple forms of memory. Only relevant memory is retrieved into a prompt;
 // nothing is injected wholesale. 'sensory' holds screen observations and other
@@ -145,7 +146,7 @@ export function addMemory({
     namespace: form,
     type: kind,
     subject: subject || (Array.isArray(tags) ? tags[0] : null) || null,
-    content: String(text),
+    content: scrubSecretText(text),
     created_at: now,
     updated_at: now,
     source,
