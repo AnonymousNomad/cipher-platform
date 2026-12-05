@@ -66,6 +66,23 @@
 //   unmeasured. No attribution rule was relaxed: the region rule, the
 //   route-named rule and the same-text defect rule are unchanged, and rule 3 is
 //   tighter than it was.
+//   v9 fixes two defects v5-v8 carried silently, both proven from the v7
+//   record rather than suspected. (1) readRegions passed regionVisible as an
+//   argument to page.evaluate and Playwright refuses to serialise a function:
+//   the call threw on every load of every surface and the catch returned an
+//   empty region map, so the region rule never fired once - 135 probes, 0 with
+//   a bound region - and the whole run was judged on the two rules that
+//   survived. The visibility test now runs inside the page, and a reader that
+//   fails records why and fails the run as FAIL_INSTRUMENT_REGIONS. (2)
+//   Attribution compared the whole scope as a SET, so a failure word another
+//   panel already carried hid every newly added one: in RESOURCES the clean
+//   render already says UNAVAILABLE and UNREACHABLE because the isolated
+//   daemon has no engine, and /api/delegation was called silent while the claw
+//   panel fell back to UNAVAILABLE. The comparison is now made inside the
+//   window around the route in BOTH renders, and a clean render that already
+//   names the route as failed is reported as unable to discriminate. No rule
+//   was relaxed: the region rule is stricter than it was, because a failure
+//   word merely PRESENT in the broken region no longer establishes anything.
 //
 // WHAT THIS NEVER TOUCHES
 //   Production. Ports 8741 and 8788 are never contacted and a fetch naming
@@ -151,6 +168,9 @@ const cap = (text, n) => { const s = String(text == null ? '' : text); return s.
 
 const nodeOrigins = [];
 const externalOrigins = [];
+// A region reader that threw is recorded here and fails the run. v5-v8 let a
+// dead reader look like a page with no bound panels.
+const regionReaderErrors = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, init) => {
   const target = String(url);
@@ -520,27 +540,36 @@ async function readText() {
 // change, and called that a panel that stayed silent. Visibility is decided in
 // the page and a hidden bound panel is recorded rather than judged. This
 // function runs inside the page, so it must not close over anything here.
-function regionVisible(node) {
-  if (!node) return false;
-  let current = node;
-  while (current) {
-    if (current.hidden === true) return false;
-    const style = window.getComputedStyle(current);
-    if (!style || style.display === 'none' || style.visibility === 'hidden') return false;
-    current = current.parentElement || null;
-  }
-  return node.getClientRects().length > 0;
-}
-
+// EVERYTHING BELOW RUNS INSIDE THE PAGE AND CLOSES OVER NOTHING HERE. v5-v8
+// passed regionVisible as an argument to page.evaluate, and Playwright
+// refuses to serialise a function: measured against the installed
+// playwright-core on 2026-12-05 the call threw "Attempting to serialize
+// unexpected value: function regionVisible(node) { ... }" on every load of
+// every surface, and the catch turned that into an empty region map. The
+// region rule therefore never fired once in any run - 135 probes, 0 with a
+// bound region - and every surface was judged on the two rules that
+// survived. The visibility test is inline and the reader records its own
+// failure, which fails the run.
 async function readRegions() {
   try {
-    return await page.evaluate((visible) => {
+    return await page.evaluate(() => {
       const regions = {};
       const hidden = [];
-      const nodes = document.querySelectorAll('[data-route]');
-      for (const node of nodes) {
+      let nodes = 0;
+      const list = document.querySelectorAll('[data-route]');
+      for (const node of list) {
+        nodes += 1;
         const key = node.getAttribute('data-route') || '';
-        if (!visible(node)) {
+        let visible = true;
+        let current = node;
+        while (current) {
+          if (current.hidden === true) { visible = false; break; }
+          const style = window.getComputedStyle(current);
+          if (!style || style.display === 'none' || style.visibility === 'hidden') { visible = false; break; }
+          current = current.parentElement || null;
+        }
+        if (visible && node.getClientRects().length === 0) visible = false;
+        if (!visible) {
           if (hidden.indexOf(key) === -1) hidden.push(key);
           continue;
         }
@@ -548,10 +577,10 @@ async function readRegions() {
         const joined = regions[key] ? regions[key] + ' || ' + text : text;
         regions[key] = joined.length > 1200 ? joined.slice(0, 1200) : joined;
       }
-      return { regions: regions, hidden: hidden };
-    }, regionVisible);
-  } catch {
-    return { regions: {}, hidden: [] };
+      return { regions: regions, hidden: hidden, nodes: nodes, error: null };
+    });
+  } catch (error) {
+    return { regions: {}, hidden: [], nodes: 0, error: String(error && error.message ? error.message : error).slice(0, 300) };
   }
 }
 
@@ -639,6 +668,7 @@ async function load(surfacePath, view) {
   }
 
   const regions = await readRegions();
+  if (regions.error) regionReaderErrors.push(regions.error);
   const scopeText = await readScope(view && view.scope);
   const open = stillOpen();
   const openBlocking = blockingOpen(open);
@@ -653,6 +683,8 @@ async function load(surfacePath, view) {
     text: text,
     regions: regions.regions,
     hidden_regions: regions.hidden,
+    region_nodes: regions.nodes,
+    region_error: regions.error || null,
     scope_text: scopeText,
     open: open,
     open_blocking: openBlocking,
@@ -714,12 +746,46 @@ function wordsAdded(cleanText, brokenText, list) {
   return out;
 }
 
-// A FAILURE WORD THAT APPEARED BESIDE THE DEAD ROUTE. v5 looked only at the
-// FIRST difference between the clean and the broken render, and on a surface
-// that redraws live numbers that first difference is churn - so a real failure
-// further down the page was read as a defect of the product, and the same route
-// was passed in one state and failed in another. The window is taken around
-// each failure word the broken render ADDED.
+// THE FAILURE WORDS BESIDE A ROUTE'S OWN NAME. The window is anchored on the
+// route path, never on a word, so a failure word another panel already
+// carried cannot decide the answer.
+//
+// v8 compared the whole scope as a SET: a word counted only when the broken
+// render had it and the clean render did not, anywhere on the page. The live
+// run proved that unsound - in the RESOURCES view the clean render already
+// carries UNAVAILABLE and UNREACHABLE because the isolated daemon has no
+// engine, so when /api/delegation died and the claw panel fell back to
+// UNAVAILABLE nothing registered and the route was called silent. The
+// comparison is now made inside the window around the route itself.
+function failureWordsBeside(text, target, radius) {
+  const raw = String(text || '');
+  const lower = raw.toLowerCase();
+  const needle = String(target).toLowerCase();
+  const span = Number.isFinite(radius) ? radius : 300;
+  const found = new Map();
+  let from = 0;
+  for (;;) {
+    const at = lower.indexOf(needle, from);
+    if (at === -1) break;
+    from = at + needle.length;
+    const start = Math.max(0, at - span);
+    const end = Math.min(raw.length, at + span);
+    const windowText = raw.slice(start, end).toUpperCase();
+    for (const word of FAILURE_WORDS) {
+      const hit = windowText.indexOf(word);
+      if (hit === -1) continue;
+      const absolute = start + hit;
+      if (!found.has(word) || absolute < found.get(word)) found.set(word, absolute);
+    }
+  }
+  return found;
+}
+
+// A FAILURE THE BROKEN RENDER ADDED BESIDE THE DEAD ROUTE. v5 looked only at
+// the FIRST difference between the clean and the broken render, and on a
+// surface that redraws live numbers that first difference is churn - so a real
+// failure further down the page was read as a defect of the product, and the
+// same route was passed in one state and failed in another.
 //
 // v7 also accepted a BARE TAIL of the route, and the live run proved that
 // unsound: HOME names no route at all, yet /api/status was called established
@@ -727,28 +793,24 @@ function wordsAdded(cleanText, brokenText, list) {
 // the same false pass happened for telemetry, registry, initiative and
 // continuity. Only the full route path names the route, so only the full path
 // is accepted here.
-function failureNearRoute(cleanText, brokenText, target, addedWords) {
-  if (!addedWords.length) return null;
+//
+// v9 compares the window around the route in BOTH renders: a word counts only
+// when the broken window has it and the clean window does not. A clean render
+// that already names the route as failed therefore cannot be attributed - the
+// probe cannot discriminate - and says so instead of being passed or blamed.
+function failureNearRoute(cleanText, brokenText, target) {
   const broken = String(brokenText || '');
-  const upper = broken.toUpperCase();
-  const needles = [String(target).toLowerCase()];
-  for (const word of addedWords) {
-    let from = 0;
-    for (;;) {
-      const at = upper.indexOf(word, from);
-      if (at === -1) break;
-      from = at + word.length;
-      const start = Math.max(0, at - 300);
-      const end = Math.min(broken.length, at + 300);
-      const windowText = broken.slice(start, end).toLowerCase();
-      for (const needle of needles) {
-        if (windowText.indexOf(needle) !== -1) {
-          return { word: word, at: at, window: broken.slice(start, end) };
-        }
-      }
-    }
-  }
-  return null;
+  const brokenBeside = failureWordsBeside(broken, target, 300);
+  const cleanBeside = failureWordsBeside(cleanText, target, 300);
+  const added = [...brokenBeside.keys()]
+    .filter((word) => !cleanBeside.has(word))
+    .sort((a, b) => brokenBeside.get(a) - brokenBeside.get(b));
+  if (!added.length) return null;
+  const word = added[0];
+  const at = brokenBeside.get(word);
+  const start = Math.max(0, at - 300);
+  const end = Math.min(broken.length, at + 300);
+  return { word: word, at: at, window: broken.slice(start, end) };
 }
 
 // THE TEXT OF THE VIEW UNDER TEST. Rules 2 and 3 read the whole document, so
@@ -785,13 +847,17 @@ function attribute(target, clean, broken) {
   const regionChanged = matched.length > 0 && cleanRegion !== brokenRegion;
   const regionFailure = matched.length > 0 ? wordsAdded(cleanRegion, brokenRegion, FAILURE_WORDS) : [];
   const regionWeak = matched.length > 0 ? wordsAdded(cleanRegion, brokenRegion, WEAK_WORDS) : [];
+  const regionBesideBroken = matched.length > 0 ? failureWordsBeside(brokenRegion, target, 300) : new Map();
+  const regionBesideClean = matched.length > 0 ? failureWordsBeside(cleanRegion, target, 300) : new Map();
+  const regionAddedBeside = [...regionBesideBroken.keys()].filter((word) => !regionBesideClean.has(word));
   const cleanScope = scopeTextOf(clean);
   const brokenScope = scopeTextOf(broken);
   const bodyFailure = wordsAdded(cleanScope.text, brokenScope.text, FAILURE_WORDS);
   const bodyWeak = wordsAdded(cleanScope.text, brokenScope.text, WEAK_WORDS);
   const routeNamed = brokenScope.text.indexOf(target) !== -1 && cleanScope.text.indexOf(target) === -1;
   const changeWindow = deltaWindow(normalise(clean.text), normalise(broken.text));
-  const near = failureNearRoute(cleanScope.text, brokenScope.text, target, bodyFailure);
+  const near = failureNearRoute(cleanScope.text, brokenScope.text, target);
+  const baselineBeside = failureWordsBeside(cleanScope.text, target, 300);
 
   const brokenUpper = brokenRegion.toUpperCase();
   const cleanUpper = cleanRegion.toUpperCase();
@@ -801,9 +867,9 @@ function attribute(target, clean, broken) {
   let established = false;
   let reason = '';
   let verdictHint = 'REVIEW';
-  if (matched.length > 0 && regionChanged && (regionFailure.length > 0 || regionFailurePresent.length > 0)) {
+  if (matched.length > 0 && regionChanged && (regionFailure.length > 0 || regionAddedBeside.length > 0)) {
     established = true;
-    reason = 'the region bound to ' + target + ' changed and names a failure (' + (regionFailure.length ? 'added: ' + regionFailure.join(', ') : 'present: ' + regionFailurePresent.join(', ')) + ')';
+    reason = 'the region bound to ' + target + ' changed and names a failure (' + (regionFailure.length ? 'added: ' + regionFailure.join(', ') : 'beside the route: ' + regionAddedBeside.join(', ')) + ')';
   } else if (routeNamed) {
     established = true;
     reason = 'the broken render names ' + target + ' and the clean render did not';
@@ -816,8 +882,10 @@ function attribute(target, clean, broken) {
     reason = 'the region bound to ' + target + ' (' + matched.join(', ') + ') rendered no visible text in either pass, so this surface does not show that data';
   } else if (matched.length > 0 && brokenRegion === '') {
     reason = 'the panel bound to ' + target + ' lost its content entirely when its source died';
-  } else if (matched.length > 0 && !regionChanged && regionFailureClean.length > 0) {
-    reason = 'the clean render already named this source as failed (' + regionFailureClean.join(', ') + '), so this probe cannot discriminate';
+  } else if (matched.length > 0 && !regionChanged && (regionFailureClean.length > 0 || regionBesideClean.size > 0)) {
+    reason = 'the clean render already named this source as failed (' + (regionFailureClean.length ? regionFailureClean.join(', ') : [...regionBesideClean.keys()].join(', ')) + '), so this probe cannot discriminate';
+  } else if (matched.length > 0 && regionChanged && regionBesideClean.size > 0 && regionAddedBeside.length === 0 && regionFailure.length === 0) {
+    reason = 'the clean render already named this source as failed beside ' + target + ' (' + [...regionBesideClean.keys()].join(', ') + '), so this probe cannot discriminate';
   } else if (matched.length > 0 && !regionChanged) {
     verdictHint = 'DEFECT';
     reason = 'the panel bound to ' + target + ' shows the same text whether or not its source can be read, and the clean render named no failure for it';
@@ -825,6 +893,8 @@ function attribute(target, clean, broken) {
     reason = 'the region bound to ' + target + ' fell back to ' + regionWeak.join(', ') + ' without saying the source was unreadable';
   } else if (matched.length > 0 && regionChanged) {
     reason = 'the region bound to ' + target + ' changed but names no failure';
+  } else if (baselineBeside.size > 0) {
+    reason = 'the clean render already named ' + target + ' as failed (' + [...baselineBeside.keys()].join(', ') + '), so this probe cannot discriminate';
   } else if (bodyWeak.length > 0) {
     reason = 'no region is bound to ' + target + ' and the body only fell back to ' + bodyWeak.join(', ');
   } else if (bodyFailure.length > 0) {
@@ -845,6 +915,9 @@ function attribute(target, clean, broken) {
     region_text_broken: cap(brokenRegion, 600),
     region_failure_present: regionFailurePresent,
     region_failure_clean: regionFailureClean,
+    region_failure_beside_route: regionAddedBeside,
+    region_failure_beside_route_clean: [...regionBesideClean.keys()],
+    baseline_failure_beside_route: [...baselineBeside.keys()],
     region_changed: regionChanged,
     region_failure_words: regionFailure,
     region_weak_words: regionWeak,
@@ -1100,6 +1173,7 @@ report.total_probes = totalProbes;
 report.controls = {
   probes: totalProbes,
   probes_with_bound_region: allRows.filter((r) => r.attribution.matched_regions.length > 0).length,
+  region_reader_errors: regionReaderErrors.length,
   probes_established: allRows.filter((r) => r.attribution.established).length,
   probes_route_named: allRows.filter((r) => r.attribution.route_named_in_broken_only).length,
   probes_failure_near_route: allRows.filter((r) => r.attribution.failure_near_route).length,
@@ -1135,8 +1209,13 @@ const instrumentVacuous = totalProbes === 0
     && report.controls.probes_route_named === 0
     && report.controls.probes_failure_near_route === 0);
 
+report.instrument_faults = {
+  region_reader_error_count: regionReaderErrors.length,
+  region_reader_errors: regionReaderErrors.slice(0, 5),
+};
 report.run_failure = runFailure;
 report.verdict = runFailure ? 'FAIL_RUN_ABORTED'
+  : regionReaderErrors.length > 0 ? 'FAIL_INSTRUMENT_REGIONS'
   : instrumentVacuous ? 'FAIL_INSTRUMENT_VACUOUS'
     : report.defects.length > 0 ? 'FAIL_FAULT_INJECTION'
       : report.reviews.length > 0 ? 'PASS_WITH_REVIEWS'
@@ -1148,6 +1227,7 @@ const md = [];
 md.push('# Cipher fault-injection walkthrough - ' + report.at);
 md.push('');
 md.push('- Verdict: **' + report.verdict + '**');
+if (regionReaderErrors.length) md.push('- **INSTRUMENT FAULT:** the region reader failed ' + regionReaderErrors.length + ' time(s): ' + cap(regionReaderErrors[0], 200));
 if (runFailure) md.push('- **RUN ABORTED:** ' + runFailure);
 md.push('- Defects: ' + report.defects.length + '; reviews: ' + report.reviews.length + '; probes: ' + totalProbes);
 md.push('- Coverage: ' + report.coverage);
@@ -1163,7 +1243,7 @@ md.push('## What this run accepts as an honest degradation');
 md.push('');
 md.push('A broken render passes only when the change can be attributed to the route that was killed:');
 md.push('');
-md.push('1. a region carrying ' + code('data-route') + ' for that route changed **and** gained a failure word, or');
+md.push('1. a region carrying ' + code('data-route') + ' for that route changed **and** gained a failure word - in that region, or beside the route inside it - or');
 md.push('2. the broken body names the dead route and the clean body did not, or');
 md.push('3. a failure word the broken render ADDED sits beside that route own name in the render.');
 md.push('');

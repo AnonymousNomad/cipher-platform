@@ -65,6 +65,10 @@ const state = {
   recordedEvents: [],
   liveEvents: [],
   sessionFault: false,
+  // THE STREAM IS A SOURCE TOO. A lost event stream is not an empty one, so
+  // the panels that read it are told when it is lost and told again when a
+  // frame proves it is alive.
+  streamLost: false,
   capturedAt: '-',
   // THE TURN TRUTH LAYER. /api/turn and the turn frames on the live stream are
   // the platform's own record of whether the model is working.
@@ -196,6 +200,12 @@ function activityNow() {
   if (!engineAnswered(state.engine)) {
     return { act: 'fault', cls: 'fault', word: 'FAULT', sentence: 'The engine is not answering.' };
   }
+  // A PENDING QUEUE THAT COULD NOT BE READ CANNOT SHOW THAT NOTHING IS
+  // WAITING. Idle and needs-you differ only by that queue, so the lamp stays
+  // unresolved instead of claiming the machine is idle.
+  if (!payload && routeFault('/api/pending')) {
+    return { act: 'unknown', cls: 'none', word: 'UNKNOWN', sentence: 'The pending queue could not be read, so this lamp cannot be resolved.' };
+  }
   return { act: 'idle', cls: 'none', word: 'IDLE', sentence: 'Nothing is running.' };
 }
 
@@ -217,13 +227,18 @@ function renderStatus() {
   const file = engineFile(engine);
   const model = file ? String(file) : (engineAnswered(engine) ? 'NO MODEL LOADED' : 'ENGINE NOT ANSWERED');
   const rate = state.lastRate;
-  setText('cc-rate', rate
+  // THE STRIP NAMES WHAT IT COULD NOT READ. The sentence stays one plain
+  // sentence about the act; the right-hand reading carries the routes that
+  // did not answer, so the strip never shows a calm reading over a dead one.
+  const unreadable = ['/api/turn', '/api/engine', '/api/pending'].map(unreadableShort).filter(Boolean).join(' - ');
+  setText('cc-rate', (rate
     ? model + ' - LAST TURN ' + rate.tps.toFixed(1) + ' TOK/S (' + String(rate.source).toUpperCase() + ')'
-    : model + ' - NO RATE MEASURED');
+    : model + ' - NO RATE MEASURED') + (unreadable ? ' - ' + unreadable : ''));
   node.setAttribute('data-answered', state.turnRead ? 'true' : 'false');
 }
 
-async function get(path) {
+async function get(path, base) {
+  askedPath[base || baseRoute(path)] = path;
   const started = performance.now();
   try {
     const response = await fetch(path, { credentials: 'same-origin' });
@@ -350,6 +365,42 @@ function routeFault(route) {
   return explain(status);
 }
 
+// THE EXACT PATH THAT WAS ASKED FOR. httpStatus is keyed by the route a panel
+// reads, but the route that failed is the path this module actually requested,
+// so a panel names that path and never a template.
+const askedPath = {};
+
+function baseRoute(path) {
+  return String(path == null ? '' : path).split('?')[0];
+}
+
+function routeName(base) {
+  const asked = askedPath[base];
+  return asked ? String(asked) : String(base);
+}
+
+// A PANEL NAMES THE ROUTE IT COULD NOT READ, AND WHY. The route and the
+// reason travel together, so a reader - and the measurement - can bind the
+// failure to its source instead of guessing which panel meant it.
+function unreadableRoute(base) {
+  const fault = routeFault(base);
+  return fault ? routeName(base) + ' - ' + fault : '';
+}
+
+// THE SAME FAULT FOR A NARROW CELL. A cell that clips cannot carry the
+// reason, so it carries the route and the failure word; the full reason is
+// written in the sentence or note of the panel that owns the reading.
+function unreadableShort(base) {
+  const fault = routeFault(base);
+  return fault ? routeName(base) + ' ' + fault.split(' - ')[0] : '';
+}
+
+// THE EVENT STREAM IS NOT A FETCH. A lost stream has no HTTP status to
+// explain, so the panels that read it name the stream itself.
+function streamLostFault() {
+  return state.streamLost ? '/api/events - EVENT STREAM LOST - the browser retries on its own' : '';
+}
+
 // The route that supplies the selected goal. With no selection the list
 // route is the source; with a selection the single-goal route is.
 function goalRoute() {
@@ -406,6 +457,7 @@ function renderObjective() {
   const goal = state.goal;
   const fault = routeFault('/api/plan/current');
   const goalFault = routeFault(goalRoute());
+  const dead = [unreadableRoute('/api/plan/current'), unreadableRoute(goalRoute())].filter(Boolean).join(' ');
   const objective = plan && plan.objective ? plan.objective : (goal && goal.objective ? goal.objective : null);
   // A HEADLINE IS A CLAIM. With no objective read, the panel may say "none
   // recorded" only when the routes that would have carried one ANSWERED; a
@@ -431,14 +483,15 @@ function renderObjective() {
   const pendingItems = state.pending && Array.isArray(state.pending.pending) ? state.pending.pending : [];
   const pendingCount = state.pending && typeof state.pending.count === 'number' ? state.pending.count : pendingItems.length;
   const waiting = Boolean(state.pending) && pendingCount > 0;
-  shape('cc-objective', (Boolean(plan) || Boolean(goal)) && !fault);
+  shape('cc-objective', (Boolean(plan) || Boolean(goal)) && !dead);
   say('cc-say-objective',
-    fault ? (plan ? 'The plan route did not answer just now, so this is the plan it was last seen with.'
-      : 'The plan route did not answer, so there is nothing to work through.')
+    dead ? ((plan || goal)
+      ? 'A source for this objective did not answer just now, so this is what it was last seen with. ' + dead
+      : 'A source for this objective did not answer, so there is nothing to work through. ' + dead)
       : !plan && !goal ? 'There is no plan of record, so there is nothing to work through.'
         : waiting ? 'It is waiting on a decision before it carries on.'
           : 'It is working through the plan of record.',
-    (Boolean(plan) || Boolean(goal)) && !fault);
+    (Boolean(plan) || Boolean(goal)) && !dead);
 }
 
 // A gate is bound to a RECORDED step that names it. Nothing is inferred
@@ -462,8 +515,8 @@ function gateVerdict(step) {
   // A VERDICT IS READ FROM THE GOAL'S OWN ATTEMPTS. If the goal route did
   // not answer, "no attempt recorded" would be a claim the panel cannot
   // support, so the rung says the attempts could not be read.
-  const goalFault = routeFault(goalRoute());
-  if (goalFault) return { cls: '', dot: 'idle', text: 'ATTEMPTS COULD NOT BE READ - ' + goalFault };
+  const goalDead = unreadableRoute(goalRoute());
+  if (goalDead) return { cls: '', dot: 'idle', text: 'ATTEMPTS COULD NOT BE READ - ' + goalDead };
   const matching = attempts.filter((attempt) => attempt && String(attempt.step_id || '') === String(step.id || ''));
   if (!matching.length) return { cls: '', dot: 'idle', text: 'NOT EVALUATED - NO ATTEMPT RECORDED' };
   const last = matching[matching.length - 1];
@@ -484,11 +537,11 @@ function renderGates() {
   // THE LADDER IS BUILT FROM THE PLAN OF RECORD. A plan that could not be
   // read cannot show that no step names a gate, so every rung says the plan
   // could not be read instead of claiming the ladder is unevaluated.
-  const planFault = routeFault('/api/plan/current');
+  const planDead = unreadableRoute('/api/plan/current');
   host.innerHTML = GATE_LADDER.map((gate, index) => {
     const step = findGateStep(gate);
-    const verdict = planFault
-      ? { cls: '', dot: 'idle', text: 'PLAN COULD NOT BE READ - ' + planFault }
+    const verdict = planDead
+      ? { cls: '', dot: 'idle', text: 'PLAN COULD NOT BE READ - ' + planDead }
       : step ? gateVerdict(step) : { cls: '', dot: 'idle', text: 'NO STEP NAMED ' + gate };
     return el('div', { class: 'step ' + verdict.cls },
       el('span', { class: 'sn' }, String(index + 1).padStart(2, '0')) +
@@ -501,20 +554,28 @@ function renderCurrent() {
   const goal = state.goal;
   const plan = state.plan;
   const fault = routeFault(goalRoute());
+  const goalDead = unreadableRoute(goalRoute());
+  const planDead = unreadableRoute('/api/plan/current');
+  const dead = [goalDead, planDead].filter(Boolean).join(' ');
   const steps = plan && Array.isArray(plan.steps) ? plan.steps : [];
   const attempts = goal && Array.isArray(goal.attempts) ? goal.attempts : [];
   const verified = attempts.filter((attempt) => attempt && String(attempt.verdict || '').toUpperCase() === 'VERIFIED').length;
   setText('cc-current-step', goal && goal.id ? shortId(goal.id) : (fault ? 'UNREADABLE' : 'NO GOAL'));
-  setText('cc-current-count', steps.length ? verified + ' / ' + steps.length : '-');
+  // THE VERIFIED COUNT COMES FROM THE GOAL'S OWN ATTEMPTS. A goal route that
+  // did not answer cannot support a count of zero verified steps, and a plan
+  // route that did not answer cannot support a step count at all.
+  setText('cc-current-count', steps.length
+    ? (goalDead ? 'UNREADABLE' : verified + ' / ' + steps.length)
+    : (planDead ? 'UNREADABLE' : '-'));
   setText('cc-current-elapsed', elapsedSince(goal && goal.created_at));
   setText('cc-current-stops', goal && goal.stops != null ? String(goal.stops) : 'UNKNOWN');
-  shape('cc-current-sect', Boolean(goal && goal.id) && !fault);
+  shape('cc-current-sect', Boolean(goal && goal.id) && !dead);
   say('cc-say-current',
-    fault ? (goal && goal.id
-      ? 'The goal route did not answer just now, so this is the run it was last seen on.'
-      : 'The goal route did not answer, so no run can be named here.')
+    dead ? (goal && goal.id
+      ? 'A source for this run did not answer just now, so this is the run it was last seen on. ' + dead
+      : 'A source for this run did not answer, so no run can be named here. ' + dead)
       : goal && goal.id ? 'This is the run it is on.' : 'There is no run to show.',
-    Boolean(goal && goal.id) && !fault);
+    Boolean(goal && goal.id) && !dead);
 }
 
 function eventKindOf(event) {
@@ -575,11 +636,17 @@ function renderTimeline() {
   const host = $('cc-trace-list');
   if (!host) return;
   const all = state.recordedEvents.concat(state.liveEvents);
+  const lost = streamLostFault();
   setText('cc-timeline-count', all.length + (all.length === 1 ? ' EVENT' : ' EVENTS'));
-  shape('cc-timeline', all.length > 0);
-  say('cc-say-timeline', all.length ? 'This is what it did, oldest at the top.' : 'Nothing has happened yet.', all.length > 0);
+  shape('cc-timeline', all.length > 0 && !lost);
+  // A LOST STREAM IS NOT AN EMPTY ONE. "Nothing has happened yet" is a claim
+  // about the run, and a stream that cannot be read cannot support it.
+  say('cc-say-timeline',
+    lost ? 'The event stream is lost, so this trace cannot be trusted to be current. ' + lost
+      : all.length ? 'This is what it did, oldest at the top.' : 'Nothing has happened yet.',
+    all.length > 0 && !lost);
   if (!all.length) {
-    host.innerHTML = el('div', { class: 'cc-empty' }, 'NO EVENTS OBSERVED');
+    host.innerHTML = el('div', { class: 'cc-empty' }, lost ? lost : 'NO EVENTS OBSERVED');
     return;
   }
   host.innerHTML = all.slice(-40).map((event) => {
@@ -602,11 +669,15 @@ function renderActivity() {
   const host = $('cc-activity');
   if (!host) return;
   const all = state.liveEvents.concat(state.recordedEvents);
-  setText('cc-activity-count', all.length ? String(all.length) : '-');
-  shape('cc-activity-sect', all.length > 0);
-  say('cc-say-activity', all.length ? 'These are the most recent things that happened.' : 'Nothing has happened yet, so this panel has no edge.', all.length > 0);
+  const lost = streamLostFault();
+  setText('cc-activity-count', all.length ? String(all.length) : (lost ? 'LOST' : '-'));
+  shape('cc-activity-sect', all.length > 0 && !lost);
+  say('cc-say-activity',
+    lost ? 'The event stream is lost, so this panel cannot say what happened. ' + lost
+      : all.length ? 'These are the most recent things that happened.' : 'Nothing has happened yet, so this panel has no edge.',
+    all.length > 0 && !lost);
   if (!all.length) {
-    host.innerHTML = el('div', { class: 'cc-empty' }, 'NO EVENTS OBSERVED');
+    host.innerHTML = el('div', { class: 'cc-empty' }, lost ? lost : 'NO EVENTS OBSERVED');
     return;
   }
   host.innerHTML = all.slice(-6).reverse().map((event) => {
@@ -683,6 +754,7 @@ function renderEnginePulse() {
   const engine = state.engine;
   const answered = engineAnswered(engine);
   const busy = engineBusy(engine);
+  const engineDead = unreadableRoute('/api/engine');
   const ready = answered && engine.ready === true;
   const certified = answered && engine.certified === true;
   const buildObserved = answered && typeof engine.build_id_observed === 'string' && engine.build_id_observed.length > 0;
@@ -713,7 +785,7 @@ function renderEnginePulse() {
   shape('cc-engine-pulse', answered);
   say('cc-say-pulse',
     busy ? 'It is busy answering a turn, so this probe read nothing.'
-      : !answered ? 'The engine did not answer, so there is nothing to read here.'
+      : !answered ? 'The engine did not answer, so there is nothing to read here. ' + engineDead
         : !ready ? 'The engine answered and says it is not ready.'
           : decoding ? 'It is alive and writing right now.'
             : 'It is alive and ready. Nothing is being written right now, so the line is flat.',
@@ -726,6 +798,8 @@ function renderModelIdentity() {
   const models = state.models;
   const answered = engineAnswered(engine);
   const file = engineFile(engine);
+  const modelsDead = unreadableRoute('/api/models');
+  const engineDead = unreadableRoute('/api/engine');
   const tiers = models && Array.isArray(models.tiers) ? models.tiers : [];
   let tier = null;
   for (const candidate of tiers) {
@@ -746,7 +820,7 @@ function renderModelIdentity() {
     ['ARCH', tier && tier.arch ? String(tier.arch) : (answered && eng.arch_family ? String(eng.arch_family) : 'not reported')],
     ['CONTEXT', answered && context != null ? String(context) + ' tok' : 'not reported'],
     ['VERIFICATION', tier && tier.verification ? String(tier.verification) : 'not reported'],
-    ['TIERS ON DISK', tiers.length ? String(tiers.length) : 'none reported'],
+    ['TIERS ON DISK', tiers.length ? String(tiers.length) : (modelsDead ? 'UNREADABLE' : 'none reported')],
   ];
   const modelShown = modelPairs.slice(0, 4);
   if (modelPairs.length > 4) modelShown.push(['MORE FIELDS', String(modelPairs.length - 4), '']);
@@ -754,10 +828,11 @@ function renderModelIdentity() {
   setText('cc-model-file', file ? String(file) : 'NO LOADED MODEL FILE REPORTED');
   shape('cc-model-identity', Boolean(models) && answered);
   say('cc-say-model',
-    !answered ? 'The engine did not answer, so no model can be named.'
-      : !file ? 'No model is loaded, so nothing can answer.'
-        : 'This is the model that will answer.',
-    answered && Boolean(file));
+    modelsDead ? 'The roster route did not answer, so the tiers on disk cannot be counted. ' + modelsDead
+      : !answered ? 'The engine did not answer, so no model can be named. ' + engineDead
+        : !file ? 'No model is loaded, so nothing can answer.'
+          : 'This is the model that will answer.',
+    answered && Boolean(file) && !modelsDead);
 }
 
 function gpuText(entry) {
@@ -779,6 +854,7 @@ function compactSignal(entry) {
 function renderLiveMetrics() {
   const telemetry = state.telemetry;
   const signals = telemetry && telemetry.signals ? telemetry.signals : null;
+  const telemetryDead = unreadableRoute('/api/workshop/telemetry');
   setText('cc-metrics-state', signals ? 'SAMPLED' : 'UNAVAILABLE');
   setText('cc-m-cpu', signalText(signal(signals, 'cpu_load_pct')));
   setText('cc-m-ram', signalText(signal(signals, 'ram_used_pct')));
@@ -794,7 +870,7 @@ function renderLiveMetrics() {
   const anyRead = Boolean(signals) && entries.some((entry) => entry.state === 'VALUE');
   shape('cc-live-metrics', Boolean(signals));
   say('cc-say-metrics',
-    !signals ? 'The machine readings did not come back, so there are no numbers here.'
+    !signals ? 'The machine readings did not come back, so there are no numbers here. ' + telemetryDead
       : allRead ? 'These are real readings from this machine.'
         : anyRead ? 'Most readings came back. The ones that could not be taken are labelled instead of guessed.'
           : 'None of the machine readings could be taken, so every line is labelled.',
@@ -805,6 +881,7 @@ function renderApproval() {
   const payload = state.pending;
   const panel = $('cc-approval');
   const routeAnswered = Boolean(payload);
+  const pendingDead = unreadableRoute('/api/pending');
   const items = payload && Array.isArray(payload.pending) ? payload.pending : [];
   const count = payload && typeof payload.count === 'number' ? payload.count : items.length;
   const open = routeAnswered && count > 0;
@@ -818,7 +895,7 @@ function renderApproval() {
     setText('cc-approval-obj', 'THE APPROVAL LIST DID NOT ANSWER');
     setText('cc-approval-path', '-');
     setText('cc-approval-why', 'The route did not answer, so nothing is known about pending decisions.');
-    say('cc-say-approval', 'The approval list did not come back, so I cannot tell you whether anything is waiting.', false);
+    say('cc-say-approval', 'The approval list did not come back, so I cannot tell you whether anything is waiting. ' + pendingDead, false);
     return;
   }
   if (!items.length) {
@@ -844,6 +921,7 @@ function renderApproval() {
 function renderAuthority() {
   const payload = state.pending;
   const answered = Boolean(payload);
+  const pendingDead = unreadableRoute('/api/pending');
   const items = payload && Array.isArray(payload.pending) ? payload.pending : [];
   const count = payload && typeof payload.count === 'number' ? payload.count : items.length;
   shape('cc-authority', answered);
@@ -853,7 +931,7 @@ function renderAuthority() {
   const askedAt = first ? (first.at || first.created_at || first.requested_at || first.updated_at || null) : null;
   setText('cc-authority-asked', askedAt ? elapsedSince(askedAt) + ' ago' : (answered ? (count ? 'not reported' : 'nothing asked') : '-'));
   say('cc-say-authority',
-    !answered ? 'The approval list did not come back.'
+    !answered ? 'The approval list did not come back. ' + pendingDead
       : count ? 'It is waiting on you.'
         : 'Nothing is waiting on you.',
     answered && count > 0);
@@ -883,10 +961,14 @@ function renderConstel(records) {
 
 function renderMemory() {
   const payload = state.memory;
+  const memoryDead = unreadableRoute('/api/memory');
   const records = payload && Array.isArray(payload.records) ? payload.records : [];
   const count = payload && typeof payload.count === 'number' ? payload.count : records.length;
-  setText('cc-memory-state', count ? count + ' RECORDS' : 'EMPTY');
-  setText('cc-memory-count', count);
+  // AN UNREADABLE MEMORY ROUTE IS NOT AN EMPTY ONE. EMPTY and a count of zero
+  // are claims about what is remembered, and a route that did not answer
+  // cannot support either.
+  setText('cc-memory-state', memoryDead ? 'UNREADABLE' : (count ? count + ' RECORDS' : 'EMPTY'));
+  setText('cc-memory-count', memoryDead ? 'UNREADABLE' : count);
   const forms = {};
   for (const record of records) {
     const key = String((record && (record.namespace || record.form || record.type)) || 'UNKNOWN');
@@ -895,11 +977,12 @@ function renderMemory() {
   const keys = Object.keys(forms);
   setHtml('cc-memory-grid', keys.length
     ? keys.slice(0, 6).map((key) => el('span', {}, key) + el('b', {}, String(forms[key]))).join('')
-    : el('span', {}, 'NO RECORDS'));
+    : el('span', {}, memoryDead ? 'ROUTE UNREADABLE' : 'NO RECORDS'));
   renderConstel(records);
   shape('cc-memory', Boolean(payload));
   say('cc-say-memory',
-    !payload ? 'The memory list did not come back.'
+    memoryDead ? 'The memory list did not come back, so nothing here can be counted. ' + memoryDead
+      : !payload ? 'The memory list did not come back.'
       : count ? 'It remembers things from earlier sessions. The dots are placed by record id, not by any measurement.'
         : 'It has nothing remembered yet.',
     Boolean(payload) && count > 0);
@@ -914,6 +997,8 @@ function renderMetricStrip() {
   const gpu = signal(signals, 'gpu');
   const net = signal(signals, 'network_bytes_per_sec');
   const delegation = state.delegation;
+  const telemetryDead = unreadableShort('/api/workshop/telemetry');
+  const delegationDead = unreadableShort('/api/delegation');
   const cells = [
     ['cc-s-cpu', 'cc-s-cpu-s', compactSignal(cpu), cpu.source],
     ['cc-s-ram', 'cc-s-ram-s', compactSignal(ram), ram.source],
@@ -923,10 +1008,13 @@ function renderMetricStrip() {
   ];
   for (const cell of cells) {
     setText(cell[0], cell[2]);
-    setText(cell[1], cell[2] === 'NOT REPORTED' ? 'NO SIGNAL' : String(cell[3] || cell[2]).slice(0, 34));
+    setText(cell[1], cell[2] === 'NOT REPORTED' ? (telemetryDead ? 'UNREADABLE' : 'NO SIGNAL') : String(cell[3] || cell[2]).slice(0, 34));
   }
+  // THE FIRST CELL NAMES THE ROUTE THE OTHER FOUR DEPEND ON. A narrow cell
+  // cannot carry the reason, so it carries the route and the failure word.
+  if (telemetryDead) setText('cc-s-cpu-s', telemetryDead);
   setText('cc-s-delegation', delegation && delegation.count != null ? String(delegation.count) : 'UNAVAILABLE');
-  setText('cc-s-delegation-s', delegation ? String(delegation.availability || 'READ') : 'ROUTE NOT READ');
+  setText('cc-s-delegation-s', delegation ? String(delegation.availability || 'READ') : (delegationDead ? delegationDead : 'ROUTE NOT READ'));
 }
 
 function renderResourceEngine() {
@@ -942,7 +1030,7 @@ function renderResourceEngine() {
     if (box) {
       box.hidden = false;
       box.innerHTML = el('div', { class: 'u1' }, el('span', {}, 'UNAVAILABLE') + el('b', {}, 'ENGINE'))
-        + el('p', {}, engineUnavailableReason(engine, httpStatus['/api/engine'] || 0));
+        + el('p', {}, routeName('/api/engine') + ' - ' + engineUnavailableReason(engine, httpStatus['/api/engine'] || 0));
     }
     return;
   }
@@ -966,16 +1054,17 @@ function renderResourceEngine() {
 
 function renderResourceRoster() {
   const models = state.models;
+  const modelsDead = unreadableRoute('/api/models');
   const tiers = models && Array.isArray(models.tiers) ? models.tiers : [];
-  setText('rc-roster-lead', tiers.length ? String(tiers.length) : '0');
-  setText('rc-roster-tag', tiers.length ? 'ON DISK FACTS' : 'EMPTY');
+  setText('rc-roster-lead', tiers.length ? String(tiers.length) : (modelsDead ? 'UNREADABLE' : '0'));
+  setText('rc-roster-tag', tiers.length ? 'ON DISK FACTS' : (modelsDead ? 'UNREADABLE' : 'EMPTY'));
   setText('rc-roster-state', models ? 'READ' : 'UNAVAILABLE');
   const host = $('rc-roster-list');
   if (!host) return;
   if (!tiers.length) {
     host.innerHTML = el('div', { class: 'unavail' },
       el('div', { class: 'u1' }, el('span', {}, 'UNAVAILABLE') + el('b', {}, 'ROSTER'))
-      + el('p', {}, models ? 'The roster route answered with no tiers.' : 'The roster route could not be read.'));
+      + el('p', {}, models ? 'The roster route answered with no tiers.' : 'The roster route could not be read. ' + modelsDead));
     return;
   }
   // A BOUNDED LIST STATES WHAT IT LEFT OUT. The approved reference shows
@@ -999,14 +1088,15 @@ function renderResourceRoster() {
 
 function renderResourceClaw() {
   const delegation = state.delegation;
+  const delegationDead = unreadableRoute('/api/delegation');
   const answered = Boolean(delegation && typeof delegation === 'object');
-  const availability = answered ? String(delegation.availability || 'UNKNOWN') : 'UNAVAILABLE';
+  const availability = answered ? String(delegation.availability || 'UNKNOWN') : 'UNREADABLE';
   setText('rc-claw-lead', availability);
   setText('rc-claw-sub', 'BROKER AVAILABILITY');
   setText('rc-claw-tag', availability === 'AVAILABLE' ? 'ok' : 'dim');
   setText('rc-claw-state', answered ? 'READ' : 'UNAVAILABLE');
   if (!answered) {
-    setHtml('rc-claw-kv', kv([['ROUTE', 'unavailable', 'bad']]));
+    setHtml('rc-claw-kv', kv([['ROUTE', delegationDead || 'unavailable', 'bad']]));
     return;
   }
   const counts = delegation.counts && typeof delegation.counts === 'object' ? delegation.counts : {};
@@ -1035,7 +1125,14 @@ function renderResourceHost() {
   setText('rc-host-tag', signals ? 'live' : 'dim');
   setText('rc-host-state', telemetry ? String(telemetry.sampled_at || 'READ').slice(0, 24) : 'UNAVAILABLE');
   const gauges = $('rc-host-gauges');
-  const hostMore = el('div', { class: 'cc-more' }, '4 MORE SIGNALS IN THE SAMPLE - /api/workshop/telemetry');
+  const hostDead = unreadableRoute('/api/workshop/telemetry');
+  // A SAMPLE THAT WAS NEVER TAKEN HAS NO SIGNALS TO LEAVE OUT. The bounded
+  // line names the route it could not read instead of counting what it did
+  // not see.
+  const hostMore = el('div', { class: 'cc-more' },
+    hostDead ? hostDead
+      : signals ? '4 MORE SIGNALS IN THE SAMPLE - /api/workshop/telemetry'
+        : 'NO SIGNALS IN THE SAMPLE - /api/workshop/telemetry');
   if (gauges) {
     const rows = [['CPU', cpu], ['RAM', ram], ['DISK', disk]];
     gauges.innerHTML = rows.map((row) => {
@@ -1073,7 +1170,7 @@ function renderResourceStorage() {
   if (!projects.length) {
     host.innerHTML = el('div', { class: 'unavail' },
       el('div', { class: 'u1' }, el('span', {}, 'UNAVAILABLE') + el('b', {}, 'PROJECTS'))
-      + el('p', {}, answered ? 'No commissioned project is recorded.' : 'The project status route could not be read.'));
+      + el('p', {}, answered ? 'No commissioned project is recorded.' : 'The project status route could not be read. ' + unreadableRoute('/api/workshop/project-status')));
     return;
   }
   const shownProjects = projects.slice(0, 2);
@@ -1087,9 +1184,10 @@ function renderResourceStorage() {
 
 function renderResourceMemory() {
   const payload = state.memory;
+  const memoryDead = unreadableRoute('/api/memory');
   const records = payload && Array.isArray(payload.records) ? payload.records : [];
   const count = payload && typeof payload.count === 'number' ? payload.count : records.length;
-  setText('rc-memory-lead', count ? String(count) : '0');
+  setText('rc-memory-lead', count ? String(count) : (memoryDead ? 'UNREADABLE' : '0'));
   setText('rc-memory-tag', count ? 'ok' : 'dim');
   setText('rc-memory-state', payload ? 'READ' : 'UNAVAILABLE');
   const forms = {};
@@ -1098,7 +1196,8 @@ function renderResourceMemory() {
     forms[key] = (forms[key] || 0) + 1;
   }
   const rows = Object.keys(forms).slice(0, 6).map((key) => [key, String(forms[key])]);
-  rows.push(['TOTAL', String(count)]);
+  rows.push(['TOTAL', memoryDead ? 'UNREADABLE' : String(count)]);
+  if (memoryDead) rows.unshift(['SOURCE', memoryDead]);
   setHtml('rc-memory-kv', kv(rows));
 }
 
@@ -1115,7 +1214,8 @@ function renderResourceProcesses() {
   if (!list.length) {
     host.innerHTML = el('div', { class: 'unavail' },
       el('div', { class: 'u1' }, el('span', {}, 'UNAVAILABLE') + el('b', {}, 'PROCESSES'))
-      + el('p', {}, payload && payload.reason ? String(payload.reason) : 'The process route answered with no process rows.'));
+      + el('p', {}, payload && payload.reason ? String(payload.reason)
+        : (unreadableRoute('/api/workshop/processes') ? 'The process route could not be read. ' + unreadableRoute('/api/workshop/processes') : 'The process route answered with no process rows.')));
     return;
   }
   const shownProcesses = list.slice(0, 4);
@@ -1144,19 +1244,36 @@ function renderResourceEgress() {
   const routes = state.delegation && state.delegation.adapter && Array.isArray(state.delegation.adapter.routes) ? state.delegation.adapter.routes : [];
   setText('rc-egress-lead', answered ? String(tasks.length) : 'UNAVAILABLE');
   setText('rc-egress-state', answered ? String(snapshot.status || 'READ') : 'UNAVAILABLE');
-  setHtml('rc-egress-kv', kv([
+  const egressDead = unreadableRoute('/api/delegation/continuity');
+  const egressRows = [
     ['STORE', answered ? String(snapshot.ok === true ? 'READABLE' : (snapshot.reason || 'not readable')) : 'not reported'],
     ['TASKS', answered ? String(tasks.length) : 'not reported'],
     ['INVALID', answered && snapshot.invalidCount != null ? String(snapshot.invalidCount) : 'not reported'],
     ['ROUTES', routes.length ? String(routes.length) : 'not reported'],
-  ]));
+  ];
+  if (egressDead) egressRows.unshift(['SOURCE', egressDead]);
+  setHtml('rc-egress-kv', kv(egressRows));
 }
 
 function renderResourceEventLog() {
   const all = state.liveEvents.concat(state.recordedEvents);
-  setText('rc-eventlog-state', all.length ? all.length + ' SEEN' : 'IDLE');
+  const lost = streamLostFault();
+  setText('rc-eventlog-state', lost ? 'STREAM LOST' : (all.length ? all.length + ' SEEN' : 'IDLE'));
   const host = $('rc-eventlog-list');
   if (!host) return;
+  if (lost) {
+    // THE ROWS IT DID SEE STAY, AND THE LOSS IS NAMED UNDER THEM. A lost
+    // stream is not an empty log.
+    host.innerHTML = (all.length
+      ? all.slice(-5).reverse().map((event) => {
+        const kind = eventKindOf(event);
+        return el('div', { class: 'logline' },
+          el('time', {}, clockTime(eventStamp(event))) +
+          el('span', {}, el('b', {}, eventLabel(kind)) + ' ' + kind));
+      }).join('')
+      : '') + el('div', { class: 'cc-more' }, lost);
+    return;
+  }
   if (!all.length) {
     host.innerHTML = el('div', { class: 'cc-empty' }, 'NO EVENTS OBSERVED');
     return;
@@ -1176,15 +1293,22 @@ function renderResourceEventLog() {
 function renderTicker() {
   const engine = state.engine;
   const answered = engineAnswered(engine);
+  const engineDead = unreadableShort('/api/engine');
+  const goalDead = unreadableShort(goalRoute());
+  const lost = streamLostFault();
   setText('cc-tick-engine', answered ? (engine.ready === true ? 'READY' : 'NOT READY') : 'UNREACHABLE');
   const file = engineFile(engine);
-  setText('cc-tick-model', file ? file : 'NO MODEL');
-  setText('cc-tick-goal', state.goal && state.goal.id ? shortId(state.goal.id) : 'NO GOAL');
+  // THE TICKER IS RE-DRAWN BY EVERY REFRESH, SO IT MUST READ THE SAME FAULTS
+  // THE PANELS READ. A cell that cannot be read names the route it asked for
+  // instead of the state it could not establish.
+  setText('cc-tick-model', file ? file : (engineDead ? engineDead : 'NO MODEL'));
+  setText('cc-tick-goal', state.goal && state.goal.id ? shortId(state.goal.id) : (goalDead ? goalDead : 'NO GOAL'));
   const all = state.liveEvents.concat(state.recordedEvents);
   const last = all.length ? all[all.length - 1] : null;
-  setText('cc-tick-stream', last
-    ? eventLabel(eventKindOf(last)) + ' - ' + eventKindOf(last) + ' - ' + clockTime(eventStamp(last))
-    : 'NO EVENTS OBSERVED');
+  setText('cc-tick-stream', lost ? lost
+    : last
+      ? eventLabel(eventKindOf(last)) + ' - ' + eventKindOf(last) + ' - ' + clockTime(eventStamp(last))
+      : 'NO EVENTS OBSERVED');
   setText('cc-tick-hex', 'CAPTURED ' + state.capturedAt);
 }
 
@@ -1224,7 +1348,7 @@ async function readGoalAndPlan() {
     state.recordedEvents = [];
     return;
   }
-  const goalResponse = await get('/api/goals/' + encodeURIComponent(goalId));
+  const goalResponse = await get('/api/goals/' + encodeURIComponent(goalId), '/api/goals/:id');
   httpStatus['/api/goals/:id'] = goalResponse.status;
   state.goal = goalResponse.status === 200 && goalResponse.body && goalResponse.body.goal ? goalResponse.body.goal : null;
   const planResponse = await get('/api/plan/current?goal_id=' + encodeURIComponent(goalId));
@@ -1361,6 +1485,8 @@ function connectStream() {
     let frame = null;
     try { frame = JSON.parse(message.data); } catch (error) { return; }
     if (!frame) return;
+    // A FRAME IS PROOF THE STREAM IS ALIVE.
+    state.streamLost = false;
     // THE HELLO FRAME CARRIES THE TURN SNAPSHOT, so a page that opens in the
     // middle of a turn is immediately truthful instead of waiting for the
     // next turn event.
@@ -1403,8 +1529,22 @@ function connectStream() {
     renderTicker();
     renderStatus();
   });
+  source.addEventListener('open', () => {
+    if (!state.streamLost) return;
+    state.streamLost = false;
+    renderTimeline();
+    renderActivity();
+    renderResourceEventLog();
+    renderTicker();
+  });
   source.addEventListener('error', () => {
-    setText('cc-tick-stream', 'EVENT STREAM LOST - THE BROWSER RETRIES ON ITS OWN');
+    // THE STREAM IS LOST, NOT EMPTY. Every panel that reads it is redrawn so
+    // none of them keeps claiming that nothing has happened.
+    state.streamLost = true;
+    renderTimeline();
+    renderActivity();
+    renderResourceEventLog();
+    renderTicker();
   });
 }
 

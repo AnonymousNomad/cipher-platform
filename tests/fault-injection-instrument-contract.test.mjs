@@ -67,6 +67,7 @@ function buildAttribution() {
     extractFunction('normalise'),
     extractFunction('deltaWindow'),
     extractFunction('wordsAdded'),
+    extractFunction('failureWordsBeside'),
     extractFunction('failureNearRoute'),
     extractFunction('scopeTextOf'),
     extractFunction('attribute'),
@@ -109,18 +110,26 @@ function makeNode(route, text, options) {
   };
 }
 
+// THE PAGE CANNOT RECEIVE A FUNCTION. Playwright refuses to serialise a
+// function argument - measured against the installed playwright-core on
+// 2026-12-05: "Attempting to serialize unexpected value: function
+// regionVisible(node) { return Boolean(node); }". The fake page below
+// refuses one exactly as the real page does, so a reader that depends on a
+// function argument fails here instead of failing silently inside the
+// instrument's own catch.
 function runReadRegions(nodes) {
   const source = extractFunction('readRegions');
   if (!source) return null;
-  const visibleSource = extractFunction('regionVisible');
-  let regionVisible = null;
-  if (visibleSource) {
-    regionVisible = new Function('window', visibleSource + '\nreturn regionVisible;')({ getComputedStyle: (node) => node.__style });
-  }
   const document = { querySelectorAll: () => nodes };
-  const page = { evaluate: async (fn, arg) => fn(arg) };
-  const factory = new Function('page', 'document', 'regionVisible', source + '\nreturn readRegions;');
-  return factory(page, document, regionVisible)();
+  const window = { getComputedStyle: (node) => node.__style };
+  const page = {
+    evaluate: async (fn, arg) => {
+      if (typeof arg === 'function') throw new Error('Attempting to serialize unexpected value: function');
+      return fn(arg);
+    },
+  };
+  const factory = new Function('page', 'document', 'window', source + '\nreturn readRegions;');
+  return factory(page, document, window)();
 }
 
 test('attribution reads every added failure word, not only the first difference', () => {
@@ -286,6 +295,69 @@ test('GUARD a full route path beside an added failure word is still established'
   const broken = 'IS CIPHER OKAY? Uptime - Could not read /api/status - the route did not answer.';
   const result = attribute('/api/status', render(clean, {}, [], clean), render(broken, {}, [], broken));
   assert.equal(result.established, true, result.reason);
+});
+
+test('a region reader that could not read says so instead of returning an empty page', async () => {
+  const source = extractFunction('readRegions');
+  assert.ok(source.length > 0, 'the instrument must expose readRegions()');
+  const page = { evaluate: async () => { throw new Error('page closed'); } };
+  const document = { querySelectorAll: () => [] };
+  const window = { getComputedStyle: () => ({ display: 'block', visibility: 'visible' }) };
+  const factory = new Function('page', 'document', 'window', source + '\nreturn readRegions;');
+  const result = await factory(page, document, window)();
+  assert.ok(result && typeof result.error === 'string' && result.error.length > 0,
+    'a reader that could not read must record why, so a dead reader can never look like a page with no bound panels');
+});
+
+test('a failure word already present elsewhere in the scope does not mask a failure added beside the route', () => {
+  const attribute = buildAttribution();
+  // Measured on the live v7 run: in the RESOURCES view the clean render
+  // already carries UNAVAILABLE and UNREACHABLE because the isolated daemon
+  // has no engine, so the whole-scope set difference saw no failure word
+  // added when /api/delegation died and the claw panel fell back to
+  // UNAVAILABLE. The route changed the render and was still called silent.
+  const engine = '01 ENGINE UNREACHABLE UNAVAILABLE ENGINE STATE UNREACHABLE THE ENGINE DID NOT ANSWER - THE CIPHER ROUTE RETURNED HTTP 200 (reachable:false, reason:NO_TOKEN) SOURCE /api/engine ';
+  const pad = 'X'.repeat(320);
+  const clawClean = ' 03 CIPHER CLAW AVAILABLE BROKER AVAILABILITY ok READ TASKS 0 ACTIVE SESSIONS 0 ROUTES 4 LOCAL HELPERS 5 SOURCE /api/delegation';
+  const clawBroken = ' 03 CIPHER CLAW UNAVAILABLE BROKER AVAILABILITY dim UNAVAILABLE ROUTE unavailable SOURCE /api/delegation';
+  const clean = engine + pad + clawClean;
+  const broken = engine + pad + clawBroken;
+  const result = attribute('/api/delegation', render(clean, {}, [], clean), render(broken, {}, [], broken));
+  assert.equal(result.established, true, 'a failure beside the dead route must be attributed even when another panel already used that word: ' + result.reason);
+});
+
+test('a clean render that already names the route as failed cannot be attributed', () => {
+  const attribute = buildAttribution();
+  const text = '03 CIPHER CLAW UNAVAILABLE BROKER AVAILABILITY dim UNAVAILABLE ROUTE unavailable SOURCE /api/delegation';
+  const result = attribute('/api/delegation', render(text, {}, [], text), render(text, {}, [], text));
+  assert.equal(result.established, false, 'a route the clean render already reports as failed cannot discriminate: ' + result.reason);
+  assert.match(result.reason, /cannot discriminate/, 'the record must say WHY the probe could not discriminate, not that nothing named the route');
+});
+
+test('a failure word already present in the bound region does not establish attribution on its own', () => {
+  const attribute = buildAttribution();
+  // v8 established attribution from ANY failure word present in the broken
+  // region, even one the clean region already carried and even when nothing
+  // ties it to the route. A panel that merely redraws a number beside an
+  // unrelated UNAVAILABLE was passed.
+  const pad = 'X'.repeat(400);
+  const clean = { '/api/goals': '/api/goals MISSION ' + pad + ' UNAVAILABLE' };
+  const broken = { '/api/goals': '/api/goals MISSION 3 ' + pad + ' UNAVAILABLE' };
+  const result = attribute('/api/goals', render('PAGE', clean), render('PAGE', broken));
+  assert.equal(result.established, false, 'a failure word the clean region already carried, with nothing beside the route, must not establish attribution: ' + result.reason);
+});
+
+test('GUARD a bound region that changes and gains a failure beside its own route is still established', () => {
+  const attribute = buildAttribution();
+  const clean = { '/api/goals': 'SOURCE /api/goals MISSION NO GOAL RECORDED' };
+  const broken = { '/api/goals': 'SOURCE /api/goals MISSION THE GOAL LEDGER COULD NOT BE READ - /api/goals - UNREACHABLE - the daemon did not answer' };
+  const result = attribute('/api/goals', render('PAGE', clean), render('PAGE', broken));
+  assert.equal(result.established, true, result.reason);
+});
+
+test('a run whose region reader failed is reported as an instrument failure, never as a pass', () => {
+  assert.match(SOURCE, /FAIL_INSTRUMENT_REGIONS/, 'the verdict must name a dead region reader instead of letting the run pass on the two rules that survived');
+  assert.match(extractFunction('load'), /region_error|region_nodes/, 'load must carry what the region reader saw, so the run can tell a page with no bound panels from a reader that failed');
 });
 
 test('GUARD a broken render that names a dead route the clean one did not is still established', () => {

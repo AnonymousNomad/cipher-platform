@@ -282,7 +282,7 @@
     </div>
   </div>
 
-  <div class="summary" id="cc-metrics-strip" aria-label="Host summary">
+  <div class="summary" id="cc-metrics-strip" aria-label="Host summary" data-route="/api/workshop/telemetry + /api/delegation">
     <div class="sum-cell"><span class="k">CPU LOAD</span><b id="cc-s-cpu">-</b><span class="s" id="cc-s-cpu-s">READING</span></div>
     <div class="sum-cell"><span class="k">RAM USED</span><b id="cc-s-ram">-</b><span class="s" id="cc-s-ram-s">READING</span></div>
     <div class="sum-cell"><span class="k">DISK USED</span><b id="cc-s-disk">-</b><span class="s" id="cc-s-disk-s">READING</span></div>
@@ -392,7 +392,7 @@
        Ring 2 (mid)   the tool bus: each tool lit when mounted.
        Ring 3 (inner) the loaded model as a disc; the model name in the core.
        THE SPOKES     a tool that actually RAN lights its own spoke. -->
-  <section class="lx-sec lx-chip-sec">
+  <section class="lx-sec lx-chip-sec" data-route="/api/capabilities + /api/engine + /api/workstation/toolbus">
     <div class="lx-sec-h"><span class="t">00 COMMAND CENTER</span><span class="m" id="chip-m">/api/capabilities + /api/engine + live turn</span></div>
     <div id="chip-host" class="lx-chip-host"></div>
   </section>
@@ -407,7 +407,7 @@
     <div id="plan-timeline-host" class="plan-host"><div class="plan-empty">READING GOAL ATTEMPTS</div></div>
   </section>
 
-  <section class="lx-sec" id="covert-sec">
+  <section class="lx-sec" id="covert-sec" data-route="/api/covert/status">
     <div class="lx-sec-h"><span class="t">00C COVERT WORKBENCH</span><span class="m">/api/covert/status</span><span class="lx-badge na" id="covert-badge">WAIT</span></div>
     <div class="lx-rows" id="covert-rows">
       <div class="lx-row"><span class="k">RESULT</span><span class="v na">READING COVERT STATUS</span><span class="lx-badge na">WAIT</span></div>
@@ -429,7 +429,7 @@
     <div class="lx-rows" id="ros-rows"></div>
   </section>
 
-  <section class="lx-sec">
+  <section class="lx-sec" data-route="/api/thinking">
     <div class="lx-sec-h"><span class="t">04 THINKING</span><span class="m" id="thk-m">/api/thinking</span></div>
     <div class="lx-rows" id="thk-rows"></div>
   </section>

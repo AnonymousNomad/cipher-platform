@@ -18,12 +18,18 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => MAP[c])
 // THE SPOKES = a tool that actually RAN lights its own spoke.
 let chip = null;
 
+// A ROUTE THAT COULD NOT BE READ IS NOT A NULL. The chip is told what the
+// route reported, so an unreadable route is never rendered as a deadline it
+// never had.
 async function chipGet(path) {
   try {
     const r = await fetch(path, { credentials: 'same-origin' });
-    if (!r.ok) return null;
-    return await r.json();
-  } catch { return null; }
+    let body = null;
+    try { body = await r.json(); } catch (e) { body = null; }
+    return { ok: r.ok, status: r.status, body: body, fault: r.ok ? '' : explain(r.status) };
+  } catch (e) {
+    return { ok: false, status: 0, body: null, fault: explain(0) };
+  }
 }
 
 async function feedChip() {
@@ -37,24 +43,39 @@ async function feedChip() {
     chipGet('/api/workstation/toolbus'),
   ]);
 
-  if (caps && Array.isArray(caps.capabilities)) {
-    chip.setCapabilities(caps.capabilities);
+  // THE SECTION NAMES THE ROUTES IT COULD NOT READ. A narrow header cannot
+  // carry the reason, so it carries the route and the failure word.
+  const unreadable = [
+    ['/api/capabilities', caps],
+    ['/api/engine', engine],
+    ['/api/workstation/toolbus', toolbus],
+  ].filter((entry) => entry[1].fault).map((entry) => entry[0] + ' ' + entry[1].fault.split(' - ')[0]);
+  const label = document.getElementById('chip-m');
+  if (label) {
+    label.textContent = '/api/capabilities + /api/engine + /api/workstation/toolbus'
+      + (unreadable.length ? ' - ' + unreadable.join(' - ') : '');
   }
 
-  if (engine) {
-    const sys = engine.system || {};
+  if (caps.ok && caps.body && Array.isArray(caps.body.capabilities)) {
+    chip.setCapabilities(caps.body.capabilities);
+  }
+
+  if (engine.ok && engine.body) {
+    const sys = engine.body.system || {};
     const eng = sys.engine || {};
     const cfg = sys.config || {};
     const fileName = typeof eng.model === 'string' ? eng.model
       : typeof cfg.model_path === 'string' ? cfg.model_path.split('/').pop() : null;
     const ctx = eng.ctx_len != null ? eng.ctx_len : cfg.ctx_len != null ? cfg.ctx_len : null;
-    chip.setModel(engine.provider || 'covert', fileName, ctx);
+    chip.setModel(engine.body.provider || 'covert', fileName, ctx);
   }
 
-  if (toolbus && toolbus.status === 'ok') {
-    chip.setToolBus({ status: 'ok', tools: toolbus.tools || [] });
+  if (toolbus.ok && toolbus.body && toolbus.body.status === 'ok') {
+    chip.setToolBus({ status: 'ok', tools: toolbus.body.tools || [] });
   } else {
-    chip.setToolBus({ status: toolbus ? 'unreachable' : 'timeout', tools: [] });
+    // AN UNREADABLE ROUTE IS NOT A TIMEOUT. The chip is told what the route
+    // reported; a deadline is only ever named when one was actually reached.
+    chip.setToolBus({ status: toolbus.fault ? 'unreadable' : 'not ok', tools: [] });
   }
 }
 
@@ -137,7 +158,10 @@ async function probeStatus() {
   const r = await get('/api/status');
   const box = document.getElementById('sys-rows');
   if (r.status !== 200 || !r.body) {
-    box.innerHTML = row('RESULT', esc(explain(r.status)), r.status === 401 ? 'na' : 'bad', [r.status === 401 ? 'NO SESSION' : 'UNREACHABLE', r.status === 401 ? 'na' : 'bad']);
+    // THE ROW NAMES THE ROUTE IT COULD NOT READ. The header names it too, but
+    // a row that travels on its own - a copy, a screenshot - must still say
+    // which source failed.
+    box.innerHTML = row('RESULT', esc('/api/status - ' + explain(r.status)), r.status === 401 ? 'na' : 'bad', [r.status === 401 ? 'NO SESSION' : 'UNREACHABLE', r.status === 401 ? 'na' : 'bad']);
     faultIfAuth(r.status);
     return;
   }
@@ -156,7 +180,7 @@ async function probeEngine() {
   const r = await get('/api/engine');
   const box = document.getElementById('eng-rows');
   if (r.status !== 200 || !r.body) {
-    box.innerHTML = row('RESULT', esc(explain(r.status)), r.status === 401 ? 'na' : 'bad', [r.status === 401 ? 'NO SESSION' : 'UNREACHABLE', r.status === 401 ? 'na' : 'bad']);
+    box.innerHTML = row('RESULT', esc('/api/engine - ' + explain(r.status)), r.status === 401 ? 'na' : 'bad', [r.status === 401 ? 'NO SESSION' : 'UNREACHABLE', r.status === 401 ? 'na' : 'bad']);
     setEngChip(false, r.status === 401 ? 'NO SESSION' : r.status === 0 ? 'DOWN' : 'REFUSED');
     faultIfAuth(r.status);
     return;
@@ -220,7 +244,7 @@ async function probeModels() {
   const r = await get('/api/models');
   const box = document.getElementById('ros-rows');
   if (r.status !== 200 || !r.body) {
-    box.innerHTML = row('RESULT', esc(explain(r.status)), r.status === 401 ? 'na' : 'bad', [r.status === 401 ? 'NO SESSION' : 'UNREACHABLE', r.status === 401 ? 'na' : 'bad']);
+    box.innerHTML = row('RESULT', esc('/api/models - ' + explain(r.status)), r.status === 401 ? 'na' : 'bad', [r.status === 401 ? 'NO SESSION' : 'UNREACHABLE', r.status === 401 ? 'na' : 'bad']);
     faultIfAuth(r.status);
     return;
   }
@@ -255,7 +279,7 @@ async function probeThinking() {
   const r = await get('/api/thinking');
   const box = document.getElementById('thk-rows');
   if (r.status !== 200 || !r.body) {
-    box.innerHTML = row('RESULT', esc(explain(r.status)), r.status === 401 ? 'na' : 'bad', [r.status === 401 ? 'NO SESSION' : 'UNREACHABLE', r.status === 401 ? 'na' : 'bad']);
+    box.innerHTML = row('RESULT', esc('/api/thinking - ' + explain(r.status)), r.status === 401 ? 'na' : 'bad', [r.status === 401 ? 'NO SESSION' : 'UNREACHABLE', r.status === 401 ? 'na' : 'bad']);
     faultIfAuth(r.status);
     return;
   }
@@ -310,6 +334,18 @@ async function probeCovert() {
   if (!box) return;
   const response = await get('/api/covert/status');
   const status = response.status === 200 && response.body?.schema === 'cipher.covert.status/1' ? response.body : null;
+  if (!status) {
+    // A ROUTE THAT DID NOT ANSWER IS NOT A COVERT THAT IS WAITING. The row
+    // names the route it could not read and the badge stops saying WAIT.
+    const noSession = response.status === 401;
+    box.innerHTML = row('RESULT', esc('/api/covert/status - ' + explain(response.status)), noSession ? 'na' : 'bad', [noSession ? 'NO SESSION' : 'UNREACHABLE', noSession ? 'na' : 'bad']);
+    if (badgeEl) {
+      badgeEl.textContent = noSession ? 'NO SESSION' : 'UNREACHABLE';
+      badgeEl.className = 'lx-badge ' + (noSession ? 'na' : 'bad');
+    }
+    faultIfAuth(response.status);
+    return;
+  }
   box.innerHTML = renderCovertPanel(status);
   if (badgeEl) {
     const badge = covertBadge(status);
