@@ -122,6 +122,11 @@ Two further facts found in the same read, both unfixed here:
 
 This is its own lane with its own contract, not a footnote to this batch.
 
+CLOSED 2026-12-05 by docs/audit/2026-12-05-pending-projection.md: the projection
+now withholds the arguments on all three routes, the ledger's text fields and
+stored results are scrubbed at the sink, and the proof script reads the
+arguments from the ledger instead of from a response.
+
 ## Labels
 
 - IMPLEMENTED: every fix listed above.

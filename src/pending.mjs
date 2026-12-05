@@ -25,6 +25,7 @@
 import crypto from 'node:crypto';
 import { homePath } from './home.mjs';
 import { appendJsonl, readJsonl } from './store.mjs';
+import { scrubSecretText } from './execution-trace.mjs';
 
 export const PENDING_SCHEMA = 'cipher.pending/1';
 const LEDGER = () => homePath('state', 'pending.jsonl');
@@ -32,6 +33,26 @@ const OPEN_CAP = 32;          // at most 32 suspended things at once
 const OPEN_TTL_MS = 24 * 60 * 60 * 1000;
 
 const now = () => new Date().toISOString();
+
+// The ledger stores text the platform and the operator wrote, and a
+// credential may not live in it. The ONE exception is the arguments of a
+// blocked action: they must stay byte-exact, or the approved action would
+// run something other than what was approved. That is why the arguments are
+// withheld from every response instead of being scrubbed.
+function scrubText(value) {
+  return typeof value === 'string' ? scrubSecretText(value) : value;
+}
+
+function scrubDeep(value, depth = 0, seen = new WeakSet()) {
+  if (typeof value === 'string') return scrubSecretText(value);
+  if (value === null || typeof value !== 'object') return value;
+  if (depth > 6 || seen.has(value)) return value;
+  seen.add(value);
+  if (Array.isArray(value)) return value.map((v) => scrubDeep(v, depth + 1, seen));
+  const out = {};
+  for (const [key, v] of Object.entries(value)) out[key] = scrubDeep(v, depth + 1, seen);
+  return out;
+}
 
 function all() {
   return readJsonl(LEDGER(), 500).map((r) => ({ ...r }));
@@ -80,18 +101,20 @@ export function openPending({
     kind,
     status: 'open',
     created_at: now(),
-    question: question ?? null,
+    question: scrubText(question ?? null),
     capability: capability ?? null,
     // The arguments the APPROVED action will run with. They come from the
     // record, never from the operator's approval request - so approving a
     // pending action cannot smuggle in different arguments.
+    // BYTE-EXACT, never scrubbed: an approved action must run exactly what
+    // was proposed, so the arguments cannot be rewritten on the way in.
     args: args ?? null,
-    args_summary: args_summary ?? null,
+    args_summary: scrubText(args_summary ?? null),
     run_id: run_id ?? null,
-    options: options ?? null,
-    reason: reason ?? null,
-    envelope: envelope ?? null,
-    context: context ?? null,
+    options: scrubDeep(options ?? null),
+    reason: scrubText(reason ?? null),
+    envelope: scrubDeep(envelope ?? null),
+    context: scrubDeep(context ?? null),
   };
   appendJsonl(LEDGER(), rec);
   return rec;
@@ -115,7 +138,8 @@ export function openPending({
 export function jsonSafe(value, seen = new WeakSet(), depth = 0) {
   if (value === null || value === undefined) return value ?? null;
   const t = typeof value;
-  if (t === 'string' || t === 'number' || t === 'boolean') return value;
+  if (t === 'string') return scrubSecretText(value);
+  if (t === 'number' || t === 'boolean') return value;
   if (t === 'function') return '[function]';
   if (t === 'bigint') return value.toString();
   if (t === 'symbol') return '[symbol]';
@@ -127,7 +151,7 @@ export function jsonSafe(value, seen = new WeakSet(), depth = 0) {
     if (value.length > 200) out.push(`[+${value.length - 200} more]`);
     return out;
   }
-  if (value instanceof Error) return { name: value.name, message: value.message };
+  if (value instanceof Error) return { name: value.name, message: scrubSecretText(value.message) };
   const out = {};
   for (const [k, v] of Object.entries(value)) {
     out[k] = jsonSafe(v, seen, depth + 1);
@@ -135,6 +159,19 @@ export function jsonSafe(value, seen = new WeakSet(), depth = 0) {
   return out;
 }
 
+/**
+ * The BROWSER projection of a record.
+ *
+ * The arguments are withheld. They are what the approved action runs with, and
+ * no surface reads them - the panels read args_summary, which is scrubbed.
+ * The flag says so explicitly, so an absent field can never be read as
+ * "there were no arguments".
+ */
+export function projectPending(rec) {
+  if (!rec || typeof rec !== 'object') return rec;
+  const { args, ...rest } = rec;
+  return { ...rest, args_withheld: args !== null && args !== undefined };
+}
 export function decidePending(id, { decision, by = 'operator', reason = null, answer = null, result = null } = {}) {
   const current = getPending(id);
   if (!current) { const e = new Error('PENDING_NOT_FOUND'); e.code = 'PENDING_NOT_FOUND'; throw e; }
@@ -155,8 +192,8 @@ export function decidePending(id, { decision, by = 'operator', reason = null, an
     status: decision,
     decided_at: now(),
     decided_by: by,
-    reason: reason ?? null,
-    answer: answer ?? null,
+    reason: scrubText(reason ?? null),
+    answer: scrubText(answer ?? null),
     result: result === null || result === undefined ? null : jsonSafe(result),
   };
   appendJsonl(LEDGER(), rec);

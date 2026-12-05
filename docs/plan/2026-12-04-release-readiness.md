@@ -160,8 +160,15 @@ Every line below is measured, with the commit or record that holds it.
   the engine client and the contract found three, plus a status log line and
   the approval panel. Full suite 1112 tests, 1107 pass, 0 fail, 5 skipped.
   Record: docs/audit/2026-12-05-secret-handling.md.
+- **Phase 4, the pending projection.** The arguments a blocked tool call will run with
+  are now withheld from every response of the three pending routes, and the ledger's
+  own text fields and stored results are scrubbed at the sink. The arguments stay
+  byte-exact in the ledger, because an approved action must run exactly what was
+  proposed - which is why they are withheld rather than scrubbed. The first draft of
+  the secrets record claimed no surface read them; measurement found the approval-chain
+  proof did, and that script now reads the ledger. Contract RED 8 cases, 3 pass (all
+  three controls), 5 fail; GREEN 8/8. Record: docs/audit/2026-12-05-pending-projection.md.
 - **Still open.** Those 121 reviews - the desktop-chat rows are NOT closed by batch 3, because the
   walkthrough has not been re-run on this tree; the two Phase 3 cases declared NOT MEASURED; the
-  Phase 1 Covert inventory is STATIC, not driven, so that bullet stays unticked; the pending
-  routes returning full tool args to the browser, with one shipped script reading them from the response (measured, recorded, not fixed); Phase 6 installation and acceptance;
+  Phase 1 Covert inventory is STATIC, not driven, so that bullet stays unticked; Phase 6 installation and acceptance;
   Phase 7 release.

@@ -10,10 +10,23 @@
 //   node scripts/approval-chain-proof.mjs
 
 import fs from 'node:fs';
+import path from 'node:path';
 
 const BASE = process.env.CIPHER_API || 'http://127.0.0.1:8741';
 const TOKEN_FILE = process.env.CIPHER_OPERATOR_TOKEN || 'E:/CipherHome/state/http-auth/operator.token';
 const TARGET = 'C:/CipherMissions/approval-chain-proof.txt';
+const LEDGER = path.join(process.env.CIPHER_HOME || 'E:/CipherHome', 'state', 'pending.jsonl');
+
+// The newest line for an id is its current state: the ledger is append-only.
+function ledgerRecord(id) {
+  if (!fs.existsSync(LEDGER)) return null;
+  let last = null;
+  for (const line of fs.readFileSync(LEDGER, 'utf8').split('\n')) {
+    if (!line.trim()) continue;
+    try { const row = JSON.parse(line); if (row.id === id) last = row; } catch { /* a torn line is not a record */ }
+  }
+  return last;
+}
 
 async function session() {
   const token = fs.readFileSync(TOKEN_FILE, 'utf8').trim();
@@ -70,7 +83,15 @@ if (!approvals.length) {
   const rec = approvals[0];
   console.log(`  id      : ${rec.id}`);
   console.log(`  capability: ${rec.capability}`);
-  console.log(`  args    : ${JSON.stringify(rec.args).slice(0, 220)}`);
+  console.log(`  args withheld by the HTTP projection: ${rec.args_withheld === true}`);
+  // The arguments are read from the LEDGER - the record the executor itself
+  // reads - and only when the daemon is this machine's. Against a remote
+  // daemon the proof says so instead of printing something it never read.
+  const onThisMachine = /^https?:\/\/(127\.0\.0\.1|localhost)(:|$)/i.test(BASE);
+  const stored = onThisMachine ? ledgerRecord(rec.id) : null;
+  console.log(stored
+    ? `  args    : ${JSON.stringify(stored.args).slice(0, 220)}`
+    : "  args    : not read - that daemon's ledger is not on this machine");
 
   // 3. The operator approves it.
   console.log('\n=== 3. THE OPERATOR APPROVES IT ===');

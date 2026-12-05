@@ -487,7 +487,12 @@ async function api(req, res, url, dependencies = {}) {
 
   if (p === '/api/pending' && req.method === 'GET') {
     pending.expireStale();
-    return sendJson(res, 200, { pending: pending.listPending({ status: 'open' }), count: pending.pendingCount() });
+    // The projection withholds the arguments of a blocked action: they are what
+    // the approved action runs with, and no browser surface reads them.
+    return sendJson(res, 200, {
+      pending: pending.listPending({ status: 'open' }).map((rec) => pending.projectPending(rec)),
+      count: pending.pendingCount(),
+    });
   }
   if (p === '/api/pending/decide' && req.method === 'POST') {
     const body = await readBody(req);
@@ -495,7 +500,7 @@ async function api(req, res, url, dependencies = {}) {
       decision: body?.decision, by: body?.by || 'operator',
       reason: body?.reason ?? null, answer: body?.answer ?? null,
     });
-    return sendJson(res, 200, { pending: rec });
+    return sendJson(res, 200, { pending: pending.projectPending(rec) });
   }
   if (p === '/api/pending/execute' && req.method === 'POST') {
     const body = await readBody(req);
@@ -513,7 +518,7 @@ async function api(req, res, url, dependencies = {}) {
     // The RAW result can carry a circular reference, which JSON.stringify
     // refuses - and a failed response after a successful action is a lie
     // about the action. The safe projection is what is returned.
-    return sendJson(res, 200, { pending: pending.getPending(rec.id), result: pending.jsonSafe(result) });
+    return sendJson(res, 200, { pending: pending.projectPending(pending.getPending(rec.id)), result: pending.jsonSafe(result) });
   }
 
   // GOAL MODE - set an objective and Cipher keeps working until it is met.
