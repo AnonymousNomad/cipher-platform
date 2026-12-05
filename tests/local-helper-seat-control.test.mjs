@@ -170,7 +170,9 @@ test('the real seat projection produces one option per sidecar seat and per offe
 test('the deck wires the control into the local helper form', () => {
   const deck = readFileSync(new URL('../src/ui/deck.js', import.meta.url), 'utf8');
   assert.match(deck, /from '\.\/local-helper-routing\.js'/);
-  assert.match(deck, /jget\('\/api\/seats'\)/);
+  // The deck may read the seat projection directly or through its shared
+  // read helper; either way the route must be the deck's own source.
+  assert.match(deck, /(jget|ask)\('\/api\/seats'\)/);
   assert.match(deck, /routingSelectMarkup\(/);
   assert.match(deck, /routingPayload\(/);
   // The refusal must be shown, never posted.

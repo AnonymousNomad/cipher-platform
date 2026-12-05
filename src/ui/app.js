@@ -1860,10 +1860,28 @@ $('#commission-start').addEventListener('click', () => {
 /* ------------------------------------------------------------------ boot */
 (async () => {
   setState('idle');
+  let session = null;
+  let sessionError = null;
   try {
-    const session = await jget('/api/session');
-    if (!session.authenticated || session.role !== 'operator') throw new Error('ACCESS_REQUIRED');
-  } catch {
+    session = await jget('/api/session');
+  } catch (error) {
+    sessionError = error;
+  }
+  if (sessionError) {
+    // A session route that could not be read says NOTHING about authentication.
+    // The window must not claim a state it never read, and it must not leave a
+    // pane showing the static placeholder shipped in index.html, which states a
+    // fact about data that was never fetched.
+    setState('concerned');
+    $('#input').disabled = true;
+    $('#send').disabled = true;
+    for (const id of ['ctx-body', 'mem-body', 'task-body', 'ws-body', 'tools-body', 'auth-body']) {
+      paneUnreadable('#' + id, '/api/session', sessionError);
+    }
+    say('cipher', 'Could not read /api/session - ' + paneReason(sessionError) + '. This window cannot tell whether it is authenticated, so it has not opened your workspace and no pane was loaded.');
+    return;
+  }
+  if (!session.authenticated || session.role !== 'operator') {
     setState('concerned');
     $('#input').disabled = true;
     $('#send').disabled = true;

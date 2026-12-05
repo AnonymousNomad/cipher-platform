@@ -97,6 +97,23 @@ function statusChip(status) {
   return `<span class="chip ${cls}">${esc(status)}</span>`;
 }
 
+// A section read keeps its failure instead of replacing it with an empty
+// result, so the section can name the route it could not read.
+async function ask(route) {
+  try {
+    return { route, value: await jget(route) };
+  } catch (error) {
+    return { route, error };
+  }
+}
+
+// The only honest way to render a route that did not answer: name it and give
+// the reason. An unreadable list is never shown as an empty one.
+function unreadable(route, error) {
+  const reason = String(error?.message || error || 'no response');
+  return `<p class="muted" role="status">Could not read ${esc(route)} — ${esc(reason)}.</p>`;
+}
+
 // --- section renderers ----------------------------------------------------
 const RENDER = {
   async home() {
@@ -180,10 +197,10 @@ const RENDER = {
 
   async body() {
     const [tel, procs] = await Promise.all([
-      jget('/api/workshop/telemetry').catch(() => null),
-      jget('/api/workshop/processes?limit=5').catch(() => null),
+      ask('/api/workshop/telemetry'),
+      ask('/api/workshop/processes?limit=5'),
     ]);
-    const s = tel?.signals || {};
+    const s = tel.value?.signals || {};
     const line = (k, r, unit) => {
       const v = reading(r, unit);
       return stat(k, v.html, v.cls);
@@ -191,9 +208,9 @@ const RENDER = {
     return `
       <div class="quick-ask">
         <button data-body-refresh>Refresh hardware readings</button>
-        ${tel?.sampled_at ? `<span class="muted" role="status">Sampled ${esc(new Date(tel.sampled_at).toLocaleTimeString())}</span>` : ''}
+        ${tel.value?.sampled_at ? `<span class="muted" role="status">Sampled ${esc(new Date(tel.value.sampled_at).toLocaleTimeString())}</span>` : ''}
       </div>
-      ${tel ? '' : '<p class="muted" role="status">Live workstation readings are unavailable right now. Refresh to retry; missing values are not treated as zero.</p>'}
+      ${tel.error ? `${unreadable(tel.route, tel.error)}<p class="muted">Refresh to retry; missing values are not treated as zero.</p>` : ''}
       <h3>Thermals &amp; cooling</h3>
       ${line('CPU package temp', s.cpu_package_temp_c, '')}
       ${stat('Fan', 'NOT READABLE', 'dim')}
@@ -223,30 +240,29 @@ const RENDER = {
       ${line('Throughput', s.network_bytes_per_sec, 'B/s')}
 
       <h3>Top processes</h3>
-      ${procs?.state === 'VALUE'
-        ? `<table class="mini-table"><thead><tr><th>Process</th><th>CPU%</th><th>Mem MB</th></tr></thead><tbody>${procs.value
+      ${procs.error
+        ? unreadable(procs.route, procs.error)
+        : procs.value?.state === 'VALUE'
+        ? `<table class="mini-table"><thead><tr><th>Process</th><th>CPU%</th><th>Mem MB</th></tr></thead><tbody>${procs.value.value
             .map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.cpu_pct)}</td><td>${esc(p.working_set_mb)}</td></tr>`)
             .join('')}</tbody></table>`
-        : `<p class="muted">${esc(procs?.reason || 'UNAVAILABLE')}</p>`}`;
+        : `<p class="muted">${esc(procs.value?.reason || 'UNAVAILABLE')}</p>`}`;
   },
 
   async mind() {
-    const [eng, droid, reg] = await Promise.all([
-      jget('/api/engine').catch(() => null),
-      jget('/api/droid/state').catch(() => null),
-      jget('/api/workshop/registry').catch(() => null),
-    ]);
-    const brain = reg?.entries?.find((e) => e.id === 'ws:senses');
+    const eng = await ask('/api/engine');
+    const e = eng.value;
     return `
       <h3>Active cognition</h3>
-      ${stat('Model', esc(eng?.system?.engine?.model || 'not loaded'), eng?.system?.engine?.model_loaded ? 'good' : 'warn')}
-      ${stat('Runtime', esc(eng?.system?.service || 'covert-engine'))}
+      ${eng.error ? unreadable(eng.route, eng.error) : `
+      ${stat('Model', esc(e?.system?.engine?.model || 'not loaded'), e?.system?.engine?.model_loaded ? 'good' : 'warn')}
+      ${stat('Runtime', esc(e?.system?.service || 'covert-engine'))}
       ${stat('Provider', 'local — no cloud route exists', 'dim')}
-      ${stat('Build id', esc(eng?.system?.engine?.build_id || '—'), 'dim')}
-      ${stat('Session phase', esc(eng?.system?.engine?.session_phase || '—'))}
-      ${stat('Device', esc(eng?.system?.execution?.device?.selected_device || '—'))}
-      ${stat('Canonicality', esc(eng?.system?.execution?.device?.canonicality || '—'))}
-      ${stat('Fallback status', esc(eng?.system?.execution?.device?.fallback_status || 'NONE'), 'dim')}
+      ${stat('Build id', esc(e?.system?.engine?.build_id || '—'), 'dim')}
+      ${stat('Session phase', esc(e?.system?.engine?.session_phase || '—'))}
+      ${stat('Device', esc(e?.system?.execution?.device?.selected_device || '—'))}
+      ${stat('Canonicality', esc(e?.system?.execution?.device?.canonicality || '—'))}
+      ${stat('Fallback status', esc(e?.system?.execution?.device?.fallback_status || 'NONE'), 'dim')}`}
 
       <h3>Context aperture</h3>
       ${stat('Project', 'the current workspace', 'dim')}
@@ -263,12 +279,13 @@ const RENDER = {
       ${stat('Audio in', 'ready — local push-to-talk STT (whisper.cpp)', 'good')}
       ${stat('Audio out', 'ready — Windows SAPI', 'good')}
       ${stat('Tool use', 'via the workshop registry, not the model', 'dim')}
-      ${stat('Context', esc(eng?.system?.config?.ctx_len ? `${eng.system.config.ctx_len} tokens` : '—'), 'dim')}`;
+      ${eng.error ? '' : stat('Context', esc(e?.system?.config?.ctx_len ? `${e.system.config.ctx_len} tokens` : '—'), 'dim')}`;
   },
 
   async hands() {
-    const reg = await jget('/api/workshop/registry').catch(() => null);
-    const entries = reg?.entries || [];
+    const reg = await ask('/api/workshop/registry');
+    if (reg.error) return unreadable(reg.route, reg.error);
+    const entries = reg.value?.entries || [];
     const byCat = new Map();
     for (const e of entries) {
       const k = e.category;
@@ -278,7 +295,7 @@ const RENDER = {
     const cats = [...byCat.entries()].sort((a, b) => a[0].localeCompare(b[0]));
     return `
       <p class="muted">Generated from the live capability registry — ${entries.length} entries,
-      measured ${esc(reg?.generated_at || '')}. Nothing here is decorative.</p>
+      measured ${esc(reg.value?.generated_at || '')}. Nothing here is decorative.</p>
       ${cats
         .map(([cat, list]) => {
           const ready = list.filter((e) => e.status === 'READY').length;
@@ -303,20 +320,21 @@ const RENDER = {
 
   async missions() {
     const [ledger, recipes, helpers, seats] = await Promise.all([
-      jget('/api/evidence').catch(() => ({ receipts: [] })),
-      jget('/api/workshop/recipes').catch(() => ({ recipes: [] })),
-      jget('/api/delegation/local').catch(() => ({ tasks: [], unavailable: true })),
-      jget('/api/seats').catch(() => null),
+      ask('/api/evidence'),
+      ask('/api/workshop/recipes'),
+      ask('/api/delegation/local'),
+      ask('/api/seats'),
     ]);
-    const routing = routingChoices(seats);
-    const receipts = ledger?.receipts || [];
-    const localTasks = helpers?.tasks || [];
+    const routing = routingChoices(seats.value);
+    const receipts = ledger.value?.receipts || [];
+    const localTasks = helpers.value?.tasks || [];
     const activeLocalTasks = localTasks.filter((task) => !['COMPLETE', 'FAILED', 'CANCELLED'].includes(task.status));
     return `
       <section class="local-helper-panel" aria-labelledby="local-helper-heading">
         <h3 id="local-helper-heading">Local helpers</h3>
         <p class="muted">Each helper is a fresh advisory turn using Cipher’s current certified local model. It is not a separate model or independent corroboration. The helper itself has no tools, filesystem, network, external-provider access, or memory. You may paste evidence, or select one registered project root and up to three relative file paths. Cipher reads only those files through its existing read-only Authority and project-assignment checks, then passes a redacted, bounded snapshot to the helper. Raw supplied source text is not stored in the task record; filenames, byte counts, hashes, and the helper result are. One helper may run at a time. Each start requires a one-time operator approval.</p>
-        ${helpers?.unavailable ? '<p class="muted">Helper history is unavailable until this panel is opened in an authenticated operator session.</p>' : ''}
+        ${helpers.error ? unreadable(helpers.route, helpers.error) : helpers.value?.unavailable ? '<p class="muted">Helper history is unavailable until this panel is opened in an authenticated operator session.</p>' : ''}
+        ${seats.error ? unreadable(seats.route, seats.error) : ''}
         <form class="local-helper-form" data-local-helper-form>
           <label>Helper role<select name="role">${LOCAL_HELPER_ROLES.map(([id, label]) => `<option value="${id}">${label}</option>`).join('')}</select></label>
           ${routingSelectMarkup(routing)}
@@ -339,14 +357,18 @@ const RENDER = {
         ? `${activeLocalTasks.length} local helper task${activeLocalTasks.length === 1 ? ' is' : 's are'} active or awaiting completion.`
         : 'No local helper task is currently active.'} Other mission receipts below are historical evidence, not live status.</p>
       <h3>Recent missions</h3>
-      ${receipts.length
+      ${ledger.error
+        ? unreadable(ledger.route, ledger.error)
+        : receipts.length
         ? `<table class="mini-table"><thead><tr><th>Mission</th><th>Verdict</th><th>When</th></tr></thead><tbody>${receipts
             .slice(0, 12)
             .map((r) => `<tr><td>${esc(r.mission || '—')}</td><td>${esc(r.verdict || '—')}</td><td class="dim">${esc(r.at || '')}</td></tr>`)
             .join('')}</tbody></table>`
         : '<p class="muted">No mission receipts yet.</p>'}
       <h3>Workflows available</h3>
-      ${(recipes.recipes || [])
+      ${recipes.error
+        ? unreadable(recipes.route, recipes.error)
+        : (recipes.value?.recipes || [])
         .map(
           (r) => `<div class="recipe"><b>${esc(r.name)}</b> — ${esc(r.goal)}
           <span class="dim"> · ${r.step_count} steps · ${(r.tools || []).join(', ')}</span></div>`,
@@ -356,51 +378,53 @@ const RENDER = {
 
   async memory() {
     const [mem, status, helixRaw] = await Promise.all([
-      jget('/api/memory').catch(() => ({ records: [] })),
-      jget('/api/status').catch(() => null),
-      jget('/api/memory/helix').catch(() => null),
+      ask('/api/memory'),
+      ask('/api/status'),
+      ask('/api/memory/helix'),
     ]);
-    const helix = helixRaw?.result || helixRaw || {};
-    const recs = mem?.records || [];
+    const helix = helixRaw.value?.result || helixRaw.value || {};
+    const recs = mem.value?.records || [];
     const byForm = new Map();
     for (const r of recs) byForm.set(r.form, (byForm.get(r.form) || 0) + 1);
     return `
       <h3>Namespaces</h3>
-      ${[...(byForm.entries())].map(([f, n]) => stat(f, String(n))).join('') || '<p class="muted">No memories yet.</p>'}
+      ${mem.error ? unreadable(mem.route, mem.error) : [...(byForm.entries())].map(([f, n]) => stat(f, String(n))).join('') || '<p class="muted">No memories yet.</p>'}
       <h3>Helix sidecar</h3>
+      ${helixRaw.error ? unreadable(helixRaw.route, helixRaw.error) : `
       ${stat('Mode', esc(helix.mode || 'not synced'), helix.mode ? 'dim' : 'warn')}
       ${stat('Events', String(helix.events ?? 0))}
-      ${stat('Active / superseded', `${helix.active ?? 0} / ${helix.superseded ?? 0}`)}
+      ${stat('Active / superseded', `${helix.active ?? 0} / ${helix.superseded ?? 0}`)}`}
       <p class="muted">Tier-A JSONL remains the working path. The Helix sidecar mirrors it with provenance and supersession for qualified recall; it is not a second source of truth.</p>
       <h3>Recent records</h3>
-      <table class="mini-table"><thead><tr><th>When</th><th>Form</th><th>Content</th></tr></thead><tbody>${recs
+      ${mem.error ? '' : `<table class="mini-table"><thead><tr><th>When</th><th>Form</th><th>Content</th></tr></thead><tbody>${recs
         .slice(-20)
         .reverse()
         .map(
           (r) =>
             `<tr><td class="dim">${esc(new Date(r.ts).toLocaleString())}</td><td class="dim">${esc(r.form)}</td><td>${esc(String(r.text || '').slice(0, 140))}</td></tr>`,
         )
-        .join('')}</tbody></table>
+        .join('')}</tbody></table>`}
       <h3>Privacy</h3>
-      <p class="muted">Memory is stored under ${esc(status?.home || 'CipherHome')}. Nothing here is
-      a certainty unless its record says so — observations carry confidence, facts carry evidence.</p>`;
+      ${status.error
+        ? `${unreadable(status.route, status.error)}<p class="muted">Nothing here is a certainty unless its record says so — observations carry confidence, facts carry evidence.</p>`
+        : `<p class="muted">Memory is stored under ${esc(status.value?.home || 'CipherHome')}. Nothing here is
+      a certainty unless its record says so — observations carry confidence, facts carry evidence.</p>`}`;
   },
 
   async shield() {
-    const [auth, sup] = await Promise.all([
-      jget('/api/authority').catch(() => ({ grants: [], recent: [] })),
-      jget('/api/droid/supervisor').catch(() => null),
-    ]);
-    const grants = auth.grants || [];
-    const recent = auth.recent || [];
+    const auth = await ask('/api/authority');
+    const grants = auth.value?.grants || [];
+    const recent = auth.value?.recent || [];
     const denied = recent.filter((d) => d.kind === 'decide' && d.allowed === false);
     return `
       <h3>Permissions held</h3>
-      ${grants.length
+      ${auth.error
+        ? unreadable(auth.route, auth.error)
+        : grants.length
         ? grants.map((g) => stat(esc(g.name), esc(g.scope || 'grant'), 'good')).join('')
         : '<p class="muted">No standing grants. Everything mutating is refused by default.</p>'}
       <h3>Denied, recently</h3>
-      ${denied.length
+      ${auth.error ? '' : denied.length
         ? `<table class="mini-table"><thead><tr><th>Capability</th><th>Needs</th><th>When</th></tr></thead><tbody>${denied
             .slice(-10)
             .reverse()
@@ -439,15 +463,15 @@ const RENDER = {
 
   async settings() {
     const [sup, reg, recipes, profile] = await Promise.all([
-      jget('/api/droid/supervisor').catch(() => null),
-      jget('/api/workshop/registry').catch(() => null),
-      jget('/api/workshop/recipes').catch(() => null),
-      jget('/api/operating-profile').catch(() => null),
+      ask('/api/droid/supervisor'),
+      ask('/api/workshop/registry'),
+      ask('/api/workshop/recipes'),
+      ask('/api/operating-profile'),
     ]);
     return `
       <h2 class="deck-h2">Operating profile</h2>
       <p class="muted">Choose Cipher's emphasis. Both profiles share your conversations and projects. Permissions remain separately controlled.</p>
-      ${profile ? `<p>Current: <strong>${esc(profile.label)}</strong></p><div class="quick-ask">${profile.choices.map(p => `<button data-operating-profile="${esc(p.id)}" aria-pressed="${profile.mode === p.id}">${esc(p.label)}</button>`).join('')}</div>` : '<p role="status">Operating profile unavailable.</p>'}
+      ${profile.error ? unreadable(profile.route, profile.error) : profile.value ? `<p>Current: <strong>${esc(profile.value.label)}</strong></p><div class="quick-ask">${(profile.value.choices || []).map(p => `<button data-operating-profile="${esc(p.id)}" aria-pressed="${profile.value.mode === p.id}">${esc(p.label)}</button>`).join('')}</div>` : '<p role="status">Operating profile unavailable.</p>'}
       <h2 class="deck-h2">Workstation discovery</h2>
       <p class="muted">Discovery is optional. Review the consent screen before scanning for projects and tools.</p>
       <div class="quick-ask"><button data-discovery-open>Workstation setup</button></div>
@@ -457,10 +481,11 @@ const RENDER = {
       <h2 class="deck-h2">Browser companion</h2>
       <p class="muted" role="status">A Chrome/Edge Cipher extension and side panel are not installed in this build. There is no browser switch to enable yet. The desktop WebView handoff is not the browser extension.</p>
       <h2 class="deck-h2">The droid</h2>
-      ${stat('Overlay', sup?.available ? 'built' : 'NOT BUILT', sup?.available ? 'good' : 'warn')}
-      ${stat('Running', sup?.running ? 'yes' : 'no', sup?.running ? 'good' : 'dim')}
-      ${stat('Binary', esc(sup?.path || '—'), 'dim')}
-      ${stat('Reason', esc(sup?.reason || '—'), 'dim')}
+      ${sup.error ? unreadable(sup.route, sup.error) : `
+      ${stat('Overlay', sup.value?.available ? 'built' : 'NOT BUILT', sup.value?.available ? 'good' : 'warn')}
+      ${stat('Running', sup.value?.running ? 'yes' : 'no', sup.value?.running ? 'good' : 'dim')}
+      ${stat('Binary', esc(sup.value?.path || '—'), 'dim')}
+      ${stat('Reason', esc(sup.value?.reason || '—'), 'dim')}`}
       <div class="quick-ask">
         <button data-droid="start">Start droid</button>
         <button data-droid="stop">Stop droid</button>
@@ -471,10 +496,11 @@ const RENDER = {
       <h2 class="deck-h2">Capability growth</h2>
       <p class="muted">The registry is a data contract, not a hardcoded set of cards. New
       capabilities appear in HANDS automatically once they are registered and health-checked.</p>
-      ${stat('Registered', String(reg?.entries?.length ?? 0))}
-      ${stat('Ready', String(reg?.counts?.READY ?? 0), 'good')}
-      ${stat('Not ready', String((reg?.entries?.length ?? 0) - (reg?.counts?.READY ?? 0)), 'warn')}
-      ${stat('Workflows', String(recipes?.recipes?.length ?? 0))}
+      ${reg.error ? unreadable(reg.route, reg.error) : `
+      ${stat('Registered', String(reg.value?.entries?.length ?? 0))}
+      ${stat('Ready', String(reg.value?.counts?.READY ?? 0), 'good')}
+      ${stat('Not ready', String((reg.value?.entries?.length ?? 0) - (reg.value?.counts?.READY ?? 0)), 'warn')}`}
+      ${recipes.error ? unreadable(recipes.route, recipes.error) : stat('Workflows', String(recipes.value?.recipes?.length ?? 0))}
 
       <h2 class="deck-h2">Plugins and extensions</h2>
       <p class="muted" role="status">This build has no installable plugin catalog. HANDS lists Cipher's built-in capabilities; it is not a plugin store. Plugin choices and permissions need to be agreed before a catalog is populated.</p>
