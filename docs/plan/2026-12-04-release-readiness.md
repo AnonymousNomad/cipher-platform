@@ -76,14 +76,14 @@ Output: one audit record per surface, plus the fixes and their tests.
 - [ ] Route-by-route review: authentication, CSRF, origin, path traversal,
       privilege boundaries, refusal paths.
 - [ ] Secret handling: nothing sensitive in logs, receipts, projections, UI.
-- [ ] Dependency and supply-chain audit of what the product actually ships.
+- [x] Dependency and supply-chain audit of what the product actually ships.
 - [ ] A battery that tries to break each boundary, with the refusals recorded.
 
 ## Phase 5 - competitor research
 
-- [ ] Survey comparable local-first AI development platforms and AI IDEs from
+- [x] Survey comparable local-first AI development platforms and AI IDEs from
       primary sources, with attribution.
-- [ ] Gap register: what each does that we do not, and what we do that they do
+- [x] Gap register: what each does that we do not, and what we do that they do
       not, each with evidence.
 - [ ] Decide which gaps are worth closing, and close the ones that matter.
 
@@ -98,3 +98,27 @@ Output: one audit record per surface, plus the fixes and their tests.
 - [ ] Release notes written from evidence, not from intent.
 - [ ] The showcase record for the MiniMax developer programme.
 - [ ] Report to the operator: done, installed, verified - or the honest gap list.
+
+## Progress recorded 2026-12-05
+
+Every line below is measured, with the commit or record that holds it.
+
+- **Phase 2, desktop WORK honesty.** A new contract was written against the shipped code and
+  measured RED (4 of 9 failing) before any product edit; the fix made it 9/9 and left seven
+  neighbouring contracts green. Full suite 998 tests, 993 pass, 0 fail, 5 skipped. Commit 1e5db75.
+- **Phase 2, the instrument.** The fault-injection instrument is v9. Its live run on desktop-work
+  measured 54 probes with 26 bound to the dead route, 0 region-reader errors, 0 defects and
+  0 external origins; every one of its 26 reviews is an honest non-discriminating probe. One
+  earlier attempt ABORTED when the browser closed mid-probe; that cause is not established and
+  nothing is claimed about it. Record: commit 5b110b8.
+- **Phase 4, supply chain.** Cipher ships no third-party npm code and no vendored library. The
+  boot path depended on a module OUTSIDE the repository, which would have stopped the product
+  starting on any machine without that checkout; it is fixed with a failing-first contract
+  (RED 5 tests, 1 pass, 4 fail; GREEN 5/5) and the suite then measured 1003 tests, 998 pass,
+  0 fail, 5 skipped. Commits 47f9164 and 1e347b9.
+- **Phase 5, research.** The landscape was re-read at each product own site and repository
+  metadata, and three entries of the 2026-12-02 register were corrected: Continue is live, Void
+  is archived, Tabby is dormant. Five gaps were added with their acceptance. Commit 7d9675e.
+- **Still open.** The full ten-surface walkthrough record; Phase 3 stress and endurance; the
+  Phase 1 Covert inventory is STATIC, not driven, so that bullet stays unticked; Phase 6
+  installation and acceptance; Phase 7 release.
