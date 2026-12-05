@@ -65,11 +65,17 @@ Output: one audit record per surface, plus the fixes and their tests.
 
 ## Phase 3 - stress and endurance
 
-- [ ] Concurrent requests against the daemon; refusal behaviour under load.
+- [x] Concurrent requests against the daemon; refusal behaviour under load.
 - [ ] Long-running turns; cancellation mid-turn; restart recovery.
+      MEASURED: cancellation mid-turn, and recovery in a second daemon process.
+      NOT MEASURED: a long-running turn, which needs a resident engine.
 - [ ] Memory pressure on this machine (16 GB, ~4-5 GB free): what degrades, and
       whether it degrades honestly.
+      MEASURED: free memory before and after a full run. No pressure was manufactured,
+      so nothing is claimed about how the product degrades under pressure.
 - [ ] Repeated delegation turns; seat start/stop cycles; port and pid hygiene.
+      MEASURED: the three delegation refusals, one approved turn, and port/pid hygiene.
+      NOT MEASURED: seat start/stop, because no product route starts or stops a seat.
 
 ## Phase 4 - security hardening
 
@@ -119,6 +125,13 @@ Every line below is measured, with the commit or record that holds it.
 - **Phase 5, research.** The landscape was re-read at each product own site and repository
   metadata, and three entries of the 2026-12-02 register were corrected: Continue is live, Void
   is archived, Tabby is dormant. Five gaps were added with their acceptance. Commit 7d9675e.
-- **Still open.** The full ten-surface walkthrough record; Phase 3 stress and endurance; the
-  Phase 1 Covert inventory is STATIC, not driven, so that bullet stays unticked; Phase 6
-  installation and acceptance; Phase 7 release.
+- **Phase 3, endurance.** A new instrument drove a real isolated daemon. 20 concurrent reads,
+  24 mixed requests and 8 chat requests all answered 200; a turn in flight was aborted by the
+  client on purpose and the daemon stayed healthy; the three delegation refusals answered
+  403, 400 and 404 and an approved turn answered 200; a record written before the restart was
+  still served by a SECOND daemon process on the same home; no listener and no child survived.
+  18 pass, 0 fail, 0 review, 2 declared NOT MEASURED. Full suite 1037 tests, 1032 pass,
+  0 fail, 5 skipped. Record: docs/audit/2026-12-05-endurance.md.
+- **Still open.** The full ten-surface walkthrough record; the two Phase 3 cases declared NOT
+  MEASURED; the Phase 1 Covert inventory is STATIC, not driven, so that bullet stays unticked;
+  Phase 6 installation and acceptance; Phase 7 release.
