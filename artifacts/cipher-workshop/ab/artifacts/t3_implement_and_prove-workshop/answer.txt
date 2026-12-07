@@ -1,1 +1,0 @@
-Implement the range function correctly in range.mjs to ensure it returns numbers from 0 to n-1, addressing the test expectations and performance requirements.

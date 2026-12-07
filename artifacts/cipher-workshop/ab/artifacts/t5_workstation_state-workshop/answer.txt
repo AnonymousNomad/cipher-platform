@@ -1,1 +1,0 @@
-The tool call failed because the file "project/config.txt" doesn't exist. Please verify the project directory structure before proceeding.

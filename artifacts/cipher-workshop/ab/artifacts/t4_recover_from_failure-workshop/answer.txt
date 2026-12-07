@@ -1,5 +1,0 @@
-The project requires a real build and test to resolve the failure. Please ensure `app.mjs` is correctly modified and run the build process. After fixing, the test should pass. 
-
-CALL resolve "resolve build and test"
-CALL manual "run_test"
-CALL telemetry "cpu_load_pct: 50%, ram_used_pct: 70%, disk_free_gb: 25%, disk_used_pct: 75%, battery_pct: 25%, ac_state: 0, gpu: 1, power_plan: 100"

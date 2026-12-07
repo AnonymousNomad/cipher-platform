@@ -1,5 +1,0 @@
-{
-  "status": "VISUAL_REJECTED",
-  "automatedAssertions": "7_PASSED",
-  "reason": "Screenshot showed the first-run briefing covering the tested panel. Original test used programmatic clicks before asynchronous onboarding completed; it did not establish visibly reachable controls. Corrected test waits for onboarding and clicks its visible dismissal control. Original receipt and screenshot preserved."
-}

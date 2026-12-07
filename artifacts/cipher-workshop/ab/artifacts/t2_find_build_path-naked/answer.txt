@@ -1,2 +1,0 @@
-BUILD: npm install && npm run build  
-TEST: npm test

@@ -1,8 +1,0 @@
-{
-  "name": "fixture-t3",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node range.test.mjs"
-  }
-}
