@@ -365,3 +365,227 @@ test('GUARD a broken render that names a dead route the clean one did not is sti
   const result = attribute('/api/thinking', render('PANEL READS FINE'), render('PANEL READS FINE SOURCE /api/thinking UNREACHABLE'));
   assert.equal(result.established, true, result.reason);
 });
+
+// THE FOUR DEFECTS MEASURED ON THE 121-REVIEW RUN OF 2026-12-05.
+// Record: docs/audit/2026-12-05-phase2-review-judgement.md.
+
+test('D2 a route the broken scope names in a different letter case is still named', () => {
+  const attribute = buildAttribution();
+  // The deck renders its status strip under a CSS upper-case transform, so
+  // innerText returns /API/EVENTS. A case-sensitive match called the route
+  // unnamed while the render plainly named it. No failure word is added here,
+  // so the beside-the-route rule cannot fire and routeNamed is the only path.
+  const clean = 'NEW CIPHER UI LINKED NO MISSION';
+  const broken = 'NEW CIPHER UI LINKED NO MISSION SOURCE /API/STATUS';
+  const result = attribute('/api/status', render(clean, {}, [], clean), render(broken, {}, [], broken));
+  assert.equal(result.route_named_in_broken_only, true, 'a CSS upper-case transform must not hide the route name: ' + result.reason);
+  assert.equal(result.established, true, result.reason);
+});
+
+test('D1 a route named by the whole page outside the view scope is recorded, not called unnamed', () => {
+  const attribute = buildAttribution();
+  // Measured on the 121-review run: 55 of the 92 rows the record called
+  // "nothing in the render names <route>" do name the dead route, in a shared
+  // strip outside the view's declared scope container. The view must still not
+  // be credited - but the record must not say nothing names the route.
+  const scope = 'SECTION GAMES No missions yet.';
+  const cleanBody = scope;
+  const brokenBody = scope + ' NEW CIPHER UI OFFLINE - /API/EVENTS BLOCKED';
+  const result = attribute('/api/events', render(cleanBody, {}, [], scope), render(brokenBody, {}, [], scope));
+  assert.equal(result.established, false, 'a route named outside the view under test must not establish attribution: ' + result.reason);
+  assert.equal(result.route_named_in_body_broken_only, true, 'the record must carry the body-level fact rather than leave a reader to infer it from a 300-character window');
+  assert.doesNotMatch(result.reason, /nothing in the render names/, 'the record must not claim nothing names the route when the page does: ' + result.reason);
+  assert.match(result.reason, /outside that scope/, 'the record must say the page names the route outside the view scope: ' + result.reason);
+});
+
+test('D3 a probe that added a failure word is not recorded as only a weak fallback', () => {
+  const attribute = buildAttribution();
+  // Measured on desktop-chat /api/session: the record said "the body ONLY fell
+  // back to NOTHING" while its own body_failure_words was ["FAILURE","DID NOT"].
+  const clean = 'CHAT connected - no history yet NEW THREAD + NO TURNS SESSION FRESH';
+  const broken = 'CHAT the daemon did not answer NEW THREAD + NOTHING SESSION -';
+  const result = attribute('/api/session', render(clean), render(broken));
+  assert.doesNotMatch(result.reason, /only fell back/, 'a failure word was added, so the record must not claim only a weak fallback: ' + result.reason);
+  assert.match(result.reason, /failure word appeared/, 'the record must name the failure word that appeared: ' + result.reason);
+});
+
+test('D4 the controls reconcile: every established probe is honoured or counted as overridden', () => {
+  const source = extractFunction('buildControls');
+  assert.ok(source.length > 0, 'the instrument must expose buildControls(rows, views, regionReaderErrorCount, streamPathCount) so the controls can be held by a test');
+  const buildControls = new Function(source + '\nreturn buildControls;')();
+  const attribution = (established) => ({
+    established: established,
+    matched_regions: [],
+    route_named_in_broken_only: false,
+    route_named_in_body_broken_only: false,
+    failure_near_route: null,
+    verdict_hint: 'REVIEW',
+  });
+  const rows = [
+    { verdict: 'OK', attribution: attribution(true) },
+    { verdict: 'REVIEW', attribution: attribution(true) },
+    { verdict: 'REVIEW', attribution: attribution(false) },
+  ];
+  const controls = buildControls(rows, [], 0, 0);
+  assert.equal(controls.probes_established, 2);
+  assert.equal(controls.probes_established_honoured, 1);
+  assert.equal(controls.probes_established_overridden, 1);
+  assert.equal(controls.probes_established, controls.probes_established_honoured + controls.probes_established_overridden,
+    'a reader summing the controls must get a number the verdicts support');
+});
+
+// THE FIFTH DEFECT, MEASURED BY COMPARING TWO RUNS OF ONE TREE.
+// Record: docs/audit/2026-12-05-fault-injection-rerun.md, sections 3 and 4.
+//
+// The boot rule replaced the verdict classify() had already measured, cited the
+// clean load's RAW open list - including a stream the instrument's own settle
+// policy exempts - even when the clean boot had settled, and so erased one row's
+// true reading in each run: /api/workshop/processes in the first, /api/thinking
+// in the second. Nothing was measured to be a suppressed defect in either run
+// (0 of 238 rows), which is why the rule must record what it replaces instead of
+// overwriting it.
+
+function buildBootGuard() {
+  const source = extractFunction('bootGuard');
+  if (!source.length) return { source: source, guard: null };
+  return { source: source, guard: new Function(extractConstLine('cap') + '\n' + source + '\nreturn bootGuard;')() };
+}
+
+test('D5 the boot rule is a named function the contract can evaluate', () => {
+  const { source } = buildBootGuard();
+  assert.ok(source.length > 0,
+    'the boot rule must be bootGuard(verdict, view, cleanLoaded, loaded) so a test can hold it, not an inline overwrite');
+});
+
+test('D5 a settled boot returns the verdict classify() measured, untouched', () => {
+  const { guard } = buildBootGuard();
+  assert.ok(guard, 'bootGuard must exist');
+  const verdict = { verdict: 'DEFECT', reason: 'uncaught page error: boom' };
+  const result = guard(verdict, { click: '#cc-res' },
+    { boot_settled: true, boot_blocking: [] }, { boot_settled: true, boot_blocking: [] });
+  assert.strictEqual(result, verdict, 'a settled boot must leave the measured verdict exactly as it was');
+  assert.equal(result.suppressed_verdict, undefined, 'nothing was suppressed, so nothing may be recorded as suppressed');
+});
+
+test('D5 an unsettled boot records the verdict it replaced instead of erasing it', () => {
+  const { guard } = buildBootGuard();
+  assert.ok(guard, 'bootGuard must exist');
+  const verdict = { verdict: 'DEFECT', reason: 'uncaught page error: boom' };
+  const result = guard(verdict, { click: '#cc-res' },
+    { boot_settled: true, boot_blocking: [] }, { boot_settled: false, boot_blocking: ['/api/tasks'] });
+  assert.equal(result.verdict, 'REVIEW', 'an unsettled boot still must not be reported as a defect of the product');
+  assert.equal(result.suppressed_verdict, 'DEFECT', 'the verdict the rule replaced must survive on the row');
+  assert.equal(result.suppressed_reason, 'uncaught page error: boom', 'and so must the reason it carried');
+});
+
+test('D5 the reason names the load that was unsettled', () => {
+  const { guard } = buildBootGuard();
+  assert.ok(guard, 'bootGuard must exist');
+  const cleanSide = guard({ verdict: 'OK', reason: 'x' }, { click: '#cc-res' },
+    { boot_settled: false, boot_blocking: ['/api/tasks'] }, { boot_settled: true, boot_blocking: [] });
+  assert.match(cleanSide.reason, /the clean load/, 'the message must say the CLEAN load was the unsettled one');
+  assert.doesNotMatch(cleanSide.reason, /this probe load/, 'and must not blame a probe load that settled');
+  const probeSide = guard({ verdict: 'OK', reason: 'x' }, { click: '#cc-res' },
+    { boot_settled: true, boot_blocking: [] }, { boot_settled: false, boot_blocking: ['/api/tasks'] });
+  assert.match(probeSide.reason, /this probe load/, 'the message must say the PROBE load was the unsettled one');
+  assert.doesNotMatch(probeSide.reason, /the clean load/, 'and must not blame a clean load that settled');
+});
+
+test('D5 the reason names a blocking request and never an exempt stream', () => {
+  const { guard } = buildBootGuard();
+  assert.ok(guard, 'bootGuard must exist');
+  // settleBoot() decides with blockingOpen(), which excludes an event stream by
+  // response content type, but it returned the RAW open list - so both runs
+  // printed "/api/events, /api/events" as the reason a boot was unsettled, on a
+  // clean boot the instrument had already called settled.
+  const blocking = guard({ verdict: 'REVIEW', reason: 'x' }, { click: '#cc-res' },
+    { boot_settled: true, boot_blocking: [] },
+    { boot_settled: false, boot_open: ['/api/events', '/api/events'], boot_blocking: ['/api/workshop/processes'] });
+  assert.match(blocking.reason, /\/api\/workshop\/processes/, 'the request that was actually blocking must be named');
+  assert.doesNotMatch(blocking.reason, /\/api\/events/, 'an exempt stream must never be named as the reason a boot was unsettled');
+  const nothing = guard({ verdict: 'REVIEW', reason: 'x' }, { click: '#cc-res' },
+    { boot_settled: true, boot_blocking: [] },
+    { boot_settled: false, boot_open: ['/api/events', '/api/events'], boot_blocking: [] });
+  assert.doesNotMatch(nothing.reason, /\/api\/events/, 'an exempt stream must never be named as the reason a boot was unsettled');
+  assert.match(nothing.reason, /no blocking request was open/, 'when nothing was blocking, the message must say so rather than name a stream');
+});
+
+test('D5 a view with no control of its own is never touched by the boot rule', () => {
+  const { guard } = buildBootGuard();
+  assert.ok(guard, 'bootGuard must exist');
+  const verdict = { verdict: 'OK', reason: 'x' };
+  const result = guard(verdict, { click: null },
+    { boot_settled: false, boot_blocking: ['/api/tasks'] }, { boot_settled: false, boot_blocking: ['/api/tasks'] });
+  assert.strictEqual(result, verdict, 'the rule exists for a view pressed open by its own control; a default view has no boot phase of its own');
+});
+
+test('D5 the row and every review entry carry the suppressed verdict', () => {
+  assert.match(SOURCE, /suppressed_verdict: verdict\.suppressed_verdict \|\| null/,
+    'the row must carry the verdict the rule replaced, so a reader can see what was overwritten');
+  const pushes = SOURCE.match(/report\.reviews\.push\(\{[\s\S]*?\}\);/g) || [];
+  assert.ok(pushes.length >= 2, 'the instrument must record a review for the clean pass and for a probe');
+  for (const push of pushes) {
+    assert.match(push, /suppressed_verdict/, 'every review entry must carry the verdict the rule replaced: ' + push.slice(0, 80));
+  }
+});
+
+test('D5 the controls count every boot override and every suppressed defect', () => {
+  const source = extractFunction('buildControls');
+  assert.ok(source.length > 0, 'the instrument must expose buildControls(rows, views, regionReaderErrorCount, streamPathCount)');
+  const buildControls = new Function(source + '\nreturn buildControls;')();
+  const attribution = (established) => ({
+    established: established,
+    matched_regions: [],
+    route_named_in_broken_only: false,
+    route_named_in_body_broken_only: false,
+    failure_near_route: null,
+    verdict_hint: 'REVIEW',
+  });
+  const rows = [
+    { verdict: 'REVIEW', attribution: attribution(false), suppressed_verdict: 'DEFECT' },
+    { verdict: 'REVIEW', attribution: attribution(false), suppressed_verdict: 'OK' },
+    { verdict: 'REVIEW', attribution: attribution(false), suppressed_verdict: null },
+    { verdict: 'OK', attribution: attribution(true), suppressed_verdict: null },
+  ];
+  const controls = buildControls(rows, [], 0, 0);
+  assert.equal(controls.probes_boot_overridden, 2, 'a row whose verdict the boot rule replaced must be counted');
+  assert.equal(controls.probes_boot_overridden_defect, 1,
+    'and a suppressed DEFECT must be counted separately, because that is the row a reader must not miss');
+});
+
+// THE ACTIVATION RULE HAS THE SAME SHAPE. It also replaced the verdict
+// classify() had measured, so a DEFECT could become a REVIEW with nothing left
+// on the row to show it happened. Both rules are held by the same laws.
+
+function buildActivationGuard() {
+  const source = extractFunction('activationGuard');
+  if (!source.length) return { source: source, guard: null };
+  return { source: source, guard: new Function(extractConstLine('cap') + '\n' + source + '\nreturn activationGuard;')() };
+}
+
+test('D5 the activation rule records the verdict it replaced too', () => {
+  const { guard } = buildActivationGuard();
+  assert.ok(guard, 'activationGuard must exist');
+  const verdict = { verdict: 'DEFECT', reason: 'the surface rendered nothing (body text 0 chars)' };
+  const opened = guard(verdict, { activation: { ok: true, ms: 12 } });
+  assert.strictEqual(opened, verdict, 'a view that opened must leave the measured verdict exactly as it was');
+  const refused = guard(verdict, { activation: { ok: false, reason: 'the control never became visible' } });
+  assert.equal(refused.verdict, 'REVIEW', 'a render that is not the view under test must not be judged on the product');
+  assert.equal(refused.suppressed_verdict, 'DEFECT', 'the verdict the rule replaced must survive on the row');
+  assert.equal(refused.suppressed_reason, 'the surface rendered nothing (body text 0 chars)', 'and so must the reason it carried');
+});
+
+test('D5 when both rules fire the row still carries the product verdict', () => {
+  const { guard: boot } = buildBootGuard();
+  const { guard: activation } = buildActivationGuard();
+  assert.ok(boot && activation, 'both guards must exist');
+  const classified = { verdict: 'DEFECT', reason: 'uncaught page error: boom' };
+  const afterBoot = boot(classified, { click: '#cc-res' },
+    { boot_settled: true, boot_blocking: [] }, { boot_settled: false, boot_blocking: ['/api/tasks'] });
+  const afterBoth = activation(afterBoot, { activation: { ok: false, reason: 'the control never became visible' } });
+  assert.equal(afterBoth.verdict, 'REVIEW');
+  assert.equal(afterBoth.suppressed_verdict, 'DEFECT', 'the product-level verdict must not be lost when a second rule fires');
+  assert.equal(afterBoth.suppressed_reason, 'uncaught page error: boom');
+});
+
+

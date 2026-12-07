@@ -159,4 +159,22 @@ try {
     buildId = !status.ok ? head.out + '+dirty?' : (status.out ? head.out + '+dirty' : head.out);
   }
 } catch { /* buildId stays 'unknown' */ }
+
+// AN INSTALLED PACKAGE IS NOT A GIT WORKING TREE, so git can never answer
+// there and the health check could never name the bytes that answered. The
+// package ships its own BUILD.json; read it when git cannot.
+if (buildId === 'unknown') {
+  for (const candidate of [path.join(ROOT, 'BUILD.json'), path.join(ROOT, '..', 'BUILD.json')]) {
+    try {
+      const stamp = JSON.parse(fs.readFileSync(candidate, 'utf8'));
+      const commit = stamp && stamp.source && typeof stamp.source.commit === 'string'
+        ? stamp.source.commit.slice(0, 12)
+        : null;
+      if (commit) {
+        buildId = stamp.source.dirty ? commit + '+dirty' : commit;
+        break;
+      }
+    } catch { /* try the next candidate */ }
+  }
+}
 export const BUILD = buildId;

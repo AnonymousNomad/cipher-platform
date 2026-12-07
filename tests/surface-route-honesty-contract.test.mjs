@@ -734,8 +734,11 @@ test('the pairing page was found', () => {
   assert.ok(PAIR_OFFER.includes('async function loadOffer('), 'the contract must run the real page');
 });
 
-test('the pairing page names the offer route when the daemon cannot be reached', async () => {
-  const text = await runPairOffer(async () => { throw new Error('Failed to fetch'); });
+test('the pairing page names the offer route when the offer cannot be reached', async () => {
+  const text = await runPairOffer(async (url) => {
+    if (String(url).indexOf('/api/session') === 0) return { status: 200, json: async () => ({ csrf: 'TOKEN' }) };
+    throw new Error('Failed to fetch');
+  });
   assert.ok(text.includes('/api/pairing/offer'), 'the page must name the route, got: ' + text);
 });
 

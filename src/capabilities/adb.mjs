@@ -2,6 +2,8 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { homePath } from '../home.mjs';
+import { resolveInScope, SCOPES, refusalCode } from '../containment.mjs';
 
 // Structured ADB capability: Cipher's tablet bridge.
 // The model never assembles adb command strings — it asks for a named op and
@@ -135,8 +137,22 @@ export async function logcat({ lines = 200, filter, serial } = {}) {
   return { ok: r.code === 0, lines: out ? out.split(/\r?\n/).length : 0, output: out, error: r.code === 0 ? null : r.stderr };
 }
 
+// Every local path this capability touches is contained by the shared policy.
+// With no path given the capture lands in Cipher's OWN scratchpad - the system
+// temp directory is not an authorised root.
+export function resolveLocalPath(local) {
+  if (!local) return path.join(homePath('scratchpad'), 'adb-' + Date.now() + '.png');
+  return resolveInScope(SCOPES.WORKSTATION, local);
+}
+
 export async function screenshot({ local, serial } = {}) {
-  const dir = local && path.isAbsolute(local) ? local : path.join(process.env.TEMP || os.tmpdir(), `cipher-tablet-${Date.now()}.png`);
+  let dir;
+  try {
+    dir = resolveLocalPath(local);
+  } catch (error) {
+    return { ok: false, error: refusalCode(error), local: local || null };
+  }
+  fs.mkdirSync(path.dirname(dir), { recursive: true });
   const args = serial ? ['-s', safeSerial(serial)] : [];
   return new Promise((resolve) => {
     const child = execFile(adbPath(), [...args, 'exec-out', 'screencap', '-p'], { timeout: 25000, encoding: 'buffer', maxBuffer: 64 * 1024 * 1024, windowsHide: true }, (err, stdout) => {
@@ -154,16 +170,28 @@ export async function screenshot({ local, serial } = {}) {
 
 export async function pull({ remote, local, serial } = {}) {
   if (!remote || !local) throw new Error('pull requires remote and local');
+  let target;
+  try {
+    target = resolveLocalPath(local);
+  } catch (error) {
+    return { ok: false, error: refusalCode(error), local };
+  }
   const args = serial ? ['-s', safeSerial(serial)] : [];
-  const r = await run([...args, 'pull', remote, local], { timeoutMs: 120000 });
-  return { ok: r.code === 0, output: r.stdout, local, error: r.code === 0 ? null : r.stderr || 'PULL_FAILED' };
+  const r = await run([...args, 'pull', remote, target], { timeoutMs: 120000 });
+  return { ok: r.code === 0, output: r.stdout, local: target, error: r.code === 0 ? null : r.stderr || 'PULL_FAILED' };
 }
 
 export async function push({ local, remote, serial } = {}) {
   if (!local || !remote) throw new Error('push requires local and remote');
-  if (!fs.existsSync(local)) return { ok: false, error: 'LOCAL_NOT_FOUND', local };
+  let source;
+  try {
+    source = resolveLocalPath(local);
+  } catch (error) {
+    return { ok: false, error: refusalCode(error), local };
+  }
+  if (!fs.existsSync(source)) return { ok: false, error: 'LOCAL_NOT_FOUND', local: source };
   const args = serial ? ['-s', safeSerial(serial)] : [];
-  const r = await run([...args, 'push', local, remote], { timeoutMs: 120000 });
+  const r = await run([...args, 'push', source, remote], { timeoutMs: 120000 });
   return { ok: r.code === 0, output: r.stdout, remote, error: r.code === 0 ? null : r.stderr || 'PUSH_FAILED' };
 }
 

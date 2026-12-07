@@ -201,3 +201,34 @@ test('the approval-chain proof reads the arguments from the ledger, not from a r
   assert.equal(/\brec\.args\b/.test(src), false, 'the proof must not read the withheld field from a response');
   assert.equal(/pending\.jsonl/.test(src), true, 'the proof must read the record from the ledger');
 });
+
+test('the arguments withheld from a record are withheld from its stored result too', () => {
+  // MEASURED 2026-12-05: the seam records the whole outcome of an approved call, and
+  // the kernel's evidence row keeps the ARGUMENTS of the call it ran. Withholding only
+  // the top-level field handed the browser a second copy of the very thing the
+  // projection exists to withhold - measured at .result.call.args.
+  const rec = openApproval();
+  pending.decidePending(rec.id, { decision: 'approved', by: 'operator' });
+  pending.recordResult(rec.id, {
+    ok: false,
+    tool_id: 'scratchpad_write',
+    error: 'REFUSED',
+    call: {
+      tool_id: 'scratchpad_write',
+      args: { name: NOTE, text: ARG_CANARY + ' ' + SECRET_IN_ARGS },
+      policy_decision: 'ALLOW',
+      result_sha256: HEX,
+    },
+  });
+  const projected = pending.projectPending(pending.getPending(rec.id));
+  const text = JSON.stringify(projected);
+  assert.equal(text.includes(ARG_CANARY), false, 'a stored result must not carry the arguments to a browser');
+  assert.equal(text.includes(SECRET_IN_ARGS), false, 'and no credential from them');
+  assert.equal(projected.args_withheld, true, 'the projection must still say the arguments are held back');
+  assert.ok(projected.result, 'the outcome itself must still be visible');
+  assert.equal(projected.result.error, 'REFUSED', 'the outcome must survive');
+  assert.equal(projected.result.call.tool_id, 'scratchpad_write', 'only the arguments are withheld');
+  assert.equal(projected.result.call.result_sha256, HEX, 'the rest of the evidence row must survive');
+  assert.equal(Object.prototype.hasOwnProperty.call(projected.result.call, 'args'), false,
+    'the row must not carry args, got fields: ' + Object.keys(projected.result.call).join(','));
+});

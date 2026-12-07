@@ -38,10 +38,32 @@ import { sha256Json, harnessCodeFingerprint } from './evidence.mjs';
 import { ContextContract } from './context.mjs';
 import { modelRegistryView } from './model-adapters.mjs';
 import { buildOwnComputerContract, buildOwnComputerFetchers } from './own-computer.mjs';
+import { REVIEW_MANDATE_TOOL, CHALLENGE_MANDATE_TOOL, buildReviewMandate, buildChallengeMandate } from './mandates.mjs';
+import { createFileWriteBinding } from './write-binding.mjs';
+import { createSeamApprovalBridge } from './pending-approval.mjs';
 
 export const HARNESS_SERVICE_SCHEMA = 'cipher-harness-service/1';
 export const DELEGATION_RECEIPT_SCHEMA = 'cipher-delegation-receipt/1';
 export const MISSION_RECEIPT_SCHEMA = 'cipher-harness-mission-receipt/1';
+
+// THE IN-FLIGHT TIER REGISTRY.
+//
+// DECIDED 2026-12-05 (docs/design/2026-12-05-tier-overlap-policy.md): a mission of
+// one tier may not start while a mission of the OTHER tier is inside its kernel
+// run. The egress guard is process-wide, so an overlap would let one run's egress
+// record carry the other's attempts - evidence attributed to a run that never
+// made it.
+//
+// It is MODULE-LEVEL, not per service instance, because every caller resolves to
+// this one module record: harness/local-routes.mjs and cloud/routes.mjs import it
+// statically and delegation/cloud-adapter.mjs imports this same specifier
+// dynamically. A per-instance registry would let two instances overlap.
+//
+// An entry lives only across `await kernel.runMission(...)` and is released in a
+// `finally`, so a mission that throws cannot lock the other tier out for the life
+// of the process, and the delegation loop - which runs AFTER the kernel run - can
+// still start a counterpart of the other tier.
+const IN_FLIGHT_TIERS = new Map(); // missionId -> { tier, execution }
 
 // THE INSTRUMENT'S OWN TOOL SET.
 //
@@ -53,6 +75,11 @@ export const SERVICE_TOOLS = [
   { id: 'context_observe', capability_class: 'read', execution: 'local', binding: { kind: 'internal', name: 'context_observe' }, egress: 'none' },
   { id: 'mission_manifest', capability_class: 'read', execution: 'local', binding: { kind: 'internal', name: 'mission_manifest' }, egress: 'none' },
   { id: 'registry_snapshot', capability_class: 'read', execution: 'local', binding: { kind: 'internal', name: 'registry_snapshot' }, egress: 'none' },
+  // THE TWO REVIEW CAPABILITIES ARE DECLARED IN THE MODULE THAT OWNS THEM, so
+  // the description and argument schema a model reads cannot drift from the
+  // validation the seam enforces.
+  REVIEW_MANDATE_TOOL,
+  CHALLENGE_MANDATE_TOOL,
   { id: 'file_write', capability_class: 'write-file', execution: 'local', binding: { kind: 'internal', name: 'file_write' }, egress: 'none' },
   { id: 'terminal_execute', capability_class: 'write-process', execution: 'local', binding: { kind: 'internal', name: 'terminal_execute' }, egress: 'none' },
   { id: 'network_probe', capability_class: 'network', execution: 'remote', binding: { kind: 'internal', name: 'network_probe' }, egress: 'declared' },
@@ -75,6 +102,12 @@ export function createFixtureProvider(plan = SERVICE_DEFAULT_PLAN, { id = 'FIXTU
   return {
     id,
     model_result: 'NOT_A_MODEL_RESULT',
+    // THE FIXTURE DECLARES ITS OWN READING. The seam reads these three fields
+    // from whatever provider ran; a provider that declares nothing is read as
+    // NOT_REPORTED, never as free.
+    real_model: false,
+    egress: { state: 'NONE', host: null },
+    spend: () => ({ credits_spent: 0, state: 'MEASURED', unit: 'NONE', reason: null, tokens: null, calls: 0 }),
     // THE IDENTITY THAT ACTUALLY RAN. A deterministic provider is not the
     // model the operator asked for, and the record must never blur the two.
     // The cloud route's own identity is fixture/cloud-tier, so the seam and
@@ -156,6 +189,33 @@ function defaultServiceContract(now, ownComputer = null) {
   return contract;
 }
 
+// THE PROVIDER'S OWN READING.
+//
+// This used to be three constants: egress NONE, zero credits, gate NOT_RUN.
+// A real metered provider would therefore have produced a receipt that lied
+// in all three. Everything below is read from the provider that actually ran,
+// and an absent reading is NOT_REPORTED - never free.
+export function providerReading(provider) {
+  const egress = provider && provider.egress && typeof provider.egress === 'object' ? provider.egress : {};
+  let spend = null;
+  if (provider && typeof provider.spend === 'function') {
+    try { spend = provider.spend(); } catch { spend = null; }
+  }
+  return {
+    network_egress: typeof egress.state === 'string' ? egress.state : 'NONE',
+    egress_host: typeof egress.host === 'string' ? egress.host : null,
+    credits_spent: spend && typeof spend.credits_spent === 'number' ? spend.credits_spent : null,
+    cost_state: spend && typeof spend.state === 'string' ? spend.state : 'NOT_REPORTED',
+    // THE UNIT AND THE REASON TRAVEL WITH THE STATE. A receipt that said only
+    // NOT_REPORTED left the reader to guess whether a rate was missing or a
+    // provider reported no usage at all.
+    cost_unit: spend && typeof spend.unit === 'string' ? spend.unit : null,
+    cost_reason: spend && typeof spend.reason === 'string' ? spend.reason : null,
+    usage: spend && spend.tokens && typeof spend.tokens === 'object' ? spend.tokens : null,
+    real_model_gate: provider && provider.real_model === true ? 'RUN' : 'NOT_RUN',
+  };
+}
+
 export function createHarnessService(options = {}) {
   const now = typeof options.now === 'function' ? options.now : () => new Date().toISOString();
   // THE OWN-COMPUTER CONTEXT IS OPTIONAL AND NEEDS THE PRODUCT BUS. Every read
@@ -163,11 +223,41 @@ export function createHarnessService(options = {}) {
   // the receipt ledger all still apply - the seam never opens a second door
   // into the machine.
   const ownComputer = options.ownComputer && typeof options.ownComputer === 'object' ? options.ownComputer : null;
+  // THE FILE-WRITE BINDING IS BUILT FROM THE SAME BUS AND ROOTS THE READ
+  // PROJECTIONS USE. A caller that declares no own computer gets no bus, and
+  // the binding then refuses FILE_WRITE_NO_BUS rather than pretending.
+  const fileWrite = createFileWriteBinding({
+    bus: ownComputer && ownComputer.bus ? ownComputer.bus : null,
+    roots: ownComputer
+      ? (Array.isArray(ownComputer.roots) && ownComputer.roots.length ? ownComputer.roots : (ownComputer.root ? [ownComputer.root] : []))
+      : [],
+    checkpointRoot: ownComputer && ownComputer.checkpointRoot ? ownComputer.checkpointRoot : undefined,
+    now,
+  });
   if (ownComputer && (!ownComputer.bus || typeof ownComputer.bus.invoke !== 'function')) throw new Error('OWN_COMPUTER_BUS_REQUIRED');
   const built = options.registries ? { registries: options.registries, skipped: [] } : defaultServiceRegistries();
   const registries = built.registries;
   const receipts = options.receipts || new MemoryReceiptLog();
   const resolveRoute = typeof options.resolveRoute === 'function' ? options.resolveRoute : null;
+  // THE APPROVAL SURFACE IS INJECTED, LIKE THE RECEIPT LOG. Without a ledger the
+  // seam has no approval path and says so on the refusal; it never writes into a
+  // ledger it was not given.
+  const pendingApi = options.pending && typeof options.pending === 'object' ? options.pending : null;
+  const bridge = pendingApi
+    && typeof pendingApi.openPending === 'function'
+    && typeof pendingApi.getPending === 'function'
+    && typeof pendingApi.recordResult === 'function'
+    ? createSeamApprovalBridge({
+      openPending: pendingApi.openPending,
+      getPending: pendingApi.getPending,
+      recordResult: pendingApi.recordResult,
+    })
+    : null;
+  const onApprovalRequired = (payload) => (bridge ? bridge.openForAsk(payload) : { error: 'NO_PENDING_LEDGER_BOUND' });
+  // THE COUNTERPART'S OWN PROVIDER. Only the caller knows how to build a
+  // provider for the tier it is delegating TO, so the factory is injected.
+  // Without one the fixture runs and the receipt says so.
+  const counterpart = typeof options.counterpart === 'function' ? options.counterpart : null;
   const codeSha256 = options.codeSha256 || harnessCodeFingerprint();
   const contract = options.contract || defaultServiceContract(now, ownComputer);
   const service = { schema: HARNESS_SERVICE_SCHEMA, registries, receipts, skippedModels: built.skipped, lastMission: null };
@@ -212,9 +302,12 @@ export function createHarnessService(options = {}) {
   // bindings, and the REPLAY MUST USE THE SAME BINDINGS - a replay that ran
   // a copy would only prove that the copy is deterministic.
   function internalInvoke(context) {
-    return async ({ binding }) => {
+    return async ({ binding, args, approval = null }) => {
       const name = binding && binding.name;
       if (name === 'context_observe') {
+        // AN APPROVED RECORD MAY RUN AFTER THE MISSION'S CONTEXT IS GONE. The bindings
+        // that need it refuse by name instead of guessing.
+        if (!context) return { ok: false, error: 'MISSION_CONTEXT_UNAVAILABLE' };
         const projection = await context.contract.project({ fetchers: context.fetchers });
         return {
           ok: true,
@@ -226,6 +319,7 @@ export function createHarnessService(options = {}) {
         };
       }
       if (name === 'mission_manifest') {
+        if (!context) return { ok: false, error: 'MISSION_CONTEXT_UNAVAILABLE' };
         return { ok: true, result: { objective: context.objective, acceptance_criteria: context.acceptance, model: context.model.id, tier: context.model.tier, execution: context.model.execution } };
       }
       if (name === 'registry_snapshot') {
@@ -241,11 +335,18 @@ export function createHarnessService(options = {}) {
           },
         };
       }
-      // THE MUTATING AND REACH-OUT BINDINGS ARE NOT BOUND YET.
-      // The matrix refuses them before this point on the default path. If an
+      // THE REVIEW CAPABILITIES ARE BOUND. They are read-class: they cannot
+      // mutate the machine, reach the network or spend. What they return is a
+      // mandate for the model that CALLED them - never a second opinion.
+      if (name === 'review_mandate') return buildReviewMandate(args || {});
+      if (name === 'challenge_mandate') return buildChallengeMandate(args || {});
+      // FILE WRITE IS BOUND. The matrix still refuses it before this point on
+      // the default path, and the binding demands the approval again; the laws
+      // it cannot widen are in src/harness/write-binding.mjs.
+      if (name === 'file_write') return fileWrite({ args, approval });
+      // THE REMAINING MUTATING AND REACH-OUT BINDINGS ARE NOT BOUND YET. If an
       // operator approves one, the seam says plainly that the binding does
       // not exist instead of pretending the write happened.
-      if (name === 'file_write') return { ok: false, error: 'SERVICE_FILE_WRITE_NOT_BOUND' };
       if (name === 'terminal_execute') return { ok: false, error: 'SERVICE_TERMINAL_NOT_BOUND' };
       if (name === 'network_probe') return { ok: false, error: 'SERVICE_NETWORK_NOT_BOUND' };
       if (name === 'credential_read') return { ok: false, error: 'SERVICE_CREDENTIAL_NOT_BOUND' };
@@ -278,10 +379,18 @@ export function createHarnessService(options = {}) {
       acceptance_criteria: acceptance,
       policy_decision: 'DENY',
       policy_reason: null,
+      // NOTHING HAS RUN YET, AND THE RECEIPT SAYS SO. These are overwritten
+      // from the SUBTASK'S own reading when one runs.
       provider: 'FIXTURE',
       model_result: 'NOT_A_MODEL_RESULT',
       network_egress: 'NONE',
+      egress_host: null,
+      real_model_gate: 'NOT_RUN',
       credits_spent: 0,
+      cost_state: 'NOT_REPORTED',
+      cost_unit: null,
+      cost_reason: 'NO_SUBTASK_RAN',
+      usage: null,
       evidence: null,
       evidence_sha256: null,
       result_sha256: null,
@@ -313,18 +422,53 @@ export function createHarnessService(options = {}) {
     if (route.available !== true) {
       return { ok: false, error: 'COUNTERPART_ROUTE_UNAVAILABLE', refusal: refuse(route.reason || route.state || 'NOT_AVAILABLE') };
     }
+    // THE COUNTERPART'S PROVIDER. A factory that refuses a route which CLAIMS
+    // a real model refuses the delegation outright: a fixture must never answer
+    // under a real route's name. A route that declares it is NOT a real model
+    // keeps its fixture lane, because the fixture is exactly what that route
+    // publishes - refusing it would remove a working capability for nothing.
+    let provider = null;
+    if (counterpart) {
+      let built = null;
+      try {
+        built = await counterpart({ request: input.to || {}, route, tier, objective, acceptance_criteria: acceptance });
+      } catch {
+        if (route.real_model === true) return { ok: false, error: 'COUNTERPART_PROVIDER_FAILED', refusal: refuse('COUNTERPART_PROVIDER_FAILED') };
+      }
+      if (built && built.ok === true && built.provider) {
+        provider = built.provider;
+      } else if (route.real_model === true) {
+        const error = built && built.error ? built.error : 'COUNTERPART_PROVIDER_UNAVAILABLE';
+        return { ok: false, error, detail: built && built.detail ? built.detail : null, refusal: refuse(error) };
+      }
+    }
+    // THE CHILD'S IDENTITY COMES FROM THE PROVIDER THAT RAN IT, NEVER FROM THE
+    // ROUTE. The route names what was ASKED for; the record must name what ran.
     const subtask = await runMission({
       objective,
       acceptance_criteria: acceptance,
-      model: { id: route.model, tier, execution, qualification_scope: 'INSTRUMENT_FIXTURE_NOT_A_MODEL', hosted_api_id: route.hosted_api_id || null },
-      executing_identity: route.model,
+      model: { id: route.model, tier, execution, qualification_scope: provider ? 'COUNTERPART_ROUTE_BOUND' : 'INSTRUMENT_FIXTURE_NOT_A_MODEL', hosted_api_id: route.hosted_api_id || null },
       tier,
       execution,
+      provider: provider || undefined,
       delegations: [],
     });
+    // THE RECEIPT READS THE SUBTASK; IT DOES NOT REPEAT A DEFAULT. A metered
+    // counterpart must never be recorded as free.
+    const honest = subtask.honesty || null;
     const receipt = Object.assign({}, base, {
       policy_decision: subtask.ok ? 'ALLOW' : 'DENY',
       policy_reason: subtask.ok ? 'COUNTERPART_ROUTE_AVAILABLE_AND_TASK_BOUNDED' : (subtask.error || 'SUBTASK_FAILED'),
+      provider: honest ? honest.provider : base.provider,
+      model_result: honest ? honest.model_result : base.model_result,
+      network_egress: honest ? honest.network_egress : base.network_egress,
+      egress_host: honest ? honest.egress_host : base.egress_host,
+      real_model_gate: honest ? honest.real_model_gate : base.real_model_gate,
+      credits_spent: honest ? honest.credits_spent : base.credits_spent,
+      cost_state: honest ? honest.cost_state : base.cost_state,
+      cost_unit: honest ? honest.cost_unit : base.cost_unit,
+      cost_reason: honest ? honest.cost_reason : base.cost_reason,
+      usage: honest ? honest.usage : base.usage,
       evidence: subtask.run || null,
       evidence_sha256: subtask.run ? sha256Json(subtask.run) : null,
       result_sha256: subtask.run ? sha256Json({ text: subtask.run.text, summary: subtask.run.summary }) : null,
@@ -345,6 +489,16 @@ export function createHarnessService(options = {}) {
   }
 
   async function runMission(input = {}) {
+    // D9: THE SEAM NEVER ACCEPTS A HAND-BUILT APPROVAL. An approval is bound to a
+    // pending record and a caller cannot construct one in memory. Accepting it
+    // silently would be a control that is ignored without saying so.
+    if (input.approval) {
+      return {
+        ok: false,
+        error: 'MISSION_APPROVAL_NOT_ACCEPTED',
+        detail: 'an approval is bound to a pending record; the matrix asks and the seam opens the record',
+      };
+    }
     const objective = String(input.objective || '').trim();
     if (!objective) return { ok: false, error: 'OBJECTIVE_REQUIRED' };
     const acceptance = Array.isArray(input.acceptance_criteria) ? input.acceptance_criteria.map((item) => String(item).trim()).filter(Boolean) : [];
@@ -357,6 +511,21 @@ export function createHarnessService(options = {}) {
     // before a single bus call is made.
     if (ownComputer && model.execution !== 'local') {
       return { ok: false, error: 'OWN_COMPUTER_REQUIRES_LOCAL_EXECUTION', detail: model.execution };
+    }
+    // THE TIERS ARE MUTUALLY EXCLUSIVE WHILE A MISSION IS INSIDE ITS KERNEL RUN.
+    // The check is HERE - before the mission is registered and before a context is
+    // created - so a refused mission leaves nothing behind in the registries.
+    // Nothing between this check and the registration below awaits, so no other
+    // mission can slip in between the two: the check and the registration are one
+    // step, not two.
+    for (const [otherId, other] of IN_FLIGHT_TIERS) {
+      if (other.tier !== model.tier) {
+        return {
+          ok: false,
+          error: 'MISSION_TIER_OVERLAP_REFUSED',
+          detail: { tier_in_flight: other.tier, mission_id: otherId, requested_tier: model.tier },
+        };
+      }
     }
     const plan = Array.isArray(input.plan) && input.plan.length ? input.plan : SERVICE_DEFAULT_PLAN;
     const provider = input.provider || createFixtureProvider(plan);
@@ -392,18 +561,43 @@ export function createHarnessService(options = {}) {
       : { session: sessionFetcher };
     const context = { contract, fetchers, objective, acceptance, model };
     contexts.set(missionId, context);
-    const kernel = createKernel({ registries, invoke: makeInvoke(context), now, codeSha256 });
-    const run = await kernel.runMission(missionId, {
-      provider,
-      model: executingId,
-      requested_model: requested.id,
-      role: model.role || null,
-      maxSteps: input.maxSteps || 12,
-      context: { contract, fetchers },
-      execution: model.execution,
-      provider_id: provider.id,
-      approval: input.approval || null,
+    // THE RUN IDENTITY IS CHOSEN ONCE, HERE. The record the seam opens and the
+    // evidence the run carries must name the same run, so the kernel takes both
+    // from this one place.
+    const runId = 'harness-run-' + crypto.randomUUID();
+    // THE RECORD NAMES THE TIER THAT ASKED, so the execute route can run the seam
+    // that OWNS this mission. A record that does not say which tier asked cannot be
+    // executed by the right seam.
+    const askHook = (payload) => onApprovalRequired(Object.assign({}, payload, { tier: model.tier, execution: model.execution }));
+    const kernel = createKernel({
+      registries,
+      invoke: makeInvoke(context),
+      now,
+      codeSha256,
+      missionId,
+      runId,
+      onApprovalRequired: askHook,
     });
+    // THE ENTRY IS HELD ONLY ACROSS THE KERNEL RUN. Wrapping the whole of
+    // runMission would keep a parent registered across its own delegation loop
+    // and make it refuse its own counterpart.
+    IN_FLIGHT_TIERS.set(missionId, { tier: model.tier, execution: model.execution });
+    let run;
+    try {
+      run = await kernel.runMission(missionId, {
+        provider,
+        model: executingId,
+        requested_model: requested.id,
+        role: model.role || null,
+        maxSteps: input.maxSteps || 12,
+        context: { contract, fetchers },
+        execution: model.execution,
+        provider_id: provider.id,
+        // NO MISSION-LEVEL APPROVAL. The matrix asks and the seam opens the record.
+      });
+    } finally {
+      IN_FLIGHT_TIERS.delete(missionId);
+    }
     const delegationReceipts = [];
     for (const request of Array.isArray(input.delegations) ? input.delegations : []) {
       const result = await delegate({
@@ -415,8 +609,14 @@ export function createHarnessService(options = {}) {
       delegationReceipts.push(result.receipt || result.refusal);
     }
     const failed = run.calls.filter((call) => call && call.ok !== true).length;
+    // A PROVIDER REFUSAL IS A FAILED MISSION. The kernel only knows the
+    // provider stopped; the seam is where a stopped-because-refused run stops
+    // counting as a success.
+    const reading = providerReading(provider);
+    const refusal = provider && provider.refusal ? provider.refusal : null;
     const mission = {
-      state: run.ok && failed === 0 ? 'COMPLETE' : 'FAILED',
+      state: !refusal && run.ok && failed === 0 ? 'COMPLETE' : 'FAILED',
+      error: refusal ? refusal.error : null,
       objective,
       acceptance_criteria: acceptance,
       model: executingId,
@@ -444,25 +644,38 @@ export function createHarnessService(options = {}) {
       execution: requested.execution,
       provider: provider.id,
       model_result: provider.model_result || 'NOT_A_MODEL_RESULT',
-      network_egress: 'NONE',
-      credits_spent: 0,
+      network_egress: reading.network_egress,
+      egress_host: reading.egress_host,
+      real_model_gate: reading.real_model_gate,
+      credits_spent: reading.credits_spent,
+      cost_state: reading.cost_state,
+      cost_unit: reading.cost_unit,
+      cost_reason: reading.cost_reason,
+      usage: reading.usage,
       status: mission.state,
+      error: refusal ? refusal.error : null,
       evidence: run,
       evidence_sha256: sha256Json(run),
       result_sha256: sha256Json({ text: run.text, summary: run.summary }),
     });
     service.lastMission = mission;
     return {
-      ok: run.ok === true && failed === 0,
+      ok: !refusal && run.ok === true && failed === 0,
+      error: refusal ? refusal.error : (run.ok === true && failed === 0 ? null : 'MISSION_FAILED'),
       run,
       receipts: delegationReceipts,
       mission,
       honesty: {
         provider: provider.id,
         model_result: provider.model_result || 'NOT_A_MODEL_RESULT',
-        real_model_gate: 'NOT_RUN',
-        network_egress: 'NONE',
-        credits_spent: 0,
+        real_model_gate: reading.real_model_gate,
+        network_egress: reading.network_egress,
+        egress_host: reading.egress_host,
+        credits_spent: reading.credits_spent,
+        cost_state: reading.cost_state,
+        cost_unit: reading.cost_unit,
+        cost_reason: reading.cost_reason,
+        usage: reading.usage,
         hosted_api_ids: requested.hosted_api_id || 'NOT_APPLICABLE',
         requested_model: requested.id,
         executing_identity: executingId,
@@ -472,6 +685,24 @@ export function createHarnessService(options = {}) {
 
   service.runMission = runMission;
   service.delegate = delegate;
+  // THE APPROVAL KERNEL. It runs ONE approved record through the same matrix and
+  // the same bindings, with the bound approval the record carries. It has no
+  // onApprovalRequired hook on purpose: a call that fails its scope check here
+  // must refuse, not open a second record.
+  const approvalInvoke = async (payload) => {
+    const missionId = payload && payload.approval ? payload.approval.mission_id : null;
+    const context = missionId ? contexts.get(missionId) || null : null;
+    // A SEAM EXECUTES ONLY THE MISSIONS IT RAN. An approved record naming a mission
+    // this seam never ran would otherwise run with no mission behind it: the write
+    // would land and the evidence could not name the mission that authorised it.
+    if (!context) return { ok: false, error: 'MISSION_CONTEXT_UNAVAILABLE' };
+    return internalInvoke(context)(payload);
+  };
+  const approvalKernel = createKernel({ registries, invoke: approvalInvoke, now, codeSha256 });
+  service.executeApproved = async (id) => {
+    if (!bridge) return { ok: false, status: 500, error: 'NO_PENDING_LEDGER_BOUND' };
+    return bridge.executeApproved({ id, invokeTool: approvalKernel.invokeTool });
+  };
   // THE REPLAY ADAPTER. The seam hands back the bindings it used for a named
   // mission, so a replay re-executes the SAME code path the run used.
   service.invokeForReplay = (missionId) => {

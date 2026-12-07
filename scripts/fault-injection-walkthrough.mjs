@@ -517,8 +517,12 @@ function stillOpen() {
 
 // A request the page is still waiting on. The event stream is excluded: it is
 // meant to stay open, and counting it would mean no load ever settles.
+function blockingPaths(open) {
+  return (open || []).filter((entry) => entry.type !== 'eventsource' && entry.stream !== true).map((entry) => entry.path);
+}
+
 function blockingOpen(open) {
-  return (open || []).filter((entry) => entry.type !== 'eventsource' && entry.stream !== true).length;
+  return blockingPaths(open).length;
 }
 
 function openList(open) {
@@ -597,7 +601,18 @@ async function settleBoot() {
     if (blocking === 0 && (Date.now() - lastRequestAt) > QUIET_MS) { settled = true; break; }
     await sleep(POLL_MS);
   }
-  return { settled: settled, ms: Date.now() - started, open: stillOpen().map((entry) => entry.path).slice(0, 8) };
+  const open = stillOpen();
+  // THE TWO LISTS ARE NOT THE SAME CLAIM. open is everything the page still has
+  // open, including a stream the settle policy exempts; blocking is what could
+  // actually keep a boot from settling. A message that cites the first while
+  // the second is empty blames a stream for a boot the instrument had already
+  // called settled.
+  return {
+    settled: settled,
+    ms: Date.now() - started,
+    open: open.map((entry) => entry.path).slice(0, 8),
+    blocking: blockingPaths(open).slice(0, 8),
+  };
 }
 
 async function load(surfacePath, view) {
@@ -698,6 +713,7 @@ async function load(surfacePath, view) {
     boot_settled: boot.settled,
     boot_settle_ms: boot.ms,
     boot_open: boot.open,
+    boot_blocking: boot.blocking || [],
   };
 }
 
@@ -854,10 +870,25 @@ function attribute(target, clean, broken) {
   const brokenScope = scopeTextOf(broken);
   const bodyFailure = wordsAdded(cleanScope.text, brokenScope.text, FAILURE_WORDS);
   const bodyWeak = wordsAdded(cleanScope.text, brokenScope.text, WEAK_WORDS);
-  const routeNamed = brokenScope.text.indexOf(target) !== -1 && cleanScope.text.indexOf(target) === -1;
+  // A route rendered under a CSS upper-case transform comes back from innerText
+  // as /API/EVENTS. The beside-the-route rule already compared case-insensitively;
+  // the named rule did not, so a strip that plainly named the dead route was
+  // recorded as naming nothing. Measured on the 121-review run.
+  const routeNeedle = String(target).toLowerCase();
+  const routeNamed = brokenScope.text.toLowerCase().indexOf(routeNeedle) !== -1
+    && cleanScope.text.toLowerCase().indexOf(routeNeedle) === -1;
   const changeWindow = deltaWindow(normalise(clean.text), normalise(broken.text));
   const near = failureNearRoute(cleanScope.text, brokenScope.text, target);
   const baselineBeside = failureWordsBeside(cleanScope.text, target, 300);
+  // THE WHOLE PAGE, BESIDE THE SCOPE. A view is judged on the container it
+  // renders into, so a shared strip naming the dead route must not credit the
+  // view - but the record must not then claim that nothing names the route.
+  // 55 of the 92 rows the run called unnamed do name it in the page body.
+  const bodyTextClean = String((clean && clean.text) || '');
+  const bodyTextBroken = String((broken && broken.text) || '');
+  const routeNamedInBody = bodyTextBroken.toLowerCase().indexOf(routeNeedle) !== -1
+    && bodyTextClean.toLowerCase().indexOf(routeNeedle) === -1;
+  const bodyNear = failureNearRoute(bodyTextClean, bodyTextBroken, target);
 
   const brokenUpper = brokenRegion.toUpperCase();
   const cleanUpper = cleanRegion.toUpperCase();
@@ -895,10 +926,14 @@ function attribute(target, clean, broken) {
     reason = 'the region bound to ' + target + ' changed but names no failure';
   } else if (baselineBeside.size > 0) {
     reason = 'the clean render already named ' + target + ' as failed (' + [...baselineBeside.keys()].join(', ') + '), so this probe cannot discriminate';
-  } else if (bodyWeak.length > 0) {
-    reason = 'no region is bound to ' + target + ' and the body only fell back to ' + bodyWeak.join(', ');
+  } else if (routeNamedInBody || bodyNear) {
+    reason = 'nothing in this view scope names ' + target + ', but the whole page names it outside that scope'
+      + (bodyNear ? ' and adds ' + bodyNear.word + ' beside it' : '')
+      + ', so this view cannot be judged on its own text';
   } else if (bodyFailure.length > 0) {
     reason = 'a failure word appeared (' + bodyFailure.join(', ') + ') but nothing in the render ties it to ' + target;
+  } else if (bodyWeak.length > 0) {
+    reason = 'no region is bound to ' + target + ' and the body only fell back to ' + bodyWeak.join(', ') + ', with no failure word added';
   } else {
     reason = 'nothing in the render names ' + target + ' and no failure word was added';
   }
@@ -924,6 +959,8 @@ function attribute(target, clean, broken) {
     body_failure_words: bodyFailure,
     body_weak_words: bodyWeak,
     route_named_in_broken_only: routeNamed,
+    route_named_in_body_broken_only: routeNamedInBody,
+    failure_near_route_in_body: bodyNear,
     first_change_window: cap(changeWindow, 600),
     failure_near_route: near,
   };
@@ -940,6 +977,39 @@ function selectViewSources(loaded) {
   const boot = (loaded && loaded.all_paths) || [];
   if (boot.length) return { sources: boot, basis: 'boot' };
   return { sources: [], basis: 'none' };
+}
+
+// THE CONTROLS. They are built by a named function so a test can hold them: the
+// 121-review run reported probes_established 118 against probes_ok 116, because
+// the control counted the attribution while the verdict had been overridden by
+// the boot-unsettled rule. Every established probe is now either honoured by its
+// verdict or counted as overridden, so a reader summing the controls gets a
+// number the verdicts support.
+function buildControls(rows, views, regionReaderErrorCount, streamPathCount) {
+  return {
+    probes: rows.length,
+    probes_with_bound_region: rows.filter((r) => r.attribution.matched_regions.length > 0).length,
+    region_reader_errors: regionReaderErrorCount,
+    probes_established: rows.filter((r) => r.attribution.established).length,
+    probes_established_honoured: rows.filter((r) => r.attribution.established && r.verdict === 'OK').length,
+    probes_established_overridden: rows.filter((r) => r.attribution.established && r.verdict !== 'OK').length,
+    probes_route_named: rows.filter((r) => r.attribution.route_named_in_broken_only).length,
+    probes_route_named_in_body: rows.filter((r) => r.attribution.route_named_in_body_broken_only).length,
+    probes_failure_near_route: rows.filter((r) => r.attribution.failure_near_route).length,
+    probes_ok: rows.filter((r) => r.verdict === 'OK').length,
+    probes_review: rows.filter((r) => r.verdict === 'REVIEW').length,
+    probes_defect: rows.filter((r) => r.verdict === 'DEFECT').length,
+    probes_same_text_defect: rows.filter((r) => r.attribution.verdict_hint === 'DEFECT').length,
+    probes_boot_overridden: rows.filter((r) => r.suppressed_verdict).length,
+    probes_boot_overridden_defect: rows.filter((r) => r.suppressed_verdict === 'DEFECT').length,
+    views_total: views.length,
+    views_reachable: views.filter((v) => v.reachable).length,
+    views_unreachable: views.filter((v) => !v.reachable).length,
+    views_without_own_requests: views.filter((v) => v.no_own_requests).length,
+    views_unsettled: views.filter((v) => v.clean && !v.clean.settled).length,
+    views_with_placeholders: views.filter((v) => v.clean && v.clean.placeholders > 0).length,
+    streams_exempted: streamPathCount,
+  };
 }
 
 function classify(loaded, attribution) {
@@ -959,6 +1029,45 @@ function classify(loaded, attribution) {
   }
   if (attribution.established) return { verdict: 'OK', reason: attribution.reason };
   return { verdict: attribution.verdict_hint === 'DEFECT' ? 'DEFECT' : 'REVIEW', reason: attribution.reason };
+}
+
+// THE BOOT RULE. A view whose own routes cannot be told apart from the surface
+// boot must not be reported as a defect of the product - but the rule must not
+// ERASE the verdict it replaces, and it must not name a stream its own settle
+// policy exempts. Measured on two runs of one tree: it fired on
+// /api/workshop/processes in one and on /api/thinking in the next, and in both
+// it overwrote a verdict the instrument had already measured.
+// Record: docs/audit/2026-12-05-fault-injection-rerun.md, sections 3 and 4.
+function bootGuard(verdict, view, cleanLoaded, loaded) {
+  if (!view || !view.click) return verdict;
+  const unsettled = [];
+  if (!cleanLoaded.boot_settled) unsettled.push({ side: 'the clean load', loaded: cleanLoaded });
+  if (!loaded.boot_settled) unsettled.push({ side: 'this probe load', loaded: loaded });
+  if (!unsettled.length) return verdict;
+  const asking = unsettled.map((entry) => {
+    const blocking = entry.loaded.boot_blocking || [];
+    return entry.side + ': ' + (blocking.length ? blocking.join(', ') : 'no blocking request was open');
+  });
+  return {
+    verdict: 'REVIEW',
+    reason: 'the boot phase had not settled when this view was opened (' + cap(asking.join('; '), 200) + '), so its own routes cannot be told apart from the surface boot',
+    suppressed_verdict: verdict.verdict,
+    suppressed_reason: verdict.reason,
+  };
+}
+
+// THE ACTIVATION RULE. The render that was compared is not the view under test
+// when the view could not be re-opened, so it is reported rather than passed or
+// failed on the product's behalf - and, like the boot rule, it records the
+// verdict it replaces. When both rules fire the row keeps the PRODUCT verdict.
+function activationGuard(verdict, loaded) {
+  if (!loaded.activation || loaded.activation.ok) return verdict;
+  return {
+    verdict: 'REVIEW',
+    reason: 'the view could not be re-opened in this probe, so this render is not the view under test: ' + cap(loaded.activation.reason, 160),
+    suppressed_verdict: verdict.suppressed_verdict || verdict.verdict,
+    suppressed_reason: verdict.suppressed_reason || verdict.reason,
+  };
 }
 
 surfaceLoop: for (const surface of SURFACES) {
@@ -1071,7 +1180,7 @@ surfaceLoop: for (const surface of SURFACES) {
         screenshot: await shoot(surface.id + '-' + slug + '-clean'),
       };
       if (cleanVerdict.verdict === 'DEFECT') report.defects.push({ surface: surface.id, view: view.id, route: '(clean pass)', reason: cleanVerdict.reason });
-      if (cleanVerdict.verdict === 'REVIEW') report.reviews.push({ surface: surface.id, view: view.id, route: '(clean pass)', reason: cleanVerdict.reason });
+      if (cleanVerdict.verdict === 'REVIEW') report.reviews.push({ surface: surface.id, view: view.id, route: '(clean pass)', reason: cleanVerdict.reason, suppressed_verdict: cleanVerdict.suppressed_verdict || null, suppressed_reason: cleanVerdict.suppressed_reason || null });
 
       // THE ROUTES THIS VIEW OWNS. A route requested only while the surface was
       // booting belongs to the default view and is probed there; a view is probed
@@ -1105,23 +1214,11 @@ surfaceLoop: for (const surface of SURFACES) {
         const changed = probeNorm !== cleanNorm;
         const delta = changed ? firstDelta(cleanNorm, probeNorm) : '';
         const attribution = attribute(target, cleanLoaded, loaded);
-        let verdict = classify(loaded, attribution);
-        if (view.click && (!cleanLoaded.boot_settled || !loaded.boot_settled)) {
-          // The boot phase was still asking when this view was opened, so a
-          // route recorded as the view's own may be the page's. Nothing may be
-          // reported as a defect of the product on that evidence.
-          verdict = {
-            verdict: 'REVIEW',
-            reason: 'the boot phase had not settled when this view was opened (still asking: ' + cap((cleanLoaded.boot_open || []).join(', ') || 'nothing recorded', 160) + '), so its own routes cannot be told apart from the surface boot',
-          };
-        }
-        if (loaded.activation && !loaded.activation.ok) {
-          // The render that was compared is not the view under test, so it is
-          // reported rather than passed or failed on the product's behalf.
-          verdict = { verdict: 'REVIEW', reason: 'the view could not be re-opened in this probe, so this render is not the view under test: ' + cap(loaded.activation.reason, 160) };
-        }
+        let verdict = bootGuard(classify(loaded, attribution), view, cleanLoaded, loaded);
+        verdict = activationGuard(verdict, loaded);
         const row = {
           route: target, verdict: verdict.verdict, reason: verdict.reason,
+          suppressed_verdict: verdict.suppressed_verdict || null, suppressed_reason: verdict.suppressed_reason || null,
           attribution: attribution,
           changed_vs_clean: changed, delta: cap(delta, 300),
           body_length: loaded.bodyLength, sample: cap(loaded.sample, 220),
@@ -1140,7 +1237,7 @@ surfaceLoop: for (const surface of SURFACES) {
         }
         viewEntry.probed.push(row);
         if (verdict.verdict === 'DEFECT') report.defects.push({ surface: surface.id, view: view.id, route: target, reason: verdict.reason });
-        if (verdict.verdict === 'REVIEW') report.reviews.push({ surface: surface.id, view: view.id, route: target, reason: verdict.reason });
+        if (verdict.verdict === 'REVIEW') report.reviews.push({ surface: surface.id, view: view.id, route: target, reason: verdict.reason, suppressed_verdict: verdict.suppressed_verdict || null, suppressed_reason: verdict.suppressed_reason || null });
         console.log('PROBE ' + surface.id + ' ' + view.id + ' ' + target + ' ' + verdict.verdict + ' ' + cap(verdict.reason, 140));
       }
       await clearRoute();
@@ -1170,25 +1267,7 @@ const allViews = report.surfaces.reduce((list, s) => list.concat(s.views || []),
 const totalProbes = allViews.reduce((n, v) => n + (v.probed ? v.probed.length : 0), 0);
 const allRows = allViews.reduce((rows, v) => rows.concat(v.probed || []), []);
 report.total_probes = totalProbes;
-report.controls = {
-  probes: totalProbes,
-  probes_with_bound_region: allRows.filter((r) => r.attribution.matched_regions.length > 0).length,
-  region_reader_errors: regionReaderErrors.length,
-  probes_established: allRows.filter((r) => r.attribution.established).length,
-  probes_route_named: allRows.filter((r) => r.attribution.route_named_in_broken_only).length,
-  probes_failure_near_route: allRows.filter((r) => r.attribution.failure_near_route).length,
-  probes_ok: allRows.filter((r) => r.verdict === 'OK').length,
-  probes_review: allRows.filter((r) => r.verdict === 'REVIEW').length,
-  probes_defect: allRows.filter((r) => r.verdict === 'DEFECT').length,
-  probes_same_text_defect: allRows.filter((r) => r.attribution.verdict_hint === 'DEFECT').length,
-  views_total: allViews.length,
-  views_reachable: allViews.filter((v) => v.reachable).length,
-  views_unreachable: allViews.filter((v) => !v.reachable).length,
-  views_without_own_requests: allViews.filter((v) => v.no_own_requests).length,
-  views_unsettled: allViews.filter((v) => v.clean && !v.clean.settled).length,
-  views_with_placeholders: allViews.filter((v) => v.clean && v.clean.placeholders > 0).length,
-  streams_exempted: streamPaths.size,
-};
+report.controls = buildControls(allRows, allViews, regionReaderErrors.length, streamPaths.size);
 
 report.views = {
   total: allViews.length,
@@ -1259,7 +1338,9 @@ md.push('');
 md.push('## Controls');
 md.push('');
 md.push('- Probes with a region bound to the dead route: ' + report.controls.probes_with_bound_region + ' of ' + totalProbes);
-md.push('- Probes where attribution was established: ' + report.controls.probes_established);
+md.push('- Probes where attribution was established: ' + report.controls.probes_established + ' (honoured by the verdict ' + report.controls.probes_established_honoured + ', overridden ' + report.controls.probes_established_overridden + ')');
+md.push('- Probes whose verdict a rule replaced: ' + report.controls.probes_boot_overridden + ' (of which a DEFECT: ' + report.controls.probes_boot_overridden_defect + ')');
+md.push('- Probes where the whole page named the dead route outside the view scope: ' + report.controls.probes_route_named_in_body);
 md.push('- Probes where the body named the dead route: ' + report.controls.probes_route_named);
 md.push('- Probes where a failure word the broken render added sits beside the dead route: ' + report.controls.probes_failure_near_route);
 md.push('- OK / review / defect: ' + report.controls.probes_ok + ' / ' + report.controls.probes_review + ' / ' + report.controls.probes_defect);
@@ -1300,6 +1381,15 @@ if (report.defects.length) {
   md.push('## Defects');
   md.push('');
   for (const d of report.defects) md.push('- ' + code(d.surface) + ' ' + code(d.view || 'default') + ' with ' + code(d.route) + ' dead - ' + cap(d.reason, 300));
+  md.push('');
+}
+const suppressedDefects = report.reviews.filter((r) => r.suppressed_verdict === 'DEFECT');
+if (suppressedDefects.length) {
+  md.push('## Reviews that replaced a defect');
+  md.push('');
+  md.push('A rule refused to report these as defects of the product. The verdict it replaced is recorded so a reader can disagree with it.');
+  md.push('');
+  for (const r of suppressedDefects) md.push('- ' + code(r.surface) + ' ' + code(r.view || 'default') + ' with ' + code(r.route) + ' dead - would have been DEFECT: ' + cap(r.suppressed_reason || 'no reason recorded', 300));
   md.push('');
 }
 if (report.reviews.length) {
@@ -1343,6 +1433,11 @@ md.push('state and called a defect in another; the window is now taken around ea
 md.push('render added. A panel hidden in the view under test is recorded instead of judged, and a view that');
 md.push('asks for nothing of its own is probed against the routes its render was built from. No');
 md.push('attribution rule was relaxed: rule 3 is tighter than it was.');
+md.push('');
+md.push('v10 stops the boot and activation rules from erasing the verdict they replace. On one tree the boot rule fired on');
+md.push('/api/workshop/processes in one run and on /api/thinking in the next, and in both it overwrote a reading the instrument');
+md.push('had already measured; the replaced verdict is now recorded on the row, on the review and in the controls, and the message');
+md.push('names the load that was unsettled and the requests that were actually blocking rather than an exempt stream.');
 md.push('');
 fs.writeFileSync(DOC, md.join('\n') + '\n');
 

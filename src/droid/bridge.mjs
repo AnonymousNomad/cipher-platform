@@ -92,7 +92,24 @@ export function getDroidState() {
 //   single click  -> open the small chat bubble (the droid posts 'bubble')
 //   double click  -> open the full Glacier Ocean control deck ('deck')
 //   drag          -> the overlay moves itself and posts its new position
+// The droid's action vocabulary. MEASURED 2026-12-05: the route accepted ANY
+// action, defaulted a missing one to the literal string 'unknown', recorded
+// it, published it and answered 200 { ok: true } - so an action the daemon
+// does not understand was reported as one that had happened.
+export const DROID_ACTIONS = Object.freeze(['move', 'deck', 'bubble', 'mic_on', 'mic_off', 'pause']);
+
 export function recordDroidAction(action, detail = null) {
+  if (typeof action !== 'string' || !action) {
+    const error = new Error('DROID_ACTION_REQUIRED');
+    error.code = 'DROID_ACTION_REQUIRED';
+    throw error;
+  }
+  if (!DROID_ACTIONS.includes(action)) {
+    const error = new Error('DROID_ACTION_UNKNOWN');
+    error.code = 'DROID_ACTION_UNKNOWN';
+    error.action = action;
+    throw error;
+  }
   const entry = {
     schema: 'cipher-droid-action/1',
     action,

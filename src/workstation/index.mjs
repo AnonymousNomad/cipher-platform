@@ -222,7 +222,13 @@ const REGISTRY = {
     class: 1,
   },
   godot_presets: {
-    fn: (a) => ({ ok: true, result: { presets: godot.listPresets(a?.project) } }),
+    fn: (a) => {
+      try {
+        return { ok: true, result: { presets: godot.listPresets(a?.project) } };
+      } catch (error) {
+        return { ok: false, error: error?.code || 'PATH_REFUSED' };
+      }
+    },
     desc: 'List the export presets a Godot project declares',
     class: 0,
   },

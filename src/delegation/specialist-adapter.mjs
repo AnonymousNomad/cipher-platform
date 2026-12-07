@@ -296,6 +296,23 @@ export async function ownedRoutes({ platform_tier = null } = {}) {
     }));
 }
 
+/**
+ * THE COUNTERPART RESOLVER, OWNED BY THE ROUTE LAYER.
+ *
+ * A delegation receipt names the counterpart from here, never from a string
+ * written into the receipt. Both the cloud route module and the local route
+ * module resolve through this ONE function: a second copy would be a drift
+ * waiting to be discovered, and only one of the copies would be the truth.
+ */
+export async function resolveOwnedRoute({ tier = null, specialist: specialistId = null } = {}) {
+  if (specialistId) {
+    const state = await routeState(specialistId);
+    return state && state.available ? state : null;
+  }
+  const owned = await ownedRoutes({ platform_tier: tier || null });
+  return owned.find((route) => route.available) || null;
+}
+
 export async function status() {
   const externalStatus = external.status();
   const dshStatus = dsh.status();

@@ -5,18 +5,26 @@
 // about it, and what may it do.
 //
 // HONESTY RULES BAKED IN HERE:
+//   * the honesty block is DERIVED from the recorded receipts, never a fixed
+//     sentence: a real provider that answered says so, and a cost that was
+//     not measured says NOT_REPORTED;
 //   * a hosted identifier is UNVERIFIED until a credential path exists;
 //   * a role is a HYPOTHESIS until our own instrument scores it;
 //   * a model that has never run says NOT RUN;
-//   * the provider is the deterministic FIXTURE until a real path is
-//     authorised, and the projection says FIXTURE rather than a vendor name;
 //   * absence is stated. An empty receipt list is NONE, not a success.
 
+import path from 'node:path';
 import { modelRegistryView, MODEL_ROLE_TABLE } from '../harness/model-adapters.mjs';
 import { DEFAULT_POLICY_BY_CLASS, HARNESS_SCHEMA } from '../harness/schema.mjs';
+import { CIPHER_HOME } from '../config.mjs';
 import { CLOUD_ROUTES } from './contract.mjs';
+import { cloudProviderSlots, credentialState, resolveBaseUrl, egressFor } from './providers.mjs';
+import { readProviderState } from './state.mjs';
 
 export const CLOUD_STATE_SCHEMA = 'cipher-cloud-state/1';
+
+const DEFAULT_STATE_FILE = process.env.CIPHER_CLOUD_PROVIDER_STATE
+  || path.join(CIPHER_HOME, 'state', 'cloud', 'providers.json');
 
 export function missionRouteState() {
   const route = CLOUD_ROUTES.find((r) => r.id === 'cloud-mission');
@@ -44,7 +52,75 @@ export function projectReceipts(receipts = []) {
   }));
 }
 
-export function projectCloudState({ routes = [], receipts = [], mission = null, now = () => new Date().toISOString() } = {}) {
+// EVERY SLOT, WITH WHAT THE OPERATOR DECIDED AND WHAT IS PRESENT.
+// A key appears as PRESENCE ONLY; the projection has no field that could
+// carry a value.
+export function projectProviders(stateFile = DEFAULT_STATE_FILE, env = process.env) {
+  const state = readProviderState(stateFile);
+  return cloudProviderSlots().map((slot) => {
+    const entry = state.slots[slot.id] || { enabled: false, enabled_by: null, enabled_at: null, ceiling: { tokens: null, cost: null, unit: slot.billing_unit } };
+    const base = resolveBaseUrl(slot, env);
+    return {
+      id: slot.id,
+      display_name: slot.display_name,
+      base_url: base,
+      egress: egressFor(base),
+      billing_unit: slot.billing_unit,
+      metered: slot.metered,
+      terms: slot.terms,
+      enabled: entry.enabled === true,
+      enabled_by: entry.enabled_by || null,
+      enabled_at: entry.enabled_at || null,
+      ceiling: entry.ceiling,
+      credential: credentialState(slot, env),
+    };
+  });
+}
+
+// THE LATEST DISCOVERY PER PROVIDER. A catalogue is a reading taken at a
+// time, not a permanent fact, so the time travels with it.
+export function projectDiscovery(receipts = []) {
+  const latest = new Map();
+  for (const receipt of Array.isArray(receipts) ? receipts : []) {
+    if (receipt && receipt.kind === 'discovery' && receipt.provider) latest.set(receipt.provider, receipt);
+  }
+  return [...latest.values()].map((receipt) => ({
+    provider: receipt.provider,
+    models: Array.isArray(receipt.models) ? receipt.models : [],
+    count: receipt.count || 0,
+    state: receipt.state || null,
+    at: receipt.at || null,
+    egress: receipt.egress || null,
+  }));
+}
+
+// THE HONESTY BLOCK, DERIVED FROM WHAT WAS RECORDED.
+export function deriveHonesty(receipts = []) {
+  const missions = (Array.isArray(receipts) ? receipts : []).filter((record) => record && record.kind === 'mission');
+  const last = missions.length ? missions[missions.length - 1] : null;
+  const real = missions.some((record) => record.real_model_gate === 'RUN');
+  const egress = missions.some((record) => record.network_egress && record.network_egress !== 'NONE') ? 'DECLARED' : 'NONE';
+  let credits = 0;
+  let unreported = false;
+  for (const record of missions) {
+    if (typeof record.credits_spent === 'number') credits += record.credits_spent;
+    else if (record.cost_state === 'NOT_REPORTED') unreported = true;
+  }
+  return {
+    provider: last && last.provider ? last.provider : 'FIXTURE',
+    model_result: last && last.model_result ? last.model_result : 'NOT_A_MODEL_RESULT',
+    real_model_gate: real ? 'RUN' : 'NOT_RUN',
+    network_egress: egress,
+    credits_spent: credits,
+    cost_state: unreported ? 'NOT_REPORTED' : (credits > 0 ? 'MEASURED' : 'NONE_SPENT'),
+    hosted_api_ids: 'UNVERIFIED',
+    note: real
+      ? 'A real provider answered on this tier. Every reading above is derived from the recorded receipts, not from a fixed sentence.'
+      : 'The cloud tier is bound to a deterministic fixture provider. No model was loaded, no provider was contacted, nothing left this machine and no credits were spent.',
+  };
+}
+
+export function projectCloudState({ routes = [], receipts = [], mission = null, stateFile = DEFAULT_STATE_FILE, env = process.env, now = () => new Date().toISOString() } = {}) {
   const models = modelRegistryView();
   const cloudModels = models.filter((m) => m.tier === 'cloud');
   const localModels = models.filter((m) => m.tier === 'local');
@@ -52,15 +128,9 @@ export function projectCloudState({ routes = [], receipts = [], mission = null, 
     schema: CLOUD_STATE_SCHEMA,
     at: now(),
     product: { platform: 'CIPHER', surface: 'CLOUD', harness_schema: HARNESS_SCHEMA },
-    honesty: {
-      provider: 'FIXTURE',
-      model_result: 'NOT_A_MODEL_RESULT',
-      real_model_gate: 'NOT_RUN',
-      network_egress: 'NONE',
-      credits_spent: 0,
-      hosted_api_ids: 'UNVERIFIED',
-      note: 'The cloud tier is bound to a deterministic fixture provider. No model was loaded, no provider was contacted, nothing left this machine and no credits were spent.',
-    },
+    honesty: deriveHonesty(receipts),
+    providers: projectProviders(stateFile, env),
+    discovery: projectDiscovery(receipts),
     models: models.map((m) => ({
       id: m.id,
       tier: m.tier,

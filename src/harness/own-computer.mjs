@@ -100,6 +100,28 @@ function scopeFor(source, { root, paths }) {
   return { selector: 'conversation' };
 }
 
+// THE DIFF IS BOUNDED. MEASURED 2026-12-05: src/workstation/v0/git.mjs diff() runs
+// `git -C repo diff` with a 20 s timeout and NO byte cap, and returns the whole stdout.
+// The kernel projects this contract on EVERY step of a mission, so an unbounded diff is a
+// per-step cost in memory and in anything that records the projection. The cap is on
+// characters, and a truncated diff reports the original length and the cap - a silent cut
+// would be a projection that lied about what the bus returned.
+export const OWN_COMPUTER_DIFF_CAP = 8000;
+
+function boundDiff(result) {
+  if (!result || typeof result !== 'object') return result;
+  const text = typeof result.diff === 'string' ? result.diff : null;
+  if (text === null) return result;
+  const over = text.length > OWN_COMPUTER_DIFF_CAP;
+  return {
+    ...result,
+    diff: over ? text.slice(0, OWN_COMPUTER_DIFF_CAP) : text,
+    truncated: over,
+    chars: text.length,
+    cap: OWN_COMPUTER_DIFF_CAP,
+  };
+}
+
 export function buildOwnComputerContract({ scope = {}, grant = null, now = () => new Date().toISOString() } = {}) {
   const root = scope.root ? String(scope.root) : null;
   const paths = Array.isArray(scope.paths) ? scope.paths.map((p) => String(p)) : [];
@@ -172,7 +194,7 @@ export function buildOwnComputerFetchers({ bus, roots = [], repo = null, namedFi
       const diff = await call('git_diff', diffArgs);
       calls.push({ capability: 'git_diff', args: diffArgs, ok: diff.ok, error: diff.error || null, gate: diff.gate });
       return entry('git_status', statusArgs, calls, {
-        result: { status: status.ok ? status.result : null, diff: diff.ok ? diff.result : null },
+        result: { status: status.ok ? status.result : null, diff: diff.ok ? boundDiff(diff.result) : null },
         error: status.ok ? null : status.error,
       });
     },

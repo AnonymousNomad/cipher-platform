@@ -1,0 +1,149 @@
+// THE REAL CLOUD MODEL PROVIDER - a hosted model driving the harness seam.
+//
+// The seam's provider contract is small: next() returns either one tool
+// request or a final answer. This module is the bridge between that contract
+// and an OpenAI-compatible chat endpoint, and it is where the metered
+// accounting happens.
+//
+// WHAT IT REFUSES:
+//   * a call the ceiling will not allow - checked BEFORE the request;
+//   * a transport refusal - the mission fails with the provider's own code;
+//   * a tool call whose arguments are not JSON - never executed;
+//   * the machine's context payload - only source ids and kinds travel.
+//
+// Every refusal stops the mission and names itself, because a provider that
+// quietly returned "done" would turn a ceiling breach into a success.
+
+export const CLOUD_MODEL_PROVIDER_SCHEMA = 'cipher-cloud-model-provider/1';
+
+// A CAPABILITY THAT DECLARES ITS OWN ARGUMENTS IS OFFERED WITH THEM. A
+// model that cannot see what a capability needs will call it wrong, so a tool
+// entry may carry the description and the argument schema it owns; a tool that
+// declares neither keeps the generic shape this module always produced.
+function toolSchemas(tools) {
+  return (Array.isArray(tools) ? tools : []).map((tool) => ({
+    type: 'function',
+    function: {
+      name: tool.id,
+      description: typeof tool.description === 'string' && tool.description.trim()
+        ? tool.description
+        : tool.capability_class + ' capability, ' + tool.execution + ' execution, egress ' + tool.egress,
+      parameters: tool.parameters && typeof tool.parameters === 'object'
+        ? tool.parameters
+        : { type: 'object', properties: {}, additionalProperties: true },
+    },
+  }));
+}
+
+// THE MACHINE DOES NOT TRAVEL. A projection carries each source's payload,
+// which on a local run can be this machine's workspace, git, processes and
+// resources. A hosted model receives the SHAPE of the context and nothing
+// else: which sources were granted, which were omitted, and what failed.
+function contextSummary(projection) {
+  if (!projection || typeof projection !== 'object') return { schema: null, sources: [], omitted: [] };
+  return {
+    schema: projection.schema || null,
+    sources: (Array.isArray(projection.sources) ? projection.sources : []).map((source) => ({
+      id: source.id,
+      kind: source.kind,
+      granted: Boolean(source.grant && source.grant.approved_by),
+      error: source.error || null,
+    })),
+    omitted: Array.isArray(projection.omitted) ? projection.omitted : [],
+  };
+}
+
+export function createCloudModelProvider({ slot, model, transport, meter, tools = [], now = () => new Date().toISOString() } = {}) {
+  if (!slot || !slot.id) throw new Error('CLOUD_SLOT_REQUIRED');
+  if (!model) throw new Error('CLOUD_MODEL_REQUIRED');
+  if (!transport) throw new Error('CLOUD_TRANSPORT_REQUIRED');
+  if (!meter) throw new Error('CLOUD_METER_REQUIRED');
+
+  const schemas = toolSchemas(tools);
+  const transcript = [];
+  let pending = null;
+  const state = { refusal: null };
+
+  const system = [
+    'You are a cloud model driving the Cipher harness seam for one bounded mission.',
+    'Call one tool per turn, or answer with final text when the mission is complete.',
+    'Never claim an action or a result you did not perform.',
+    'End with the evidence you actually observed.',
+  ].join(' ');
+
+  function spend() {
+    const reading = meter.state();
+    return {
+      credits_spent: reading.cost.state === 'MEASURED' ? reading.cost.value : null,
+      state: reading.cost.state,
+      unit: reading.cost.unit,
+      reason: reading.cost.reason || null,
+      tokens: reading.tokens,
+      calls: reading.calls,
+    };
+  }
+
+  function refuse(error, detail = null) {
+    state.refusal = { error, detail, at: now() };
+    return { done: true, text: null };
+  }
+
+  async function next({ projection, step, mission, last } = {}) {
+    if (state.refusal) return { done: true, text: null };
+    const verdict = meter.checkBeforeCall();
+    if (!verdict.ok) return refuse(verdict.error, verdict.detail);
+
+    // THE TOOL RESULT THE MODEL ASKED FOR. Without this the second round
+    // would be blind and the final text ungrounded.
+    if (pending && last) {
+      transcript.push({
+        role: 'assistant',
+        content: pending.text || '',
+        tool_calls: [{ id: pending.id, type: 'function', function: { name: pending.name, arguments: pending.args } }],
+      });
+      transcript.push({
+        role: 'tool',
+        tool_call_id: pending.id,
+        name: pending.name,
+        content: JSON.stringify(last.ok ? last.result : { error: last.error || 'TOOL_FAILED' }),
+      });
+      pending = null;
+    }
+
+    const user = JSON.stringify({
+      objective: mission && mission.goal ? mission.goal : null,
+      acceptance_criteria: mission && Array.isArray(mission.acceptance) ? mission.acceptance : [],
+      step,
+      context: contextSummary(projection),
+    });
+
+    const result = await transport.chat({
+      model,
+      messages: [{ role: 'system', content: system }, { role: 'user', content: user }, ...transcript],
+      tools: schemas,
+    });
+    if (!result.ok) return refuse(result.error, result.detail || null);
+    meter.record(result.usage);
+
+    if (result.tool_calls && result.tool_calls.length) {
+      const call = result.tool_calls[0];
+      if (call.arguments_error) return refuse('TOOL_ARGUMENTS_NOT_JSON', call.name || null);
+      if (!call.name) return refuse('TOOL_CALL_WITHOUT_NAME', null);
+      pending = { id: call.id || 'call-' + step, name: call.name, args: JSON.stringify(call.arguments || {}), text: result.text };
+      return { tool: call.name, args: call.arguments || {} };
+    }
+    return { done: true, text: result.text };
+  }
+
+  return {
+    schema: CLOUD_MODEL_PROVIDER_SCHEMA,
+    id: 'cloud:' + slot.id,
+    real_model: true,
+    model_result: 'REAL_MODEL_RESULT',
+    egress: transport.egress(),
+    executing_identity: () => model,
+    spend,
+    get refusal() { return state.refusal; },
+    next,
+  };
+}

@@ -9,6 +9,7 @@ import {
   replayRun,
   modelRegistryView,
   enforceStructuralPatches,
+  sha256Json,
 } from '../src/harness/index.mjs';
 
 const READ_TOOL = {
@@ -49,7 +50,7 @@ test('an ungoverned network class is refused before the binding is reached', asy
   assert.equal(reached, 0, 'the binding must never be reached for an ungoverned network class');
 });
 
-test('an ASK class refuses locally until an explicit approval arrives', async () => {
+test('an ASK class refuses locally until a BOUND approval arrives', async () => {
   const regs = new Registries();
   let reached = 0;
   regs.register('tool', { id: 'file_write', capability_class: 'write-file', execution: 'local', binding: { kind: 'internal', name: 'file_write' }, egress: 'none' });
@@ -59,7 +60,15 @@ test('an ASK class refuses locally until an explicit approval arrives', async ()
   assert.equal(refused.ok, false);
   assert.equal(refused.error, 'APPROVAL_REQUIRED');
   assert.equal(reached, 0);
-  const approved = await kernel.invokeTool('file_write', { path: 'a.txt' }, { approval: { by: 'operator', scope: 'single-call' } });
+  // D1 (2026-12-05): an approval is BOUND to the tool and to the arguments it
+  // authorises, so an unbound { by } no longer satisfies an ASK class. The laws
+  // are in tests/harness-bound-approval-contract.test.mjs.
+  const args = { path: 'a.txt' };
+  const unbound = await kernel.invokeTool('file_write', args, { approval: { by: 'operator', scope: 'single-call' } });
+  assert.equal(unbound.ok, false, 'an unbound approval must not authorise the write');
+  assert.equal(unbound.error, 'APPROVAL_SCOPE_MISMATCH');
+  assert.equal(reached, 0);
+  const approved = await kernel.invokeTool('file_write', args, { approval: { by: 'operator', pending_id: 'p_1', tool_id: 'file_write', args_sha256: sha256Json(args) } });
   assert.equal(approved.ok, true);
   assert.equal(reached, 1);
 });

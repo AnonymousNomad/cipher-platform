@@ -11,7 +11,7 @@
 
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { unwrapBusResult } from './own-computer.mjs';
+import { unwrapBusResult, gateRefusal } from './own-computer.mjs';
 
 export const WRITE_PATH_SCHEMA = 'cipher-harness-write-path/1';
 
@@ -42,9 +42,17 @@ export function createScopedWritePath({ bus, roots = [], checkpointRoot = null, 
     return { ok: true, scope: { paths: [target], roots: rootList, test: { argv: test.argv.map(String), cwd, timeoutMs: test.timeoutMs || 120000 } } };
   }
 
+  // EVERY BUS CALL KEEPS THE GATE'S OWN VERDICT. The bus already knows whether the
+  // Assignment gate or Authority refused, and why; a code alone loses that.
+  const call = async (approved, name, args) => {
+    const envelope = approved ? await bus.invokeOperatorApproved(name, args) : await bus.invoke(name, args);
+    const out = unwrapBusResult(envelope);
+    return { ok: out.ok, result: out.result, error: out.error, gate: gateRefusal(envelope) };
+  };
+
   const hashOf = async (roots, target) => {
-    const r = unwrapBusResult(await bus.invoke('fs_hash', { roots, path: target }));
-    return r.ok && r.result ? r.result : { ok: false, error: r.error || 'HASH_FAILED' };
+    const out = await call(false, 'fs_hash', { roots, path: target });
+    return out.ok && out.result ? Object.assign({}, out.result, { gate: out.gate }) : { ok: false, error: out.error || 'HASH_FAILED', gate: out.gate };
   };
 
   // THE WRITE. Checkpoint, write, hash, test, receipt.
@@ -55,29 +63,33 @@ export function createScopedWritePath({ bus, roots = [], checkpointRoot = null, 
     const roots = scoped.roots || rootList;
 
     const beforeHash = await hashOf(roots, target);
+    // A GATE REFUSAL IS NOT A MISSING FILE. hashOf answers { ok:false, error, gate }
+    // when the bus refused the call; reporting that as TARGET_NOT_FOUND would tell
+    // the operator the file is absent when the truth is that a gate refused it.
+    if (beforeHash.ok === false) return { ok: false, state: 'REFUSED', error: beforeHash.error || 'HASH_FAILED', gate: beforeHash.gate || null, target };
     if (!beforeHash.exists) return { ok: false, state: 'REFUSED', error: 'TARGET_NOT_FOUND', target };
-    const read = unwrapBusResult(await bus.invoke('fs_read', { roots, path: target, maxBytes: 4000000 }));
-    if (!read.ok) return { ok: false, state: 'REFUSED', error: 'TARGET_READ_FAILED', detail: read.error || null };
+    const read = await call(false, 'fs_read', { roots, path: target, maxBytes: 4000000 });
+    if (!read.ok) return { ok: false, state: 'REFUSED', error: 'TARGET_READ_FAILED', detail: read.error || null, gate: read.gate };
     const priorText = read.result.text;
     const priorSha = read.result.sha256 || sha256(priorText);
 
     // THE CHECKPOINT COMES FIRST. Without it there is nothing to restore.
     const checkpointId = 'checkpoint-' + crypto.randomUUID();
     const checkpointPath = path.join(checkpoints, checkpointId + '.bak');
-    const cp = unwrapBusResult(await bus.invokeOperatorApproved('fs_write', { roots: [checkpoints], path: checkpointPath, text: priorText }));
-    if (!cp.ok) return { ok: false, state: 'CHECKPOINT_FAILED', error: 'CHECKPOINT_FAILED', detail: cp.error || null };
+    const cp = await call(true, 'fs_write', { roots: [checkpoints], path: checkpointPath, text: priorText });
+    if (!cp.ok) return { ok: false, state: 'CHECKPOINT_FAILED', error: 'CHECKPOINT_FAILED', detail: cp.error || null, gate: cp.gate };
 
-    const write = unwrapBusResult(await bus.invokeOperatorApproved('fs_write', { roots, path: target, text: String(text) }));
+    const write = await call(true, 'fs_write', { roots, path: target, text: String(text) });
     if (!write.ok) {
-      return { ok: false, state: 'WRITE_FAILED', error: 'WRITE_FAILED', detail: write.error || null, checkpoint: { id: checkpointId, path: checkpointPath }, files_written: [], checkpoint_files_written: [checkpointPath] };
+      return { ok: false, state: 'WRITE_FAILED', error: 'WRITE_FAILED', detail: write.error || null, gate: write.gate, checkpoint: { id: checkpointId, path: checkpointPath }, files_written: [], checkpoint_files_written: [checkpointPath] };
     }
 
     const afterHash = await hashOf(roots, target);
 
     // THE NAMED TEST RUNS AFTER THE WRITE.
-    const testRun = unwrapBusResult(await bus.invokeOperatorApproved('terminal_execute', {
+    const testRun = await call(true, 'terminal_execute', {
       env: 'windows', argv: scoped.test.argv, cwd: scoped.test.cwd, timeoutMs: scoped.test.timeoutMs || 120000,
-    }));
+    });
     const exitCode = testRun.ok && testRun.result && typeof testRun.result.code === 'number' ? testRun.result.code : null;
     const passed = exitCode === 0;
     const output = testRun.ok && testRun.result ? String(testRun.result.stdout || '') + String(testRun.result.stderr || '') : '';
@@ -97,6 +109,9 @@ export function createScopedWritePath({ bus, roots = [], checkpointRoot = null, 
       test: { argv: scoped.test.argv, cwd: scoped.test.cwd, exit_code: exitCode, ok: passed, output_tail: output.slice(-2000) },
       restore: { available: true, checkpoint_path: checkpointPath, method: 'WRITE_PRIOR_BYTES' },
       approval: { by: approval.by },
+      // THE GATE VERDICT TRAVELS WITH THE RECEIPT TOO, so a successful write can still
+      // answer who acted and on which project. Null means nothing refused.
+      gate: write.gate,
     };
   }
 
@@ -105,10 +120,10 @@ export function createScopedWritePath({ bus, roots = [], checkpointRoot = null, 
   async function restore({ receipt, approval = null } = {}) {
     if (!receipt || !receipt.checkpoint || !receipt.checkpoint.path) return { ok: false, error: 'CHECKPOINT_REQUIRED' };
     if (!approval || !approval.by) return { ok: false, error: 'APPROVAL_REQUIRED' };
-    const cp = unwrapBusResult(await bus.invoke('fs_read', { roots: [checkpoints], path: receipt.checkpoint.path, maxBytes: 4000000 }));
-    if (!cp.ok) return { ok: false, error: 'CHECKPOINT_READ_FAILED', detail: cp.error || null };
-    const write = unwrapBusResult(await bus.invokeOperatorApproved('fs_write', { roots: receipt.target.roots, path: receipt.target.path, text: cp.result.text }));
-    if (!write.ok) return { ok: false, error: 'RESTORE_WRITE_FAILED', detail: write.error || null };
+    const cp = await call(false, 'fs_read', { roots: [checkpoints], path: receipt.checkpoint.path, maxBytes: 4000000 });
+    if (!cp.ok) return { ok: false, error: 'CHECKPOINT_READ_FAILED', detail: cp.error || null, gate: cp.gate };
+    const write = await call(true, 'fs_write', { roots: receipt.target.roots, path: receipt.target.path, text: cp.result.text });
+    if (!write.ok) return { ok: false, error: 'RESTORE_WRITE_FAILED', detail: write.error || null, gate: write.gate };
     const after = await hashOf(receipt.target.roots, receipt.target.path);
     return {
       ok: true,

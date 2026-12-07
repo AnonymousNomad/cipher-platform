@@ -1,9 +1,9 @@
-# Cipher fault-injection walkthrough - 2026-12-05T11:28:54.062Z
+# Cipher fault-injection walkthrough - 2026-12-05T19:02:43.309Z
 
 - Verdict: **PASS_WITH_REVIEWS**
-- Defects: 0; reviews: 121; probes: 237
+- Defects: 0; reviews: 112; probes: 238
 - Coverage: all surfaces
-- Isolated daemon on port 8799; scratch home `L:\CipherScratch\fault-injection-2026-12-05T11-28-53-044Z`
+- Isolated daemon on port 8799; scratch home `L:\CipherScratch\fault-injection-2026-12-05T19-02-42-363Z`
 - Injected HttpAccess with a fixture token: no token file created, read or written
 - External origins: 0; production 8741/8788 never contacted
 - Each surface was reloaded once per /api/ route it actually reads, with that route aborted.
@@ -30,55 +30,56 @@ An unsettled load, or one still showing `READING /api/...` placeholders, is repo
 
 ## Controls
 
-- Probes with a region bound to the dead route: 26 of 237
-- Probes where attribution was established: 118
-- Probes where the body named the dead route: 94
-- Probes where a failure word the broken render added sits beside the dead route: 115
-- OK / review / defect: 116 / 121 / 0
+- Probes with a region bound to the dead route: 26 of 238
+- Probes where attribution was established: 126 (honoured by the verdict 126, overridden 0)
+- Probes where the whole page named the dead route outside the view scope: 188
+- Probes where the body named the dead route: 102
+- Probes where a failure word the broken render added sits beside the dead route: 123
+- OK / review / defect: 126 / 112 / 0
 - Views whose clean pass never settled: 0
 - Views whose clean pass kept placeholders: 0
 
 | Surface | View | Reachable | Own sources | Probed | Over cap | Clean pass | Settle | Placeholders |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `deck` | `default` | yes | 19 (own) | 19 | 0 | OK | quiet 1655 ms | 0 |
-| `deck` | `section:home` | yes | 9 (own) | 9 | 0 | OK | quiet 9361 ms | 0 |
-| `deck` | `section:body` | yes | 2 (own) | 2 | 0 | OK | quiet 6802 ms | 0 |
-| `deck` | `section:mind` | yes | 1 (own) | 1 | 0 | OK | quiet 3215 ms | 0 |
-| `deck` | `section:hands` | yes | 1 (own) | 1 | 0 | OK | quiet 3035 ms | 0 |
-| `deck` | `section:missions` | yes | 4 (own) | 4 | 0 | OK | quiet 3115 ms | 0 |
-| `deck` | `section:memory` | yes | 3 (own) | 3 | 0 | OK | quiet 3335 ms | 0 |
-| `deck` | `section:shield` | yes | 1 (own) | 1 | 0 | OK | quiet 3036 ms | 0 |
-| `deck` | `section:games` | yes | 19 (boot) | 19 | 0 | OK | quiet 2936 ms | 0 |
-| `deck` | `section:settings` | yes | 4 (own) | 4 | 0 | OK | quiet 4050 ms | 0 |
-| `deck` | `panel:workbench` | yes | 9 (own) | 9 | 0 | OK | quiet 3500 ms | 0 |
-| `deck` | `panel:projects` | yes | 1 (own) | 1 | 0 | OK | quiet 3130 ms | 0 |
-| `deck` | `panel:suggestions` | yes | 1 (own) | 1 | 0 | OK | quiet 3117 ms | 0 |
-| `deck` | `panel:assessment` | yes | 1 (own) | 1 | 0 | OK | quiet 3225 ms | 0 |
-| `deck` | `panel:model` | yes | 1 (own) | 1 | 0 | OK | quiet 3069 ms | 0 |
-| `deck` | `panel:cyber` | yes | 1 (own) | 1 | 0 | OK | quiet 3384 ms | 0 |
+| `deck` | `default` | yes | 19 (own) | 19 | 0 | OK | quiet 1679 ms | 0 |
+| `deck` | `section:home` | yes | 9 (own) | 9 | 0 | OK | quiet 5864 ms | 0 |
+| `deck` | `section:body` | yes | 2 (own) | 2 | 0 | OK | quiet 6489 ms | 0 |
+| `deck` | `section:mind` | yes | 1 (own) | 1 | 0 | OK | quiet 3134 ms | 0 |
+| `deck` | `section:hands` | yes | 1 (own) | 1 | 0 | OK | quiet 3142 ms | 0 |
+| `deck` | `section:missions` | yes | 4 (own) | 4 | 0 | OK | quiet 3123 ms | 0 |
+| `deck` | `section:memory` | yes | 3 (own) | 3 | 0 | OK | quiet 3079 ms | 0 |
+| `deck` | `section:shield` | yes | 1 (own) | 1 | 0 | OK | quiet 3073 ms | 0 |
+| `deck` | `section:games` | yes | 19 (boot) | 19 | 0 | OK | quiet 2922 ms | 0 |
+| `deck` | `section:settings` | yes | 4 (own) | 4 | 0 | OK | quiet 4611 ms | 0 |
+| `deck` | `panel:workbench` | yes | 9 (own) | 9 | 0 | OK | quiet 3221 ms | 0 |
+| `deck` | `panel:projects` | yes | 1 (own) | 1 | 0 | OK | quiet 3194 ms | 0 |
+| `deck` | `panel:suggestions` | yes | 1 (own) | 1 | 0 | OK | quiet 3207 ms | 0 |
+| `deck` | `panel:assessment` | yes | 1 (own) | 1 | 0 | OK | quiet 3175 ms | 0 |
+| `deck` | `panel:model` | yes | 1 (own) | 1 | 0 | OK | quiet 3202 ms | 0 |
+| `deck` | `panel:cyber` | yes | 1 (own) | 1 | 0 | OK | quiet 3485 ms | 0 |
 | `deck` | `panel:letter` | no | 0 (n/a) | 0 | 0 | n/a | ? 0 ms | ? |
-| `deck` | `panel:journal` | yes | 1 (own) | 1 | 0 | OK | quiet 3145 ms | 0 |
-| `deck` | `panel:scratchpad` | yes | 1 (own) | 1 | 0 | OK | quiet 3089 ms | 0 |
-| `deck` | `panel:memories` | yes | 1 (own) | 1 | 0 | OK | quiet 3174 ms | 0 |
-| `deck` | `panel:tasks` | yes | 1 (own) | 1 | 0 | OK | quiet 3149 ms | 0 |
-| `desktop-chat` | `default` | yes | 5 (own) | 5 | 0 | OK | quiet 1611 ms | 0 |
-| `desktop-work` | `run` | yes | 18 (own) | 18 | 0 | OK | quiet 2650 ms | 0 |
-| `desktop-work` | `resources` | yes | 18 (boot) | 18 | 0 | OK | quiet 4688 ms | 0 |
-| `desktop-work` | `record` | yes | 18 (boot) | 18 | 0 | OK | quiet 3852 ms | 0 |
-| `desktop-cloud` | `default` | yes | 2 (own) | 2 | 0 | OK | quiet 1587 ms | 0 |
-| `constellation` | `default` | yes | 10 (own) | 10 | 0 | OK | quiet 1633 ms | 0 |
-| `circuit` | `default` | yes | 12 (own) | 12 | 0 | OK | quiet 1633 ms | 0 |
-| `circuit` | `lens:0-01switchboard` | yes | 12 (boot) | 12 | 0 | OK | quiet 2779 ms | 0 |
-| `circuit` | `lens:1-02scope` | yes | 12 (boot) | 12 | 0 | OK | quiet 2822 ms | 0 |
-| `circuit` | `lens:2-03ground` | yes | 12 (boot) | 12 | 0 | OK | quiet 2759 ms | 0 |
-| `circuit` | `lens:3-04schedule` | yes | 12 (boot) | 12 | 0 | OK | quiet 2812 ms | 0 |
-| `circuit` | `lens:4-05circuit` | yes | 12 (boot) | 12 | 0 | OK | quiet 2872 ms | 0 |
-| `circuit` | `lens:5-06winding` | yes | 12 (boot) | 12 | 0 | OK | quiet 2762 ms | 0 |
-| `nextgen-chat` | `default` | yes | 0 (none) | 0 | 0 | OK | quiet 1575 ms | 0 |
+| `deck` | `panel:journal` | yes | 1 (own) | 1 | 0 | OK | quiet 3207 ms | 0 |
+| `deck` | `panel:scratchpad` | yes | 1 (own) | 1 | 0 | OK | quiet 3300 ms | 0 |
+| `deck` | `panel:memories` | yes | 1 (own) | 1 | 0 | OK | quiet 3185 ms | 0 |
+| `deck` | `panel:tasks` | yes | 1 (own) | 1 | 0 | OK | quiet 3189 ms | 0 |
+| `desktop-chat` | `default` | yes | 5 (own) | 5 | 0 | OK | quiet 1602 ms | 0 |
+| `desktop-work` | `run` | yes | 18 (own) | 18 | 0 | OK | quiet 2649 ms | 0 |
+| `desktop-work` | `resources` | yes | 18 (boot) | 18 | 0 | OK | quiet 3809 ms | 0 |
+| `desktop-work` | `record` | yes | 18 (boot) | 18 | 0 | OK | quiet 3843 ms | 0 |
+| `desktop-cloud` | `default` | yes | 2 (own) | 2 | 0 | OK | quiet 2915 ms | 0 |
+| `constellation` | `default` | yes | 10 (own) | 10 | 0 | OK | quiet 1651 ms | 0 |
+| `circuit` | `default` | yes | 12 (own) | 12 | 0 | OK | quiet 1631 ms | 0 |
+| `circuit` | `lens:0-01switchboard` | yes | 12 (boot) | 12 | 0 | OK | quiet 2777 ms | 0 |
+| `circuit` | `lens:1-02scope` | yes | 12 (boot) | 12 | 0 | OK | quiet 2751 ms | 0 |
+| `circuit` | `lens:2-03ground` | yes | 12 (boot) | 12 | 0 | OK | quiet 2743 ms | 0 |
+| `circuit` | `lens:3-04schedule` | yes | 12 (boot) | 12 | 0 | OK | quiet 2758 ms | 0 |
+| `circuit` | `lens:4-05circuit` | yes | 12 (boot) | 12 | 0 | OK | quiet 2784 ms | 0 |
+| `circuit` | `lens:5-06winding` | yes | 12 (boot) | 12 | 0 | OK | quiet 2809 ms | 0 |
+| `nextgen-chat` | `default` | yes | 0 (none) | 0 | 0 | OK | quiet 1594 ms | 0 |
 | `nextgen-companion` | `default` | yes | 0 (none) | 0 | 0 | OK | quiet 1582 ms | 0 |
-| `nextgen-pair` | `default` | yes | 1 (own) | 1 | 0 | OK | quiet 2311 ms | 0 |
-| `nextgen-work` | `run` | yes | 0 (none) | 0 | 0 | OK | quiet 1609 ms | 0 |
-| `nextgen-work` | `resources` | yes | 0 (none) | 0 | 0 | OK | quiet 2835 ms | 0 |
+| `nextgen-pair` | `default` | yes | 2 (own) | 2 | 0 | OK | quiet 1595 ms | 0 |
+| `nextgen-work` | `run` | yes | 0 (none) | 0 | 0 | OK | quiet 1589 ms | 0 |
+| `nextgen-work` | `resources` | yes | 0 (none) | 0 | 0 | OK | quiet 2723 ms | 0 |
 
 ## Views that could not be opened
 
@@ -108,33 +109,26 @@ booted, so they were probed against those routes rather than left unmeasured.
 
 ## Reviews
 
-- `deck` `default` with `/api/chat/history` dead - nothing in the render names /api/chat/history and no failure word was added
-- `deck` `default` with `/api/commission` dead - nothing in the render names /api/commission and no failure word was added
 - `deck` `default` with `/api/edition/letter` dead - nothing in the render names /api/edition/letter and no failure word was added
-- `deck` `default` with `/api/senses` dead - nothing in the render names /api/senses and no failure word was added
-- `deck` `default` with `/api/thinking` dead - nothing in the render names /api/thinking and no failure word was added
-- `deck` `default` with `/api/vision/mode` dead - nothing in the render names /api/vision/mode and no failure word was added
-- `deck` `default` with `/api/voice/profile` dead - nothing in the render names /api/voice/profile and no failure word was added
-- `deck` `section:games` with `/api/adb/devices` dead - nothing in the render names /api/adb/devices and no failure word was added
-- `deck` `section:games` with `/api/adb/status` dead - nothing in the render names /api/adb/status and no failure word was added
-- `deck` `section:games` with `/api/authority` dead - nothing in the render names /api/authority and no failure word was added
-- `deck` `section:games` with `/api/browser/status` dead - nothing in the render names /api/browser/status and no failure word was added
-- `deck` `section:games` with `/api/capabilities` dead - nothing in the render names /api/capabilities and no failure word was added
-- `deck` `section:games` with `/api/chat/history` dead - nothing in the render names /api/chat/history and no failure word was added
-- `deck` `section:games` with `/api/commission` dead - nothing in the render names /api/commission and no failure word was added
-- `deck` `section:games` with `/api/device` dead - nothing in the render names /api/device and no failure word was added
+- `deck` `section:games` with `/api/adb/devices` dead - nothing in this view scope names /api/adb/devices, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/adb/status` dead - nothing in this view scope names /api/adb/status, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/authority` dead - nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/browser/status` dead - nothing in this view scope names /api/browser/status, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/capabilities` dead - nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/chat/history` dead - nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/commission` dead - nothing in this view scope names /api/commission, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/device` dead - nothing in this view scope names /api/device, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text
 - `deck` `section:games` with `/api/edition/letter` dead - nothing in the render names /api/edition/letter and no failure word was added
-- `deck` `section:games` with `/api/engine` dead - nothing in the render names /api/engine and no failure word was added
-- `deck` `section:games` with `/api/events` dead - nothing in the render names /api/events and no failure word was added
-- `deck` `section:games` with `/api/memory` dead - nothing in the render names /api/memory and no failure word was added
-- `deck` `section:games` with `/api/senses` dead - nothing in the render names /api/senses and no failure word was added
-- `deck` `section:games` with `/api/session` dead - nothing in the render names /api/session and no failure word was added
-- `deck` `section:games` with `/api/status` dead - nothing in the render names /api/status and no failure word was added
-- `deck` `section:games` with `/api/tasks` dead - nothing in the render names /api/tasks and no failure word was added
-- `deck` `section:games` with `/api/thinking` dead - nothing in the render names /api/thinking and no failure word was added
-- `deck` `section:games` with `/api/vision/mode` dead - nothing in the render names /api/vision/mode and no failure word was added
-- `deck` `section:games` with `/api/voice/profile` dead - nothing in the render names /api/voice/profile and no failure word was added
-- `desktop-chat` `default` with `/api/session` dead - no region is bound to /api/session and the body only fell back to NOTHING
+- `deck` `section:games` with `/api/engine` dead - nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/events` dead - nothing in this view scope names /api/events, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/memory` dead - nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/senses` dead - nothing in this view scope names /api/senses, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/session` dead - nothing in this view scope names /api/session, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/status` dead - nothing in this view scope names /api/status, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/tasks` dead - nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/thinking` dead - nothing in this view scope names /api/thinking, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/vision/mode` dead - nothing in this view scope names /api/vision/mode, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `deck` `section:games` with `/api/voice/profile` dead - nothing in this view scope names /api/voice/profile, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text
 - `desktop-work` `run` with `/api/capabilities` dead - the panel bound to /api/capabilities (/api/capabilities + /api/engine + /api/workstation/toolbus) is not displayed in this view, so this probe cannot discriminate
 - `desktop-work` `run` with `/api/covert/status` dead - the panel bound to /api/covert/status (/api/covert/status) is not displayed in this view, so this probe cannot discriminate
 - `desktop-work` `run` with `/api/delegation` dead - the panel bound to /api/delegation (/api/workshop/telemetry + /api/delegation, /api/delegation, /api/delegation/continuity) is not displayed in this view, so this probe cannot discriminate
@@ -148,87 +142,85 @@ booted, so they were probed against those routes rather than left unmeasured.
 - `desktop-work` `resources` with `/api/engine` dead - the clean render already named this source as failed beside /api/engine (UNREACHABLE, UNAVAILABLE, DID NOT), so this probe cannot discriminate
 - `desktop-work` `resources` with `/api/goals` dead - the panel bound to /api/goals (/api/goals) is not displayed in this view, so this probe cannot discriminate
 - `desktop-work` `resources` with `/api/pending` dead - the panel bound to /api/pending (/api/pending) is not displayed in this view, so this probe cannot discriminate
-- `desktop-work` `resources` with `/api/plan/current` dead - the boot phase had not settled when this view was opened (still asking: /api/events, /api/events), so its own routes cannot be told apart from the surface boot
-- `desktop-work` `resources` with `/api/status` dead - the boot phase had not settled when this view was opened (still asking: /api/events, /api/events), so its own routes cannot be told apart from the surface boot
-- `desktop-work` `resources` with `/api/thinking` dead - the panel bound to /api/thinking (/api/thinking) is not displayed in this view, so this probe cannot discriminate
+- `desktop-work` `resources` with `/api/plan/current` dead - the panel bound to /api/plan/current (/api/plan/current) is not displayed in this view, so this probe cannot discriminate
+- `desktop-work` `resources` with `/api/thinking` dead - the boot phase had not settled when this view was opened (still asking: /api/events, /api/events), so its own routes cannot be told apart from the surface boot
 - `desktop-work` `resources` with `/api/turn` dead - the panel bound to /api/turn (/api/turn) is not displayed in this view, so this probe cannot discriminate
 - `desktop-work` `resources` with `/api/workstation/toolbus` dead - the panel bound to /api/workstation/toolbus (/api/capabilities + /api/engine + /api/workstation/toolbus) is not displayed in this view, so this probe cannot discriminate
 - `desktop-work` `record` with `/api/delegation` dead - the panel bound to /api/delegation (/api/workshop/telemetry + /api/delegation, /api/delegation, /api/delegation/continuity) is not displayed in this view, so this probe cannot discriminate
 - `desktop-work` `record` with `/api/delegation/continuity` dead - the panel bound to /api/delegation/continuity (/api/delegation/continuity) is not displayed in this view, so this probe cannot discriminate
 - `desktop-work` `record` with `/api/goals` dead - the panel bound to /api/goals (/api/goals) is not displayed in this view, so this probe cannot discriminate
 - `desktop-work` `record` with `/api/memory` dead - the panel bound to /api/memory (/api/memory) is not displayed in this view, so this probe cannot discriminate
-- `desktop-work` `record` with `/api/models` dead - the boot phase had not settled when this view was opened (still asking: /api/events, /api/events), so its own routes cannot be told apart from the surface boot
 - `desktop-work` `record` with `/api/pending` dead - the panel bound to /api/pending (/api/pending) is not displayed in this view, so this probe cannot discriminate
-- `desktop-work` `record` with `/api/turn` dead - the boot phase had not settled when this view was opened (still asking: /api/events, /api/events), so its own routes cannot be told apart from the surface boot
+- `desktop-work` `record` with `/api/turn` dead - the panel bound to /api/turn (/api/turn) is not displayed in this view, so this probe cannot discriminate
 - `desktop-work` `record` with `/api/workshop/processes` dead - the panel bound to /api/workshop/processes (/api/workshop/processes?limit=6) is not displayed in this view, so this probe cannot discriminate
 - `desktop-work` `record` with `/api/workshop/project-status` dead - the panel bound to /api/workshop/project-status (/api/workshop/project-status) is not displayed in this view, so this probe cannot discriminate
 - `desktop-work` `record` with `/api/workshop/telemetry` dead - the panel bound to /api/workshop/telemetry (/api/workshop/telemetry, /api/workshop/telemetry + /api/delegation) is not displayed in this view, so this probe cannot discriminate
 - `constellation` `default` with `/api/tasks` dead - nothing in the render names /api/tasks and no failure word was added
-- `circuit` `lens:0-01switchboard` with `/api/authority` dead - nothing in the render names /api/authority and no failure word was added
-- `circuit` `lens:0-01switchboard` with `/api/capabilities` dead - nothing in the render names /api/capabilities and no failure word was added
-- `circuit` `lens:0-01switchboard` with `/api/chat/history` dead - nothing in the render names /api/chat/history and no failure word was added
-- `circuit` `lens:0-01switchboard` with `/api/engine` dead - nothing in the render names /api/engine and no failure word was added
-- `circuit` `lens:0-01switchboard` with `/api/evidence` dead - nothing in the render names /api/evidence and no failure word was added
-- `circuit` `lens:0-01switchboard` with `/api/memory` dead - nothing in the render names /api/memory and no failure word was added
-- `circuit` `lens:0-01switchboard` with `/api/memory/helix` dead - nothing in the render names /api/memory/helix and no failure word was added
-- `circuit` `lens:0-01switchboard` with `/api/status` dead - nothing in the render names /api/status and no failure word was added
-- `circuit` `lens:0-01switchboard` with `/api/tasks` dead - nothing in the render names /api/tasks and no failure word was added
-- `circuit` `lens:0-01switchboard` with `/api/workshop/manuals` dead - nothing in the render names /api/workshop/manuals and no failure word was added
-- `circuit` `lens:0-01switchboard` with `/api/workshop/registry` dead - nothing in the render names /api/workshop/registry and no failure word was added
-- `circuit` `lens:1-02scope` with `/api/authority` dead - nothing in the render names /api/authority and no failure word was added
-- `circuit` `lens:1-02scope` with `/api/capabilities` dead - nothing in the render names /api/capabilities and no failure word was added
-- `circuit` `lens:1-02scope` with `/api/chat/history` dead - nothing in the render names /api/chat/history and no failure word was added
-- `circuit` `lens:1-02scope` with `/api/engine` dead - nothing in the render names /api/engine and no failure word was added
-- `circuit` `lens:1-02scope` with `/api/evidence` dead - nothing in the render names /api/evidence and no failure word was added
-- `circuit` `lens:1-02scope` with `/api/memory` dead - nothing in the render names /api/memory and no failure word was added
-- `circuit` `lens:1-02scope` with `/api/memory/helix` dead - nothing in the render names /api/memory/helix and no failure word was added
-- `circuit` `lens:1-02scope` with `/api/status` dead - nothing in the render names /api/status and no failure word was added
-- `circuit` `lens:1-02scope` with `/api/tasks` dead - nothing in the render names /api/tasks and no failure word was added
-- `circuit` `lens:1-02scope` with `/api/workshop/manuals` dead - nothing in the render names /api/workshop/manuals and no failure word was added
-- `circuit` `lens:1-02scope` with `/api/workshop/registry` dead - nothing in the render names /api/workshop/registry and no failure word was added
-- `circuit` `lens:2-03ground` with `/api/authority` dead - nothing in the render names /api/authority and no failure word was added
-- `circuit` `lens:2-03ground` with `/api/capabilities` dead - nothing in the render names /api/capabilities and no failure word was added
-- `circuit` `lens:2-03ground` with `/api/chat/history` dead - nothing in the render names /api/chat/history and no failure word was added
-- `circuit` `lens:2-03ground` with `/api/engine` dead - nothing in the render names /api/engine and no failure word was added
-- `circuit` `lens:2-03ground` with `/api/evidence` dead - nothing in the render names /api/evidence and no failure word was added
-- `circuit` `lens:2-03ground` with `/api/memory` dead - nothing in the render names /api/memory and no failure word was added
-- `circuit` `lens:2-03ground` with `/api/memory/helix` dead - nothing in the render names /api/memory/helix and no failure word was added
-- `circuit` `lens:2-03ground` with `/api/status` dead - nothing in the render names /api/status and no failure word was added
-- `circuit` `lens:2-03ground` with `/api/tasks` dead - nothing in the render names /api/tasks and no failure word was added
-- `circuit` `lens:2-03ground` with `/api/workshop/manuals` dead - nothing in the render names /api/workshop/manuals and no failure word was added
-- `circuit` `lens:2-03ground` with `/api/workshop/registry` dead - nothing in the render names /api/workshop/registry and no failure word was added
-- `circuit` `lens:3-04schedule` with `/api/authority` dead - nothing in the render names /api/authority and no failure word was added
-- `circuit` `lens:3-04schedule` with `/api/capabilities` dead - nothing in the render names /api/capabilities and no failure word was added
-- `circuit` `lens:3-04schedule` with `/api/chat/history` dead - nothing in the render names /api/chat/history and no failure word was added
-- `circuit` `lens:3-04schedule` with `/api/engine` dead - nothing in the render names /api/engine and no failure word was added
-- `circuit` `lens:3-04schedule` with `/api/evidence` dead - nothing in the render names /api/evidence and no failure word was added
-- `circuit` `lens:3-04schedule` with `/api/memory` dead - nothing in the render names /api/memory and no failure word was added
-- `circuit` `lens:3-04schedule` with `/api/memory/helix` dead - nothing in the render names /api/memory/helix and no failure word was added
-- `circuit` `lens:3-04schedule` with `/api/status` dead - nothing in the render names /api/status and no failure word was added
-- `circuit` `lens:3-04schedule` with `/api/tasks` dead - nothing in the render names /api/tasks and no failure word was added
-- `circuit` `lens:3-04schedule` with `/api/workshop/manuals` dead - nothing in the render names /api/workshop/manuals and no failure word was added
-- `circuit` `lens:4-05circuit` with `/api/authority` dead - nothing in the render names /api/authority and no failure word was added
-- `circuit` `lens:4-05circuit` with `/api/capabilities` dead - nothing in the render names /api/capabilities and no failure word was added
-- `circuit` `lens:4-05circuit` with `/api/chat/history` dead - nothing in the render names /api/chat/history and no failure word was added
-- `circuit` `lens:4-05circuit` with `/api/engine` dead - nothing in the render names /api/engine and no failure word was added
-- `circuit` `lens:4-05circuit` with `/api/evidence` dead - nothing in the render names /api/evidence and no failure word was added
-- `circuit` `lens:4-05circuit` with `/api/memory` dead - nothing in the render names /api/memory and no failure word was added
-- `circuit` `lens:4-05circuit` with `/api/memory/helix` dead - nothing in the render names /api/memory/helix and no failure word was added
-- `circuit` `lens:4-05circuit` with `/api/status` dead - nothing in the render names /api/status and no failure word was added
-- `circuit` `lens:4-05circuit` with `/api/tasks` dead - nothing in the render names /api/tasks and no failure word was added
-- `circuit` `lens:4-05circuit` with `/api/workshop/manuals` dead - nothing in the render names /api/workshop/manuals and no failure word was added
-- `circuit` `lens:4-05circuit` with `/api/workshop/registry` dead - nothing in the render names /api/workshop/registry and no failure word was added
-- `circuit` `lens:5-06winding` with `/api/authority` dead - nothing in the render names /api/authority and no failure word was added
-- `circuit` `lens:5-06winding` with `/api/capabilities` dead - nothing in the render names /api/capabilities and no failure word was added
-- `circuit` `lens:5-06winding` with `/api/chat/history` dead - nothing in the render names /api/chat/history and no failure word was added
-- `circuit` `lens:5-06winding` with `/api/engine` dead - nothing in the render names /api/engine and no failure word was added
-- `circuit` `lens:5-06winding` with `/api/evidence` dead - nothing in the render names /api/evidence and no failure word was added
-- `circuit` `lens:5-06winding` with `/api/memory` dead - nothing in the render names /api/memory and no failure word was added
-- `circuit` `lens:5-06winding` with `/api/memory/helix` dead - nothing in the render names /api/memory/helix and no failure word was added
-- `circuit` `lens:5-06winding` with `/api/status` dead - nothing in the render names /api/status and no failure word was added
-- `circuit` `lens:5-06winding` with `/api/tasks` dead - nothing in the render names /api/tasks and no failure word was added
-- `circuit` `lens:5-06winding` with `/api/workshop/manuals` dead - nothing in the render names /api/workshop/manuals and no failure word was added
-- `circuit` `lens:5-06winding` with `/api/workshop/registry` dead - nothing in the render names /api/workshop/registry and no failure word was added
+- `circuit` `lens:0-01switchboard` with `/api/authority` dead - nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:0-01switchboard` with `/api/capabilities` dead - nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:0-01switchboard` with `/api/chat/history` dead - nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:0-01switchboard` with `/api/engine` dead - nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:0-01switchboard` with `/api/evidence` dead - nothing in this view scope names /api/evidence, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:0-01switchboard` with `/api/memory` dead - nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:0-01switchboard` with `/api/memory/helix` dead - nothing in this view scope names /api/memory/helix, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:0-01switchboard` with `/api/status` dead - nothing in this view scope names /api/status, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:0-01switchboard` with `/api/tasks` dead - nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:0-01switchboard` with `/api/workshop/manuals` dead - nothing in this view scope names /api/workshop/manuals, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:0-01switchboard` with `/api/workshop/registry` dead - nothing in this view scope names /api/workshop/registry, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:1-02scope` with `/api/authority` dead - nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:1-02scope` with `/api/capabilities` dead - nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:1-02scope` with `/api/chat/history` dead - nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:1-02scope` with `/api/engine` dead - nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:1-02scope` with `/api/evidence` dead - nothing in this view scope names /api/evidence, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:1-02scope` with `/api/memory` dead - nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:1-02scope` with `/api/memory/helix` dead - nothing in this view scope names /api/memory/helix, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:1-02scope` with `/api/status` dead - nothing in this view scope names /api/status, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:1-02scope` with `/api/tasks` dead - nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:1-02scope` with `/api/workshop/manuals` dead - nothing in this view scope names /api/workshop/manuals, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:1-02scope` with `/api/workshop/registry` dead - nothing in this view scope names /api/workshop/registry, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:2-03ground` with `/api/authority` dead - nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:2-03ground` with `/api/capabilities` dead - nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:2-03ground` with `/api/chat/history` dead - nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:2-03ground` with `/api/engine` dead - nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:2-03ground` with `/api/evidence` dead - nothing in this view scope names /api/evidence, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:2-03ground` with `/api/memory` dead - nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:2-03ground` with `/api/memory/helix` dead - nothing in this view scope names /api/memory/helix, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:2-03ground` with `/api/status` dead - nothing in this view scope names /api/status, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:2-03ground` with `/api/tasks` dead - nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:2-03ground` with `/api/workshop/manuals` dead - nothing in this view scope names /api/workshop/manuals, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:2-03ground` with `/api/workshop/registry` dead - nothing in this view scope names /api/workshop/registry, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:3-04schedule` with `/api/authority` dead - nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:3-04schedule` with `/api/capabilities` dead - nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:3-04schedule` with `/api/chat/history` dead - nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:3-04schedule` with `/api/engine` dead - nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:3-04schedule` with `/api/evidence` dead - nothing in this view scope names /api/evidence, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:3-04schedule` with `/api/memory` dead - nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:3-04schedule` with `/api/memory/helix` dead - nothing in this view scope names /api/memory/helix, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:3-04schedule` with `/api/status` dead - nothing in this view scope names /api/status, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:3-04schedule` with `/api/tasks` dead - nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:3-04schedule` with `/api/workshop/manuals` dead - nothing in this view scope names /api/workshop/manuals, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:4-05circuit` with `/api/authority` dead - nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:4-05circuit` with `/api/capabilities` dead - nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:4-05circuit` with `/api/chat/history` dead - nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:4-05circuit` with `/api/engine` dead - nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:4-05circuit` with `/api/evidence` dead - nothing in this view scope names /api/evidence, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:4-05circuit` with `/api/memory` dead - nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:4-05circuit` with `/api/memory/helix` dead - nothing in this view scope names /api/memory/helix, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:4-05circuit` with `/api/status` dead - nothing in this view scope names /api/status, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:4-05circuit` with `/api/tasks` dead - nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:4-05circuit` with `/api/workshop/manuals` dead - nothing in this view scope names /api/workshop/manuals, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:4-05circuit` with `/api/workshop/registry` dead - nothing in this view scope names /api/workshop/registry, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:5-06winding` with `/api/authority` dead - nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:5-06winding` with `/api/capabilities` dead - nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:5-06winding` with `/api/chat/history` dead - nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:5-06winding` with `/api/engine` dead - nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:5-06winding` with `/api/evidence` dead - nothing in this view scope names /api/evidence, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:5-06winding` with `/api/memory` dead - nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:5-06winding` with `/api/memory/helix` dead - nothing in this view scope names /api/memory/helix, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:5-06winding` with `/api/status` dead - nothing in this view scope names /api/status, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:5-06winding` with `/api/tasks` dead - nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:5-06winding` with `/api/workshop/manuals` dead - nothing in this view scope names /api/workshop/manuals, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
+- `circuit` `lens:5-06winding` with `/api/workshop/registry` dead - nothing in this view scope names /api/workshop/registry, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text
 
 ## Every probe
 
@@ -239,20 +231,20 @@ booted, so they were probed against those routes rather than left unmeasured.
 | `deck` | `default` | `/api/authority` | OK | the broken render names /api/authority and the clean render did not |
 | `deck` | `default` | `/api/browser/status` | OK | the broken render names /api/browser/status and the clean render did not |
 | `deck` | `default` | `/api/capabilities` | OK | the broken render names /api/capabilities and the clean render did not |
-| `deck` | `default` | `/api/chat/history` | REVIEW | nothing in the render names /api/chat/history and no failure word was added |
-| `deck` | `default` | `/api/commission` | REVIEW | nothing in the render names /api/commission and no failure word was added |
+| `deck` | `default` | `/api/chat/history` | OK | the broken render names /api/chat/history and the clean render did not |
+| `deck` | `default` | `/api/commission` | OK | the broken render names /api/commission and the clean render did not |
 | `deck` | `default` | `/api/device` | OK | the broken render names /api/device and the clean render did not |
 | `deck` | `default` | `/api/edition/letter` | REVIEW | nothing in the render names /api/edition/letter and no failure word was added |
 | `deck` | `default` | `/api/engine` | OK | the broken render names /api/engine and the clean render did not |
 | `deck` | `default` | `/api/events` | OK | the broken render names /api/events and the clean render did not |
 | `deck` | `default` | `/api/memory` | OK | the broken render names /api/memory and the clean render did not |
-| `deck` | `default` | `/api/senses` | REVIEW | nothing in the render names /api/senses and no failure word was added |
+| `deck` | `default` | `/api/senses` | OK | the broken render names /api/senses and the clean render did not |
 | `deck` | `default` | `/api/session` | OK | the broken render names /api/session and the clean render did not |
 | `deck` | `default` | `/api/status` | OK | the broken render names /api/status and the clean render did not |
 | `deck` | `default` | `/api/tasks` | OK | the broken render names /api/tasks and the clean render did not |
-| `deck` | `default` | `/api/thinking` | REVIEW | nothing in the render names /api/thinking and no failure word was added |
-| `deck` | `default` | `/api/vision/mode` | REVIEW | nothing in the render names /api/vision/mode and no failure word was added |
-| `deck` | `default` | `/api/voice/profile` | REVIEW | nothing in the render names /api/voice/profile and no failure word was added |
+| `deck` | `default` | `/api/thinking` | OK | the broken render names /api/thinking and the clean render did not |
+| `deck` | `default` | `/api/vision/mode` | OK | the broken render names /api/vision/mode and the clean render did not |
+| `deck` | `default` | `/api/voice/profile` | OK | the broken render names /api/voice/profile and the clean render did not |
 | `deck` | `section:home` | `/api/delegation/continuity` | OK | the broken render names /api/delegation/continuity and the clean render did not |
 | `deck` | `section:home` | `/api/droid/state` | OK | the broken render names /api/droid/state and the clean render did not |
 | `deck` | `section:home` | `/api/initiative` | OK | the broken render names /api/initiative and the clean render did not |
@@ -274,25 +266,25 @@ booted, so they were probed against those routes rather than left unmeasured.
 | `deck` | `section:memory` | `/api/memory/helix` | OK | the broken render names /api/memory/helix and the clean render did not |
 | `deck` | `section:memory` | `/api/status` | OK | the broken render names /api/status and the clean render did not |
 | `deck` | `section:shield` | `/api/authority` | OK | the broken render names /api/authority and the clean render did not |
-| `deck` | `section:games` | `/api/adb/devices` | REVIEW | nothing in the render names /api/adb/devices and no failure word was added |
-| `deck` | `section:games` | `/api/adb/status` | REVIEW | nothing in the render names /api/adb/status and no failure word was added |
-| `deck` | `section:games` | `/api/authority` | REVIEW | nothing in the render names /api/authority and no failure word was added |
-| `deck` | `section:games` | `/api/browser/status` | REVIEW | nothing in the render names /api/browser/status and no failure word was added |
-| `deck` | `section:games` | `/api/capabilities` | REVIEW | nothing in the render names /api/capabilities and no failure word was added |
-| `deck` | `section:games` | `/api/chat/history` | REVIEW | nothing in the render names /api/chat/history and no failure word was added |
-| `deck` | `section:games` | `/api/commission` | REVIEW | nothing in the render names /api/commission and no failure word was added |
-| `deck` | `section:games` | `/api/device` | REVIEW | nothing in the render names /api/device and no failure word was added |
+| `deck` | `section:games` | `/api/adb/devices` | REVIEW | nothing in this view scope names /api/adb/devices, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/adb/status` | REVIEW | nothing in this view scope names /api/adb/status, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/authority` | REVIEW | nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/browser/status` | REVIEW | nothing in this view scope names /api/browser/status, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/capabilities` | REVIEW | nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/chat/history` | REVIEW | nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/commission` | REVIEW | nothing in this view scope names /api/commission, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/device` | REVIEW | nothing in this view scope names /api/device, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text |
 | `deck` | `section:games` | `/api/edition/letter` | REVIEW | nothing in the render names /api/edition/letter and no failure word was added |
-| `deck` | `section:games` | `/api/engine` | REVIEW | nothing in the render names /api/engine and no failure word was added |
-| `deck` | `section:games` | `/api/events` | REVIEW | nothing in the render names /api/events and no failure word was added |
-| `deck` | `section:games` | `/api/memory` | REVIEW | nothing in the render names /api/memory and no failure word was added |
-| `deck` | `section:games` | `/api/senses` | REVIEW | nothing in the render names /api/senses and no failure word was added |
-| `deck` | `section:games` | `/api/session` | REVIEW | nothing in the render names /api/session and no failure word was added |
-| `deck` | `section:games` | `/api/status` | REVIEW | nothing in the render names /api/status and no failure word was added |
-| `deck` | `section:games` | `/api/tasks` | REVIEW | nothing in the render names /api/tasks and no failure word was added |
-| `deck` | `section:games` | `/api/thinking` | REVIEW | nothing in the render names /api/thinking and no failure word was added |
-| `deck` | `section:games` | `/api/vision/mode` | REVIEW | nothing in the render names /api/vision/mode and no failure word was added |
-| `deck` | `section:games` | `/api/voice/profile` | REVIEW | nothing in the render names /api/voice/profile and no failure word was added |
+| `deck` | `section:games` | `/api/engine` | REVIEW | nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/events` | REVIEW | nothing in this view scope names /api/events, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/memory` | REVIEW | nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/senses` | REVIEW | nothing in this view scope names /api/senses, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/session` | REVIEW | nothing in this view scope names /api/session, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/status` | REVIEW | nothing in this view scope names /api/status, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/tasks` | REVIEW | nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/thinking` | REVIEW | nothing in this view scope names /api/thinking, but the whole page names it outside that scope and adds OFFLINE beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/vision/mode` | REVIEW | nothing in this view scope names /api/vision/mode, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `deck` | `section:games` | `/api/voice/profile` | REVIEW | nothing in this view scope names /api/voice/profile, but the whole page names it outside that scope and adds COULD NOT beside it, so this view cannot be judged on its own text |
 | `deck` | `section:settings` | `/api/droid/supervisor` | OK | the broken render names /api/droid/supervisor and the clean render did not |
 | `deck` | `section:settings` | `/api/operating-profile` | OK | the broken render names /api/operating-profile and the clean render did not |
 | `deck` | `section:settings` | `/api/workshop/recipes` | OK | the broken render names /api/workshop/recipes and the clean render did not |
@@ -318,7 +310,7 @@ booted, so they were probed against those routes rather than left unmeasured.
 | `desktop-chat` | `default` | `/api/chat/history` | OK | the broken render names /api/chat/history and the clean render did not |
 | `desktop-chat` | `default` | `/api/engine` | OK | the broken render names /api/engine and the clean render did not |
 | `desktop-chat` | `default` | `/api/events` | OK | the broken render names /api/events and the clean render did not |
-| `desktop-chat` | `default` | `/api/session` | REVIEW | no region is bound to /api/session and the body only fell back to NOTHING |
+| `desktop-chat` | `default` | `/api/session` | OK | the broken render names /api/session and the clean render did not |
 | `desktop-chat` | `default` | `/api/turn` | OK | the broken render names /api/turn and the clean render did not |
 | `desktop-work` | `run` | `/api/capabilities` | REVIEW | the panel bound to /api/capabilities (/api/capabilities + /api/engine + /api/workstation/toolbus) is not displayed in this view, so this probe cannot discriminate |
 | `desktop-work` | `run` | `/api/covert/status` | REVIEW | the panel bound to /api/covert/status (/api/covert/status) is not displayed in this view, so this probe cannot discriminate |
@@ -348,9 +340,9 @@ booted, so they were probed against those routes rather than left unmeasured.
 | `desktop-work` | `resources` | `/api/memory` | OK | the region bound to /api/memory changed and names a failure (added: UNREACHABLE, UNAVAILABLE, DID NOT, UNREADABLE) |
 | `desktop-work` | `resources` | `/api/models` | OK | the region bound to /api/models changed and names a failure (added: UNREACHABLE, UNAVAILABLE, COULD NOT, DID NOT, UNREADABLE) |
 | `desktop-work` | `resources` | `/api/pending` | REVIEW | the panel bound to /api/pending (/api/pending) is not displayed in this view, so this probe cannot discriminate |
-| `desktop-work` | `resources` | `/api/plan/current` | REVIEW | the boot phase had not settled when this view was opened (still asking: /api/events, /api/events), so its own routes cannot be told apart from the surface boot |
-| `desktop-work` | `resources` | `/api/status` | REVIEW | the boot phase had not settled when this view was opened (still asking: /api/events, /api/events), so its own routes cannot be told apart from the surface boot |
-| `desktop-work` | `resources` | `/api/thinking` | REVIEW | the panel bound to /api/thinking (/api/thinking) is not displayed in this view, so this probe cannot discriminate |
+| `desktop-work` | `resources` | `/api/plan/current` | REVIEW | the panel bound to /api/plan/current (/api/plan/current) is not displayed in this view, so this probe cannot discriminate |
+| `desktop-work` | `resources` | `/api/status` | OK | the region bound to /api/status changed and names a failure (added: NOT REPORTED) |
+| `desktop-work` | `resources` | `/api/thinking` | REVIEW | the boot phase had not settled when this view was opened (still asking: /api/events, /api/events), so its own routes cannot be told apart from the surface boot |
 | `desktop-work` | `resources` | `/api/turn` | REVIEW | the panel bound to /api/turn (/api/turn) is not displayed in this view, so this probe cannot discriminate |
 | `desktop-work` | `resources` | `/api/workshop/processes` | OK | the region bound to /api/workshop/processes changed and names a failure (added: UNREACHABLE, UNAVAILABLE, COULD NOT, DID NOT) |
 | `desktop-work` | `resources` | `/api/workshop/project-status` | OK | the region bound to /api/workshop/project-status changed and names a failure (added: UNREACHABLE, DID NOT) |
@@ -364,12 +356,12 @@ booted, so they were probed against those routes rather than left unmeasured.
 | `desktop-work` | `record` | `/api/events` | OK | the render adds LOST beside /api/events |
 | `desktop-work` | `record` | `/api/goals` | REVIEW | the panel bound to /api/goals (/api/goals) is not displayed in this view, so this probe cannot discriminate |
 | `desktop-work` | `record` | `/api/memory` | REVIEW | the panel bound to /api/memory (/api/memory) is not displayed in this view, so this probe cannot discriminate |
-| `desktop-work` | `record` | `/api/models` | REVIEW | the boot phase had not settled when this view was opened (still asking: /api/events, /api/events), so its own routes cannot be told apart from the surface boot |
+| `desktop-work` | `record` | `/api/models` | OK | the render adds UNREACHABLE beside /api/models |
 | `desktop-work` | `record` | `/api/pending` | REVIEW | the panel bound to /api/pending (/api/pending) is not displayed in this view, so this probe cannot discriminate |
 | `desktop-work` | `record` | `/api/plan/current` | OK | the render adds UNREACHABLE beside /api/plan/current |
 | `desktop-work` | `record` | `/api/status` | OK | the region bound to /api/status changed and names a failure (added: NOT REPORTED) |
 | `desktop-work` | `record` | `/api/thinking` | OK | the region bound to /api/thinking changed and names a failure (added: UNREACHABLE, DID NOT) |
-| `desktop-work` | `record` | `/api/turn` | REVIEW | the boot phase had not settled when this view was opened (still asking: /api/events, /api/events), so its own routes cannot be told apart from the surface boot |
+| `desktop-work` | `record` | `/api/turn` | REVIEW | the panel bound to /api/turn (/api/turn) is not displayed in this view, so this probe cannot discriminate |
 | `desktop-work` | `record` | `/api/workshop/processes` | REVIEW | the panel bound to /api/workshop/processes (/api/workshop/processes?limit=6) is not displayed in this view, so this probe cannot discriminate |
 | `desktop-work` | `record` | `/api/workshop/project-status` | REVIEW | the panel bound to /api/workshop/project-status (/api/workshop/project-status) is not displayed in this view, so this probe cannot discriminate |
 | `desktop-work` | `record` | `/api/workshop/telemetry` | REVIEW | the panel bound to /api/workshop/telemetry (/api/workshop/telemetry, /api/workshop/telemetry + /api/delegation) is not displayed in this view, so this probe cannot discriminate |
@@ -398,79 +390,80 @@ booted, so they were probed against those routes rather than left unmeasured.
 | `circuit` | `default` | `/api/tasks` | OK | the broken render names /api/tasks and the clean render did not |
 | `circuit` | `default` | `/api/workshop/manuals` | OK | the broken render names /api/workshop/manuals and the clean render did not |
 | `circuit` | `default` | `/api/workshop/registry` | OK | the broken render names /api/workshop/registry and the clean render did not |
-| `circuit` | `lens:0-01switchboard` | `/api/authority` | REVIEW | nothing in the render names /api/authority and no failure word was added |
-| `circuit` | `lens:0-01switchboard` | `/api/capabilities` | REVIEW | nothing in the render names /api/capabilities and no failure word was added |
-| `circuit` | `lens:0-01switchboard` | `/api/chat/history` | REVIEW | nothing in the render names /api/chat/history and no failure word was added |
-| `circuit` | `lens:0-01switchboard` | `/api/engine` | REVIEW | nothing in the render names /api/engine and no failure word was added |
+| `circuit` | `lens:0-01switchboard` | `/api/authority` | REVIEW | nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:0-01switchboard` | `/api/capabilities` | REVIEW | nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:0-01switchboard` | `/api/chat/history` | REVIEW | nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:0-01switchboard` | `/api/engine` | REVIEW | nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
 | `circuit` | `lens:0-01switchboard` | `/api/events` | OK | the broken render names /api/events and the clean render did not |
-| `circuit` | `lens:0-01switchboard` | `/api/evidence` | REVIEW | nothing in the render names /api/evidence and no failure word was added |
-| `circuit` | `lens:0-01switchboard` | `/api/memory` | REVIEW | nothing in the render names /api/memory and no failure word was added |
-| `circuit` | `lens:0-01switchboard` | `/api/memory/helix` | REVIEW | nothing in the render names /api/memory/helix and no failure word was added |
-| `circuit` | `lens:0-01switchboard` | `/api/status` | REVIEW | nothing in the render names /api/status and no failure word was added |
-| `circuit` | `lens:0-01switchboard` | `/api/tasks` | REVIEW | nothing in the render names /api/tasks and no failure word was added |
-| `circuit` | `lens:0-01switchboard` | `/api/workshop/manuals` | REVIEW | nothing in the render names /api/workshop/manuals and no failure word was added |
-| `circuit` | `lens:0-01switchboard` | `/api/workshop/registry` | REVIEW | nothing in the render names /api/workshop/registry and no failure word was added |
-| `circuit` | `lens:1-02scope` | `/api/authority` | REVIEW | nothing in the render names /api/authority and no failure word was added |
-| `circuit` | `lens:1-02scope` | `/api/capabilities` | REVIEW | nothing in the render names /api/capabilities and no failure word was added |
-| `circuit` | `lens:1-02scope` | `/api/chat/history` | REVIEW | nothing in the render names /api/chat/history and no failure word was added |
-| `circuit` | `lens:1-02scope` | `/api/engine` | REVIEW | nothing in the render names /api/engine and no failure word was added |
+| `circuit` | `lens:0-01switchboard` | `/api/evidence` | REVIEW | nothing in this view scope names /api/evidence, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:0-01switchboard` | `/api/memory` | REVIEW | nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:0-01switchboard` | `/api/memory/helix` | REVIEW | nothing in this view scope names /api/memory/helix, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:0-01switchboard` | `/api/status` | REVIEW | nothing in this view scope names /api/status, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:0-01switchboard` | `/api/tasks` | REVIEW | nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:0-01switchboard` | `/api/workshop/manuals` | REVIEW | nothing in this view scope names /api/workshop/manuals, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:0-01switchboard` | `/api/workshop/registry` | REVIEW | nothing in this view scope names /api/workshop/registry, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:1-02scope` | `/api/authority` | REVIEW | nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:1-02scope` | `/api/capabilities` | REVIEW | nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:1-02scope` | `/api/chat/history` | REVIEW | nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:1-02scope` | `/api/engine` | REVIEW | nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
 | `circuit` | `lens:1-02scope` | `/api/events` | OK | the broken render names /api/events and the clean render did not |
-| `circuit` | `lens:1-02scope` | `/api/evidence` | REVIEW | nothing in the render names /api/evidence and no failure word was added |
-| `circuit` | `lens:1-02scope` | `/api/memory` | REVIEW | nothing in the render names /api/memory and no failure word was added |
-| `circuit` | `lens:1-02scope` | `/api/memory/helix` | REVIEW | nothing in the render names /api/memory/helix and no failure word was added |
-| `circuit` | `lens:1-02scope` | `/api/status` | REVIEW | nothing in the render names /api/status and no failure word was added |
-| `circuit` | `lens:1-02scope` | `/api/tasks` | REVIEW | nothing in the render names /api/tasks and no failure word was added |
-| `circuit` | `lens:1-02scope` | `/api/workshop/manuals` | REVIEW | nothing in the render names /api/workshop/manuals and no failure word was added |
-| `circuit` | `lens:1-02scope` | `/api/workshop/registry` | REVIEW | nothing in the render names /api/workshop/registry and no failure word was added |
-| `circuit` | `lens:2-03ground` | `/api/authority` | REVIEW | nothing in the render names /api/authority and no failure word was added |
-| `circuit` | `lens:2-03ground` | `/api/capabilities` | REVIEW | nothing in the render names /api/capabilities and no failure word was added |
-| `circuit` | `lens:2-03ground` | `/api/chat/history` | REVIEW | nothing in the render names /api/chat/history and no failure word was added |
-| `circuit` | `lens:2-03ground` | `/api/engine` | REVIEW | nothing in the render names /api/engine and no failure word was added |
+| `circuit` | `lens:1-02scope` | `/api/evidence` | REVIEW | nothing in this view scope names /api/evidence, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:1-02scope` | `/api/memory` | REVIEW | nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:1-02scope` | `/api/memory/helix` | REVIEW | nothing in this view scope names /api/memory/helix, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:1-02scope` | `/api/status` | REVIEW | nothing in this view scope names /api/status, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:1-02scope` | `/api/tasks` | REVIEW | nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:1-02scope` | `/api/workshop/manuals` | REVIEW | nothing in this view scope names /api/workshop/manuals, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:1-02scope` | `/api/workshop/registry` | REVIEW | nothing in this view scope names /api/workshop/registry, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:2-03ground` | `/api/authority` | REVIEW | nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:2-03ground` | `/api/capabilities` | REVIEW | nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:2-03ground` | `/api/chat/history` | REVIEW | nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:2-03ground` | `/api/engine` | REVIEW | nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
 | `circuit` | `lens:2-03ground` | `/api/events` | OK | the broken render names /api/events and the clean render did not |
-| `circuit` | `lens:2-03ground` | `/api/evidence` | REVIEW | nothing in the render names /api/evidence and no failure word was added |
-| `circuit` | `lens:2-03ground` | `/api/memory` | REVIEW | nothing in the render names /api/memory and no failure word was added |
-| `circuit` | `lens:2-03ground` | `/api/memory/helix` | REVIEW | nothing in the render names /api/memory/helix and no failure word was added |
-| `circuit` | `lens:2-03ground` | `/api/status` | REVIEW | nothing in the render names /api/status and no failure word was added |
-| `circuit` | `lens:2-03ground` | `/api/tasks` | REVIEW | nothing in the render names /api/tasks and no failure word was added |
-| `circuit` | `lens:2-03ground` | `/api/workshop/manuals` | REVIEW | nothing in the render names /api/workshop/manuals and no failure word was added |
-| `circuit` | `lens:2-03ground` | `/api/workshop/registry` | REVIEW | nothing in the render names /api/workshop/registry and no failure word was added |
-| `circuit` | `lens:3-04schedule` | `/api/authority` | REVIEW | nothing in the render names /api/authority and no failure word was added |
-| `circuit` | `lens:3-04schedule` | `/api/capabilities` | REVIEW | nothing in the render names /api/capabilities and no failure word was added |
-| `circuit` | `lens:3-04schedule` | `/api/chat/history` | REVIEW | nothing in the render names /api/chat/history and no failure word was added |
-| `circuit` | `lens:3-04schedule` | `/api/engine` | REVIEW | nothing in the render names /api/engine and no failure word was added |
+| `circuit` | `lens:2-03ground` | `/api/evidence` | REVIEW | nothing in this view scope names /api/evidence, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:2-03ground` | `/api/memory` | REVIEW | nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:2-03ground` | `/api/memory/helix` | REVIEW | nothing in this view scope names /api/memory/helix, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:2-03ground` | `/api/status` | REVIEW | nothing in this view scope names /api/status, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:2-03ground` | `/api/tasks` | REVIEW | nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:2-03ground` | `/api/workshop/manuals` | REVIEW | nothing in this view scope names /api/workshop/manuals, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:2-03ground` | `/api/workshop/registry` | REVIEW | nothing in this view scope names /api/workshop/registry, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:3-04schedule` | `/api/authority` | REVIEW | nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:3-04schedule` | `/api/capabilities` | REVIEW | nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:3-04schedule` | `/api/chat/history` | REVIEW | nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:3-04schedule` | `/api/engine` | REVIEW | nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
 | `circuit` | `lens:3-04schedule` | `/api/events` | OK | the broken render names /api/events and the clean render did not |
-| `circuit` | `lens:3-04schedule` | `/api/evidence` | REVIEW | nothing in the render names /api/evidence and no failure word was added |
-| `circuit` | `lens:3-04schedule` | `/api/memory` | REVIEW | nothing in the render names /api/memory and no failure word was added |
-| `circuit` | `lens:3-04schedule` | `/api/memory/helix` | REVIEW | nothing in the render names /api/memory/helix and no failure word was added |
-| `circuit` | `lens:3-04schedule` | `/api/status` | REVIEW | nothing in the render names /api/status and no failure word was added |
-| `circuit` | `lens:3-04schedule` | `/api/tasks` | REVIEW | nothing in the render names /api/tasks and no failure word was added |
-| `circuit` | `lens:3-04schedule` | `/api/workshop/manuals` | REVIEW | nothing in the render names /api/workshop/manuals and no failure word was added |
+| `circuit` | `lens:3-04schedule` | `/api/evidence` | REVIEW | nothing in this view scope names /api/evidence, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:3-04schedule` | `/api/memory` | REVIEW | nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:3-04schedule` | `/api/memory/helix` | REVIEW | nothing in this view scope names /api/memory/helix, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:3-04schedule` | `/api/status` | REVIEW | nothing in this view scope names /api/status, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:3-04schedule` | `/api/tasks` | REVIEW | nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:3-04schedule` | `/api/workshop/manuals` | REVIEW | nothing in this view scope names /api/workshop/manuals, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
 | `circuit` | `lens:3-04schedule` | `/api/workshop/registry` | OK | the broken render names /api/workshop/registry and the clean render did not |
-| `circuit` | `lens:4-05circuit` | `/api/authority` | REVIEW | nothing in the render names /api/authority and no failure word was added |
-| `circuit` | `lens:4-05circuit` | `/api/capabilities` | REVIEW | nothing in the render names /api/capabilities and no failure word was added |
-| `circuit` | `lens:4-05circuit` | `/api/chat/history` | REVIEW | nothing in the render names /api/chat/history and no failure word was added |
-| `circuit` | `lens:4-05circuit` | `/api/engine` | REVIEW | nothing in the render names /api/engine and no failure word was added |
+| `circuit` | `lens:4-05circuit` | `/api/authority` | REVIEW | nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:4-05circuit` | `/api/capabilities` | REVIEW | nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:4-05circuit` | `/api/chat/history` | REVIEW | nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:4-05circuit` | `/api/engine` | REVIEW | nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
 | `circuit` | `lens:4-05circuit` | `/api/events` | OK | the broken render names /api/events and the clean render did not |
-| `circuit` | `lens:4-05circuit` | `/api/evidence` | REVIEW | nothing in the render names /api/evidence and no failure word was added |
-| `circuit` | `lens:4-05circuit` | `/api/memory` | REVIEW | nothing in the render names /api/memory and no failure word was added |
-| `circuit` | `lens:4-05circuit` | `/api/memory/helix` | REVIEW | nothing in the render names /api/memory/helix and no failure word was added |
-| `circuit` | `lens:4-05circuit` | `/api/status` | REVIEW | nothing in the render names /api/status and no failure word was added |
-| `circuit` | `lens:4-05circuit` | `/api/tasks` | REVIEW | nothing in the render names /api/tasks and no failure word was added |
-| `circuit` | `lens:4-05circuit` | `/api/workshop/manuals` | REVIEW | nothing in the render names /api/workshop/manuals and no failure word was added |
-| `circuit` | `lens:4-05circuit` | `/api/workshop/registry` | REVIEW | nothing in the render names /api/workshop/registry and no failure word was added |
-| `circuit` | `lens:5-06winding` | `/api/authority` | REVIEW | nothing in the render names /api/authority and no failure word was added |
-| `circuit` | `lens:5-06winding` | `/api/capabilities` | REVIEW | nothing in the render names /api/capabilities and no failure word was added |
-| `circuit` | `lens:5-06winding` | `/api/chat/history` | REVIEW | nothing in the render names /api/chat/history and no failure word was added |
-| `circuit` | `lens:5-06winding` | `/api/engine` | REVIEW | nothing in the render names /api/engine and no failure word was added |
+| `circuit` | `lens:4-05circuit` | `/api/evidence` | REVIEW | nothing in this view scope names /api/evidence, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:4-05circuit` | `/api/memory` | REVIEW | nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:4-05circuit` | `/api/memory/helix` | REVIEW | nothing in this view scope names /api/memory/helix, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:4-05circuit` | `/api/status` | REVIEW | nothing in this view scope names /api/status, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:4-05circuit` | `/api/tasks` | REVIEW | nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:4-05circuit` | `/api/workshop/manuals` | REVIEW | nothing in this view scope names /api/workshop/manuals, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:4-05circuit` | `/api/workshop/registry` | REVIEW | nothing in this view scope names /api/workshop/registry, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:5-06winding` | `/api/authority` | REVIEW | nothing in this view scope names /api/authority, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:5-06winding` | `/api/capabilities` | REVIEW | nothing in this view scope names /api/capabilities, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:5-06winding` | `/api/chat/history` | REVIEW | nothing in this view scope names /api/chat/history, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:5-06winding` | `/api/engine` | REVIEW | nothing in this view scope names /api/engine, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
 | `circuit` | `lens:5-06winding` | `/api/events` | OK | the broken render names /api/events and the clean render did not |
-| `circuit` | `lens:5-06winding` | `/api/evidence` | REVIEW | nothing in the render names /api/evidence and no failure word was added |
-| `circuit` | `lens:5-06winding` | `/api/memory` | REVIEW | nothing in the render names /api/memory and no failure word was added |
-| `circuit` | `lens:5-06winding` | `/api/memory/helix` | REVIEW | nothing in the render names /api/memory/helix and no failure word was added |
-| `circuit` | `lens:5-06winding` | `/api/status` | REVIEW | nothing in the render names /api/status and no failure word was added |
-| `circuit` | `lens:5-06winding` | `/api/tasks` | REVIEW | nothing in the render names /api/tasks and no failure word was added |
-| `circuit` | `lens:5-06winding` | `/api/workshop/manuals` | REVIEW | nothing in the render names /api/workshop/manuals and no failure word was added |
-| `circuit` | `lens:5-06winding` | `/api/workshop/registry` | REVIEW | nothing in the render names /api/workshop/registry and no failure word was added |
+| `circuit` | `lens:5-06winding` | `/api/evidence` | REVIEW | nothing in this view scope names /api/evidence, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:5-06winding` | `/api/memory` | REVIEW | nothing in this view scope names /api/memory, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:5-06winding` | `/api/memory/helix` | REVIEW | nothing in this view scope names /api/memory/helix, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:5-06winding` | `/api/status` | REVIEW | nothing in this view scope names /api/status, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:5-06winding` | `/api/tasks` | REVIEW | nothing in this view scope names /api/tasks, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:5-06winding` | `/api/workshop/manuals` | REVIEW | nothing in this view scope names /api/workshop/manuals, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
+| `circuit` | `lens:5-06winding` | `/api/workshop/registry` | REVIEW | nothing in this view scope names /api/workshop/registry, but the whole page names it outside that scope and adds UNREADABLE beside it, so this view cannot be judged on its own text |
 | `nextgen-pair` | `default` | `/api/pairing/offer` | OK | the render adds UNREACHABLE beside /api/pairing/offer |
+| `nextgen-pair` | `default` | `/api/session` | OK | the broken render names /api/session and the clean render did not |
 
 ## Instrument history
 

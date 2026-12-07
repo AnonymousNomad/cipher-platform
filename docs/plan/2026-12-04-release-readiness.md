@@ -63,6 +63,16 @@ isolated instance:
 
 Output: one audit record per surface, plus the fixes and their tests.
 
+STATUS 2026-12-05, THE FULL RUN ON THE CURRENT TREE: the ten-surface walkthrough completed for the
+first time on this tree - VERDICT PASS_WITH_REVIEWS, 0 defects, 120 reviews, 238 probes, 39 views
+(38 reachable, 1 unreachable), exit 0, 16 min 42 s. Egress is MEASURED for the first time: one
+loopback origin (the instrument's own pairing offer) and NO external origin. The 120 reviews are
+classified in docs/audit/2026-12-05-fault-injection-full-run.md: 102 are the instrument's own scope
+limits, 2 cannot discriminate, 1 is the pairing page, and 15 were judged one by one against the
+source. Those 15 produced FIVE source-read findings, all now FIXED behind a contract that measured
+RED first: tests/silent-failure-honesty-contract.test.mjs, 13 laws, RED 7 fail / 6 pass then GREEN
+13 of 13. Full suite after the fixes: 1331 tests / 1326 pass / 0 fail / 5 skipped, exit 0.
+
 ## Phase 3 - stress and endurance
 
 - [x] Concurrent requests against the daemon; refusal behaviour under load.
@@ -139,9 +149,13 @@ Every line below is measured, with the commit or record that holds it.
   honesty 7/7. Full suite on that tree: 1085 tests, 1080 pass, 0 fail, 5 skipped.
 - **Phase 2, the post-fix walkthrough.** The instrument was re-run on that exact tree against an
   isolated daemon on 8799: VERDICT PASS_WITH_REVIEWS, 0 defects, 121 reviews, 237 probes, 0 external
-  origins, production 8741/8788 never contacted. Of the 121 reviews, 58 name the dead route in the
-  changed text, 2 name it only inside the instrument scope, and 62 do not name it. The desktop-chat
-  offline state was found by reading the rendered screenshot, not by any contract, and is not fixed.
+  origins, production 8741/8788 never contacted. The split of those 121 reviews is MEASURED, not
+  58/2/62: 59 name the dead route in the recorded changed text, 117 name it in the row reason, 2
+  name it in the scoped text, and 2 name it in neither the changed text nor the reason. The 62 in
+  the earlier sentence was 121 - 59, the rows whose 300-character delta window does not name the
+  route, which is not the same claim. The desktop-chat offline state was found by reading the
+  rendered screenshot, not by any contract, and is not fixed.
+  Record: docs/audit/2026-12-05-phase2-review-judgement.md.
 - **Phase 2, batch 3 - the desktop-chat offline state.** The rendered screenshot of the
   post-fix walkthrough showed a dead daemon claiming a turn had closed, naming no route,
   hardcoding 127.0.0.1:8741 and leaving the CONNECTING and checking placeholders on screen. The
@@ -168,7 +182,8 @@ Every line below is measured, with the commit or record that holds it.
   the secrets record claimed no surface read them; measurement found the approval-chain
   proof did, and that script now reads the ledger. Contract RED 8 cases, 3 pass (all
   three controls), 5 fail; GREEN 8/8. Record: docs/audit/2026-12-05-pending-projection.md.
-- **Still open.** Those 121 reviews - the desktop-chat rows are NOT closed by batch 3, because the
-  walkthrough has not been re-run on this tree; the two Phase 3 cases declared NOT MEASURED; the
-  Phase 1 Covert inventory is STATIC, not driven, so that bullet stays unticked; Phase 6 installation and acceptance;
-  Phase 7 release.
+- **Still open.** The 121 reviews of the stale run are superseded by the full run of 2026-12-05
+  (120 reviews, 0 defects), and the five silent-failure paths it exposed are fixed; the walkthrough
+  has NOT been re-run since those fixes, so they are contract-proven and not yet instrument-measured.
+  The two Phase 3 cases declared NOT MEASURED; the Phase 1 Covert inventory is STATIC, not driven,
+  so that bullet stays unticked; Phase 6 installation and acceptance; Phase 7 release.

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { exec } from '../v0/proc.mjs';
 import { execPreflight } from '../v0/storage.mjs';
+import { resolveInScope, resolveWithinRoot, SCOPES, refusalCode } from '../../containment.mjs';
 
 // Godot is a first-class installed development tool, not a file that merely
 // exists. These capabilities expose a version probe (class 0) and a bounded,
@@ -58,7 +59,14 @@ export async function run({ project, cwd, scene = null, quit_after: quitAfter = 
   if (!exe) return { ok: false, error: 'GODOT_NOT_FOUND' };
   const projectPath = project || cwd;
   if (!projectPath) return { ok: false, error: 'PROJECT_REQUIRED' };
-  const root = path.resolve(String(projectPath));
+  // Containment is decided BEFORE existence: an unauthorised project root must
+  // never be stat-ed, read or launched.
+  let root;
+  try {
+    root = resolveInScope(SCOPES.CIPHER_AND_PROJECTS, projectPath);
+  } catch (error) {
+    return { ok: false, error: refusalCode(error), project: path.resolve(String(projectPath)) };
+  }
   let st;
   try { st = fs.statSync(root); } catch { return { ok: false, error: 'PROJECT_NOT_FOUND', project: root }; }
   if (!st.isDirectory()) return { ok: false, error: 'PROJECT_NOT_A_DIRECTORY', project: root };
@@ -105,7 +113,12 @@ export async function exportBuild({
   const projectPath = project || cwd;
   if (!projectPath) return { ok: false, error: 'PROJECT_REQUIRED' };
   if (!preset) return { ok: false, error: 'PRESET_REQUIRED' };
-  const root = path.resolve(String(projectPath));
+  let root;
+  try {
+    root = resolveInScope(SCOPES.CIPHER_AND_PROJECTS, projectPath);
+  } catch (error) {
+    return { ok: false, error: refusalCode(error), project: path.resolve(String(projectPath)) };
+  }
   let st;
   try { st = fs.statSync(root); } catch { return { ok: false, error: 'PROJECT_NOT_FOUND', project: root }; }
   if (!st.isDirectory()) return { ok: false, error: 'PROJECT_IS_NOT_A_DIRECTORY', project: root };
@@ -142,9 +155,11 @@ export async function exportBuild({
 
   // The output path is resolved INSIDE the project so an export cannot be
   // aimed at an arbitrary location.
-  const outPath = path.resolve(root, String(output || `builds/${preset}.apk`));
-  if (!outPath.startsWith(root + path.sep)) {
-    return { ok: false, error: 'OUTPUT_OUTSIDE_PROJECT', project: root };
+  let outPath;
+  try {
+    outPath = resolveWithinRoot(root, String(output || `builds/${preset}.apk`));
+  } catch (error) {
+    return { ok: false, error: refusalCode(error), project: root };
   }
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
 
@@ -191,7 +206,9 @@ export async function exportBuild({
 
 /** The export presets a project actually declares. */
 export function listPresets(project) {
-  const root = path.resolve(String(project || ''));
+  // A refusal is THROWN, never returned as an empty list: an unauthorised
+  // project must not look like a project that declares no presets.
+  const root = resolveInScope(SCOPES.CIPHER_AND_PROJECTS, project);
   const file = path.join(root, 'export_presets.cfg');
   try {
     const text = fs.readFileSync(file, 'utf8');

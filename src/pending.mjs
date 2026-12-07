@@ -87,7 +87,7 @@ export function pendingCount() {
  */
 export function openPending({
   kind = 'question', question = null, capability = null, args = null, args_summary = null,
-  run_id = null, options = null, reason = null, envelope = null, context = null,
+  args_sha256 = null, run_id = null, options = null, reason = null, envelope = null, context = null,
 } = {}) {
   const open = listPending({ status: 'open', limit: OPEN_CAP + 1 });
   if (open.length >= OPEN_CAP) {
@@ -109,6 +109,10 @@ export function openPending({
     // BYTE-EXACT, never scrubbed: an approved action must run exactly what
     // was proposed, so the arguments cannot be rewritten on the way in.
     args: args ?? null,
+    // THE HASH OF THE ARGUMENTS AS PROPOSED. It is a witness, not the arguments: an
+    // executor recomputes it and refuses a record whose arguments changed. It is
+    // stored raw, like the arguments, because it must stay comparable.
+    args_sha256: args_sha256 ?? null,
     args_summary: scrubText(args_summary ?? null),
     run_id: run_id ?? null,
     options: scrubDeep(options ?? null),
@@ -170,7 +174,20 @@ export function jsonSafe(value, seen = new WeakSet(), depth = 0) {
 export function projectPending(rec) {
   if (!rec || typeof rec !== 'object') return rec;
   const { args, ...rest } = rec;
-  return { ...rest, args_withheld: args !== null && args !== undefined };
+  const out = { ...rest, args_withheld: args !== null && args !== undefined };
+  // A STORED RESULT CAN CARRY A SECOND COPY OF THE SAME ARGUMENTS: the kernel's
+  // evidence row keeps the arguments of the call it ran. Withholding only the
+  // top-level field handed a browser the very thing this projection exists to
+  // withhold - measured 2026-12-05 at .result.call.args - so the row's own
+  // arguments are withheld too, and the flag says so.
+  const result = rest.result;
+  if (result && typeof result === 'object' && !Array.isArray(result)
+    && result.call && typeof result.call === 'object' && !Array.isArray(result.call)
+    && Object.prototype.hasOwnProperty.call(result.call, 'args')) {
+    const { args: callArgs, ...callRest } = result.call;
+    out.result = { ...result, call: callRest, call_args_withheld: callArgs !== null && callArgs !== undefined };
+  }
+  return out;
 }
 export function decidePending(id, { decision, by = 'operator', reason = null, answer = null, result = null } = {}) {
   const current = getPending(id);

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homePath } from '../home.mjs';
+import { resolveInScope, SCOPES, refusalCode } from '../containment.mjs';
 import { COVERT_VISION_EXE } from '../config.mjs';
 import { senses, updateSenses } from './state.mjs';
 import { supervisorState } from '../engine/supervisor.mjs';
@@ -169,12 +170,22 @@ function residentHeavyOrgan() {
 }
 
 export async function inspect_image({ path: p, question, max_tokens: maxTokens = 384 } = {}) {
-  const v = organs().vision;
-  if (!v.admitted) return { ok: false, error: v.reason, note: v.note, question: question || null, path: p || null };
-  if (!p || !fs.existsSync(p)) {
-    return { ok: false, error: 'IMAGE_UNREADABLE', detail: `not found: ${p ?? '(no path given)'}`, question: question || null };
+  if (!p) {
+    return { ok: false, error: 'IMAGE_UNREADABLE', detail: 'not found: (no path given)', question: question || null };
   }
-  const abs = path.resolve(String(p));
+  // Containment is decided BEFORE the organ is consulted and before the file
+  // is probed: an unauthorised path must never reach the vision runtime.
+  let abs;
+  try {
+    abs = resolveInScope(SCOPES.WORKSTATION, p);
+  } catch (error) {
+    return { ok: false, error: refusalCode(error), question: question || null, path: String(p) };
+  }
+  const v = organs().vision;
+  if (!v.admitted) return { ok: false, error: v.reason, note: v.note, question: question || null, path: abs };
+  if (!fs.existsSync(abs)) {
+    return { ok: false, error: 'IMAGE_UNREADABLE', detail: `not found: ${abs}`, question: question || null };
+  }
   const r = await runVisionCli([
     '--image', abs,
     '--task', taskFor(question),

@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { HttpAccess, HttpError, AUTH_PROTOCOL, bindPrincipal, requireOperator, validateOrigin, readJsonBody } from './http-access.mjs';
+import { PAIRING_REFUSALS } from './pairing.mjs';
 import { BUILD, VERSION } from './config.mjs';
 
 function json(res, status, body) {
@@ -53,7 +54,7 @@ export function createAuthenticatedServer({
   host = '127.0.0.1', port = 0, access = new HttpAccess(),
   operatorApi, serveStatic, guestChat = null, trustedOrigins = null,
   secureCookies = false, guestTimeoutMs = 30000, silentOrigins = null,
-  sameDeviceBootstrap = true,
+  sameDeviceBootstrap = true, pairingGrants = null,
 } = {}) {
 let guestActive = false;
 // MEASURED (2026-11-16, failure-injection battery): one global boolean refused
@@ -81,7 +82,7 @@ let operatorTurnsActive = 0;
       const url = new URL(req.url, 'http://' + host + ':' + port);
       if (url.pathname === '/health' && req.method === 'GET') return json(res, 200, IDENTITY);
       if (!url.pathname.startsWith('/api/')) {
-        res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+        res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
         if (sameDeviceBootstrap !== false && isSameDeviceDocument(req, host, server.address()?.port ?? port)) {
           try {
             const principal = access.sameDeviceSession({ secure: secureCookies });
@@ -109,6 +110,25 @@ let operatorTurnsActive = 0;
           silentOrigins.includes(String(req.headers.origin))) {
         principal = access.originSession(String(req.headers.origin));
       }
+      // PAIRING GRANT (single use, short lived): a scanned code may open ONE
+      // operator session, and only here. It is not a session, it opens no other
+      // route, and probing with it does not spend it - redemption happens on
+      // this branch alone, never as a side effect of an unrelated request.
+      if (!principal && pairingGrants && url.pathname === '/api/session/start' && req.method === 'POST') {
+        const presented = /^Bearer ([a-f0-9]{64})$/.exec(String(req.headers.authorization || ''));
+        if (presented) {
+          try { pairingGrants.redeem(presented[1]); }
+          catch (error) {
+            // Recognise the module's OWN declared codes and re-throw anything
+            // else, so a genuine internal fault stays a 500. A class-identity
+            // check would silently turn a correct refusal into a 500 whenever
+            // the grant table came from a second copy of the module.
+            if (!Object.values(PAIRING_REFUSALS).includes(error?.code)) throw error;
+            throw new HttpError(401, error.code);
+          }
+          principal = { role: 'operator', subject: 'operator', via: 'pairing-grant', session: null };
+        }
+      }
       if (url.pathname === '/api/session' && req.method === 'GET') {
         return json(res, 200, principal
           ? { authenticated: true, role: principal.role, csrf: principal.session?.csrf ?? null, expires: principal.session?.expires ?? null }
@@ -119,7 +139,7 @@ let operatorTurnsActive = 0;
       bindPrincipal(req, principal);
       if (!['GET', 'HEAD'].includes(req.method)) await readJsonBody(req);
       if (url.pathname === '/api/session/start' && req.method === 'POST') {
-        if (principal.via !== 'native-bearer') throw new HttpError(403, 'NATIVE_BOOTSTRAP_REQUIRED');
+        if (principal.via !== 'native-bearer' && principal.via !== 'pairing-grant') throw new HttpError(403, 'NATIVE_BOOTSTRAP_REQUIRED');
         if (Object.keys(await readJsonBody(req)).length) throw new HttpError(400, 'INVALID_SESSION_REQUEST');
         const session = access.issueOperatorSession({ secure: secureCookies });
         res.setHeader('Set-Cookie', session.cookie);

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { buildRunEvidence, harnessCodeFingerprint, sha256Json } from './evidence.mjs';
 import { enforceStructuralPatches } from './model-adapters.mjs';
+import { EGRESS_GUARD_SCHEMA, withEgressGuard } from './egress-guard.mjs';
 import { DEFAULT_POLICY_BY_CLASS } from './schema.mjs';
 
 function newRunId() { return 'harness-run-' + crypto.randomUUID(); }
@@ -20,44 +21,104 @@ export function policyVerdict(registries, tool, approval = null) {
   return { decision: 'DENY', reason: policy ? 'POLICY_DENY' : 'DEFAULT_POLICY_DENY', approved };
 }
 
-export function createKernel({ registries, invoke, now = () => new Date().toISOString(), codeSha256 = null } = {}) {
+// THE SCOPE OF AN APPROVAL (D1, 2026-12-05).
+//
+// MEASURED: policyVerdict read approval.by and nothing else, so one mission-level
+// { by } authorised EVERY ASK-class call in that mission - including a write the
+// operator never saw. An approval is now BOUND to what it authorises: the pending
+// record it came from, the tool it names, and the hash of the arguments it was
+// granted for. The kernel checks all three against the call in front of it.
+//
+// An approval that fails the check is treated as NO approval, so the matrix still
+// decides - and the refusal says which part of the scope did not match.
+export function approvalScope(approval, toolId, args) {
+  if (!approval || typeof approval !== 'object' || !approval.by) return { ok: false, reason: null, approval: null };
+  if (typeof approval.pending_id !== 'string' || !approval.pending_id) return { ok: false, reason: 'UNBOUND', approval: null };
+  if (typeof approval.tool_id !== 'string' || !approval.tool_id) return { ok: false, reason: 'UNBOUND', approval: null };
+  if (typeof approval.args_sha256 !== 'string' || !approval.args_sha256) return { ok: false, reason: 'UNBOUND', approval: null };
+  if (approval.tool_id !== toolId) return { ok: false, reason: 'TOOL_MISMATCH', approval: null };
+  if (approval.args_sha256 !== sha256Json(args)) return { ok: false, reason: 'ARGS_MISMATCH', approval: null };
+  return { ok: true, reason: null, approval };
+}
+
+// onApprovalRequired is the SEAM's hook, so the kernel never imports the product's
+// pending ledger. missionId and runId are the identity the hook's record carries,
+// and the run evidence uses the same runId - one source, never two.
+export function createKernel({ registries, invoke, now = () => new Date().toISOString(), codeSha256 = null, onApprovalRequired = null, missionId = null, runId = null } = {}) {
   if (!registries) throw new Error('HARNESS_REGISTRIES_REQUIRED');
   const calls = [];
   const startedAt = now();
 
   async function invokeTool(toolId, args = {}, { approval = null } = {}) {
+    // THE APPROVAL IS CHECKED AGAINST THE CALL IN FRONT OF THE KERNEL. An approval
+    // that names another tool, or another set of arguments, authorises nothing here.
+    const scope = approvalScope(approval, toolId, args);
     const tool = registries.get('tool', toolId);
     if (!tool) {
       // THE ATTEMPT IS STILL EVIDENCE.
       // A tool that does not exist is a fact about the run. A raw call list
       // that silently dropped the attempt would understate what was tried.
-      calls.push({ tool_id: toolId, capability_class: 'unknown', execution: 'unknown', args, ok: false, error: 'UNKNOWN_TOOL', reason: 'UNKNOWN_TOOL', policy_decision: 'DENY', policy_reason: 'UNKNOWN_TOOL', approval_by: null, result: null, result_sha256: null, at: now() });
-      return { ok: false, error: 'UNKNOWN_TOOL', tool_id: toolId };
+      calls.push({ tool_id: toolId, capability_class: 'unknown', execution: 'unknown', args, ok: false, error: 'UNKNOWN_TOOL', reason: 'UNKNOWN_TOOL', policy_decision: 'DENY', policy_reason: 'UNKNOWN_TOOL', policy_overridden: false, approval_by: null, approval_scope: scope.reason, approval_pending_id: null, approval_request_id: null, approval_record_error: null, overridden_by: null, refusal_detail: null, result: null, result_sha256: null, at: now() });
+      return { ok: false, error: 'UNKNOWN_TOOL', tool_id: toolId, policy_overridden: false, approval_scope: scope.reason, approval_pending_id: null, approval_request_id: null, approval_record_error: null, overridden_by: null, refusal_detail: null };
     }
-    const verdict = policyVerdict(registries, tool, approval);
+    const verdict = policyVerdict(registries, tool, scope.approval);
     const decision = verdict.decision;
     const reason = verdict.reason;
     const approved = verdict.approved;
     if (decision !== 'ALLOW') {
+      // AN ASK IS NOT A DEAD END: THE SEAM OPENS THE RECORD THE OPERATOR DECIDES.
+      // A hook that fails leaves no record and the row says why - a record that
+      // cannot be opened must never become a write, and must never be silent.
+      let requestId = null;
+      let recordError = null;
+      if (decision === 'ASK' && typeof onApprovalRequired === 'function') {
+        try {
+          const opened = await onApprovalRequired({
+            tool_id: toolId,
+            args,
+            capability_class: tool.capability_class,
+            mission_id: missionId,
+            run_id: runId,
+            policy_reason: scope.reason ? 'APPROVAL_SCOPE_MISMATCH' : 'APPROVAL_REQUIRED',
+          });
+          if (opened && typeof opened.id === 'string' && opened.id) requestId = opened.id;
+          else recordError = opened && typeof opened.error === 'string' && opened.error ? opened.error : 'PENDING_OPEN_RETURNED_NO_ID';
+        } catch {
+          recordError = 'PENDING_OPEN_FAILED';
+        }
+      }
+      const refusalError = decision === 'ASK'
+        ? (scope.reason ? 'APPROVAL_SCOPE_MISMATCH' : 'APPROVAL_REQUIRED')
+        : 'HARNESS_POLICY_DENIED';
       const refusal = {
         ok: false,
-        error: decision === 'ASK' ? 'APPROVAL_REQUIRED' : 'HARNESS_POLICY_DENIED',
+        error: refusalError,
         reason,
         tool_id: toolId,
         capability_class: tool.capability_class,
         policy_decision: decision,
+        policy_overridden: false,
+        approval_scope: scope.reason,
+        approval_pending_id: null,
+        approval_request_id: requestId,
+        approval_record_error: recordError,
+        overridden_by: null,
+        refusal_detail: null,
       };
-      calls.push({ tool_id: toolId, capability_class: tool.capability_class, execution: tool.execution, args, ok: false, error: refusal.error, reason, policy_decision: decision, policy_reason: reason, approval_by: null, result: null, result_sha256: null, at: now() });
+      calls.push({ tool_id: toolId, capability_class: tool.capability_class, execution: tool.execution, args, ok: false, error: refusalError, reason, policy_decision: decision, policy_reason: reason, policy_overridden: false, approval_by: null, approval_scope: scope.reason, approval_pending_id: null, approval_request_id: requestId, approval_record_error: recordError, overridden_by: null, refusal_detail: null, result: null, result_sha256: null, at: now() });
       return refusal;
     }
     let raw;
     try {
-      raw = await invoke({ binding: tool.binding, tool, args, approval });
+      raw = await invoke({ binding: tool.binding, tool, args, approval: scope.approval });
     } catch (err) {
       raw = { ok: false, error: String(err && err.message ? err.message : err) };
     }
     const ok = !!(raw && raw.ok !== false);
     const result = ok ? (raw.result !== undefined ? raw.result : raw) : null;
+    // A CAPABILITY'S OWN REFUSAL DETAIL MUST NOT BE FLATTENED. The binding knows
+    // which lower gate refused and why; the kernel keeps that beside the code.
+    const refusalDetail = ok || !raw || raw.detail === undefined ? null : raw.detail;
     const call = {
       tool_id: toolId,
       capability_class: tool.capability_class,
@@ -69,17 +130,29 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
       receipt_id: raw && raw.receipt_id ? raw.receipt_id : null,
       policy_decision: decision,
       policy_reason: reason,
-      approval_by: approved ? approval.by : null,
+      // THE MATRIX ALLOWED THIS CALL AND THE CAPABILITY STILL REFUSED IT. An
+      // operator policy that is overridden must never be silently ignored: the
+      // field is always present, and true only when the matrix had allowed it.
+      policy_overridden: !ok && decision === 'ALLOW',
+      // THE RULE THAT REFUSED, BESIDE THE RULE THAT ALLOWED. A product control
+      // that is silently ignored is the defect; naming both is the fix.
+      overridden_by: !ok && decision === 'ALLOW' ? (raw && raw.error ? raw.error : 'CAPABILITY_FAILED') : null,
+      approval_by: approved ? scope.approval.by : null,
+      approval_scope: scope.reason,
+      approval_pending_id: approved ? scope.approval.pending_id : null,
+      approval_request_id: null,
+      approval_record_error: null,
+      refusal_detail: refusalDetail,
       at: now(),
     };
     call.result_sha256 = result === null ? null : sha256Json(result);
     calls.push(call);
-    return { ok, tool_id: toolId, result, error: call.error, call };
+    return { ok, tool_id: toolId, result, error: call.error, policy_overridden: call.policy_overridden, overridden_by: call.overridden_by, refusal_detail: refusalDetail, call };
   }
 
   function evidence(meta = {}) {
     return buildRunEvidence({
-      runId: meta.runId || newRunId(),
+      runId: meta.runId || runId || newRunId(),
       missionId: meta.missionId || null,
       model: meta.model || null,
       requestedModel: meta.requestedModel || null,
@@ -94,16 +167,19 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
     });
   }
 
-  async function runMission(missionId, { provider, model = null, requested_model = null, role = null, maxSteps = 12, context = null, execution = 'local', provider_id = null, approval = null } = {}) {
-    const mission = registries.get('mission', missionId);
-    if (!mission) return { ok: false, error: 'UNKNOWN_MISSION', mission_id: missionId };
+  // THE MISSION BODY, UNCHANGED. Only WHERE it runs is decided in runMission.
+  async function executeMission(missionId, mission, { provider, model, requested_model, role, maxSteps, context, execution, provider_id, approval }) {
     let step = 0;
     let done = false;
     let text = null;
     while (step < maxSteps) {
       const contract = context && (typeof context.project === 'function' ? context : (context.contract && typeof context.contract.project === 'function' ? context.contract : null));
       const projection = contract ? await contract.project({ fetchers: (context.fetchers || {}) }) : null;
-      const decision = await provider.next({ projection, round: 0, step, mission, model });
+      // THE PROVIDER IS TOLD WHAT ITS LAST REQUEST PRODUCED. Without this a
+      // real model would loop blind: it could ask for the same tool for every
+      // remaining step and its final text would be grounded in nothing.
+      const last = calls.length ? calls[calls.length - 1] : null;
+      const decision = await provider.next({ projection, round: 0, step, mission, model, last });
       step += 1;
       if (!decision || decision.done) { done = true; text = decision && decision.text ? decision.text : null; break; }
       const toolId = decision.tool;
@@ -117,15 +193,22 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
         // The matrix decision is still recorded, because a reader must be
         // able to tell a model-shaped guard apart from an approval or deny.
         const patchTool = registries.get('tool', toolId);
+        const patchScope = approvalScope(approval, toolId, args);
         const patchVerdict = patchTool
-          ? policyVerdict(registries, patchTool, decision.approval || approval)
+          ? policyVerdict(registries, patchTool, patchScope.approval)
           : { decision: 'DENY', reason: 'UNKNOWN_TOOL', approved: false };
-        calls.push({ tool_id: toolId, capability_class: 'patch-refusal', execution, args, ok: false, error: patch.error, reason: patch.reason, policy_decision: patchVerdict.decision, policy_reason: patchVerdict.reason, approval_by: null, result: null, result_sha256: null, at: now() });
+        calls.push({ tool_id: toolId, capability_class: 'patch-refusal', execution, args, ok: false, error: patch.error, reason: patch.reason, policy_decision: patchVerdict.decision, policy_reason: patchVerdict.reason, approval_by: null, approval_scope: patchScope.reason, approval_pending_id: null, approval_request_id: null, approval_record_error: null, overridden_by: null, refusal_detail: null, result: null, result_sha256: null, at: now() });
         continue;
       }
-      await invokeTool(toolId, args, { approval: decision.approval || approval });
+      // AN APPROVAL NEVER COMES FROM THE PROVIDER. The provider is the model
+      // side, and a model that can approve its own write has no gate at all.
+      // src/harness/local-provider.mjs keeps that promise by hand; the kernel
+      // enforces it for every provider, so the property does not depend on a
+      // provider behaving well. src/doctrine/developer-way.mjs: "No self-approval."
+      await invokeTool(toolId, args, { approval });
     }
     const run = evidence({
+      runId,
       missionId,
       model,
       requestedModel: requested_model,
@@ -138,6 +221,43 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
     run.ok = done;
     run.steps = step;
     run.text = text;
+    return run;
+  }
+
+  async function runMission(missionId, { provider, model = null, requested_model = null, role = null, maxSteps = 12, context = null, execution = 'local', provider_id = null, approval = null } = {}) {
+    const mission = registries.get('mission', missionId);
+    if (!mission) return { ok: false, error: 'UNKNOWN_MISSION', mission_id: missionId };
+    const options = { provider, model, requested_model, role, maxSteps, context, execution, provider_id, approval };
+    // THE SOVEREIGNTY CLAIM IS MEASURED, NOT ASSERTED. A LOCAL mission runs
+    // inside the guard with loopback permitted - the certified engine on
+    // 127.0.0.1 is this machine, not egress - so every outbound attempt is
+    // recorded and refused, and the record travels with the run. A REMOTE
+    // mission exists to reach the cloud and is governed by provider-off, the
+    // ceiling and the cost meter instead; it is not guarded here.
+    if (execution !== 'local') {
+      const run = await executeMission(missionId, mission, options);
+      // ONE EVIDENCE SCHEMA: the egress record exists on every run, so a reader
+      // never has to know which tier produced it. A remote run was NOT observed
+      // - it exists to reach the cloud - and the record says exactly that. A
+      // zero here would be a measured claim about a run nobody watched.
+      run.egress = {
+        schema: EGRESS_GUARD_SCHEMA,
+        attempts: null,
+        attempts_count: null,
+        blocked_count: null,
+        scope: 'NOT_OBSERVED',
+        allow_loopback: false,
+        nested_depth: 0,
+      };
+      return run;
+    }
+    const guarded = await withEgressGuard(() => executeMission(missionId, mission, options), { allowLoopback: true });
+    const run = guarded.result;
+    // THE REPORT MUST NOT CARRY THE RUN INSIDE THE RUN: service.mjs hashes the
+    // run with JSON.stringify, so a nested copy would be a circular structure.
+    const egress = Object.assign({}, guarded);
+    delete egress.result;
+    run.egress = egress;
     return run;
   }
 

@@ -50,6 +50,17 @@ process.env.COVERT_PORT = '8798';
 process.env.CIPHER_PRODUCTION = '0';
 process.env.CIPHER_ACTOR_WORKER = 'minimax';
 
+// THE SCRATCH RUN CANNOT MAKE A REAL CALL. Every Cipher cloud credential and
+// base-url override is deleted before the server starts, so a discovery act
+// in this run is refused at the gate and no packet leaves the machine -
+// whatever the operator's own environment holds.
+for (const name of [
+  'CIPHER_CLOUD_MINIMAX_KEY', 'CIPHER_CLOUD_NVIDIA_KEY',
+  'CIPHER_CLOUD_AMD_PLAN_KEY', 'CIPHER_CLOUD_AMD_PLAN2_KEY',
+  'CIPHER_CLOUD_MINIMAX_BASE_URL', 'CIPHER_CLOUD_NVIDIA_BASE_URL',
+  'CIPHER_CLOUD_AMD_PLAN_BASE_URL', 'CIPHER_CLOUD_AMD_PLAN2_BASE_URL',
+]) { delete process.env[name]; }
+
 const { startServer } = await import('../src/server.mjs');
 const { chromium } = await import(pathToFileURL('E:/nodejs/node-v26.4.0-win-x64/node_modules/@playwright/cli/node_modules/playwright-core/index.mjs').href);
 
@@ -63,6 +74,8 @@ const delegShot = path.join(outDir, 'cloud-after-http-delegation.png');
 const reloadShot = path.join(outDir, 'cloud-after-reload.png');
 const fullShot = path.join(outDir, 'cloud-after-mission-full.png');
 const delegScrollShot = path.join(outDir, 'cloud-delegation-scrolled.png');
+const providersShot = path.join(outDir, 'cloud-providers.png');
+const providersAfterShot = path.join(outDir, 'cloud-providers-after-acts.png');
 
 let server = null;
 let browser = null;
@@ -88,6 +101,14 @@ const negativeConsoleEntries = [];
 const productFailedResponses = [];
 const negativeFailedResponses = [];
 const apiTrace = [];
+let providersStateText = '';
+let providersListText = '';
+let providersAfterText = '';
+let providerSelectText = '';
+let runHintText = '';
+let ceilingActText = '';
+let enableActText = '';
+let discoverActText = '';
 
 const measureAnimations = () => page.evaluate(() => {
   const list = document.getAnimations ? document.getAnimations() : [];
@@ -197,6 +218,41 @@ try {
   }, undefined, { timeout: 30000 }).catch(() => {});
   receiptsAfterReload = await page.locator('#receipts-list').innerText();
   await page.screenshot({ path: delegShot });
+
+  // ---- PHASE E: THE PROVIDERS PANEL AND THE OPERATOR'S OWN HAND ------
+  // The scratch daemon has no credential and no base-url override, so this
+  // phase proves the gate refuses a real call without a single packet
+  // leaving the machine, and that the operator acts reach the route layer
+  // for real rather than painting a row.
+  providersStateText = await page.locator('#providers-state').innerText();
+  providersListText = await page.locator('#providers-list').innerText();
+  await page.locator('#card-providers').screenshot({ path: providersShot });
+  await page.locator('#provider-slot').selectOption('nvidia');
+  await page.locator('#ceiling-tokens').fill('1000');
+  await page.locator('#act-ceiling').click();
+  await page.waitForFunction(() => {
+    const node = document.getElementById('act-result');
+    return node && !node.hidden && /CEILING WRITTEN|CEILING REQUIRED|NOTHING TO CHANGE|REFUSED/.test(node.textContent || '');
+  }, undefined, { timeout: 30000 });
+  ceilingActText = await page.locator('#act-result').innerText();
+  await page.locator('#act-enable').click();
+  await page.waitForFunction(() => {
+    const node = document.getElementById('act-result');
+    return node && !node.hidden && /SLOT ENABLED|REFUSED|NOTHING TO CHANGE/.test(node.textContent || '');
+  }, undefined, { timeout: 30000 });
+  enableActText = await page.locator('#act-result').innerText();
+  await page.locator('#act-discover').click();
+  await page.waitForFunction(() => {
+    const node = document.getElementById('act-result');
+    return node && !node.hidden && /CATALOGUE READ|REFUSED|NOTHING TO CHANGE/.test(node.textContent || '');
+  }, undefined, { timeout: 30000 });
+  discoverActText = await page.locator('#act-result').innerText();
+  await page.waitForTimeout(800);
+  providersAfterText = await page.locator('#providers-list').innerText();
+  providerSelectText = await page.evaluate(() => Array.from(document.getElementById('provider-select').options)
+    .map((option) => option.textContent + (option.disabled ? ' [disabled]' : '')).join(' | '));
+  runHintText = await page.locator('#run-hint').innerText();
+  await page.locator('#card-providers').screenshot({ path: providersAfterShot });
 
   // ---- PHASE C: THE RESTING INSTRUMENT --------------------------------
   bodyText = (await page.locator('body').innerText()).slice(0, 6000);
@@ -400,12 +456,20 @@ const checks = {
   no_product_failed_responses: productFailedResponses.length === 0,
   no_unexpected_negative_control_errors: negativeConsoleScope.ok === true,
   negative_failed_responses_accounted: negativeFailedResponsesUnaccounted.length === 0,
+  providers_published: /SLOT/.test(providersStateText) && /NVIDIA NIM/.test(providersListText),
+  ceiling_act_written: /CEILING WRITTEN/.test(ceilingActText),
+  enable_act_written: /SLOT ENABLED/.test(enableActText),
+  discover_refused_without_credential: /REFUSED/.test(discoverActText) && /PROVIDER_CREDENTIAL_ABSENT/.test(discoverActText),
+  slot_reads_on_without_credential: /NVIDIA NIM\s+ON/.test(providersAfterText) && /CREDENTIAL ABSENT/.test(providersAfterText),
+  provider_lane_not_offered: /NVIDIA NIM - NO CREDENTIAL \[disabled\]/.test(providerSelectText),
+  fixture_lane_kept: /FIXTURE LANE/.test(runHintText),
+  no_discovery_receipt: receiptRecords.filter((record) => record.kind === 'discovery').length === 0,
   port_closed_after: portClosed,
 };
 const verdict = !failure && Object.keys(checks).every((key) => checks[key] === true) ? 'PASS_CLOUD_UI_LIVE' : 'FAIL_CLOUD_UI_LIVE';
 
 const report = {
-  schema: 'cipher-cloud-ui-live/2',
+  schema: 'cipher-cloud-ui-live/3',
   at: new Date().toISOString(),
   verdict,
   failure,
@@ -415,6 +479,7 @@ const report = {
     b: 'HTTP DELEGATION - CIPHER_DELEGATION_FIXTURE=1 (documented test switch) so the cloud tier has a local counterpart; labelled, not the product default',
     c: 'RESTING INSTRUMENT - geometry, motion and chrome measured after the reload',
     d: 'NEGATIVE CONTROLS - run after the product scope in their own page, so a deliberate refusal never enters the product error gate',
+    e: 'PROVIDERS AND THE OPERATOR HAND - ceiling written, slot enabled, discovery refused at the gate with no credential and no packet sent',
   },
   route_text: routeText,
   selected_model: modelValue,
@@ -437,9 +502,20 @@ const report = {
   product_failed_responses: productFailedResponses,
   negative_failed_responses: negativeFailedResponses,
   body_text: bodyText,
-  screenshots: { first_run: firstShot, after_mission: afterShot, after_http_delegation: delegShot, after_reload: reloadShot, after_mission_full: fullShot, delegation_scrolled: delegScrollShot },
+  screenshots: { first_run: firstShot, after_mission: afterShot, after_http_delegation: delegShot, after_reload: reloadShot, after_mission_full: fullShot, delegation_scrolled: delegScrollShot, providers: providersShot, providers_after: providersAfterShot },
   port_closed: portClosed,
   scratch_home: home,
+  providers: {
+    state_text: providersStateText,
+    list_text: providersListText,
+    list_after_text: providersAfterText,
+    select_options: providerSelectText,
+    run_hint: runHintText,
+    ceiling_act: ceilingActText,
+    enable_act: enableActText,
+    discover_act: discoverActText,
+    credential_env_deleted: true,
+  },
   honesty: { provider: 'FIXTURE', model_result: 'NOT_A_MODEL_RESULT', real_model_gate: 'NOT_RUN', network_egress: 'NONE', credits_spent: 0 },
 };
 fs.writeFileSync(output, JSON.stringify(report, null, 2), 'utf8');

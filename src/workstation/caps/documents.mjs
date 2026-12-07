@@ -4,7 +4,7 @@ import os from 'node:os';
 import { homePath } from '../../home.mjs';
 import { CIPHER_HOME } from '../../config.mjs';
 import { writeJsonAtomic } from '../../store.mjs';
-import { assertHttpAuthToolAccess } from '../../http-credential.mjs';
+import { resolveInScope, SCOPES, documentRoots, refusalCode } from '../../containment.mjs';
 
 // Document capability: find / read / create. Bounded, read-mostly.
 // Creation is confined to Cipher's own documents dir (safe, reversible).
@@ -15,32 +15,6 @@ const TEXT_EXT = new Set([
   '.ts', '.tsx', '.jsx', '.py', '.rs', '.go', '.java', '.c', '.h', '.cpp', '.cs',
   '.sh', '.ps1', '.sql', '.env', '.gitignore',
 ]);
-
-function allowedRoots() {
-  const home = os.homedir();
-  // The scope of the document capability is the DOCUMENTS AREA, and it says so
-  // exactly. It deliberately does NOT overlap the Cipher home: fs_read is the
-  // capability that reads the home (a file OR a folder), and MEASURED (R3o,
-  // live Qwen3.5-4B) two overlapping read scopes made the model pick one at
-  // random. One scope, one capability, one description.
-  const roots = [
-    path.join(home, 'Documents'),
-    path.join(home, 'Desktop'),
-    path.join(home, 'Downloads'),
-    homePath('documents'),
-    homePath('research'),
-    homePath('inbox'),
-  ];
-  const extra = process.env.CIPHER_DOC_ROOTS;
-  if (extra) roots.push(...extra.split(path.delimiter).filter(Boolean));
-  return roots.filter((r) => {
-    try {
-      return fs.statSync(r).isDirectory();
-    } catch {
-      return false;
-    }
-  });
-}
 
 function walk(root, { maxDepth = 4, maxFiles = 4000 }, out, depth = 0) {
   if (depth > maxDepth || out.length >= maxFiles) return;
@@ -67,7 +41,7 @@ export async function find({ query = '', limit = 25 } = {}) {
   const q = String(query).toLowerCase().trim();
   if (!q) throw new Error('find requires a query');
   const files = [];
-  for (const root of allowedRoots()) walk(root, {}, files);
+  for (const root of documentRoots()) walk(root, {}, files);
   const matches = files
     .filter((f) => path.basename(f).toLowerCase().includes(q))
     .slice(0, limit)
@@ -80,14 +54,7 @@ export async function find({ query = '', limit = 25 } = {}) {
       }
       return { path: f, name: path.basename(f), size };
     });
-  return { query, roots: allowedRoots(), matches };
-}
-
-// Containment is checked with a path-relative comparison, not a string prefix.
-// A prefix test treats "E:\CipherHomeEvil" as being inside "E:\CipherHome".
-function isInside(root, candidate) {
-  const rel = path.relative(path.resolve(root), candidate);
-  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  return { query, roots: documentRoots(), matches };
 }
 
 export async function read({ file, path: pathArg, maxBytes = 200000 } = {}) {
@@ -106,10 +73,13 @@ export async function read({ file, path: pathArg, maxBytes = 200000 } = {}) {
   // daemon's working directory. The operator says "inside your Cipher home
   // directory" and produces "identity/identity.json"; that is a home-relative
   // path, and resolving it against the cwd refused a file that was there.
-  const resolved = path.resolve(CIPHER_HOME, String(target));
-  assertHttpAuthToolAccess(CIPHER_HOME, resolved);
-  if (!allowedRoots().some((r) => isInside(r, resolved))) {
-    return { ok: false, error: 'OUTSIDE_ALLOWED_ROOTS', path: resolved };
+  let resolved = path.resolve(CIPHER_HOME, String(target));
+  // The shared policy decides containment: it also refuses a junction escape
+  // and the HTTP credential state, which the private prefix test never did.
+  try {
+    resolved = resolveInScope(SCOPES.DOCUMENTS, resolved);
+  } catch (error) {
+    return { ok: false, error: refusalCode(error), path: resolved };
   }
   const st = fs.statSync(resolved);
   if (!st.isFile()) throw new Error('not a file');
@@ -134,12 +104,11 @@ export async function read({ file, path: pathArg, maxBytes = 200000 } = {}) {
 export async function create({ name, content = '', subdir = '' } = {}) {
   if (!name) throw new Error('create requires a name');
   const safeName = String(name).replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_');
-  let dir = path.join(homePath('documents'), subdir);
-  dir = path.resolve(dir);
-  if (!dir.startsWith(homePath('documents'))) throw new Error('subdir escapes documents dir');
-  const file = path.join(dir, safeName);
-  assertHttpAuthToolAccess(CIPHER_HOME, file);
-  fs.mkdirSync(dir, { recursive: true });
+  const dir = path.resolve(homePath('documents'), String(subdir || ''));
+  // The shared policy decides containment. The old startsWith prefix test
+  // accepted a sibling directory whose name merely extended this one.
+  const file = resolveInScope(SCOPES.DOCUMENTS_WRITE, path.join(dir, safeName));
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   if (fs.existsSync(file)) {
     return { ok: false, error: 'EXISTS', path: file };
   }

@@ -35,6 +35,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { CIPHER_HOME, CIPHER_MISSION_ROOT } from '../config.mjs';
+import { resolveWithinRegisteredRoots } from '../containment.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -228,10 +229,9 @@ export class PluginManager {
     const roots = this.allowedRoots();
     const raw = String(requested || '').trim();
     if (!raw) return roots[0] || null;
-    const resolved = path.resolve(raw);
-    const ok = roots.some((root) => resolved === root || resolved.startsWith(root + path.sep));
-    if (!ok) throw new Error('workspace is outside the roots Cipher may expose to a plugin');
-    return resolved;
+    // The shared policy decides containment, so a junction inside a root can no
+    // longer widen a plugin's workspace.
+    return resolveWithinRegisteredRoots(roots, raw);
   }
 
   /**

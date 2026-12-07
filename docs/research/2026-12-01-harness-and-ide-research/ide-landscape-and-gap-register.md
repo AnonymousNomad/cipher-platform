@@ -1,5 +1,15 @@
 # Professional IDE Landscape and the Covert / Cipher Gap Register
 
+> **Identifier collision, recorded 2026-12-05.** This register and
+> `docs/research/2026-12-05-competitor-refresh.md` use the SAME ids (G11..G14) for
+> DIFFERENT gaps. This file's G11 is installability; the refresh's G11 is a per-resource
+> permission rule language. This file has no G15; the refresh does.
+> `docs/design/2026-12-02-sovereign-harness-design-brief.md` maps phases with THIS file's
+> numbering, while the finish-line plan asks for "G11 to G15", a range that exists only in
+> the refresh. This register is deliberately NOT renumbered, because the design brief and
+> this file's own JSON reference these ids. Every reference must name the register.
+> Judgement of the refresh's five gaps: `docs/audit/2026-12-05-gap-judgement-g11-g15.md`.
+
 **Status:** RESEARCHED 2026-12-02. Landscape facts come from each product's own documentation (primary sources). "What we have" comes from this repository's actual source tree, not from a description of it.
 
 ---

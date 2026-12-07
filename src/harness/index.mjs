@@ -14,4 +14,5 @@ export { EVIDENCE_SCHEMA, EvidenceWriter, buildRunEvidence, harnessCodeFingerpri
 export { REPLAY_SCHEMA, replayRun } from './replay.mjs';
 export { CONTEXT_SCHEMA, ContextContract, inScope } from './context.mjs';
 export { MODEL_ROLE_TABLE, STRUCTURAL_PATCHES, enforceStructuralPatches, modelRegistryView } from './model-adapters.mjs';
-export { createKernel } from './kernel.mjs';
+export { createKernel, approvalScope } from './kernel.mjs';
+export { SEAM_APPROVAL_SCHEMA, SEAM_APPROVAL_SURFACE, createSeamApprovalBridge, projectExecution } from './pending-approval.mjs';

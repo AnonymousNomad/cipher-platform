@@ -36,7 +36,9 @@ import * as delegation from './delegation/broker.mjs';
 import { isLocalHelper } from './delegation/local-helper.mjs';
 import * as dshAdapter from './delegation/dsh-adapter.mjs';
 import { projectState as projectDshState } from './delegation/dsh-session.mjs';
-import { matchCloudRoute, cloudRouteHandlers } from './cloud/routes.mjs';
+import { matchCloudRoute, cloudRouteHandlers, cloudService } from './cloud/routes.mjs';
+import { matchLocalRoute, localRouteHandlers, localService } from './harness/local-routes.mjs';
+import { projectExecution } from './harness/pending-approval.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
 import { resolveTools, resolveManuals } from './workshop/resolver.mjs';
@@ -52,11 +54,13 @@ import { thinkingEnabled, setThinking } from './thinking.mjs';
 import { health as thinkingEngineHealth } from './engine/covert-client.mjs';
 import { turnState } from './engine/turn-state.mjs';
 import { createAuthenticatedServer } from './http-server.mjs';
+import { resolveInScope, SCOPES } from './containment.mjs';
 import { ExecutionTrace } from './execution-trace.mjs';
 import * as planStore from './plan/store.mjs';
 import { draftGoalPlan } from './plan/draft.mjs';
 import { bindApprovedPlan } from './plan/goal-binding.mjs';
 import { createCovertStatusService } from './covert/status.mjs';
+import { PairingGrants, PAIRING_REFUSALS, pairingPayload } from './pairing.mjs';
 
 const UI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ui');
 const SHUTDOWN_FORCE_EXIT_MS = 120000;
@@ -112,8 +116,17 @@ async function opBody(req, extra = {}) {
 const readBody = readJsonBody;
 
 function serveStatic(res, file) {
-  const full = path.join(UI, file);
-  if (!full.startsWith(UI) || !fs.existsSync(full)) {
+  // The shared policy decides containment. The old bare prefix test would have
+  // served a sibling directory whose name merely extended the UI directory.
+  let full;
+  try {
+    full = resolveInScope(SCOPES.STATIC_UI, file);
+  } catch {
+    res.writeHead(404);
+    res.end('not found');
+    return;
+  }
+  if (!fs.existsSync(full)) {
     res.writeHead(404);
     res.end('not found');
     return;
@@ -496,10 +509,23 @@ async function api(req, res, url, dependencies = {}) {
   }
   if (p === '/api/pending/decide' && req.method === 'POST') {
     const body = await readBody(req);
-    const rec = pending.decidePending(body?.id, {
-      decision: body?.decision, by: body?.by || 'operator',
-      reason: body?.reason ?? null, answer: body?.answer ?? null,
-    });
+    let rec;
+    try {
+      rec = pending.decidePending(body?.id, {
+        decision: body?.decision, by: body?.by || 'operator',
+        reason: body?.reason ?? null, answer: body?.answer ?? null,
+      });
+    } catch (error) {
+      // decidePending throws TYPED errors. Without this catch the dispatch
+      // handler turned a client mistake into 500 INTERNAL_ERROR and threw the
+      // typed code away. An unrecognised error is re-thrown: a genuine fault
+      // stays a 500 rather than being dressed up as a client error.
+      const code = error?.code;
+      if (code === 'PENDING_NOT_FOUND') return sendJson(res, 404, { ok: false, error: code });
+      if (code === 'PENDING_ALREADY_DECIDED') return sendJson(res, 409, { ok: false, error: code });
+      if (code === 'INVALID_DECISION') return sendJson(res, 400, { ok: false, error: code });
+      throw error;
+    }
     return sendJson(res, 200, { pending: pending.projectPending(rec) });
   }
   if (p === '/api/pending/execute' && req.method === 'POST') {
@@ -519,6 +545,44 @@ async function api(req, res, url, dependencies = {}) {
     // refuses - and a failed response after a successful action is a lie
     // about the action. The safe projection is what is returned.
     return sendJson(res, 200, { pending: pending.projectPending(pending.getPending(rec.id)), result: pending.jsonSafe(result) });
+  }
+
+  // THE SEAM'S OWN APPROVAL EXECUTE PATH. A harness record was opened by the seam
+  // when the matrix asked, and it names the tier that asked: it is executed by the
+  // seam that OWNS that mission - never by the workstation, whose capabilities do
+  // not include a harness tool id, and never by a seam that never ran the mission.
+  // Same auth level as /api/pending/execute, which can already write through the
+  // workstation: not weaker.
+  if (p === '/api/harness/pending/execute' && req.method === 'POST') {
+    const body = await readBody(req);
+    const id = body?.id;
+    const rec = pending.getPending(id);
+    if (!rec) return sendJson(res, 404, { ok: false, error: 'PENDING_NOT_FOUND' });
+    const context = rec.context && typeof rec.context === 'object' ? rec.context : {};
+    const tier = context.tier === 'cloud' ? 'cloud' : 'local';
+    const service = tier === 'cloud' ? cloudService : localService;
+    const out = await service.executeApproved(id);
+    const after = pending.getPending(id);
+    const projected = after ? pending.projectPending(after) : null;
+    const status = Number.isInteger(out?.status) ? out.status : 500;
+    if (status !== 200) {
+      return sendJson(res, status, { ok: false, error: out?.error || 'HARNESS_EXECUTE_FAILED', executed_by: tier, pending: projected });
+    }
+    // THE RECORD'S ARGUMENTS NEVER TRAVEL TO A BROWSER. The projection carries the
+    // outcome and the gate verdict, and nothing else from the call.
+    const result = pending.jsonSafe(projectExecution(out.result));
+    return sendJson(res, 200, {
+      ok: out.ok === true,
+      executed_by: tier,
+      error: out.ok === true ? null : (result?.error || 'HARNESS_EXECUTE_REFUSED'),
+      pending: projected,
+      result,
+      approval: out.approval ? {
+        by: out.approval.by, pending_id: out.approval.pending_id,
+        tool_id: out.approval.tool_id, args_sha256: out.approval.args_sha256,
+      } : null,
+      record_error: out.record_error || null,
+    });
   }
 
   // GOAL MODE - set an objective and Cipher keeps working until it is met.
@@ -763,7 +827,11 @@ async function api(req, res, url, dependencies = {}) {
     }
   }
   if (p === '/api/godot/presets' && req.method === 'GET') {
-    return sendJson(res, 200, { presets: godot.listPresets(q.get('project')) });
+    try {
+      return sendJson(res, 200, { presets: godot.listPresets(q.get('project')) });
+    } catch (e) {
+      return sendJson(res, 403, { ok: false, error: e?.code || 'PATH_REFUSED' });
+    }
   }
 
   if (p === '/api/memory') {
@@ -874,6 +942,20 @@ async function api(req, res, url, dependencies = {}) {
     return sendJson(res, 200, payload);
   }
 
+  // CIPHER / LOCAL - the local tier's own entry point, on the same seam and
+  // the same evidence. It is a separate table because the tiers are separate:
+  // a local mission must never be answered from the cloud table, and the local
+  // table carries no operator state at all.
+  const localRoute = matchLocalRoute(p, req.method);
+  if (localRoute) {
+    const handler = localRouteHandlers[localRoute.id];
+    if (!handler) throw new HttpError(404, 'LOCAL_ROUTE_UNBOUND');
+    const payload = req.method === 'GET'
+      ? await handler({ req, q })
+      : await handler({ req, q, body: await opBody(req) });
+    return sendJson(res, 200, payload);
+  }
+
   if (p === '/api/engine' && req.method === 'GET') {
     const turn = turnState.snapshot();
     return sendJson(res, 200, {
@@ -932,8 +1014,13 @@ async function api(req, res, url, dependencies = {}) {
   }
 
   if (p === '/api/droid/action' && req.method === 'POST') {
-    const action = q.get('action') || 'unknown';
-    const entry = recordDroidAction(action);
+    const action = q.get('action');
+    let entry;
+    try {
+      entry = recordDroidAction(action);
+    } catch (error) {
+      return sendJson(res, 400, { ok: false, error: error?.code || 'DROID_ACTION_REFUSED', action: action ?? null });
+    }
     // The overlay asked for something. Honouring it is the daemon's job.
     if (action === 'deck') {
       bus.publish({ type: 'droid_deck', open: true });
@@ -952,7 +1039,9 @@ async function api(req, res, url, dependencies = {}) {
     const action = body.action || q.get('action');
     if (action === 'start') return sendJson(res, 200, startDroid({ api: `http://${HOST}:${PORT}` }));
     if (action === 'stop') return sendJson(res, 200, stopDroid());
-    return sendJson(res, 200, { ok: false, error: 'UNKNOWN_ACTION', action: action ?? null });
+    // A refusal is not a success: jpost() treats a 200 as accepted, so the
+    // deck re-rendered as though the action had happened.
+    return sendJson(res, 400, { ok: false, error: 'UNKNOWN_ACTION', action: action ?? null });
   }
 
   // ---------------------------------------------------------- workshop
@@ -1243,23 +1332,26 @@ async function api(req, res, url, dependencies = {}) {
   // camera scans it and the Cipher app deep-links (cipher-pair://) into a
   // paired state. NOTHING is typed on the tablet.
   //
-  // The QR carries the SAME native credential the operator already stores in
-  // a local file - delivered screen-to-camera instead of by hand. The
+  // The QR carries a single-use, short-lived GRANT (src/pairing.mjs) - never
+  // the operator's standing credential. A QR is a photographable artefact, so a
+  // captured picture must be cheap. Delivered screen-to-camera instead of by
+  // hand. The
   // transport is loopback-only, and ?usb=1 sets an adb forward so the
   // tablet's traffic rides the USB CABLE (127.0.0.1 on the tablet maps to
   // this daemon) - no tunnel, no LAN surface, still physically local.
   // Operator-only by construction: guests are refused at the transport for
-  // everything but chat. Residual exposure is stated honestly: while the
-  // forward is active, any app on the TABLET could probe the daemon port on its own 127.0.0.1
-  // and fetch this offer - the same class of access local processes already
-  // have to the token file on the PC.
+  // everything but chat, and the offer is a CSRF-protected POST, so merely
+  // reaching the port mints nothing. Residual exposure is stated honestly:
+  // while the forward is active, an app on the TABLET could probe the daemon
+  // port on its own 127.0.0.1 - but a grant is worth one session, once, for
+  // five minutes, and the standing credential is never drawn into a picture.
+  // Minting a credential is never a safe method: a GET cannot carry the CSRF
+  // proof, so the offer is POST-only and says so instead of 404-ing.
   if (p === '/api/pairing/offer' && req.method === 'GET') {
-    const tokenPath = path.join(CIPHER_HOME, 'state', 'http-auth', 'operator.token');
-    let token = '';
-    try { token = fs.readFileSync(tokenPath, 'utf8').trim(); } catch { /* fail closed below */ }
-    if (!/^[A-Za-z0-9]{40,}$/.test(token)) {
-      return sendJson(res, 200, { available: false, reason: 'OPERATOR_TOKEN_UNREADABLE' });
-    }
+    throw new HttpError(405, 'PAIRING_OFFER_REQUIRES_POST');
+  }
+  if (p === '/api/pairing/offer' && req.method === 'POST') {
+    if (!dependencies.pairingGrants) return sendJson(res, 200, { available: false, reason: 'PAIRING_GRANTS_NOT_CONFIGURED' });
     let forwarded = false;
     let forward_reason = null;
     if (q.get('usb') === '1') {
@@ -1279,7 +1371,15 @@ async function api(req, res, url, dependencies = {}) {
     }
     // The tablet-local loopback address: over the USB cable, no tunnel.
     const address = `http://127.0.0.1:${PORT}`;
-    const payload = 'cipher-pair://v1?a=' + Buffer.from(address).toString('base64url') + '&t=' + token;
+    let issued;
+    try { issued = dependencies.pairingGrants.issue(); }
+    catch (error) {
+      if (!Object.values(PAIRING_REFUSALS).includes(error?.code)) throw error;
+      return sendJson(res, 200, { available: false, reason: error.code });
+    }
+    // The wire shape is unchanged for the tablet: only the value in t= is a
+    // grant now, and the daemon no longer reads the operator token at all.
+    const payload = pairingPayload({ address, grant: issued.grant });
     let qr = null;
     try {
       // The machine already carries a MIT-licensed qrcode package (npm 1.5.4
@@ -1290,7 +1390,7 @@ async function api(req, res, url, dependencies = {}) {
     } catch {
       return sendJson(res, 200, { available: false, reason: 'QR_LIB_UNAVAILABLE - the machine qrcode package was not found' });
     }
-    return sendJson(res, 200, { available: true, address, forwarded: true, qr });
+    return sendJson(res, 200, { available: true, address, forwarded: true, expires: issued.expires, qr });
   }
 
   if (p === '/api/chat' && req.method === 'POST') {
@@ -1330,9 +1430,9 @@ async function api(req, res, url, dependencies = {}) {
   return sendJson(res, 404, { error: 'NOT_FOUND', path: p });
 }
 
-export function createCovertOperatorApi({ covertStatus = createCovertStatusService() } = {}) {
+export function createCovertOperatorApi({ covertStatus = createCovertStatusService(), pairingGrants = null } = {}) {
   if (!covertStatus || typeof covertStatus.getStatus !== 'function') throw new TypeError('INVALID_COVERT_STATUS_SERVICE');
-  return (req, res, url) => api(req, res, url, { covertStatus });
+  return (req, res, url) => api(req, res, url, { covertStatus, pairingGrants });
 }
 
 export function createServer(options = {}) {
@@ -1354,8 +1454,12 @@ export function createServer(options = {}) {
   const sameDeviceBootstrap = options.sameDeviceBootstrap !== undefined
     ? options.sameDeviceBootstrap
     : !/^(0|false|no|off)$/i.test(String(process.env.CIPHER_SAME_DEVICE_BOOTSTRAP ?? '1'));
-  const operatorApi = options.operatorApi ?? createCovertOperatorApi({ covertStatus: options.covertStatus });
-  const server = createAuthenticatedServer({ ...options, silentOrigins, sameDeviceBootstrap, access, host: HOST, port: PORT, operatorApi, serveStatic });
+  // PAIRING GRANTS: one table per server, so two daemons in one process never
+  // share a grant. The offer route mints into it and the transport redeems from
+  // it; a caller that supplies its own operatorApi gets no offer at all.
+  const pairingGrants = options.pairingGrants ?? new PairingGrants();
+  const operatorApi = options.operatorApi ?? createCovertOperatorApi({ covertStatus: options.covertStatus, pairingGrants });
+  const server = createAuthenticatedServer({ ...options, silentOrigins, sameDeviceBootstrap, pairingGrants, access, host: HOST, port: PORT, operatorApi, serveStatic });
   // The telemetry probe is ONE long-lived typeperf child owned by the module, not by
   // this server. Its piped stdout and stderr keep the HOST process alive after the
   // listener closes, so an embedded server that only closed its socket could finish

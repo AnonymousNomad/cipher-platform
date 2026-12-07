@@ -1,0 +1,418 @@
+[
+  {
+    "Path": "E:/aide-sovereign-workbench",
+    "Head": "",
+    "Branch": "",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "C:/CovertWorktrees/cipher-migration-audit",
+    "Head": "b79d2480498e446cff36b26dd4b4faef7745726b",
+    "Branch": "",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "C:/CovertWorktrees/covert-terminal-deepseek-v1-20261013",
+    "Head": "eb8bb1969f95c8ce34f83f53766711e6f9cb444c",
+    "Branch": "refs/heads/preserve/desktop-recovery-wip-20261025",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/aide-covert-operator-control",
+    "Head": "a05ad8484b7d5451f8797a8d09e99a08836320ca",
+    "Branch": "refs/heads/feat/covert-operator-control-surface",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 16
+  },
+  {
+    "Path": "E:/aide-desktop-control-v1",
+    "Head": "3d05f5a237320a51ff430cebced48051f599878c",
+    "Branch": "refs/heads/feat/covert-desktop-control-v1",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/aide-pr31-verify-ac0eb0a",
+    "Head": "579d767c91154f33a3f4ef32ebfc8c13eb975cf0",
+    "Branch": "",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/aide-sovereign-workbench-runtime-lab",
+    "Head": "e41aafa1b723d14981af8882f44a0de782170076",
+    "Branch": "refs/heads/research/local-runtime-bakeoff",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/aide-sovereign-workbench-ui-fidelity",
+    "Head": "ddcba2fb34d3b34d93d036a9b2b921cafee3d812",
+    "Branch": "",
+    "Flags": "LOCKED",
+    "Exists": true,
+    "Dirty": 1395
+  },
+  {
+    "Path": "E:/aide-v1-mission-cancellation",
+    "Head": "bf3dd2a9cb3e20cfffa14cf2b2b48c85ba0db26b",
+    "Branch": "refs/heads/fix/v1-mission-cancellation",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/aide-v1-public-ops",
+    "Head": "029282127b998a7c8ba2e9969ba2f8f37837d15f",
+    "Branch": "refs/heads/feat/v1-public-ops",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 8
+  },
+  {
+    "Path": "E:/aide-v1-resource-admission",
+    "Head": "a9628b8861fbcfc31fb05741ffbcfd551945a054",
+    "Branch": "refs/heads/fix/v1-resource-admission-gate",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/aide-v1-themes",
+    "Head": "1e0d069a3a50e4bb539f37e120494b0ab697d179",
+    "Branch": "refs/heads/feat/v1-theme-system",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-agent-fixture-cleanup-20261007",
+    "Head": "7f79be9f09afa43283d3548b3b2fd0c98a6dbca7",
+    "Branch": "refs/heads/codex/agent-fixture-cleanup-20261007",
+    "Flags": "",
+    "Exists": false,
+    "Dirty": -1
+  },
+  {
+    "Path": "E:/covert-cipher-creative-ops-v1-20261009",
+    "Head": "b49f472667be08e61d48a7e226bfebd474fe4849",
+    "Branch": "refs/heads/luna/cipher-creative-ops-v1-20261009",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-cipher-creative-ops-v1-integration-20261009",
+    "Head": "02d4040818a0b406958c27bdf8bfda731d2b3420",
+    "Branch": "refs/heads/luna/cipher-creative-ops-v1-integration-20261009",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-cipher-model-root-bootstrap-20261009",
+    "Head": "28964944c6f67ffec9de6c22cb512d69993d4625",
+    "Branch": "refs/heads/codex/cipher-model-root-bootstrap-20261009",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 3
+  },
+  {
+    "Path": "E:/covert-creative-runtime-lr1-20261009",
+    "Head": "84cd3cd6cd540a0d5a74ce729d61c76f8b6b8623",
+    "Branch": "refs/heads/codex/creative-runtime-eligibility-lr1-20261009",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-creative-runtime-lr2-20261009",
+    "Head": "fcaddb021ef8441626b94bb910fa200ce0200278",
+    "Branch": "refs/heads/codex/creative-runtime-comfyui-lr2-20261009",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-creative-runtime-lr3-20261009",
+    "Head": "de3a8f91ef9725ef48f5921cd0f1d46f519aca8e",
+    "Branch": "refs/heads/codex/creative-render-preparation-lr4a-cont-20261009",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 3
+  },
+  {
+    "Path": "E:/covert-creative-runtime-lr4a-20261009",
+    "Head": "17a672be0bc6a15825979c84b687544c6b7a4c6d",
+    "Branch": "refs/heads/codex/creative-render-preparation-lr4a-20261009",
+    "Flags": "LOCKED",
+    "Exists": true,
+    "Dirty": 2132
+  },
+  {
+    "Path": "E:/covert-deepseek-weekend-20261009",
+    "Head": "e21ac851bfe291f82f40779c349a7a2fd7fd85c2",
+    "Branch": "refs/heads/deepseek/weekend-native-platform-20261009",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-demo-recording-20261010",
+    "Head": "7d9e7de56fe3bccd649858302b6831e08f9ed58b",
+    "Branch": "refs/heads/luna/demo-recording-20261010",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 3
+  },
+  {
+    "Path": "E:/covert-desktop-dogfood-20261006",
+    "Head": "da320b96fc9ab2ec4da7d0c24150d24ce90d2c17",
+    "Branch": "refs/heads/codex/desktop-dogfood-integrated-20261006",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-dogfood-20261004",
+    "Head": "c20e7be9bcab91e4495575dbde2ed3d05484b672",
+    "Branch": "refs/heads/codex/desktop-dogfood-20261006",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-ecosystem-expansion-luna2",
+    "Head": "bccf9bef932a2ebe51a0e7628c10df12b8967857",
+    "Branch": "refs/heads/codex/covert-ecosystem-expansion-luna2",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 36
+  },
+  {
+    "Path": "E:/covert-envoy-partner-protocol-luna-20261008",
+    "Head": "aba338cb05f8f1b7b77fb897922d61c2c185e310",
+    "Branch": "refs/heads/feat/envoy-partner-protocol-luna-20261008",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-gfx900-compat",
+    "Head": "63c9eb8674994f81a34a0a1abcf2cc2370d00539",
+    "Branch": "refs/heads/feat/runtime-gfx900-compat",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 1
+  },
+  {
+    "Path": "E:/covert-governed-execution-spine-luna-20261008",
+    "Head": "682a42114450c4f7caf84e45ccdc601481dfb374",
+    "Branch": "refs/heads/feat/governed-execution-spine-luna-20261008",
+    "Flags": "LOCKED",
+    "Exists": true,
+    "Dirty": 2126
+  },
+  {
+    "Path": "E:/covert-governed-execution-spine-luna-20261008-impl",
+    "Head": "70420efe26ca31ed41a889c9c2de4c76e026ba43",
+    "Branch": "refs/heads/feat/governed-execution-spine-luna-20261008-impl",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-local-model-demo-proof-20261007",
+    "Head": "70dd12287383b729a25d01ca26a898d7ad8cdc76",
+    "Branch": "refs/heads/feat/local-model-demo-proof-20261007",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-model-intelligence-mi1",
+    "Head": "c4896ecab0c4eadfbc536136373d8a67fa76f565",
+    "Branch": "refs/heads/feat/model-intelligence-mi1-20261005",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-model-intelligence-mi1b",
+    "Head": "33b984ef5346f35cf4d19a17e39b7b33d661308b",
+    "Branch": "refs/heads/feat/model-intelligence-mi1b-reliability-20261005",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-nightshift-integration",
+    "Head": "7e417a12b8c6732b5d4b4f4a0a4b7eca8b6815f4",
+    "Branch": "refs/heads/feat/cloudflare-workers-ai-glm-20261106",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 63
+  },
+  {
+    "Path": "E:/covert-nightshift-workspace-trust",
+    "Head": "30d19a6c1547086d5fd2c755b6d05c6139272612",
+    "Branch": "refs/heads/nightshift/workspace-trust-c4-01",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-platform-app-foundation-saul-20261008",
+    "Head": "57cdac5b3056d3d3bdc1451bf34e81b4e46cfd45",
+    "Branch": "refs/heads/feat/covert-platform-app-foundation-20261007",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-product-fidelity",
+    "Head": "33eeefe2a2ce3dbc429b2307d497a4f42654a712",
+    "Branch": "refs/heads/audit/product-fidelity-20261001",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-provider-research-docs",
+    "Head": "cb396109f04e4296240cabb969bc3caa0d856d3f",
+    "Branch": "refs/heads/docs/provider-ecosystem-research-20261006",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-public-demo-readiness-20261008",
+    "Head": "a478382c2eed99f27b52dadc65974dbc8bac89ca",
+    "Branch": "refs/heads/feat/cipher-creation-studio-20261009",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 10
+  },
+  {
+    "Path": "E:/covert-remote-operations",
+    "Head": "f41c7272e0e5613a28f9405f25de6f06dad15ed5",
+    "Branch": "refs/heads/feat/covert-remote-operations",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-runtime-portability-intake-20261008",
+    "Head": "efeae8561d475f94685416fd3699a3b0c3f50e35",
+    "Branch": "refs/heads/audit/runtime-portability-intake-20261008",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-sol61-product-closure",
+    "Head": "bf6f03874fd576b28f1ba2240062b41424691e9b",
+    "Branch": "refs/heads/audit/sol61-product-closure-20261001",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-sovereign-workstation-shell",
+    "Head": "12b999d329b59fd7dd480504ce84670b0de521f5",
+    "Branch": "refs/heads/feat/covert-sovereign-workstation-shell",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 103
+  },
+  {
+    "Path": "E:/covert-tooling/worktrees/desktop-battery-evidence-20261003",
+    "Head": "f7521d527a9a10157dc49b7cb20b61c18f779a48",
+    "Branch": "refs/heads/codex/preserve-desktop-battery-20261003",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-tooling/worktrees/model-ready-status-bound-20261003",
+    "Head": "7391b98e1e0972dd3fe4365420fe15366b77b24c",
+    "Branch": "refs/heads/codex/model-ready-status-bound-20261003",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-tooling/worktrees/owner-design-lab-20261003",
+    "Head": "eb1768ef78b9087a1ac16ca95ecffdc1542f6ced",
+    "Branch": "refs/heads/codex/preserve-owner-design-lab-20261003",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-tooling/worktrees/response-identity-observation-20261003",
+    "Head": "3ac7af270224ef958c8e950dd0e86d6398c96099",
+    "Branch": "refs/heads/codex/response-identity-observation-20261003",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-v1-release-spine-20261008",
+    "Head": "2029361e65e8ecdb61b976122f4748ac7e618c62",
+    "Branch": "refs/heads/codex/v1-release-spine-20261008",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-workstation-integration-saul-20261006",
+    "Head": "f3661266f9bd4fb2b364660a7e5d4825c24b9de4",
+    "Branch": "refs/heads/feat/workstation-integration-saul-20261006",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/covert-workstation-ui-v2-20261004",
+    "Head": "d5f992e25fb5e920a003c08e240ff9c25b46a2c7",
+    "Branch": "refs/heads/codex/workstation-ui-v2-20261004",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 126
+  },
+  {
+    "Path": "E:/covert-wsl-cold-readiness-20261007",
+    "Head": "5ffe574a5ef7ef6a4402548ae318b40b1da3e396",
+    "Branch": "refs/heads/fix/wsl-cold-readiness-20261007",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "E:/pip_temp/opencode/aide-ci-repro",
+    "Head": "2072cc40df06a41bc6b8fee5d1b88418027f3f8e",
+    "Branch": "",
+    "Flags": "",
+    "Exists": true,
+    "Dirty": 0
+  },
+  {
+    "Path": "L:/CovertScratch/cipher-mission-composer-20261009",
+    "Head": "696915528f74d8e16989da42d1dc53e8c33a0285",
+    "Branch": "refs/heads/codex/cipher-mission-composer-20261009",
+    "Flags": "",
+    "Exists": false,
+    "Dirty": -1
+  }
+]

@@ -22,6 +22,20 @@ export const CLOUD_ROUTES = [
     auth: 'OPERATOR',
     description: 'Run one bounded mission on the cloud tier through the shared harness seam.',
   },
+  {
+    id: 'cloud-provider-set',
+    path: '/api/cloud/provider',
+    method: 'POST',
+    auth: 'OPERATOR',
+    description: 'Operator-only: set a provider spend ceiling and enable or disable the slot.',
+  },
+  {
+    id: 'cloud-discover',
+    path: '/api/cloud/discover',
+    method: 'POST',
+    auth: 'OPERATOR',
+    description: 'Operator-only: read one enabled provider\'s live /v1/models catalogue and record a discovery receipt.',
+  },
 ];
 
 export function matchCloudRoute(pathname, method) {
