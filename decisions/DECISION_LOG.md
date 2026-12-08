@@ -43,6 +43,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D36 | 2026-12-08 | Phase 6 stays open: the live provider proof needs the operator's credentials and ceiling, and the UI half belongs to phase 7 | agent | PROPOSED — owner corrects |
 | D37 | 2026-12-08 | The face has two tabs, so three client assertions are superseded rather than satisfied | agent | PROPOSED — owner corrects |
 | D38 | 2026-12-08 | Phase 7 is rendered, measured and repaired; it is not accepted, because the acceptance is the operator's | agent | PROPOSED — owner corrects |
+| D39 | 2026-12-08 | No WSL2; the kernel-level layer for this host is an AppContainer token, and it is not working yet | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -240,6 +241,23 @@ acceptance is recorded separately from the tests.
 **What this decision does not claim.** The drift is a colour-and-structure measure at fixed rectangles. It is
 not a judgement of likeness, and the by-eye comparison in the evidence is this agent's reading, not the
 operator's.
+
+## D39 — no WSL2; the kernel-level layer is an AppContainer token, and it is not working yet (PROPOSED)
+
+**What was decided.** WSL2 is not installed. The layer chosen for workspace code on this host is an
+AppContainer token, and the iteration on its launcher stopped after five rounds with the failure named.
+
+**The evidence that forced it.** The phase's entry gate asks whether a phase has proven it needs Linux, and
+the plan forbids the install without the owner's word. The goal's own wording is "where the host allows it".
+An AppContainer needs no reboot and no feature install, and the kernel enforces both of its properties.
+
+**Why the iteration stopped.** Five rounds produced four measured corrections - three DLLs from the export
+tables, one attribute constant from the SDK header - and the last two rounds did not change the picture:
+`CreateProcess` refuses with error 87. Guessing a sixth time would repeat the method that failed; the
+remaining candidates are structural and the SDK headers for both structures are on this machine.
+
+**What this decision does not claim.** No sandbox boundary exists. No command has run inside a container, the
+product's terminal path is unchanged, and the egress proof has not been run.
 
 ## D07 — the cutover benchmark (PROPOSED)
 
