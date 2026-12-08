@@ -1,0 +1,74 @@
+{
+  "schema": "cipher-phase10-clean-install/1",
+  "at": "2026-12-08T19:47:20.797Z",
+  "artifact_tree_sha256": "319b0c227da061f204c8d0b985f197ee13b5e57457c6c0c39ad72f68ed0929ee",
+  "manifest_file": "E:/cipher-platform/evidence/phase-10-artifact-manifest.json",
+  "source": "E:/pc-manager",
+  "checks": [
+    {
+      "name": "source matches the manifest hash",
+      "ok": true,
+      "detail": {
+        "manifest": "319b0c227da061f204c8d0b985f197ee13b5e57457c6c0c39ad72f68ed0929ee",
+        "now": "319b0c227da061f204c8d0b985f197ee13b5e57457c6c0c39ad72f68ed0929ee",
+        "file_count": 831
+      }
+    },
+    {
+      "name": "the installed copy is the artifact",
+      "ok": true,
+      "detail": {
+        "install_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-install-4r7kqD",
+        "tree_sha256": "319b0c227da061f204c8d0b985f197ee13b5e57457c6c0c39ad72f68ed0929ee",
+        "file_count": 831,
+        "bytes": 18304856
+      }
+    },
+    {
+      "name": "the installed daemon answers /health",
+      "ok": true,
+      "detail": {
+        "waited_ms": 3948
+      }
+    },
+    {
+      "name": "the install writes its own operator token into the temporary home",
+      "ok": true,
+      "detail": {
+        "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-mhiptT"
+      }
+    },
+    {
+      "name": "the install serves the senses route",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "the install serves the LIVE status and reports the runtime honestly",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "on": false,
+        "qualified": false,
+        "missing": [
+          "sherpa-onnx KWS wake-word runtime"
+        ]
+      }
+    }
+  ],
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false
+  },
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (b5dd12cf-3c20-4bed-8dcd-76e8ef7ffad3)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-mhiptT\n  url      : http://127.0.0.1:8762/\n  engine   : starting (NO_TOKEN)\n",
+  "ok": true,
+  "not_proven": [
+    "a model turn: the models are separate artifacts and are not part of this tree",
+    "the shipping format: this gate verifies a hash-keyed tree, and a package can wrap it",
+    "the operator home: nothing here touched it, by construction"
+  ],
+  "finished_at": "2026-12-08T19:47:51.659Z"
+}

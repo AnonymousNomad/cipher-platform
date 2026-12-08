@@ -57,6 +57,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D50 | 2026-12-08 | Phase 8 closes on its exit gate, with four items carried and two of them the operator's | agent | PROPOSED — owner corrects |
 | D51 | 2026-12-08 | LIVE is an opt-in, fail-closed control whose precondition is the measured runtime; the face control waits for the phase 7 acceptance | agent | PROPOSED — owner corrects |
 | D52 | 2026-12-08 | The spoken-turn receipt records every stage and names its own failure; the speech output stage is measured to make no network call, and LIVE's own turn cannot be produced on this host | agent | PROPOSED — owner corrects |
+| D53 | 2026-12-08 | The clean-install gate is built on a hash-keyed tree; the shipping format stays open and a model turn is not part of the artifact | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -812,5 +813,24 @@ instead of returning the receipt.
 **What this decision does not claim.** LIVE did not produce a spoken answer — it cannot on this host, because the
 wake-word runtime is missing — so the goal's item is not met. The full turn's stage timings were not measured in
 one run, and a receipt's TTS time is the time to start playback, not the playback itself.
+
+## D53 — the clean-install gate is a hash-keyed tree (PROPOSED)
+
+**What was decided.** The clean-install gate is built on a directory tree with a deterministic manifest and one
+tree hash, and every claim is keyed to that hash. The gate re-hashes the source against the manifest, copies the
+tree, re-hashes the copy, redirects the whole user environment to a temporary directory, boots the daemon from
+the copy, and reports what was not proven beside what was. The shipping format is not chosen here: the research
+records it as an open question that follows Nomad OS, and a package can wrap this tree without changing the gate.
+
+**The evidence that forced it.** The product has no packaging at all — no installer and nothing to hash — so the
+gate had to define what an artifact is before it could verify one. Measured: 831 files, 18,304,856 bytes, tree
+SHA-256 319b0c227da061f204c8d0b985f197ee13b5e57457c6c0c39ad72f68ed0929ee; the source matched the manifest, the
+installed copy matched the artifact, the installed daemon answered /health in 3.9 s, wrote its own token into the
+temporary home, served the senses route and reported LIVE honestly — on false, qualified false, missing the
+sherpa-onnx KWS runtime.
+
+**What this decision does not claim.** It does not prove a model turn: the models are separate artifacts and are
+not part of this tree. It does not choose the shipping format, and it does not touch the operator's home — by
+construction, not by luck.
 
 
