@@ -75,6 +75,29 @@ A journal wiring therefore has one insertion point and one obligation:
 The journal must be optional: with none bound the loop is exactly what it is today, which is what keeps
 the 174 harness contract tests meaningful.
 
+## Wired into the harness, on an explicit resume
+
+`executeMission` now accepts an optional `journal`. Before it asks the provider for a step it looks for
+`${missionId}:${step}` in the journal; a receipted step is **skipped** — no provider call, no second
+invocation — and its recorded call is pushed into the run so the evidence stays complete. After a step
+acts, its receipt is appended under the same key.
+
+`runMission` passes the journal through, and `createHarnessService` binds one **only when a run asks to
+resume** (`input.resume === true`), with the directory supplied by the service. Both `localService` and
+`cloudService` pass `<CIPHER_HOME>/state/missions`.
+
+**Binding it unconditionally was considered and rejected:** a fresh run would then skip steps an earlier
+run receipted, which is not what the operator asked for. A resume is an explicit act.
+
+### Verified at the kernel — 2 of 2
+
+A second kernel and a second provider share one journal: the first run invokes the tool twice and writes
+two receipts; the second run **invokes nothing**, asks the model only for the step that had no receipt,
+adds no duplicate receipts, and its evidence still contains both recorded calls. With no journal bound,
+the loop is exactly what it was.
+
+The harness contract suite is unchanged at **174 of 174**.
+
 ## Where gate 4 stands
 
 Both halves now exist as verified units: the durable idempotency claim across processes
