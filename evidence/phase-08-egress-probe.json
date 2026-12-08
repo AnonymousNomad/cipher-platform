@@ -1,0 +1,19 @@
+{
+  "schema": "cipher-phase08-egress-probe/1",
+  "at": "2026-12-08T17:57:55.472Z",
+  "target": "https://example.com/",
+  "contained": {
+    "ok": true,
+    "exit_code": 6,
+    "timed_out": false,
+    "capability_count": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "control": {
+    "status": 0,
+    "timed_out": false,
+    "stdout": "HTTP/1.1 200 OK\r\nDate: Tue, 08 Dec 2026 17:57:56 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Fri, 04 Dec 2026 18:02:55 GMT\r\nallow: GET, HEAD",
+    "stderr": ""
+  }
+}

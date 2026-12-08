@@ -45,6 +45,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D38 | 2026-12-08 | Phase 7 is rendered, measured and repaired; it is not accepted, because the acceptance is the operator's | agent | PROPOSED — owner corrects |
 | D39 | 2026-12-08 | No WSL2; the kernel-level layer for this host is an AppContainer token, and it is not working yet | agent | PROPOSED — owner corrects |
 | D40 | 2026-12-08 | The sandbox boundary is established for writes; the network refusal is observed, and the test for it is left as a named next step | agent | PROPOSED — owner corrects |
+| D41 | 2026-12-08 | The network refusal is measured with a live listener, the earlier observation is withdrawn as an invalid instrument, and the container's read surface is measured | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -578,5 +579,33 @@ sensors are gated there rather than in the harness's ten capability classes: `au
 The consequence for the plan: **"listen is not a capability class" was the wrong question.** The microphone
 has an authority path, a privacy-indicator pattern and an OFF-by-default mode. The harness's ten classes
 govern harness tools; the workstation bus governs the machine.
+
+## D41 — the network refusal is measured, and the earlier observation is withdrawn (PROPOSED)
+
+**What was decided.** The sandbox's network boundary is proven by a test with a control, and the earlier
+statement that the refusal was "observed" is withdrawn: its instrument could not have measured it.
+
+**The evidence that forced it.** The runner was synchronous and held the event loop that owned the listener.
+The kernel still completes a handshake out of the listen backlog, so a contained request measured that way
+ends in a timeout whether or not the container had network — exit 28 with no body is what a starved listener
+produces. The corrected instrument runs the contained command asynchronously and answers a liveness control
+**while that command is still in flight**, asserting the window itself. Measured: contained curl exit 28, no
+body; the listener saw exactly one connection, the control's; the control answered with status 0. An external
+probe added exit 6 with no output against a control that received `HTTP/1.1 200 OK`.
+
+**What the same round changed in the wiring design.** The container's read surface is measured rather than
+assumed: it cannot read the workspace, the profile or Program Files, and it can read a world-readable System32
+file. A sandboxed command therefore sees nothing of the workspace unless the workspace is granted, which makes
+the wiring a grant-and-revoke design rather than a routing change. `node.exe` is not reachable inside the
+container, which rules out a node trampoline for argv-vector execution.
+
+**What is carried, with the design already decided.** The launcher grants `(OI)(CI)F` recursively and never
+revokes a caller-named grant; before anything is wired it needs a read+execute grant for a read path, full
+control only for a scratch path, and a revoke reported in the result. Argv mode needs the launcher's own
+`CreateProcess` with `PROC_THREAD_ATTRIBUTE_HANDLE_LIST`, whose value must be read from the SDK header rather
+than remembered.
+
+**What this decision does not claim.** It does not close phase 8. The product's terminal path is unchanged and
+the mission egress proof was not run.
 
 
