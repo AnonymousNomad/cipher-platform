@@ -36,6 +36,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D29 | 2026-12-08 | Cordis is not adopted; its plugin pattern is copied instead | agent | PROPOSED — owner corrects |
 | D30 | 2026-12-08 | The MiniMax licence question is a gate inside the plan, not a blocker before it | agent, on the owner's statement that the sale is undecided | PROPOSED — owner corrects |
 | D31 | 2026-12-08 | Phase 3 closes on its three exit conditions; the CPU-pin removal is carried with its owner named, because it lives in a tree the agent may edit but may not commit | agent | PROPOSED — owner corrects |
+| D32 | 2026-12-08 | Phase 4 closes on its exit gate; the context-engine wiring is carried, because what remains is an operator decision, an operator approval, or a later surface | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -91,6 +92,30 @@ key describes the run.
 **What this decision does not claim.** Nothing on this machine is measured — no dossier store exists
 here, so every turn's verdict is `NOT_MEASURED`, visible and correct. No probe exists. The gate labels
 rather than blocks an unmeasured model; blocking is an operator policy question.
+
+## D32 — phase 4 closes on its gate; the context-engine wiring is carried (PROPOSED)
+
+**What was decided.** Phase 4's exit gate is met, and the phase closes. The context-engine mechanisms
+are built and verified, and the reasoning-volume receipt is wired into every turn.
+
+**The evidence that forced it.** A mission resumes with zero lost receipts — the journal is wired into
+the harness kernel and bound by both services on an explicit resume. An approval executes at most once
+per durable record across processes — proven through the real endpoint, with two processes and one
+Cipher home.
+
+**What is carried, and why it is not forced.**
+
+- **Compaction wiring** needs a conservative adapter from the resident's messages to the item shape the
+  protections depend on. It touches the live turn path, and a wrong guess evicts the round the model is
+  reasoning about. Owner: the agent, with a review before it is enabled.
+- **The window default of 4,096** would change live trimming behaviour. It is my proposal and **his to
+  approve**.
+- **The advisor's reviewer** decides the review's quality and its cost. **His choice.**
+- **The affordances** need a session surface, which is phase 7's work.
+- **The second transport** for the approval binding is not started.
+
+**What this decision does not claim.** The ceiling is not enforced — the engine reports thinking as text,
+so the thinking count is an estimate and says so. The unwired mechanisms are built, not deployed.
 
 **One fact worth knowing:** `crates/covert-engine/src/statestore.rs` is **0 bytes**. The "new
 statestore" is an empty placeholder, not work in progress.
