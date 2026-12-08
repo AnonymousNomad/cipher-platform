@@ -41,7 +41,14 @@ an evidence record. Three things follow, and none is an edit:
 
 1. **Step identity.** A journal needs a stable id per step. In this loop a step is an index into a
    model-decided sequence, so the same index is not the same work across two runs — a resumed mission
-   would need the recorded decisions replayed, which is what `src/harness/replay.mjs` exists for.
+   needs the recorded decisions **recovered**, so the loop can skip the model call for steps already
+   receipted and go on asking it for the rest.
+
+   **Correction to an earlier reading of mine:** I first wrote that a resume would need the decisions
+   *replayed*, and named `src/harness/replay.mjs`. That is wrong, and reading the module shows why:
+   `replayRun` **re-executes** every recorded call — it is a determinism check with `model_calls: 0`.
+   Replaying a receipted step in a resume would run its side effect a second time, which is exactly what
+   the journal exists to prevent. A resume must SKIP a receipted step, not replay it.
 2. **Where the receipt is written.** The receipt must be durable BEFORE the step counts as done, inside
    a loop that currently writes one evidence record for the whole run at the end.
 3. **Resume semantics.** A resume must re-enter a model-decided loop at a step boundary without
@@ -50,6 +57,23 @@ an evidence record. Three things follow, and none is an edit:
 A coarse alternative — refusing to re-run a completed mission id — would be a **false claim** of this
 gate: an interrupted mission would restart from the beginning rather than resume from its checkpoint.
 It was considered and rejected.
+
+## The concrete shape, read from the loop
+
+`executeMission` in `src/harness/kernel.mjs` runs `while (step < maxSteps)`, and each iteration:
+projects the context, asks `provider.next({ projection, round: 0, step, mission, model, last })`,
+increments `step`, applies the structural patch, and calls `invokeTool(toolId, args, { approval })` —
+which pushes the call into the `calls` array that the run's evidence is assembled from at the end.
+
+A journal wiring therefore has one insertion point and one obligation:
+
+- **before** `provider.next`, ask whether `${missionId}:${step}` already has a receipt; if it does, do not
+  call the provider and do not invoke the tool — push the recorded call into `calls` so the run's evidence
+  stays complete;
+- **after** a step invokes, append its receipt, keyed the same way, so a later process sees it.
+
+The journal must be optional: with none bound the loop is exactly what it is today, which is what keeps
+the 174 harness contract tests meaningful.
 
 ## Where gate 4 stands
 
