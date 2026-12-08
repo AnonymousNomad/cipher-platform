@@ -49,6 +49,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D42 | 2026-12-08 | The egress instrument is an ETW capture read with the native event reader, not tracerpt's CSV | agent | PROPOSED — owner corrects |
 | D43 | 2026-12-08 | A full local mission under capture shows zero external destinations in the daemon's process tree, with the control detected; the sandbox's caller-named write grant is fixed and both grants are revoked per run | agent | PROPOSED — owner corrects |
 | D44 | 2026-12-08 | The egress result is carried by two instruments, each with its own control: the ETW capture and a socket-table sampler | agent | PROPOSED — owner corrects |
+| D45 | 2026-12-08 | The launcher takes an argv vector with no shell, and the child's handles are restricted by the handle list | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -670,5 +671,25 @@ side was unchanged: zero external destinations in the tree, control detected.
 sampler passes and produces no route-lookup event; a new external connection does produce one, so the residual
 is narrow, but it is not proven zero. Phase 8 stays open: the terminal path is not wired and argv mode does
 not exist.
+
+## D45 — the launcher takes an argv vector, and the child's handles are restricted by the handle list (PROPOSED)
+
+**What was decided.** The launcher has a second way to name the command: an argv vector run through
+`CreateProcess` directly, for a caller whose law is no shell string. The child's stdout and stderr are real
+inheritable handles, and `PROC_THREAD_ATTRIBUTE_HANDLE_LIST` makes them the only handles it inherits — so a
+sandboxed process cannot reach the stream the wrapper parses as the receipt.
+
+**The evidence that forced it.** The attribute value was read from a copy of the SDK header text and
+cross-checked against Microsoft's page for `UpdateProcThreadAttribute`: `ProcThreadAttributeValue(2, FALSE,
+TRUE, FALSE)` = 2 | 0x00020000 = 0x00020002, and the same macro gives the security-capabilities value the
+launcher already used. Three defects were measured on the way: a `[uint32]0x80000000` cast that throws in
+PowerShell, a null application name that marshals as an empty path (win32 = 3), and `ConvertFrom-Json` writing
+a JSON array into the pipeline as one object, which collapsed the vector into a single argument. The sandbox
+tests are 7 of 7, including an argv run with no shell and a proof that the receipt stream is out of the
+container's reach.
+
+**What this decision does not claim.** It does not wire the product. `src/workstation/v0/terminal.mjs` still
+runs as the daemon's own user, and whether the layer is opt-in per call or the default for workspace-code
+execution is a product decision that is carried, not guessed.
 
 

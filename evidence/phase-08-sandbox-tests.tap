@@ -2,40 +2,52 @@ TAP version 13
 # Subtest: a command runs inside the container, writes where it was granted, and reports its token
 ok 1 - a command runs inside the container, writes where it was granted, and reports its token
   ---
-  duration_ms: 759.8768
+  duration_ms: 905.1858
   type: 'test'
   ...
 # Subtest: a write outside the granted directory is refused, and the control proves the refusal is the container
 ok 2 - a write outside the granted directory is refused, and the control proves the refusal is the container
   ---
-  duration_ms: 810.3535
+  duration_ms: 899.7789
   type: 'test'
   ...
 # Subtest: network is refused inside the container, and the control proves the listener is reachable
 ok 3 - network is refused inside the container, and the control proves the listener is reachable
   ---
-  duration_ms: 6554.2082
+  duration_ms: 7000.9002
   type: 'test'
   ...
-# measured: {"contained_exit_code":28,"contained_timed_out":false,"contained_stderr":"","seen":[{"remote":"127.0.0.1:56442"}],"live_status":0}
+# measured: {"contained_exit_code":28,"contained_timed_out":false,"contained_stderr":"","seen":[{"remote":"127.0.0.1:59933"}],"live_status":0}
 # Subtest: a read grant reads and cannot write, and the grant is gone when the run ends
 ok 4 - a read grant reads and cannot write, and the grant is gone when the run ends
   ---
-  duration_ms: 805.9941
+  duration_ms: 1125.9732
   type: 'test'
   ...
 # Subtest: a write grant writes inside the named directory, and the grant is gone when the run ends
 ok 5 - a write grant writes inside the named directory, and the grant is gone when the run ends
   ---
-  duration_ms: 854.0466
+  duration_ms: 1082.897
   type: 'test'
   ...
-1..5
-# tests 5
+# Subtest: an argv vector runs inside the container with no shell, and its output is captured
+ok 6 - an argv vector runs inside the container with no shell, and its output is captured
+  ---
+  duration_ms: 965.3502
+  type: 'test'
+  ...
+# Subtest: a sandboxed process cannot write to the stream the receipt is parsed from
+ok 7 - a sandboxed process cannot write to the stream the receipt is parsed from
+  ---
+  duration_ms: 1007.4394
+  type: 'test'
+  ...
+1..7
+# tests 7
 # suites 0
-# pass 5
+# pass 7
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 9885.358
+# duration_ms 13101.2006
