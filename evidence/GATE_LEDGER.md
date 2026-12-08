@@ -49,10 +49,16 @@ needs; it is what the box had when the work started.
 
 ## Open items carried into the build
 
-- **The full suite shows 1199 tests, 1107 pass, 86 fail**, and the harness core is clean in it. The 86 are
-  unclassified, and two confounds are known: the resident engine is not running, and the run's working
-  directory was not the project root because the safety policy blocked the change twice. Gate 4 cannot
-  close until they are separated.
+- **The full suite is now RUN AND CLASSIFIED** (evidence/phase-04-suite-classification.md): 1427 tests, 1350
+  pass, 71 fail, 6 skipped, 5.9 minutes, from the project root with a scratch home and no resident engine — so
+  the working-directory confound is removed and the engine confound stands. 24 failures are tests bound to
+  client paths verified absent; 12 are panel-source-honesty-contract, which reads a file that exists and fails
+  with SyntaxError: Unexpected token export from its own loader; 12 are desktop-offline-honesty-contract
+  assertions against shipped files; 12 are local-helper-seat-control, one path absent and one import failing; 7
+  are model and engine identity tests; 1 is the superseded third-tab assertion; 13 single failures are NOT YET
+  CLASSIFIED. The run also measured that the product's storage matrix classifies E: as DEGRADED, which made two
+  of this agent's own terminal-sandbox cases fail inside the suite; that test now names its own working
+  directory and passes from the product root, 5 of 5.
 - **Throughput at the depth the platform uses is now MEASURED** (`evidence/phase-02-throughput.md`): the
   platform's own floor is 1,988 prompt tokens, prefill costs 4.5–6.8 ms/token and dominates every turn,
   decode runs at 15.7–26.5 tok/s. Prefix reuse at depth is still NOT ESTABLISHED — the repeat probe is

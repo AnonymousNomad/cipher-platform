@@ -59,6 +59,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D52 | 2026-12-08 | The spoken-turn receipt records every stage and names its own failure; the speech output stage is measured to make no network call, and LIVE's own turn cannot be produced on this host | agent | PROPOSED — owner corrects |
 | D53 | 2026-12-08 | The clean-install gate is built on a hash-keyed tree; the shipping format stays open and a model turn is not part of the artifact | agent | PROPOSED — owner corrects |
 | D54 | 2026-12-08 | The compaction adapter is wired behind an off-by-default flag and is not enabled; enabling it is a review step | agent | PROPOSED — owner corrects |
+| D55 | 2026-12-08 | The full suite is run and classified; the product's storage matrix classifies E: as DEGRADED, and my own terminal test depended on the working directory and is fixed | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -851,5 +852,26 @@ unchanged at 9 of 9 and the resident module loads.
 **What this decision does not claim.** It is not enabled, and D32 requires a review before it is. No live turn has
 been compacted, so nothing here measures a real conversation. The resident's destructive fitting remains the
 default path; this work makes the loss-aware path available beside it.
+
+## D55 — the full suite is run and classified (PROPOSED)
+
+**What was decided.** The ledger's unclassified failure count is replaced by a measured run and a classification.
+The run was 1427 tests, 1350 pass, 71 fail, 6 skipped, in 5.9 minutes, from the project root with a scratch home
+and no resident engine — so one of the two confounds the ledger named is removed and the other stands.
+
+**The evidence that forced it.** Twenty-four failures are tests bound to client paths verified absent. Twelve are
+panel-source-honesty-contract, which reads a file that exists and fails with SyntaxError: Unexpected token
+export from its own loader. Twelve are desktop-offline-honesty-contract, whose assertions run against shipped
+files. Twelve are local-helper-seat-control, one path absent and one import failing. Seven are model and engine
+identity tests. One is the superseded third-tab assertion. Thirteen single failures are not yet classified.
+
+The run also produced a finding that is not about the suite: the product's storage matrix classifies E: as
+DEGRADED, so a terminal preflight against the product root is RESTRICTED without operator approval while a
+scratch directory is PERMITTED. That is what made two of my own terminal-sandbox cases fail inside the suite and
+pass alone; the test now names its own working directory and passes from the product root, 5 of 5.
+
+**What this decision does not claim.** It does not classify the thirteen single failures, and it does not say
+whether the desktop-offline-honesty assertions describe a real client defect or a drifted expectation — that is
+phase 7's client, and the face awaits the operator's acceptance.
 
 
