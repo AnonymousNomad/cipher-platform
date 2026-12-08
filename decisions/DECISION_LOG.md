@@ -58,6 +58,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D51 | 2026-12-08 | LIVE is an opt-in, fail-closed control whose precondition is the measured runtime; the face control waits for the phase 7 acceptance | agent | PROPOSED — owner corrects |
 | D52 | 2026-12-08 | The spoken-turn receipt records every stage and names its own failure; the speech output stage is measured to make no network call, and LIVE's own turn cannot be produced on this host | agent | PROPOSED — owner corrects |
 | D53 | 2026-12-08 | The clean-install gate is built on a hash-keyed tree; the shipping format stays open and a model turn is not part of the artifact | agent | PROPOSED — owner corrects |
+| D54 | 2026-12-08 | The compaction adapter is wired behind an off-by-default flag and is not enabled; enabling it is a review step | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -832,5 +833,23 @@ sherpa-onnx KWS runtime.
 **What this decision does not claim.** It does not prove a model turn: the models are separate artifacts and are
 not part of this tree. It does not choose the shipping format, and it does not touch the operator's home — by
 construction, not by luck.
+
+## D54 — the compaction adapter is wired and not enabled (PROPOSED)
+
+**What was decided.** The step D32 named as missing now exists: src/harness/compaction-adapter.mjs derives the
+kinds the compaction unit protects from the resident's own message shapes, conservatively — anything it cannot
+classify becomes a plain message and is never archived — and never mutates the messages it is given. It is wired
+into src/resident.mjs before the existing context fitting, and only when CIPHER_COMPACTION is exactly 1. The
+default is off, so no turn changes, and a failure inside it is caught so a compaction can never break a turn.
+
+**The evidence that forced it.** The adapter tests are 5 of 5 on a conversation built from the resident's real
+shapes: the kinds are derived, an oversized old tool output is archived behind a one-line receipt with the prefix
+digest unmoved, the error result, the control state, the operator question and the five latest tool results are
+untouched, the archived bytes equal the original, and the adapter mutates nothing. The compaction unit's suite is
+unchanged at 9 of 9 and the resident module loads.
+
+**What this decision does not claim.** It is not enabled, and D32 requires a review before it is. No live turn has
+been compacted, so nothing here measures a real conversation. The resident's destructive fitting remains the
+default path; this work makes the loss-aware path available beside it.
 
 
