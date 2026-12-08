@@ -1,9 +1,9 @@
 {
   "schema": "cipher-phase08-mission-egress-run/1",
-  "started_at": "2026-12-08T18:24:34.357Z",
-  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-home-Vb5wdn",
-  "trace_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-qTytGy",
-  "etl": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-qTytGy\\mission.etl",
+  "started_at": "2026-12-08T18:40:30.893Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-home-cFtygo",
+  "trace_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-R6zhAn",
+  "etl": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-R6zhAn\\mission.etl",
   "daemon_port": 8742,
   "engine_port": 8792,
   "certification_record": {
@@ -22,67 +22,86 @@
   "steps": {
     "daemon_health": {
       "ok": true,
-      "waited_ms": 3285
+      "waited_ms": 2256
     },
     "engine": {
-      "waited_ms": 110628,
+      "waited_ms": 79424,
       "ready": true,
       "phase": "READY",
-      "pid": 43688,
+      "pid": 53560,
       "serving_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
     },
     "trace_start": {
       "exit_code": 0,
-      "stdout": "---------------------------------------------------------------\r\nStatus:             Running\r\nTrace File:         C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-qTytGy\\mission.etl\r\nAppend:             Off\r\nCircular:           On\r\nMax Size:           512 MB\r\nReport:             Off\r\n\r\n",
+      "stdout": "---------------------------------------------------------------\r\nStatus:             Running\r\nTrace File:         C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-R6zhAn\\mission.etl\r\nAppend:             Off\r\nCircular:           On\r\nMax Size:           512 MB\r\nReport:             Off\r\n\r\n",
       "stderr": ""
     },
     "trace_stop": {
       "exit_code": 0,
-      "stdout": "e file and additional troubleshooting information have been compiled as \"C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-qTytGy\\mission.cab\".\r\nFile location = C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-qTytGy\\mission.etl\r\nTracing session was successfully stopped.\r\n\r\n",
+      "stdout": "e file and additional troubleshooting information have been compiled as \"C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-R6zhAn\\mission.cab\".\r\nFile location = C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-R6zhAn\\mission.etl\r\nTracing session was successfully stopped.\r\n\r\n",
       "stderr": ""
     }
   },
   "tree_before": [
-    41156,
-    41568,
-    43688
+    16748,
+    32944,
+    53560
   ],
   "tree_before_names": {
-    "41156": "conhost.exe",
-    "41568": "node.exe",
-    "43688": "covert-engine.exe"
+    "16748": "node.exe",
+    "32944": "conhost.exe",
+    "53560": "covert-engine.exe"
   },
+  "control_pids": [
+    18952,
+    47900
+  ],
   "control": {
-    "pid": 47204,
+    "pid": 18952,
     "timed_out": false,
     "exit_code": 0,
-    "stdout": "HTTP/1.1 200 OK\r\nDate: Tue, 08 Dec 2026 18:26:33 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Fri, 04 Dec 2026 18:02:55 GMT\r\nallow: GET, HEAD",
+    "stdout": "HTTP/1.1 200 OK\r\nDate: Tue, 08 Dec 2026 18:41:55 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Fri, 04 Dec 2026 18:02:55 GMT\r\nallow: GET, HEAD",
     "stderr": ""
   },
+  "hold_control": {
+    "pid": 47900,
+    "timed_out": false,
+    "exit_code": 0,
+    "stderr": ""
+  },
+  "sampler": {
+    "pid": 55604,
+    "exit_code": 0,
+    "timed_out": false,
+    "stdout": "",
+    "stderr": ""
+  },
+  "socket_samples_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-R6zhAn\\socket-samples.json",
+  "socket_samples_bytes": 38368,
   "tree_after": [
-    41156,
-    41568,
-    43688
+    16748,
+    32944,
+    53560
   ],
   "tree_after_names": {
-    "41156": "conhost.exe",
-    "41568": "node.exe",
-    "43688": "covert-engine.exe"
+    "16748": "node.exe",
+    "32944": "conhost.exe",
+    "53560": "covert-engine.exe"
   },
   "tree_pids": [
-    41156,
-    41568,
-    43688
+    16748,
+    32944,
+    53560
   ],
   "mission": {
-    "ms": 10380,
+    "ms": 10197,
     "status": 200,
     "ok": true,
     "error": null,
     "run": {
       "schema": "cipher-harness-evidence/1",
-      "run_id": "harness-run-d8300769-99a9-4f47-9054-5f4f197c6ac6",
-      "mission_id": "mission-35a87a58-6789-4b2c-bd2d-5c8f94346e75",
+      "run_id": "harness-run-24b2b445-30ec-494b-b42f-a07b2e646370",
+      "mission_id": "mission-54a1725b-59c4-41d8-bd09-6687c8a92832",
       "model_id": "cipher",
       "requested_model_id": "cipher",
       "role": "local_candidate",
@@ -90,8 +109,8 @@
       "execution": "local",
       "model_result": "REAL_MODEL_RESULT",
       "code_sha256": "f7800fd4dc9774be2b49cf93e6851143afad5a266387358811cb0eb276fce042",
-      "started_at": "2026-12-08T18:26:31.234Z",
-      "finished_at": "2026-12-08T18:26:41.597Z",
+      "started_at": "2026-12-08T18:41:53.429Z",
+      "finished_at": "2026-12-08T18:42:03.606Z",
       "calls": [
         {
           "seq": 1,
@@ -124,7 +143,7 @@
           "approval_request_id": null,
           "approval_record_error": null,
           "refusal_detail": null,
-          "at": "2026-12-08T18:26:36.549Z",
+          "at": "2026-12-08T18:41:58.525Z",
           "result_sha256": "6bf77004be76a4da0baa86eedf2118f558e1a1109ab917735d8fa6c12a5a15c9"
         }
       ],
@@ -142,49 +161,49 @@
           {
             "api": "fetch",
             "target": "http://127.0.0.1:8792/v1/system",
-            "at": "2026-12-08T18:26:31.270Z",
+            "at": "2026-12-08T18:41:53.437Z",
             "permitted": true
           },
           {
             "api": "net.connect",
             "target": "[object Object]",
-            "at": "2026-12-08T18:26:31.271Z",
+            "at": "2026-12-08T18:41:53.438Z",
             "permitted": true
           },
           {
             "api": "fetch",
             "target": "http://127.0.0.1:8792/v1/models",
-            "at": "2026-12-08T18:26:31.284Z",
+            "at": "2026-12-08T18:41:53.479Z",
             "permitted": true
           },
           {
             "api": "net.connect",
             "target": "[object Object]",
-            "at": "2026-12-08T18:26:31.284Z",
+            "at": "2026-12-08T18:41:53.480Z",
             "permitted": true
           },
           {
             "api": "fetch",
             "target": "http://127.0.0.1:8792/v1/chat",
-            "at": "2026-12-08T18:26:32.247Z",
+            "at": "2026-12-08T18:41:54.275Z",
             "permitted": true
           },
           {
             "api": "net.connect",
             "target": "[object Object]",
-            "at": "2026-12-08T18:26:32.248Z",
+            "at": "2026-12-08T18:41:54.277Z",
             "permitted": true
           },
           {
             "api": "fetch",
             "target": "http://127.0.0.1:8792/v1/chat",
-            "at": "2026-12-08T18:26:36.550Z",
+            "at": "2026-12-08T18:41:58.525Z",
             "permitted": true
           },
           {
             "api": "net.connect",
             "target": "[object Object]",
-            "at": "2026-12-08T18:26:36.551Z",
+            "at": "2026-12-08T18:41:58.526Z",
             "permitted": true
           }
         ],
@@ -239,9 +258,9 @@
     "daemon_exit": {
       "code": 0,
       "signal": null,
-      "at": "2026-12-08T18:28:47.996Z"
+      "at": "2026-12-08T18:43:56.756Z"
     }
   },
   "etl_bytes": 6815744,
-  "finished_at": "2026-12-08T18:28:48.828Z"
+  "finished_at": "2026-12-08T18:43:57.653Z"
 }

@@ -48,6 +48,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D41 | 2026-12-08 | The network refusal is measured with a live listener, the earlier observation is withdrawn as an invalid instrument, and the container's read surface is measured | agent | PROPOSED — owner corrects |
 | D42 | 2026-12-08 | The egress instrument is an ETW capture read with the native event reader, not tracerpt's CSV | agent | PROPOSED — owner corrects |
 | D43 | 2026-12-08 | A full local mission under capture shows zero external destinations in the daemon's process tree, with the control detected; the sandbox's caller-named write grant is fixed and both grants are revoked per run | agent | PROPOSED — owner corrects |
+| D44 | 2026-12-08 | The egress result is carried by two instruments, each with its own control: the ETW capture and a socket-table sampler | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -650,5 +651,24 @@ named grant fails.
 **What this decision does not claim.** It does not close phase 8. The product's terminal path is still unwired,
 argv mode does not exist, and the egress result does not cover a connection established before the capture
 window or a reused socket — the socket table was not sampled.
+
+## D44 — the egress result stands on two instruments, each with its own control (PROPOSED)
+
+**What was decided.** The mission egress result is carried by two instruments: the ETW capture for a
+connection that performs a route lookup inside the window, and a socket-table sampler for a connection that is
+open at a 200 ms pass. Each has a control in the same run, and the analyser refuses a zero unless both
+controls are detected.
+
+**The evidence that forced it.** D43's own boundary statement named the gap: an ETW capture cannot see a
+connection that already existed, or a socket that is reused. The second run added a sampler that reads what the
+kernel reports as open, and a hold control that keeps one external connection open for five seconds so a poll
+cannot miss it. Measured: 148 samples; the daemon's only established connections were loopback, the engine's
+were loopback plus its listener, and the hold control's external connection was seen nine times. The capture
+side was unchanged: zero external destinations in the tree, control detected.
+
+**What this decision does not claim.** The residual is a connection that both begins and ends between two
+sampler passes and produces no route-lookup event; a new external connection does produce one, so the residual
+is narrow, but it is not proven zero. Phase 8 stays open: the terminal path is not wired and argv mode does
+not exist.
 
 

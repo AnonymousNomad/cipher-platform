@@ -82,8 +82,47 @@ $treeExternal = @($rows | Where-Object { $_.role -eq 'daemon-tree' } | ForEach-O
 $treeLoopback = @($rows | Where-Object { $_.role -eq 'daemon-tree' } | ForEach-Object { $_.destinations } | Where-Object { $_.class -eq 'loopback' })
 $controlExternal = @($rows | Where-Object { $_.role -eq 'positive-control' } | ForEach-Object { $_.destinations } | Where-Object { $_.class -eq 'external' })
 
+# THE SECOND INSTRUMENT: the socket table, sampled during the window. The ETW
+# capture cannot see a connection that already existed or a reused socket; this
+# can, because it reads what the kernel reports as open right now.
+$samplesFile = [string]$run.socket_samples_file
+$socketRows = @()
+$socketTreeExternal = @()
+$socketTreeLoopback = @()
+$socketControlExternal = @()
+$socketSamples = 0
+if ($samplesFile -and (Test-Path -LiteralPath $samplesFile)) {
+  $rawSamples = [string](Get-Content -LiteralPath $samplesFile -Raw -ErrorAction SilentlyContinue)
+  $parsedSamples = $null
+  try { $parsedSamples = $rawSamples | ConvertFrom-Json } catch { $parsedSamples = $null }
+  if ($parsedSamples) {
+    $socketSamples = @($parsedSamples).Count
+    $byPidSock = @{}
+    foreach ($s in @($parsedSamples)) {
+      $spid = [int]$s.pid
+      if (-not $byPidSock.ContainsKey($spid)) { $byPidSock[$spid] = @{} }
+      $addr = [string]$s.remote_address
+      $key = $addr + '|' + [string]$s.state
+      if (-not $byPidSock[$spid].ContainsKey($key)) { $byPidSock[$spid][$key] = [ordered]@{ address = $addr; state = [string]$s.state; class = (Classify $addr); seen = 0 } }
+      $byPidSock[$spid][$key].seen++
+    }
+    foreach ($spid in $byPidSock.Keys) {
+      $entries = @($byPidSock[$spid].Values | ForEach-Object { [ordered]@{ address = $_.address; state = $_.state; class = $_.class; seen = $_.seen } })
+      $role = if ($tree -contains [int]$spid) { 'daemon-tree' } else { 'positive-control' }
+      $socketRows += [ordered]@{ pid = [int]$spid; role = $role; connections = @($entries | Sort-Object -Property class, address) }
+      $ext = @($entries | Where-Object { $_.class -eq 'external' -and $_.state -ne 'Listen' })
+      if ($role -eq 'daemon-tree') {
+        $socketTreeExternal += $ext
+        $socketTreeLoopback += @($entries | Where-Object { $_.class -eq 'loopback' })
+      } else {
+        $socketControlExternal += $ext
+      }
+    }
+  }
+}
+
 $result = [ordered]@{
-  schema = 'cipher-phase08-mission-egress/1'
+  schema = 'cipher-phase08-mission-egress/2'
   extractor = @('DstAddr:\s*([0-9a-fA-F:.]+)', 'for Destination\s+([0-9a-fA-F:.]+)')
   classification = 'loopback = 127.0.0.0/8 and ::1; unspecified = 0.0.0.0 and ::; link-local = fe80::/10 and 169.254.0.0/16; multicast = ff02:: and 224.0.0.0/4; everything else is external'
   analysed_at = (Get-Date).ToUniversalTime().ToString('o')
@@ -101,10 +140,18 @@ $result = [ordered]@{
   daemon_tree_loopback_destinations = @($treeLoopback | ForEach-Object { $_.address } | Select-Object -Unique)
   control_external_destinations = @($controlExternal | ForEach-Object { $_.address } | Select-Object -Unique)
   control_detected = ($controlExternal.Count -gt 0)
-  # THE ANALYSER REFUSES TO REPORT A ZERO WITHOUT THE CONTROL. A zero with no
-  # detected control is an instrument failure, and it is labelled as one.
-  verdict = if (-not ($controlExternal.Count -gt 0)) { 'INSTRUMENT_FAILED: the positive control was not detected, so a zero here is not a result' } elseif ($treeExternal.Count -eq 0) { 'ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE' } else { 'EXTERNAL_DESTINATIONS_FOUND_IN_DAEMON_TREE' }
+  socket_samples = $socketSamples
+  socket_per_pid = @($socketRows | Sort-Object -Property pid)
+  socket_daemon_tree_external = @($socketTreeExternal | ForEach-Object { $_.address } | Select-Object -Unique)
+  socket_daemon_tree_loopback = @($socketTreeLoopback | ForEach-Object { $_.address } | Select-Object -Unique)
+  socket_control_external = @($socketControlExternal | ForEach-Object { $_.address } | Select-Object -Unique)
+  socket_control_detected = ($socketControlExternal.Count -gt 0)
+  # THE ANALYSER REFUSES TO REPORT A ZERO WITHOUT BOTH CONTROLS. A zero whose
+  # instrument never saw a known external connection is an instrument failure,
+  # and it is labelled as one.
+  verdict = if (-not ($controlExternal.Count -gt 0)) { 'INSTRUMENT_FAILED: the ETW instrument did not detect the positive control' } elseif (-not ($socketControlExternal.Count -gt 0)) { 'INSTRUMENT_FAILED: the socket sampler did not detect the hold control' } elseif ($treeExternal.Count -eq 0 -and $socketTreeExternal.Count -eq 0) { 'ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)' } else { 'EXTERNAL_DESTINATIONS_FOUND_IN_DAEMON_TREE' }
   tree_external_count = $treeExternal.Count
+  socket_tree_external_count = $socketTreeExternal.Count
 }
 $result | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $OutFile -Encoding UTF8
 Write-Output ('RESULT: ' + ($result | ConvertTo-Json -Compress -Depth 6))

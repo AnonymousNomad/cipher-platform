@@ -1,22 +1,22 @@
 ﻿{
-    "schema":  "cipher-phase08-mission-egress/1",
+    "schema":  "cipher-phase08-mission-egress/2",
     "extractor":  [
                       "DstAddr:\\s*([0-9a-fA-F:.]+)",
                       "for Destination\\s+([0-9a-fA-F:.]+)"
                   ],
     "classification":  "loopback = 127.0.0.0/8 and ::1; unspecified = 0.0.0.0 and ::; link-local = fe80::/10 and 169.254.0.0/16; multicast = ff02:: and 224.0.0.0/4; everything else is external",
-    "analysed_at":  "2026-12-08T18:31:10.5138768Z",
-    "etl":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-qTytGy\\mission.etl",
+    "analysed_at":  "2026-12-08T18:44:37.6226524Z",
+    "etl":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-R6zhAn\\mission.etl",
     "etl_bytes":  6815744,
     "mission":  {
-                    "ms":  10380,
+                    "ms":  10197,
                     "status":  200,
                     "ok":  true,
                     "error":  null,
                     "run":  {
                                 "schema":  "cipher-harness-evidence/1",
-                                "run_id":  "harness-run-d8300769-99a9-4f47-9054-5f4f197c6ac6",
-                                "mission_id":  "mission-35a87a58-6789-4b2c-bd2d-5c8f94346e75",
+                                "run_id":  "harness-run-24b2b445-30ec-494b-b42f-a07b2e646370",
+                                "mission_id":  "mission-54a1725b-59c4-41d8-bd09-6687c8a92832",
                                 "model_id":  "cipher",
                                 "requested_model_id":  "cipher",
                                 "role":  "local_candidate",
@@ -24,8 +24,8 @@
                                 "execution":  "local",
                                 "model_result":  "REAL_MODEL_RESULT",
                                 "code_sha256":  "f7800fd4dc9774be2b49cf93e6851143afad5a266387358811cb0eb276fce042",
-                                "started_at":  "2026-12-08T18:26:31.234Z",
-                                "finished_at":  "2026-12-08T18:26:41.597Z",
+                                "started_at":  "2026-12-08T18:41:53.429Z",
+                                "finished_at":  "2026-12-08T18:42:03.606Z",
                                 "calls":  [
                                               {
                                                   "seq":  1,
@@ -62,7 +62,7 @@
                                                   "approval_request_id":  null,
                                                   "approval_record_error":  null,
                                                   "refusal_detail":  null,
-                                                  "at":  "2026-12-08T18:26:36.549Z",
+                                                  "at":  "2026-12-08T18:41:58.525Z",
                                                   "result_sha256":  "6bf77004be76a4da0baa86eedf2118f558e1a1109ab917735d8fa6c12a5a15c9"
                                               }
                                           ],
@@ -80,49 +80,49 @@
                                                                 {
                                                                     "api":  "fetch",
                                                                     "target":  "http://127.0.0.1:8792/v1/system",
-                                                                    "at":  "2026-12-08T18:26:31.270Z",
+                                                                    "at":  "2026-12-08T18:41:53.437Z",
                                                                     "permitted":  true
                                                                 },
                                                                 {
                                                                     "api":  "net.connect",
                                                                     "target":  "[object Object]",
-                                                                    "at":  "2026-12-08T18:26:31.271Z",
+                                                                    "at":  "2026-12-08T18:41:53.438Z",
                                                                     "permitted":  true
                                                                 },
                                                                 {
                                                                     "api":  "fetch",
                                                                     "target":  "http://127.0.0.1:8792/v1/models",
-                                                                    "at":  "2026-12-08T18:26:31.284Z",
+                                                                    "at":  "2026-12-08T18:41:53.479Z",
                                                                     "permitted":  true
                                                                 },
                                                                 {
                                                                     "api":  "net.connect",
                                                                     "target":  "[object Object]",
-                                                                    "at":  "2026-12-08T18:26:31.284Z",
+                                                                    "at":  "2026-12-08T18:41:53.480Z",
                                                                     "permitted":  true
                                                                 },
                                                                 {
                                                                     "api":  "fetch",
                                                                     "target":  "http://127.0.0.1:8792/v1/chat",
-                                                                    "at":  "2026-12-08T18:26:32.247Z",
+                                                                    "at":  "2026-12-08T18:41:54.275Z",
                                                                     "permitted":  true
                                                                 },
                                                                 {
                                                                     "api":  "net.connect",
                                                                     "target":  "[object Object]",
-                                                                    "at":  "2026-12-08T18:26:32.248Z",
+                                                                    "at":  "2026-12-08T18:41:54.277Z",
                                                                     "permitted":  true
                                                                 },
                                                                 {
                                                                     "api":  "fetch",
                                                                     "target":  "http://127.0.0.1:8792/v1/chat",
-                                                                    "at":  "2026-12-08T18:26:36.550Z",
+                                                                    "at":  "2026-12-08T18:41:58.525Z",
                                                                     "permitted":  true
                                                                 },
                                                                 {
                                                                     "api":  "net.connect",
                                                                     "target":  "[object Object]",
-                                                                    "at":  "2026-12-08T18:26:36.551Z",
+                                                                    "at":  "2026-12-08T18:41:58.526Z",
                                                                     "permitted":  true
                                                                 }
                                                             ],
@@ -168,77 +168,29 @@
                     "response_bytes":  3579
                 },
     "control":  {
-                    "pid":  47204,
+                    "pid":  18952,
                     "timed_out":  false,
                     "exit_code":  0,
-                    "stdout":  "HTTP/1.1 200 OK\r\nDate: Tue, 08 Dec 2026 18:26:33 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Fri, 04 Dec 2026 18:02:55 GMT\r\nallow: GET, HEAD",
+                    "stdout":  "HTTP/1.1 200 OK\r\nDate: Tue, 08 Dec 2026 18:41:55 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Fri, 04 Dec 2026 18:02:55 GMT\r\nallow: GET, HEAD",
                     "stderr":  ""
                 },
     "tree_pids":  [
-                      41156,
-                      41568,
-                      43688
+                      16748,
+                      32944,
+                      53560
                   ],
-    "control_pid":  47204,
-    "total_events_read":  7739,
-    "watched_events":  2245,
-    "events_without_rendered_message":  29,
+    "control_pid":  18952,
+    "total_events_read":  7464,
+    "watched_events":  2337,
+    "events_without_rendered_message":  41,
     "per_pid":  [
                     {
-                        "pid":  43688,
-                        "role":  "daemon-tree",
-                        "events":  1189,
-                        "providers":  {
-                                          "Microsoft-Windows-Winsock-AFD":  416,
-                                          "Microsoft-Windows-TCPIP":  767
-                                      },
-                        "destinations":  [
-
-                                         ]
-                    },
-                    {
-                        "pid":  41568,
-                        "role":  "daemon-tree",
-                        "events":  850,
-                        "providers":  {
-                                          "Microsoft-Windows-Winsock-AFD":  106,
-                                          "Microsoft-Windows-TCPIP":  742
-                                      },
-                        "destinations":  [
-                                             {
-                                                 "address":  "127.0.0.1:55974",
-                                                 "class":  "loopback",
-                                                 "events":  1
-                                             },
-                                             {
-                                                 "address":  "127.0.0.1:55976",
-                                                 "class":  "loopback",
-                                                 "events":  1
-                                             },
-                                             {
-                                                 "address":  "127.0.0.1:55973",
-                                                 "class":  "loopback",
-                                                 "events":  1
-                                             },
-                                             {
-                                                 "address":  "127.0.0.1:54155",
-                                                 "class":  "loopback",
-                                                 "events":  1
-                                             },
-                                             {
-                                                 "address":  "127.0.0.1",
-                                                 "class":  "loopback",
-                                                 "events":  8
-                                             }
-                                         ]
-                    },
-                    {
-                        "pid":  47204,
+                        "pid":  18952,
                         "role":  "positive-control",
-                        "events":  206,
+                        "events":  214,
                         "providers":  {
                                           "Microsoft-Windows-Winsock-AFD":  64,
-                                          "Microsoft-Windows-TCPIP":  135
+                                          "Microsoft-Windows-TCPIP":  136
                                       },
                         "destinations":  [
                                              {
@@ -262,16 +214,64 @@
                                                  "events":  18
                                              }
                                          ]
+                    },
+                    {
+                        "pid":  16748,
+                        "role":  "daemon-tree",
+                        "events":  854,
+                        "providers":  {
+                                          "Microsoft-Windows-Winsock-AFD":  106,
+                                          "Microsoft-Windows-TCPIP":  742
+                                      },
+                        "destinations":  [
+                                             {
+                                                 "address":  "127.0.0.1:50542",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:50541",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:50551",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:50545",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1",
+                                                 "class":  "loopback",
+                                                 "events":  8
+                                             }
+                                         ]
+                    },
+                    {
+                        "pid":  53560,
+                        "role":  "daemon-tree",
+                        "events":  1269,
+                        "providers":  {
+                                          "Microsoft-Windows-Winsock-AFD":  450,
+                                          "Microsoft-Windows-TCPIP":  812
+                                      },
+                        "destinations":  [
+
+                                         ]
                     }
                 ],
     "daemon_tree_external_destinations":  [
 
                                           ],
     "daemon_tree_loopback_destinations":  [
-                                              "127.0.0.1:55974",
-                                              "127.0.0.1:55976",
-                                              "127.0.0.1:55973",
-                                              "127.0.0.1:54155",
+                                              "127.0.0.1:50542",
+                                              "127.0.0.1:50541",
+                                              "127.0.0.1:50551",
+                                              "127.0.0.1:50545",
                                               "127.0.0.1"
                                           ],
     "control_external_destinations":  [
@@ -281,6 +281,80 @@
                                           "2606:4700:10::ac42:93f3"
                                       ],
     "control_detected":  true,
-    "verdict":  "ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE",
-    "tree_external_count":  0
+    "socket_samples":  148,
+    "socket_per_pid":  [
+                           {
+                               "pid":  53560,
+                               "role":  "daemon-tree",
+                               "connections":  [
+                                                   {
+                                                       "address":  "0.0.0.0",
+                                                       "state":  "Listen",
+                                                       "class":  "unspecified",
+                                                       "seen":  21
+                                                   },
+                                                   {
+                                                       "address":  "127.0.0.1",
+                                                       "state":  "Established",
+                                                       "class":  "loopback",
+                                                       "seen":  21
+                                                   }
+                                               ]
+                           },
+                           {
+                               "pid":  16748,
+                               "role":  "daemon-tree",
+                               "connections":  [
+                                                   {
+                                                       "address":  "127.0.0.1",
+                                                       "state":  "Established",
+                                                       "class":  "loopback",
+                                                       "seen":  46
+                                                   },
+                                                   {
+                                                       "address":  "0.0.0.0",
+                                                       "state":  "Listen",
+                                                       "class":  "unspecified",
+                                                       "seen":  21
+                                                   },
+                                                   {
+                                                       "address":  "0.0.0.0",
+                                                       "state":  "Bound",
+                                                       "class":  "unspecified",
+                                                       "seen":  21
+                                                   }
+                                               ]
+                           },
+                           {
+                               "pid":  47900,
+                               "role":  "positive-control",
+                               "connections":  [
+                                                   {
+                                                       "address":  "2606:4700:10::6814:179a",
+                                                       "state":  "Established",
+                                                       "class":  "external",
+                                                       "seen":  9
+                                                   },
+                                                   {
+                                                       "address":  "::",
+                                                       "state":  "Bound",
+                                                       "class":  "unspecified",
+                                                       "seen":  9
+                                                   }
+                                               ]
+                           }
+                       ],
+    "socket_daemon_tree_external":  [
+
+                                    ],
+    "socket_daemon_tree_loopback":  [
+                                        "127.0.0.1"
+                                    ],
+    "socket_control_external":  [
+                                    "2606:4700:10::6814:179a"
+                                ],
+    "socket_control_detected":  true,
+    "verdict":  "ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)",
+    "tree_external_count":  0,
+    "socket_tree_external_count":  0
 }

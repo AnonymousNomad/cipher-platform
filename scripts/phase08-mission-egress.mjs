@@ -114,14 +114,17 @@ function traceStop() {
   return { exit_code: r.status, stdout: String(r.stdout || '').slice(-300), stderr: String(r.stderr || '').slice(-200) };
 }
 
+// THE HEAD CONTROL: one short request to a known external host. It hands back its
+// process id immediately, because the sampler has to be watching it before the
+// connection opens.
 function control() {
-  return new Promise((resolve) => {
-    const child = spawn('curl.exe', ['-s', '-I', '-m', '8', 'https://example.com/'], { windowsHide: true });
-    const pid = child.pid;
-    let stdout = '';
-    let stderr = '';
-    child.stdout.on('data', (chunk) => { stdout += String(chunk); });
-    child.stderr.on('data', (chunk) => { stderr += String(chunk); });
+  const child = spawn('curl.exe', ['-s', '-I', '-m', '8', 'https://example.com/'], { windowsHide: true });
+  const pid = child.pid;
+  let stdout = '';
+  let stderr = '';
+  child.stdout.on('data', (chunk) => { stdout += String(chunk); });
+  child.stderr.on('data', (chunk) => { stderr += String(chunk); });
+  const finished = new Promise((resolve) => {
     const deadline = setTimeout(() => {
       try { child.kill(); } catch { /* already gone */ }
       resolve({ pid, timed_out: true, exit_code: null, stdout: stdout.slice(0, 200), stderr: stderr.slice(0, 200) });
@@ -131,6 +134,53 @@ function control() {
       resolve({ pid, timed_out: false, exit_code: code, stdout: stdout.slice(0, 200), stderr: stderr.slice(0, 200) });
     });
   });
+  return { pid, finished };
+}
+
+// THE HOLD CONTROL: one TCP connection to a known external host, held open for
+// five seconds. The ETW instrument does not need it, but a sampler reading the
+// socket table needs a connection that outlives one poll.
+const HOLD_CODE = "const net=require('net');const s=net.connect(443,'example.com',()=>{setTimeout(()=>{try{s.end()}catch{}process.exit(0)},5000)});s.on('error',()=>process.exit(1));";
+function startHoldControl() {
+  const child = spawn(process.execPath, ['-e', HOLD_CODE], { windowsHide: true });
+  const pid = child.pid;
+  let stderr = '';
+  child.stderr.on('data', (chunk) => { stderr += String(chunk); });
+  const finished = new Promise((resolve) => {
+    const deadline = setTimeout(() => {
+      try { child.kill(); } catch { /* already gone */ }
+      resolve({ pid, timed_out: true, exit_code: null, stderr: stderr.slice(0, 200) });
+    }, 30000);
+    child.on('close', (code) => {
+      clearTimeout(deadline);
+      resolve({ pid, timed_out: false, exit_code: code, stderr: stderr.slice(0, 200) });
+    });
+  });
+  return { pid, finished };
+}
+
+// THE SOCKET SAMPLER. It reads the socket table for the process ids named in a
+// file it re-reads on every pass, so a control spawned after it starts is
+// watched too. It stops when the stop file exists.
+const SAMPLER = 'E:/cipher-platform/scripts/phase08-socket-sampler.ps1';
+function startSampler({ pidsFile, stopFile, outFile }) {
+  const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', SAMPLER, '-PidsFile', pidsFile, '-StopFile', stopFile, '-OutFile', outFile, '-IntervalMs', '200'], { windowsHide: true });
+  const pid = child.pid;
+  let stdout = '';
+  let stderr = '';
+  child.stdout.on('data', (chunk) => { stdout += String(chunk); });
+  child.stderr.on('data', (chunk) => { stderr += String(chunk); });
+  const finished = new Promise((resolve) => {
+    const deadline = setTimeout(() => {
+      try { child.kill(); } catch { /* already gone */ }
+      resolve({ pid, timed_out: true, exit_code: null, stdout: stdout.slice(-300), stderr: stderr.slice(-300) });
+    }, 180000);
+    child.on('close', (code) => {
+      clearTimeout(deadline);
+      resolve({ pid, exit_code: code, timed_out: false, stdout: stdout.slice(-300), stderr: stderr.slice(-300) });
+    });
+  });
+  return { pid, finished };
 }
 
 function portOpen(p) {
@@ -229,12 +279,29 @@ try {
   record.tree_before = descendants(daemon.pid, tableBefore);
   record.tree_before_names = namesFor(record.tree_before, tableBefore);
 
-  const controlRun = control();
+  // THE SAMPLER STARTS BEFORE ANY CONTROL EXISTS, and re-reads its watched
+  // process ids on every pass, so a control spawned after it is watched too.
+  const pidsFile = path.join(traceDir, 'watched-pids.txt');
+  const stopFile = path.join(traceDir, 'sampler.stop');
+  const samplesFile = path.join(traceDir, 'socket-samples.json');
+  fs.writeFileSync(pidsFile, record.tree_before.join('\n') + '\n', 'utf8');
+  const sampler = startSampler({ pidsFile, stopFile, outFile: samplesFile });
+
+  const headControl = control();
+  const holdControl = startHoldControl();
+  fs.appendFileSync(pidsFile, headControl.pid + '\n' + holdControl.pid + '\n', 'utf8');
+  record.control_pids = [headControl.pid, holdControl.pid];
+
   const missionStart = Date.now();
   const mission = await api('/api/local/mission', { method: 'POST', body: MISSION, timeout: 600000 });
   const missionMs = Date.now() - missionStart;
-  const controlResult = await controlRun;
-  record.control = controlResult;
+  record.control = await headControl.finished;
+  record.hold_control = await holdControl.finished;
+
+  fs.writeFileSync(stopFile, 'stop\n', 'utf8');
+  record.sampler = await sampler.finished;
+  record.socket_samples_file = samplesFile;
+  record.socket_samples_bytes = fs.existsSync(samplesFile) ? fs.statSync(samplesFile).size : 0;
 
   const tableAfter = processTable();
   record.tree_after = descendants(daemon.pid, tableAfter);
