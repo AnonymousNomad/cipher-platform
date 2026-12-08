@@ -16,7 +16,7 @@ it is. A green gate is never visual acceptance, and no claim is written stronger
 | # | phase | exit gate | status | evidence |
 |---|---|---|---|---|
 | 1 | Baseline | the planning corpus is committed and every gate has a place to put its evidence | **MET** | commit `098e292`, 138 files, working tree clean |
-| 2 | Model server | a client killed and restarted mid-session loses no receipt, and the warm slot is either restored or its loss reported | NOT STARTED | — |
+| 2 | Model server | a client killed and restarted mid-session loses no receipt, and the warm slot is either restored or its loss reported | **RESEARCHED — gate NOT met** | `evidence/phase-02-telemetry-gap.md` — four gaps, one corrected measurement run |
 | 3 | Harness Sync | an unknown model is never served silently; a tampered dossier is refused; the adapter's behaviour demonstrably changes when the dossier changes | NOT STARTED | — |
 | 4 | Harness core | a mission resumes with zero lost receipts, and an approval executes at most once per durable record **across processes**, proven by a test that drives the real endpoint | NOT STARTED | — |
 | 4a | Context engine | two-stage loss-aware compaction: tool outputs past 256 KiB archived behind a one-line path receipt, protecting the latest 5 tool rounds, every error result and control states, with no model call and no prefix change; then a quarter of the window reserved for output and a checkpoint at 95% of what remains | NOT STARTED | — |

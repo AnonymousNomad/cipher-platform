@@ -228,6 +228,39 @@ not established.
 `engine_tokens_per_sec` reads 3.41–4.28, but every turn generated exactly **one** completion token, so the
 figure is dominated by fixed cost and is **not** a throughput measurement.
 
+## Established 2026-12-08 — why the verdict said never-ready
+
+`readyPid` is written in exactly two places: `startEngine()` sets it to `null` (line 701), and `tick()` sets
+it to the owned pid (line 886) **only when `weOwnIt` is true**. The measurement's live state read
+`ownership: 'owned'`, so `readyPid` was set to 40996. **Readiness detection was correct.**
+
+The false verdict comes from the shutdown path. `terminateOwnedEngine` runs `taskkill` and then
+immediately sets `child = null` and `owned = null`. The exit handler reads
+`const exitedPid = child?.pid ?? null` — so when the termination came through the supervisor's own stop
+path, **`child` is already null when the exit event arrives**, `exitedPid` is null, and `reachedReady` is
+false.
+
+**Consequence.** The handler then does
+`if (reachedReady && uptimeMs >= 60_000) consecutiveFailures = 0; else consecutiveFailures += 1;`.
+So a deliberate shutdown of a healthy, ready engine **increments the failure counter instead of resetting
+it**, and that counter feeds the restart backoff (`RESTART_BACKOFF_MS` 15 s, `MAX_RESTART_BACKOFF_MS`
+10 minutes). The guard exists to stop lag storms from failed starts; as written it also penalises clean
+stops.
+
+**NOT established:** the exact backoff schedule, because `schedule()` was not read. The direction of the
+error is established; its magnitude is not.
+
+**Fix shape.** Capture the pid before the handle is dropped — for example a module-level `terminatingPid`
+set in `terminateOwnedEngine` before `child = null`, and `const exitedPid = child?.pid ?? terminatingPid`
+in the exit handler. The ownership check is untouched: `verifyOwnership(record)` still runs before any
+kill, so nothing about which processes may be terminated changes.
+
+**Why it is not changed here.** The terminate path decides which processes may be killed. Nine of the
+fifteen supervisor tests run without an engine; the six that exercise a live engine were skipped in this
+session. A change to that path that cannot be verified against a live engine is not one to ship blind, so
+the finding is recorded with its fix shape and the verification it needs.
+
+
 
 
 
