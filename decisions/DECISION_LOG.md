@@ -54,6 +54,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D47 | 2026-12-08 | Builds and tests take the same opt-in layer; the measured obstacle is the toolchain's home, not its binary, and the launcher has no environment parameter | agent | PROPOSED — owner corrects |
 | D48 | 2026-12-08 | A sandboxed process inherits the host's environment; the override is refused by name, the inheritance is a carried defect, and the layer is not claimed safe for steered code | agent | PROPOSED — owner corrects |
 | D49 | 2026-12-08 | A third method for the environment leak was measured and failed; the wrapper refuses an override by name and the leak stays carried, with no fourth attempt | agent | PROPOSED — owner corrects |
+| D50 | 2026-12-08 | Phase 8 closes on its exit gate, with four items carried and two of them the operator's | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -751,5 +752,26 @@ override now fails loudly instead of being ignored.
 **What this decision does not claim.** No custom environment block works, and the method for closing the leak is
 not yet chosen: two variations of the same approach failed identically, so a third is not the answer. A sandboxed
 build still cannot redirect its toolchain home.
+
+## D50 — phase 8 closes on its exit gate (PROPOSED)
+
+**What was decided.** Phase 8 closes. Both halves of its exit gate are met and the evidence is written: a
+sandboxed action has no effect outside the sandbox — no write outside the grants, no loopback network, no
+external network, each with a control — and a full local mission under capture shows zero external destinations
+in the daemon's process tree, carried by two instruments that each detected their control.
+
+**The evidence that forced it.** The boundary tests are 16 of 16 across the sandbox module, the product's
+terminal path and the build path; 37 harness tests touching those paths are unaffected. The mission proof stands
+on an ETW capture (7,464 events, 2,337 watched) and a socket-table sampler (148 samples), with both controls
+detected.
+
+**What is carried.** Four items, each with an owner: the environment inheritance leak and the sandboxed build
+that cannot redirect its toolchain home (both the agent's, the second blocked behind the first), and the two
+policy questions — whether the layer is on by default for terminal commands, and whether a build should run
+sandboxed at all (both the operator's).
+
+**What this decision does not claim.** It does not claim the sandbox is safe for code that may be steered; the
+leak in item one gates that claim. It does not claim a sandboxed build works, and it does not claim coverage of
+every connection attempt.
 
 
