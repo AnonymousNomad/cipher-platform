@@ -44,6 +44,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D37 | 2026-12-08 | The face has two tabs, so three client assertions are superseded rather than satisfied | agent | PROPOSED — owner corrects |
 | D38 | 2026-12-08 | Phase 7 is rendered, measured and repaired; it is not accepted, because the acceptance is the operator's | agent | PROPOSED — owner corrects |
 | D39 | 2026-12-08 | No WSL2; the kernel-level layer for this host is an AppContainer token, and it is not working yet | agent | PROPOSED — owner corrects |
+| D40 | 2026-12-08 | The sandbox boundary is established for writes; the network refusal is observed, and the test for it is left as a named next step | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -260,6 +261,26 @@ than to change it again.
 
 **What this decision does not claim.** No sandbox boundary exists. No command has run inside a container, the
 product's terminal path is unchanged, and the egress proof has not been run.
+
+## D40 — the sandbox boundary is established for writes; the network refusal is observed (PROPOSED)
+
+**What was decided.** The AppContainer launcher works and the filesystem half of the phase's exit gate is
+proven by a test with a control. The network half is recorded as observed rather than proven, and its test is
+left as a named next step.
+
+**The evidence that forced it.** `tests/appcontainer-sandbox.test.mjs` passes its first two tests: a command
+runs inside the container with zero capabilities, and a write outside the granted directory leaves no file
+while the control outside the container creates one. The probe shows curl starting inside the container and
+then failing to reach a loopback listener with exit 28 and no body. The test for that property hangs after
+three reshapes of its control.
+
+**Why the test is left.** Its instruments were wrong twice - a synchronous control blocks the event loop that
+owns the listener, and `server.close()` waits on the half-open connection the contained curl leaves behind.
+The fix is named; a fourth reshape in the same turn would be the repetition this project forbids.
+
+**What this decision does not claim.** The product's terminal path is unchanged, nothing calls the launcher
+yet, and the egress proof for a full mission has not been run. The sandbox's boundary is proven for writes
+only.
 
 ## D07 — the cutover benchmark (PROPOSED)
 
