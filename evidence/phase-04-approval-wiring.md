@@ -56,3 +56,20 @@ plus a UUID), so two processes cannot be made to collide on a chosen id. And the
 
 The claim is therefore the backstop for the window **between claiming and recording**, which a test can
 only exercise by pausing the first process mid-invoke.
+
+## The real endpoint, driven across two processes
+
+`tests/approval-endpoint.test.mjs` boots the real server twice, in two processes, on one Cipher home.
+Process A opens a record, approves it through `/api/pending/decide` and executes it through
+`/api/harness/pending/execute`. Process B — which never saw that execution — tries the same record and is
+refused with **409 `PENDING_ALREADY_EXECUTED`**. The durable ledger on disk holds **exactly one claim**.
+
+**What this proves, and what it does not.** It proves that an approval executes at most once per durable
+record across processes, through the endpoint an operator actually uses. It does **not** prove a real
+tool action: with no mission behind it the kernel refuses the call with `UNKNOWN_TOOL`, so the record is
+executed-and-recorded without a tool running. And the layer that refuses the second process here is the
+pending ledger's own `result_at`, not the claim — the claim remains the backstop for the window between
+claiming and recording.
+
+One fixture defect fixed on the way: a forced `process.exit` while the server handle was closing tripped
+a libuv assertion on Windows. The process now ends by letting the loop drain.
