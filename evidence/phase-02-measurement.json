@@ -1,0 +1,72 @@
+{
+  "at": "2026-12-08T13:25:07.327Z",
+  "engine": {
+    "start_supervisor_ok": true,
+    "start_error": null,
+    "ready": false,
+    "ready_after_ms": 421210,
+    "last_state": {
+      "desired": "running",
+      "running": false,
+      "ready": false,
+      "pid": null,
+      "reason": null,
+      "last_error": null,
+      "last_start": null,
+      "restarts": 0,
+      "phase": null,
+      "busy": false,
+      "busy_since": null,
+      "ownership": "none",
+      "adopted": false,
+      "artifact": "E:\\covert-engine-r7\\covert-engine.exe",
+      "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "ctx": "8192",
+      "n_gpu_layers": 99,
+      "cpu_tensor": "per_layer_token_embd.weight",
+      "swa_full": false,
+      "llama_dll": "E:\\covert-engine-r7\\llama.dll",
+      "tier_id": "cipher",
+      "backend": "covert-engine-inprocess",
+      "endpoint": "http://127.0.0.1:8788",
+      "token_file": "C:\\Users\\Grey_\\AppData\\Local\\covert-engine\\token",
+      "token_reason": null,
+      "token_provisioned": false
+    }
+  },
+  "checks": {
+    "skipped": "engine never reported ready; no measurements taken"
+  },
+  "stopped": {
+    "stop_called": true,
+    "stop_error": null,
+    "state_after": {
+      "desired": "running",
+      "running": false,
+      "ready": false,
+      "pid": null,
+      "reason": null,
+      "last_error": null,
+      "last_start": null,
+      "restarts": 0,
+      "phase": null,
+      "busy": false,
+      "busy_since": null,
+      "ownership": "none",
+      "adopted": false,
+      "artifact": "E:\\covert-engine-r7\\covert-engine.exe",
+      "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "ctx": "8192",
+      "n_gpu_layers": 99,
+      "cpu_tensor": "per_layer_token_embd.weight",
+      "swa_full": false,
+      "llama_dll": "E:\\covert-engine-r7\\llama.dll",
+      "tier_id": "cipher",
+      "backend": "covert-engine-inprocess",
+      "endpoint": "http://127.0.0.1:8788",
+      "token_file": "C:\\Users\\Grey_\\AppData\\Local\\covert-engine\\token",
+      "token_reason": null,
+      "token_provisioned": false
+    }
+  }
+}
