@@ -34,6 +34,21 @@ The parent-link test used `require('node:crypto')` inside an ES module and faile
   into a chain — that would be a write to the operator's live home, and nothing in this step has his
   word for it. Every test runs against a temporary directory.
 - **No product path uses the chain.** It can hold a versioned identity; nothing writes one.
-- **The exit gate is still not reachable here.** It asks for two different models holding one continuous
-  identity across a switch, shown in a transcript. This machine serves one local model, no cloud
-  credential is present, and the second roster model is a 6 GB artifact on a 6 GB card.
+- **The exit gate is reachable here after all — this paragraph was wrong.** It says the machine serves
+  one local model and the second roster model is too big. `evidence/roster-disk-mismatch.md` measured
+  the disk: **two artifacts in the families the engine admits, small enough for this card, are present** —
+  `cipher-omni` (LFM3-Omni-2B, 1,099,630,080 B) and `cipher-forge-distill` (LFM2.6B distill,
+  1,563,669,920 B). The gate is not yet run: it needs the binding swapped and the engine restarted per
+  model.
+
+## The chain is bound to both services
+
+`createHarnessService` accepts an `identityChain` and exposes `service.identityChain` and
+`service.identityVersion()`. `localService` and `cloudService` each bind
+`<CIPHER_HOME>/state/identity/chain.jsonl`.
+
+**Binding it writes nothing.** The chain is append-only and only writes when a change is appended, so
+constructing the service does not touch the operator's home. An unbound service reports **no identity**
+rather than inventing one.
+
+The harness contract suite is unchanged at **174 of 174**.
