@@ -64,9 +64,14 @@ let ready = false;
 let last = null;
 if (startedOk) {
   while (performance.now() - startedAt < READY_DEADLINE_MS) {
-    try { last = sup.engineState(); } catch { last = null; }
+    // supervisorState() is the LIVE accessor: it returns { ...state }.
+    // engineState() is the module's state INITIALISER - a literal object whose
+    // runtime fields are always false/null - so polling it can never observe
+    // readiness. That mistake cost one engine session on 2026-12-08.
+    try { last = sup.supervisorState(); } catch { last = null; }
     if (last && last.ready === true) { ready = true; break; }
-    if (last && last.fatal === true) break;
+    // No early break. A failed start is reported through reason and last_error,
+    // and only readiness proves a start actually worked.
     await sleep(POLL_MS);
   }
 }
@@ -81,6 +86,28 @@ report.engine = {
 
 const p1 = [{ role: 'user', content: 'Reply with exactly one word: READY' }];
 const p2 = [{ role: 'user', content: 'Reply with exactly one word: GREEN' }];
+
+// AN INDEPENDENT CHECK. If the supervisor never reported ready, ask the engine
+// directly, so a wrong accessor can never again look like a dead engine.
+if (!ready) {
+  try {
+    const c = new R7Client();
+    const s = await c.system();
+    const b = s.body || {};
+    report.engine.independent_probe = {
+      status: s.status,
+      model_loaded: b.engine ? b.engine.model_loaded ?? null : null,
+      session_phase: b.engine ? b.engine.session_phase ?? null : null,
+      model: b.engine ? b.engine.model ?? null : null,
+    };
+    if (b.engine && b.engine.model_loaded === true && b.engine.session_phase === 'READY') {
+      ready = true;
+      report.engine.ready_source = 'independent engine probe, not the supervisor';
+    }
+  } catch (err) {
+    report.engine.independent_probe = { error: String(err && err.message ? err.message : err) };
+  }
+}
 
 if (ready) {
   const client = new R7Client();
@@ -143,7 +170,7 @@ await sleep(4000);
 report.stopped = {
   stop_called: true,
   stop_error: stopError,
-  state_after: (() => { try { return sup.engineState(); } catch { return null; } })(),
+  state_after: (() => { try { return sup.supervisorState(); } catch { return null; } })(),
 };
 
 await mkdir(path.join(root, 'evidence'), { recursive: true });

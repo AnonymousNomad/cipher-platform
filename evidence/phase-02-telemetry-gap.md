@@ -120,3 +120,32 @@ machine crash or power loss can lose the tail. The gate is about a killed client
 blocker; it is a durability improvement, and it should be opt-in per call rather than applied to every
 append in the product.
 
+## Correction — the measurement failed on this agent's instrumentation, not on the product
+
+**Recorded 2026-12-08, after the fact. This supersedes the attribution in commit `4d748b6`.**
+
+The measurement run of 2026-12-08 took no data, and the cause was in the driver, not in the engine or
+the supervisor.
+
+`src/engine/supervisor.mjs` exports two accessors. `engineState()` returns a **literal object** —
+`running: false`, `ready: false`, `pid: null`, `restarts: 0`, `ownership: 'none'` — and the module then
+does `let state = engineState();`. **It is the state initialiser, not a live accessor**, so it can never
+report readiness. `supervisorState()` returns `{ ...state, stop_evidence: lastStop }` and is the live one.
+
+The driver polled `engineState()` for the full 420 seconds. **The supervisor's readiness logic is sound:**
+`tick()` calls `probeEngine()` and, when the engine reports ready, sets `running: true`, `ready: true`,
+`phase`, `pid` and `ownership` on the live state.
+
+**Two consequences for the record.** First, the `last_state` and `state_after` fields in
+`evidence/phase-02-measurement.json` are the initialiser's constant and prove nothing about the run; the
+machine evidence — a covert-engine process, port 8788 listening, 3867 MiB of the card in use — is what
+shows the engine was serving. Second, the earlier reading that "the supervisor's state disagreed with the
+machine" was **wrong in its attribution**: there was no disagreement, because the accessor that was read
+does not observe anything.
+
+The driver is corrected: it polls `supervisorState()`, and if the supervisor never reports ready it asks
+the engine directly through `R7Client.system()` and checks `engine.model_loaded` and
+`engine.session_phase`, recording which source decided readiness. A second engine session is required to
+run it, and that needs the owner's word.
+
+
