@@ -53,3 +53,16 @@ store exists here — and that answer is now visible at the serving point rather
 **It is still not a routing decision.** Nothing refuses to serve a model for being unmeasured; the gate
 labels rather than blocks. Whether an unmeasured model should be blocked from a role is an operator
 policy question, not one this step answers.
+
+## The turn itself carries the verdict
+
+The engine route remembers the digest the engine reported, and a chat turn reuses it — probing the
+engine mid-inference would compete with the turn's own work. Every `POST /api/chat` response now carries
+an `evidence` block beside the answer.
+
+**An unmeasured model is allowed to answer. It is never allowed to answer silently.** That was the last
+place the verdict was missing: the operator could read it from the engine route, but an answer on its own
+said nothing about the model behind it.
+
+Verified: the route test posts a real turn through the server and reads the block back —
+**7 of 7** in the suite, with turn-state still **20 of 20**.
