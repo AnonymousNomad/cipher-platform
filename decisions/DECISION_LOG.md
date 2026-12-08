@@ -37,6 +37,8 @@ A decision with no evidence is a guess and is labelled as one.
 | D30 | 2026-12-08 | The MiniMax licence question is a gate inside the plan, not a blocker before it | agent, on the owner's statement that the sale is undecided | PROPOSED — owner corrects |
 | D31 | 2026-12-08 | Phase 3 closes on its three exit conditions; the CPU-pin removal is carried with its owner named, because it lives in a tree the agent may edit but may not commit | agent | PROPOSED — owner corrects |
 | D32 | 2026-12-08 | Phase 4 closes on its exit gate; the context-engine wiring is carried, because what remains is an operator decision, an operator approval, or a later surface | agent | PROPOSED — owner corrects |
+| D33 | 2026-12-08 | A swap must be able to express its own placement, and the platform must say which model is live | agent | PROPOSED — owner corrects |
+| D34 | 2026-12-08 | Phase 5 closes on its gate; the receipt question and the unreceipted identity writer are carried | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -119,6 +121,49 @@ so the thinking count is an estimate and says so. The unwired mechanisms are bui
 
 **One fact worth knowing:** `crates/covert-engine/src/statestore.rs` is **0 bytes**. The "new
 statestore" is an empty placeholder, not work in progress.
+
+## D33 — a swap must be able to express its own placement, and the platform must say which model is live (PROPOSED)
+
+**What was decided.** Three defects found while running phase 5's exit gate were fixed in `E:\pc-manager`,
+each with a test or a live measurement.
+
+**The evidence that forced it.**
+
+- `applyBinding` ignored an empty `cpu_tensor`, so a tier whose placement pins no tensor inherited the
+  previous model's pin. The omni's roster placement is `cpu_tensor: ''`; the engine would have been started
+  with the E4B's `per_layer_token_embd.weight`. Fixed: an explicit empty string clears, absent or null keeps.
+- After a live swap the engine served `9f8d30e9…` on a new pid while `/api/engine` still reported the E4B,
+  tier `cipher` and the E4B's placement. The first probe run waited 480 s on that stale field and failed.
+  Fixed: the binding-derived state fields are re-synced on every binding change.
+- The turn's `engine_gate` dropped the model's digest and tier, so a receipt taken after a swap could not say
+  which model answered. Fixed: the router carries `model_sha256_observed` and `model_tie`.
+
+**What this decision does not claim.** The swap path is verified for one pair of models on this machine
+(`cipher` → `cipher-omni`) at the roster's stated placements. `cipher-forge` cannot be swapped to: its
+artifact is not on disk.
+
+## D34 — phase 5 closes on its gate; the receipt question and the unreceipted writer are carried (PROPOSED)
+
+**What was decided.** Phase 5's exit gate is met and the phase closes.
+
+**The evidence that forced it.** Two different models (`cipher` and `cipher-omni`) answered under identity
+version 1 with one identity hash across a live engine swap in one daemon process, and the product's own
+transcript builder returned `one_identity_across_models: true` with no problems
+(`evidence/phase-05-model-switch.md`).
+
+**What is carried, and why it is not forced.**
+
+- **The receipt question is unanswered in the transcript.** Run 3's reply was discarded by the turn's guard
+  (`NO_TOOL_RESULT`), so no model statement of who set the identity exists. Owner: the agent, with a question
+  the guard does not discard; it is not a gate condition.
+- **`POST /api/identity` writes the persona file with no receipt and no version.** Closing it could break a
+  client I cannot see. Owner: the operator.
+- **The bare "who are you" is answered by a static string in the router**, so the most obvious identity
+  question never reaches a model. Owner: the operator — it is a product decision, not a defect.
+
+**What this decision does not claim.** One identity version was run live; identity changing by receipt is
+tested as a unit only. The chain does not govern `identity/personality.json`. No dossier evidence exists on
+this machine, so every turn's environment verdict is `NOT_MEASURED`.
 
 ## D07 — the cutover benchmark (PROPOSED)
 
