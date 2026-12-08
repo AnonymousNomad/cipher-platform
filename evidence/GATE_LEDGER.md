@@ -57,7 +57,9 @@ needs; it is what the box had when the work started.
   platform's own floor is 1,988 prompt tokens, prefill costs 4.5–6.8 ms/token and dominates every turn,
   decode runs at 15.7–26.5 tok/s. Prefix reuse at depth is still NOT ESTABLISHED — the repeat probe is
   not byte-identical because the platform's history and context-fit change between turns.
-- **Telemetry gap G13 is still open**: platform-side TTFT, exit code and receipt id on the turn record,
-  and a reuse measurement that does not trust the engine's `reused_tokens: 0`.
+- **Telemetry gap G13 is now three-quarters closed** (`evidence/phase-02-turn-telemetry.md`): the turn
+  record carries the platform-side TTFT, the exit code and the receipt ids, verified against a live engine,
+  with 20 of 20 turn-state tests passing. The reuse measurement is still NOT implemented, and a refused
+  governed action still writes no ledger receipt — recorded, not changed.
 - **M4 has no published licence text.** The precedent is the M3.1-Flash Community License, read in full on
   2026-12-08. The licence gate in the goal applies before any redistribution, embedding or packaging.

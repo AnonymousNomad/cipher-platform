@@ -377,6 +377,24 @@ Full record, including the engine-death timeline and the two instrument defects 
 **What this does not close:** gaps 1, 2 and 3 above are unchanged — the platform-side TTFT, the exit code
 and receipt id on the turn record, and the reuse measurement are still not implemented.
 
+## Resolved 2026-12-08 — gaps 1 and 2 are implemented and verified
+
+**This supersedes the paragraph above.** Gaps 1 and 2 are closed:
+
+- **Gap 1.** `firstDeltaAt` already existed in `resident.mjs` — it was captured and then dropped. It is
+  now passed into `addTiming` as `platformTtftMs` and recorded as `platform_ttft_ms` beside the engine's
+  own `ttft_ms`. Measured live: **12,218 ms against 11,840.25 ms** on a streamed turn, null when no model
+  call ran.
+- **Gap 2.** The turn record now carries `exit_code` (0 answered, 1 faulted) and `receipt_ids`, collected
+  from the execution trace and attached at the close. Verified live: `[]` without a governed action, and
+  the ledger's own receipt id when one ran.
+
+The published bus event shape did not move — the existing test pins it, so the new fields live in the
+record and in `/api/turn`. Turn-state tests: **20 of 20**, was 15 of 15.
+
+**Gap 3 is still open**: the platform does not measure reuse itself, and the engine's `reused_tokens: 0`
+is still not trustworthy. See `evidence/phase-02-turn-telemetry.md`.
+
 
 
 

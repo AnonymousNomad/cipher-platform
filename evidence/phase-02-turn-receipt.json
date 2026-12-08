@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-08T14:19:21.041Z",
+  "home_is_scratch": true,
+  "port": 8742,
+  "steps": {
+    "daemon_pid": 35508,
+    "daemon_answering": {
+      "ok": true,
+      "status": 200,
+      "ms": 2809
+    },
+    "grant": {
+      "status": 200,
+      "body": {
+        "ok": true,
+        "name": "scratchpad_append",
+        "scope": "standing"
+      }
+    },
+    "turn": {
+      "http_status": 200,
+      "state": "working",
+      "reply": "Jotted it in my scratchpad.",
+      "snapshot": {
+        "live": false,
+        "outcome": "ok",
+        "reason": null,
+        "exit_code": 0,
+        "platform_ttft_ms": null,
+        "receipt_ids": [
+          "89e7a93f-292f-49cd-b4b2-7818003fa50d"
+        ],
+        "model_calls": 0,
+        "turn_id": "turn-1-mxeschqw"
+      },
+      "ledger_receipts": [
+        {
+          "receipt_id": "89e7a93f-292f-49cd-b4b2-7818003fa50d",
+          "capability": "scratchpad_append",
+          "ok": true,
+          "class": 1,
+          "via": "standing_grant",
+          "args_name": "notes.md"
+        }
+      ],
+      "turn_carries_a_receipt": true,
+      "turn_receipt_ids_match_ledger": true,
+      "platform_ttft_null_without_a_model_call": true
+    },
+    "note_written": {
+      "ok": true,
+      "contains_marker": true
+    },
+    "daemon_stopped": true
+  }
+}
