@@ -63,6 +63,19 @@ copper edge bars are present, and so are the cyan rails beside the centre column
   the reference's own label for sample data, and this render is not sample data.
 - **Two tabs, not three**, by the owner's decision.
 
+## The cloud tab, captured
+
+`evidence/phase-07-cloud-1440x900.png` is the same capture method on `/desktop/cloud.html`. It shows the
+four slots the product declares — MiniMax, NVIDIA NIM, AMD Token Lab (plan) and AMD Token Lab (plan 2) —
+each reading `OFF - CREDENTIAL ABSENT - CEILING NOT SET - EGRESS DECLARED - NOT DISCOVERED`; the honesty
+block derived from the receipts (`FIXTURE`, `NOT_A_MODEL_RESULT`, `NOT_RUN`, `NONE`, `0` credits,
+`NONE_SPENT`, `UNVERIFIED`); the mission seat, which says "Choose a slot before a mission can run." and
+offers no run until one is chosen; receipts `NONE RECORDED`; discovery `NOT DISCOVERED`; and typed limits
+`no typed limit recorded`. No key value appears anywhere on the surface: it renders presence only.
+
+This is the cloud tier on a machine with no credential, so every cell is a true state rather than an empty
+one. It is not a capture of a cloud turn; no provider was contacted.
+
 ## The contracts
 
 40 of 43 pass across the eight client contract files. The three failures are assertions the two-tab decision
@@ -80,8 +93,6 @@ handler.
 ## What is NOT established
 
 - **Acceptance.** A passing run is not acceptance, and this agent's eye is not the operator's.
-- **The cloud tab was not rendered.** It exists, reads the projection and passes its contract; no capture of
-  it is in this evidence.
 - **No pairing page exists.** The removed client shipped `src/ui/nextgen/pair.html`; it was not rebuilt. The
   face never shows pairing UI on this device.
 - **The drift is a colour-and-structure measure at fixed rectangles**, not a judgement of likeness.

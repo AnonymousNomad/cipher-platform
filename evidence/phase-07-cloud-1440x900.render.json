@@ -1,0 +1,79 @@
+{
+  "out": "E:\\cipher-platform\\evidence\\phase-07-cloud-1440x900.png",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase07-home-STwWJZ",
+  "port": 8742,
+  "enginePort": 8792,
+  "page": "/desktop/cloud.html",
+  "started_at": "2026-12-08T17:24:00.988Z",
+  "edge_before": 14,
+  "daemon_up": true,
+  "daemon_up_ms": 2295,
+  "engine_wait_ms": 61016,
+  "engine": {
+    "ready": true,
+    "phase": "READY",
+    "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+    "serving_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+  },
+  "settle_ms": 60620,
+  "measured": {
+    "top bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 46,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "sub bar": null,
+    "mission": null,
+    "current": null,
+    "activity": null,
+    "authority": null,
+    "objective": null,
+    "steps": null,
+    "transcript": null,
+    "engine pulse": null,
+    "model identity": null,
+    "live metrics": null,
+    "approval": null,
+    "memory": null,
+    "footer": null,
+    "__text": {
+      "chip": null,
+      "pulse": null,
+      "model": null,
+      "detail": null,
+      "line": null,
+      "cpu": null,
+      "memory": null,
+      "events": null,
+      "waiting": null,
+      "presence": null
+    },
+    "__viewport": {
+      "w": 1440,
+      "h": 900
+    }
+  },
+  "png_exists": true,
+  "png_bytes": 132491,
+  "drift": [],
+  "images": {
+    "render": {
+      "width": 1440,
+      "height": 900
+    },
+    "reference": "NOT A PNG"
+  },
+  "drift_note": "Each region is the element rectangle measured in the rendered page; the reference is sampled at the same rectangle. A delta is the Euclidean distance between the mean colours; the luminance spread says whether the region carries the same amount of structure.",
+  "finished_at": "2026-12-08T17:26:08.937Z",
+  "edge_after": 14,
+  "stop": {
+    "exit_code": 0,
+    "stdout": "Cipher stopped gracefully (recorded its own shutdown).\n",
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
+  }
+}
