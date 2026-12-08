@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-08T14:07:07.145Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-gate-governed-home",
+  "port": 8742,
+  "steps": {
+    "daemon_pid": 45800,
+    "daemon_answering": {
+      "ok": true,
+      "status": 200,
+      "ms": 2924
+    },
+    "token_present": true,
+    "ledger_before": 5,
+    "read": {
+      "status": 200,
+      "envelope_ok": true,
+      "capability": "scratchpad_read",
+      "result_ok": true,
+      "result_name": "gate-b2.md",
+      "result_bytes": 65,
+      "text_matches_expected": true,
+      "expected_bytes": 65,
+      "shape_note": "the payload rides under body.result; body.ok is the envelope verdict"
+    },
+    "receipts_visible": {
+      "status": 200,
+      "scratchpad_write_receipts": 2,
+      "gate_receipt_ids": [
+        "bafda7fe-af8f-467f-a592-a15ce4a0f564",
+        "850d5985-07a7-45ea-a3b0-89697efd7899"
+      ],
+      "all_gate_receipt_ids_visible": true
+    },
+    "ledger_after_reads": 5,
+    "reads_added_ledger_entries": 0,
+    "daemon_stopped": true,
+    "ledger_after_stop": 6
+  }
+}

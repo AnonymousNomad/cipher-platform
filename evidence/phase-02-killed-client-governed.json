@@ -1,0 +1,447 @@
+{
+  "at": "2026-12-08T14:02:24.839Z",
+  "home_is_scratch": true,
+  "port": 8742,
+  "governed_action": "POST /api/scratchpad/write (class 1, scratchpad_write)",
+  "steps": {
+    "daemon_spawned": {
+      "pid": 61984
+    },
+    "token_present": true,
+    "engine_ready": {
+      "ok": true,
+      "status": 200,
+      "ready": true,
+      "lifecycle": null,
+      "session_phase": null,
+      "model_loaded": null,
+      "turn_live": false,
+      "supervisor": {
+        "phase": "READY",
+        "running": true,
+        "ready": true,
+        "pid": 43740,
+        "ownership": "owned",
+        "restarts": 1,
+        "desired": "running",
+        "reason": null,
+        "last_error": null,
+        "last_exit": null
+      },
+      "ms": 77398
+    },
+    "ledger_before": 1,
+    "gpu_at_ready": "3833 MiB, 2199 MiB",
+    "case_a_killed_mid_request": {
+      "expectation": "no note, no receipt: an action that never happened leaves no evidence",
+      "client": {
+        "child_exit_code": 0,
+        "child_signal": null,
+        "hard_kill": null,
+        "probe": {
+          "mode": "half",
+          "behaviour": "end",
+          "port": 8742,
+          "bytes_body": 94,
+          "bytes_sent": 267,
+          "reads_response": false,
+          "wrote_at": "2026-12-08T14:03:46.121Z",
+          "ended_at": "2026-12-08T14:03:46.122Z",
+          "error": null
+        }
+      },
+      "note_exists": false,
+      "ledger_grew_by": 0,
+      "receipts": []
+    },
+    "case_d_hard_killed_mid_request": {
+      "expectation": "no note, no receipt: an abrupt client death mid-upload leaves no phantom evidence",
+      "client": {
+        "child_exit_code": 1,
+        "child_signal": null,
+        "hard_kill": {
+          "requested_at": "2026-12-08T14:03:50.687Z",
+          "pid": 9248,
+          "taskkill_exit_code": 0
+        },
+        "probe": {
+          "mode": "half",
+          "behaviour": "hang",
+          "port": 8742,
+          "bytes_body": 94,
+          "bytes_sent": 267,
+          "reads_response": false,
+          "wrote_at": "2026-12-08T14:03:49.285Z",
+          "ended_at": "2026-12-08T14:03:49.288Z",
+          "error": null
+        }
+      },
+      "note_exists": false,
+      "ledger_grew_by": 0,
+      "receipts": []
+    },
+    "case_b1_killed_before_response": {
+      "expectation": "note written AND an action_receipt survives the dead client",
+      "client": {
+        "child_exit_code": 0,
+        "child_signal": null,
+        "hard_kill": null,
+        "probe": {
+          "mode": "full",
+          "behaviour": "end",
+          "port": 8742,
+          "bytes_body": 96,
+          "bytes_sent": 316,
+          "reads_response": false,
+          "wrote_at": "2026-12-08T14:03:55.044Z",
+          "ended_at": "2026-12-08T14:03:55.046Z",
+          "error": null
+        }
+      },
+      "note_exists": true,
+      "note_text_matches": true,
+      "receipt_waited_ms": 0,
+      "receipt": {
+        "receipt_id": "bafda7fe-af8f-467f-a592-a15ce4a0f564",
+        "ts": "2026-12-08T14:03:55.051Z",
+        "ok": true,
+        "class": 1,
+        "via": "explicit_approval",
+        "timing_ms": 5,
+        "args_summary": {
+          "name": "gate-b1.md",
+          "text": "phase-02 gate case B1 marker=54d6827b-977b-4d4a-8d94-3eddfdcd7047"
+        }
+      },
+      "receipt_written_after_client_death": true,
+      "receipt_minus_client_death_ms": 5,
+      "ledger_grew_by": 1
+    },
+    "case_b2_hard_killed_after_request": {
+      "expectation": "note written AND an action_receipt survives a hard-killed client",
+      "client": {
+        "child_exit_code": 1,
+        "child_signal": null,
+        "hard_kill": {
+          "requested_at": "2026-12-08T14:03:56.582Z",
+          "pid": 39656,
+          "taskkill_exit_code": 0
+        },
+        "probe": {
+          "mode": "full",
+          "behaviour": "hang",
+          "port": 8742,
+          "bytes_body": 96,
+          "bytes_sent": 316,
+          "reads_response": false,
+          "wrote_at": "2026-12-08T14:03:55.190Z",
+          "ended_at": "2026-12-08T14:03:55.192Z",
+          "error": null
+        }
+      },
+      "note_exists": true,
+      "note_text_matches": true,
+      "receipt_waited_ms": 0,
+      "receipts": [
+        {
+          "receipt_id": "850d5985-07a7-45ea-a3b0-89697efd7899",
+          "ts": "2026-12-08T14:03:55.198Z",
+          "ok": true,
+          "class": 1,
+          "via": "explicit_approval",
+          "timing_ms": 6,
+          "args_summary": {
+            "name": "gate-b2.md",
+            "text": "phase-02 gate case B2 marker=b0e0dd1e-fb83-4eaa-93e0-8690a50bb897"
+          }
+        }
+      ],
+      "ledger_grew_by": 1,
+      "text": "phase-02 gate case B2 marker=b0e0dd1e-fb83-4eaa-93e0-8690a50bb897",
+      "name": "gate-b2.md"
+    },
+    "case_c_restarted_client": {
+      "expectation": "a fresh connection reads back both the note and the receipt",
+      "read_status": 200,
+      "note_ok": true,
+      "note_text_matches": false,
+      "note_bytes": null,
+      "evidence_status": 200,
+      "receipts_visible": 2,
+      "receipt_ids_visible": [
+        "850d5985-07a7-45ea-a3b0-89697efd7899",
+        "bafda7fe-af8f-467f-a592-a15ce4a0f564"
+      ]
+    },
+    "engine_after_client_deaths": {
+      "status": 200,
+      "ready": true,
+      "lifecycle": null,
+      "session_phase": null,
+      "model_loaded": null,
+      "turn_live": false,
+      "supervisor": {
+        "phase": "READY",
+        "running": true,
+        "ready": true,
+        "pid": 43740,
+        "ownership": "owned",
+        "restarts": 1,
+        "desired": "running",
+        "reason": null,
+        "last_error": null,
+        "last_exit": null
+      }
+    },
+    "warm_slot_loss": {
+      "before": {
+        "status": 200,
+        "ready": true,
+        "lifecycle": null,
+        "session_phase": null,
+        "model_loaded": null,
+        "turn_live": false,
+        "supervisor": {
+          "phase": "READY",
+          "running": true,
+          "ready": true,
+          "pid": 43740,
+          "ownership": "owned",
+          "restarts": 1,
+          "desired": "running",
+          "reason": null,
+          "last_error": null,
+          "last_exit": null
+        }
+      },
+      "pid_to_kill": 43740,
+      "pid_is_a_covert_engine_process": true,
+      "engine_pids_before": [
+        {
+          "image": "covert-engine.exe",
+          "pid": 43740
+        }
+      ],
+      "killed_at": "2026-12-08T14:03:57.108Z",
+      "taskkill_stdout": "SUCCESS: The process with PID 43740 has been terminated.",
+      "timeline": [
+        {
+          "ms": 302,
+          "ready": false,
+          "phase": "READY",
+          "running": true,
+          "restarts": 1,
+          "reason": null,
+          "last_error": null,
+          "pid": 43740,
+          "error": null
+        },
+        {
+          "ms": 2321,
+          "ready": false,
+          "phase": null,
+          "running": false,
+          "restarts": 1,
+          "reason": "EXITED:1",
+          "last_error": null,
+          "pid": null,
+          "error": null
+        },
+        {
+          "ms": 4347,
+          "ready": false,
+          "phase": null,
+          "running": false,
+          "restarts": 1,
+          "reason": "EXITED:1",
+          "last_error": null,
+          "pid": null,
+          "error": null
+        },
+        {
+          "ms": 9141,
+          "ready": false,
+          "phase": "STARTING",
+          "running": true,
+          "restarts": 2,
+          "reason": "STARTING",
+          "last_error": null,
+          "pid": 20924,
+          "error": null
+        },
+        {
+          "ms": 11170,
+          "ready": false,
+          "phase": "STARTING",
+          "running": true,
+          "restarts": 2,
+          "reason": "STARTING",
+          "last_error": null,
+          "pid": 20924,
+          "error": null
+        },
+        {
+          "ms": 13200,
+          "ready": false,
+          "phase": "STARTING",
+          "running": true,
+          "restarts": 2,
+          "reason": "STARTING",
+          "last_error": null,
+          "pid": 20924,
+          "error": null
+        },
+        {
+          "ms": 15205,
+          "ready": false,
+          "phase": "STARTING",
+          "running": true,
+          "restarts": 2,
+          "reason": "STARTING",
+          "last_error": null,
+          "pid": 20924,
+          "error": null
+        },
+        {
+          "ms": 17270,
+          "ready": true,
+          "phase": "READY",
+          "running": true,
+          "restarts": 2,
+          "reason": null,
+          "last_error": null,
+          "pid": 20924,
+          "error": null
+        },
+        {
+          "ms": 4347,
+          "ready": false,
+          "phase": null,
+          "running": false,
+          "restarts": 1,
+          "reason": "EXITED:1",
+          "last_error": null,
+          "pid": null,
+          "error": null
+        },
+        {
+          "ms": 9141,
+          "ready": false,
+          "phase": "STARTING",
+          "running": true,
+          "restarts": 2,
+          "reason": "STARTING",
+          "last_error": null,
+          "pid": 20924,
+          "error": null
+        },
+        {
+          "ms": 11170,
+          "ready": false,
+          "phase": "STARTING",
+          "running": true,
+          "restarts": 2,
+          "reason": "STARTING",
+          "last_error": null,
+          "pid": 20924,
+          "error": null
+        },
+        {
+          "ms": 13200,
+          "ready": false,
+          "phase": "STARTING",
+          "running": true,
+          "restarts": 2,
+          "reason": "STARTING",
+          "last_error": null,
+          "pid": 20924,
+          "error": null
+        },
+        {
+          "ms": 15205,
+          "ready": false,
+          "phase": "STARTING",
+          "running": true,
+          "restarts": 2,
+          "reason": "STARTING",
+          "last_error": null,
+          "pid": 20924,
+          "error": null
+        },
+        {
+          "ms": 17270,
+          "ready": true,
+          "phase": "READY",
+          "running": true,
+          "restarts": 2,
+          "reason": null,
+          "last_error": null,
+          "pid": 20924,
+          "error": null
+        }
+      ],
+      "timeline_count": 8,
+      "loss_reported": {
+        "ms": 302,
+        "ready": false,
+        "phase": "READY",
+        "running": true,
+        "restarts": 1,
+        "reason": null,
+        "last_error": null,
+        "pid": 43740,
+        "error": null
+      },
+      "restored": {
+        "ms": 17270,
+        "ready": true,
+        "phase": "READY",
+        "running": true,
+        "restarts": 2,
+        "reason": null,
+        "last_error": null,
+        "pid": 20924,
+        "error": null
+      },
+      "restored_after_ms": 17270,
+      "after": {
+        "status": 200,
+        "ready": true,
+        "lifecycle": null,
+        "session_phase": null,
+        "model_loaded": null,
+        "turn_live": false,
+        "supervisor": {
+          "phase": "READY",
+          "running": true,
+          "ready": true,
+          "pid": 20924,
+          "ownership": "owned",
+          "restarts": 2,
+          "desired": "running",
+          "reason": null,
+          "last_error": null,
+          "last_exit": {
+            "at": "2026-12-08T14:03:57.680Z",
+            "code": 1,
+            "signal": null,
+            "uptime_s": 90,
+            "reached_ready": true,
+            "last_output": "[covert-engine] listening on 127.0.0.1:8788"
+          }
+        }
+      },
+      "after_last_exit": {
+        "at": "2026-12-08T14:03:57.680Z",
+        "code": 1,
+        "signal": null,
+        "uptime_s": 90,
+        "reached_ready": true,
+        "last_output": "[covert-engine] listening on 127.0.0.1:8788"
+      }
+    },
+    "daemon_stopped": true,
+    "engine_processes_after_stop": [],
+    "gpu_at_end": "658 MiB, 5374 MiB"
+  }
+}

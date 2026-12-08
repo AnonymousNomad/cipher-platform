@@ -362,6 +362,21 @@ that performs an action or a mission is what produces a receipt.
 time, but because a chat turn is the wrong kind of turn. The correct test kills the client during a turn
 that writes an action or mission receipt, and checks that receipt survived. That test has not been run.
 
+## Run 2026-12-08 — the correct test has now been run
+
+**This section supersedes the sentence above.** The governed test was run on 2026-12-08 against a
+class-1 `scratchpad_write` through `POST /api/scratchpad/write`, with the client as a separate process that
+dies without reading a response byte. Result: **the gate is MET** — a receipt written 5 ms after the client
+process had already ended, no phantom receipts for actions that never happened, the note and both receipts
+read back through a second daemon process, and the engine's warm slot held across four client deaths.
+
+Full record, including the engine-death timeline and the two instrument defects found in that run:
+`evidence/phase-02-gate.md`. Machine evidence: `evidence/phase-02-killed-client-governed.json` and
+`evidence/phase-02-readback.json`.
+
+**What this does not close:** gaps 1, 2 and 3 above are unchanged — the platform-side TTFT, the exit code
+and receipt id on the turn record, and the reuse measurement are still not implemented.
+
 
 
 
