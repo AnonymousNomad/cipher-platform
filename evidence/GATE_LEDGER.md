@@ -53,9 +53,11 @@ needs; it is what the box had when the work started.
   unclassified, and two confounds are known: the resident engine is not running, and the run's working
   directory was not the project root because the safety policy blocked the change twice. Gate 4 cannot
   close until they are separated.
-- **Phase 2 work items the exit gate does not cover are still open.** Throughput at the context depth the
-  platform actually uses is not measured, and the lineup gate depends on it. Telemetry gap G13 is open:
-  platform-side TTFT, exit code, receipt id on the turn record, and a reuse measurement that does not trust
-  the engine's `reused_tokens: 0`.
+- **Throughput at the depth the platform uses is now MEASURED** (`evidence/phase-02-throughput.md`): the
+  platform's own floor is 1,988 prompt tokens, prefill costs 4.5–6.8 ms/token and dominates every turn,
+  decode runs at 15.7–26.5 tok/s. Prefix reuse at depth is still NOT ESTABLISHED — the repeat probe is
+  not byte-identical because the platform's history and context-fit change between turns.
+- **Telemetry gap G13 is still open**: platform-side TTFT, exit code and receipt id on the turn record,
+  and a reuse measurement that does not trust the engine's `reused_tokens: 0`.
 - **M4 has no published licence text.** The precedent is the M3.1-Flash Community License, read in full on
   2026-12-08. The licence gate in the goal applies before any redistribution, embedding or packaging.

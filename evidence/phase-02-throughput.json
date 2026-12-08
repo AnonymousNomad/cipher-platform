@@ -1,0 +1,199 @@
+{
+  "at": "2026-12-08T14:10:21.789Z",
+  "home_is_scratch": true,
+  "port": 8742,
+  "rule": "round 10: no throughput claim unless measured at the depth the platform uses, on the served model, on this card",
+  "steps": {
+    "daemon_pid": 23940,
+    "engine_ready": {
+      "ok": true,
+      "status": 200,
+      "ready": true,
+      "supervisor": {
+        "phase": "READY",
+        "pid": 66200,
+        "ownership": "owned",
+        "restarts": 1
+      },
+      "raw_engine": {
+        "model": null,
+        "build_id": null,
+        "model_loaded": null,
+        "ctx": null
+      },
+      "ms": 30176
+    },
+    "baseline": {
+      "label": "baseline_no_padding",
+      "requested_pad_tokens": 0,
+      "http_status": 200,
+      "error": null,
+      "wall_ms": 22377,
+      "state": "observant",
+      "reply_chars": 705,
+      "prompt_tokens": 1988,
+      "completion_tokens": 140,
+      "total_tokens": 2128,
+      "engine_tokens_per_sec": 23.02,
+      "engine_ttft_ms": 14112.817500000001,
+      "engine_prompt_ms": 13505.491899999999,
+      "engine_decode_ms": 6081.7119,
+      "model_calls": 1,
+      "calls": [
+        {
+          "step": 0,
+          "ms": 19823,
+          "prompt_tokens": 1988,
+          "completion_tokens": 140,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "turn_total_ms": 20012,
+      "mark_fingerprint": "05c56ced",
+      "derived_decode_tps": 23
+    },
+    "depth_sweep": [
+      {
+        "label": "padded_2000",
+        "requested_pad_tokens": 12,
+        "http_status": 200,
+        "error": null,
+        "wall_ms": 16603,
+        "state": "observant",
+        "reply_chars": 729,
+        "prompt_tokens": 2262,
+        "completion_tokens": 151,
+        "total_tokens": 2413,
+        "engine_tokens_per_sec": 24,
+        "engine_ttft_ms": 10777.126600000001,
+        "engine_prompt_ms": 10126.6986,
+        "engine_decode_ms": 6292.3473,
+        "model_calls": 1,
+        "calls": [
+          {
+            "step": 0,
+            "ms": 16530,
+            "prompt_tokens": 2262,
+            "completion_tokens": 151,
+            "available": true,
+            "reason": null
+          }
+        ],
+        "turn_total_ms": 16594,
+        "mark_fingerprint": "40f81f8a",
+        "derived_decode_tps": 24
+      },
+      {
+        "label": "padded_4000",
+        "requested_pad_tokens": 2012,
+        "http_status": 200,
+        "error": null,
+        "wall_ms": 30764,
+        "state": "observant",
+        "reply_chars": 674,
+        "prompt_tokens": 4079,
+        "completion_tokens": 138,
+        "total_tokens": 4217,
+        "engine_tokens_per_sec": 15.71,
+        "engine_ttft_ms": 21756.991599999998,
+        "engine_prompt_ms": 20940.3489,
+        "engine_decode_ms": 8783.4678,
+        "model_calls": 1,
+        "calls": [
+          {
+            "step": 0,
+            "ms": 29803,
+            "prompt_tokens": 4079,
+            "completion_tokens": 138,
+            "available": true,
+            "reason": null
+          }
+        ],
+        "turn_total_ms": 29855,
+        "mark_fingerprint": "75265b74",
+        "derived_decode_tps": 15.7
+      },
+      {
+        "label": "padded_6000",
+        "requested_pad_tokens": 4012,
+        "http_status": 200,
+        "error": null,
+        "wall_ms": 36226,
+        "state": "observant",
+        "reply_chars": 553,
+        "prompt_tokens": 5280,
+        "completion_tokens": 112,
+        "total_tokens": 5392,
+        "engine_tokens_per_sec": 21.75,
+        "engine_ttft_ms": 30311.8237,
+        "engine_prompt_ms": 29984.2153,
+        "engine_decode_ms": 5149.6548999999995,
+        "model_calls": 1,
+        "calls": [
+          {
+            "step": 0,
+            "ms": 35313,
+            "prompt_tokens": 5280,
+            "completion_tokens": 112,
+            "available": true,
+            "reason": null
+          }
+        ],
+        "turn_total_ms": 35360,
+        "mark_fingerprint": "a268b68f",
+        "derived_decode_tps": 21.7
+      }
+    ],
+    "repeat_probe": {
+      "repeat": {
+        "label": "repeat_deepest",
+        "requested_pad_tokens": 4012,
+        "http_status": 200,
+        "error": null,
+        "wall_ms": 34618,
+        "state": "observant",
+        "reply_chars": 553,
+        "prompt_tokens": 5280,
+        "completion_tokens": 112,
+        "total_tokens": 5392,
+        "engine_tokens_per_sec": 26.48,
+        "engine_ttft_ms": 29853.699200000003,
+        "engine_prompt_ms": 29521.0563,
+        "engine_decode_ms": 4230.360100000001,
+        "model_calls": 1,
+        "calls": [
+          {
+            "step": 0,
+            "ms": 33860,
+            "prompt_tokens": 5280,
+            "completion_tokens": 112,
+            "available": true,
+            "reason": null
+          }
+        ],
+        "turn_total_ms": 33900,
+        "mark_fingerprint": "7cfc5ce4",
+        "derived_decode_tps": 26.5
+      },
+      "note": "the engine reports reused_tokens: 0 on every reply; this compares measured prefill time and does not trust that count"
+    },
+    "engine_after": {
+      "status": 200,
+      "ready": true,
+      "supervisor": {
+        "phase": "ACTIVE",
+        "pid": 66200,
+        "ownership": "owned",
+        "restarts": 1
+      },
+      "raw_engine": {
+        "model": null,
+        "build_id": null,
+        "model_loaded": null,
+        "ctx": null
+      }
+    },
+    "daemon_stopped": true
+  }
+}
