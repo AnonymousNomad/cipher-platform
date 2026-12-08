@@ -1,0 +1,140 @@
+# Cipher Platform — the record
+
+**Written 2026-12-08, from the gate ledger and the phase evidence.** This record states what is implemented,
+tested, verified and not verified. No line here is stronger than the evidence it names, and a green gate is
+never acceptance.
+
+Status vocabulary: IMPLEMENTED · TESTED · VERIFIED · MEASURED · NOT VERIFIED · NOT PROVEN · BLOCKED.
+
+---
+
+## 1. The DONE-WHEN items
+
+### 1.1 A local turn and a cloud turn emit the same evidence schema in the same UI — PARTIAL
+
+- **Schema parity is TESTED.** A real cloud provider and a real local provider through one seam carry identical
+  key sets in the run record, the mission receipt and the honesty block, for all four slots
+  (evidence/phase-06-cloud-gate.md).
+- **A live cloud turn is NOT PROVEN.** No provider was contacted — no credential exists on this machine — and no
+  slot is enabled, because a spend ceiling is the operator's setting.
+- **The same UI is rendered, not accepted.** The cloud tab was captured with four slots, each OFF, the credential
+  ABSENT and the ceiling NOT SET (evidence/phase-07-cloud-1440x900.png).
+
+### 1.2 A model is served from measured evidence, and an unmeasured model is never served silently — PARTIAL
+
+- **Never silently: VERIFIED.** The engine refuses to START a model the roster does not name, and the file must
+  exist; the serving point states whether the model actually serving is described by measured evidence, and every
+  chat turn carries the same verdict beside its answer (evidence/phase-03-serving-evidence.md,
+  evidence/phase-03-unknown-model-gate.md).
+- **Served from measured evidence: NOT MET on this machine.** No dossier store exists here, so every turn's
+  verdict today is NOT_MEASURED — visible, and correct. The gate enforces KNOWN, not MEASURED: an unmeasured
+  model may still start and is labelled. Whether to block instead of label is an operator policy question.
+
+### 1.3 An approval executes at most once per durable record, across processes — VERIFIED
+
+The durable claim is proven across processes, including a real two-process race with exactly one winner and one
+ledger entry; the real endpoint is driven across two processes and the second is refused with 409; a mission
+killed after step 2 resumes in another process with exactly one receipt per step
+(evidence/phase-04-idempotency.md, evidence/phase-04-mission-resume.md, evidence/phase-04-approval-wiring.md).
+Scope stated there: no real tool action runs in that test, and the refusing layer is the pending ledger's
+result_at, not the claim.
+
+### 1.4 No key value is ever read, logged, hashed or stored — TESTED, live half NOT PROVEN
+
+The key half is a test and it FAILED FIRST: the transport redacted the reply text and tool arguments and nothing
+else, so a provider that echoed the key as a model id put it into a discovery receipt. Redaction now happens at
+the one exit, and the test asserts that no file under the home carries the key, its SHA-256 or its base64, that
+nothing returned to a caller or written to a receipt carries it, and that only two files in src read a key
+variable at all (evidence/phase-06-cloud-gate.md). **No credential exists on this machine, so the live half has
+never run.**
+
+### 1.5 The client renders the approved face and the drift is measured per region and reported — RENDERED, MEASURED, NOT ACCEPTED
+
+The face is built from source, rendered against the product's own daemon on a scratch home with the certified
+resident READY, and every panel's rectangle was measured in the page; the drift is measured for all fifteen
+regions (evidence/phase-07-face.md, evidence/phase-07-face-1440x900.drift.json). A metrics defect was diagnosed
+and fixed: the reader looked at the top level of the telemetry body while the readings live under signals.
+**Acceptance is the operator's eye, and a green run is not acceptance.**
+
+### 1.6 LIVE produces a spoken answer with no network call, and every stage timing is recorded — NOT MET
+
+- **The control exists and refuses honestly.** LIVE is off by default, the microphone stays closed, and turning
+  it on is refused by name while the wake-word runtime is missing, with admission's own note reported verbatim
+  (evidence/phase-09-live-control.md).
+- **The stage receipt exists.** turn.mjs records one row per stage and never gives a stage that did not run a
+  timing it did not have (evidence/phase-09-spoken-answer.md).
+- **The speech output stage makes no network call: MEASURED.** Under an ETW capture and a socket-table sampler
+  the verdict was ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE with both controls detected.
+- **LIVE's own spoken answer was NOT produced, and cannot be on this host**: the wake-word runtime is missing and
+  downloading is out of scope for this lane. The full turn's stage timings were not measured in one run.
+
+### 1.7 A clean install from the artifact passes, keyed to the artifact hash — MEASURED for a hash-keyed tree
+
+831 files, 18,304,856 bytes, tree SHA-256
+319b0c227da061f204c8d0b985f197ee13b5e57457c6c0c39ad72f68ed0929ee. The source was re-hashed against the manifest,
+the installed copy was re-hashed against the artifact, the whole user environment was redirected to a temporary
+directory, and the daemon booted from the copy, wrote its own operator token, served the senses route and
+reported LIVE honestly (evidence/phase-10-clean-install.md).
+**NOT PROVEN: a model turn — the models are separate artifacts and are not part of this tree — and the shipping
+format, which stays an open decision.**
+
+### 1.8 The record states what is implemented, tested, verified and not verified — this document
+
+---
+
+## 2. The phases
+
+| # | phase | gate | status |
+|---|---|---|---|
+| 1 | Baseline | corpus committed, evidence ledger opened | MET |
+| 2 | Model server | no receipt lost across a client death | MET — VERIFIED; one carried item: prefix reuse at depth is not established |
+| 3 | Harness Sync | unknown model never served silently; tampered dossier refused; adapter changes with the dossier | MET — VERIFIED; labels rather than blocks an unmeasured model |
+| 4 | Harness core | mission resumes with zero lost receipts; approval at most once across processes | MET — VERIFIED; the context-engine mechanisms 4a-4e are verified units and NOT WIRED |
+| 5 | Memory, identity, skills | one identity across a model switch | MET — VERIFIED, with one named limit; carried: the unreceipted persona write, and model-swap-identity failing 3 of 5 because cipher-forge is not on disk |
+| 6 | Cloud | each provider emits the same schema; no key read or logged | IN PROGRESS — both halves MET as tests; the live proof is BLOCKED on the operator's credentials and ceiling |
+| 7 | Client | drift measured per region against the reference | IN PROGRESS — rendered and measured; NOT ACCEPTED |
+| 8 | Environment | a sandboxed action has no outside effect; a mission under capture shows zero external connections | MET — four items carried, listed below |
+| 9 | LIVE | a spoken answer with no network call and every stage timing | IN PROGRESS — the control, the receipt and the speech-stage measurement exist; LIVE's own turn cannot run here |
+| 10 | Integration and record | clean install keyed to the artifact hash; the honest record | IN PROGRESS — the clean install is measured; this record is the second half |
+
+---
+
+## 3. What is carried, and whose it is
+
+**The operator's:**
+- the three CIPHER_CLOUD_* keys and a spend ceiling per slot — phase 6's live proof;
+- acceptance or rejection of the rendered face — phase 7, and it also gates the visible LIVE control;
+- whether the sandbox layer is on by default for terminal commands;
+- whether a build or test should run sandboxed at all;
+- whether an unmeasured model should be blocked rather than labelled;
+- the context-window default of 4,096, which is a proposal and not a measurement;
+- the commit of the engine assignment.
+
+**The agent's:**
+- the sandbox environment leak: a sandboxed process inherits the host's environment, measured; three methods to
+  close it failed and an override is refused by name;
+- no sandboxed build end to end: the toolchain's home cannot be redirected;
+- the context-engine mechanisms are verified units and nothing calls them;
+- the advisor has no reviewer chosen;
+- the full suite's 86 failures are unclassified;
+- prefix reuse at depth is not established.
+
+**Not possible on this host:**
+- LIVE's own spoken answer — the wake-word runtime is missing and downloading is out of scope for this lane.
+
+---
+
+## 4. Standing constraints this record does not override
+
+- The product repository E:\pc-manager holds uncommitted changes by the owner's decision.
+- The licence gate applies before any redistribution, embedding or packaging: M4 has no published licence text,
+  and the precedent read in full is the M3.1-Flash Community License. The clean-install artifact is a hash-keyed
+  tree of the product, not a licence reading.
+- No gradient training, ever; the two products never merge; the weights workspace is never touched.
+
+---
+
+## 5. Machine state at this record
+
+0 AppContainer profiles, 0 package folders, no listeners on the checked ports, no engine process, no trace
+session. Every process this work started was stopped in the turn that started it.
