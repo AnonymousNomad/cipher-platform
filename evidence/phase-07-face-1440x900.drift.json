@@ -1,0 +1,349 @@
+{
+  "render": "E:/cipher-platform/evidence/phase-07-face-1440x900.png",
+  "reference": "E:/cipher-platform/references/ui-benchmark-face.png",
+  "regions": 15,
+  "origin": "http://127.0.0.1:59208",
+  "images": {
+    "render": {
+      "width": 1440,
+      "height": 900
+    },
+    "reference": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "drift": [
+    {
+      "region": "top bar",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 46
+      },
+      "render_mean_rgb": [
+        25.8,
+        31,
+        37.1
+      ],
+      "reference_mean_rgb": [
+        52.4,
+        55.5,
+        60.1
+      ],
+      "delta_rgb": 42.8,
+      "render_lum_sd": 17.8,
+      "reference_lum_sd": 24.2
+    },
+    {
+      "region": "sub bar",
+      "rect": {
+        "x": 0,
+        "y": 46,
+        "w": 1440,
+        "h": 28
+      },
+      "render_mean_rgb": [
+        30.4,
+        35.6,
+        40.8
+      ],
+      "reference_mean_rgb": [
+        47.4,
+        48.6,
+        51
+      ],
+      "delta_rgb": 23.7,
+      "render_lum_sd": 25.7,
+      "reference_lum_sd": 22.5
+    },
+    {
+      "region": "mission",
+      "rect": {
+        "x": 12,
+        "y": 84,
+        "w": 250,
+        "h": 100
+      },
+      "render_mean_rgb": [
+        28.4,
+        32.9,
+        42.3
+      ],
+      "reference_mean_rgb": [
+        39.1,
+        43.8,
+        51.6
+      ],
+      "delta_rgb": 17.8,
+      "render_lum_sd": 22.9,
+      "reference_lum_sd": 36.3
+    },
+    {
+      "region": "current",
+      "rect": {
+        "x": 12,
+        "y": 194,
+        "w": 250,
+        "h": 124
+      },
+      "render_mean_rgb": [
+        32.1,
+        38.4,
+        46.6
+      ],
+      "reference_mean_rgb": [
+        39.1,
+        44.5,
+        51.8
+      ],
+      "delta_rgb": 10.6,
+      "render_lum_sd": 34.5,
+      "reference_lum_sd": 36.4
+    },
+    {
+      "region": "activity",
+      "rect": {
+        "x": 12,
+        "y": 329,
+        "w": 250,
+        "h": 120
+      },
+      "render_mean_rgb": [
+        31.6,
+        37.6,
+        46.4
+      ],
+      "reference_mean_rgb": [
+        23,
+        27.7,
+        32.8
+      ],
+      "delta_rgb": 18.9,
+      "render_lum_sd": 32.9,
+      "reference_lum_sd": 29
+    },
+    {
+      "region": "authority",
+      "rect": {
+        "x": 12,
+        "y": 459,
+        "w": 250,
+        "h": 104
+      },
+      "render_mean_rgb": [
+        31.2,
+        35.6,
+        44.6
+      ],
+      "reference_mean_rgb": [
+        25.4,
+        28.7,
+        35.1
+      ],
+      "delta_rgb": 13.1,
+      "render_lum_sd": 29.3,
+      "reference_lum_sd": 34.6
+    },
+    {
+      "region": "objective",
+      "rect": {
+        "x": 283,
+        "y": 84,
+        "w": 794,
+        "h": 127
+      },
+      "render_mean_rgb": [
+        29.2,
+        34.5,
+        40.6
+      ],
+      "reference_mean_rgb": [
+        28.2,
+        30.6,
+        36.3
+      ],
+      "delta_rgb": 5.9,
+      "render_lum_sd": 27.6,
+      "reference_lum_sd": 48.2
+    },
+    {
+      "region": "steps",
+      "rect": {
+        "x": 283,
+        "y": 221,
+        "w": 794,
+        "h": 54
+      },
+      "render_mean_rgb": [
+        23.5,
+        28.7,
+        34.3
+      ],
+      "reference_mean_rgb": [
+        28.7,
+        32.5,
+        37.5
+      ],
+      "delta_rgb": 7.3,
+      "render_lum_sd": 7.1,
+      "reference_lum_sd": 27.4
+    },
+    {
+      "region": "transcript",
+      "rect": {
+        "x": 283,
+        "y": 285,
+        "w": 794,
+        "h": 579
+      },
+      "render_mean_rgb": [
+        17.6,
+        22.2,
+        26.7
+      ],
+      "reference_mean_rgb": [
+        21.6,
+        24.6,
+        29.6
+      ],
+      "delta_rgb": 5.5,
+      "render_lum_sd": 11.2,
+      "reference_lum_sd": 31.3
+    },
+    {
+      "region": "engine pulse",
+      "rect": {
+        "x": 1098,
+        "y": 84,
+        "w": 330,
+        "h": 198
+      },
+      "render_mean_rgb": [
+        28.8,
+        33,
+        41.1
+      ],
+      "reference_mean_rgb": [
+        29.8,
+        30.1,
+        39.6
+      ],
+      "delta_rgb": 3.4,
+      "render_lum_sd": 29.5,
+      "reference_lum_sd": 39.9
+    },
+    {
+      "region": "model identity",
+      "rect": {
+        "x": 1098,
+        "y": 292,
+        "w": 330,
+        "h": 111
+      },
+      "render_mean_rgb": [
+        34.3,
+        41.4,
+        47.4
+      ],
+      "reference_mean_rgb": [
+        26.4,
+        30.3,
+        36.6
+      ],
+      "delta_rgb": 17.3,
+      "render_lum_sd": 40.8,
+      "reference_lum_sd": 39.3
+    },
+    {
+      "region": "live metrics",
+      "rect": {
+        "x": 1098,
+        "y": 414,
+        "w": 330,
+        "h": 196
+      },
+      "render_mean_rgb": [
+        32.8,
+        38.5,
+        47.6
+      ],
+      "reference_mean_rgb": [
+        23,
+        25.9,
+        32.4
+      ],
+      "delta_rgb": 22,
+      "render_lum_sd": 34.3,
+      "reference_lum_sd": 31.3
+    },
+    {
+      "region": "approval",
+      "rect": {
+        "x": 1098,
+        "y": 620,
+        "w": 330,
+        "h": 99
+      },
+      "render_mean_rgb": [
+        30.2,
+        34.9,
+        39.9
+      ],
+      "reference_mean_rgb": [
+        28.3,
+        24.7,
+        37.4
+      ],
+      "delta_rgb": 10.7,
+      "render_lum_sd": 28.2,
+      "reference_lum_sd": 28
+    },
+    {
+      "region": "memory",
+      "rect": {
+        "x": 1098,
+        "y": 729,
+        "w": 330,
+        "h": 97
+      },
+      "render_mean_rgb": [
+        29,
+        33.2,
+        42.8
+      ],
+      "reference_mean_rgb": [
+        19.3,
+        21.6,
+        26.8
+      ],
+      "delta_rgb": 22,
+      "render_lum_sd": 23.8,
+      "reference_lum_sd": 26.4
+    },
+    {
+      "region": "footer",
+      "rect": {
+        "x": 0,
+        "y": 874,
+        "w": 1440,
+        "h": 26
+      },
+      "render_mean_rgb": [
+        24,
+        28.9,
+        33.5
+      ],
+      "reference_mean_rgb": [
+        13.6,
+        16.2,
+        19.4
+      ],
+      "delta_rgb": 21.6,
+      "render_lum_sd": 20.1,
+      "reference_lum_sd": 18.3
+    }
+  ],
+  "note": "Each region is the element rectangle measured in the rendered page; the reference is sampled at the same rectangle. delta_rgb is the Euclidean distance between the mean colours; the luminance spread says whether the region carries the same amount of structure."
+}

@@ -41,6 +41,8 @@ A decision with no evidence is a guess and is labelled as one.
 | D34 | 2026-12-08 | Phase 5 closes on its gate; the receipt question and the unreceipted identity writer are carried | agent | PROPOSED — owner corrects |
 | D35 | 2026-12-08 | A provider's answer is typed, and the key is redacted at the one exit | agent | PROPOSED — owner corrects |
 | D36 | 2026-12-08 | Phase 6 stays open: the live provider proof needs the operator's credentials and ceiling, and the UI half belongs to phase 7 | agent | PROPOSED — owner corrects |
+| D37 | 2026-12-08 | The face has two tabs, so three client assertions are superseded rather than satisfied | agent | PROPOSED — owner corrects |
+| D38 | 2026-12-08 | Phase 7 is rendered and measured but not accepted: the metrics defect is open and the acceptance is the operator's | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -205,6 +207,40 @@ through this interface — therefore cannot be run by this agent.
 
 **What this decision does not claim.** The parity test compares the product's providers with stubbed
 transports; it is not a statement about what any provider will return.
+
+## D37 — two tabs, so three client assertions are superseded (PROPOSED)
+
+**What was decided.** The face ships exactly `01 LOCAL` and `02 CLOUD`. Three assertions in the client's own
+contract tests are therefore superseded, and neither the tests nor the face was bent to meet them.
+
+**The evidence that forced it.** The owner's settled decision is two tabs. `cloud-surface-contract` asserts a
+third tab labelled `<i>03</i>CLOUD`; `ui-icon-declared` and `ui-inline-script-csp` assert at least five
+shipped pages, where the removed client shipped nine across five surfaces. The other 40 assertions across
+those eight files pass against the new face.
+
+**What this decision does not claim.** The properties the two page tests also check were read directly and
+hold: both pages declare an icon that exists, and neither carries an inline script or handler.
+
+## D38 — phase 7 is rendered and measured, not accepted (PROPOSED)
+
+**What was decided.** Phase 7 does not close. The face is built, rendered against the real daemon and
+measured per region, and one defect is open.
+
+**The evidence that forced it.** The LIVE METRICS cells stayed NOT MEASURED through a 60-second settle wait
+although the telemetry route answered on the first render. Two rounds changed nothing there, so the iteration
+stopped and the diagnosis is recorded instead. Acceptance is also not this agent's to give: a passing run is
+not acceptance, and the gate says the acceptance is recorded separately from the tests.
+
+**What is carried, and who owns it.**
+
+- **The metrics defect.** Owner: the agent, next session. The question is narrow: does the telemetry body
+  carry `cpu_load_pct` in this context, or did the read fail?
+- **The acceptance.** Owner: the operator. The capture and the drift table are in the evidence.
+- **The cloud tab's capture, and the pairing page.** Owner: the agent.
+
+**What this decision does not claim.** The drift is a colour-and-structure measure at fixed rectangles. It is
+not a judgement of likeness, and the by-eye comparison in the evidence is this agent's reading, not the
+operator's.
 
 ## D07 — the cutover benchmark (PROPOSED)
 

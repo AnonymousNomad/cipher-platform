@@ -424,6 +424,17 @@ created by this run and no longer exists; this agent did not delete it.
 4. **The cloud tier's client files do not exist** (`src/ui/desktop/cloud.html`, `cloud.js`,
    `design-cloud-ui.css`, `cloud-task.mjs`). 17 cloud tests fail on them by design until phase 7 builds them.
 
+## Lessons from phase 7 — 2026-12-08 (read before rendering anything)
+
+1. **A capture must wait for the panel to settle, not for a fixed delay.** The first telemetry read waits for
+   a counter sample; a capture taken early shows NOT MEASURED for a machine that can measure.
+2. **`references/ui-benchmark-face.png` is a JPEG with a .png name.** A PNG decoder cannot read it; the
+   browser can, and both images must come from one origin or the canvas read is refused as tainted.
+3. **A headless screenshot with a virtual-time budget never fires on a page that holds an SSE lane open.**
+   Drive the browser over the DevTools protocol instead: it also lets the page's own rectangles be measured.
+4. **Never iterate a third time on a picture that did not change.** Two rounds on the metrics panel changed
+   nothing; the diagnosis went into the evidence instead.
+
 ## Out of scope for this lane — do not do these
 - Runtime and engine work: DLL archaeology, chat-template probing, architecture gates, placement
   flags, KV-planner analysis. Engine limits are COST LINES in the lineup, never research tasks.
