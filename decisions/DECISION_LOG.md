@@ -35,6 +35,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D28 | 2026-12-08 | The workstation bus — not the harness's ten classes — is the authority system for microphone, camera, screen, desktop mutation, ADB and browser | agent | PROPOSED — owner corrects |
 | D29 | 2026-12-08 | Cordis is not adopted; its plugin pattern is copied instead | agent | PROPOSED — owner corrects |
 | D30 | 2026-12-08 | The MiniMax licence question is a gate inside the plan, not a blocker before it | agent, on the owner's statement that the sale is undecided | PROPOSED — owner corrects |
+| D31 | 2026-12-08 | Phase 3 closes on its three exit conditions; the CPU-pin removal is carried with its owner named, because it lives in a tree the agent may edit but may not commit | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -58,6 +59,38 @@ so no second copy was written. Evidence:
 - the three untracked files re-hashed live and match `capture-receipt.json` exactly
   (`s3_chat.rs` 16,119 B `577f7066…`, `statestore.rs` 0 B `e3b0c442…`, `COMPANION_APP_BRIEF.md`
   7,757 B `e2ec258b…`)
+
+## D31 — phase 3 closes on its gate; the CPU pins are carried with an owner (PROPOSED)
+
+**What was decided.** Phase 3's exit gate is met on all three conditions, and the phase closes.
+
+**The evidence that forced it.**
+
+- an unknown model is never served silently — the engine refuses to START a model the roster does not
+  name, and the serving point, the role surface and every chat turn carry the evidence verdict;
+- a tampered dossier is refused — proven against the real substrate, with no fallback past the refusal;
+- the adapter's behaviour demonstrably changes when the dossier changes — a hypothesis becomes a
+  measured role between two stores.
+
+**What is NOT done, and why it is carried rather than forced.** The CPU pins are not removed. They live
+in `E:\covert-engine` at `covert-harness.rs:67` and `:310` and `covert-daemon/src/state.rs:204`, and
+`state.rs` is **another lane's uncommitted work**. The engine assignment requires the operator's word
+for any commit. Editing a file another lane is mid-change on, in a tree the agent cannot commit, would
+entangle two lanes and land nothing.
+
+- **Owner:** the operator, for the commit. The agent may make the edit.
+- **Smallest change that clears it:** remove the hard-coded `DeviceKind::Cpu` in the producer, then in
+  the daemon, and re-probe on the GPU.
+- **Consequence while it stands:** no probe can measure GPU behaviour, so no role score says anything
+  about the placement a model will actually run in.
+
+**Also carried, same owner:** the producer does not yet emit `runtime_kind` / `backend` / `placement` in
+its report. The dossier already reads those fields, so the moment the report states them the environment
+key describes the run.
+
+**What this decision does not claim.** Nothing on this machine is measured — no dossier store exists
+here, so every turn's verdict is `NOT_MEASURED`, visible and correct. No probe exists. The gate labels
+rather than blocks an unmeasured model; blocking is an operator policy question.
 
 **One fact worth knowing:** `crates/covert-engine/src/statestore.rs` is **0 bytes**. The "new
 statestore" is an empty placeholder, not work in progress.
