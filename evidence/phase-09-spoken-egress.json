@@ -1,0 +1,231 @@
+﻿{
+    "schema":  "cipher-phase08-mission-egress/2",
+    "extractor":  [
+                      "DstAddr:\\s*([0-9a-fA-F:.]+)",
+                      "for Destination\\s+([0-9a-fA-F:.]+)"
+                  ],
+    "classification":  "loopback = 127.0.0.0/8 and ::1; unspecified = 0.0.0.0 and ::; link-local = fe80::/10 and 169.254.0.0/16; multicast = ff02:: and 224.0.0.0/4; everything else is external",
+    "analysed_at":  "2026-12-08T19:44:36.9195094Z",
+    "etl":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-trace-FGZ5Xm\\spoken.etl",
+    "etl_bytes":  7340032,
+    "mission":  {
+                    "turn":  {
+                                 "status":  200,
+                                 "json":  {
+                                              "ok":  false,
+                                              "name":  "voice_spoken_turn",
+                                              "authority":  {
+                                                                "class":  1,
+                                                                "via":  "explicit_approval"
+                                                            },
+                                              "adapter":  "inline",
+                                              "verification":  "failed",
+                                              "timing_ms":  2,
+                                              "error":  "SLEEPING",
+                                              "detail":  "voice session is sleeping; enable Always-Ready first",
+                                              "receipt_id":  "8af8f310-0b2a-4545-9cfa-594722e474c1"
+                                          }
+                             },
+                    "speak":  {
+                                  "status":  200,
+                                  "json":  {
+                                               "ok":  true,
+                                               "name":  "voice_speak",
+                                               "authority":  {
+                                                                 "class":  1,
+                                                                 "via":  "explicit_approval"
+                                                             },
+                                               "adapter":  "inline",
+                                               "verification":  "executed",
+                                               "timing_ms":  18262,
+                                               "result":  {
+                                                              "ok":  true,
+                                                              "speaking":  true,
+                                                              "backend":  "piper-neural",
+                                                              "fallback":  false,
+                                                              "synthesis_ms":  18234
+                                                          },
+                                               "receipt_id":  "8391acb8-0654-4844-83b0-7b9989f79ef0"
+                                           }
+                              }
+                },
+    "control":  {
+                    "pid":  46792,
+                    "timed_out":  false,
+                    "exit_code":  0,
+                    "stdout":  "HTTP/1.1 200 OK\r\nDate: Tue, 08 Dec 2026 19:41:38 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Tue, 08 Dec 2026 17:46:19 GMT\r\nallow: GET, HEAD"
+                },
+    "tree_pids":  [
+                      17080,
+                      17992,
+                      22216,
+                      32216,
+                      42804,
+                      51764,
+                      55512
+                  ],
+    "control_pid":  46792,
+    "total_events_read":  19795,
+    "watched_events":  851,
+    "events_without_rendered_message":  26,
+    "per_pid":  [
+                    {
+                        "pid":  17080,
+                        "role":  "daemon-tree",
+                        "events":  33,
+                        "providers":  {
+                                          "Microsoft-Windows-TCPIP":  33
+                                      },
+                        "destinations":  [
+
+                                         ]
+                    },
+                    {
+                        "pid":  46792,
+                        "role":  "positive-control",
+                        "events":  219,
+                        "providers":  {
+                                          "Microsoft-Windows-Winsock-AFD":  68,
+                                          "Microsoft-Windows-TCPIP":  133
+                                      },
+                        "destinations":  [
+                                             {
+                                                 "address":  "2606:4700:10::6814:179a",
+                                                 "class":  "external",
+                                                 "events":  18
+                                             },
+                                             {
+                                                 "address":  "172.66.147.243",
+                                                 "class":  "external",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "104.20.23.154",
+                                                 "class":  "external",
+                                                 "events":  2
+                                             },
+                                             {
+                                                 "address":  "2606:4700:10::ac42:93f3",
+                                                 "class":  "external",
+                                                 "events":  18
+                                             }
+                                         ]
+                    },
+                    {
+                        "pid":  32216,
+                        "role":  "daemon-tree",
+                        "events":  36,
+                        "providers":  {
+                                          "Microsoft-Windows-Winsock-AFD":  3,
+                                          "Microsoft-Windows-TCPIP":  33
+                                      },
+                        "destinations":  [
+
+                                         ]
+                    },
+                    {
+                        "pid":  51764,
+                        "role":  "daemon-tree",
+                        "events":  84,
+                        "providers":  {
+                                          "Microsoft-Windows-Winsock-AFD":  6,
+                                          "Microsoft-Windows-TCPIP":  77
+                                      },
+                        "destinations":  [
+
+                                         ]
+                    },
+                    {
+                        "pid":  42804,
+                        "role":  "daemon-tree",
+                        "events":  3,
+                        "providers":  {
+                                          "Microsoft-Windows-TCPIP":  3
+                                      },
+                        "destinations":  [
+
+                                         ]
+                    },
+                    {
+                        "pid":  22216,
+                        "role":  "daemon-tree",
+                        "events":  476,
+                        "providers":  {
+                                          "Microsoft-Windows-Winsock-AFD":  96,
+                                          "Microsoft-Windows-TCPIP":  379
+                                      },
+                        "destinations":  [
+                                             {
+                                                 "address":  "127.0.0.1",
+                                                 "class":  "loopback",
+                                                 "events":  4
+                                             }
+                                         ]
+                    }
+                ],
+    "daemon_tree_external_destinations":  [
+
+                                          ],
+    "daemon_tree_loopback_destinations":  [
+                                              "127.0.0.1"
+                                          ],
+    "control_external_destinations":  [
+                                          "2606:4700:10::6814:179a",
+                                          "172.66.147.243",
+                                          "104.20.23.154",
+                                          "2606:4700:10::ac42:93f3"
+                                      ],
+    "control_detected":  true,
+    "socket_samples":  85,
+    "socket_per_pid":  [
+                           {
+                               "pid":  22216,
+                               "role":  "daemon-tree",
+                               "connections":  [
+                                                   {
+                                                       "address":  "127.0.0.1",
+                                                       "state":  "Established",
+                                                       "class":  "loopback",
+                                                       "seen":  39
+                                                   },
+                                                   {
+                                                       "address":  "0.0.0.0",
+                                                       "state":  "Listen",
+                                                       "class":  "unspecified",
+                                                       "seen":  36
+                                                   }
+                                               ]
+                           },
+                           {
+                               "pid":  15812,
+                               "role":  "positive-control",
+                               "connections":  [
+                                                   {
+                                                       "address":  "2606:4700:10::6814:179a",
+                                                       "state":  "Established",
+                                                       "class":  "external",
+                                                       "seen":  5
+                                                   },
+                                                   {
+                                                       "address":  "::",
+                                                       "state":  "Bound",
+                                                       "class":  "unspecified",
+                                                       "seen":  5
+                                                   }
+                                               ]
+                           }
+                       ],
+    "socket_daemon_tree_external":  [
+
+                                    ],
+    "socket_daemon_tree_loopback":  [
+                                        "127.0.0.1"
+                                    ],
+    "socket_control_external":  [
+                                    "2606:4700:10::6814:179a"
+                                ],
+    "socket_control_detected":  true,
+    "verdict":  "ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)",
+    "tree_external_count":  0,
+    "socket_tree_external_count":  0
+}

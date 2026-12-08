@@ -1,0 +1,182 @@
+{
+  "schema": "cipher-phase09-spoken-run/1",
+  "at": "2026-12-08T19:41:32.337Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-spoken-BkqLvF",
+  "trace_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-trace-FGZ5Xm",
+  "etl": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-trace-FGZ5Xm\\spoken.etl",
+  "daemon_port": 8742,
+  "engine_port": 8792,
+  "steps": {
+    "trace_start": {
+      "exit_code": 0,
+      "stdout": "\r\nTrace File:         C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-trace-FGZ5Xm\\spoken.etl\r\nAppend:             Off\r\nCircular:           On\r\nMax Size:           512 MB\r\nReport:             Off\r\n\r\n"
+    },
+    "turn": {
+      "status": 200,
+      "json": {
+        "ok": false,
+        "name": "voice_spoken_turn",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "failed",
+        "timing_ms": 2,
+        "error": "SLEEPING",
+        "detail": "voice session is sleeping; enable Always-Ready first",
+        "receipt_id": "8af8f310-0b2a-4545-9cfa-594722e474c1"
+      }
+    },
+    "speak": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_speak",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 18262,
+        "result": {
+          "ok": true,
+          "speaking": true,
+          "backend": "piper-neural",
+          "fallback": false,
+          "synthesis_ms": 18234
+        },
+        "receipt_id": "8391acb8-0654-4844-83b0-7b9989f79ef0"
+      }
+    },
+    "tts_backend": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_profile",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 1,
+        "result": {
+          "voice_profile": "Microsoft David Desktop",
+          "speech_rate": 0,
+          "expressiveness": 0.5,
+          "volume": 90,
+          "muted": false
+        },
+        "receipt_id": "d067f82c-764d-4d0f-8903-2b127eebac8f"
+      }
+    },
+    "trace_stop": {
+      "exit_code": 0,
+      "stdout": "ey_\\AppData\\Local\\Temp\\cipher-phase09-trace-FGZ5Xm\\spoken.cab\".\r\nFile location = C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-trace-FGZ5Xm\\spoken.etl\r\nTracing session was successfully stopped.\r\n\r\n"
+    }
+  },
+  "tree_before": [
+    17992,
+    22216,
+    51764
+  ],
+  "control": {
+    "pid": 46792,
+    "timed_out": false,
+    "exit_code": 0,
+    "stdout": "HTTP/1.1 200 OK\r\nDate: Tue, 08 Dec 2026 19:41:38 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Tue, 08 Dec 2026 17:46:19 GMT\r\nallow: GET, HEAD"
+  },
+  "hold_control": {
+    "pid": 15812,
+    "timed_out": false,
+    "exit_code": 0
+  },
+  "sampler": {
+    "pid": 58076,
+    "timed_out": false,
+    "exit_code": 0
+  },
+  "socket_samples_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-trace-FGZ5Xm\\socket-samples.json",
+  "tree_after": [
+    17080,
+    17992,
+    22216,
+    32216,
+    42804,
+    51764,
+    55512
+  ],
+  "tree_pids": [
+    17080,
+    17992,
+    22216,
+    32216,
+    42804,
+    51764,
+    55512
+  ],
+  "tree_names": {
+    "17080": "pip3.13.exe",
+    "17992": "conhost.exe",
+    "22216": "node.exe",
+    "32216": "powershell.exe",
+    "42804": "conhost.exe",
+    "51764": "covert-engine.exe",
+    "55512": "conhost.exe"
+  },
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false
+  },
+  "etl_bytes": 7340032,
+  "mission": {
+    "turn": {
+      "status": 200,
+      "json": {
+        "ok": false,
+        "name": "voice_spoken_turn",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "failed",
+        "timing_ms": 2,
+        "error": "SLEEPING",
+        "detail": "voice session is sleeping; enable Always-Ready first",
+        "receipt_id": "8af8f310-0b2a-4545-9cfa-594722e474c1"
+      }
+    },
+    "speak": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_speak",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 18262,
+        "result": {
+          "ok": true,
+          "speaking": true,
+          "backend": "piper-neural",
+          "fallback": false,
+          "synthesis_ms": 18234
+        },
+        "receipt_id": "8391acb8-0654-4844-83b0-7b9989f79ef0"
+      }
+    }
+  },
+  "finished_at": "2026-12-08T19:43:52.868Z",
+  "analysis": {
+    "exit_code": 0,
+    "stdout_tail": "ss\":\"loopback\",\"seen\":39},{\"address\":\"0.0.0.0\",\"state\":\"Listen\",\"class\":\"unspecified\",\"seen\":36}]},{\"pid\":15812,\"role\":\"positive-control\",\"connections\":[{\"address\":\"2606:4700:10::6814:179a\",\"state\":\"Established\",\"class\":\"external\",\"seen\":5},{\"address\":\"::\",\"state\":\"Bound\",\"class\":\"unspecified\",\"seen\":5}]}],\"socket_daemon_tree_external\":[],\"socket_daemon_tree_loopback\":[\"127.0.0.1\"],\"socket_control_external\":[\"2606:4700:10::6814:179a\"],\"socket_control_detected\":true,\"verdict\":\"ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)\",\"tree_external_count\":0,\"socket_tree_external_count\":0}\r\n",
+    "stderr_tail": ""
+  }
+}

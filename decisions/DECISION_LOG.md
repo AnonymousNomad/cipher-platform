@@ -56,6 +56,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D49 | 2026-12-08 | A third method for the environment leak was measured and failed; the wrapper refuses an override by name and the leak stays carried, with no fourth attempt | agent | PROPOSED — owner corrects |
 | D50 | 2026-12-08 | Phase 8 closes on its exit gate, with four items carried and two of them the operator's | agent | PROPOSED — owner corrects |
 | D51 | 2026-12-08 | LIVE is an opt-in, fail-closed control whose precondition is the measured runtime; the face control waits for the phase 7 acceptance | agent | PROPOSED — owner corrects |
+| D52 | 2026-12-08 | The spoken-turn receipt records every stage and names its own failure; the speech output stage is measured to make no network call, and LIVE's own turn cannot be produced on this host | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -791,7 +792,25 @@ way and fixed: the qualification first claimed a missing speech-to-text runtime 
 and the first fix read a Promise.
 
 **What this decision does not claim.** It does not put a control on the face — that waits for the phase 7
-acceptance, because adding to the face would change what the operator is being asked to accept. It does not
-measure a spoken answer: no stage timings are recorded today and no no-network run was made.
+acceptance, because adding to the face would change what the operator is being asked to accept. The spoken answer it does not measure is
+recorded in D52.
+
+## D52 — the spoken-turn receipt, and the speech stage measured to make no network call (PROPOSED)
+
+**What was decided.** src/voice/turn.mjs produces the stage receipt the goal asks for: one row per stage, each
+saying whether it ran, how long it took, and why when it did not. A stage that did not run is never given a timing
+it did not have. The turn opens no microphone and does not enable the always-ready mode, so LIVE's refusal is not
+bypassed through it.
+
+**The evidence that forced it.** Measured against the real daemon: the turn refuses with SLEEPING and a receipt
+id, recording CAPTURE and STT as not run and TTS as not run; the speech output stage on its own answered with
+piper-neural, fallback false, and under an ETW capture and a socket-table sampler the verdict was
+ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments) with both controls detected. A defect was found and
+fixed on the way: the receipt omitted an error field when the turn refused, so the bus reported CAPABILITY_FAILED
+instead of returning the receipt.
+
+**What this decision does not claim.** LIVE did not produce a spoken answer — it cannot on this host, because the
+wake-word runtime is missing — so the goal's item is not met. The full turn's stage timings were not measured in
+one run, and a receipt's TTS time is the time to start playback, not the playback itself.
 
 
