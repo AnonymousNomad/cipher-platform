@@ -148,4 +148,29 @@ the engine directly through `R7Client.system()` and checks `engine.model_loaded`
 `engine.session_phase`, recording which source decided readiness. A second engine session is required to
 run it, and that needs the owner's word.
 
+## Verified 2026-12-08 — where a turn opens, and what covers the record
+
+The analysis above says the receipt "belongs where the turn opens, which is not `resident.mjs`". That was
+an inference from a grep of `resident.mjs` alone. **It is now verified.**
+
+- `src/engine/turn-state.mjs:323` exports the singleton:
+  `export const turnState = createTurnState({ publish: (event) => bus.publish(event) })`.
+- Three modules import it: `server.mjs:55`, `router.mjs:7`, `resident.mjs:32`.
+- **Exactly one place opens a turn:** `src/router.mjs:1188` —
+  `const turnId = turnState.open({ source: ctx.source || 'chat' })`.
+
+`resident.mjs` therefore receives `turnId` as a parameter, which is why its timing path has nowhere to
+create a receipt. **Gap 2's receipt id belongs at `router.mjs:1188`**, and the exit code belongs where the
+turn closes.
+
+**The record has a regression net.** `tests/turn-state.test.mjs` passes **15 of 15** against a correctly
+set scratch home — 738 ms, exit 0 — so a change to the turn record can be made without guessing at its
+current behaviour.
+
+**Why no product change was made at this step.** Gap 2's fix is now precisely located, but phase 2 cannot
+be verified end to end without the engine, and the product tree already carries one uncommitted change
+from this phase. Changing `router.mjs` on an active branch with no way to verify the result would hand the
+owner work he has to review blind.
+
+
 
