@@ -1,0 +1,257 @@
+{
+  "schema": "cipher-phase09-live-probe/1",
+  "at": "2026-12-08T19:34:46.935Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-home-slWPux",
+  "daemon_port": 8742,
+  "steps": {
+    "daemon_health": {
+      "ok": true,
+      "waited_ms": 3246
+    },
+    "status_before": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_live_status",
+        "authority": {
+          "class": 0,
+          "via": "read"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 856,
+        "result": {
+          "schema": "cipher-voice-live/1",
+          "on": false,
+          "mic": "muted",
+          "muted": false,
+          "state": "SLEEPING",
+          "speaking": false,
+          "qualified": false,
+          "missing": [
+            "sherpa-onnx KWS wake-word runtime"
+          ],
+          "runtimes": {
+            "ffmpeg_whisper": {
+              "available": false,
+              "reason": "whisper filter not found in ffmpeg build"
+            },
+            "whisper_server": {
+              "available": false,
+              "reason": "whisper-server.exe not on PATH"
+            },
+            "sherpa_onnx_kws": {
+              "available": false,
+              "reason": "sherpa-onnx-node not resolvable"
+            },
+            "silero_vad": {
+              "available": false,
+              "reason": "silero_vad.onnx not found in known model paths"
+            },
+            "sapi_tts": {
+              "available": true,
+              "reason": null
+            }
+          },
+          "ears": {
+            "mode": "PUSH_TO_TALK",
+            "hot": false,
+            "stt_available": true,
+            "stt_backend": "whisper.cpp-cli",
+            "local_only": true
+          },
+          "admission": {
+            "admitted": true,
+            "reason": "PTT_STT_LOCAL",
+            "note": "PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. KWS wake-word and continuous conversation are not qualified."
+          },
+          "default_mode": "PUSH_TO_TALK"
+        }
+      }
+    },
+    "turn_on": {
+      "status": 200,
+      "json": {
+        "ok": false,
+        "name": "voice_live_set",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "failed",
+        "timing_ms": 6,
+        "error": "LIVE_NOT_QUALIFIED",
+        "admission": {
+          "admitted": true,
+          "reason": "PTT_STT_LOCAL",
+          "note": "PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. KWS wake-word and continuous conversation are not qualified."
+        },
+        "receipt_id": "59067cad-74b0-418a-b544-9c24e0346f3e"
+      }
+    },
+    "audio_status_after_refusal": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "audio_status",
+        "authority": {
+          "class": 0,
+          "via": "read"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 4,
+        "result": {
+          "mode": "PUSH_TO_TALK",
+          "hot": false,
+          "stt_available": true,
+          "stt_backend": "whisper.cpp-cli",
+          "whisper_model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+          "whisper_cli": "C:\\CipherModels\\whisper-cli\\Release\\whisper-cli.exe",
+          "ffmpeg": "C:\\CipherModels\\ffmpeg\\ffmpeg-9.0.2-essentials_build\\bin\\ffmpeg.exe",
+          "whisper_filter": null,
+          "capture_device": null,
+          "recording": {
+            "active": false,
+            "phase": null
+          },
+          "reason": "PTT_STT_LOCAL",
+          "note": "PTT local STT ready via whisper.cpp-cli; capture and transcription stay on this machine. Continuous conversation is not implemented.",
+          "local_only": true
+        }
+      }
+    },
+    "status_after_refusal": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_live_status",
+        "authority": {
+          "class": 0,
+          "via": "read"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 6,
+        "result": {
+          "schema": "cipher-voice-live/1",
+          "on": false,
+          "mic": "muted",
+          "muted": false,
+          "state": "SLEEPING",
+          "speaking": false,
+          "qualified": false,
+          "missing": [
+            "sherpa-onnx KWS wake-word runtime"
+          ],
+          "runtimes": {
+            "ffmpeg_whisper": {
+              "available": false,
+              "reason": "whisper filter not found in ffmpeg build"
+            },
+            "whisper_server": {
+              "available": false,
+              "reason": "whisper-server.exe not on PATH"
+            },
+            "sherpa_onnx_kws": {
+              "available": false,
+              "reason": "sherpa-onnx-node not resolvable"
+            },
+            "silero_vad": {
+              "available": false,
+              "reason": "silero_vad.onnx not found in known model paths"
+            },
+            "sapi_tts": {
+              "available": true,
+              "reason": null
+            }
+          },
+          "ears": {
+            "mode": "PUSH_TO_TALK",
+            "hot": false,
+            "stt_available": true,
+            "stt_backend": "whisper.cpp-cli",
+            "local_only": true
+          },
+          "admission": {
+            "admitted": true,
+            "reason": "PTT_STT_LOCAL",
+            "note": "PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. KWS wake-word and continuous conversation are not qualified."
+          },
+          "default_mode": "PUSH_TO_TALK"
+        }
+      }
+    },
+    "turn_off": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_live_set",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 5,
+        "result": {
+          "ok": true,
+          "schema": "cipher-voice-live/1",
+          "on": false,
+          "mic": "muted",
+          "muted": true,
+          "state": "SLEEPING",
+          "speaking": false,
+          "qualified": false,
+          "missing": [
+            "sherpa-onnx KWS wake-word runtime"
+          ],
+          "runtimes": {
+            "ffmpeg_whisper": {
+              "available": false,
+              "reason": "whisper filter not found in ffmpeg build"
+            },
+            "whisper_server": {
+              "available": false,
+              "reason": "whisper-server.exe not on PATH"
+            },
+            "sherpa_onnx_kws": {
+              "available": false,
+              "reason": "sherpa-onnx-node not resolvable"
+            },
+            "silero_vad": {
+              "available": false,
+              "reason": "silero_vad.onnx not found in known model paths"
+            },
+            "sapi_tts": {
+              "available": true,
+              "reason": null
+            }
+          },
+          "ears": {
+            "mode": "PUSH_TO_TALK",
+            "hot": false,
+            "stt_available": true,
+            "stt_backend": "whisper.cpp-cli",
+            "local_only": true
+          },
+          "admission": {
+            "admitted": true,
+            "reason": "PTT_STT_LOCAL",
+            "note": "PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. KWS wake-word and continuous conversation are not qualified."
+          },
+          "default_mode": "PUSH_TO_TALK"
+        },
+        "receipt_id": "c58eafb4-aaa4-4dac-b84d-2fb945eae22e"
+      }
+    }
+  },
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "daemon_log_tail": "Cipher online.\n  identity : Cipher (5e274872-20cb-4649-8c25-ac7336b46e8f)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-home-slWPux\n  url      : http://127.0.0.1:8742/\n  engine   : starting (NO_TOKEN)\n"
+  },
+  "finished_at": "2026-12-08T19:35:36.098Z"
+}

@@ -55,6 +55,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D48 | 2026-12-08 | A sandboxed process inherits the host's environment; the override is refused by name, the inheritance is a carried defect, and the layer is not claimed safe for steered code | agent | PROPOSED — owner corrects |
 | D49 | 2026-12-08 | A third method for the environment leak was measured and failed; the wrapper refuses an override by name and the leak stays carried, with no fourth attempt | agent | PROPOSED — owner corrects |
 | D50 | 2026-12-08 | Phase 8 closes on its exit gate, with four items carried and two of them the operator's | agent | PROPOSED — owner corrects |
+| D51 | 2026-12-08 | LIVE is an opt-in, fail-closed control whose precondition is the measured runtime; the face control waits for the phase 7 acceptance | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -773,5 +774,24 @@ sandboxed at all (both the operator's).
 **What this decision does not claim.** It does not claim the sandbox is safe for code that may be steered; the
 leak in item one gates that claim. It does not claim a sandboxed build works, and it does not claim coverage of
 every connection attempt.
+
+## D51 — LIVE is opt-in and fails closed on the measured runtime (PROPOSED)
+
+**What was decided.** The LIVE control is built as src/voice/live.mjs, bound to the bus as voice_live_status and
+voice_live_set and to the daemon as GET and POST /api/voice/live. It is off by default, push-to-talk stays the
+default, the microphone stays closed until LIVE is on, and turning LIVE on is refused while the wake-word
+runtime is missing — with the refusal naming what is missing and admission's own note reported verbatim. Turning
+it off is always allowed.
+
+**The evidence that forced it.** Measured against the real daemon: status reported on false, mic muted,
+qualified false, missing exactly the sherpa-onnx KWS runtime; EARS reported hot false with whisper.cpp-cli
+available; turning it on was refused with LIVE_NOT_QUALIFIED through the operator-approval path with a receipt,
+and the microphone was still closed afterwards; turning it off returned on false. Two defects were found on the
+way and fixed: the qualification first claimed a missing speech-to-text runtime that EARS reports as available,
+and the first fix read a Promise.
+
+**What this decision does not claim.** It does not put a control on the face — that waits for the phase 7
+acceptance, because adding to the face would change what the operator is being asked to accept. It does not
+measure a spoken answer: no stage timings are recorded today and no no-network run was made.
 
 
