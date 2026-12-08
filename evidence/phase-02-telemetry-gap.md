@@ -271,9 +271,9 @@ wraps the supervisor instead of replacing it, the measured TTFT comparison and t
 both describe the path the daemon uses. **The defect is not confined to a code path the product does not
 run.**
 
-**Not yet established:** the platform server's client-facing routes. A grep for route registrations in
-`src/router.mjs` returned nothing, so the surface a thin client connects to is still unknown, and the
-killed-client gate cannot be designed until it is read. The daemon's entry point is known:
+**Resolved 2026-12-08:** the platform server's client-facing routes. A grep for route registrations in
+`src/router.mjs` returned nothing at the time, so the surface a thin client connects to was unknown;
+it has since been read and is recorded below. The daemon's entry point is known:
 `src/main.mjs` boots with a single-instance lock, `--stop` shuts down gracefully through
 `POST /api/shutdown` with a bearer token, and the server exposes receipts from the evidence ledger as
 `mission_receipt` and `action_receipt` with a `receipt_id`.
