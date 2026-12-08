@@ -47,6 +47,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D40 | 2026-12-08 | The sandbox boundary is established for writes; the network refusal is observed, and the test for it is left as a named next step | agent | PROPOSED — owner corrects |
 | D41 | 2026-12-08 | The network refusal is measured with a live listener, the earlier observation is withdrawn as an invalid instrument, and the container's read surface is measured | agent | PROPOSED — owner corrects |
 | D42 | 2026-12-08 | The egress instrument is an ETW capture read with the native event reader, not tracerpt's CSV | agent | PROPOSED — owner corrects |
+| D43 | 2026-12-08 | A full local mission under capture shows zero external destinations in the daemon's process tree, with the control detected; the sandbox's caller-named write grant is fixed and both grants are revoked per run | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -623,7 +624,31 @@ the control's, because the CSV collapses the payload to a summary (`IPV6`) and p
 remembered Kernel-Network GUID was also wrong; `logman query providers` on this host gives
 `{7DD42A49-5329-4832-8DFD-43D979153A88}`.
 
-**What this decision does not claim.** It claims an instrument, not a result: the mission run was not done, the
-coverage of the address events is not measured, and the process-tree step is not built.
+**What this decision does not claim.** It claimed an instrument, not a result. The mission run has since been
+done, and D43 records it.
+
+## D43 — the mission egress run, and the grant that never applied (PROPOSED)
+
+**What was decided.** The egress half of the phase is measured for one real mission: a full local mission under
+capture, attributed to the daemon's process tree, shows zero external destinations while a positive control in the
+same capture is detected. Separately, the sandbox's caller-named grants are fixed, tested, and revoked per run.
+
+**The evidence that forced it.** The mission ran through `POST /api/local/mission` on the certified resident and
+returned a real model result; the harness's own guard recorded 8 attempts, all to `127.0.0.1:8792`. The capture
+held 7,739 events, 2,245 of them in the watched set: the daemon's destinations were loopback only, the engine
+initiated none, and the control's four external destinations were found. The first analysis of the same trace
+reported a zero with **no control detected** — the extractor's regexes had lost their backslashes when the
+script was written through a template literal — so the analyser now emits `INSTRUMENT_FAILED` whenever the
+control is missing, and a false zero cannot pass as a finding.
+
+The same round found that the launcher's `-WorkDir` grant had never applied: the package folder lived in a
+variable named `$workDir` and PowerShell variables are case-insensitive, so it overwrote the parameter. Every
+earlier run that named a work directory reported a grant it had not made. The launcher now grants full control
+for a write path and read+execute for a read path, revokes both when the run ends, and stops the run when a
+named grant fails.
+
+**What this decision does not claim.** It does not close phase 8. The product's terminal path is still unwired,
+argv mode does not exist, and the egress result does not cover a connection established before the capture
+window or a reused socket — the socket table was not sampled.
 
 

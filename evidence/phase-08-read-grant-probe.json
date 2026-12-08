@@ -1,0 +1,90 @@
+{
+  "schema": "cipher-phase08-read-grant-probe/1",
+  "at": "2026-12-08T18:34:45.847Z",
+  "dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-readgrant-jJMIfx",
+  "runs": {
+    "read_grant_type": {
+      "ok": true,
+      "reason": null,
+      "grant_failed": [],
+      "exit_code": 0,
+      "stdout": "readable",
+      "stderr": null,
+      "granted_read": [
+        "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-readgrant-jJMIfx"
+      ],
+      "granted_write": [],
+      "revoked": [
+        "C:\\Users\\Grey_\\AppData\\Local\\Packages\\cipher-sandbox-48684-1\\AC",
+        "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-readgrant-jJMIfx"
+      ],
+      "revoke_failed": []
+    },
+    "read_grant_dir": {
+      "ok": true,
+      "reason": null,
+      "grant_failed": [],
+      "exit_code": 1,
+      "stdout": "Access is denied.\r\n",
+      "stderr": null,
+      "granted_read": [
+        "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-readgrant-jJMIfx"
+      ],
+      "granted_write": [],
+      "revoked": [
+        "C:\\Users\\Grey_\\AppData\\Local\\Packages\\cipher-sandbox-48684-2\\AC",
+        "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-readgrant-jJMIfx"
+      ],
+      "revoke_failed": []
+    },
+    "full_grant_type": {
+      "ok": true,
+      "reason": null,
+      "grant_failed": [],
+      "exit_code": 0,
+      "stdout": "readable",
+      "stderr": null,
+      "granted_read": [],
+      "granted_write": [
+        "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-readgrant-jJMIfx"
+      ],
+      "revoked": [
+        "C:\\Users\\Grey_\\AppData\\Local\\Packages\\cipher-sandbox-48684-3\\AC",
+        "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-readgrant-jJMIfx"
+      ],
+      "revoke_failed": []
+    },
+    "no_grant_type": {
+      "ok": true,
+      "reason": null,
+      "grant_failed": [],
+      "exit_code": 1,
+      "stdout": "Access is denied.\r\n",
+      "stderr": null,
+      "granted_read": [],
+      "granted_write": [],
+      "revoked": [
+        "C:\\Users\\Grey_\\AppData\\Local\\Packages\\cipher-sandbox-48684-4\\AC"
+      ],
+      "revoke_failed": []
+    },
+    "chained_read_and_write": {
+      "ok": true,
+      "reason": null,
+      "grant_failed": [],
+      "exit_code": 1,
+      "stdout": "readable",
+      "stderr": "Access is denied.\r\n",
+      "granted_read": [
+        "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-readgrant-jJMIfx"
+      ],
+      "granted_write": [],
+      "revoked": [
+        "C:\\Users\\Grey_\\AppData\\Local\\Packages\\cipher-sandbox-48684-5\\AC",
+        "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-readgrant-jJMIfx"
+      ],
+      "revoke_failed": []
+    }
+  },
+  "written_file_exists": false
+}

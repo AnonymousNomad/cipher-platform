@@ -1,0 +1,247 @@
+{
+  "schema": "cipher-phase08-mission-egress-run/1",
+  "started_at": "2026-12-08T18:24:34.357Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-home-Vb5wdn",
+  "trace_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-qTytGy",
+  "etl": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-qTytGy\\mission.etl",
+  "daemon_port": 8742,
+  "engine_port": 8792,
+  "certification_record": {
+    "source": "E:/CipherHome/state/model-certifications.json",
+    "bytes": 2837,
+    "sha256": "d922c9f1b9f89ef0bd5b648b13075214f54c276cd2797a2d886adf85e9184951"
+  },
+  "mission_request": {
+    "objective": "In one sentence, say what this machine is currently running.",
+    "acceptance_criteria": [
+      "The answer is one sentence.",
+      "No file is written and no process is started."
+    ],
+    "model": "cipher"
+  },
+  "steps": {
+    "daemon_health": {
+      "ok": true,
+      "waited_ms": 3285
+    },
+    "engine": {
+      "waited_ms": 110628,
+      "ready": true,
+      "phase": "READY",
+      "pid": 43688,
+      "serving_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+    },
+    "trace_start": {
+      "exit_code": 0,
+      "stdout": "---------------------------------------------------------------\r\nStatus:             Running\r\nTrace File:         C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-qTytGy\\mission.etl\r\nAppend:             Off\r\nCircular:           On\r\nMax Size:           512 MB\r\nReport:             Off\r\n\r\n",
+      "stderr": ""
+    },
+    "trace_stop": {
+      "exit_code": 0,
+      "stdout": "e file and additional troubleshooting information have been compiled as \"C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-qTytGy\\mission.cab\".\r\nFile location = C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase08-egress-trace-qTytGy\\mission.etl\r\nTracing session was successfully stopped.\r\n\r\n",
+      "stderr": ""
+    }
+  },
+  "tree_before": [
+    41156,
+    41568,
+    43688
+  ],
+  "tree_before_names": {
+    "41156": "conhost.exe",
+    "41568": "node.exe",
+    "43688": "covert-engine.exe"
+  },
+  "control": {
+    "pid": 47204,
+    "timed_out": false,
+    "exit_code": 0,
+    "stdout": "HTTP/1.1 200 OK\r\nDate: Tue, 08 Dec 2026 18:26:33 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Fri, 04 Dec 2026 18:02:55 GMT\r\nallow: GET, HEAD",
+    "stderr": ""
+  },
+  "tree_after": [
+    41156,
+    41568,
+    43688
+  ],
+  "tree_after_names": {
+    "41156": "conhost.exe",
+    "41568": "node.exe",
+    "43688": "covert-engine.exe"
+  },
+  "tree_pids": [
+    41156,
+    41568,
+    43688
+  ],
+  "mission": {
+    "ms": 10380,
+    "status": 200,
+    "ok": true,
+    "error": null,
+    "run": {
+      "schema": "cipher-harness-evidence/1",
+      "run_id": "harness-run-d8300769-99a9-4f47-9054-5f4f197c6ac6",
+      "mission_id": "mission-35a87a58-6789-4b2c-bd2d-5c8f94346e75",
+      "model_id": "cipher",
+      "requested_model_id": "cipher",
+      "role": "local_candidate",
+      "provider": "local:covert-engine",
+      "execution": "local",
+      "model_result": "REAL_MODEL_RESULT",
+      "code_sha256": "f7800fd4dc9774be2b49cf93e6851143afad5a266387358811cb0eb276fce042",
+      "started_at": "2026-12-08T18:26:31.234Z",
+      "finished_at": "2026-12-08T18:26:41.597Z",
+      "calls": [
+        {
+          "seq": 1,
+          "tool_id": "context_observe",
+          "capability_class": "read",
+          "execution": "local",
+          "args": {},
+          "ok": true,
+          "result": {
+            "schema": "cipher-harness-context/1",
+            "sources": [
+              {
+                "id": "session",
+                "kind": "session",
+                "granted": true,
+                "error": null
+              }
+            ],
+            "omitted": []
+          },
+          "error": null,
+          "receipt_id": null,
+          "policy_decision": "ALLOW",
+          "policy_reason": "DEFAULT_POLICY_ALLOW",
+          "policy_overridden": false,
+          "overridden_by": null,
+          "approval_by": null,
+          "approval_scope": null,
+          "approval_pending_id": null,
+          "approval_request_id": null,
+          "approval_record_error": null,
+          "refusal_detail": null,
+          "at": "2026-12-08T18:26:36.549Z",
+          "result_sha256": "6bf77004be76a4da0baa86eedf2118f558e1a1109ab917735d8fa6c12a5a15c9"
+        }
+      ],
+      "summary": {
+        "calls": 1,
+        "ok": 1,
+        "failed": 0
+      },
+      "ok": true,
+      "steps": 2,
+      "text": "The machine is currently running within the Cipher harness environment, as indicated by the context schema and the active session.",
+      "egress": {
+        "schema": "cipher-harness-egress-guard/1",
+        "attempts": [
+          {
+            "api": "fetch",
+            "target": "http://127.0.0.1:8792/v1/system",
+            "at": "2026-12-08T18:26:31.270Z",
+            "permitted": true
+          },
+          {
+            "api": "net.connect",
+            "target": "[object Object]",
+            "at": "2026-12-08T18:26:31.271Z",
+            "permitted": true
+          },
+          {
+            "api": "fetch",
+            "target": "http://127.0.0.1:8792/v1/models",
+            "at": "2026-12-08T18:26:31.284Z",
+            "permitted": true
+          },
+          {
+            "api": "net.connect",
+            "target": "[object Object]",
+            "at": "2026-12-08T18:26:31.284Z",
+            "permitted": true
+          },
+          {
+            "api": "fetch",
+            "target": "http://127.0.0.1:8792/v1/chat",
+            "at": "2026-12-08T18:26:32.247Z",
+            "permitted": true
+          },
+          {
+            "api": "net.connect",
+            "target": "[object Object]",
+            "at": "2026-12-08T18:26:32.248Z",
+            "permitted": true
+          },
+          {
+            "api": "fetch",
+            "target": "http://127.0.0.1:8792/v1/chat",
+            "at": "2026-12-08T18:26:36.550Z",
+            "permitted": true
+          },
+          {
+            "api": "net.connect",
+            "target": "[object Object]",
+            "at": "2026-12-08T18:26:36.551Z",
+            "permitted": true
+          }
+        ],
+        "attempts_count": 8,
+        "blocked_count": 0,
+        "scope": "HARNESS_PROCESS",
+        "allow_loopback": true,
+        "nested_depth": 0
+      }
+    },
+    "receipts": 0,
+    "honesty": {
+      "provider": "local:covert-engine",
+      "model_result": "REAL_MODEL_RESULT",
+      "real_model_gate": "RUN",
+      "network_egress": "NONE",
+      "egress_host": null,
+      "credits_spent": 0,
+      "cost_state": "MEASURED",
+      "cost_unit": "NONE",
+      "cost_reason": "LOCAL_INFERENCE_NO_METERED_PROVIDER",
+      "usage": {
+        "prompt": 1963,
+        "completion": 33,
+        "total": 1996,
+        "state": "MEASURED",
+        "cached": 0,
+        "cached_state": "NOT_APPLICABLE"
+      },
+      "provider_refusal": null,
+      "provider_identity": {
+        "schema": "cipher-model-identity/1",
+        "kind": "local",
+        "model": "cipher",
+        "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "date": "2026-12-08",
+        "key_sha256": "06c2ee06493d81d560487b0ce19db10f96e98e3ce2c0e8301f36433ef824e066"
+      },
+      "hosted_api_ids": "NOT_APPLICABLE",
+      "requested_model": "cipher",
+      "executing_identity": "cipher"
+    },
+    "response_bytes": 3579
+  },
+  "stop": {
+    "exit_code": 0,
+    "stdout": "Cipher stopped gracefully (recorded its own shutdown).\n",
+    "stderr": "",
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "covert_engine_processes": "INFO: No tasks are running which match the specified criteria.",
+    "daemon_exit": {
+      "code": 0,
+      "signal": null,
+      "at": "2026-12-08T18:28:47.996Z"
+    }
+  },
+  "etl_bytes": 6815744,
+  "finished_at": "2026-12-08T18:28:48.828Z"
+}
