@@ -396,6 +396,21 @@ created by this run and no longer exists; this agent did not delete it.
 
 
 
+## Lessons from phase 5 — 2026-12-08 (read before probing anything live)
+
+1. **Name the subject from the primary source.** A probe that waits on `/api/engine`'s `supervisor.model`
+   waited 480 s and failed: after a swap the engine served `9f8d30e9…` while that field still named the E4B.
+   The live engine's own digest (`model_identity.sha256_observed`) matched against the roster is the only
+   thing a run should be named from. (The field itself was fixed; the discipline stands.)
+2. **A scratch home must carry the evidence records the gate consults.** `state/model-certifications.json`
+   lives in the operator's home. Without a COPY of it, the certified gate refused `cipher-omni` with
+   `MODEL_HASH_MISMATCH` — an artifact of isolation, not a property of the model. Copy, never author, and
+   hash the copy into the evidence.
+3. **The bare "who are you" never reaches a model.** `src/router.mjs` answers it with a static string. Any
+   run that must show a MODEL holding the identity has to use a phrasing that does not match that pattern.
+4. **In this harness, shell commands carrying JavaScript with braces and quotes inside a double-quoted string
+   break the parser.** Put the code in a script file and run the file.
+
 ## Out of scope for this lane — do not do these
 - Runtime and engine work: DLL archaeology, chat-template probing, architecture gates, placement
   flags, KV-planner analysis. Engine limits are COST LINES in the lineup, never research tasks.
