@@ -1,0 +1,31 @@
+{
+  "schema": "cipher-phase08-env-probe/1",
+  "at": "2026-12-08T19:21:45.510Z",
+  "marker": "CIPHER_LEAK_MARKER_1796757705509",
+  "repo": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-envprobe-po49mF",
+  "runs": [
+    {
+      "name": "leak-check",
+      "layer": "appcontainer",
+      "code": 0,
+      "sees_host_marker": true,
+      "env_line_count": 83,
+      "stdout_head": "ACSetupSvcPort=23210\r\nAIDE_LLAMA_SERVER_VULKAN=L:\\llama-cpp-vulkan\\llama-server.exe\r\nAIDE_MODEL_DIR=C:\\CovertModels\r\nALLUSERSPROFILE=C:\\ProgramData\r\nANDROID_HOME=C:\\Users\\Grey_\\AppData\\Local\\Android\\Sdk\r\nANDROID_SDK_ROOT=E:\\Android\\Sdk\r\nAPPDATA=C:\\Users\\Grey_\\AppData\\Roaming\r\nCHROME_CRASHPAD_PIPE_NAME=\\\\.\\pipe\\crashpad_14588_ZAPMZESZTWTHVTLZ\r\nCIPHER_HOME=C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-re"
+    },
+    {
+      "name": "override",
+      "layer": "appcontainer",
+      "code": -1,
+      "stdout": ""
+    },
+    {
+      "name": "sandboxed-cargo-with-redirected-homes",
+      "layer": "appcontainer",
+      "ok": false,
+      "exit_code": -1,
+      "error": "ENVIRONMENT_NOT_SUPPORTED",
+      "tail": "",
+      "granted_write": []
+    }
+  ]
+}

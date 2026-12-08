@@ -52,6 +52,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D45 | 2026-12-08 | The launcher takes an argv vector with no shell, and the child's handles are restricted by the handle list | agent | PROPOSED — owner corrects |
 | D46 | 2026-12-08 | The product's terminal path carries an opt-in kernel layer and every result names the layer; builds and tests are not yet under it | agent | PROPOSED — owner corrects |
 | D47 | 2026-12-08 | Builds and tests take the same opt-in layer; the measured obstacle is the toolchain's home, not its binary, and the launcher has no environment parameter | agent | PROPOSED — owner corrects |
+| D48 | 2026-12-08 | A sandboxed process inherits the host's environment; the override is refused by name, the inheritance is a carried defect, and the layer is not claimed safe for steered code | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -732,5 +733,22 @@ The build tests are 4 of 4, the terminal and sandbox tests 12 of 12, and 37 harn
 environment parameter, so a caller cannot yet redirect `CARGO_HOME` or `RUSTUP_HOME` into a granted directory —
 that is the named next step. Whether builds should run sandboxed at all, and whether the layer should be on by
 default, remain operator decisions.
+
+## D48 — the sandboxed process inherits the host's environment (PROPOSED)
+
+**What was decided.** The launcher refuses an environment override by name, and the inheritance of the host's
+environment by a sandboxed process is recorded as a carried defect that gates any claim that the layer is safe
+for code which may be steered.
+
+**The evidence that forced it.** A probe planted a marker variable in the host process and ran `cmd /c set`
+inside the container: the marker was visible and 83 variables were readable, including the host's own model and
+SDK configuration. Two attempts to replace the child's environment failed at the same point — a block marshalled
+from a string, and a block built as bytes with sorted entries — both answering ERROR_ENVVAR_NOT_FOUND (203), and
+both breaking every contained run. The block was removed, the sandbox verified green again at 16 of 16, and the
+override now fails loudly instead of being ignored.
+
+**What this decision does not claim.** No custom environment block works, and the method for closing the leak is
+not yet chosen: two variations of the same approach failed identically, so a third is not the answer. A sandboxed
+build still cannot redirect its toolchain home.
 
 
