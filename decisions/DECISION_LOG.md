@@ -251,10 +251,12 @@ AppContainer token, and the iteration on its launcher stopped after five rounds 
 the plan forbids the install without the owner's word. The goal's own wording is "where the host allows it".
 An AppContainer needs no reboot and no feature install, and the kernel enforces both of its properties.
 
-**Why the iteration stopped.** Five rounds produced four measured corrections - three DLLs from the export
-tables, one attribute constant from the SDK header - and the last two rounds did not change the picture:
-`CreateProcess` refuses with error 87. Guessing a sixth time would repeat the method that failed; the
-remaining candidates are structural and the SDK headers for both structures are on this machine.
+**Why the iteration stopped.** The rounds produced measured corrections - three DLLs from the export tables,
+one attribute constant from the SDK header, and the error-87 root cause, which was a PowerShell struct
+assignment that left `cb` at zero. The failure then moved to error 3, and the last change moved the working
+directory and the shell path together, after which the launcher stops emitting and runs until it is killed.
+Seven rounds on one launcher is the limit; the next step is to read the launcher's own complete output rather
+than to change it again.
 
 **What this decision does not claim.** No sandbox boundary exists. No command has run inside a container, the
 product's terminal path is unchanged, and the egress proof has not been run.
