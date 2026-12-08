@@ -297,6 +297,45 @@ plus `/api/games/catalog` and `/api/games/adapter/<id>`. Godot is game-developme
 to Covert Coder. This is the same question the `MOD_AUTHOR` mode raised, now visible at the HTTP surface.
 Nothing was changed.
 
+## The killed-client gate — run 2026-12-08, twice
+
+**Attempt 1 failed on the instrument.** The driver treated a 200 from `/api/status` as readiness. The
+daemon answered in 1,737 ms while the engine was still `STARTING`; the turn returned `outcome: fault`,
+`reason: ENGINE_UNAVAILABLE`, 0 model calls, and no receipt. The client was killed at 1,500 ms, long after
+the turn had already closed at ~478 ms. Fixed: readiness now waits for `/api/engine` to report `ready`.
+
+**Attempt 2, with the engine ready after 37,024 ms:**
+
+| observation | value |
+|---|---|
+| client killed at | 1,500 ms, abort confirmed |
+| turn outcome | `ok` |
+| model calls | 1 |
+| turn duration | 11.96 s — opened 13:51:26.133, closed 13:51:38.097 |
+| ttft_ms | 9,927.63 |
+| tps and source | 3.4, `engine` |
+| evidence ledger before → after | **3 → 3, no growth** |
+
+**Established.** The server keeps the turn running after its client dies: the operator path has no abort
+handling and the turn completed `ok` with one model call. That confirms the code reading — the guest path
+cancels on client abort, the operator path does not.
+
+**Established.** **No ledger entry of any kind was written for that turn** — not a mission receipt, not an
+action receipt, nothing.
+
+**NOT established, and it changes the gate.** Whether a chat turn is *supposed* to write a receipt. The
+server's receipts endpoint filters for `mission_receipt` and `action_receipt`; a plain chat turn may
+legitimately write neither. So the gate's phrase "loses no receipt" cannot be evaluated as written until it
+is settled which receipt it means. As measured, a successful turn after a killed client leaves **no ledger
+trace at all**.
+
+**The warm slot.** The engine stayed `lifecycle: READY`, `session_phase: READY`, `model_loaded: true` after
+the turn, and the supervisor reported `ready: true`, `phase: READY`, `ownership: owned`. The slot was not
+lost — but whether it would be *restored* after a client restart was not exercised.
+
+**Stop verified.** 0 covert-engine processes, ports 8742 and 8788 free, GPU 658 MiB of 6144.
+
+
 
 
 

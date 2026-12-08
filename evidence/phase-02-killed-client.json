@@ -1,0 +1,209 @@
+{
+  "at": "2026-12-08T13:50:49.067Z",
+  "home_is_scratch": true,
+  "port": 8742,
+  "steps": {
+    "daemon_spawned": {
+      "pid": 20240
+    },
+    "token_present": true,
+    "daemon_ready": {
+      "ok": true,
+      "status": 200,
+      "engine_ready": true,
+      "supervisor_phase": "STARTING",
+      "ms": 37024
+    },
+    "ledger_before": 3,
+    "killed_client": {
+      "kill_after_ms": 1500,
+      "outcome": {
+        "aborted": true,
+        "error": "This operation was aborted"
+      },
+      "elapsed_ms": 1510
+    },
+    "ledger_after": 3,
+    "ledger_grew_by": 0,
+    "receipts_after": [],
+    "turn_after": {
+      "status": 200,
+      "body": {
+        "live": false,
+        "phase": null,
+        "activity": "conversation",
+        "tokens": 1,
+        "tps": 3.4,
+        "tps_source": "engine",
+        "ttft_ms": 9927.6315,
+        "opened_at": "2026-12-08T13:51:26.133Z",
+        "closed_at": "2026-12-08T13:51:38.097Z",
+        "source": "chat",
+        "turn_id": "turn-1-mxerchpx",
+        "outcome": "ok",
+        "reason": null,
+        "active_turns": 0,
+        "model_calls": 1
+      }
+    },
+    "engine_after": {
+      "status": 200,
+      "body": {
+        "provider": "covert-engine",
+        "reachable": true,
+        "probe_timeout": false,
+        "system": {
+          "api": "v1",
+          "auth": "bearer install token",
+          "bind": "127.0.0.1:8788",
+          "capabilities": {
+            "reasoning_summary": true,
+            "reasoning_summary_channel": "choices[0].delta.reasoning_summary",
+            "stream_chunk_object": "chat.completion.chunk",
+            "stream_done_sentinel": "[DONE]",
+            "stream_endpoint": "/v1/chat",
+            "stream_parameter": "stream",
+            "stream_parity": "streamed_assembly_equals_buffered_answer",
+            "stream_protocol": "text/event-stream",
+            "streaming": true,
+            "thinking": true,
+            "thinking_parameter": "thinking",
+            "thinking_streaming": true,
+            "unknown_parameters": "refused"
+          },
+          "config": {
+            "ctx_len": 8192,
+            "external_server": false,
+            "inference_owner": "covert-engine",
+            "model_path": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+            "n_gpu_layers": 99,
+            "threads": 8
+          },
+          "daemon_version": "0.1.0",
+          "engine": {
+            "arch_family": "gemma4",
+            "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+            "ctx_len": 8192,
+            "lifecycle": "READY",
+            "load_error": null,
+            "load_error_code": null,
+            "load_ms": 30462,
+            "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+            "model_loaded": true,
+            "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+            "session_phase": "READY",
+            "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+            "template_source": "model-api",
+            "tokenizer_sha256": null,
+            "certified": true,
+            "gate_reason": "CERTIFIED"
+          },
+          "engine_crate": "covert-engine-runtime",
+          "execution": {
+            "allow_cpu_fallback": false,
+            "device": {
+              "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+              "backend_policy": "covert-engine-inprocess",
+              "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+              "canonicality": "GPU_VULKAN",
+              "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+              "fallback_status": "NONE",
+              "n_gpu_layers": 99,
+              "requested_device": "vulkan",
+              "selected_device": "vulkan"
+            },
+            "requested_device": "vulkan",
+            "requested_policy": "covert-engine-inprocess"
+          },
+          "loopback_only": true,
+          "memory": {
+            "model_bytes": 5335289696,
+            "state_bytes_measured": 65734770,
+            "state_bytes_measured_at_tokens": 1
+          },
+          "mode": "loopback in-process inference; Engine-owned model lifecycle; no standalone llama-server",
+          "service": "covert-engine",
+          "started_ms": 1796737885089,
+          "supported_families": [
+            "lfm3",
+            "lfm2",
+            "qwen2",
+            "qwen35",
+            "gemma4"
+          ],
+          "uptime_ms": 22605
+        },
+        "provider_authorized": "covert-engine",
+        "identity_source": "engine /v1/system",
+        "service_observed": "covert-engine",
+        "inference_owner": "covert-engine",
+        "build_id_observed": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+        "build_id_expected": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+        "identity_mismatch": false,
+        "ready": true,
+        "evaluated": true,
+        "busy": false,
+        "stale": false,
+        "stale_age_ms": null,
+        "certified": true,
+        "reason": null,
+        "runtime_label": "Covert Engine · in-process runtime",
+        "model_identity": {
+          "status": "REPORTED_BY_ENGINE",
+          "label": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+          "source": "engine /v1/system engine.model",
+          "sha256_observed": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+          "sha256_expected": null
+        },
+        "runtime_architecture": {
+          "resident": "Cipher Resident (projection, tool loop, authority/admission)",
+          "runtime_adapter": "certified Covert Engine gate + supervisor",
+          "inference_backend": "Covert Engine in-process inference with its linked llama.cpp compute library; model identity is reported separately; no llama-server or external inference server",
+          "custom_runtime": {
+            "name": "Covert Engine",
+            "active_for_this_model": true,
+            "reason": "Covert Engine owns model load, context, sampling, lifecycle and the API; llama.cpp is an in-process compute library dependency"
+          },
+          "model_owner": "Covert Engine process owns model load, token generation, context and KV cache",
+          "orchestration_owner": "Cipher Resident owns tool calls, Resident scheduling and request cancellation; the Engine owns inference scheduling",
+          "authority_owner": "Cipher Authority/Admission and the capability registry"
+        },
+        "supervisor": {
+          "desired": "running",
+          "running": true,
+          "ready": true,
+          "pid": 49200,
+          "reason": null,
+          "last_error": null,
+          "last_start": "2026-12-08T13:50:52.892Z",
+          "restarts": 1,
+          "phase": "READY",
+          "busy": false,
+          "busy_since": null,
+          "ownership": "owned",
+          "adopted": false,
+          "artifact": "E:\\covert-engine-r7\\covert-engine.exe",
+          "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+          "ctx": "8192",
+          "n_gpu_layers": 99,
+          "cpu_tensor": "per_layer_token_embd.weight",
+          "swa_full": false,
+          "llama_dll": "E:\\covert-engine-r7\\llama.dll",
+          "tier_id": "cipher",
+          "backend": "covert-engine-inprocess",
+          "endpoint": "http://127.0.0.1:8788",
+          "token_file": "C:\\Users\\Grey_\\AppData\\Local\\covert-engine\\token",
+          "token_reason": "TOKEN_PRESENT",
+          "token_provisioned": false,
+          "wedge_since": null,
+          "stop_evidence": null
+        },
+        "turns": {
+          "live": false,
+          "phase": null
+        }
+      }
+    },
+    "daemon_stopped": true
+  }
+}
