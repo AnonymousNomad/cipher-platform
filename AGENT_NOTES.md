@@ -411,6 +411,19 @@ created by this run and no longer exists; this agent did not delete it.
 4. **In this harness, shell commands carrying JavaScript with braces and quotes inside a double-quoted string
    break the parser.** Put the code in a script file and run the file.
 
+## Lessons from phase 6 — 2026-12-08 (read before touching the cloud tier)
+
+1. **A secret redactor must cover the whole payload at ONE exit, and its test must echo the secret in every
+   field a provider controls.** Field-by-field redaction covered the reply text and the tool arguments and
+   missed the model list, so a provider that echoed the key as a model id put it into a discovery receipt.
+2. **A provider can answer 200 with an error inside the body, or with no choices at all.** A transport that
+   reads 2xx as success records an empty answer as a model result.
+3. **A rate limit, a usage limit and an empty balance are different answers.** Classify them from the
+   provider's own documented codes, carry a retry-after, and let the receipt say NOT_RUN when no model
+   answered. Reading them as one failure tells the operator to retry when retrying cannot help.
+4. **The cloud tier's client files do not exist** (`src/ui/desktop/cloud.html`, `cloud.js`,
+   `design-cloud-ui.css`, `cloud-task.mjs`). 17 cloud tests fail on them by design until phase 7 builds them.
+
 ## Out of scope for this lane — do not do these
 - Runtime and engine work: DLL archaeology, chat-template probing, architecture gates, placement
   flags, KV-planner analysis. Engine limits are COST LINES in the lineup, never research tasks.
