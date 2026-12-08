@@ -260,6 +260,25 @@ fifteen supervisor tests run without an engine; the six that exercise a live eng
 session. A change to that path that cannot be verified against a live engine is not one to ship blind, so
 the finding is recorded with its fix shape and the verification it needs.
 
+## Which module the measurement drove — verified 2026-12-08
+
+The daemon's engine path is `src/engine/provider.mjs`: `providerHealth`, `startProviderSupervisor`
+(line 155), `stopProviderSupervisor` (line 159). That module imports from `./supervisor.mjs` at
+lines 5–9, so **the supervisor is the implementation behind the provider's wrappers**.
+
+The measurement drove `supervisor.mjs` directly rather than through the provider. Because the provider
+wraps the supervisor instead of replacing it, the measured TTFT comparison and the exit-verdict defect
+both describe the path the daemon uses. **The defect is not confined to a code path the product does not
+run.**
+
+**Not yet established:** the platform server's client-facing routes. A grep for route registrations in
+`src/router.mjs` returned nothing, so the surface a thin client connects to is still unknown, and the
+killed-client gate cannot be designed until it is read. The daemon's entry point is known:
+`src/main.mjs` boots with a single-instance lock, `--stop` shuts down gracefully through
+`POST /api/shutdown` with a bearer token, and the server exposes receipts from the evidence ledger as
+`mission_receipt` and `action_receipt` with a `receipt_id`.
+
+
 
 
 
