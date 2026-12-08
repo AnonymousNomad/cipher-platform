@@ -1,9 +1,11 @@
 # Phase 7 — the client face: rendered, measured, not yet accepted
 
-**Date:** 2026-12-08 · **Status: IN PROGRESS — rendered against the real daemon and measured per region; NOT
-ACCEPTED: one open defect, and the acceptance is the operator's eye**
-**Evidence:** `evidence/phase-07-face-1440x900.png`, `.render.json`, `.drift.json`
-**Scripts:** `scripts/phase07-render-face.mjs`, `scripts/phase07-drift.mjs`, `scripts/phase07-evidence-table.mjs`
+**Date:** 2026-12-08 · **Status: IN PROGRESS — rendered against the real daemon, drift measured per region,
+the metrics defect diagnosed and fixed; NOT ACCEPTED: the acceptance is the operator's eye**
+**Evidence:** `evidence/phase-07-face-1440x900.png`, `.render.json`, `.drift.json`,
+`evidence/phase-07-telemetry-probe.json`
+**Scripts:** `scripts/phase07-render-face.mjs`, `scripts/phase07-drift.mjs`,
+`scripts/phase07-telemetry-probe.mjs`, `scripts/phase07-evidence-table.mjs`
 
 **Gate (ledger row 7):** rendered images compared by eye against `references/ui-benchmark-face.png`, with
 per-region drift measured and reported. A green test run is not acceptance.
@@ -19,15 +21,22 @@ instrument face, and talk / plan / build are composer modes, never tabs.
 
 The product's own daemon on a scratch home (port 8742, engine 8792); the certified resident READY, live digest
 `f9dbbe3b…`; a headless browser on its own profile directory, driven over the DevTools protocol at 1440x900;
-every panel's rectangle measured in the page before the capture. The daemon was stopped through its own
-`-{}-`stop path, both ports closed, 0 `covert-engine` processes, and the browser process count was 14 before
-and 14 after.
+every panel's rectangle measured in the page before the capture. The daemon was stopped through its own stop
+path, both ports closed, 0 `covert-engine` processes, and the browser process count was the same before and
+after.
 
-## What the page said at capture
+## LIVE METRICS — diagnosed and fixed
 
-chip `READY` · pulse `READY` · model `gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf` · build
-`covert-engine-inprocess-b11946-gemma4-r7-20261117` · "The engine is ready." · events `NONE REPORTED` ·
-waiting `0 decisions` · memory `1` record · **CPU `NOT MEASURED`** (the open defect, below).
+The card's cells stayed `NOT MEASURED` although the route answered. A direct read of
+`/api/workshop/telemetry` settled it (`evidence/phase-07-telemetry-probe.json`): HTTP 200, 48,184 ms on a
+cold probe, body `{ schema, sampled_at, signals }`. **The readings live under `signals`**, and the reader
+looked for `cpu_load_pct` at the top level, found nothing, and printed NOT MEASURED for a machine that can
+measure. The reader now reads `body.signals`, so each cell shows the product's own tri-state — a value,
+`UNAVAILABLE`, `UNSUPPORTED` or `STALE` with its age — and the card names any sensor that did not answer.
+The capture after the fix shows a real CPU reading.
+
+The first read takes about 48 seconds on a cold probe, far longer than the ten seconds its module predicts,
+so the capture waits for the cell to leave its initial state rather than for a fixed delay.
 
 ## By eye, against the reference
 
@@ -41,29 +50,18 @@ copper edge bars are present, and so are the cyan rails beside the centre column
 
 - **The plate is flatter.** The reference is a brushed plate with a visible value range; mine reads as a
   near-flat dark surface with a fine streak. The streak was strengthened once and the range is still narrower.
-- **The pulse card's big word is the verdict.** The reference's big number is tokens per second with
-  first-token beside it. Mine shows `READY` large and the two measurements beside it as NOT MEASURED, because
-  the product's `/api/turn` carries no measurement when no turn has run. This follows the platform's own rule
-  that the face shows verdicts rather than confidence.
+- **The top bar is the largest measured difference.** The reference's bar carries three tabs, a brighter
+  wordmark and a wider pill row; mine carries two tabs by the owner's decision, so its mean colour sits well
+  below the reference's at the same rectangle.
+- **The pulse card's big word is the verdict** (`READY`), with tokens-per-second and first-token beside it as
+  NOT MEASURED, because the product's `/api/turn` carries no measurement when no turn has run. This follows
+  the platform's own rule that the face shows verdicts rather than confidence.
 - **The transcript is empty**, because a scratch home has no turns. It says so in a sentence.
 - **The model name is the real artifact name** (fifty characters) where the reference shows a short one. It
   wraps at its own separators rather than mid-word.
 - **The reference's amber "INSTRUMENT STUDY - NOT BUILT - SAMPLE READINGS" stamp is absent.** That stamp is
   the reference's own label for sample data, and this render is not sample data.
 - **Two tabs, not three**, by the owner's decision.
-
-## The open defect — LIVE METRICS
-
-The card's cells stayed `NOT MEASURED` through a full 60-second settle wait, although
-`/api/workshop/telemetry` answered with a body on the first render (the first reader expected the wrong
-shape). After the reader was rewritten to the product's tri-state signals (`cpu_load_pct`, `ram_used_pct`,
-`disk_used_pct`, `network_bytes_per_sec`), the cell still never left its initial value. So either the body
-carries no `cpu_load_pct` in this context, or the read failed and the panel took its "route could not be
-read" branch.
-
-**This was not diagnosed further and not iterated a third time.** The first telemetry read waits for a
-counter sample (about ten seconds on a cold probe), which the capture now waits for; that is not the cause,
-because the wait ran its full sixty seconds.
 
 ## The contracts
 
@@ -88,12 +86,16 @@ handler.
   face never shows pairing UI on this device.
 - **The drift is a colour-and-structure measure at fixed rectangles**, not a judgement of likeness.
 
-## The measured drift, region by region
+## The capture after the fix
+
+Readings the page showed at capture: chip `READY` - pulse `READY` - model `gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf` - build `covert-engine-inprocess-b11946-gemma4-r7-20261117` - "The engine is ready." - CPU `14 %` - memory `1` records - events `NONE REPORTED` - authority `0 decisions`.
+
+Engine at capture: `{"ready":true,"phase":"READY","model":"E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf","serving_sha256":"f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"}`. The capture waited 5031 ms for the metrics cell to leave its initial state.
 
 | region | rectangle (x, y, w, h) | render mean RGB | reference mean RGB | delta | render luminance spread | reference luminance spread |
 |---|---|---|---|---|---|---|
 | top bar | 0, 0, 1440, 46 | 25.8, 31, 37.1 | 52.4, 55.5, 60.1 | 42.8 | 17.8 | 24.2 |
-| sub bar | 0, 46, 1440, 28 | 30.4, 35.6, 40.8 | 47.4, 48.6, 51 | 23.7 | 25.7 | 22.5 |
+| sub bar | 0, 46, 1440, 28 | 30.4, 35.6, 40.9 | 47.4, 48.6, 51 | 23.6 | 25.7 | 22.5 |
 | mission | 12, 84, 250, 100 | 28.4, 32.9, 42.3 | 39.1, 43.8, 51.6 | 17.8 | 22.9 | 36.3 |
 | current | 12, 194, 250, 124 | 32.1, 38.4, 46.6 | 39.1, 44.5, 51.8 | 10.6 | 34.5 | 36.4 |
 | activity | 12, 329, 250, 120 | 31.6, 37.6, 46.4 | 23, 27.7, 32.8 | 18.9 | 32.9 | 29 |
@@ -103,10 +105,9 @@ handler.
 | transcript | 283, 285, 794, 579 | 17.6, 22.2, 26.7 | 21.6, 24.6, 29.6 | 5.5 | 11.2 | 31.3 |
 | engine pulse | 1098, 84, 330, 198 | 28.8, 33, 41.1 | 29.8, 30.1, 39.6 | 3.4 | 29.5 | 39.9 |
 | model identity | 1098, 292, 330, 111 | 34.3, 41.4, 47.4 | 26.4, 30.3, 36.6 | 17.3 | 40.8 | 39.3 |
-| live metrics | 1098, 414, 330, 196 | 32.8, 38.5, 47.6 | 23, 25.9, 32.4 | 22 | 34.3 | 31.3 |
-| approval | 1098, 620, 330, 99 | 30.2, 34.9, 39.9 | 28.3, 24.7, 37.4 | 10.7 | 28.2 | 28 |
-| memory | 1098, 729, 330, 97 | 29, 33.2, 42.8 | 19.3, 21.6, 26.8 | 22 | 23.8 | 26.4 |
+| live metrics | 1098, 414, 330, 164 | 29.2, 35.4, 42.6 | 21.3, 25, 30.8 | 17.6 | 28.6 | 29.4 |
+| approval | 1098, 588, 330, 99 | 30.2, 34.9, 39.9 | 33.6, 29.5, 42.6 | 6.9 | 28.2 | 37.7 |
+| memory | 1098, 697, 330, 97 | 28.9, 33.1, 42.7 | 19.7, 21.2, 26.5 | 22.1 | 23.8 | 25 |
 | footer | 0, 874, 1440, 26 | 24, 28.9, 33.5 | 13.6, 16.2, 19.4 | 21.6 | 20.1 | 18.3 |
 
 Images: render 1440x900, reference 1440x900.
-Engine at capture: {"ready":true,"phase":"READY","model":"E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf","serving_sha256":"f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"}. Settle wait 60570 ms.

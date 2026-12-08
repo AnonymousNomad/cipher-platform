@@ -1,21 +1,21 @@
 {
   "out": "E:\\cipher-platform\\evidence\\phase-07-face-1440x900.png",
-  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase07-home-SXYKiz",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase07-home-701SYc",
   "port": 8742,
   "enginePort": 8792,
   "page": "/desktop/index.html",
-  "started_at": "2026-12-08T17:15:08.521Z",
+  "started_at": "2026-12-08T17:21:53.822Z",
   "edge_before": 14,
   "daemon_up": true,
-  "daemon_up_ms": 3916,
-  "engine_wait_ms": 60433,
+  "daemon_up_ms": 1970,
+  "engine_wait_ms": 8750,
   "engine": {
     "ready": true,
     "phase": "READY",
     "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
     "serving_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
   },
-  "settle_ms": 60570,
+  "settle_ms": 5031,
   "measured": {
     "top bar": {
       "x": 0,
@@ -109,13 +109,13 @@
       "x": 1098,
       "y": 414,
       "w": 330,
-      "h": 196,
+      "h": 164,
       "background": "rgba(0, 0, 0, 0)",
       "color": "rgb(200, 208, 216)"
     },
     "approval": {
       "x": 1098,
-      "y": 620,
+      "y": 588,
       "w": 330,
       "h": 99,
       "background": "rgba(0, 0, 0, 0)",
@@ -123,7 +123,7 @@
     },
     "memory": {
       "x": 1098,
-      "y": 729,
+      "y": 697,
       "w": 330,
       "h": 97,
       "background": "rgba(0, 0, 0, 0)",
@@ -143,7 +143,7 @@
       "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
       "detail": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
       "line": "The engine is ready.",
-      "cpu": "NOT MEASURED",
+      "cpu": "14 %",
       "memory": "1",
       "events": "NONE REPORTED",
       "waiting": "0 decisions",
@@ -155,7 +155,7 @@
     }
   },
   "png_exists": true,
-  "png_bytes": 209615,
+  "png_bytes": 200751,
   "drift": [],
   "images": {
     "render": {
@@ -165,7 +165,7 @@
     "reference": "NOT A PNG"
   },
   "drift_note": "Each region is the element rectangle measured in the rendered page; the reference is sampled at the same rectangle. A delta is the Euclidean distance between the mean colours; the luminance spread says whether the region carries the same amount of structure.",
-  "finished_at": "2026-12-08T17:17:18.197Z",
+  "finished_at": "2026-12-08T17:22:13.175Z",
   "edge_after": 14,
   "stop": {
     "exit_code": 0,

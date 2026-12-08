@@ -42,7 +42,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D35 | 2026-12-08 | A provider's answer is typed, and the key is redacted at the one exit | agent | PROPOSED — owner corrects |
 | D36 | 2026-12-08 | Phase 6 stays open: the live provider proof needs the operator's credentials and ceiling, and the UI half belongs to phase 7 | agent | PROPOSED — owner corrects |
 | D37 | 2026-12-08 | The face has two tabs, so three client assertions are superseded rather than satisfied | agent | PROPOSED — owner corrects |
-| D38 | 2026-12-08 | Phase 7 is rendered and measured but not accepted: the metrics defect is open and the acceptance is the operator's | agent | PROPOSED — owner corrects |
+| D38 | 2026-12-08 | Phase 7 is rendered, measured and repaired; it is not accepted, because the acceptance is the operator's | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -223,18 +223,17 @@ hold: both pages declare an icon that exists, and neither carries an inline scri
 
 ## D38 — phase 7 is rendered and measured, not accepted (PROPOSED)
 
-**What was decided.** Phase 7 does not close. The face is built, rendered against the real daemon and
-measured per region, and one defect is open.
+**What was decided.** Phase 7 does not close. The face is built, rendered against the real daemon,
+measured per region, and its one defect is diagnosed and fixed.
 
-**The evidence that forced it.** The LIVE METRICS cells stayed NOT MEASURED through a 60-second settle wait
-although the telemetry route answered on the first render. Two rounds changed nothing there, so the iteration
-stopped and the diagnosis is recorded instead. Acceptance is also not this agent's to give: a passing run is
-not acceptance, and the gate says the acceptance is recorded separately from the tests.
+**The evidence that forced it.** The LIVE METRICS cells stayed NOT MEASURED although the route answered. A
+direct read of the route settled it: the body is `{ schema, sampled_at, signals }` and the readings live
+under `signals`, while the reader looked at the top level. The capture after the fix shows a real CPU
+reading. Acceptance is still not this agent's to give: a passing run is not acceptance, and the gate says the
+acceptance is recorded separately from the tests.
 
 **What is carried, and who owns it.**
 
-- **The metrics defect.** Owner: the agent, next session. The question is narrow: does the telemetry body
-  carry `cpu_load_pct` in this context, or did the read fail?
 - **The acceptance.** Owner: the operator. The capture and the drift table are in the evidence.
 - **The cloud tab's capture, and the pairing page.** Owner: the agent.
 

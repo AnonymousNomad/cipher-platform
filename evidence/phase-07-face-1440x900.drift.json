@@ -2,7 +2,7 @@
   "render": "E:/cipher-platform/evidence/phase-07-face-1440x900.png",
   "reference": "E:/cipher-platform/references/ui-benchmark-face.png",
   "regions": 15,
-  "origin": "http://127.0.0.1:59208",
+  "origin": "http://127.0.0.1:54463",
   "images": {
     "render": {
       "width": 1440,
@@ -47,14 +47,14 @@
       "render_mean_rgb": [
         30.4,
         35.6,
-        40.8
+        40.9
       ],
       "reference_mean_rgb": [
         47.4,
         48.6,
         51
       ],
-      "delta_rgb": 23.7,
+      "delta_rgb": 23.6,
       "render_lum_sd": 25.7,
       "reference_lum_sd": 22.5
     },
@@ -262,27 +262,27 @@
         "x": 1098,
         "y": 414,
         "w": 330,
-        "h": 196
+        "h": 164
       },
       "render_mean_rgb": [
-        32.8,
-        38.5,
-        47.6
+        29.2,
+        35.4,
+        42.6
       ],
       "reference_mean_rgb": [
-        23,
-        25.9,
-        32.4
+        21.3,
+        25,
+        30.8
       ],
-      "delta_rgb": 22,
-      "render_lum_sd": 34.3,
-      "reference_lum_sd": 31.3
+      "delta_rgb": 17.6,
+      "render_lum_sd": 28.6,
+      "reference_lum_sd": 29.4
     },
     {
       "region": "approval",
       "rect": {
         "x": 1098,
-        "y": 620,
+        "y": 588,
         "w": 330,
         "h": 99
       },
@@ -292,35 +292,35 @@
         39.9
       ],
       "reference_mean_rgb": [
-        28.3,
-        24.7,
-        37.4
+        33.6,
+        29.5,
+        42.6
       ],
-      "delta_rgb": 10.7,
+      "delta_rgb": 6.9,
       "render_lum_sd": 28.2,
-      "reference_lum_sd": 28
+      "reference_lum_sd": 37.7
     },
     {
       "region": "memory",
       "rect": {
         "x": 1098,
-        "y": 729,
+        "y": 697,
         "w": 330,
         "h": 97
       },
       "render_mean_rgb": [
-        29,
-        33.2,
-        42.8
+        28.9,
+        33.1,
+        42.7
       ],
       "reference_mean_rgb": [
-        19.3,
-        21.6,
-        26.8
+        19.7,
+        21.2,
+        26.5
       ],
-      "delta_rgb": 22,
+      "delta_rgb": 22.1,
       "render_lum_sd": 23.8,
-      "reference_lum_sd": 26.4
+      "reference_lum_sd": 25
     },
     {
       "region": "footer",
