@@ -33,6 +33,24 @@ step that has no receipt.
   machine crash could lose the tail. That is the same boundary the evidence ledger already states, and
   it is recorded here rather than glossed.
 
+## What wiring it into the harness would require
+
+Read from `src/harness/kernel.mjs`, not assumed. The harness's mission loop is **model-decided**: each
+step's tool and arguments come from the provider, inside `executeMission`, and the run is assembled into
+an evidence record. Three things follow, and none is an edit:
+
+1. **Step identity.** A journal needs a stable id per step. In this loop a step is an index into a
+   model-decided sequence, so the same index is not the same work across two runs — a resumed mission
+   would need the recorded decisions replayed, which is what `src/harness/replay.mjs` exists for.
+2. **Where the receipt is written.** The receipt must be durable BEFORE the step counts as done, inside
+   a loop that currently writes one evidence record for the whole run at the end.
+3. **Resume semantics.** A resume must re-enter a model-decided loop at a step boundary without
+   re-asking the model for decisions already taken and receipted.
+
+A coarse alternative — refusing to re-run a completed mission id — would be a **false claim** of this
+gate: an interrupted mission would restart from the beginning rather than resume from its checkpoint.
+It was considered and rejected.
+
 ## Where gate 4 stands
 
 Both halves now exist as verified units: the durable idempotency claim across processes
