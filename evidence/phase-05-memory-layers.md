@@ -57,3 +57,14 @@ memory disagree with the operator's recollection and say why, instead of quietly
   holding one continuous identity across a switch, shown in a transcript. This machine currently serves
   one local model, no cloud credential is present, and the second roster model is a 6 GB artifact on a
   6 GB card. That constraint has to be resolved before the gate can be attempted.
+
+## A memory may contradict the operator's recollection, and must say why
+
+`reportContradiction()` records the disagreement as a **receipted event, never a rewrite**: the memory
+stays exactly as it was written, and the receipt carries the entry's own `sha256`, its source and its
+date alongside what the operator said. A contradiction that cannot cite its entry is **refused** — you
+cannot contradict what you cannot point at.
+
+Verified 4 of 4: a contradiction cites the entry and sets `memory_rewritten: false`; an entry without
+provenance is refused; an empty claim and an anonymous report are each refused by name; and no entry at
+all is a hard error rather than a quiet refusal. The layer suite is unchanged at 7 of 7.
