@@ -46,6 +46,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D39 | 2026-12-08 | No WSL2; the kernel-level layer for this host is an AppContainer token, and it is not working yet | agent | PROPOSED — owner corrects |
 | D40 | 2026-12-08 | The sandbox boundary is established for writes; the network refusal is observed, and the test for it is left as a named next step | agent | PROPOSED — owner corrects |
 | D41 | 2026-12-08 | The network refusal is measured with a live listener, the earlier observation is withdrawn as an invalid instrument, and the container's read surface is measured | agent | PROPOSED — owner corrects |
+| D42 | 2026-12-08 | The egress instrument is an ETW capture read with the native event reader, not tracerpt's CSV | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -607,5 +608,22 @@ than remembered.
 
 **What this decision does not claim.** It does not close phase 8. The product's terminal path is unchanged and
 the mission egress proof was not run.
+
+## D42 — the egress instrument is read natively, not through tracerpt (PROPOSED)
+
+**What was decided.** The capture that will carry the mission egress proof is an ETW trace read with
+`Get-WinEvent -Path <etl> -Oldest`, filtered by process id, with the destination taken from the rendered TCPIP
+1370 and 1371 messages. `tracerpt -of CSV` is rejected as the reader.
+
+**The evidence that forced it.** A control process (curl, PID 68100) made one connection to example.com during
+a capture and returned `HTTP/1.1 200 OK`. Read natively, the trace holds 150,802 events, **213 of them carrying
+the control's process id in the header**, and the messages render the destination (`DstAddr: 104.20.23.154`,
+`2606:4700:10::6814:179a`). The same trace through tracerpt's CSV showed 81 process ids and none of them was
+the control's, because the CSV collapses the payload to a summary (`IPV6`) and prints header ids in hex. A
+remembered Kernel-Network GUID was also wrong; `logman query providers` on this host gives
+`{7DD42A49-5329-4832-8DFD-43D979153A88}`.
+
+**What this decision does not claim.** It claims an instrument, not a result: the mission run was not done, the
+coverage of the address events is not measured, and the process-tree step is not built.
 
 
