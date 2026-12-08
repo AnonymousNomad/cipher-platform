@@ -53,6 +53,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D46 | 2026-12-08 | The product's terminal path carries an opt-in kernel layer and every result names the layer; builds and tests are not yet under it | agent | PROPOSED — owner corrects |
 | D47 | 2026-12-08 | Builds and tests take the same opt-in layer; the measured obstacle is the toolchain's home, not its binary, and the launcher has no environment parameter | agent | PROPOSED — owner corrects |
 | D48 | 2026-12-08 | A sandboxed process inherits the host's environment; the override is refused by name, the inheritance is a carried defect, and the layer is not claimed safe for steered code | agent | PROPOSED — owner corrects |
+| D49 | 2026-12-08 | A third method for the environment leak was measured and failed; the wrapper refuses an override by name and the leak stays carried, with no fourth attempt | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
