@@ -335,6 +335,34 @@ lost — but whether it would be *restored* after a client restart was not exerc
 
 **Stop verified.** 0 covert-engine processes, ports 8742 and 8788 free, GPU 658 MiB of 6144.
 
+## Resolved 2026-12-08 — what the gate's receipt means
+
+**This supersedes the "NOT established" note above.**
+
+`resident.mjs` — which owns the turn path — calls `record()` **zero times**. What writes to the evidence
+ledger is exactly:
+
+| kind | written by |
+|---|---|
+| `boot` | `main.mjs:198, 200, 203, 208` — roster tier, fallback, selection error, engine reachability |
+| `shutdown` | `main.mjs:241`, `server.mjs:85` |
+| `run_scope_teardown` | `continuity/run-scope.mjs:280` |
+| `letter_read` | `edition/letter.mjs:149` |
+| `action_receipt` | `workstation/v0/receipt.mjs:17` |
+| `mission_receipt` | `workstation/v0/receipt.mjs:47` |
+
+**A plain chat turn writes no receipt by design.** The gate run's result — ledger 3 → 3 after a successful
+turn whose client was killed — is therefore the designed behaviour, **not a defect**.
+
+**So the gate means mission and action receipts.** `workstation/index.mjs:592` exposes `mission_receipt` as
+a class-1 workstation capability, described as "Write a Mission Receipt to the evidence ledger". A turn
+that performs an action or a mission is what produces a receipt.
+
+**Consequence for the test.** The run above was the wrong shape — not because the instrument was wrong that
+time, but because a chat turn is the wrong kind of turn. The correct test kills the client during a turn
+that writes an action or mission receipt, and checks that receipt survived. That test has not been run.
+
+
 
 
 
