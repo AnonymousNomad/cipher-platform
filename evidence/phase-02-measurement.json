@@ -1,23 +1,23 @@
 {
-  "at": "2026-12-08T13:25:07.327Z",
+  "at": "2026-12-08T13:38:41.031Z",
   "engine": {
     "start_supervisor_ok": true,
     "start_error": null,
-    "ready": false,
-    "ready_after_ms": 421210,
+    "ready": true,
+    "ready_after_ms": 68157,
     "last_state": {
       "desired": "running",
-      "running": false,
-      "ready": false,
-      "pid": null,
+      "running": true,
+      "ready": true,
+      "pid": 40996,
       "reason": null,
       "last_error": null,
-      "last_start": null,
-      "restarts": 0,
-      "phase": null,
+      "last_start": "2026-12-08T13:38:43.013Z",
+      "restarts": 1,
+      "phase": "READY",
       "busy": false,
       "busy_since": null,
-      "ownership": "none",
+      "ownership": "owned",
       "adopted": false,
       "artifact": "E:\\covert-engine-r7\\covert-engine.exe",
       "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
@@ -30,12 +30,84 @@
       "backend": "covert-engine-inprocess",
       "endpoint": "http://127.0.0.1:8788",
       "token_file": "C:\\Users\\Grey_\\AppData\\Local\\covert-engine\\token",
-      "token_reason": null,
-      "token_provisioned": false
+      "token_reason": "TOKEN_PRESENT",
+      "token_provisioned": false,
+      "wedge_since": null,
+      "stop_evidence": null
     }
   },
   "checks": {
-    "skipped": "engine never reported ready; no measurements taken"
+    "system": {
+      "status": 200,
+      "ok": true,
+      "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "model_loaded": true,
+      "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+      "backend_policy": "covert-engine-inprocess"
+    },
+    "prefix_probe": [
+      {
+        "label": "p1_first",
+        "status": 200,
+        "wall_ms": 458,
+        "engine_ttft_ms": 276.37109999999996,
+        "engine_prompt_ms": 20.7775,
+        "engine_decode_ms": 293.60110000000003,
+        "engine_tokens_per_sec": 3.41,
+        "reused_tokens": 0,
+        "lookup": "COLD_PATH",
+        "prompt_tokens": 16,
+        "completion_tokens": 1
+      },
+      {
+        "label": "p1_repeat",
+        "status": 200,
+        "wall_ms": 347,
+        "engine_ttft_ms": 224.2293,
+        "engine_prompt_ms": 11.222199999999999,
+        "engine_decode_ms": 248.9376,
+        "engine_tokens_per_sec": 4.02,
+        "reused_tokens": 0,
+        "lookup": "COLD_PATH",
+        "prompt_tokens": 16,
+        "completion_tokens": 1
+      },
+      {
+        "label": "p2_novel",
+        "status": 200,
+        "wall_ms": 402,
+        "engine_ttft_ms": 222.6534,
+        "engine_prompt_ms": 12.9299,
+        "engine_decode_ms": 244.072,
+        "engine_tokens_per_sec": 4.1,
+        "reused_tokens": 0,
+        "lookup": "COLD_PATH",
+        "prompt_tokens": 16,
+        "completion_tokens": 1
+      },
+      {
+        "label": "p1_again",
+        "status": 200,
+        "wall_ms": 353,
+        "engine_ttft_ms": 211.75840000000002,
+        "engine_prompt_ms": 12.364999999999998,
+        "engine_decode_ms": 233.71810000000002,
+        "engine_tokens_per_sec": 4.28,
+        "reused_tokens": 0,
+        "lookup": "COLD_PATH",
+        "prompt_tokens": 16,
+        "completion_tokens": 1
+      }
+    ],
+    "streamed": {
+      "status": 200,
+      "ok": true,
+      "platform_first_chunk_ms": 273,
+      "wall_ms": 350,
+      "event_count": 4,
+      "engine_ttft_ms": 220.8027,
+      "reused_tokens": 0
+    }
   },
   "stopped": {
     "stop_called": true,
@@ -45,10 +117,10 @@
       "running": false,
       "ready": false,
       "pid": null,
-      "reason": null,
-      "last_error": null,
-      "last_start": null,
-      "restarts": 0,
+      "reason": "ENGINE_EXITED_WITHOUT_VERDICT code=1 signal=none up=72s never_ready=true last_output=\"state_write_data: - writing memory module\"",
+      "last_error": "ENGINE_EXITED_WITHOUT_VERDICT",
+      "last_start": "2026-12-08T13:38:43.013Z",
+      "restarts": 1,
       "phase": null,
       "busy": false,
       "busy_since": null,
@@ -65,8 +137,28 @@
       "backend": "covert-engine-inprocess",
       "endpoint": "http://127.0.0.1:8788",
       "token_file": "C:\\Users\\Grey_\\AppData\\Local\\covert-engine\\token",
-      "token_reason": null,
-      "token_provisioned": false
+      "token_reason": "TOKEN_PRESENT",
+      "token_provisioned": false,
+      "wedge_since": null,
+      "last_exit": {
+        "at": "2026-12-08T13:39:53.613Z",
+        "code": 1,
+        "signal": null,
+        "uptime_s": 72,
+        "reached_ready": false,
+        "last_output": "state_write_data: - writing memory module"
+      },
+      "stop_evidence": {
+        "started_at": "2026-12-08T13:39:51.203Z",
+        "elapsed_ms": 2224,
+        "owned_pid_at_stop": 40996,
+        "port_owner_at_stop": 40996,
+        "stopped": [
+          40996
+        ],
+        "failed": [],
+        "refused": []
+      }
     }
   }
 }

@@ -172,5 +172,62 @@ be verified end to end without the engine, and the product tree already carries 
 from this phase. Changing `router.mjs` on an active branch with no way to verify the result would hand the
 owner work he has to review blind.
 
+## Measured 2026-12-08 — the corrected run
+
+Engine started through `startSupervisor`, **ready after 68,157 ms**, stopped through `stopSupervisor`.
+Stop verified: 0 covert-engine processes, port 8788 free, GPU 670 MiB of 6144. It terminated only the
+process it owned — `owned_pid_at_stop: 40996`, `port_owner_at_stop: 40996`, `stopped: [40996]`,
+`refused: []`.
+
+Readiness came from the supervisor, not the fallback: the evidence carries no `ready_source`, and the live
+state read `ready: true`, `phase: READY`, `ownership: owned`, `pid: 40996`.
+
+### The platform-side TTFT now exists beside the engine's
+
+Streamed turn: **`platform_first_chunk_ms` 273** against **`engine_ttft_ms` 220.80** — a 52 ms difference on
+a 16-token prompt. The platform figure runs from before the request to the first byte of the stream, so it
+carries connect and arrival; the engine's is measured inside the inference loop. Both are now recordable,
+which is what gap 1 needed.
+
+### The prefix-reuse evidence in the interim contract does NOT reproduce
+
+| turn | prompt_ms | ttft_ms | decode_ms | reused_tokens | lookup |
+|---|---|---|---|---|---|
+| p1_first | 20.78 | 276.37 | 293.60 | 0 | COLD_PATH |
+| p1_repeat | 11.22 | 224.23 | 248.94 | 0 | COLD_PATH |
+| p2_novel | 12.93 | 222.65 | 244.07 | 0 | COLD_PATH |
+| p1_again | 12.36 | 211.76 | 233.72 | 0 | COLD_PATH |
+
+The interim contract states the same 16-token prompt prefills in 13–17 ms and a different one takes
+**207 ms**, and concludes from that difference that the engine reuses context while reporting 0.
+**That 207 ms figure does not appear in this run:** the novel prompt took 12.93 ms, no slower than the
+repeats. The claim is **NOT REPRODUCED**. Whether the engine reuses at all at this prompt size, or whether
+the contract measured a different configuration, is **NOT ESTABLISHED**.
+
+### The supervisor's exit verdict disagrees with its own live state
+
+The live state reported `ready: true`, `phase: READY`, `ownership: owned`, `pid: 40996`, and six requests
+returned HTTP 200 with `model_loaded: true`. The exit verdict for that same process recorded
+`reached_ready: false` and `never_ready: true`, with `last_output: "state_write_data: - writing memory
+module"`.
+
+That verdict feeds the restart guard — `if (reachedReady && uptimeMs >= 60_000) consecutiveFailures = 0;
+else consecutiveFailures += 1;` — so a false "never ready" increments the failure counter and can drive
+backoff or a placement refusal.
+
+**Established:** the three facts are mutually inconsistent. **NOT ESTABLISHED:** the mechanism. Whether
+`readyPid` was never set, or whether the pid compared at exit differed, was not determined.
+
+### Ready time does not reproduce either
+
+68,157 ms to ready, against the interim contract's 139,398 ms and 243,973 ms. Not reproduced; the cause is
+not established.
+
+### Throughput is deliberately not reported
+
+`engine_tokens_per_sec` reads 3.41–4.28, but every turn generated exactly **one** completion token, so the
+figure is dominated by fixed cost and is **not** a throughput measurement.
+
+
 
 
