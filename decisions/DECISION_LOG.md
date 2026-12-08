@@ -50,6 +50,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D43 | 2026-12-08 | A full local mission under capture shows zero external destinations in the daemon's process tree, with the control detected; the sandbox's caller-named write grant is fixed and both grants are revoked per run | agent | PROPOSED — owner corrects |
 | D44 | 2026-12-08 | The egress result is carried by two instruments, each with its own control: the ETW capture and a socket-table sampler | agent | PROPOSED — owner corrects |
 | D45 | 2026-12-08 | The launcher takes an argv vector with no shell, and the child's handles are restricted by the handle list | agent | PROPOSED — owner corrects |
+| D46 | 2026-12-08 | The product's terminal path carries an opt-in kernel layer and every result names the layer; builds and tests are not yet under it | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -691,5 +692,27 @@ container's reach.
 **What this decision does not claim.** It does not wire the product. `src/workstation/v0/terminal.mjs` still
 runs as the daemon's own user, and whether the layer is opt-in per call or the default for workspace-code
 execution is a product decision that is carried, not guessed.
+
+## D46 — the terminal path carries an opt-in kernel layer (PROPOSED)
+
+**What was decided.** `src/workstation/v0/terminal.mjs` — the one place Cipher runs shell commands, exposed by the
+workstation bus as `terminal_execute` — takes a `sandbox` option and runs the same argv vector inside the
+AppContainer. Every result names the layer that ran, `host` or `appcontainer`, and a sandboxed result carries the
+container SID, the capability count and the grants. The layer is opt-in: the working directory is read-granted by
+default, a write directory must be named, WSL is refused by name, and nothing falls back to the host silently.
+
+**The evidence that forced it.** The product's law for this path is an argv vector and no shell string, which the
+launcher's argv mode now satisfies. The product-level tests are 5 of 5: the host path is unchanged, a sandboxed
+command reads its granted working directory and reports the layer, a write outside the grants does not happen, a
+sandboxed command has no network while the host path reaches the same listener, and WSL is refused by name. The
+sandbox module's own tests are 7 of 7, and the 37 harness tests that touch the terminal path are unaffected. A
+teardown defect was measured on the way: `closeAllConnections()` left the control's socket open and
+`server.close()` never completed, so the tests destroy their tracked sockets explicitly.
+
+**What this decision does not claim.** It does not put builds or tests under the layer: `build_execute` and
+`test_execute` spawn through `src/workstation/v0/proc.mjs` directly (`build.mjs:73` and `build.mjs:101`), and the
+toolchain probes do the same. Whether a build should run sandboxed is a product decision — a build usually writes
+the repository and often needs the network. It also does not decide whether the layer should be on by default for
+terminal commands: that changes what every terminal command can reach, and it is the operator's call.
 
 

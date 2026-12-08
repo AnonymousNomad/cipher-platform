@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: the host path is unchanged, and the result says which layer ran
+ok 1 - the host path is unchanged, and the result says which layer ran
+  ---
+  duration_ms: 4022.3173
+  type: 'test'
+  ...
+# Subtest: a sandboxed command runs inside the container, reads its working directory, and reports the layer
+ok 2 - a sandboxed command runs inside the container, reads its working directory, and reports the layer
+  ---
+  duration_ms: 1385.4468
+  type: 'test'
+  ...
+# Subtest: a sandboxed command cannot write where it was not granted
+ok 3 - a sandboxed command cannot write where it was not granted
+  ---
+  duration_ms: 1146.8592
+  type: 'test'
+  ...
+# Subtest: a sandboxed command has no network, and the host path proves the listener is reachable
+ok 4 - a sandboxed command has no network, and the host path proves the listener is reachable
+  ---
+  duration_ms: 6161.9462
+  type: 'test'
+  ...
+# Subtest: the WSL environment is refused by name inside the sandbox, never silently run on the host
+ok 5 - the WSL environment is refused by name inside the sandbox, never silently run on the host
+  ---
+  duration_ms: 0.4823
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12911.91
