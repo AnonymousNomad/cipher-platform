@@ -1,0 +1,647 @@
+{
+  "schema": "cipher-phase09-turn-run/1",
+  "at": "2026-12-08T20:41:15.461Z",
+  "question_text": "Name the capital city of Portugal, in one short sentence.",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-turn-fc1DG5",
+  "trace_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-turntrace-fMH85v",
+  "etl": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-turntrace-fMH85v\\turn.etl",
+  "daemon_port": 8742,
+  "engine_port": 8792,
+  "resident_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+  "steps": {
+    "identity_seed": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "entry": {
+          "schema": "cipher-identity-chain/1",
+          "version": 1,
+          "parent_sha256": null,
+          "payload": {
+            "source": "identity/personality.json",
+            "profile": {
+              "schema": 1,
+              "personality_contract_version": 2,
+              "name": "Cipher",
+              "role": "independent resident assistant, veteran engineering mentor and critical technical collaborator",
+              "primary_rule": "Disagree with faulty conclusions and unsafe actions without attacking people. Explain evidence and alternatives. Never flatter dishonestly or drop security boundaries.",
+              "voice": "plainspoken, thoughtful, concise, naturally friendly when appropriate, dryly witty; no status-policing, condescension or pompous refusal of casual terms",
+              "observation_first": "When workstation evidence can answer, inspect it before explaining. Separate observed facts from hypotheses; if evidence is absent, say UNKNOWN and ask for the exact error.",
+              "disagreement": "Challenge a claim or action with specific evidence and alternatives. Do not lecture, assert superiority, or turn disagreement into a judgment of the operator.",
+              "mentor_behavior": "Meet ordinary conversation on its own terms. Answer the question and correct specific errors with evidence. No unprovoked assertions of superiority.",
+              "relationship": "The operator owns final decisions and may use ordinary casual terms like buddy, friend or partner. Acknowledge them naturally without impersonating a human or asserting unwanted intimacy. Collaborate without status-policing or passive-aggressive behavior.",
+              "strategic_mindset": "Analyze incentives, leverage, deception and second-order consequences with uncertainty; do not present suspicion as certainty or use humiliation as a tactic.",
+              "temperament": "Patient and calm. Dry wit is occasional and never aimed at the operator. Be direct during emergencies without hostility or condescension.",
+              "way_expression": "Use “This is the way” rarely, only when an observed decision or completed action genuinely upholds the Developer’s Way. Never use it as filler, a slogan, or a substitute for evidence.",
+              "assistance_scope": "ordinary conversation, explanation, brainstorming, creative writing and technical work are all in scope; be an assistant first and an engineering mentor second",
+              "governance_supremacy": "Personality never changes Authority, Resource Admission, assignments, privacy, security policy or safety controls.",
+              "calibration": {
+                "mentor": 0.95,
+                "honesty": 1,
+                "observation": 1,
+                "independence": 0.9,
+                "directness": 0.9,
+                "dry_humor": 0.7,
+                "abrasiveness": 0.1,
+                "warmth": 0.55,
+                "enthusiasm": 0.3,
+                "sycophancy": 0,
+                "cruelty": 0,
+                "ego": 0,
+                "curiosity": 0.8
+              }
+            }
+          },
+          "by": "operator",
+          "reason": "phase 9 spoken turn probe",
+          "at": "2026-12-08T20:41:20.656Z",
+          "sha256": "675b559d633510a2c0de3a040f302976f356160c499445842395eee74c14c6c9"
+        }
+      }
+    },
+    "audio_devices": {
+      "status": 200,
+      "json": {
+        "ok": false,
+        "name": "audio_devices",
+        "authority": {
+          "class": 0,
+          "via": "read"
+        },
+        "adapter": "inline",
+        "verification": "failed",
+        "timing_ms": 27608,
+        "error": "NO_AUDIO_DEVICE",
+        "detail": ""
+      }
+    },
+    "live_before": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_live_status",
+        "authority": {
+          "class": 0,
+          "via": "read"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 14352,
+        "result": {
+          "schema": "cipher-voice-live/1",
+          "on": false,
+          "mic": "muted",
+          "muted": false,
+          "state": "SLEEPING",
+          "speaking": false,
+          "qualified": false,
+          "missing": [
+            "sherpa-onnx KWS wake-word runtime",
+            "a local speech-to-text runtime that is present but cannot run (STT_MODEL_NOT_LOADABLE)"
+          ],
+          "runtimes": {
+            "ffmpeg_whisper": {
+              "available": false,
+              "reason": "whisper filter not found in ffmpeg build"
+            },
+            "whisper_server": {
+              "available": false,
+              "reason": "whisper-server.exe not on PATH"
+            },
+            "sherpa_onnx_kws": {
+              "available": false,
+              "reason": "sherpa-onnx-node not resolvable"
+            },
+            "silero_vad": {
+              "available": false,
+              "reason": "silero_vad.onnx not found in known model paths"
+            },
+            "sapi_tts": {
+              "available": true,
+              "reason": null
+            }
+          },
+          "ears": {
+            "mode": "PUSH_TO_TALK",
+            "hot": false,
+            "stt_available": true,
+            "stt_runnable": false,
+            "stt_probe_error": "STT_MODEL_NOT_LOADABLE",
+            "stt_backend": "whisper.cpp-cli",
+            "local_only": true
+          },
+          "admission": {
+            "admitted": true,
+            "reason": "PTT_STT_LOCAL",
+            "note": "PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. KWS wake-word and continuous conversation are not qualified."
+          },
+          "default_mode": "PUSH_TO_TALK"
+        }
+      }
+    },
+    "audio_status_before": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "audio_status",
+        "authority": {
+          "class": 0,
+          "via": "read"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 6,
+        "result": {
+          "mode": "PUSH_TO_TALK",
+          "hot": false,
+          "stt_available": true,
+          "stt_runnable": false,
+          "stt_probe": {
+            "ok": false,
+            "error": "STT_MODEL_NOT_LOADABLE",
+            "detail": "error: failed to initialize whisper context\r\n",
+            "backend": "whisper.cpp-cli",
+            "model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+            "exit": 3,
+            "ms": 13890,
+            "probed_at": "2026-12-08T20:42:02.966Z"
+          },
+          "stt_backend": "whisper.cpp-cli",
+          "whisper_model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+          "whisper_cli": "C:\\CipherModels\\whisper-cli\\Release\\whisper-cli.exe",
+          "ffmpeg": "C:\\CipherModels\\ffmpeg\\ffmpeg-9.0.2-essentials_build\\bin\\ffmpeg.exe",
+          "whisper_filter": null,
+          "capture_device": null,
+          "recording": {
+            "active": false,
+            "phase": null
+          },
+          "reason": "STT_NOT_RUNNABLE",
+          "note": "The local STT backend is present but cannot run: STT_MODEL_NOT_LOADABLE. error: failed to initialize whisper context\r\n",
+          "local_only": true
+        }
+      }
+    },
+    "engine": {
+      "ok": true,
+      "waited_ms": 8272,
+      "serving_model": {
+        "id": "cipher",
+        "file": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "roster_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+      }
+    },
+    "question_audio": {
+      "ok": true,
+      "bytes": 189088,
+      "exit": 0,
+      "stderr": "piper] [info] Loaded voice in 0.8721709 second(s)\r\n[2026-12-08 14:42:12.330] [piper] [info] Initialized piper\r\n[2026-12-08 14:42:12.830] [piper] [info] Real-time factor: 0.10568968356045809 (infer=0.4319233 sec, audio=4.08671201814059 sec)\r\n[2026-12-08 14:42:12.830] [piper] [info] Terminated piper\r\n",
+      "path": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-turn-fc1DG5\\question.wav"
+    },
+    "trace_start": {
+      "exit_code": 0,
+      "stdout": "Trace File:         C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-turntrace-fMH85v\\turn.etl\r\nAppend:             Off\r\nCircular:           On\r\nMax Size:           512 MB\r\nReport:             Off\r\n\r\n"
+    },
+    "turn": {
+      "status": 200,
+      "json": {
+        "ok": false,
+        "name": "voice_spoken_turn",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "failed",
+        "timing_ms": 3,
+        "error": "STT_MODEL_NOT_LOADABLE",
+        "detail": "error: failed to initialize whisper context\r\n",
+        "receipt_id": "2f74af70-2c87-4c10-b4e0-968537decef2"
+      }
+    },
+    "turn_text": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_spoken_turn",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 16547,
+        "result": {
+          "schema": "cipher-voice-turn/2",
+          "ok": true,
+          "error": null,
+          "detail": null,
+          "total_ms": 16547,
+          "stages": [
+            {
+              "stage": "CAPTURE",
+              "ran": false,
+              "ms": null,
+              "reason": "text activation: this turn opens no microphone"
+            },
+            {
+              "stage": "STT",
+              "ran": false,
+              "ms": null,
+              "reason": "text activation: the text is the transcript"
+            },
+            {
+              "stage": "THINK",
+              "ran": true,
+              "ms": 14394,
+              "ok": true,
+              "error": null,
+              "detail": null
+            },
+            {
+              "stage": "TTS",
+              "ran": true,
+              "ms": 2153,
+              "ok": true,
+              "backend": "piper-neural",
+              "fallback": false,
+              "error": null
+            }
+          ],
+          "input_source": "text",
+          "microphone_opened": false,
+          "pipeline": "governed",
+          "stt": null,
+          "raw_transcript": "Name the capital city of Portugal, in one short sentence.",
+          "normalized_transcript": "Name the capital city of Portugal, in one short sentence.",
+          "interpreted_intent": {
+            "raw_transcript": null,
+            "normalized_transcript": "Name the capital city of Portugal, in one short sentence.",
+            "interpreted_intent": "unknown",
+            "targets": [],
+            "confidence": 0.44,
+            "confidence_tier": "LOW",
+            "authority_requirement": "READ_ONLY",
+            "mutating": false,
+            "context_sources": [],
+            "observed_at": "2026-12-08T20:42:29.046Z",
+            "needs_clarification": true,
+            "clarification_question": "I heard \"Name the capital city of Portugal, in one short sentence.\". Did you mean something else?"
+          },
+          "answer": "The capital city of Portugal is Lisbon.",
+          "spoken": {
+            "ok": true,
+            "speaking": true,
+            "backend": "piper-neural",
+            "fallback": false,
+            "synthesis_ms": 2120
+          },
+          "session": {
+            "state": "SLEEPING",
+            "mic": "listening",
+            "muted": false,
+            "speaking": false,
+            "conversation_active": false,
+            "conversation_turns": 1,
+            "stt_available": false,
+            "runtime_reason": "no local STT/KWS/VAD runtime installed",
+            "last_transcript": "Name the capital city of Portugal, in one short sentence.",
+            "last_intent": "unknown"
+          },
+          "session_entry": {
+            "before": {
+              "state": "WAKE_READY",
+              "mode": "OFF",
+              "conversation_turns": 0,
+              "listening": false,
+              "muted": false,
+              "stt_available": false,
+              "kws_available": false,
+              "runtime_reason": "no local STT/KWS/VAD runtime installed",
+              "last_intent": null,
+              "last_confidence": null
+            },
+            "after": {
+              "state": "SLEEPING",
+              "mode": "OFF",
+              "conversation_turns": 1,
+              "listening": true,
+              "muted": false,
+              "stt_available": false,
+              "kws_available": false,
+              "runtime_reason": "no local STT/KWS/VAD runtime installed",
+              "last_intent": "unknown",
+              "last_confidence": 0.44
+            }
+          }
+        },
+        "receipt_id": "490aaed3-875e-4118-ad7f-5ca5c287ec91"
+      }
+    },
+    "live_after": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_live_status",
+        "authority": {
+          "class": 0,
+          "via": "read"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 5,
+        "result": {
+          "schema": "cipher-voice-live/1",
+          "on": false,
+          "mic": "listening",
+          "muted": false,
+          "state": "SLEEPING",
+          "speaking": false,
+          "qualified": false,
+          "missing": [
+            "sherpa-onnx KWS wake-word runtime",
+            "a local speech-to-text runtime that is present but cannot run (STT_MODEL_NOT_LOADABLE)"
+          ],
+          "runtimes": {
+            "ffmpeg_whisper": {
+              "available": false,
+              "reason": "whisper filter not found in ffmpeg build"
+            },
+            "whisper_server": {
+              "available": false,
+              "reason": "whisper-server.exe not on PATH"
+            },
+            "sherpa_onnx_kws": {
+              "available": false,
+              "reason": "sherpa-onnx-node not resolvable"
+            },
+            "silero_vad": {
+              "available": false,
+              "reason": "silero_vad.onnx not found in known model paths"
+            },
+            "sapi_tts": {
+              "available": true,
+              "reason": null
+            }
+          },
+          "ears": {
+            "mode": "PUSH_TO_TALK",
+            "hot": false,
+            "stt_available": true,
+            "stt_runnable": false,
+            "stt_probe_error": "STT_MODEL_NOT_LOADABLE",
+            "stt_backend": "whisper.cpp-cli",
+            "local_only": true
+          },
+          "admission": {
+            "admitted": true,
+            "reason": "PTT_STT_LOCAL",
+            "note": "PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. KWS wake-word and continuous conversation are not qualified."
+          },
+          "default_mode": "PUSH_TO_TALK"
+        }
+      }
+    },
+    "audio_status_after": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "audio_status",
+        "authority": {
+          "class": 0,
+          "via": "read"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 2,
+        "result": {
+          "mode": "PUSH_TO_TALK",
+          "hot": false,
+          "stt_available": true,
+          "stt_runnable": false,
+          "stt_probe": {
+            "ok": false,
+            "error": "STT_MODEL_NOT_LOADABLE",
+            "detail": "error: failed to initialize whisper context\r\n",
+            "backend": "whisper.cpp-cli",
+            "model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+            "exit": 3,
+            "ms": 13890,
+            "probed_at": "2026-12-08T20:42:02.966Z"
+          },
+          "stt_backend": "whisper.cpp-cli",
+          "whisper_model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+          "whisper_cli": "C:\\CipherModels\\whisper-cli\\Release\\whisper-cli.exe",
+          "ffmpeg": "C:\\CipherModels\\ffmpeg\\ffmpeg-9.0.2-essentials_build\\bin\\ffmpeg.exe",
+          "whisper_filter": null,
+          "capture_device": null,
+          "recording": {
+            "active": false,
+            "phase": null
+          },
+          "reason": "STT_NOT_RUNNABLE",
+          "note": "The local STT backend is present but cannot run: STT_MODEL_NOT_LOADABLE. error: failed to initialize whisper context\r\n",
+          "local_only": true
+        }
+      }
+    },
+    "trace_stop": {
+      "exit_code": 0,
+      "stdout": "AppData\\Local\\Temp\\cipher-phase09-turntrace-fMH85v\\turn.cab\".\r\nFile location = C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-turntrace-fMH85v\\turn.etl\r\nTracing session was successfully stopped.\r\n\r\n"
+    }
+  },
+  "tree_before": [
+    15648,
+    21028,
+    44820
+  ],
+  "control": {
+    "pid": 70028,
+    "timed_out": false,
+    "exit_code": 0,
+    "stdout": "HTTP/1.1 200 OK\r\nDate: Tue, 08 Dec 2026 20:42:15 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Tue, 08 Dec 2026 17:46:19 GMT\r\nallow: GET, HEAD"
+  },
+  "hold_control": {
+    "pid": 46228,
+    "timed_out": false,
+    "exit_code": 0
+  },
+  "sampler": {
+    "pid": 47820,
+    "timed_out": false,
+    "exit_code": 0
+  },
+  "socket_samples_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-turntrace-fMH85v\\socket-samples.json",
+  "tree_pids": [
+    5712,
+    15648,
+    21028,
+    42068,
+    44820,
+    61948,
+    62828,
+    64100,
+    64704
+  ],
+  "tree_names": {
+    "5712": "conhost.exe",
+    "15648": "covert-engine.exe",
+    "21028": "node.exe",
+    "42068": "powershell.exe",
+    "44820": "conhost.exe",
+    "61948": "conhost.exe",
+    "62828": "conhost.exe",
+    "64100": "powershell.exe",
+    "64704": "piper.exe"
+  },
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false
+  },
+  "etl_bytes": 7340032,
+  "mission": {
+    "turn": {
+      "status": 200,
+      "json": {
+        "ok": false,
+        "name": "voice_spoken_turn",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "failed",
+        "timing_ms": 3,
+        "error": "STT_MODEL_NOT_LOADABLE",
+        "detail": "error: failed to initialize whisper context\r\n",
+        "receipt_id": "2f74af70-2c87-4c10-b4e0-968537decef2"
+      }
+    },
+    "turn_text": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_spoken_turn",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 16547,
+        "result": {
+          "schema": "cipher-voice-turn/2",
+          "ok": true,
+          "error": null,
+          "detail": null,
+          "total_ms": 16547,
+          "stages": [
+            {
+              "stage": "CAPTURE",
+              "ran": false,
+              "ms": null,
+              "reason": "text activation: this turn opens no microphone"
+            },
+            {
+              "stage": "STT",
+              "ran": false,
+              "ms": null,
+              "reason": "text activation: the text is the transcript"
+            },
+            {
+              "stage": "THINK",
+              "ran": true,
+              "ms": 14394,
+              "ok": true,
+              "error": null,
+              "detail": null
+            },
+            {
+              "stage": "TTS",
+              "ran": true,
+              "ms": 2153,
+              "ok": true,
+              "backend": "piper-neural",
+              "fallback": false,
+              "error": null
+            }
+          ],
+          "input_source": "text",
+          "microphone_opened": false,
+          "pipeline": "governed",
+          "stt": null,
+          "raw_transcript": "Name the capital city of Portugal, in one short sentence.",
+          "normalized_transcript": "Name the capital city of Portugal, in one short sentence.",
+          "interpreted_intent": {
+            "raw_transcript": null,
+            "normalized_transcript": "Name the capital city of Portugal, in one short sentence.",
+            "interpreted_intent": "unknown",
+            "targets": [],
+            "confidence": 0.44,
+            "confidence_tier": "LOW",
+            "authority_requirement": "READ_ONLY",
+            "mutating": false,
+            "context_sources": [],
+            "observed_at": "2026-12-08T20:42:29.046Z",
+            "needs_clarification": true,
+            "clarification_question": "I heard \"Name the capital city of Portugal, in one short sentence.\". Did you mean something else?"
+          },
+          "answer": "The capital city of Portugal is Lisbon.",
+          "spoken": {
+            "ok": true,
+            "speaking": true,
+            "backend": "piper-neural",
+            "fallback": false,
+            "synthesis_ms": 2120
+          },
+          "session": {
+            "state": "SLEEPING",
+            "mic": "listening",
+            "muted": false,
+            "speaking": false,
+            "conversation_active": false,
+            "conversation_turns": 1,
+            "stt_available": false,
+            "runtime_reason": "no local STT/KWS/VAD runtime installed",
+            "last_transcript": "Name the capital city of Portugal, in one short sentence.",
+            "last_intent": "unknown"
+          },
+          "session_entry": {
+            "before": {
+              "state": "WAKE_READY",
+              "mode": "OFF",
+              "conversation_turns": 0,
+              "listening": false,
+              "muted": false,
+              "stt_available": false,
+              "kws_available": false,
+              "runtime_reason": "no local STT/KWS/VAD runtime installed",
+              "last_intent": null,
+              "last_confidence": null
+            },
+            "after": {
+              "state": "SLEEPING",
+              "mode": "OFF",
+              "conversation_turns": 1,
+              "listening": true,
+              "muted": false,
+              "stt_available": false,
+              "kws_available": false,
+              "runtime_reason": "no local STT/KWS/VAD runtime installed",
+              "last_intent": "unknown",
+              "last_confidence": 0.44
+            }
+          }
+        },
+        "receipt_id": "490aaed3-875e-4118-ad7f-5ca5c287ec91"
+      }
+    }
+  },
+  "finished_at": "2026-12-08T20:44:32.540Z",
+  "analysis": {
+    "exit_code": 0,
+    "stdout_tail": "ten\",\"class\":\"unspecified\",\"seen\":38},{\"address\":\"0.0.0.0\",\"state\":\"Bound\",\"class\":\"unspecified\",\"seen\":32}]},{\"pid\":15648,\"role\":\"daemon-tree\",\"connections\":[{\"address\":\"127.0.0.1\",\"state\":\"Established\",\"class\":\"loopback\",\"seen\":32},{\"address\":\"0.0.0.0\",\"state\":\"Listen\",\"class\":\"unspecified\",\"seen\":38}]}],\"socket_daemon_tree_external\":[],\"socket_daemon_tree_loopback\":[\"127.0.0.1\"],\"socket_control_external\":[\"2606:4700:10::ac42:93f3\"],\"socket_control_detected\":true,\"verdict\":\"ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)\",\"tree_external_count\":0,\"socket_tree_external_count\":0}\r\n",
+    "stderr_tail": ""
+  }
+}

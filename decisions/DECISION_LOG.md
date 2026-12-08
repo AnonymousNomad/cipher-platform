@@ -60,6 +60,11 @@ A decision with no evidence is a guess and is labelled as one.
 | D53 | 2026-12-08 | The clean-install gate is built on a hash-keyed tree; the shipping format stays open and a model turn is not part of the artifact | agent | PROPOSED — owner corrects |
 | D54 | 2026-12-08 | The compaction adapter is wired behind an off-by-default flag and is not enabled; enabling it is a review step | agent | PROPOSED — owner corrects |
 | D55 | 2026-12-08 | The full suite is run and classified; the product's storage matrix classifies E: as DEGRADED, and my own terminal test depended on the working directory and is fixed | agent | PROPOSED — owner corrects |
+| D56 | 2026-12-08 | Push-to-talk could not complete a turn and the turn's THINK stage reached no pipeline; both are fixed and a spoken answer is measured | agent | PROPOSED — owner corrects |
+| D57 | 2026-12-08 | Presence is not readiness: speech-to-text is probed for runnability, a measured failure refuses before the microphone opens, and LIVE qualifies only on a runtime measured to run | agent | PROPOSED — owner corrects |
+| D58 | 2026-12-08 | The three voice capabilities broke the projection contract by being in no profile; they join the voice profile and the contract is green | agent | PROPOSED — owner corrects |
+| D59 | 2026-12-08 | A sleeping session no longer reports a listening microphone; the defect was found in a measured receipt | agent | PROPOSED — owner corrects |
+| D60 | 2026-12-08 | The suite classification is complete: all 71 failures are accounted for, two classes were real defects and both are fixed | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -873,5 +878,93 @@ pass alone; the test now names its own working directory and passes from the pro
 **What this decision does not claim.** It does not classify the thirteen single failures, and it does not say
 whether the desktop-offline-honesty assertions describe a real client defect or a drifted expectation — that is
 phase 7's client, and the face awaits the operator's acceptance.
+
+
+## D56 — push-to-talk could not complete a turn, and the turn reached no pipeline (PROPOSED)
+
+**What was decided.** Two defects made a spoken answer impossible, and both are fixed in the product. First,
+the voice session starts SLEEPING and the only way out was enableAlwaysReady(), which LIVE refuses while the
+wake-word runtime is missing — so push-to-talk, the DEFAULT mode, captured audio and then refused to answer.
+src/voice/loop.mjs now exports operatorWake() and operatorRelease(): an explicit operator action is the wake
+event, the turn enters the session and leaves it asleep, and neither opens a microphone. Second, the bus
+capability voice_spoken_turn passed no handleMessage, so the THINK stage resolved vocabulary and intent and
+produced no answer at all. It now imports the governed handler at call time, because router.mjs already
+imports the bus and a static import would be a cycle.
+
+**The evidence that forced it.** Read from source before changing anything: submitText refuses while the state
+is SLEEPING, the session is created SLEEPING with mode OFF, and the bus entry was a call that passed only the
+arguments. Measured after the fix, against the real daemon and the real resident model: a text-driven turn
+returned ok true, THINK 14,394 ms, TTS 2,153 ms on piper-neural with fallback false, the answer "The capital
+city of Portugal is Lisbon.", microphone_opened false, and the session back to SLEEPING. The receipt tests are
+5 of 5 and the runnability tests 5 of 5.
+
+**What this decision does not claim.** It does not claim LIVE produced the answer — LIVE is still refused on
+this host — and it does not claim a microphone turn: no microphone was opened and the input was text.
+
+## D57 — presence is not readiness (PROPOSED)
+
+**What was decided.** EARS no longer treats a model file's presence as a working speech-to-text runtime.
+src/capabilities/audio.mjs exports probeStt(), which runs the real backend once on a 0.1 s silent WAV, caches
+the verdict for ten minutes, opens no microphone and writes one small file. status() reports stt_runnable and
+the probe record; listen_once() and transcribe() refuse BEFORE any capture when the probe measured a failure;
+and LIVE's qualification requires stt_runnable === true, so a voice mode can no longer be admitted that cannot
+transcribe.
+
+**The evidence that forced it.** Measured on this host: the only whisper model present
+(C:\CipherModels\whisper\ggml-base.en.bin, 147,964,211 bytes) carries a valid GGML header — magic 0x67676d6c,
+n_vocab 51864, type 2 (base), 99 languages — and whisper.cpp 1.9.5 still cannot load it: the loader reads the
+hparams, the vocabulary and the languages, then fails on "unknown tensor '' in model file" and exits 3.
+Meanwhile EARS reported stt_available true with stt_backend whisper.cpp-cli from the file's presence alone.
+The runnability tests are 5 of 5, and the turn's audio stage now refuses in 3 ms with STT_MODEL_NOT_LOADABLE
+and the runtime's own detail.
+
+**What this decision does not claim.** It does not repair the model and does not download one — downloading is
+out of scope for this lane. It does not claim a working speech-to-text path on this host; it claims the
+product now says so before a microphone opens.
+
+## D58 — the projection contract was broken by phase 9's own capabilities (PROPOSED)
+
+**What was decided.** voice_live_status, voice_live_set and voice_spoken_turn are added to the voice task
+profile in src/task-context.mjs. They follow the same law as audio_mode and audio_listen_once, which were
+already model-reachable: the model may name them, the status is a read, and the two that act are class 1 and
+need the operator's approval on every call.
+
+**The evidence that forced it.** tests/projection-r1.test.mjs failed with "a capability no profile surfaces can
+never be shown to the model" and named exactly those three. The break was introduced by this agent's own phase
+9 work. After the fix the file is 11 of 11.
+
+**What this decision does not claim.** It does not weaken the invariant, and it does not let the model open a
+microphone without the operator's approval on that call.
+
+## D59 — a sleeping session no longer reports a listening microphone (PROPOSED)
+
+**What was decided.** operatorRelease() clears the session's listening flag when it returns the session to
+SLEEPING.
+
+**The evidence that forced it.** A measured receipt showed a completed text turn reporting session.mic
+"listening" while the state was SLEEPING and no microphone had been opened. The run that exposed it is
+preserved as evidence/phase-09-turn-run-before-mic-fix.json. The voice-turn tests now assert session.mic
+"muted" and listening false after a turn.
+
+**What this decision does not claim.** It does not change what a real capture does, only what a finished turn
+reports.
+
+## D60 — the suite classification is complete (PROPOSED)
+
+**What was decided.** Every one of the 71 failures in the full-suite run is classified, and the rows add up to
+71. Two of the classes were real defects and both are fixed: the projection break in D58, and nothing else in
+the product — the two UI honesty tests fail on their own preconditions while the shipped client is clean.
+
+**The evidence that forced it.** Counted from evidence/full-suite-classification.json and the TAP: 33 failures
+bound to client paths that do not exist, 12 panel-source-honesty-contract failing in its own loader, 12
+desktop-offline-honesty assertions against the shipped client, 7 model and engine identity, 1 needing the live
+engine, 2 terminal-sandbox fixed in this agent's own test, 1 superseded third-tab assertion, 1 projection-r1
+fixed, and 2 UI tests whose precondition requires five shipped pages when two ship. Measured directly for the
+UI pair: both pages declare icon.svg, src/ui/desktop/icon.svg exists at 383 bytes, and neither page carries an
+inline executable script.
+
+**What this decision does not claim.** It does not decide whether the client should ship five pages, and it
+does not repair the panel-source-honesty loader or the desktop-offline-honesty expectations. Those are phase
+7's client, and the face awaits the operator's acceptance.
 
 

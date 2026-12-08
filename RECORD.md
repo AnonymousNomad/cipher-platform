@@ -56,17 +56,23 @@ regions (evidence/phase-07-face.md, evidence/phase-07-face-1440x900.drift.json).
 and fixed: the reader looked at the top level of the telemetry body while the readings live under signals.
 **Acceptance is the operator's eye, and a green run is not acceptance.**
 
-### 1.6 LIVE produces a spoken answer with no network call, and every stage timing is recorded — NOT MET
+### 1.6 LIVE produces a spoken answer with no network call, and every stage timing is recorded — PARTIAL: the turn is measured, LIVE's own admission is not
 
-- **The control exists and refuses honestly.** LIVE is off by default, the microphone stays closed, and turning
-  it on is refused by name while the wake-word runtime is missing, with admission's own note reported verbatim
-  (evidence/phase-09-live-control.md).
-- **The stage receipt exists.** turn.mjs records one row per stage and never gives a stage that did not run a
-  timing it did not have (evidence/phase-09-spoken-answer.md).
-- **The speech output stage makes no network call: MEASURED.** Under an ETW capture and a socket-table sampler
-  the verdict was ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE with both controls detected.
-- **LIVE's own spoken answer was NOT produced, and cannot be on this host**: the wake-word runtime is missing and
-  downloading is out of scope for this lane. The full turn's stage timings were not measured in one run.
+- **A spoken answer is MEASURED, with every stage recorded and no network call** — through a text-driven turn,
+  because speech-to-text cannot run on this host. Receipt 81222eb0: CAPTURE and STT recorded as not run with
+  their reasons, THINK 14,674 ms through the governed pipeline and the resident model, TTS 1,834 ms on
+  piper-neural with fallback false, the answer "The capital city of Portugal is Lisbon.", no microphone opened,
+  the session asleep afterwards. Under an ETW capture and a socket-table sampler the verdict was
+  ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE with both controls detected, and the probe watched the speech
+  binaries themselves (evidence/phase-09-spoken-turn.md).
+- **Two defects that made a spoken answer impossible are fixed and verified**: push-to-talk had no way to enter
+  the session, and the turn's THINK stage reached no pipeline (D56).
+- **A stage that cannot run now refuses before a microphone opens.** EARS reported speech-to-text as available
+  from the model file's presence alone; the only ASR model here carries a valid GGML header and still cannot be
+  loaded by whisper.cpp 1.9.5 (unknown tensor '' in model file). A runnability probe now measures it, the
+  capture path refuses in 4 ms, and LIVE qualifies only on a runtime measured to run (D57).
+- **LIVE's own admission is still refused, and cannot be met on this host**: the wake-word runtime is missing and
+  downloading is out of scope for this lane. No microphone capture was measured.
 
 ### 1.7 A clean install from the artifact passes, keyed to the artifact hash — MEASURED for a hash-keyed tree
 
@@ -94,7 +100,7 @@ format, which stays an open decision.**
 | 6 | Cloud | each provider emits the same schema; no key read or logged | IN PROGRESS — both halves MET as tests; the live proof is BLOCKED on the operator's credentials and ceiling |
 | 7 | Client | drift measured per region against the reference | IN PROGRESS — rendered and measured; NOT ACCEPTED |
 | 8 | Environment | a sandboxed action has no outside effect; a mission under capture shows zero external connections | MET — four items carried, listed below |
-| 9 | LIVE | a spoken answer with no network call and every stage timing | IN PROGRESS — the control, the receipt and the speech-stage measurement exist; LIVE's own turn cannot run here |
+| 9 | LIVE | a spoken answer with no network call and every stage timing | IN PROGRESS — a spoken answer is MEASURED with every stage recorded and no network call; the audio path refuses on a model that cannot be loaded, and LIVE's own wake-word admission cannot be met here |
 | 10 | Integration and record | clean install keyed to the artifact hash; the honest record | IN PROGRESS — the clean install is measured; this record is the second half |
 
 ---
@@ -116,11 +122,14 @@ format, which stays an open decision.**
 - no sandboxed build end to end: the toolchain's home cannot be redirected;
 - the context-engine mechanisms are verified units and nothing calls them;
 - the advisor has no reviewer chosen;
-- the full suite's 86 failures are unclassified;
+- the full suite's failures are now classified, 71 of 71: two classes were real defects and both are fixed, and the two UI honesty tests fail on their own preconditions while the shipped client is clean (evidence/phase-04-suite-classification.md);
 - prefix reuse at depth is not established.
 
 **Not possible on this host:**
-- LIVE's own spoken answer — the wake-word runtime is missing and downloading is out of scope for this lane.
+- LIVE's own wake-word admission — the sherpa-onnx KWS runtime is missing and downloading is out of scope for
+  this lane;
+- speech-to-text — the only ASR model present cannot be loaded by whisper.cpp 1.9.5, so no microphone turn can
+  be measured here until a loadable model is on disk.
 
 ---
 

@@ -1,0 +1,33 @@
+{
+ "error": null,
+ "turn": {
+  "ok": false,
+  "name": "voice_spoken_turn",
+  "authority": {
+   "class": 1,
+   "via": "explicit_approval"
+  },
+  "adapter": "inline",
+  "verification": "failed",
+  "timing_ms": 4,
+  "error": "STT_MODEL_NOT_LOADABLE",
+  "detail": "error: failed to initialize whisper context\r\n",
+  "receipt_id": "1514e03d-cea5-461a-86de-87d718bcd3e0"
+ },
+ "stop": {
+  "exit_code": 0,
+  "daemon_port_open": false,
+  "engine_port_open": false
+ },
+ "watched_names": {
+  "5908": "powershell.exe",
+  "13640": "covert-engine.exe",
+  "20004": "piper.exe",
+  "25164": "node.exe",
+  "40548": "conhost.exe",
+  "47276": "powershell.exe",
+  "64140": "conhost.exe",
+  "68544": "conhost.exe",
+  "69984": "conhost.exe"
+ }
+}
