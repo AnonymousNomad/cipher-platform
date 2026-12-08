@@ -46,6 +46,23 @@ The receipt carries `thinking_tokens` as a first-class field alongside `output_t
 - garbage is refused rather than guessed, and negative counts are clamped, never subtracted into a
   bigger allowance
 
+## The receipt is wired; the ceiling is not enforced
+
+Every turn now carries the reasoning-volume receipt. `resident.mjs` computes it after the model call and
+`turnState.setCeiling` stores it on the turn record, so `/api/turn` and the closed record both expose
+`thinking_tokens`, `output_tokens`, `used_tokens`, `ceiling_tokens` and `headroom_tokens`. Verified:
+**turn-ceiling 2 of 2**, with turn-state still **20 of 20** and turn-budget **7 of 7**.
+
+**The thinking count is an estimate, and the receipt says so.** The engine reports `thinking` as TEXT, so
+the count is taken from that text and carries
+`thinking_tokens_source: 'estimated from the thinking text; the engine reports no thinking token count'`.
+A number that looks measured when it is not is worse than no number.
+
+**The ceiling itself is not enforced.** `callMaxTokens` is fixed before the call, so this turn's thinking
+cannot be subtracted from it, and the engine does not charge thinking against its own budget. Enforcing
+the ceiling needs the engine to report a thinking token count — a real gap, recorded rather than papered
+over with an estimate pretending to be a measurement.
+
 ## What this does NOT do
 
 **Nothing calls it.** The resident still applies its own cap
