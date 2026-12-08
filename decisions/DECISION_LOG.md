@@ -39,6 +39,8 @@ A decision with no evidence is a guess and is labelled as one.
 | D32 | 2026-12-08 | Phase 4 closes on its exit gate; the context-engine wiring is carried, because what remains is an operator decision, an operator approval, or a later surface | agent | PROPOSED — owner corrects |
 | D33 | 2026-12-08 | A swap must be able to express its own placement, and the platform must say which model is live | agent | PROPOSED — owner corrects |
 | D34 | 2026-12-08 | Phase 5 closes on its gate; the receipt question and the unreceipted identity writer are carried | agent | PROPOSED — owner corrects |
+| D35 | 2026-12-08 | A provider's answer is typed, and the key is redacted at the one exit | agent | PROPOSED — owner corrects |
+| D36 | 2026-12-08 | Phase 6 stays open: the live provider proof needs the operator's credentials and ceiling, and the UI half belongs to phase 7 | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -164,6 +166,45 @@ transcript builder returned `one_identity_across_models: true` with no problems
 **What this decision does not claim.** One identity version was run live; identity changing by receipt is
 tested as a unit only. The chain does not govern `identity/personality.json`. No dossier evidence exists on
 this machine, so every turn's environment verdict is `NOT_MEASURED`.
+
+## D35 — a provider's answer is typed, and the key is redacted at the one exit (PROPOSED)
+
+**What was decided.** The cloud transport now classifies a provider's answer into a typed state with a
+retry-after and a retryable verdict, and redacts the whole parsed body rather than the fields someone
+remembered. A mission that reached no model records `NOT_RUN` instead of a model result.
+
+**The evidence that forced it.**
+
+- The entry-gate reading: MiniMax's own error table separates a rate limit (1002, 1045, 2045, 2062) from a
+  usage limit (2056, 2067) and from an empty balance (1008, 2053), and its usage page states that a rate
+  limit does not mean the usage limit is reached. Reading them all as one failure would tell the operator to
+  retry when retrying cannot help.
+- The key test failed on the first run: a provider that echoed the key as a model id put it into the
+  discovery receipt, because redaction covered the reply text and the tool arguments and nothing else.
+- A 200 that carried an error envelope, and a 200 with no choices, were both recorded as successful turns.
+
+**What this decision does not claim.** No provider has been contacted; every classification is tested against
+stubbed responses shaped from the providers' own documented shapes.
+
+## D36 — phase 6 stays open: the live proof needs the operator's material (PROPOSED)
+
+**What was decided.** Phase 6 does not close. The two halves of its gate that can be proven without a
+credential are proven as tests; the rest needs the operator.
+
+**The evidence that forced it.** No `CIPHER_CLOUD_*` variable exists on this machine, and enabling a slot
+requires a spend ceiling that is the operator's setting. The live half of the gate — each provider answering
+through this interface — therefore cannot be run by this agent.
+
+**What is carried, and who owns it.**
+
+- **The credentials and the ceilings.** Owner: the operator. The values never come to this agent; the
+  operator drops them into the environment with `scripts/set-cloud-endpoints.ps1`.
+- **"In the same UI".** Owner: phase 7. The client files the cloud surface tests read
+  (`src/ui/desktop/cloud.html`, `cloud.js`, `design-cloud-ui.css`, `cloud-task.mjs`) do not exist.
+- **A live local turn beside a live cloud turn.** Owner: the agent, once a credential exists.
+
+**What this decision does not claim.** The parity test compares the product's providers with stubbed
+transports; it is not a statement about what any provider will return.
 
 ## D07 — the cutover benchmark (PROPOSED)
 

@@ -29,7 +29,8 @@
         "max_completion_tokens is the field for new integrations; max_tokens is legacy and counts thinking tokens, so too small a value yields finish_reason length with empty content.",
         "In multi-turn tool conversations the complete response_message must be appended, including tool_calls and the reasoning_content that M4 and M3.1-Flash return separately.",
         "Two key kinds exist and are not interchangeable: a pay-as-you-go API Key, and an M Plan Subscription Key. The product slot assumes an M Plan key.",
-        "Published LLM rate limit is 200 RPM and 10,000,000 TPM. The account's own limit may differ."
+        "Published LLM rate limit is 200 RPM and 10,000,000 TPM (OPENED 2026-12-08, platform.minimax.io/docs/guides/rate-limits). The account's own limit may differ.",
+        "M Plan is for individual, interactive developer use and pay-as-you-go is recommended for production (OPENED 2026-12-08, platform.minimax.io/docs/m-plan/faq). A rate limit and a usage limit are different answers: 1002 / 1045 / 2045 / 2062 are rate limits and clear by waiting, 2056 / 2067 are usage limits that clear when a window resets, and 1008 / 2053 are an empty balance that waiting does not clear."
       ]
     },
     {
@@ -47,7 +48,7 @@
         "Every NIM endpoint at this base implements the OpenAI Chat Completions API (OFFICIAL).",
         "NVIDIA states all models offer a free trial tier with no credit card required (OFFICIAL).",
         "MEASURED on this machine 2026-12-08: the model list answers WITHOUT a key, HTTP 200, 32 models. Discovery works before any credential exists.",
-        "The product slot records about 40 requests per minute; that figure is SECONDARY and phase 7's entry gate says to re-read the official terms.",
+        "The entry-gate re-read on 2026-12-08 found NVIDIA's own FAQ wording: up to 40 requests per minute for most models, with no per-token billing, and the account's own limit shown in the dashboard. The URL build.nvidia.com/rate-limits renders a 404 section and carries that FAQ block, so the page is not a stable citation.",
         "The service is not offered in countries under US embargo (SECONDARY)."
       ]
     },
@@ -68,7 +69,7 @@
         "AMD's Token Lab page sits behind an AMD account sign-in, so the base URL could not be read from AMD (OPENED, sign-in wall).",
         "The base URL is reported identically by several independent third parties. That is corroboration, not confirmation.",
         "The definitive check is one authenticated GET /models, which scripts/verify-cloud-endpoints.ps1 -Probe performs.",
-        "The product slot records 5 complimentary points with 30-day validity; a third-party index records 10 points, 30 days, extendable once by 15 days. They disagree and neither is AMD-official.",
+        "The product slot records 5 complimentary points with 30-day validity, which is what AMD's own indexed cloud-credit page says (SEARCH-SNIPPET: on 2026-12-08 both URL forms returned the AI Developer Program home page instead of the terms). A third-party index records 10 points, 30 days, extendable once by 15 days, and an AMD community post records 20 requests per minute per key; neither is AMD-official.",
         "Third-party model lists also disagree (seven models in two sources, six in another). Discover the list at runtime."
       ]
     }
