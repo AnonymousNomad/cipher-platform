@@ -1,0 +1,67 @@
+{
+  "schema": "cipher-phase08-build-sandbox-probe/1",
+  "at": "2026-12-08T19:14:47.985Z",
+  "repo": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-buildprobe-repo-zgP6tK",
+  "cargo": "C:\\Users\\Grey_\\.cargo\\bin\\cargo.exe",
+  "toolchain": "C:\\Users\\Grey_\\.cargo\\bin",
+  "runs": [
+    {
+      "name": "host",
+      "layer": "host",
+      "ok": true,
+      "exit_code": 0,
+      "error": null,
+      "command": "cargo --version",
+      "tail": "cargo 1.98.1 (797e8a9bc 2026-08-05)\n",
+      "sandbox": null,
+      "storage": {
+        "allowed": true,
+        "verdict": "PERMITTED"
+      }
+    },
+    {
+      "name": "sandbox-repo-only",
+      "layer": "appcontainer",
+      "ok": false,
+      "exit_code": 1,
+      "error": null,
+      "command": "cargo --version",
+      "tail": "error: could not create home directory: 'C:\\Users\\Grey_\\.rustup': Cannot create a file when that file already exists. (os error 183)\n",
+      "sandbox": {
+        "sid": "S-1-15-2-460738061-55691...",
+        "granted_read": [
+          "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-buildprobe-repo-zgP6tK"
+        ],
+        "granted_write": [
+          "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-buildprobe-repo-zgP6tK"
+        ]
+      },
+      "storage": {
+        "allowed": true,
+        "verdict": "PERMITTED"
+      }
+    },
+    {
+      "name": "sandbox-repo-and-toolchain",
+      "layer": "appcontainer",
+      "ok": false,
+      "exit_code": 1,
+      "error": null,
+      "command": "cargo --version",
+      "tail": "error: could not create home directory: 'C:\\Users\\Grey_\\.rustup': Cannot create a file when that file already exists. (os error 183)\n",
+      "sandbox": {
+        "sid": "S-1-15-2-3400912009-3942...",
+        "granted_read": [
+          "C:\\Users\\Grey_\\.cargo\\bin"
+        ],
+        "granted_write": [
+          "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-buildprobe-repo-zgP6tK"
+        ]
+      },
+      "storage": {
+        "allowed": true,
+        "verdict": "PERMITTED"
+      }
+    }
+  ]
+}

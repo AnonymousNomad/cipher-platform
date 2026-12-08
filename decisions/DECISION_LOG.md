@@ -51,6 +51,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D44 | 2026-12-08 | The egress result is carried by two instruments, each with its own control: the ETW capture and a socket-table sampler | agent | PROPOSED — owner corrects |
 | D45 | 2026-12-08 | The launcher takes an argv vector with no shell, and the child's handles are restricted by the handle list | agent | PROPOSED — owner corrects |
 | D46 | 2026-12-08 | The product's terminal path carries an opt-in kernel layer and every result names the layer; builds and tests are not yet under it | agent | PROPOSED — owner corrects |
+| D47 | 2026-12-08 | Builds and tests take the same opt-in layer; the measured obstacle is the toolchain's home, not its binary, and the launcher has no environment parameter | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -714,5 +715,22 @@ teardown defect was measured on the way: `closeAllConnections()` left the contro
 toolchain probes do the same. Whether a build should run sandboxed is a product decision — a build usually writes
 the repository and often needs the network. It also does not decide whether the layer should be on by default for
 terminal commands: that changes what every terminal command can reach, and it is the operator's call.
+
+## D47 — builds and tests take the same layer, and the obstacle is the toolchain's home (PROPOSED)
+
+**What was decided.** `src/workstation/v0/build.mjs` takes the same opt-in `sandbox` option as the terminal path
+and runs the same argv vector inside the AppContainer; one helper decides the layer and every result names it.
+
+**The evidence that forced it.** A probe ran `cargo --version` three ways. On the host it printed
+`cargo 1.98.1`. In the sandbox with the repository granted, **cargo started inside the container** and failed with
+`could not create home directory: 'C:\Users\Grey_\.rustup'`. Granting the toolchain's own directory changed
+nothing — the obstacle is the toolchain's home, not its executable, which corrects the guess I would otherwise
+have made. A build system whose binary is a shell shim (`npm.cmd`) is refused by name, never run on the host.
+The build tests are 4 of 4, the terminal and sandbox tests 12 of 12, and 37 harness tests are unaffected.
+
+**What this decision does not claim.** No sandboxed build is proven to succeed end to end. The launcher has no
+environment parameter, so a caller cannot yet redirect `CARGO_HOME` or `RUSTUP_HOME` into a granted directory —
+that is the named next step. Whether builds should run sandboxed at all, and whether the layer should be on by
+default, remain operator decisions.
 
 
