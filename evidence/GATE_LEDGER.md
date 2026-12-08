@@ -57,6 +57,9 @@ needs; it is what the box had when the work started.
   platform's own floor is 1,988 prompt tokens, prefill costs 4.5–6.8 ms/token and dominates every turn,
   decode runs at 15.7–26.5 tok/s. Prefix reuse at depth is still NOT ESTABLISHED — the repeat probe is
   not byte-identical because the platform's history and context-fit change between turns.
+- **Phase 2 is closed.** Exit gate MET, throughput measured at the platform's own depth, turn
+  telemetry and the loud device report implemented and verified. The one carried item is the reuse
+  measurement. Product changes from this phase are uncommitted in `E:\pc-manager` for the owner's review.
 - **Telemetry gap G13 is now three-quarters closed** (`evidence/phase-02-turn-telemetry.md`): the turn
   record carries the platform-side TTFT, the exit code and the receipt ids, verified against a live engine,
   with 20 of 20 turn-state tests passing. The reuse measurement is still NOT implemented, and a refused

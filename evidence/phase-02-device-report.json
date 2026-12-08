@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-08T14:23:19.687Z",
+  "home_is_scratch": true,
+  "port": 8742,
+  "steps": {
+    "daemon_pid": 2880,
+    "engine_ready_ms": 12027,
+    "ready": true,
+    "device": {
+      "selected_device": "vulkan",
+      "canonicality": "GPU_VULKAN",
+      "fallback_status": "NONE",
+      "allow_cpu_fallback": null,
+      "n_gpu_layers": 99,
+      "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+      "gpu_requested": true,
+      "refused": false,
+      "evidence": "claimed by the engine, not measured by the platform"
+    },
+    "ready_after_device_check": true,
+    "reason": null,
+    "certified": true,
+    "supervisor_n_gpu_layers": 99,
+    "build_id_observed": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+    "daemon_stopped": true
+  }
+}
