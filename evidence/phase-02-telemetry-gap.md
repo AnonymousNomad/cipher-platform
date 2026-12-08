@@ -91,3 +91,32 @@ One change, **uncommitted**: `src/engine/supervisor.mjs`, 4 insertions and 3 del
 `READY_TIMEOUT_MS` constant was replaced with a comment stating that no readiness timeout exists, and
 the header comment's "~20 s" model-load claim was corrected to the measured 139–244 s. The supervisor's
 own tests after the change: **15 tests, 9 pass, 0 fail, 6 skipped** — the skips need a real engine.
+
+## What fixing the blocked gaps will take
+
+**Gap 1 — the platform already has the clock it needs.** `resident.mjs` holds `callStarted` and uses it for
+`wallMs: Date.now() - callStarted`. The stream callback `onDelta` fires on every delta, so its first call
+is the first chunk arrival. A platform-side TTFT is therefore `firstDeltaAt - callStarted` — one timestamp
+and one field, not a new subsystem.
+
+The module's own rule has to be honoured. `close()` already labels where a rate came from: `tps_source` is
+`engine`, `engine-decode` or `derived-wall`. The new figure must be labelled the same way, and the engine's
+own `ttft_ms` must stay beside it, because the two answer different questions. The engine's number is
+measured inside the inference loop; the platform's includes prefill and the stream's arrival path.
+
+**Gap 3 — reuse cannot be read from the engine's count, so it must be measured against a baseline.** The
+only measurable signal in the interim contract is the prefill difference: the same 16-token prefix in
+13–17 ms, a different one in 207 ms. So the measurement compares the platform's own prefill-inclusive TTFT
+for a repeated prefix against a novel prefix of the same length. That needs at least two live turns and a
+recorded baseline, which is why it cannot be designed or verified with the engine stopped.
+
+**Gap 2 — the receipt belongs where the turn opens.** A search of `resident.mjs` finds no `turnState.open(`
+call, so the turn is opened by another module and `turnId` arrives as a parameter. A receipt id therefore
+belongs at that opening point, not in the timing path.
+
+**Gap 4 — durability is narrower than it first looked.** `appendFileSync` writes to the OS page cache
+synchronously, so a killed **client** loses nothing and a killed **daemon** loses nothing either. Only a
+machine crash or power loss can lose the tail. The gate is about a killed client, so gap 4 is **not** a gate
+blocker; it is a durability improvement, and it should be opt-in per call rather than applied to every
+append in the product.
+
