@@ -1,0 +1,6 @@
+# Keep the corpus byte-stable. Without this, git rewrites LF to CRLF on the next checkout, which is
+# silent drift in a repository that hashes artifacts for evidence.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.zip binary

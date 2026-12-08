@@ -1,0 +1,57 @@
+# GATE LEDGER
+
+**Opened 2026-12-08 as phase 1 of the master goal.** One row per exit gate. A status is written only with
+evidence; absence is its own state and is never a zero.
+
+**Status vocabulary:** NOT STARTED · RESEARCHED · WRITTEN · IMPLEMENTED · TESTED · VERIFIED ·
+OWNER-ACCEPTED · BLOCKED, plus NOT VERIFIED · NOT_TESTED · PRELIMINARY · MEASURED.
+
+**Evidence convention:** one file per gate at `evidence/<phase>-<gate>.md`, each carrying the label of what
+it is. A green gate is never visual acceptance, and no claim is written stronger than its evidence.
+
+---
+
+## Gates
+
+| # | phase | exit gate | status | evidence |
+|---|---|---|---|---|
+| 1 | Baseline | the planning corpus is committed and every gate has a place to put its evidence | **MET** | commit `098e292`, 138 files, working tree clean |
+| 2 | Model server | a client killed and restarted mid-session loses no receipt, and the warm slot is either restored or its loss reported | NOT STARTED | — |
+| 3 | Harness Sync | an unknown model is never served silently; a tampered dossier is refused; the adapter's behaviour demonstrably changes when the dossier changes | NOT STARTED | — |
+| 4 | Harness core | a mission resumes with zero lost receipts, and an approval executes at most once per durable record **across processes**, proven by a test that drives the real endpoint | NOT STARTED | — |
+| 4a | Context engine | two-stage loss-aware compaction: tool outputs past 256 KiB archived behind a one-line path receipt, protecting the latest 5 tool rounds, every error result and control states, with no model call and no prefix change; then a quarter of the window reserved for output and a checkpoint at 95% of what remains | NOT STARTED | — |
+| 4b | Context engine | a context-window default that is not the maximum, with the rot threshold stated | NOT STARTED | — |
+| 4c | Context engine | a single-turn output ceiling that counts thinking, and a receipt that shows reasoning volume | NOT STARTED | — |
+| 4d | Context engine | Advisor: a second model reviews the whole conversation before acting, when stuck, before changing approach, and when the work is believed done, with its own effort and context, without switching the main model | NOT STARTED | — |
+| 4e | Context engine | Steer versus Queue, Side Chat, manual Compact, and Fork session | NOT STARTED | — |
+| 5 | Memory, identity, skills | one identity across a model switch, shown in a transcript | NOT STARTED | — |
+| 6 | Cloud | each provider emits the same evidence schema as a local turn in the same UI, and no key value is ever read or logged — the second half is a test | NOT STARTED | — |
+| 7 | Client | rendered images compared by eye against `references/ui-benchmark-face.png`, with per-region drift measured and reported | NOT STARTED | — |
+| 8 | Environment | a sandboxed action provably has no outside effect, and the proof says exactly what it covers | NOT STARTED | — |
+| 9 | LIVE | a spoken answer with no network call, every stage timing emitted per turn, and voice refuses to start if any stage cannot run locally | NOT STARTED | — |
+| 10 | Integration and record | a clean install from the artifact passes, keyed to the artifact hash, and the record states what is implemented, tested, verified and not verified | NOT STARTED | — |
+
+## Machine budget at the start — MEASURED 2026-12-08
+
+```
+RAM total GB: 15.92
+RAM free GB: 5.55
+GPU: NVIDIA GeForce GTX 1060, 6144 MiB, 714 MiB, 5318 MiB
+C: 6.97 GB free of 118.1 GB
+E: 87.05 GB free of 818.5 GB
+L: 20.2 GB free of 113.01 GB
+node: v26.4.0
+measured at: 2026-12-08 07:02
+```
+
+This is the baseline every later measurement is read against. It is not a claim about what the platform
+needs; it is what the box had when the work started.
+
+## Open items carried into the build
+
+- **The full suite shows 1199 tests, 1107 pass, 86 fail**, and the harness core is clean in it. The 86 are
+  unclassified, and two confounds are known: the resident engine is not running, and the run's working
+  directory was not the project root because the safety policy blocked the change twice. Gate 4 cannot
+  close until they are separated.
+- **M4 has no published licence text.** The precedent is the M3.1-Flash Community License, read in full on
+  2026-12-08. The licence gate in the goal applies before any redistribution, embedding or packaging.
