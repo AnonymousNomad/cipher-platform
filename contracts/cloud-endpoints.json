@@ -1,0 +1,76 @@
+{
+  "contract": "cipher-cloud-endpoints",
+  "version": 2,
+  "written": "2026-12-08",
+  "reconciled_with": "E:\\pc-manager\\src\\cloud\\providers.mjs",
+  "credential_policy": "Variable names only. No key value is ever read into a file, logged, printed, hashed or stored by this repository.",
+  "slot_state": "Every slot in the product is OFF by default and needs a spend ceiling before a single call may be made. That is the owner's setting; this contract does not change it.",
+  "model_discovery": "NVIDIA and AMD model identifiers are discovered at runtime from the provider model list. MiniMax identifiers are official and may be named.",
+  "routing_rule": "A model entry names its provider and its wire protocol explicitly. The platform never silently falls back from one provider to another.",
+  "providers": [
+    {
+      "id": "minimax",
+      "product_slot": "minimax",
+      "label": "MiniMax platform",
+      "protocol": "openai-chat-completions",
+      "base_url": "https://api.minimax.io/v1",
+      "base_url_env": "CIPHER_CLOUD_MINIMAX_BASE_URL",
+      "models_path": "/models",
+      "chat_path": "/chat/completions",
+      "auth": { "scheme": "bearer", "header": "Authorization", "credential_variable": "CIPHER_CLOUD_MINIMAX_KEY" },
+      "models": ["MiniMax-M4", "MiniMax-M3.1-Flash", "MiniMax-M3"],
+      "provenance": { "base_url": "OFFICIAL", "source": "https://platform.minimax.io/docs/guides/quickstart-preparation", "checked": "2026-12-08" },
+      "reasoning": { "field": "reasoning_content", "depth_parameter": "reasoning_effort", "depth_values": ["low", "medium", "high", "xhigh", "max"], "split_parameter": "reasoning_split", "default_depth": "max" },
+      "notes": [
+        "The product already reaches MiniMax over the OpenAI-compatible base. This contract keeps that, so all three providers share one wire protocol.",
+        "Thinking is returned on this surface too, as reasoning_content, and streams as delta.reasoning_content. reasoning_split=true separates it; M4 and M3.1-Flash cannot set it to false.",
+        "M4 and M3.1-Flash always think; thinking disabled returns 400. M3 skips thinking when disabled (OFFICIAL).",
+        "temperature is fixed at 1 and top_p at 0.95; any value passed has no effect. A receipt must record that sampling was not honoured.",
+        "max_completion_tokens is the field for new integrations; max_tokens is legacy and counts thinking tokens, so too small a value yields finish_reason length with empty content.",
+        "In multi-turn tool conversations the complete response_message must be appended, including tool_calls and the reasoning_content that M4 and M3.1-Flash return separately.",
+        "Two key kinds exist and are not interchangeable: a pay-as-you-go API Key, and an M Plan Subscription Key. The product slot assumes an M Plan key.",
+        "Published LLM rate limit is 200 RPM and 10,000,000 TPM. The account's own limit may differ."
+      ]
+    },
+    {
+      "id": "nvidia",
+      "product_slot": "nvidia",
+      "label": "NVIDIA NIM",
+      "protocol": "openai-chat-completions",
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "base_url_env": "CIPHER_CLOUD_NVIDIA_BASE_URL",
+      "models_path": "/models",
+      "chat_path": "/chat/completions",
+      "auth": { "scheme": "bearer", "header": "Authorization", "credential_variable": "CIPHER_CLOUD_NVIDIA_KEY" },
+      "provenance": { "base_url": "OFFICIAL", "source": "https://build.nvidia.com/llms.txt", "checked": "2026-12-08" },
+      "notes": [
+        "Every NIM endpoint at this base implements the OpenAI Chat Completions API (OFFICIAL).",
+        "NVIDIA states all models offer a free trial tier with no credit card required (OFFICIAL).",
+        "MEASURED on this machine 2026-12-08: the model list answers WITHOUT a key, HTTP 200, 32 models. Discovery works before any credential exists.",
+        "The product slot records about 40 requests per minute; that figure is SECONDARY and phase 7's entry gate says to re-read the official terms.",
+        "The service is not offered in countries under US embargo (SECONDARY)."
+      ]
+    },
+    {
+      "id": "amd",
+      "product_slot": "amd-token-plan",
+      "label": "AMD Token Lab",
+      "protocol": "openai-chat-completions",
+      "base_url": "https://api.tokenlab.amd.com/v1",
+      "base_url_env": "CIPHER_CLOUD_AMD_PLAN_BASE_URL",
+      "models_path": "/models",
+      "chat_path": "/chat/completions",
+      "auth": { "scheme": "bearer", "header": "Authorization", "credential_variable": "CIPHER_CLOUD_AMD_PLAN_KEY" },
+      "second_slot": { "product_slot": "amd-token-plan2", "base_url_env": "CIPHER_CLOUD_AMD_PLAN2_BASE_URL", "credential_variable": "CIPHER_CLOUD_AMD_PLAN2_KEY" },
+      "provenance": { "base_url": "SECONDARY-CORROBORATED, NOT AMD-OFFICIAL", "checked": "2026-12-08" },
+      "notes": [
+        "AMD's own AI Developer Program page confirms Token Lab exists and is instant API access for members (OFFICIAL).",
+        "AMD's Token Lab page sits behind an AMD account sign-in, so the base URL could not be read from AMD (OPENED, sign-in wall).",
+        "The base URL is reported identically by several independent third parties. That is corroboration, not confirmation.",
+        "The definitive check is one authenticated GET /models, which scripts/verify-cloud-endpoints.ps1 -Probe performs.",
+        "The product slot records 5 complimentary points with 30-day validity; a third-party index records 10 points, 30 days, extendable once by 15 days. They disagree and neither is AMD-official.",
+        "Third-party model lists also disagree (seven models in two sources, six in another). Discover the list at runtime."
+      ]
+    }
+  ]
+}

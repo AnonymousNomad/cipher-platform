@@ -1,0 +1,1369 @@
+[
+  {
+    "id": "HauhauCS/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-MTP",
+    "downloads": 483566,
+    "created": "2026-06-24T23:43:40Z",
+    "license": "gemma",
+    "base_model": "google/gemma-4-26B-A4B-it",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+        "b": 16796015520,
+        "gib": 15.643
+      },
+      {
+        "p": "mmproj-Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf",
+        "b": 1194827776,
+        "gib": 1.113
+      },
+      {
+        "p": "mtp-gemma-4-26B-A4B-it.gguf",
+        "b": 251937728,
+        "gib": 0.235
+      }
+    ],
+    "smallest_weight_gib": 15.643,
+    "weight_file_count": 1,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 30,
+      "hidden": 2816,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 256,
+      "num_experts": 128,
+      "experts_per_tok": null,
+      "moe_inter": 704,
+      "sliding_window": 1024,
+      "hybrid": true,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "HauhauCS/Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced",
+    "downloads": 115404,
+    "created": "2026-05-14T16:24:48Z",
+    "license": "apache-2.0",
+    "base_model": "google/gemma-4-26B-A4B-it",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-IQ2_M.gguf",
+        "b": 10377715552,
+        "gib": 9.665
+      },
+      {
+        "p": "Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-IQ3_M.gguf",
+        "b": 12392563552,
+        "gib": 11.541
+      },
+      {
+        "p": "Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-IQ4_XS.gguf",
+        "b": 13917726048,
+        "gib": 12.962
+      },
+      {
+        "p": "Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-Q2_K_P.gguf",
+        "b": 10696723296,
+        "gib": 9.962
+      },
+      {
+        "p": "Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-Q3_K_M.gguf",
+        "b": 13286733664,
+        "gib": 12.374
+      },
+      {
+        "p": "Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-Q3_K_P.gguf",
+        "b": 13405785696,
+        "gib": 12.485
+      },
+      {
+        "p": "Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+        "b": 16796015968,
+        "gib": 15.643
+      },
+      {
+        "p": "Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-Q4_K_P.gguf",
+        "b": 16916915296,
+        "gib": 15.755
+      },
+      {
+        "p": "Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-Q5_K_M.gguf",
+        "b": 19132890464,
+        "gib": 17.819
+      },
+      {
+        "p": "Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-Q5_K_P.gguf",
+        "b": 19317146976,
+        "gib": 17.99
+      },
+      {
+        "p": "Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-Q6_K_P.gguf",
+        "b": 22758955104,
+        "gib": 21.196
+      },
+      {
+        "p": "Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-Q8_K_P.gguf",
+        "b": 27275669856,
+        "gib": 25.402
+      },
+      {
+        "p": "mmproj-Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-f16.gguf",
+        "b": 1193058368,
+        "gib": 1.111
+      }
+    ],
+    "smallest_weight_gib": 9.665,
+    "weight_file_count": 12,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 30,
+      "hidden": 2816,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 256,
+      "num_experts": 128,
+      "experts_per_tok": null,
+      "moe_inter": 704,
+      "sliding_window": 1024,
+      "hybrid": true,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic-GGUF",
+    "downloads": 164134,
+    "created": "2026-04-07T01:38:53Z",
+    "license": "apache-2.0",
+    "base_model": "llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "gemma-4-26B-A4B-it-mmproj-BF16.gguf",
+        "b": 1194828000,
+        "gib": 1.113
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic-BF16.gguf",
+        "b": 50505134624,
+        "gib": 47.037
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_L.gguf",
+        "b": 13824487456,
+        "gib": 12.875
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf",
+        "b": 13286732832,
+        "gib": 12.374
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "b": 16796015136,
+        "gib": 15.643
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q4_K_S.gguf",
+        "b": 15464824352,
+        "gib": 14.403
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q5_K_M.gguf",
+        "b": 19132889632,
+        "gib": 17.819
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q5_K_S.gguf",
+        "b": 17986732576,
+        "gib": 16.751
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q6_K.gguf",
+        "b": 22638398496,
+        "gib": 21.084
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q8_0.gguf",
+        "b": 26859858464,
+        "gib": 25.015
+      }
+    ],
+    "smallest_weight_gib": 12.374,
+    "weight_file_count": 9,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 30,
+      "hidden": 2816,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 256,
+      "num_experts": 128,
+      "experts_per_tok": null,
+      "moe_inter": 704,
+      "sliding_window": 1024,
+      "hybrid": true,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "mradermacher/gemma-4-26B-A4B-it-ultra-uncensored-heretic-i1-GGUF",
+    "downloads": 91931,
+    "created": "2026-04-13T07:03:57Z",
+    "license": "apache-2.0",
+    "base_model": "llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ1_M.gguf",
+        "b": 8668653088,
+        "gib": 8.073
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ1_S.gguf",
+        "b": 8290267168,
+        "gib": 7.721
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ2_M.gguf",
+        "b": 10377711648,
+        "gib": 9.665
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ2_S.gguf",
+        "b": 9873197088,
+        "gib": 9.195
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ2_XS.gguf",
+        "b": 9816426528,
+        "gib": 9.142
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ2_XXS.gguf",
+        "b": 9299296288,
+        "gib": 8.661
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ3_M.gguf",
+        "b": 12392559648,
+        "gib": 11.541
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ3_S.gguf",
+        "b": 12222405664,
+        "gib": 11.383
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ3_XS.gguf",
+        "b": 11636063776,
+        "gib": 10.837
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ3_XXS.gguf",
+        "b": 11325689888,
+        "gib": 10.548
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-IQ4_XS.gguf",
+        "b": 13917722144,
+        "gib": 12.962
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-Q2_K.gguf",
+        "b": 10582733344,
+        "gib": 9.856
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-Q2_K_S.gguf",
+        "b": 10624477728,
+        "gib": 9.895
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-Q3_K_L.gguf",
+        "b": 13824484384,
+        "gib": 12.875
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-Q3_K_M.gguf",
+        "b": 13286729760,
+        "gib": 12.374
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-Q3_K_S.gguf",
+        "b": 12222405664,
+        "gib": 11.383
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-Q4_0.gguf",
+        "b": 14488052256,
+        "gib": 13.493
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-Q4_1.gguf",
+        "b": 15969572384,
+        "gib": 14.873
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-Q4_K_M.gguf",
+        "b": 16796012064,
+        "gib": 15.643
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-Q4_K_S.gguf",
+        "b": 15464821280,
+        "gib": 14.403
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-Q5_K_M.gguf",
+        "b": 19132886560,
+        "gib": 17.819
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-Q5_K_S.gguf",
+        "b": 17986729504,
+        "gib": 16.751
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.i1-Q6_K.gguf",
+        "b": 22638395424,
+        "gib": 21.084
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-ultra-uncensored-heretic.imatrix.gguf",
+        "b": 56941536,
+        "gib": 0.053
+      }
+    ],
+    "smallest_weight_gib": 7.721,
+    "weight_file_count": 23,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 30,
+      "hidden": 2816,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 256,
+      "num_experts": 128,
+      "experts_per_tok": null,
+      "moe_inter": 704,
+      "sliding_window": 1024,
+      "hybrid": true,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "huihui-ai/Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-GGUF",
+    "downloads": 70335,
+    "created": "2026-06-11T12:26:01Z",
+    "license": "apache-2.0",
+    "base_model": "google/gemma-4-26B-A4B-it-qat-q4_0-unquantized",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-Q4_K.gguf",
+        "b": 16796015648,
+        "gib": 15.643
+      },
+      {
+        "p": "Huihui-gemma-4-26B-A4B-it-qat-q4_0-unquantized-abliterated-bf16.gguf",
+        "b": 50505135136,
+        "gib": 47.037
+      },
+      {
+        "p": "mmproj-model-bf16.gguf",
+        "b": 1194827872,
+        "gib": 1.113
+      },
+      {
+        "p": "mtp-ggml-model-bf16.gguf",
+        "b": 855246336,
+        "gib": 0.797
+      }
+    ],
+    "smallest_weight_gib": 15.643,
+    "weight_file_count": 2,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 30,
+      "hidden": 2816,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 256,
+      "num_experts": 128,
+      "experts_per_tok": null,
+      "moe_inter": 704,
+      "sliding_window": 1024,
+      "hybrid": true,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "groxaxo/Huihui-gemma-4-26B-A4B-it-abliterated-GGUF",
+    "downloads": 56591,
+    "created": "2026-04-11T09:47:56Z",
+    "license": "",
+    "base_model": "huihui-ai/Huihui-gemma-4-26B-A4B-it-abliterated",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "gemma-4-26B-A4B-it-UD-IQ2_M.gguf",
+        "b": 9974938560,
+        "gib": 9.29
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-IQ2_XXS.gguf",
+        "b": 9882663872,
+        "gib": 9.204
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-IQ3_S.gguf",
+        "b": 11219402176,
+        "gib": 10.449
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-IQ3_XXS.gguf",
+        "b": 11219402176,
+        "gib": 10.449
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-IQ4_NL.gguf",
+        "b": 13418748864,
+        "gib": 12.497
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-IQ4_XS.gguf",
+        "b": 13418748864,
+        "gib": 12.497
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q2_K_XL.gguf",
+        "b": 10545958592,
+        "gib": 9.822
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q3_K_M.gguf",
+        "b": 12526279616,
+        "gib": 11.666
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q3_K_S.gguf",
+        "b": 12526279616,
+        "gib": 11.666
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q3_K_XL.gguf",
+        "b": 12875553728,
+        "gib": 11.991
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+        "b": 16868236224,
+        "gib": 15.71
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q4_K_S.gguf",
+        "b": 16392444864,
+        "gib": 15.267
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
+        "b": 17090272192,
+        "gib": 15.917
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q5_K_M.gguf",
+        "b": 21150358464,
+        "gib": 19.698
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q5_K_S.gguf",
+        "b": 18771401664,
+        "gib": 17.482
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q5_K_XL.gguf",
+        "b": 21217762240,
+        "gib": 19.761
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q6_K.gguf",
+        "b": 22903600064,
+        "gib": 21.331
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q6_K_XL.gguf",
+        "b": 23295384512,
+        "gib": 21.696
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q8_K_XL.gguf",
+        "b": 27866180544,
+        "gib": 25.952
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 1194828384,
+        "gib": 1.113
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 1193058912,
+        "gib": 1.111
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 2291200608,
+        "gib": 2.134
+      }
+    ],
+    "smallest_weight_gib": 9.204,
+    "weight_file_count": 19,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 30,
+      "hidden": 2816,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 256,
+      "num_experts": 128,
+      "experts_per_tok": null,
+      "moe_inter": 704,
+      "sliding_window": 1024,
+      "hybrid": true,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "mradermacher/gemma-4-26b-a4b-heretic-GGUF",
+    "downloads": 55097,
+    "created": "2026-04-24T10:26:02Z",
+    "license": "apache-2.0",
+    "base_model": "wraith-painter/gemma-4-26b-a4b-heretic",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Gemma-4-26B-A4B-Heretic.IQ4_XS.gguf",
+        "b": 14063811168,
+        "gib": 13.098
+      },
+      {
+        "p": "Gemma-4-26B-A4B-Heretic.Q2_K.gguf",
+        "b": 10582739552,
+        "gib": 9.856
+      },
+      {
+        "p": "Gemma-4-26B-A4B-Heretic.Q3_K_L.gguf",
+        "b": 13824490592,
+        "gib": 12.875
+      },
+      {
+        "p": "Gemma-4-26B-A4B-Heretic.Q3_K_M.gguf",
+        "b": 13286735968,
+        "gib": 12.374
+      },
+      {
+        "p": "Gemma-4-26B-A4B-Heretic.Q3_K_S.gguf",
+        "b": 12222411872,
+        "gib": 11.383
+      },
+      {
+        "p": "Gemma-4-26B-A4B-Heretic.Q4_K_M.gguf",
+        "b": 16796018272,
+        "gib": 15.643
+      },
+      {
+        "p": "Gemma-4-26B-A4B-Heretic.Q4_K_S.gguf",
+        "b": 15464827488,
+        "gib": 14.403
+      },
+      {
+        "p": "Gemma-4-26B-A4B-Heretic.Q5_K_M.gguf",
+        "b": 19132892768,
+        "gib": 17.819
+      },
+      {
+        "p": "Gemma-4-26B-A4B-Heretic.Q5_K_S.gguf",
+        "b": 17986735712,
+        "gib": 16.751
+      },
+      {
+        "p": "Gemma-4-26B-A4B-Heretic.Q6_K.gguf",
+        "b": 22638401632,
+        "gib": 21.084
+      },
+      {
+        "p": "Gemma-4-26B-A4B-Heretic.Q8_0.gguf",
+        "b": 26859861600,
+        "gib": 25.015
+      },
+      {
+        "p": "Gemma-4-26B-A4B-Heretic.mmproj-Q8_0.gguf",
+        "b": 806408480,
+        "gib": 0.751
+      },
+      {
+        "p": "Gemma-4-26B-A4B-Heretic.mmproj-f16.gguf",
+        "b": 1193058848,
+        "gib": 1.111
+      },
+      {
+        "p": "gemma-4-26b-a4b-heretic.IQ4_XS.gguf",
+        "b": 14063809152,
+        "gib": 13.098
+      },
+      {
+        "p": "gemma-4-26b-a4b-heretic.Q2_K.gguf",
+        "b": 10582737536,
+        "gib": 9.856
+      },
+      {
+        "p": "gemma-4-26b-a4b-heretic.Q3_K_L.gguf",
+        "b": 13824488576,
+        "gib": 12.875
+      },
+      {
+        "p": "gemma-4-26b-a4b-heretic.Q3_K_M.gguf",
+        "b": 13286733952,
+        "gib": 12.374
+      },
+      {
+        "p": "gemma-4-26b-a4b-heretic.Q3_K_S.gguf",
+        "b": 12222409856,
+        "gib": 11.383
+      },
+      {
+        "p": "gemma-4-26b-a4b-heretic.Q4_K_M.gguf",
+        "b": 16796016256,
+        "gib": 15.643
+      },
+      {
+        "p": "gemma-4-26b-a4b-heretic.Q4_K_S.gguf",
+        "b": 15464825472,
+        "gib": 14.403
+      },
+      {
+        "p": "gemma-4-26b-a4b-heretic.Q5_K_M.gguf",
+        "b": 19132890752,
+        "gib": 17.819
+      },
+      {
+        "p": "gemma-4-26b-a4b-heretic.Q5_K_S.gguf",
+        "b": 17986733696,
+        "gib": 16.751
+      },
+      {
+        "p": "gemma-4-26b-a4b-heretic.Q6_K.gguf",
+        "b": 22638399616,
+        "gib": 21.084
+      },
+      {
+        "p": "gemma-4-26b-a4b-heretic.Q8_0.gguf",
+        "b": 26859859584,
+        "gib": 25.015
+      }
+    ],
+    "smallest_weight_gib": 9.856,
+    "weight_file_count": 22,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 30,
+      "hidden": 2816,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 256,
+      "num_experts": 128,
+      "experts_per_tok": null,
+      "moe_inter": 704,
+      "sliding_window": 1024,
+      "hybrid": true,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+    "downloads": 405377,
+    "created": "2026-05-01T04:26:14Z",
+    "license": "apache-2.0",
+    "base_model": "google/gemma-4-26B-A4B-it-qat-q4_0-unquantized",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "gemma-4-26B-it-mmproj.gguf",
+        "b": 1194828160,
+        "gib": 1.113
+      },
+      {
+        "p": "gemma-4-26B_q4_0-it.gguf",
+        "b": 14439363584,
+        "gib": 13.448
+      }
+    ],
+    "smallest_weight_gib": 13.448,
+    "weight_file_count": 1,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 30,
+      "hidden": 2816,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 256,
+      "num_experts": 128,
+      "experts_per_tok": null,
+      "moe_inter": 704,
+      "sliding_window": 1024,
+      "hybrid": true,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "unsloth/gemma-4-26B-A4B-it-qat-GGUF",
+    "downloads": 243808,
+    "created": "2026-06-05T10:35:42Z",
+    "license": "apache-2.0",
+    "base_model": "google/gemma-4-26B-A4B-it-qat-q4_0-unquantized",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "MTP/mtp-gemma-4-26B-A4B-it-BF16.gguf",
+        "b": 855247360,
+        "gib": 0.797
+      },
+      {
+        "p": "MTP/mtp-gemma-4-26B-A4B-it-F16.gguf",
+        "b": 855247360,
+        "gib": 0.797
+      },
+      {
+        "p": "MTP/mtp-gemma-4-26B-A4B-it-Q4_0.gguf",
+        "b": 251939328,
+        "gib": 0.235
+      },
+      {
+        "p": "MTP/mtp-gemma-4-26B-A4B-it-Q8_0.gguf",
+        "b": 461785600,
+        "gib": 0.43
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf",
+        "b": 14249047104,
+        "gib": 13.27
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 1194828256,
+        "gib": 1.113
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 1193058784,
+        "gib": 1.111
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 2291200480,
+        "gib": 2.134
+      },
+      {
+        "p": "mtp-gemma-4-26B-A4B-it.gguf",
+        "b": 251939328,
+        "gib": 0.235
+      }
+    ],
+    "smallest_weight_gib": 13.27,
+    "weight_file_count": 1,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 30,
+      "hidden": 2816,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 256,
+      "num_experts": 128,
+      "experts_per_tok": null,
+      "moe_inter": 704,
+      "sliding_window": 1024,
+      "hybrid": true,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "unsloth/gemma-4-31B-it-GGUF",
+    "downloads": 563559,
+    "created": "2026-04-01T14:40:18Z",
+    "license": "apache-2.0",
+    "base_model": "google/gemma-4-31B-it",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "BF16/gemma-4-31B-it-BF16-00001-of-00002.gguf",
+        "b": 49950156960,
+        "gib": 46.52
+      },
+      {
+        "p": "BF16/gemma-4-31B-it-BF16-00002-of-00002.gguf",
+        "b": 11463033568,
+        "gib": 10.676
+      },
+      {
+        "p": "MTP/mtp-gemma-4-31B-it-BF16.gguf",
+        "b": 954843264,
+        "gib": 0.889
+      },
+      {
+        "p": "MTP/mtp-gemma-4-31B-it-F16.gguf",
+        "b": 954843264,
+        "gib": 0.889
+      },
+      {
+        "p": "MTP/mtp-gemma-4-31B-it-Q8_0.gguf",
+        "b": 514687104,
+        "gib": 0.479
+      },
+      {
+        "p": "gemma-4-31B-it-IQ4_NL.gguf",
+        "b": 17287670720,
+        "gib": 16.1
+      },
+      {
+        "p": "gemma-4-31B-it-IQ4_XS.gguf",
+        "b": 16372460480,
+        "gib": 15.248
+      },
+      {
+        "p": "gemma-4-31B-it-Q3_K_M.gguf",
+        "b": 14736608192,
+        "gib": 13.725
+      },
+      {
+        "p": "gemma-4-31B-it-Q3_K_S.gguf",
+        "b": 13210856384,
+        "gib": 12.304
+      },
+      {
+        "p": "gemma-4-31B-it-Q4_0.gguf",
+        "b": 17338248128,
+        "gib": 16.148
+      },
+      {
+        "p": "gemma-4-31B-it-Q4_1.gguf",
+        "b": 19118091200,
+        "gib": 17.805
+      },
+      {
+        "p": "gemma-4-31B-it-Q4_K_M.gguf",
+        "b": 18323733440,
+        "gib": 17.065
+      },
+      {
+        "p": "gemma-4-31B-it-Q4_K_S.gguf",
+        "b": 17399835584,
+        "gib": 16.205
+      },
+      {
+        "p": "gemma-4-31B-it-Q5_K_M.gguf",
+        "b": 21658401728,
+        "gib": 20.171
+      },
+      {
+        "p": "gemma-4-31B-it-Q5_K_S.gguf",
+        "b": 21124672448,
+        "gib": 19.674
+      },
+      {
+        "p": "gemma-4-31B-it-Q6_K.gguf",
+        "b": 25201486784,
+        "gib": 23.471
+      },
+      {
+        "p": "gemma-4-31B-it-Q8_0.gguf",
+        "b": 32635677632,
+        "gib": 30.394
+      },
+      {
+        "p": "gemma-4-31B-it-UD-IQ2_M.gguf",
+        "b": 10752820160,
+        "gib": 10.014
+      },
+      {
+        "p": "gemma-4-31B-it-UD-IQ2_XXS.gguf",
+        "b": 8534295488,
+        "gib": 7.948
+      },
+      {
+        "p": "gemma-4-31B-it-UD-IQ3_XXS.gguf",
+        "b": 11837782976,
+        "gib": 11.025
+      },
+      {
+        "p": "gemma-4-31B-it-UD-Q2_K_XL.gguf",
+        "b": 11774991296,
+        "gib": 10.966
+      },
+      {
+        "p": "gemma-4-31B-it-UD-Q3_K_XL.gguf",
+        "b": 15380222912,
+        "gib": 14.324
+      },
+      {
+        "p": "gemma-4-31B-it-UD-Q4_K_XL.gguf",
+        "b": 18822970304,
+        "gib": 17.53
+      },
+      {
+        "p": "gemma-4-31B-it-UD-Q5_K_XL.gguf",
+        "b": 21890429888,
+        "gib": 20.387
+      },
+      {
+        "p": "gemma-4-31B-it-UD-Q6_K_XL.gguf",
+        "b": 27521338304,
+        "gib": 25.631
+      },
+      {
+        "p": "gemma-4-31B-it-UD-Q8_K_XL.gguf",
+        "b": 35020041152,
+        "gib": 32.615
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 1200726496,
+        "gib": 1.118
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 1198957024,
+        "gib": 1.117
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 2302996960,
+        "gib": 2.145
+      },
+      {
+        "p": "mtp-gemma-4-31B-it.gguf",
+        "b": 514687104,
+        "gib": 0.479
+      }
+    ],
+    "smallest_weight_gib": 7.948,
+    "weight_file_count": 23,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 60,
+      "hidden": 5376,
+      "heads": 32,
+      "kv_heads": 16,
+      "head_dim": 256,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": 1024,
+      "hybrid": true,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "mradermacher/gemma-4-31B-it-ARA-heretic-GGUF",
+    "downloads": 344252,
+    "created": "2026-11-07T05:50:30Z",
+    "license": "apache-2.0",
+    "base_model": "richardyoung/gemma-4-31B-it-ARA-heretic",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "gemma-4-31B-it-ARA-heretic.IQ4_XS.gguf",
+        "b": 16862235552,
+        "gib": 15.704
+      },
+      {
+        "p": "gemma-4-31B-it-ARA-heretic.Q2_K.gguf",
+        "b": 11916315552,
+        "gib": 11.098
+      },
+      {
+        "p": "gemma-4-31B-it-ARA-heretic.Q3_K_L.gguf",
+        "b": 16628272032,
+        "gib": 15.486
+      },
+      {
+        "p": "gemma-4-31B-it-ARA-heretic.Q3_K_M.gguf",
+        "b": 15287110560,
+        "gib": 14.237
+      },
+      {
+        "p": "gemma-4-31B-it-ARA-heretic.Q3_K_S.gguf",
+        "b": 13761358752,
+        "gib": 12.816
+      },
+      {
+        "p": "gemma-4-31B-it-ARA-heretic.Q4_K_M.gguf",
+        "b": 18687064992,
+        "gib": 17.404
+      },
+      {
+        "p": "gemma-4-31B-it-ARA-heretic.Q4_K_S.gguf",
+        "b": 17763167136,
+        "gib": 16.543
+      },
+      {
+        "p": "gemma-4-31B-it-ARA-heretic.Q5_K_M.gguf",
+        "b": 21845572512,
+        "gib": 20.345
+      },
+      {
+        "p": "gemma-4-31B-it-ARA-heretic.Q5_K_S.gguf",
+        "b": 21311843232,
+        "gib": 19.848
+      },
+      {
+        "p": "gemma-4-31B-it-ARA-heretic.Q6_K.gguf",
+        "b": 25201486752,
+        "gib": 23.471
+      },
+      {
+        "p": "gemma-4-31B-it-ARA-heretic.Q8_0.gguf",
+        "b": 32635677600,
+        "gib": 30.394
+      },
+      {
+        "p": "gemma-4-31B-it-ARA-heretic.mmproj-Q8_0.gguf",
+        "b": 809541984,
+        "gib": 0.754
+      },
+      {
+        "p": "gemma-4-31B-it-ARA-heretic.mmproj-f16.gguf",
+        "b": 1198957152,
+        "gib": 1.117
+      }
+    ],
+    "smallest_weight_gib": 11.098,
+    "weight_file_count": 11,
+    "cfg_err": "Response status code does not indicate success: 401 (Unauthorized)."
+  },
+  {
+    "id": "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-GGUF",
+    "downloads": 73940,
+    "created": "2026-10-21T13:02:18Z",
+    "license": "other",
+    "base_model": "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+    "gguf_arch": "dflash",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-DFlash2-BF16.gguf",
+        "b": 1149497536,
+        "gib": 1.071
+      },
+      {
+        "p": "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-Encoder-F16.gguf",
+        "b": 1670410080,
+        "gib": 1.556
+      },
+      {
+        "p": "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-IQ4_NL.gguf",
+        "b": 20352805856,
+        "gib": 18.955
+      },
+      {
+        "p": "NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-NVFP4.gguf",
+        "b": 22765076480,
+        "gib": 21.202
+      }
+    ],
+    "smallest_weight_gib": 1.071,
+    "weight_file_count": 4,
+    "cfg": {
+      "model_type": "nemo_speechlm",
+      "layers": null,
+      "hidden": 2688,
+      "heads": 32,
+      "kv_heads": 2,
+      "head_dim": 128,
+      "num_experts": null,
+      "experts_per_tok": 6,
+      "moe_inter": 1856,
+      "sliding_window": null,
+      "hybrid": false,
+      "vocab": 131072
+    }
+  },
+  {
+    "id": "farbodtavakkoli/OTel-2.0-Decision-26B-A4B-4bit",
+    "downloads": 1279830,
+    "created": "2026-10-06T17:58:50Z",
+    "license": "apache-2.0",
+    "base_model": "google/gemma-4-26B-A4B-it",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "gguf/OTel-2.0-Decision-26B-A4B-Q4_K_M.gguf",
+        "b": 16796017312,
+        "gib": 15.643
+      },
+      {
+        "p": "gguf/OTel-2.0-Decision-26B-A4B-Q4_K_M_systemone.gguf",
+        "b": 16796018688,
+        "gib": 15.643
+      },
+      {
+        "p": "gguf/OTel-2.0-Decision-26B-A4B-Q8_0.gguf",
+        "b": 26859860640,
+        "gib": 25.015
+      },
+      {
+        "p": "gguf/OTel-2.0-Decision-26B-A4B-Q8_0_systemone.gguf",
+        "b": 26859862016,
+        "gib": 25.015
+      }
+    ],
+    "smallest_weight_gib": 15.643,
+    "weight_file_count": 4,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 30,
+      "hidden": 2816,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 256,
+      "num_experts": 128,
+      "experts_per_tok": null,
+      "moe_inter": 704,
+      "sliding_window": 1024,
+      "hybrid": true,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "ai-sage/GigaChat4-37B-A4B-GGUF",
+    "downloads": 97178,
+    "created": "2026-11-22T23:04:23Z",
+    "license": "other",
+    "base_model": "ai-sage/GigaChat4-37B-A4B-bf16",
+    "gguf_arch": "gigachat4",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": "GigaChat4-37B-A4B-Q4_K_M/GigaChat4-37B-A4B-Q4_K_M.gguf",
+        "b": 23253069824,
+        "gib": 21.656
+      },
+      {
+        "p": "GigaChat4-37B-A4B-Q6_K/GigaChat4-37B-A4B-Q6_K.gguf",
+        "b": 31483633664,
+        "gib": 29.321
+      },
+      {
+        "p": "GigaChat4-37B-A4B-Q8_0/GigaChat4-37B-A4B-Q8_0.gguf",
+        "b": 40737835008,
+        "gib": 37.94
+      },
+      {
+        "p": "GigaChat4-37B-A4B-bf16/GigaChat4-37B-A4B-bf16-00001-of-00002.gguf",
+        "b": 49859029536,
+        "gib": 46.435
+      },
+      {
+        "p": "GigaChat4-37B-A4B-bf16/GigaChat4-37B-A4B-bf16-00002-of-00002.gguf",
+        "b": 26722164384,
+        "gib": 24.887
+      }
+    ],
+    "smallest_weight_gib": 21.656,
+    "weight_file_count": 5,
+    "cfg": {
+      "model_type": "gigachat4",
+      "layers": 32,
+      "hidden": 2560,
+      "heads": 32,
+      "kv_heads": 32,
+      "head_dim": 64,
+      "num_experts": null,
+      "experts_per_tok": 8,
+      "moe_inter": 768,
+      "sliding_window": null,
+      "hybrid": true,
+      "vocab": 128256
+    }
+  },
+  {
+    "id": "unsloth/gemma-4-E4B-it-GGUF",
+    "downloads": 804261,
+    "created": "2026-04-01T14:42:04Z",
+    "license": "apache-2.0",
+    "base_model": "google/gemma-4-E4B-it",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": "MTP/mtp-gemma-4-E4B-it-BF16.gguf",
+        "b": 171766848,
+        "gib": 0.16
+      },
+      {
+        "p": "MTP/mtp-gemma-4-E4B-it-F16.gguf",
+        "b": 171766848,
+        "gib": 0.16
+      },
+      {
+        "p": "MTP/mtp-gemma-4-E4B-it-Q8_0.gguf",
+        "b": 98653248,
+        "gib": 0.092
+      },
+      {
+        "p": "gemma-4-E4B-it-BF16.gguf",
+        "b": 15053097856,
+        "gib": 14.019
+      },
+      {
+        "p": "gemma-4-E4B-it-IQ4_NL.gguf",
+        "b": 4835839104,
+        "gib": 4.504
+      },
+      {
+        "p": "gemma-4-E4B-it-IQ4_XS.gguf",
+        "b": 4715416704,
+        "gib": 4.392
+      },
+      {
+        "p": "gemma-4-E4B-it-Q3_K_M.gguf",
+        "b": 4058137728,
+        "gib": 3.779
+      },
+      {
+        "p": "gemma-4-E4B-it-Q3_K_S.gguf",
+        "b": 3862379648,
+        "gib": 3.597
+      },
+      {
+        "p": "gemma-4-E4B-it-Q4_0.gguf",
+        "b": 4836002944,
+        "gib": 4.504
+      },
+      {
+        "p": "gemma-4-E4B-it-Q4_1.gguf",
+        "b": 5074390144,
+        "gib": 4.726
+      },
+      {
+        "p": "gemma-4-E4B-it-Q4_K_M.gguf",
+        "b": 4977171584,
+        "gib": 4.635
+      },
+      {
+        "p": "gemma-4-E4B-it-Q4_K_S.gguf",
+        "b": 4844850304,
+        "gib": 4.512
+      },
+      {
+        "p": "gemma-4-E4B-it-Q5_K_M.gguf",
+        "b": 5481798784,
+        "gib": 5.105
+      },
+      {
+        "p": "gemma-4-E4B-it-Q5_K_S.gguf",
+        "b": 5404855424,
+        "gib": 5.034
+      },
+      {
+        "p": "gemma-4-E4B-it-Q6_K.gguf",
+        "b": 7074929792,
+        "gib": 6.589
+      },
+      {
+        "p": "gemma-4-E4B-it-Q8_0.gguf",
+        "b": 8192953472,
+        "gib": 7.63
+      },
+      {
+        "p": "gemma-4-E4B-it-UD-IQ2_M.gguf",
+        "b": 3545083008,
+        "gib": 3.302
+      },
+      {
+        "p": "gemma-4-E4B-it-UD-IQ3_XXS.gguf",
+        "b": 3717115008,
+        "gib": 3.462
+      },
+      {
+        "p": "gemma-4-E4B-it-UD-Q2_K_XL.gguf",
+        "b": 3757419648,
+        "gib": 3.499
+      },
+      {
+        "p": "gemma-4-E4B-it-UD-Q3_K_XL.gguf",
+        "b": 4588440704,
+        "gib": 4.273
+      },
+      {
+        "p": "gemma-4-E4B-it-UD-Q4_K_XL.gguf",
+        "b": 5126306944,
+        "gib": 4.774
+      },
+      {
+        "p": "gemma-4-E4B-it-UD-Q5_K_XL.gguf",
+        "b": 6656154752,
+        "gib": 6.199
+      },
+      {
+        "p": "gemma-4-E4B-it-UD-Q6_K_XL.gguf",
+        "b": 7457762432,
+        "gib": 6.946
+      },
+      {
+        "p": "gemma-4-E4B-it-UD-Q8_K_XL.gguf",
+        "b": 8711507072,
+        "gib": 8.113
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 991552320,
+        "gib": 0.923
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 990372672,
+        "gib": 0.922
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 1912464192,
+        "gib": 1.781
+      },
+      {
+        "p": "mtp-gemma-4-E4B-it.gguf",
+        "b": 98653248,
+        "gib": 0.092
+      }
+    ],
+    "smallest_weight_gib": 3.302,
+    "weight_file_count": 21,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 42,
+      "hidden": 2560,
+      "heads": 8,
+      "kv_heads": 2,
+      "head_dim": 256,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": 512,
+      "hybrid": true,
+      "vocab": 262144
+    }
+  }
+]

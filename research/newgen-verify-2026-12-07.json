@@ -1,0 +1,3424 @@
+[
+  {
+    "id": "unsloth/Qwen4-35B-A3B-GGUF",
+    "downloads": 14430809,
+    "likes": 2374,
+    "created": "2026-12-03T04:11:31Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "tags_sample": "gguf,unsloth,qwen,qwen4_moe,image-text-to-text,base_model:Qwen/Qwen4-35B-A3B,base_model:quantized:Qwen/Qwen4-35B-A3B,endpoints_compatible,region:us,conversational",
+    "gguf_arch": "qwen4exp",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": "BF16/Qwen4-35B-A3B-BF16-00001-of-00003.gguf",
+        "b": 36113704416,
+        "gib": 33.634
+      },
+      {
+        "p": "BF16/Qwen4-35B-A3B-BF16-00002-of-00003.gguf",
+        "b": 35736365888,
+        "gib": 33.282
+      },
+      {
+        "p": "BF16/Qwen4-35B-A3B-BF16-00003-of-00003.gguf",
+        "b": 40960917696,
+        "gib": 38.148
+      },
+      {
+        "p": "MTP/mtp-Qwen4-35B-A3B-BF16.gguf",
+        "b": 3763559936,
+        "gib": 3.505
+      },
+      {
+        "p": "MTP/mtp-Qwen4-35B-A3B-Q4_K.gguf",
+        "b": 1578429920,
+        "gib": 1.47
+      },
+      {
+        "p": "MTP/mtp-Qwen4-35B-A3B-Q5_K.gguf",
+        "b": 1685523936,
+        "gib": 1.57
+      },
+      {
+        "p": "MTP/mtp-Qwen4-35B-A3B-Q6_K.gguf",
+        "b": 1799311328,
+        "gib": 1.676
+      },
+      {
+        "p": "MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf",
+        "b": 2006805984,
+        "gib": 1.869
+      },
+      {
+        "p": "Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+        "b": 38232743776,
+        "gib": 35.607
+      },
+      {
+        "p": "Q8_0/Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
+        "b": 21760487616,
+        "gib": 20.266
+      },
+      {
+        "p": "UD-IQ1_M/Qwen4-35B-A3B-UD-IQ1_M-00001-of-00002.gguf",
+        "b": 10825818208,
+        "gib": 10.082
+      },
+      {
+        "p": "UD-IQ1_M/Qwen4-35B-A3B-UD-IQ1_M-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",
+        "b": 9752076384,
+        "gib": 9.082
+      },
+      {
+        "p": "UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00001-of-00002.gguf",
+        "b": 15092736096,
+        "gib": 14.056
+      },
+      {
+        "p": "UD-IQ2_M/Qwen4-35B-A3B-UD-IQ2_M-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-IQ2_S/Qwen4-35B-A3B-UD-IQ2_S-00001-of-00002.gguf",
+        "b": 14020075616,
+        "gib": 13.057
+      },
+      {
+        "p": "UD-IQ2_S/Qwen4-35B-A3B-UD-IQ2_S-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+        "b": 12954108000,
+        "gib": 12.064
+      },
+      {
+        "p": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+        "b": 11876524128,
+        "gib": 11.061
+      },
+      {
+        "p": "UD-IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00001-of-00002.gguf",
+        "b": 18288935008,
+        "gib": 17.033
+      },
+      {
+        "p": "UD-IQ3_S/Qwen4-35B-A3B-UD-IQ3_S-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+        "b": 17214963808,
+        "gib": 16.033
+      },
+      {
+        "p": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00001-of-00002.gguf",
+        "b": 21581766752,
+        "gib": 20.1
+      },
+      {
+        "p": "UD-IQ4_NL/Qwen4-35B-A3B-UD-IQ4_NL-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+        "b": 20516282464,
+        "gib": 19.107
+      },
+      {
+        "p": "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
+        "b": 16161538144,
+        "gib": 15.052
+      },
+      {
+        "p": "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+        "b": 19360743520,
+        "gib": 18.031
+      },
+      {
+        "p": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+        "b": 23664328800,
+        "gib": 22.039
+      },
+      {
+        "p": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-Q4_K_S/Qwen4-35B-A3B-UD-Q4_K_S-00001-of-00002.gguf",
+        "b": 22655508576,
+        "gib": 21.1
+      },
+      {
+        "p": "UD-Q4_K_S/Qwen4-35B-A3B-UD-Q4_K_S-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+        "b": 24719106144,
+        "gib": 23.021
+      },
+      {
+        "p": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+        "b": 11520258240,
+        "gib": 10.729
+      },
+      {
+        "p": "UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf",
+        "b": 27017822816,
+        "gib": 25.162
+      },
+      {
+        "p": "UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00002-of-00002.gguf",
+        "b": 15360344256,
+        "gib": 14.305
+      },
+      {
+        "p": "UD-Q5_K_S/Qwen4-35B-A3B-UD-Q5_K_S-00001-of-00002.gguf",
+        "b": 25898205792,
+        "gib": 24.12
+      },
+      {
+        "p": "UD-Q5_K_S/Qwen4-35B-A3B-UD-Q5_K_S-00002-of-00002.gguf",
+        "b": 15360344256,
+        "gib": 14.305
+      },
+      {
+        "p": "UD-Q5_K_XL/Qwen4-35B-A3B-UD-Q5_K_XL-00001-of-00002.gguf",
+        "b": 27838636640,
+        "gib": 25.927
+      },
+      {
+        "p": "UD-Q5_K_XL/Qwen4-35B-A3B-UD-Q5_K_XL-00002-of-00002.gguf",
+        "b": 15360344256,
+        "gib": 14.305
+      },
+      {
+        "p": "UD-Q6_K/Qwen4-35B-A3B-UD-Q6_K-00001-of-00002.gguf",
+        "b": 29186981984,
+        "gib": 27.182
+      },
+      {
+        "p": "UD-Q6_K/Qwen4-35B-A3B-UD-Q6_K-00002-of-00002.gguf",
+        "b": 21760487616,
+        "gib": 20.266
+      },
+      {
+        "p": "UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf",
+        "b": 30450999392,
+        "gib": 28.36
+      },
+      {
+        "p": "UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00002-of-00002.gguf",
+        "b": 21760487616,
+        "gib": 20.266
+      },
+      {
+        "p": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
+        "b": 40530169952,
+        "gib": 37.747
+      },
+      {
+        "p": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00002-of-00002.gguf",
+        "b": 21760487616,
+        "gib": 20.266
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 902822144,
+        "gib": 0.841
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 899283200,
+        "gib": 0.838
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 1786304768,
+        "gib": 1.664
+      }
+    ],
+    "file_count": 55,
+    "smallest_bytes": 899283200.0,
+    "smallest_gib": 0.838,
+    "cfg": {
+      "model_type": "qwen4_moe",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "unsloth/Qwen3.8-27B-GGUF",
+    "downloads": 9025596,
+    "likes": 6188,
+    "created": "2026-08-13T08:28:40Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen3.8-27B",
+    "tags_sample": "gguf,qwen3_5,unsloth,qwen,base_model:Qwen/Qwen3.8-27B,base_model:quantized:Qwen/Qwen3.8-27B,endpoints_compatible,region:us,imatrix,conversational",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "BF16/Qwen3.8-27B-BF16-00001-of-00002.gguf",
+        "b": 49986159616,
+        "gib": 46.553
+      },
+      {
+        "p": "BF16/Qwen3.8-27B-BF16-00002-of-00002.gguf",
+        "b": 4671576000,
+        "gib": 4.351
+      },
+      {
+        "p": "MTP/mtp-Qwen3.8-27B-Q4_0.gguf",
+        "b": 1369590656,
+        "gib": 1.276
+      },
+      {
+        "p": "Qwen3.8-27B-Q4_0.gguf",
+        "b": 16056478688,
+        "gib": 14.954
+      },
+      {
+        "p": "Qwen3.8-27B-Q4_1.gguf",
+        "b": 17540705248,
+        "gib": 16.336
+      },
+      {
+        "p": "Qwen3.8-27B-Q8_0.gguf",
+        "b": 29047086048,
+        "gib": 27.052
+      },
+      {
+        "p": "Qwen3.8-27B-UD-IQ1_M.gguf",
+        "b": 6729166848,
+        "gib": 6.267
+      },
+      {
+        "p": "Qwen3.8-27B-UD-IQ1_S.gguf",
+        "b": 6192222208,
+        "gib": 5.767
+      },
+      {
+        "p": "Qwen3.8-27B-UD-IQ2_S.gguf",
+        "b": 8422719488,
+        "gib": 7.844
+      },
+      {
+        "p": "Qwen3.8-27B-UD-IQ2_XS.gguf",
+        "b": 7625883648,
+        "gib": 7.102
+      },
+      {
+        "p": "Qwen3.8-27B-UD-IQ2_XXS.gguf",
+        "b": 7206043648,
+        "gib": 6.711
+      },
+      {
+        "p": "Qwen3.8-27B-UD-IQ3_S.gguf",
+        "b": 12040883104,
+        "gib": 11.214
+      },
+      {
+        "p": "Qwen3.8-27B-UD-IQ3_XXS.gguf",
+        "b": 10934860704,
+        "gib": 10.184
+      },
+      {
+        "p": "Qwen3.8-27B-UD-IQ4_XS.gguf",
+        "b": 14352911264,
+        "gib": 13.367
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q2_K_XL.gguf",
+        "b": 9948666784,
+        "gib": 9.265
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q3_K_XL.gguf",
+        "b": 13146393504,
+        "gib": 12.244
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+        "b": 16564259744,
+        "gib": 15.427
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q4_K_S.gguf",
+        "b": 15358213024,
+        "gib": 14.303
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q4_K_XL.gguf",
+        "b": 17659407264,
+        "gib": 16.447
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q5_K_M.gguf",
+        "b": 19870878624,
+        "gib": 18.506
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q5_K_S.gguf",
+        "b": 18764794784,
+        "gib": 17.476
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q5_K_XL.gguf",
+        "b": 20976962464,
+        "gib": 19.536
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q6_K.gguf",
+        "b": 21980441504,
+        "gib": 20.471
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q6_K_L.gguf",
+        "b": 24181549984,
+        "gib": 22.521
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q6_K_M.gguf",
+        "b": 23087180704,
+        "gib": 21.502
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q6_K_XL.gguf",
+        "b": 25299061664,
+        "gib": 23.562
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q8_K_L.gguf",
+        "b": 28045695904,
+        "gib": 26.12
+      },
+      {
+        "p": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+        "b": 31457991680,
+        "gib": 29.298
+      },
+      {
+        "p": "imatrix_unsloth.gguf",
+        "b": 13642656,
+        "gib": 0.013
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 931146432,
+        "gib": 0.867
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 927607488,
+        "gib": 0.864
+      }
+    ],
+    "file_count": 31,
+    "smallest_bytes": 13642656.0,
+    "smallest_gib": 0.013,
+    "cfg": {
+      "model_type": "qwen3_5",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "unsloth/Qwen3.8-Flash-Next-GGUF",
+    "downloads": 6899943,
+    "likes": 1848,
+    "created": "2026-08-26T12:29:32Z",
+    "license": "other",
+    "base_model": "Qwen/Qwen3.8-Flash-Next",
+    "tags_sample": "gguf,unsloth,Qwen,image-text-to-text,base_model:Qwen/Qwen3.8-Flash-Next,base_model:quantized:Qwen/Qwen3.8-Flash-Next,endpoints_compatible,region:us,conversational",
+    "gguf_arch": "qwen4exp",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "BF16/Qwen3.8-Flash-Next-BF16-00001-of-00008.gguf",
+        "b": 10946368,
+        "gib": 0.01
+      },
+      {
+        "p": "BF16/Qwen3.8-Flash-Next-BF16-00002-of-00008.gguf",
+        "b": 10447201664,
+        "gib": 9.73
+      },
+      {
+        "p": "BF16/Qwen3.8-Flash-Next-BF16-00003-of-00008.gguf",
+        "b": 102400491712,
+        "gib": 95.368
+      },
+      {
+        "p": "BF16/Qwen3.8-Flash-Next-BF16-00004-of-00008.gguf",
+        "b": 48394236672,
+        "gib": 45.071
+      },
+      {
+        "p": "BF16/Qwen3.8-Flash-Next-BF16-00005-of-00008.gguf",
+        "b": 48367899040,
+        "gib": 45.046
+      },
+      {
+        "p": "BF16/Qwen3.8-Flash-Next-BF16-00006-of-00008.gguf",
+        "b": 48615233984,
+        "gib": 45.276
+      },
+      {
+        "p": "BF16/Qwen3.8-Flash-Next-BF16-00007-of-00008.gguf",
+        "b": 48367899040,
+        "gib": 45.046
+      },
+      {
+        "p": "BF16/Qwen3.8-Flash-Next-BF16-00008-of-00008.gguf",
+        "b": 47426022016,
+        "gib": 44.169
+      },
+      {
+        "p": "MTP/mtp-Qwen3.8-Flash-Next-BF16.gguf",
+        "b": 7770760320,
+        "gib": 7.237
+      },
+      {
+        "p": "MTP/mtp-Qwen3.8-Flash-Next-Q4_K_M.gguf",
+        "b": 2786204800,
+        "gib": 2.595
+      },
+      {
+        "p": "MTP/mtp-Qwen3.8-Flash-Next-Q8_0.gguf",
+        "b": 4137429120,
+        "gib": 3.853
+      },
+      {
+        "p": "MTP/mtp-Qwen3.8-Flash-Next-shared-BF16.gguf",
+        "b": 5227963456,
+        "gib": 4.869
+      },
+      {
+        "p": "MTP/mtp-Qwen3.8-Flash-Next-shared-Q4_K_M.gguf",
+        "b": 1907151936,
+        "gib": 1.776
+      },
+      {
+        "p": "MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf",
+        "b": 2786568256,
+        "gib": 2.595
+      },
+      {
+        "p": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00001-of-00006.gguf",
+        "b": 10946624,
+        "gib": 0.01
+      },
+      {
+        "p": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00002-of-00006.gguf",
+        "b": 682434912,
+        "gib": 0.636
+      },
+      {
+        "p": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00003-of-00006.gguf",
+        "b": 54400261312,
+        "gib": 50.664
+      },
+      {
+        "p": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00004-of-00006.gguf",
+        "b": 49446841216,
+        "gib": 46.051
+      },
+      {
+        "p": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00005-of-00006.gguf",
+        "b": 49668930400,
+        "gib": 46.258
+      },
+      {
+        "p": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00006-of-00006.gguf",
+        "b": 34015618784,
+        "gib": 31.68
+      },
+      {
+        "p": "UD-IQ1_M/Qwen3.8-Flash-Next-UD-IQ1_M-00001-of-00003.gguf",
+        "b": 10946618,
+        "gib": 0.01
+      },
+      {
+        "p": "UD-IQ1_M/Qwen3.8-Flash-Next-UD-IQ1_M-00002-of-00003.gguf",
+        "b": 39196009888,
+        "gib": 36.504
+      },
+      {
+        "p": "UD-IQ1_M/Qwen3.8-Flash-Next-UD-IQ1_M-00003-of-00003.gguf",
+        "b": 28800138432,
+        "gib": 26.822
+      },
+      {
+        "p": "UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00001-of-00003.gguf",
+        "b": 10946618,
+        "gib": 0.01
+      },
+      {
+        "p": "UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00002-of-00003.gguf",
+        "b": 37568095648,
+        "gib": 34.988
+      },
+      {
+        "p": "UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00003-of-00003.gguf",
+        "b": 28800138432,
+        "gib": 26.822
+      },
+      {
+        "p": "UD-IQ2_XS/Qwen3.8-Flash-Next-UD-IQ2_XS-00001-of-00003.gguf",
+        "b": 10946618,
+        "gib": 0.01
+      },
+      {
+        "p": "UD-IQ2_XS/Qwen3.8-Flash-Next-UD-IQ2_XS-00002-of-00003.gguf",
+        "b": 47021008288,
+        "gib": 43.792
+      },
+      {
+        "p": "UD-IQ2_XS/Qwen3.8-Flash-Next-UD-IQ2_XS-00003-of-00003.gguf",
+        "b": 28800138432,
+        "gib": 26.822
+      },
+      {
+        "p": "UD-IQ3_XXS/Qwen3.8-Flash-Next-UD-IQ3_XXS-00001-of-00004.gguf",
+        "b": 10946618,
+        "gib": 0.01
+      },
+      {
+        "p": "UD-IQ3_XXS/Qwen3.8-Flash-Next-UD-IQ3_XXS-00002-of-00004.gguf",
+        "b": 49946027488,
+        "gib": 46.516
+      },
+      {
+        "p": "UD-IQ3_XXS/Qwen3.8-Flash-Next-UD-IQ3_XXS-00003-of-00004.gguf",
+        "b": 4869325888,
+        "gib": 4.535
+      },
+      {
+        "p": "UD-IQ3_XXS/Qwen3.8-Flash-Next-UD-IQ3_XXS-00004-of-00004.gguf",
+        "b": 28800138432,
+        "gib": 26.822
+      },
+      {
+        "p": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00004.gguf",
+        "b": 10946618,
+        "gib": 0.01
+      },
+      {
+        "p": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00002-of-00004.gguf",
+        "b": 49604491008,
+        "gib": 46.198
+      },
+      {
+        "p": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00003-of-00004.gguf",
+        "b": 15256783680,
+        "gib": 14.209
+      },
+      {
+        "p": "UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00004-of-00004.gguf",
+        "b": 28800138432,
+        "gib": 26.822
+      },
+      {
+        "p": "UD-Q2_0/Qwen3.8-Flash-Next-UD-Q2_0-00001-of-00003.gguf",
+        "b": 10946618,
+        "gib": 0.01
+      },
+      {
+        "p": "UD-Q2_0/Qwen3.8-Flash-Next-UD-Q2_0-00002-of-00003.gguf",
+        "b": 41738806688,
+        "gib": 38.872
+      },
+      {
+        "p": "UD-Q2_0/Qwen3.8-Flash-Next-UD-Q2_0-00003-of-00003.gguf",
+        "b": 28800138432,
+        "gib": 26.822
+      },
+      {
+        "p": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00001-of-00004.gguf",
+        "b": 10946618,
+        "gib": 0.01
+      },
+      {
+        "p": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00002-of-00004.gguf",
+        "b": 49732486272,
+        "gib": 46.317
+      },
+      {
+        "p": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00003-of-00004.gguf",
+        "b": 1037181344,
+        "gib": 0.966
+      },
+      {
+        "p": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00004-of-00004.gguf",
+        "b": 28800138432,
+        "gib": 26.822
+      },
+      {
+        "p": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00001-of-00004.gguf",
+        "b": 10946618,
+        "gib": 0.01
+      },
+      {
+        "p": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00002-of-00004.gguf",
+        "b": 49742117248,
+        "gib": 46.326
+      },
+      {
+        "p": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00003-of-00004.gguf",
+        "b": 10911746208,
+        "gib": 10.162
+      },
+      {
+        "p": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00004-of-00004.gguf",
+        "b": 28800138432,
+        "gib": 26.822
+      },
+      {
+        "p": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+        "b": 10946618,
+        "gib": 0.01
+      },
+      {
+        "p": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf",
+        "b": 49720539552,
+        "gib": 46.306
+      },
+      {
+        "p": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf",
+        "b": 32803030176,
+        "gib": 30.55
+      },
+      {
+        "p": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf",
+        "b": 28800138432,
+        "gib": 26.822
+      },
+      {
+        "p": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00001-of-00006.gguf",
+        "b": 10946618,
+        "gib": 0.01
+      },
+      {
+        "p": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00002-of-00006.gguf",
+        "b": 682434912,
+        "gib": 0.636
+      },
+      {
+        "p": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00003-of-00006.gguf",
+        "b": 54400261312,
+        "gib": 50.664
+      },
+      {
+        "p": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00004-of-00006.gguf",
+        "b": 49990245824,
+        "gib": 46.557
+      },
+      {
+        "p": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00005-of-00006.gguf",
+        "b": 49882416192,
+        "gib": 46.457
+      },
+      {
+        "p": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00006-of-00006.gguf",
+        "b": 3320101792,
+        "gib": 3.092
+      },
+      {
+        "p": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00001-of-00006.gguf",
+        "b": 10946624,
+        "gib": 0.01
+      },
+      {
+        "p": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00002-of-00006.gguf",
+        "b": 682434912,
+        "gib": 0.636
+      },
+      {
+        "p": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00003-of-00006.gguf",
+        "b": 54400261312,
+        "gib": 50.664
+      },
+      {
+        "p": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00004-of-00006.gguf",
+        "b": 49814108512,
+        "gib": 46.393
+      },
+      {
+        "p": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00005-of-00006.gguf",
+        "b": 49419317344,
+        "gib": 46.025
+      },
+      {
+        "p": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00006-of-00006.gguf",
+        "b": 14838313984,
+        "gib": 13.819
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 907542944,
+        "gib": 0.845
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 904004000,
+        "gib": 0.842
+      },
+      {
+        "p": "mtp-Qwen3.8-Flash-Next-Q8_0.gguf",
+        "b": 4137429120,
+        "gib": 3.853
+      }
+    ],
+    "file_count": 67,
+    "smallest_bytes": 10946368.0,
+    "smallest_gib": 0.01,
+    "cfg": {
+      "model_type": "qwen4_exp",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "unsloth/Qwen3.6-35B-A3B-GGUF",
+    "downloads": 2137225,
+    "likes": 1860,
+    "created": "2026-04-16T04:31:31Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen3.6-35B-A3B",
+    "tags_sample": "transformers,gguf,unsloth,qwen,qwen3_5_moe,image-text-to-text,base_model:Qwen/Qwen3.6-35B-A3B,base_model:quantized:Qwen/Qwen3.6-35B-A3B,endpoints_compatible,deploy:azure,region:us,imatrix,conversational",
+    "gguf_arch": "qwen35moe",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "BF16/Qwen3.6-35B-A3B-BF16-00001-of-00002.gguf",
+        "b": 49913715424,
+        "gib": 46.486
+      },
+      {
+        "p": "BF16/Qwen3.6-35B-A3B-BF16-00002-of-00002.gguf",
+        "b": 19462922752,
+        "gib": 18.126
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-MXFP4_MOE.gguf",
+        "b": 21706144736,
+        "gib": 20.215
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-Q8_0.gguf",
+        "b": 36903140320,
+        "gib": 34.369
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-IQ1_M.gguf",
+        "b": 10047749088,
+        "gib": 9.358
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-IQ2_M.gguf",
+        "b": 11522702304,
+        "gib": 10.731
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-IQ2_XXS.gguf",
+        "b": 10756586464,
+        "gib": 10.018
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-IQ3_S.gguf",
+        "b": 13676723168,
+        "gib": 12.737
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-IQ3_XXS.gguf",
+        "b": 13211155424,
+        "gib": 12.304
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-IQ4_NL.gguf",
+        "b": 18040888288,
+        "gib": 16.802
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-IQ4_NL_XL.gguf",
+        "b": 19500506080,
+        "gib": 18.161
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-IQ4_XS.gguf",
+        "b": 17730509792,
+        "gib": 16.513
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-Q2_K_XL.gguf",
+        "b": 12290628576,
+        "gib": 11.447
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-Q3_K_M.gguf",
+        "b": 16600710112,
+        "gib": 15.461
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-Q3_K_S.gguf",
+        "b": 15359196128,
+        "gib": 14.304
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-Q3_K_XL.gguf",
+        "b": 16845511648,
+        "gib": 15.689
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+        "b": 22134528992,
+        "gib": 20.614
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-Q4_K_S.gguf",
+        "b": 20893015008,
+        "gib": 19.458
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf",
+        "b": 22360456160,
+        "gib": 20.825
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-Q5_K_M.gguf",
+        "b": 26456194016,
+        "gib": 24.639
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-Q5_K_S.gguf",
+        "b": 24942050272,
+        "gib": 23.229
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-Q5_K_XL.gguf",
+        "b": 26592508896,
+        "gib": 24.766
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-Q6_K.gguf",
+        "b": 29308320736,
+        "gib": 27.296
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-Q6_K_XL.gguf",
+        "b": 31843777504,
+        "gib": 29.657
+      },
+      {
+        "p": "Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf",
+        "b": 38451182560,
+        "gib": 35.81
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 902822624,
+        "gib": 0.841
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 899283680,
+        "gib": 0.838
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 1786305248,
+        "gib": 1.664
+      }
+    ],
+    "file_count": 28,
+    "smallest_bytes": 899283680.0,
+    "smallest_gib": 0.838,
+    "cfg": {
+      "model_type": "qwen3_5_moe",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "unsloth/Qwen3.5-9B-GGUF",
+    "downloads": 2774266,
+    "likes": 1160,
+    "created": "2026-02-28T14:04:29Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen3.5-9B",
+    "tags_sample": "transformers,gguf,unsloth,image-text-to-text,base_model:Qwen/Qwen3.5-9B,base_model:quantized:Qwen/Qwen3.5-9B,endpoints_compatible,region:us,conversational",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Qwen3.5-9B-BF16.gguf",
+        "b": 17920697312,
+        "gib": 16.69
+      },
+      {
+        "p": "Qwen3.5-9B-IQ4_NL.gguf",
+        "b": 5371028704,
+        "gib": 5.002
+      },
+      {
+        "p": "Qwen3.5-9B-IQ4_XS.gguf",
+        "b": 5168653536,
+        "gib": 4.814
+      },
+      {
+        "p": "Qwen3.5-9B-Q3_K_M.gguf",
+        "b": 4673643744,
+        "gib": 4.353
+      },
+      {
+        "p": "Qwen3.5-9B-Q3_K_S.gguf",
+        "b": 4316865760,
+        "gib": 4.02
+      },
+      {
+        "p": "Qwen3.5-9B-Q4_0.gguf",
+        "b": 5379417312,
+        "gib": 5.01
+      },
+      {
+        "p": "Qwen3.5-9B-Q4_1.gguf",
+        "b": 5837251808,
+        "gib": 5.436
+      },
+      {
+        "p": "Qwen3.5-9B-Q4_K_M.gguf",
+        "b": 5680522464,
+        "gib": 5.29
+      },
+      {
+        "p": "Qwen3.5-9B-Q4_K_S.gguf",
+        "b": 5394097376,
+        "gib": 5.024
+      },
+      {
+        "p": "Qwen3.5-9B-Q5_K_M.gguf",
+        "b": 6577841376,
+        "gib": 6.126
+      },
+      {
+        "p": "Qwen3.5-9B-Q5_K_S.gguf",
+        "b": 6361146592,
+        "gib": 5.924
+      },
+      {
+        "p": "Qwen3.5-9B-Q6_K.gguf",
+        "b": 7458301152,
+        "gib": 6.946
+      },
+      {
+        "p": "Qwen3.5-9B-Q8_0.gguf",
+        "b": 9527502048,
+        "gib": 8.873
+      },
+      {
+        "p": "Qwen3.5-9B-UD-IQ2_M.gguf",
+        "b": 3649365216,
+        "gib": 3.399
+      },
+      {
+        "p": "Qwen3.5-9B-UD-IQ2_XXS.gguf",
+        "b": 3190613216,
+        "gib": 2.971
+      },
+      {
+        "p": "Qwen3.5-9B-UD-IQ3_XXS.gguf",
+        "b": 4016235744,
+        "gib": 3.74
+      },
+      {
+        "p": "Qwen3.5-9B-UD-Q2_K_XL.gguf",
+        "b": 4121781472,
+        "gib": 3.839
+      },
+      {
+        "p": "Qwen3.5-9B-UD-Q3_K_XL.gguf",
+        "b": 5053834464,
+        "gib": 4.707
+      },
+      {
+        "p": "Qwen3.5-9B-UD-Q4_K_XL.gguf",
+        "b": 5966095584,
+        "gib": 5.556
+      },
+      {
+        "p": "Qwen3.5-9B-UD-Q5_K_XL.gguf",
+        "b": 6743680224,
+        "gib": 6.281
+      },
+      {
+        "p": "Qwen3.5-9B-UD-Q6_K_XL.gguf",
+        "b": 8756929760,
+        "gib": 8.156
+      },
+      {
+        "p": "Qwen3.5-9B-UD-Q8_K_XL.gguf",
+        "b": 12974040288,
+        "gib": 12.083
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 921705024,
+        "gib": 0.858
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 918166080,
+        "gib": 0.855
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 1824062016,
+        "gib": 1.699
+      }
+    ],
+    "file_count": 25,
+    "smallest_bytes": 918166080.0,
+    "smallest_gib": 0.855,
+    "cfg": {
+      "model_type": "qwen3_5",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "unsloth/Qwen3.5-4B-GGUF",
+    "downloads": 1604893,
+    "likes": 624,
+    "created": "2026-03-02T05:46:32Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen3.5-4B",
+    "tags_sample": "transformers,gguf,unsloth,image-text-to-text,base_model:Qwen/Qwen3.5-4B,base_model:quantized:Qwen/Qwen3.5-4B,endpoints_compatible,region:us,conversational",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Qwen3.5-4B-BF16.gguf",
+        "b": 8424393632,
+        "gib": 7.846
+      },
+      {
+        "p": "Qwen3.5-4B-IQ4_NL.gguf",
+        "b": 2579944608,
+        "gib": 2.403
+      },
+      {
+        "p": "Qwen3.5-4B-IQ4_XS.gguf",
+        "b": 2477053088,
+        "gib": 2.307
+      },
+      {
+        "p": "Qwen3.5-4B-Q3_K_M.gguf",
+        "b": 2293388448,
+        "gib": 2.136
+      },
+      {
+        "p": "Qwen3.5-4B-Q3_K_S.gguf",
+        "b": 2105791648,
+        "gib": 1.961
+      },
+      {
+        "p": "Qwen3.5-4B-Q4_0.gguf",
+        "b": 2583221408,
+        "gib": 2.406
+      },
+      {
+        "p": "Qwen3.5-4B-Q4_1.gguf",
+        "b": 2784416928,
+        "gib": 2.593
+      },
+      {
+        "p": "Qwen3.5-4B-Q4_K_M.gguf",
+        "b": 2740937888,
+        "gib": 2.553
+      },
+      {
+        "p": "Qwen3.5-4B-Q4_K_S.gguf",
+        "b": 2590430368,
+        "gib": 2.413
+      },
+      {
+        "p": "Qwen3.5-4B-Q5_K_M.gguf",
+        "b": 3143656608,
+        "gib": 2.928
+      },
+      {
+        "p": "Qwen3.5-4B-Q5_K_S.gguf",
+        "b": 3024934048,
+        "gib": 2.817
+      },
+      {
+        "p": "Qwen3.5-4B-Q6_K.gguf",
+        "b": 3525956768,
+        "gib": 3.284
+      },
+      {
+        "p": "Qwen3.5-4B-Q8_0.gguf",
+        "b": 4482403488,
+        "gib": 4.175
+      },
+      {
+        "p": "Qwen3.5-4B-UD-IQ2_M.gguf",
+        "b": 1759997088,
+        "gib": 1.639
+      },
+      {
+        "p": "Qwen3.5-4B-UD-IQ2_XXS.gguf",
+        "b": 1520217248,
+        "gib": 1.416
+      },
+      {
+        "p": "Qwen3.5-4B-UD-IQ3_XXS.gguf",
+        "b": 1949047968,
+        "gib": 1.815
+      },
+      {
+        "p": "Qwen3.5-4B-UD-Q2_K_XL.gguf",
+        "b": 1940825248,
+        "gib": 1.808
+      },
+      {
+        "p": "Qwen3.5-4B-UD-Q3_K_XL.gguf",
+        "b": 2436420768,
+        "gib": 2.269
+      },
+      {
+        "p": "Qwen3.5-4B-UD-Q4_K_XL.gguf",
+        "b": 2912109728,
+        "gib": 2.712
+      },
+      {
+        "p": "Qwen3.5-4B-UD-Q5_K_XL.gguf",
+        "b": 3250869408,
+        "gib": 3.028
+      },
+      {
+        "p": "Qwen3.5-4B-UD-Q6_K_XL.gguf",
+        "b": 4145548448,
+        "gib": 3.861
+      },
+      {
+        "p": "Qwen3.5-4B-UD-Q8_K_XL.gguf",
+        "b": 5952048288,
+        "gib": 5.543
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 675569344,
+        "gib": 0.629
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 672423616,
+        "gib": 0.626
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 1334075072,
+        "gib": 1.242
+      }
+    ],
+    "file_count": 25,
+    "smallest_bytes": 672423616.0,
+    "smallest_gib": 0.626,
+    "cfg": {
+      "model_type": "qwen3_5",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+    "downloads": 3021389,
+    "likes": 227,
+    "created": "2025-10-31T02:50:31Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen3-VL-8B-Instruct",
+    "tags_sample": "transformers,gguf,image-text-to-text,arxiv:2505.09388,arxiv:2502.13923,arxiv:2409.12191,arxiv:2308.12966,base_model:Qwen/Qwen3-VL-8B-Instruct,base_model:quantized:Qwen/Qwen3-VL-8B-Instruct,endpoints_compatible,region:us,conversational",
+    "gguf_arch": "qwen3vl",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Qwen3VL-8B-Instruct-F16.gguf",
+        "b": 16388044896,
+        "gib": 15.263
+      },
+      {
+        "p": "Qwen3VL-8B-Instruct-Q4_K_M.gguf",
+        "b": 5027784800,
+        "gib": 4.682
+      },
+      {
+        "p": "Qwen3VL-8B-Instruct-Q8_0.gguf",
+        "b": 8709519456,
+        "gib": 8.111
+      },
+      {
+        "p": "mmproj-Qwen3VL-8B-Instruct-F16.gguf",
+        "b": 1159029824,
+        "gib": 1.079
+      },
+      {
+        "p": "mmproj-Qwen3VL-8B-Instruct-Q8_0.gguf",
+        "b": 752289728,
+        "gib": 0.701
+      }
+    ],
+    "file_count": 5,
+    "smallest_bytes": 752289728.0,
+    "smallest_gib": 0.701,
+    "cfg": {
+      "model_type": "qwen3_vl",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "netprojects/Qwen3.8-27B-opencode-adapted-GGUF",
+    "downloads": 9061,
+    "likes": 5,
+    "created": "2026-11-18T18:49:31Z",
+    "license": "apache-2.0",
+    "base_model": "harness-hub/Qwen3.8-27B-opencode-adapted",
+    "tags_sample": "gguf,llama.cpp,agents,coding-agent,opencode,mtp,harness-adapter,image-text-to-text,base_model:harness-hub/Qwen3.8-27B-opencode-adapted,base_model:quantized:harness-hub/Qwen3.8-27B-opencode-adapted,endpoints_compatible,region:us,imatrix,conversational",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Qwen3.8-27B-opencode-IQ2_M.gguf",
+        "b": 10243577504,
+        "gib": 9.54
+      },
+      {
+        "p": "Qwen3.8-27B-opencode-IQ3_XXS.gguf",
+        "b": 10934859424,
+        "gib": 10.184
+      },
+      {
+        "p": "Qwen3.8-27B-opencode-IQ4_XS.gguf",
+        "b": 15321491104,
+        "gib": 14.269
+      },
+      {
+        "p": "Qwen3.8-27B-opencode-Q2_K_XL.gguf",
+        "b": 9948665504,
+        "gib": 9.265
+      },
+      {
+        "p": "Qwen3.8-27B-opencode-Q3_K_M.gguf",
+        "b": 13500737184,
+        "gib": 12.574
+      },
+      {
+        "p": "Qwen3.8-27B-opencode-Q3_K_XL.gguf",
+        "b": 13146392224,
+        "gib": 12.244
+      },
+      {
+        "p": "Qwen3.8-27B-opencode-Q4_K_M.gguf",
+        "b": 16810714560,
+        "gib": 15.656
+      },
+      {
+        "p": "Qwen3.8-27B-opencode-Q4_K_XL.gguf",
+        "b": 17659405984,
+        "gib": 16.447
+      },
+      {
+        "p": "Qwen3.8-27B-opencode-Q5_K_M.gguf",
+        "b": 19535701664,
+        "gib": 18.194
+      },
+      {
+        "p": "Qwen3.8-27B-opencode-Q6_K.gguf",
+        "b": 22431000000,
+        "gib": 20.89
+      },
+      {
+        "p": "Qwen3.8-27B-opencode-Q8_0.gguf",
+        "b": 29047084480,
+        "gib": 27.052
+      },
+      {
+        "p": "Qwen3.8-27B-opencode.imatrix.gguf",
+        "b": 27300192,
+        "gib": 0.025
+      },
+      {
+        "p": "mmproj-Qwen3.8-27B-opencode-F16.gguf",
+        "b": 927606816,
+        "gib": 0.864
+      }
+    ],
+    "file_count": 13,
+    "smallest_bytes": 27300192.0,
+    "smallest_gib": 0.025,
+    "cfg_err": "Response status code does not indicate success: 404 (Not Found)."
+  },
+  {
+    "id": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+    "downloads": 3389710,
+    "likes": 1358,
+    "created": "2026-12-04T06:23:33Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "tags_sample": "gguf,safetensors,llama.cpp,qwen4,uncensored,abliteration,imatrix,atomic-chat,image-text-to-text,base_model:Qwen/Qwen4-35B-A3B,base_model:quantized:Qwen/Qwen4-35B-A3B,endpoints_compatible,region:us,conversational",
+    "gguf_arch": "qwen4exp",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": "Qwen4-35B-A3B-Uncensored-AD-IQ2_XS.gguf",
+        "b": 24229947680,
+        "gib": 22.566
+      },
+      {
+        "p": "Qwen4-35B-A3B-Uncensored-AD-IQ2_XXS.gguf",
+        "b": 23139428640,
+        "gib": 21.55
+      },
+      {
+        "p": "Qwen4-35B-A3B-Uncensored-AD-IQ3_S.gguf",
+        "b": 31088349472,
+        "gib": 28.953
+      },
+      {
+        "p": "Qwen4-35B-A3B-Uncensored-AD-IQ4_XS.gguf",
+        "b": 35430220064,
+        "gib": 32.997
+      },
+      {
+        "p": "Qwen4-35B-A3B-Uncensored-AD-Q4_K_M.gguf",
+        "b": 38576714016,
+        "gib": 35.927
+      },
+      {
+        "p": "Qwen4-35B-A3B-Uncensored-AD-Q5_K_M.gguf",
+        "b": 43652587808,
+        "gib": 40.655
+      },
+      {
+        "p": "Qwen4-35B-A3B-Uncensored-AD-Q6_K-00001-of-00002.gguf",
+        "b": 44791266816,
+        "gib": 41.715
+      },
+      {
+        "p": "Qwen4-35B-A3B-Uncensored-AD-Q6_K-00002-of-00002.gguf",
+        "b": 9350910976,
+        "gib": 8.709
+      },
+      {
+        "p": "Qwen4-35B-A3B-Uncensored-LoRA.gguf",
+        "b": 107287392,
+        "gib": 0.1
+      },
+      {
+        "p": "Qwen4-35B-A3B-Uncensored-Q8_0-00001-of-00002.gguf",
+        "b": 44911526656,
+        "gib": 41.827
+      },
+      {
+        "p": "Qwen4-35B-A3B-Uncensored-Q8_0-00002-of-00002.gguf",
+        "b": 15081705184,
+        "gib": 14.046
+      },
+      {
+        "p": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+        "b": 902822048,
+        "gib": 0.841
+      },
+      {
+        "p": "mmproj-Qwen4-35B-A3B-F16.gguf",
+        "b": 899283104,
+        "gib": 0.838
+      }
+    ],
+    "file_count": 13,
+    "smallest_bytes": 107287392.0,
+    "smallest_gib": 0.1,
+    "cfg": {
+      "model_type": "qwen4_moe",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+    "downloads": 4564704,
+    "likes": 2642,
+    "created": "2026-08-16T13:18:55Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen3.8-27B",
+    "tags_sample": "transformers,gguf,abliterated,uncensored,huihui,qwen3,unsloth,ternary,2-bit,llama-cpp,cuda,metal,on-device,hybrid-attention",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S-mtp.gguf",
+        "b": 12120016416,
+        "gib": 11.288
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S.gguf",
+        "b": 11771546208,
+        "gib": 10.963
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_XXS-mtp.gguf",
+        "b": 10442827296,
+        "gib": 9.726
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_XXS.gguf",
+        "b": 10094357088,
+        "gib": 9.401
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Q2_K.gguf",
+        "b": 10864592160,
+        "gib": 10.118
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Q2_K_L.gguf",
+        "b": 17219597600,
+        "gib": 16.037
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Q3_K.gguf",
+        "b": 13500736800,
+        "gib": 12.574
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Q3_K_L.gguf",
+        "b": 18688238880,
+        "gib": 17.405
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Q4_K.gguf",
+        "b": 16810714400,
+        "gib": 15.656
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Q4_K_L.gguf",
+        "b": 20915090720,
+        "gib": 19.479
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Q5_K.gguf",
+        "b": 19535701280,
+        "gib": 18.194
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Q5_K_L.gguf",
+        "b": 22869046560,
+        "gib": 21.298
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Q6_K.gguf",
+        "b": 22430999840,
+        "gib": 20.89
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Q6_K_L.gguf",
+        "b": 24945124640,
+        "gib": 23.232
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Q8_0.gguf",
+        "b": 29047084320,
+        "gib": 27.052
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Q8_0_L.gguf",
+        "b": 38779180320,
+        "gib": 36.116
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Swift-1.5-GSQ-RCO-IQ2_S-mtp.gguf",
+        "b": 9607981184,
+        "gib": 8.948
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Swift-1.5-GSQ-RCO-IQ2_S.gguf",
+        "b": 9259511200,
+        "gib": 8.624
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Swift-1.5-GSQ-RCO-IQ2_XS-mtp.gguf",
+        "b": 8762218624,
+        "gib": 8.16
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Swift-1.5-GSQ-RCO-IQ2_XS.gguf",
+        "b": 8422841760,
+        "gib": 7.844
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Swift-1.5-GSQ-RCO-IQ3_S-mtp.gguf",
+        "b": 12120017024,
+        "gib": 11.288
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Swift-1.5-GSQ-RCO-IQ3_S.gguf",
+        "b": 11771547040,
+        "gib": 10.963
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Swift-1.5-GSQ-RCO-IQ3_XXS-mtp.gguf",
+        "b": 10442827904,
+        "gib": 9.726
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Swift-1.5-GSQ-RCO-IQ3_XXS.gguf",
+        "b": 10094357920,
+        "gib": 9.401
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Ternary-Bonsai-PQ2_0.gguf",
+        "b": 7704693216,
+        "gib": 7.176
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Ternary-Bonsai-PTQ1_0.gguf",
+        "b": 6608603616,
+        "gib": 6.155
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Ternary-Bonsai-f16.gguf",
+        "b": 53808408928,
+        "gib": 50.113
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-DW-IQ3_S.gguf",
+        "b": 12334566304,
+        "gib": 11.487
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-DW-IQ3_XXS.gguf",
+        "b": 11367766944,
+        "gib": 10.587
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-DW-Q4_K_M.gguf",
+        "b": 16551316384,
+        "gib": 15.415
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-DW-Q4_K_S.gguf",
+        "b": 15624084384,
+        "gib": 14.551
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-DW-Q6_K_L.gguf",
+        "b": 23945415584,
+        "gib": 22.301
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-DW-Q8_K_L.gguf",
+        "b": 27250826144,
+        "gib": 25.379
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-DW-bf16.gguf",
+        "b": 54657733920,
+        "gib": 50.904
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-IQ2_S-MTP.gguf",
+        "b": 8775408544,
+        "gib": 8.173
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-IQ2_S.gguf",
+        "b": 8424398848,
+        "gib": 7.846
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-IQ3_S.gguf",
+        "b": 11952901024,
+        "gib": 11.132
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-IQ3_XXS.gguf",
+        "b": 11021122464,
+        "gib": 10.264
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-IQ4_XS.gguf",
+        "b": 14403496864,
+        "gib": 13.414
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-Q2_K_XL.gguf",
+        "b": 10011909024,
+        "gib": 9.324
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-Q3_K_XL.gguf",
+        "b": 13326125984,
+        "gib": 12.411
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-Q4_K_XL.gguf",
+        "b": 17378626464,
+        "gib": 16.185
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-Q5_K_XL.gguf",
+        "b": 20673612704,
+        "gib": 19.254
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-Q6_K_XL.gguf",
+        "b": 24826588064,
+        "gib": 23.122
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-UD-Q8_K_XL.gguf",
+        "b": 31457991680,
+        "gib": 29.298
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Underdog-Saluki-Swift-1.5-IQ2-mtp.gguf",
+        "b": 8246839488,
+        "gib": 7.68
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-Underdog-Saluki-Swift-1.5-IQ2.gguf",
+        "b": 7898369280,
+        "gib": 7.356
+      },
+      {
+        "p": "Huihui-Qwen3.8-27B-abliterated-bf16.gguf",
+        "b": 54657733920,
+        "gib": 50.904
+      },
+      {
+        "p": "mmproj-model-bf16.gguf",
+        "b": 931145888,
+        "gib": 0.867
+      },
+      {
+        "p": "patch-unsloth/patch-unsloth-all/Huihui-Qwen3.8-27B-abliterated-patch-all-0.gguf",
+        "b": 12365720960,
+        "gib": 11.516
+      },
+      {
+        "p": "patch-unsloth/patch-unsloth-all/Huihui-Qwen3.8-27B-abliterated-patch-all-1.gguf",
+        "b": 12898325280,
+        "gib": 12.013
+      },
+      {
+        "p": "patch-unsloth/patch-unsloth-all/Huihui-Qwen3.8-27B-abliterated-patch-all-2.gguf",
+        "b": 13412046592,
+        "gib": 12.491
+      },
+      {
+        "p": "patch-unsloth/patch-unsloth-all/Huihui-Qwen3.8-27B-abliterated-patch-all-3.gguf",
+        "b": 13412538336,
+        "gib": 12.491
+      },
+      {
+        "p": "patch-unsloth/patch-unsloth-all/Huihui-Qwen3.8-27B-abliterated-patch-all-4.gguf",
+        "b": 12855439040,
+        "gib": 11.973
+      },
+      {
+        "p": "patch-unsloth/patch-unsloth-all/Huihui-Qwen3.8-27B-abliterated-patch-all-5.gguf",
+        "b": 637134848,
+        "gib": 0.593
+      }
+    ],
+    "file_count": 55,
+    "smallest_bytes": 637134848.0,
+    "smallest_gib": 0.593,
+    "cfg": {
+      "model_type": "qwen3_5",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "unsloth/DeepSeek-V4.1-Flash-1017-GGUF",
+    "downloads": 969351,
+    "likes": 443,
+    "created": "2026-10-17T20:36:06Z",
+    "license": "mit",
+    "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "tags_sample": "gguf,deepseek,deepseek_v41,unsloth,image-text-to-text,base_model:deepseek-ai/DeepSeek-V4.1-Flash-1017,base_model:quantized:deepseek-ai/DeepSeek-V4.1-Flash-1017,endpoints_compatible,region:us,imatrix,conversational",
+    "gguf_arch": "deepseek41",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": "UD-IQ1_M/DeepSeek-V4.1-Flash-1017-UD-IQ1_M-00001-of-00005.gguf",
+        "b": 5780868,
+        "gib": 0.005
+      },
+      {
+        "p": "UD-IQ1_M/DeepSeek-V4.1-Flash-1017-UD-IQ1_M-00002-of-00005.gguf",
+        "b": 49707332128,
+        "gib": 46.294
+      },
+      {
+        "p": "UD-IQ1_M/DeepSeek-V4.1-Flash-1017-UD-IQ1_M-00003-of-00005.gguf",
+        "b": 49292777280,
+        "gib": 45.907
+      },
+      {
+        "p": "UD-IQ1_M/DeepSeek-V4.1-Flash-1017-UD-IQ1_M-00004-of-00005.gguf",
+        "b": 40803165856,
+        "gib": 38.001
+      },
+      {
+        "p": "UD-IQ1_M/DeepSeek-V4.1-Flash-1017-UD-IQ1_M-00005-of-00005.gguf",
+        "b": 110595290592,
+        "gib": 103.0
+      },
+      {
+        "p": "UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00001-of-00005.gguf",
+        "b": 5780868,
+        "gib": 0.005
+      },
+      {
+        "p": "UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00002-of-00005.gguf",
+        "b": 49120285248,
+        "gib": 45.747
+      },
+      {
+        "p": "UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00003-of-00005.gguf",
+        "b": 48899707008,
+        "gib": 45.541
+      },
+      {
+        "p": "UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00004-of-00005.gguf",
+        "b": 24358544704,
+        "gib": 22.686
+      },
+      {
+        "p": "UD-IQ1_S/DeepSeek-V4.1-Flash-1017-UD-IQ1_S-00005-of-00005.gguf",
+        "b": 110595290592,
+        "gib": 103.0
+      },
+      {
+        "p": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00001-of-00006.gguf",
+        "b": 5780923,
+        "gib": 0.005
+      },
+      {
+        "p": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00002-of-00006.gguf",
+        "b": 49955895008,
+        "gib": 46.525
+      },
+      {
+        "p": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00003-of-00006.gguf",
+        "b": 49950675200,
+        "gib": 46.52
+      },
+      {
+        "p": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00004-of-00006.gguf",
+        "b": 48971469632,
+        "gib": 45.608
+      },
+      {
+        "p": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00005-of-00006.gguf",
+        "b": 16419622240,
+        "gib": 15.292
+      },
+      {
+        "p": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS-00006-of-00006.gguf",
+        "b": 135172021792,
+        "gib": 125.889
+      },
+      {
+        "p": "UD-IQ3_S/DeepSeek-V4.1-Flash-1017-UD-IQ3_S-00001-of-00008.gguf",
+        "b": 5780886,
+        "gib": 0.005
+      },
+      {
+        "p": "UD-IQ3_S/DeepSeek-V4.1-Flash-1017-UD-IQ3_S-00002-of-00008.gguf",
+        "b": 49714948320,
+        "gib": 46.301
+      },
+      {
+        "p": "UD-IQ3_S/DeepSeek-V4.1-Flash-1017-UD-IQ3_S-00003-of-00008.gguf",
+        "b": 49249617536,
+        "gib": 45.867
+      },
+      {
+        "p": "UD-IQ3_S/DeepSeek-V4.1-Flash-1017-UD-IQ3_S-00004-of-00008.gguf",
+        "b": 49262124864,
+        "gib": 45.879
+      },
+      {
+        "p": "UD-IQ3_S/DeepSeek-V4.1-Flash-1017-UD-IQ3_S-00005-of-00008.gguf",
+        "b": 49616016928,
+        "gib": 46.209
+      },
+      {
+        "p": "UD-IQ3_S/DeepSeek-V4.1-Flash-1017-UD-IQ3_S-00006-of-00008.gguf",
+        "b": 49262122592,
+        "gib": 45.879
+      },
+      {
+        "p": "UD-IQ3_S/DeepSeek-V4.1-Flash-1017-UD-IQ3_S-00007-of-00008.gguf",
+        "b": 15235610176,
+        "gib": 14.189
+      },
+      {
+        "p": "UD-IQ3_S/DeepSeek-V4.1-Flash-1017-UD-IQ3_S-00008-of-00008.gguf",
+        "b": 161284798692,
+        "gib": 150.208
+      },
+      {
+        "p": "UD-IQ3_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ3_XXS-00001-of-00007.gguf",
+        "b": 5780927,
+        "gib": 0.005
+      },
+      {
+        "p": "UD-IQ3_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ3_XXS-00002-of-00007.gguf",
+        "b": 49485970112,
+        "gib": 46.087
+      },
+      {
+        "p": "UD-IQ3_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ3_XXS-00003-of-00007.gguf",
+        "b": 49037273088,
+        "gib": 45.67
+      },
+      {
+        "p": "UD-IQ3_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ3_XXS-00004-of-00007.gguf",
+        "b": 49580635872,
+        "gib": 46.176
+      },
+      {
+        "p": "UD-IQ3_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ3_XXS-00005-of-00007.gguf",
+        "b": 48448165536,
+        "gib": 45.121
+      },
+      {
+        "p": "UD-IQ3_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ3_XXS-00006-of-00007.gguf",
+        "b": 36893972640,
+        "gib": 34.36
+      },
+      {
+        "p": "UD-IQ3_XXS/DeepSeek-V4.1-Flash-1017-UD-IQ3_XXS-00007-of-00007.gguf",
+        "b": 161284798692,
+        "gib": 150.208
+      },
+      {
+        "p": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q2_K_XL-00001-of-00007.gguf",
+        "b": 5780868,
+        "gib": 0.005
+      },
+      {
+        "p": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q2_K_XL-00002-of-00007.gguf",
+        "b": 49290279808,
+        "gib": 45.905
+      },
+      {
+        "p": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q2_K_XL-00003-of-00007.gguf",
+        "b": 49745070208,
+        "gib": 46.329
+      },
+      {
+        "p": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q2_K_XL-00004-of-00007.gguf",
+        "b": 48680128800,
+        "gib": 45.337
+      },
+      {
+        "p": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q2_K_XL-00005-of-00007.gguf",
+        "b": 49970937696,
+        "gib": 46.539
+      },
+      {
+        "p": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q2_K_XL-00006-of-00007.gguf",
+        "b": 1929325664,
+        "gib": 1.797
+      },
+      {
+        "p": "UD-Q2_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q2_K_XL-00007-of-00007.gguf",
+        "b": 135172021792,
+        "gib": 125.889
+      },
+      {
+        "p": "UD-Q3_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q3_K_XL-00001-of-00008.gguf",
+        "b": 5780927,
+        "gib": 0.005
+      },
+      {
+        "p": "UD-Q3_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q3_K_XL-00002-of-00008.gguf",
+        "b": 48856795552,
+        "gib": 45.501
+      },
+      {
+        "p": "UD-Q3_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q3_K_XL-00003-of-00008.gguf",
+        "b": 48089732928,
+        "gib": 44.787
+      },
+      {
+        "p": "UD-Q3_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q3_K_XL-00004-of-00008.gguf",
+        "b": 49795067616,
+        "gib": 46.375
+      },
+      {
+        "p": "UD-Q3_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q3_K_XL-00005-of-00008.gguf",
+        "b": 49964720992,
+        "gib": 46.533
+      },
+      {
+        "p": "UD-Q3_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q3_K_XL-00006-of-00008.gguf",
+        "b": 49332666816,
+        "gib": 45.945
+      },
+      {
+        "p": "UD-Q3_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q3_K_XL-00007-of-00008.gguf",
+        "b": 36265841792,
+        "gib": 33.775
+      },
+      {
+        "p": "UD-Q3_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q3_K_XL-00008-of-00008.gguf",
+        "b": 202758032592,
+        "gib": 188.833
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00001-of-00009.gguf",
+        "b": 5780589,
+        "gib": 0.005
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00002-of-00009.gguf",
+        "b": 48129640000,
+        "gib": 44.824
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00003-of-00009.gguf",
+        "b": 48129640000,
+        "gib": 44.824
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00004-of-00009.gguf",
+        "b": 48129640000,
+        "gib": 44.824
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00005-of-00009.gguf",
+        "b": 48129640000,
+        "gib": 44.824
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00006-of-00009.gguf",
+        "b": 48129640000,
+        "gib": 44.824
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00007-of-00009.gguf",
+        "b": 48129640000,
+        "gib": 44.824
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00008-of-00009.gguf",
+        "b": 202758032592,
+        "gib": 188.833
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q4_K_XL-00009-of-00009.gguf",
+        "b": 9165923392,
+        "gib": 8.536
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00001-of-00009.gguf",
+        "b": 5780589,
+        "gib": 0.005
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00002-of-00009.gguf",
+        "b": 50536121984,
+        "gib": 47.065
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00003-of-00009.gguf",
+        "b": 50536121984,
+        "gib": 47.065
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00004-of-00009.gguf",
+        "b": 50536122016,
+        "gib": 47.065
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00005-of-00009.gguf",
+        "b": 50536122016,
+        "gib": 47.065
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00006-of-00009.gguf",
+        "b": 50536122016,
+        "gib": 47.065
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00007-of-00009.gguf",
+        "b": 36097230048,
+        "gib": 33.618
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00008-of-00009.gguf",
+        "b": 202758032592,
+        "gib": 188.833
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4.1-Flash-1017-UD-Q8_K_XL-00009-of-00009.gguf",
+        "b": 16835109952,
+        "gib": 15.679
+      },
+      {
+        "p": "dspark-DeepSeek-V4.1-Flash-1017-Q8_0.gguf",
+        "b": 7976914240,
+        "gib": 7.429
+      },
+      {
+        "p": "dspark/dspark-DeepSeek-V4.1-Flash-1017-BF16.gguf",
+        "b": 8506281280,
+        "gib": 7.922
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 972208288,
+        "gib": 0.905
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 971004064,
+        "gib": 0.904
+      }
+    ],
+    "file_count": 68,
+    "smallest_bytes": 5780589.0,
+    "smallest_gib": 0.005,
+    "cfg": {
+      "model_type": "deepseek_v41",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "Tensward/DeepSeek-V4.1-Flash-1017-Coding-2bit-GGUF",
+    "downloads": 198,
+    "likes": 1,
+    "created": "2026-11-29T20:06:23Z",
+    "license": "mit",
+    "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "tags_sample": "gguf,llama.cpp,deepseek,coding,2-bit,base_model:deepseek-ai/DeepSeek-V4.1-Flash-1017,base_model:quantized:deepseek-ai/DeepSeek-V4.1-Flash-1017,endpoints_compatible,region:us,imatrix,conversational",
+    "gguf_arch": "deepseek41",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": "DeepSeek-V4.1-Flash-1017-Tensward-Coding-2bit-00001-of-00009.gguf",
+        "b": 5780864,
+        "gib": 0.005
+      },
+      {
+        "p": "DeepSeek-V4.1-Flash-1017-Tensward-Coding-2bit-00002-of-00009.gguf",
+        "b": 33973864064,
+        "gib": 31.641
+      },
+      {
+        "p": "DeepSeek-V4.1-Flash-1017-Tensward-Coding-2bit-00003-of-00009.gguf",
+        "b": 31213487744,
+        "gib": 29.07
+      },
+      {
+        "p": "DeepSeek-V4.1-Flash-1017-Tensward-Coding-2bit-00004-of-00009.gguf",
+        "b": 31213487776,
+        "gib": 29.07
+      },
+      {
+        "p": "DeepSeek-V4.1-Flash-1017-Tensward-Coding-2bit-00005-of-00009.gguf",
+        "b": 31213487776,
+        "gib": 29.07
+      },
+      {
+        "p": "DeepSeek-V4.1-Flash-1017-Tensward-Coding-2bit-00006-of-00009.gguf",
+        "b": 31213487776,
+        "gib": 29.07
+      },
+      {
+        "p": "DeepSeek-V4.1-Flash-1017-Tensward-Coding-2bit-00007-of-00009.gguf",
+        "b": 22295348448,
+        "gib": 20.764
+      },
+      {
+        "p": "DeepSeek-V4.1-Flash-1017-Tensward-Coding-2bit-00008-of-00009.gguf",
+        "b": 202758032608,
+        "gib": 188.833
+      },
+      {
+        "p": "DeepSeek-V4.1-Flash-1017-Tensward-Coding-2bit-00009-of-00009.gguf",
+        "b": 8987429952,
+        "gib": 8.37
+      }
+    ],
+    "file_count": 9,
+    "smallest_bytes": 5780864.0,
+    "smallest_gib": 0.005,
+    "cfg": {
+      "model_type": "deepseek_v41",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "CISCai/DeepSeek-Coder-V2-Lite-Instruct-SOTA-GGUF",
+    "downloads": 1203,
+    "likes": 3,
+    "created": "2024-06-17T21:05:11Z",
+    "license": "other",
+    "base_model": "deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct",
+    "tags_sample": "gguf,code,dataset:m-a-p/CodeFeedback-Filtered-Instruction,arxiv:2401.06066,base_model:deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct,base_model:quantized:deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct,endpoints_compatible,region:us,imatrix,conversational",
+    "gguf_arch": "deepseek2",
+    "gguf_ctx": 163840,
+    "files": [
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-bf16-00001-of-00002.gguf",
+        "b": 3971916,
+        "gib": 0.004
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-bf16-00002-of-00002.gguf",
+        "b": 31420061664,
+        "gib": 29.262
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct.IQ1_M.gguf",
+        "b": 5236564832,
+        "gib": 4.877
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct.IQ1_S.gguf",
+        "b": 4994131808,
+        "gib": 4.651
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct.IQ2_M.gguf",
+        "b": 6328457056,
+        "gib": 5.894
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct.IQ2_S.gguf",
+        "b": 6005213024,
+        "gib": 5.593
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct.IQ2_XS.gguf",
+        "b": 5967402848,
+        "gib": 5.558
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct.IQ2_XXS.gguf",
+        "b": 5640619872,
+        "gib": 5.253
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct.IQ3_M.gguf",
+        "b": 7553175392,
+        "gib": 7.034
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct.IQ3_S.gguf",
+        "b": 7487663968,
+        "gib": 6.973
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct.IQ3_XS.gguf",
+        "b": 7122857824,
+        "gib": 6.634
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct.IQ3_XXS.gguf",
+        "b": 6964057952,
+        "gib": 6.486
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct.IQ4_NL.gguf",
+        "b": 8905110368,
+        "gib": 8.294
+      }
+    ],
+    "file_count": 13,
+    "smallest_bytes": 3971916.0,
+    "smallest_gib": 0.004,
+    "cfg": {
+      "model_type": "deepseek_v2",
+      "layers": 27,
+      "hidden": 2048,
+      "heads": 16,
+      "kv_heads": 16,
+      "head_dim": null,
+      "n_routed_experts": 64,
+      "num_experts": null,
+      "experts_per_tok": 6,
+      "moe_inter": 1408,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": 102400,
+      "kv_lora_rank": 512,
+      "qk_rope_dim": 64
+    }
+  },
+  {
+    "id": "ccore/Qwen3.5-4B-3D-Coder",
+    "downloads": 622786,
+    "likes": 1063,
+    "created": "2026-10-25T05:43:34Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen3.5-4B",
+    "tags_sample": "safetensors,gguf,qwen3_5,code,threejs,3d,preview,dataset:ccore/ThreeJS-3D-Scenes,base_model:Qwen/Qwen3.5-4B,base_model:finetune:Qwen/Qwen3.5-4B,endpoints_compatible,region:us,conversational",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Qwen3.5-4B-3D-Coder-Q4_K_M.gguf",
+        "b": 2708804096,
+        "gib": 2.523
+      },
+      {
+        "p": "Qwen3.5-4B-3D-Coder-Q8_0.gguf",
+        "b": 4482402816,
+        "gib": 4.175
+      },
+      {
+        "p": "mmproj-Qwen3.5-4B-BF16.gguf",
+        "b": 675568768,
+        "gib": 0.629
+      }
+    ],
+    "file_count": 3,
+    "smallest_bytes": 675568768.0,
+    "smallest_gib": 0.629,
+    "cfg": {
+      "model_type": "qwen3_5",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "Deadcracker23/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-GGUF",
+    "downloads": 1926,
+    "likes": 0,
+    "created": "2026-11-27T01:12:26Z",
+    "license": "apache-2.0",
+    "base_model": "DuoNeural/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3",
+    "tags_sample": "hermes,gguf,duo-neural,g-tap,tap-dpq,lfm2,liquid-ai,abliterated,uncensored,agentic-coder,quantization,text-generation,base_model:DuoNeural/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3,base_model:quantized:DuoNeural/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3",
+    "gguf_arch": "lfm2moe",
+    "gguf_ctx": 128000,
+    "files": [
+      {
+        "p": "LFM2.5-8B-A1B-Hermes-Abliterated-v3-G-TAP-v3-IQ2_M.gguf",
+        "b": 2843272000,
+        "gib": 2.648
+      },
+      {
+        "p": "LFM2.5-8B-A1B-Hermes-Abliterated-v3-G-TAP-v3-IQ2_XXS.gguf",
+        "b": 2322424640,
+        "gib": 2.163
+      },
+      {
+        "p": "LFM2.5-8B-A1B-Hermes-Abliterated-v3-G-TAP-v3-IQ3_XXS.gguf",
+        "b": 3334906688,
+        "gib": 3.106
+      },
+      {
+        "p": "LFM2.5-8B-A1B-Hermes-Abliterated-v3-G-TAP-v3-Q4_K_M.gguf",
+        "b": 5155562304,
+        "gib": 4.801
+      },
+      {
+        "p": "LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-BF16.gguf",
+        "b": 16947257216,
+        "gib": 15.783
+      },
+      {
+        "p": "LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-Q4_K_M.gguf",
+        "b": 5155561344,
+        "gib": 4.801
+      },
+      {
+        "p": "LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-Q5_K_M.gguf",
+        "b": 6030335872,
+        "gib": 5.616
+      },
+      {
+        "p": "LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-Q6_K.gguf",
+        "b": 6959783808,
+        "gib": 6.482
+      },
+      {
+        "p": "LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-Q8_0.gguf",
+        "b": 9010192256,
+        "gib": 8.391
+      }
+    ],
+    "file_count": 9,
+    "smallest_bytes": 2322424640.0,
+    "smallest_gib": 2.163,
+    "cfg": {
+      "model_type": "lfm2_moe",
+      "layers": 24,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 8,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": 32,
+      "experts_per_tok": 4,
+      "moe_inter": 1792,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": true,
+      "vocab": 128000,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "mradermacher/gpt-oss-coder-20b-i1-GGUF",
+    "downloads": 3688,
+    "likes": 1,
+    "created": "2025-08-16T03:35:03Z",
+    "license": "apache-2.0",
+    "base_model": "yasserrmd/gpt-oss-coder-20b",
+    "tags_sample": "transformers,gguf,text-generation-inference,unsloth,gpt_oss,en,dataset:microsoft/rStar-Coder,base_model:yasserrmd/gpt-oss-coder-20b,base_model:quantized:yasserrmd/gpt-oss-coder-20b,endpoints_compatible,region:us,imatrix,conversational",
+    "gguf_arch": "gpt-oss",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": "gpt-oss-coder-20b.i1-IQ1_M.gguf",
+        "b": 12016853280,
+        "gib": 11.192
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-IQ1_S.gguf",
+        "b": 12016853280,
+        "gib": 11.192
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-IQ2_M.gguf",
+        "b": 12065513760,
+        "gib": 11.237
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-IQ2_S.gguf",
+        "b": 12065513760,
+        "gib": 11.237
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-IQ2_XS.gguf",
+        "b": 12025700640,
+        "gib": 11.2
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-IQ2_XXS.gguf",
+        "b": 12016853280,
+        "gib": 11.192
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-IQ3_M.gguf",
+        "b": 12202647840,
+        "gib": 11.365
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-IQ3_S.gguf",
+        "b": 12065513760,
+        "gib": 11.237
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-IQ3_XS.gguf",
+        "b": 12065513760,
+        "gib": 11.237
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-IQ3_XXS.gguf",
+        "b": 12065513760,
+        "gib": 11.237
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-IQ4_XS.gguf",
+        "b": 12096479520,
+        "gib": 11.266
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-Q2_K.gguf",
+        "b": 12065513760,
+        "gib": 11.237
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-Q2_K_S.gguf",
+        "b": 12136292640,
+        "gib": 11.303
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-Q3_K_L.gguf",
+        "b": 13335109920,
+        "gib": 12.419
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-Q3_K_M.gguf",
+        "b": 12916150560,
+        "gib": 12.029
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-Q3_K_S.gguf",
+        "b": 12061090080,
+        "gib": 11.233
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-Q4_0.gguf",
+        "b": 12148457760,
+        "gib": 11.314
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-Q4_1.gguf",
+        "b": 13369093920,
+        "gib": 12.451
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-Q4_K_M.gguf",
+        "b": 15805136160,
+        "gib": 14.72
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-Q4_K_S.gguf",
+        "b": 14654242080,
+        "gib": 13.648
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-Q5_K_M.gguf",
+        "b": 16893061920,
+        "gib": 15.733
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-Q5_K_S.gguf",
+        "b": 15892204320,
+        "gib": 14.801
+      },
+      {
+        "p": "gpt-oss-coder-20b.i1-Q6_K.gguf",
+        "b": 22193344800,
+        "gib": 20.669
+      },
+      {
+        "p": "gpt-oss-coder-20b.imatrix.gguf",
+        "b": 28079776,
+        "gib": 0.026
+      }
+    ],
+    "file_count": 24,
+    "smallest_bytes": 28079776.0,
+    "smallest_gib": 0.026,
+    "cfg": {
+      "model_type": "gpt_oss",
+      "layers": 24,
+      "hidden": 2880,
+      "heads": 64,
+      "kv_heads": 8,
+      "head_dim": 64,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": 4,
+      "moe_inter": null,
+      "sliding_window": 128,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": true,
+      "vocab": 201088,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "bartowski/granite-20b-code-instruct-GGUF",
+    "downloads": 29201,
+    "likes": 7,
+    "created": "2024-05-21T03:08:03Z",
+    "license": "apache-2.0",
+    "base_model": "ibm-granite/granite-20b-code-instruct",
+    "tags_sample": "transformers,gguf,code,granite,text-generation,dataset:bigcode/commitpackft,dataset:TIGER-Lab/MathInstruct,dataset:meta-math/MetaMathQA,dataset:glaiveai/glaive-code-assistant-v3,dataset:glaive-function-calling-v2,dataset:bugdaryan/sql-create-context-instruction,dataset:garage-bAInd/Open-Platypus,dataset:nvidia/HelpSteer,base_model:ibm-granite/granite-20b-code-instruct-8k",
+    "gguf_arch": "starcoder",
+    "gguf_ctx": 8192,
+    "files": [
+      {
+        "p": "granite-20b-code-instruct-IQ1_M.gguf",
+        "b": 4912437280,
+        "gib": 4.575
+      },
+      {
+        "p": "granite-20b-code-instruct-IQ1_S.gguf",
+        "b": 4517697568,
+        "gib": 4.207
+      },
+      {
+        "p": "granite-20b-code-instruct-IQ2_M.gguf",
+        "b": 7052368800,
+        "gib": 6.568
+      },
+      {
+        "p": "granite-20b-code-instruct-IQ2_S.gguf",
+        "b": 6526048288,
+        "gib": 6.078
+      },
+      {
+        "p": "granite-20b-code-instruct-IQ2_XS.gguf",
+        "b": 6157998112,
+        "gib": 5.735
+      },
+      {
+        "p": "granite-20b-code-instruct-IQ2_XXS.gguf",
+        "b": 5570336800,
+        "gib": 5.188
+      },
+      {
+        "p": "granite-20b-code-instruct-IQ3_M.gguf",
+        "b": 9587186592,
+        "gib": 8.929
+      },
+      {
+        "p": "granite-20b-code-instruct-IQ3_S.gguf",
+        "b": 8934594592,
+        "gib": 8.321
+      },
+      {
+        "p": "granite-20b-code-instruct-IQ3_XS.gguf",
+        "b": 8658557856,
+        "gib": 8.064
+      },
+      {
+        "p": "granite-20b-code-instruct-IQ3_XXS.gguf",
+        "b": 8062539808,
+        "gib": 7.509
+      },
+      {
+        "p": "granite-20b-code-instruct-IQ4_NL.gguf",
+        "b": 11552479264,
+        "gib": 10.759
+      },
+      {
+        "p": "granite-20b-code-instruct-IQ4_XS.gguf",
+        "b": 10936507296,
+        "gib": 10.185
+      },
+      {
+        "p": "granite-20b-code-instruct-Q2_K.gguf",
+        "b": 7929486240,
+        "gib": 7.385
+      },
+      {
+        "p": "granite-20b-code-instruct-Q2_K_L.gguf",
+        "b": 8002624416,
+        "gib": 7.453
+      },
+      {
+        "p": "granite-20b-code-instruct-Q3_K_L.gguf",
+        "b": 11736505248,
+        "gib": 10.93
+      },
+      {
+        "p": "granite-20b-code-instruct-Q3_K_M.gguf",
+        "b": 10566294432,
+        "gib": 9.841
+      },
+      {
+        "p": "granite-20b-code-instruct-Q3_K_S.gguf",
+        "b": 8934595488,
+        "gib": 8.321
+      },
+      {
+        "p": "granite-20b-code-instruct-Q3_K_XL.gguf",
+        "b": 11809643424,
+        "gib": 10.999
+      },
+      {
+        "p": "granite-20b-code-instruct-Q4_0.gguf",
+        "b": 11609103264,
+        "gib": 10.812
+      },
+      {
+        "p": "granite-20b-code-instruct-Q4_0_4_4.gguf",
+        "b": 11552480160,
+        "gib": 10.759
+      },
+      {
+        "p": "granite-20b-code-instruct-Q4_0_4_8.gguf",
+        "b": 11552480160,
+        "gib": 10.759
+      },
+      {
+        "p": "granite-20b-code-instruct-Q4_0_8_8.gguf",
+        "b": 11552480160,
+        "gib": 10.759
+      },
+      {
+        "p": "granite-20b-code-instruct-Q4_K_L.gguf",
+        "b": 12893346720,
+        "gib": 12.008
+      },
+      {
+        "p": "granite-20b-code-instruct-Q4_K_M.gguf",
+        "b": 12820208544,
+        "gib": 11.94
+      },
+      {
+        "p": "granite-20b-code-instruct-Q4_K_S.gguf",
+        "b": 11665726368,
+        "gib": 10.865
+      },
+      {
+        "p": "granite-20b-code-instruct-Q5_K_L.gguf",
+        "b": 14882479008,
+        "gib": 13.86
+      },
+      {
+        "p": "granite-20b-code-instruct-Q5_K_M.gguf",
+        "b": 14809340832,
+        "gib": 13.792
+      },
+      {
+        "p": "granite-20b-code-instruct-Q5_K_S.gguf",
+        "b": 14016371616,
+        "gib": 13.054
+      },
+      {
+        "p": "granite-20b-code-instruct-Q6_K.gguf",
+        "b": 16634256288,
+        "gib": 15.492
+      },
+      {
+        "p": "granite-20b-code-instruct-Q6_K_L.gguf",
+        "b": 16707394464,
+        "gib": 15.56
+      },
+      {
+        "p": "granite-20b-code-instruct-Q8_0.gguf",
+        "b": 21481184160,
+        "gib": 20.006
+      },
+      {
+        "p": "granite-20b-code-instruct-f16.gguf",
+        "b": 40243485312,
+        "gib": 37.48
+      },
+      {
+        "p": "granite-20b-code-instruct-f32.gguf/granite-20b-code-instruct-f32-00001-of-00003.gguf",
+        "b": 32049793248,
+        "gib": 29.849
+      },
+      {
+        "p": "granite-20b-code-instruct-f32.gguf/granite-20b-code-instruct-f32-00002-of-00003.gguf",
+        "b": 31846771616,
+        "gib": 29.66
+      },
+      {
+        "p": "granite-20b-code-instruct-f32.gguf/granite-20b-code-instruct-f32-00003-of-00003.gguf",
+        "b": 16373162944,
+        "gib": 15.249
+      }
+    ],
+    "file_count": 35,
+    "smallest_bytes": 4517697568.0,
+    "smallest_gib": 4.207,
+    "cfg": {
+      "model_type": "gpt_bigcode",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": 49152,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "Mungert/Strand-Rust-Coder-14B-v1-GGUF",
+    "downloads": 31079,
+    "likes": 0,
+    "created": "2026-02-25T10:50:06Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen2.5-Coder-14B-Instruct",
+    "tags_sample": "transformers,gguf,text-generation,dataset:Fortytwo-Network/Strandset-Rust-v1,arxiv:2510.24801,arxiv:2409.08386,base_model:Qwen/Qwen2.5-Coder-14B-Instruct,base_model:quantized:Qwen/Qwen2.5-Coder-14B-Instruct,endpoints_compatible,region:us,conversational",
+    "gguf_arch": "qwen2",
+    "gguf_ctx": 32768,
+    "files": [
+      {
+        "p": "Strand-Rust-Coder-14B-v1-bf16.gguf",
+        "b": 29547716864,
+        "gib": 27.518
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-bf16_q8_0.gguf",
+        "b": 21762040064,
+        "gib": 20.267
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-f16.gguf",
+        "b": 29547716864,
+        "gib": 27.518
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-f16_q8_0.gguf",
+        "b": 21762040064,
+        "gib": 20.267
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-imatrix.gguf",
+        "b": 8604160,
+        "gib": 0.008
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-iq1_m.gguf",
+        "b": 6890201696,
+        "gib": 6.417
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-iq1_s.gguf",
+        "b": 5582758496,
+        "gib": 5.199
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-iq2_m.gguf",
+        "b": 7127933536,
+        "gib": 6.638
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-iq2_s.gguf",
+        "b": 7100408416,
+        "gib": 6.613
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-iq2_xs.gguf",
+        "b": 6890201696,
+        "gib": 6.417
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-iq2_xxs.gguf",
+        "b": 5582758496,
+        "gib": 5.199
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-iq3_m.gguf",
+        "b": 7310205536,
+        "gib": 6.808
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-iq3_s.gguf",
+        "b": 7310205536,
+        "gib": 6.808
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-iq3_xs.gguf",
+        "b": 6942958176,
+        "gib": 6.466
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-iq3_xxs.gguf",
+        "b": 6574318176,
+        "gib": 6.123
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-iq4_nl.gguf",
+        "b": 8549184096,
+        "gib": 7.962
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-iq4_xs.gguf",
+        "b": 8119841376,
+        "gib": 7.562
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q2_k_l.gguf",
+        "b": 7111877216,
+        "gib": 6.623
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q2_k_m.gguf",
+        "b": 6734758496,
+        "gib": 6.272
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q2_k_s.gguf",
+        "b": 6527951456,
+        "gib": 6.08
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q3_k_l.gguf",
+        "b": 8582464096,
+        "gib": 7.993
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q3_k_m.gguf",
+        "b": 8205345376,
+        "gib": 7.642
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q3_k_s.gguf",
+        "b": 7998538336,
+        "gib": 7.449
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q4_0.gguf",
+        "b": 8317002336,
+        "gib": 7.746
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q4_0_l.gguf",
+        "b": 9095570016,
+        "gib": 8.471
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q4_1.gguf",
+        "b": 9240076896,
+        "gib": 8.605
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q4_1_l.gguf",
+        "b": 9921323616,
+        "gib": 9.24
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q4_k_l.gguf",
+        "b": 9674703456,
+        "gib": 9.01
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q4_k_m.gguf",
+        "b": 9297584736,
+        "gib": 8.659
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q4_k_s.gguf",
+        "b": 9032041056,
+        "gib": 8.412
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q5_0.gguf",
+        "b": 10163151456,
+        "gib": 9.465
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q5_0_l.gguf",
+        "b": 10747077216,
+        "gib": 10.009
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q5_1.gguf",
+        "b": 11086226016,
+        "gib": 10.325
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q5_1_l.gguf",
+        "b": 11572830816,
+        "gib": 10.778
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q5_k_l.gguf",
+        "b": 11212218976,
+        "gib": 10.442
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q5_k_m.gguf",
+        "b": 10835100256,
+        "gib": 10.091
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q5_k_s.gguf",
+        "b": 10693747296,
+        "gib": 9.959
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q6_k_l.gguf",
+        "b": 12501803616,
+        "gib": 11.643
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q6_k_m.gguf",
+        "b": 12124684896,
+        "gib": 11.292
+      },
+      {
+        "p": "Strand-Rust-Coder-14B-v1-q8_0.gguf",
+        "b": 15701598464,
+        "gib": 14.623
+      }
+    ],
+    "file_count": 40,
+    "smallest_bytes": 8604160.0,
+    "smallest_gib": 0.008,
+    "cfg": {
+      "model_type": "qwen2",
+      "layers": 48,
+      "hidden": 5120,
+      "heads": 40,
+      "kv_heads": 8,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": 131072,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": 152064,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "handy-computer/Qwen3-ASR-1.7B-gguf",
+    "downloads": 3921168,
+    "likes": 10,
+    "created": "2026-04-20T11:56:25Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen3-ASR-1.7B",
+    "tags_sample": "transcribe.cpp,gguf,asr,speech-to-text,qwen3,qwen3-asr,multilingual,automatic-speech-recognition,zh,en,yue,ar,de,fr",
+    "gguf_arch": "qwen3_asr",
+    "gguf_ctx": null,
+    "files": [
+      {
+        "p": "Qwen3-ASR-1.7B-BF16.gguf",
+        "b": 4083087904,
+        "gib": 3.803
+      },
+      {
+        "p": "Qwen3-ASR-1.7B-F16.gguf",
+        "b": 4091390944,
+        "gib": 3.81
+      },
+      {
+        "p": "Qwen3-ASR-1.7B-Q4_K_M.gguf",
+        "b": 1319830496,
+        "gib": 1.229
+      },
+      {
+        "p": "Qwen3-ASR-1.7B-Q5_K_M.gguf",
+        "b": 1517290464,
+        "gib": 1.413
+      },
+      {
+        "p": "Qwen3-ASR-1.7B-Q6_K.gguf",
+        "b": 1692554208,
+        "gib": 1.576
+      },
+      {
+        "p": "Qwen3-ASR-1.7B-Q8_0.gguf",
+        "b": 2185030624,
+        "gib": 2.035
+      }
+    ],
+    "file_count": 6,
+    "smallest_bytes": 1319830496.0,
+    "smallest_gib": 1.229,
+    "cfg": {
+      "model_type": "qwen3_asr",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  },
+  {
+    "id": "Serveurperso/Qwen3-TTS-GGUF",
+    "downloads": 1899854,
+    "likes": 79,
+    "created": "2026-05-11T16:54:36Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen3-TTS-Tokenizer-12Hz;Qwen/Qwen3-TTS-12Hz-0.6B-Base;Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice;Qwen/Qwen3-TTS-12Hz-1.7B-Base;Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice;Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+    "tags_sample": "gguf,tts,text-to-speech,voice-cloning,voice-design,mandarin-dialects,ggml,qwen,qwen3,qwen3-tts,cpp,zh,en,fr",
+    "gguf_arch": "qwen3-tts",
+    "gguf_ctx": null,
+    "files": [
+      {
+        "p": "qwen-talker-0.6b-base-BF16.gguf",
+        "b": 1841716288,
+        "gib": 1.715
+      },
+      {
+        "p": "qwen-talker-0.6b-base-F32.gguf",
+        "b": 3664526336,
+        "gib": 3.413
+      },
+      {
+        "p": "qwen-talker-0.6b-base-Q4_K_M.gguf",
+        "b": 628905056,
+        "gib": 0.586
+      },
+      {
+        "p": "qwen-talker-0.6b-base-Q8_0.gguf",
+        "b": 992615488,
+        "gib": 0.924
+      },
+      {
+        "p": "qwen-talker-0.6b-customvoice-BF16.gguf",
+        "b": 1817689344,
+        "gib": 1.693
+      },
+      {
+        "p": "qwen-talker-0.6b-customvoice-F32.gguf",
+        "b": 3629104288,
+        "gib": 3.38
+      },
+      {
+        "p": "qwen-talker-0.6b-customvoice-Q4_K_M.gguf",
+        "b": 604878080,
+        "gib": 0.563
+      },
+      {
+        "p": "qwen-talker-0.6b-customvoice-Q8_0.gguf",
+        "b": 968588544,
+        "gib": 0.902
+      },
+      {
+        "p": "qwen-talker-1.7b-base-BF16.gguf",
+        "b": 3876199616,
+        "gib": 3.61
+      },
+      {
+        "p": "qwen-talker-1.7b-base-F32.gguf",
+        "b": 7720664192,
+        "gib": 7.19
+      },
+      {
+        "p": "qwen-talker-1.7b-base-Q4_K_M.gguf",
+        "b": 1219245248,
+        "gib": 1.136
+      },
+      {
+        "p": "qwen-talker-1.7b-base-Q8_0.gguf",
+        "b": 2079448256,
+        "gib": 1.937
+      },
+      {
+        "p": "qwen-talker-1.7b-customvoice-BF16.gguf",
+        "b": 3839585664,
+        "gib": 3.576
+      },
+      {
+        "p": "qwen-talker-1.7b-customvoice-F32.gguf",
+        "b": 7672655136,
+        "gib": 7.146
+      },
+      {
+        "p": "qwen-talker-1.7b-customvoice-Q4_K_M.gguf",
+        "b": 1182631296,
+        "gib": 1.101
+      },
+      {
+        "p": "qwen-talker-1.7b-customvoice-Q8_0.gguf",
+        "b": 2042834304,
+        "gib": 1.903
+      },
+      {
+        "p": "qwen-talker-1.7b-voicedesign-BF16.gguf",
+        "b": 3839585184,
+        "gib": 3.576
+      },
+      {
+        "p": "qwen-talker-1.7b-voicedesign-F32.gguf",
+        "b": 7672654656,
+        "gib": 7.146
+      },
+      {
+        "p": "qwen-talker-1.7b-voicedesign-Q4_K_M.gguf",
+        "b": 1182630816,
+        "gib": 1.101
+      },
+      {
+        "p": "qwen-talker-1.7b-voicedesign-Q8_0.gguf",
+        "b": 2042833824,
+        "gib": 1.903
+      },
+      {
+        "p": "qwen-tokenizer-12hz-BF16.gguf",
+        "b": 358980384,
+        "gib": 0.334
+      },
+      {
+        "p": "qwen-tokenizer-12hz-F32.gguf",
+        "b": 647263104,
+        "gib": 0.603
+      },
+      {
+        "p": "qwen-tokenizer-12hz-Q4_K_M.gguf",
+        "b": 254974752,
+        "gib": 0.237
+      },
+      {
+        "p": "qwen-tokenizer-12hz-Q8_0.gguf",
+        "b": 291150624,
+        "gib": 0.271
+      }
+    ],
+    "file_count": 24,
+    "smallest_bytes": 254974752.0,
+    "smallest_gib": 0.237,
+    "cfg": {
+      "model_type": "qwen3_tts_tokenizer_12hz",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "sliding_window_pattern": null,
+      "has_layer_types": false,
+      "vocab": null,
+      "kv_lora_rank": null,
+      "qk_rope_dim": null
+    }
+  }
+]

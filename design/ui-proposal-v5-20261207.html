@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cipher Field Unit - UI proposal v5 2026-12-07</title>
+<style>
+:root {
+  --bg:#0B0E13; --panel:#0E1116; --panel2:#101318; --inset:#0C0F14;
+  --line:#1A2129; --linesoft:#151B22;
+  --ink:#F0F3F8; --dim:#606569;
+  --cyan:#7AC8DC; --cdim:#2A5A64; --cmid:#33748A;
+  --violet:#B49DE5; --vdim:#6B5595;
+  --copper:#FFB020;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+html,body { width:1440px; height:900px; overflow:hidden; background:var(--bg); }
+body { font-family:"Inter","Segoe UI",system-ui,sans-serif; font-size:12px; line-height:1.45;
+  color:var(--ink); display:grid; grid-template-rows:46px 26px 1fr 30px; }
+.mono { font-family:"JetBrains Mono","Cascadia Mono",Consolas,monospace; }
+.top { display:flex; align-items:center; gap:16px; padding:0 15px 0 17px;
+  border-bottom:1px solid var(--linesoft); background:#0C0F14; }
+.brand { display:flex; align-items:center; gap:10px; }
+.orb { width:13px; height:11px; border-radius:50%; background:#F0D9FF;
+  box-shadow:0 0 10px 3px rgba(180,157,229,.55); }
+.brand .n { font-size:16px; letter-spacing:5px; font-weight:600; color:var(--ink); }
+.brand .s { font-size:9px; letter-spacing:2.5px; color:var(--dim); }
+.tabs { display:flex; gap:4px; margin-left:22px; }
+.tab { padding:5px 14px; font-size:10.5px; letter-spacing:2px; color:var(--dim);
+  border:1px solid transparent; }
+.tab.on { color:var(--violet); border-color:var(--vdim); background:#141826; }
+.spacer { flex:1; }
+.pill { display:flex; align-items:center; gap:8px; padding:5px 12px; font-size:10px;
+  letter-spacing:1.8px; border:1px solid var(--line); background:#0C0F14; color:var(--dim); }
+.pill i { width:14px; height:14px; border-radius:50%; background:#F0D9FF; display:block;
+  box-shadow:0 0 8px 2px rgba(240,217,255,.45); }
+.sub2 { display:flex; align-items:center; gap:14px; padding:0 16px;
+  border-bottom:1px solid var(--linesoft); font-size:10px; letter-spacing:1.6px; color:var(--dim); }
+.warn { color:var(--copper); border:1px solid rgba(255,176,32,.28); background:rgba(255,176,32,.05); padding:1px 10px; }
+.cols { display:grid; grid-template-columns:250px 1fr 330px; min-height:0; }
+.col { display:flex; flex-direction:column; gap:9px; padding:11px; min-height:0; }
+.col.l { border-right:1px solid var(--linesoft); }
+.col.r { border-left:1px solid var(--linesoft); }
+.panel { position:relative; background:var(--panel); border:1px solid var(--line);
+  padding:10px 12px 10px 14px; }
+.panel::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--acc); }
+.panel.v { --acc:var(--violet); }
+.panel.c { --acc:var(--cyan); }
+.ph { display:flex; justify-content:space-between; align-items:baseline;
+  font-size:10px; letter-spacing:1.8px; color:var(--acc); margin-bottom:9px; }
+.ph .h { color:var(--dim); letter-spacing:.5px; }
+.cap { font-style:italic; color:var(--violet); font-size:11.5px; margin-top:9px; line-height:1.4; }
+.mrow { display:flex; justify-content:space-between; align-items:baseline; padding:3px 0; }
+.mrow .k { font-size:10px; letter-spacing:1.4px; color:var(--dim); }
+.mrow .v { font-size:11.5px; color:var(--ink); }
+.mrow .v.cy { color:var(--cyan); }
+.goal { background:var(--panel2); border:1px solid var(--line); padding:8px 10px; margin-bottom:7px; }
+.goal.on { border-color:var(--violet); background:#141826; }
+.goal .t { font-size:12.5px; font-weight:600; color:var(--ink); }
+.goal .m { font-size:10px; letter-spacing:1px; color:var(--dim); margin-top:3px; }
+.btn { display:inline-block; border:1px solid var(--line); background:var(--panel2); color:var(--dim);
+  padding:5px 14px; font-size:10.5px; letter-spacing:1.6px; margin-right:6px; }
+.btn.v { border-color:var(--vdim); color:var(--ink); }
+.obj { font-size:17px; font-weight:600; line-height:1.35; color:var(--ink); }
+.meta { font-size:10px; letter-spacing:1.2px; color:var(--dim); margin-top:9px; }
+.meta b { color:var(--ink); font-weight:400; }
+.steps { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; }
+.step { background:var(--panel2); border:1px solid var(--line); padding:7px 9px; }
+.step.now { border-color:var(--violet); background:#141826; }
+.step .n { font-size:9.5px; color:var(--dim); }
+.step .s { font-size:11.5px; letter-spacing:1.4px; color:var(--ink); font-weight:600; }
+.step .d { font-size:10px; color:var(--dim); margin-top:2px; }
+.tline { font-family:"JetBrains Mono","Cascadia Mono",Consolas,monospace; font-size:11.5px;
+  line-height:1.5; }
+.turn { margin-bottom:9px; }
+.bx { color:var(--cmid); }
+.el { color:var(--cyan); }
+.dl { color:var(--cyan); }
+.tx { color:var(--ink); }
+.mo { color:var(--vdim); }
+.mt { color:var(--violet); }
+.am { color:var(--copper); }
+.dm { color:var(--dim); }
+.gt { color:var(--violet); font-weight:600; }
+.composer { background:var(--panel2); border:1px solid var(--line); padding:8px 10px; }
+.modes { display:flex; gap:5px; margin-bottom:5px; }
+.mode { font-size:9.5px; letter-spacing:1.6px; padding:2px 10px; border:1px solid var(--line); color:var(--dim); }
+.mode.on { border-color:var(--vdim); color:var(--violet); background:#141826; }
+.inset { background:var(--inset); border:1px solid var(--line); padding:10px; }
+.big { font-size:26px; font-weight:700; letter-spacing:.5px; color:var(--ink); }
+.lbl { font-size:9.5px; letter-spacing:1.6px; color:var(--dim); }
+.ecg { background:var(--inset); border:1px solid var(--line); padding:6px 8px; margin:9px 0 4px; }
+.foot { display:flex; align-items:center; gap:20px; padding:0 16px;
+  border-top:1px solid var(--linesoft); font-size:10px; letter-spacing:1.6px; color:var(--dim);
+  background:#0A0D12; }
+.foot .sp { flex:1; }
+.sig { margin-top:auto; padding:6px 2px 0; }
+.sig .a { font-size:11px; letter-spacing:3px; color:var(--dim); }
+.sig .b { font-size:9.5px; letter-spacing:1.6px; color:#3A4046; margin-top:5px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><span class="orb"></span><span class="n">CIPHER</span><span class="s">FIELD UNIT</span></div>
+  <div class="tabs">
+    <div class="tab on">01 LOCAL</div>
+    <div class="tab">02 CLOUD</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="pill" style="margin-right:-6px"><i></i>ENGINE READY</div>
+  <div class="pill">OPERATOR</div>
+</div>
+<div class="sub2">
+  <span>CIPHER FIELD UNIT / LOCAL / E:\cipher-platform</span>
+  <span class="spacer"></span>
+  <span class="warn">INSTRUMENT STUDY - NOT BUILT - SAMPLE READINGS</span>
+  <span>CAPTURED 06:25:39</span><span>REFRESH 5 S</span><span>LOOPBACK ONLY</span>
+</div>
+<div class="cols">
+  <div class="col l">
+    <div class="panel c">
+      <div class="ph"><span>MISSION</span><span class="h">/api/goals</span></div>
+      <div class="goal on"><div class="t">Cut engine cold start</div>
+        <div class="m">M-2417 &middot; 5 / 6 &middot; gemma-4-e4b</div></div>
+      <div class="goal"><div class="t">Helix retention rollout</div>
+        <div class="m">M-2416 &middot; 3 gates &middot; pc-manager</div></div>
+      <div class="goal"><div class="t">Rewrite tablet pairing UI</div>
+        <div class="m">M-2415 &middot; STOPPED BY YOU</div></div>
+      <div class="cap">Three goals are on record. This one is running.</div>
+    </div>
+    <div class="panel c">
+      <div class="ph"><span>CURRENT</span><span class="h">/api/plan/current</span></div>
+      <div class="mrow"><span class="k">STEP</span><span class="v">5 of 6</span></div>
+      <div class="mrow"><span class="k">ELAPSED</span><span class="v">04:12</span></div>
+      <div class="mrow"><span class="k">STOPS</span><span class="v">0</span></div>
+      <div class="cap">One step left, then it reports to you.</div>
+    </div>
+    <div class="panel c">
+      <div class="ph"><span>ACTIVITY</span><span class="h">/api/events</span></div>
+      <div class="mrow"><span class="k">FILTERS</span><span class="v">ALL &middot; TOOLS &middot; GATES</span></div>
+      <div class="mrow"><span class="k">EVENTS</span><span class="v">NONE REPORTED</span></div>
+      <div class="cap" style="color:var(--dim);font-style:normal">This route answered nothing, so this panel has no edge.</div>
+    </div>
+    <div class="panel v">
+      <div class="ph"><span>AUTHORITY</span><span class="h">/api/pending</span></div>
+      <div class="mrow"><span class="k">WAITING</span><span class="v">1 decision</span></div>
+      <div class="mrow"><span class="k">ASKED</span><span class="v">00:38 ago</span></div>
+      <div class="cap">Nothing is deleted until you stamp it.</div>
+    </div>
+    <div class="sig">
+      <div class="a">CIPHER FIELD UNIT</div>
+      <div class="b">LOCAL-FIRST DEVELOPMENT CONSOLE</div>
+      <div class="b">THIS MACHINE &middot; NO CLOUD TIER RUNNING</div>
+    </div>
+  </div>
+  <div class="col c">
+    <div class="panel v">
+      <div class="ph"><span>OBJECTIVE &middot; M-2417 &middot; SUPERVISED &middot; 1 APPROVAL WAITING</span></div>
+      <div class="obj">Cut engine cold start from 6.2 s to under 3.0 s without changing the model or its quant.</div>
+      <div class="meta">PROJECT <b>covert-engine</b> &nbsp;&middot;&nbsp; ROUTE <b>gemma-4-e4b</b> &nbsp;&middot;&nbsp; WORKSPACE <b>E:\covert-engine</b> &nbsp;&middot;&nbsp; EGRESS <b>0 B</b></div>
+      <div class="cap">It is on step 5 of 6 and is asking you one question before it finishes.</div>
+      <div style="margin-top:11px">
+        <span class="btn v">PAUSE</span><span class="btn">STOP</span>
+        <span class="btn" style="float:right;margin-left:6px">STEP 5 OF 6</span>
+        <span class="btn" style="float:right">BUDGET 45:00</span>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">01</div><div class="s">PROFILE</div><div class="d">baseline 6.2 s</div></div>
+      <div class="step"><div class="n">02</div><div class="s">MEASURE</div><div class="d">4.1 s &middot; 1.6 s</div></div>
+      <div class="step"><div class="n">03</div><div class="s">PATCH</div><div class="d">boot.rs +18 &minus;0</div></div>
+      <div class="step"><div class="n">04</div><div class="s">TEST</div><div class="d">412 passed</div></div>
+      <div class="step now"><div class="n">05</div><div class="s">VERIFY</div><div class="d">bench 3/5</div></div>
+      <div class="step"><div class="n">06</div><div class="s">REPORT</div><div class="d">not started</div></div>
+    </div>
+    <div class="panel v" style="flex:1;min-height:0">
+      <div class="ph"><span>THINKING AND EXECUTION</span><span class="h">/api/events &middot; /api/thinking</span></div>
+      <div class="cap" style="margin-top:0;margin-bottom:9px">Every step it took, in the order it took it.</div>
+      <div class="turn">
+        <div class="tline"><span class="bx">┌─[nomad@cipher]─[~/cipher-platform]</span></div>
+        <div class="tline"><span class="el">└──╼</span> <span class="dl">$</span> <span class="tx">cut engine cold start from 6.2 s to under 3.0 s</span></div>
+      </div>
+      <div class="turn">
+        <div class="tline"><span class="mo">┌─[gemma-4-e4b]─[00:05]</span></div>
+        <div class="tline"><span class="el">└──╼</span> <span class="dl">$</span> <span class="mt">The 6.2 s splits cleanly in the last run: about 4.1 s in the first weight touch, 1.6 s in tokenizer start-up, 0.5 s of process setup. That is a guess until the profile is re-read, so it re-reads it.</span></div>
+      </div>
+      <div class="turn">
+        <div class="tline"><span class="bx">┌─[shell]─[00:41]</span></div>
+        <div class="tline"><span class="el">└──╼</span> <span class="dl">$</span> <span class="am">rg -n "warmup|madv" crates/engine/src</span></div>
+        <div class="tline"><span class="dm">exit 0 &middot; 0.14 s</span></div>
+      </div>
+      <div class="turn">
+        <div class="tline"><span class="bx">┌─[plan]─[01:12]</span></div>
+        <div class="tline"><span class="el">└──╼</span> <span class="dl">$</span> <span class="tx">Six steps, three gates: profile, measure, patch, test, bench, report.</span></div>
+      </div>
+      <div class="turn">
+        <div class="tline"><span class="bx">┌─[terminal]─[01:48]</span></div>
+        <div class="tline"><span class="el">└──╼</span> <span class="dl">$</span> <span class="am">cargo build --release</span></div>
+        <div class="tline"><span class="dm">exit 0 &middot; 38.2 s &middot; 3 warnings &middot; 0 errors &middot; built in the copy, not in your tree</span></div>
+      </div>
+      <div class="turn">
+        <div class="tline"><span class="mo">┌─[gate]─[02:30]</span></div>
+        <div class="tline"><span class="el">└──╼</span> <span class="dl">$</span> <span class="gt">VERIFY</span> <span class="tx">3 of 5 clean runs are under 3.0 s. It needs all five before it reports.</span></div>
+      </div>
+      <div class="composer" style="margin-top:auto">
+        <div class="modes"><div class="mode">TALK</div><div class="mode">PLAN</div><div class="mode on">BUILD</div></div>
+        <div class="tline"><span class="bx">┌─[nomad@cipher]─[~/cipher-platform]</span></div>
+        <div class="tline"><span class="el">└──╼</span> <span class="dl">$</span> <span class="tx">_</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="col r">
+    <div class="panel v">
+      <div class="ph"><span>ENGINE PULSE</span><span class="h">/api/engine</span></div>
+      <div style="display:flex;gap:26px;align-items:flex-end">
+        <div><div class="big">28.4</div><div class="lbl">TOKENS PER SECOND</div></div>
+        <div><div class="big" style="font-size:19px">412 ms</div><div class="lbl">FIRST TOKEN</div></div>
+      </div>
+      <div class="ecg">
+        <svg width="296" height="42" viewBox="0 0 296 42">
+          <polyline points="0,21 60,21 68,21 74,21 80,10 86,32 92,4 98,38 104,18 112,21 150,21 158,21 164,13 170,30 176,7 182,36 188,19 196,21 296,21"
+            fill="none" stroke="#B49DE5" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <div class="cap">Alive and answering. Nothing is decoding right now, so the line is flat between beats.</div>
+    </div>
+    <div class="panel v">
+      <div class="ph"><span>MODEL IDENTITY</span><span class="h">/api/models</span></div>
+      <div style="font-size:15px;font-weight:600;color:var(--cyan)">gemma-4-e4b-it</div>
+      <div class="lbl" style="margin-top:4px">Q4_K_M &middot; 4.9 GB &middot; CTX 8192 &middot; LOCAL</div>
+      <div class="cap">This is the model that will write the report.</div>
+    </div>
+    <div class="panel c">
+      <div class="ph"><span>LIVE METRICS</span><span class="h">/api/workspace/telemetry</span></div>
+      <div class="mrow"><span class="k">CPU LOAD</span><span class="v cy">23 %</span></div>
+      <div class="mrow"><span class="k">MEMORY USED</span><span class="v cy">68 %</span></div>
+      <div class="mrow"><span class="k">DISK USED</span><span class="v cy">97 %</span></div>
+      <div class="mrow"><span class="k">NETWORK</span><span class="v cy">20,119 B/s</span></div>
+      <div class="cap">These are real readings from this machine.</div>
+    </div>
+    <div class="panel v">
+      <div class="ph"><span>APPROVAL</span><span class="h">/api/pending</span></div>
+      <div class="inset">
+        <div style="font-size:12.5px;font-weight:600;color:var(--ink)">Delete 2.1 GB of incremental build cache?</div>
+        <div class="lbl mono" style="margin-top:5px;color:var(--dim)">E:\covert-engine\target\debug\incremental</div>
+      </div>
+      <div class="cap">It cannot finish the run without this. Nothing is deleted until you stamp it.</div>
+      <div style="margin-top:10px"><span class="btn v">APPROVE</span><span class="btn">DENY</span></div>
+    </div>
+    <div class="panel c">
+      <div class="ph"><span>MEMORY SUBSTRATE</span><span class="h">/api/memory</span></div>
+      <div style="display:flex;align-items:baseline;gap:8px"><span class="big" style="font-size:22px">1,284</span><span class="lbl">RECORDS</span></div>
+      <div class="cap">It remembers 1,284 things from earlier sessions.</div>
+    </div>
+  </div>
+</div>
+<div class="foot">
+  <span>ENGINE READY</span><span>MODEL gemma-4-e4b</span><span>GOAL M-2417</span><span>APPROVAL 1 WAITING</span>
+  <span class="sp"></span>
+  <span>NOTHING HAS LEFT THIS MACHINE</span>
+</div>
+</body>
+</html>

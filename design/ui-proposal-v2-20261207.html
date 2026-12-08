@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cipher Field Unit - UI proposal v2 2026-12-07</title>
+<style>
+:root { --bg:#13171b; --panel:#171c21; --panel2:#1b2127; --line:#252c34; --linesoft:#1d2329;
+  --text:#d7dde3; --text2:#8b96a1; --text3:#5d6873; --violet:#7d5fff; --cyan:#4fc3dc; --idle:#3a444e; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html,body { width:1440px; height:900px; overflow:hidden; background:var(--bg); }
+body { font-family:"JetBrains Mono","Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;
+  font-size:12px; line-height:1.42; color:var(--text);
+  display:grid; grid-template-rows:44px 26px 1fr 30px; }
+.top { display:flex; align-items:center; gap:14px; padding:0 14px;
+  border-bottom:1px solid var(--line); background:linear-gradient(#191e24,#14181c); }
+.brand { display:flex; align-items:center; gap:9px; letter-spacing:2px; font-weight:700; }
+.brand .sub { color:var(--text3); font-weight:400; letter-spacing:1.5px; }
+.tabs { display:flex; gap:2px; margin-left:18px; }
+.tab { padding:5px 14px; color:var(--text3); border-bottom:2px solid transparent; }
+.tab.on { color:var(--text); border-bottom-color:var(--text); background:var(--panel2); font-weight:700; }
+.tab b { color:var(--violet); font-weight:400; margin-right:6px; }
+.spacer { flex:1; }
+.tier { padding:4px 10px; border:1px solid var(--line); color:var(--text2); background:var(--panel2); }
+.sub2 { display:flex; align-items:center; gap:12px; padding:0 14px;
+  border-bottom:1px solid var(--linesoft); color:var(--text3); font-size:11px; }
+.banner { color:var(--text2); border:1px solid var(--line); padding:1px 8px; background:var(--panel2); }
+.cols { display:grid; grid-template-columns:248px 1fr 326px; min-height:0; }
+.col { display:flex; flex-direction:column; gap:7px; padding:9px; min-height:0; }
+.col.l { border-right:1px solid var(--linesoft); }
+.col.r { border-left:1px solid var(--linesoft); }
+.panel { border:1px solid var(--line); background:var(--panel); padding:7px 9px; }
+.ph { display:flex; justify-content:space-between; align-items:baseline; color:var(--text3);
+  font-size:10px; letter-spacing:1.4px; margin-bottom:2px; }
+.ps { color:var(--text3); font-size:10px; margin-bottom:5px; }
+.mid { font-size:15px; font-weight:700; }
+.row { display:flex; justify-content:space-between; gap:10px; padding:1px 0; }
+.row .k { color:var(--text3); }
+.row .v { color:var(--text); }
+.note { color:var(--text2); font-size:11px; margin-top:5px; }
+.bar { height:5px; background:var(--linesoft); border:1px solid var(--line); margin:2px 0; }
+.bar i { display:block; height:100%; background:var(--cyan); }
+.goal { border:1px solid var(--line); border-left:3px solid var(--line); background:var(--panel2);
+  padding:5px 8px; margin-bottom:5px; }
+.goal.on { border-left-color:var(--text); }
+.goal.on .t { color:var(--text); font-weight:700; }
+.goal .t { color:var(--text2); }
+.goal .m { color:var(--text3); font-size:10.5px; margin-top:1px; }
+.btn { display:inline-block; border:1px solid var(--line); background:var(--panel2);
+  color:var(--text2); padding:3px 10px; margin-right:5px; }
+.btn.pri { border-color:var(--text); color:var(--text); font-weight:700; }
+.steps { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin:7px 0 8px; }
+.step { border:1px solid var(--line); border-top:2px solid var(--line); background:var(--panel2);
+  padding:4px 7px; color:var(--text3); }
+.step .n { font-size:10px; }
+.step .s { color:var(--text3); font-size:11px; }
+.step.now { border-top-color:var(--text); }
+.step.now .s { color:var(--text); font-weight:700; }
+.cmd { color:var(--text3); margin-bottom:2px; }
+.cmd.pre { white-space:pre; }
+.turn { margin-bottom:7px; }
+.cmd .u { color:var(--text2); }
+.cmd .p { color:var(--violet); }
+.cmd .c { color:var(--text); }
+.tl { display:flex; flex-direction:column; gap:5px; }
+.ev { display:grid; grid-template-columns:46px 78px 1fr; gap:9px; align-items:start; }
+.ev .time { color:var(--text3); }
+.ev .kind { color:var(--text3); letter-spacing:1px; font-size:10px; padding-top:1px; }
+.ev .body { color:var(--text2); }
+.ev .body b { color:var(--text); font-weight:700; }
+.ev.mark .kind { color:var(--text); }
+.composer { margin-top:auto; border:1px solid var(--line); background:var(--panel2); padding:7px 9px; }
+.modes { display:flex; gap:4px; margin-bottom:5px; }
+.mode { border:1px solid var(--line); padding:1px 9px; color:var(--text3); font-size:11px; }
+.mode.on { color:var(--text); border-color:var(--text); font-weight:700; background:var(--panel); }
+.arow { margin-bottom:4px; }
+.arow .k { color:var(--text3); font-size:10.5px; }
+.arow .v { color:var(--text); }
+.foot { display:flex; align-items:center; gap:16px; padding:0 14px;
+  border-top:1px solid var(--line); color:var(--text3); font-size:11px; background:#14181c; }
+.foot .claim { color:var(--text2); }
+.orb { width:13px; height:13px; border-radius:50%; background:var(--idle); border:2px solid var(--idle); }
+.state { color:var(--text); letter-spacing:1.5px; font-size:11px; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><span class="orb"></span>CIPHER <span class="sub">FIELD UNIT</span></div>
+  <div class="tabs">
+    <div class="tab on"><b>01</b>LOCAL</div>
+    <div class="tab"><b>02</b>CLOUD</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="tier">THIS MACHINE</div>
+  <div class="tier">ENGINE READY</div>
+</div>
+<div class="sub2">
+  <span>cipher / local / E:\cipher-platform</span>
+  <span class="spacer"></span>
+  <span class="banner">DESIGN PROPOSAL v2 - NOT BUILT - SAMPLE READINGS</span>
+  <span>CAPTURED 06:25:39</span>
+  <span>REFRESH 5 s</span>
+</div>
+<div class="cols">
+  <div class="col l">
+    <div class="panel">
+      <div class="ph"><span>MISSION</span><span>3 goals</span></div>
+      <div class="ps">what you asked for</div>
+      <div class="goal on"><div class="t">Cut engine cold start</div>
+        <div class="m">M-2417 &middot; 5 of 6 &middot; gemma-4-e4b</div></div>
+      <div class="goal"><div class="t">Helix retention rollout</div>
+        <div class="m">M-2416 &middot; 3 gates &middot; pc-manager</div></div>
+      <div class="goal"><div class="t">Rewrite tablet pairing UI</div>
+        <div class="m">M-2415 &middot; stopped by you</div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span>CURRENT</span><span>step 5 of 6</span></div>
+      <div class="ps">how far along it is</div>
+      <div class="row"><span class="k">elapsed</span><span class="v">04:12</span></div>
+      <div class="row"><span class="k">stops</span><span class="v">0</span></div>
+      <div class="row"><span class="k">budget left</span><span class="v">40:48</span></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span>ACTIVITY</span><span>this run</span></div>
+      <div class="ps">what it has touched</div>
+      <div class="row"><span class="k">files changed</span><span class="v">4</span></div>
+      <div class="row"><span class="k">commands run</span><span class="v">11</span></div>
+      <div class="row"><span class="k">sent out</span><span class="v">0 B</span></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span>AUTHORITY</span><span>1 waiting</span></div>
+      <div class="ps">what is parked on you</div>
+      <div class="row"><span class="k">asked</span><span class="v">00:38 ago</span></div>
+      <div class="note">Nothing runs past this until you answer.</div>
+    </div>
+  </div>
+  <div class="col c">
+    <div class="panel">
+      <div class="ph"><span>OBJECTIVE</span><span>M-2417 &middot; supervised</span></div>
+      <div class="ps">what it is trying to do</div>
+      <div class="mid">Cut engine cold start from 6.2 s to under 3.0 s</div>
+      <div class="note">without changing the model or its quantisation.</div>
+      <div class="row" style="margin-top:6px"><span class="k">working on</span><span class="v">a copy at C:\CipherMissions\m-2417</span></div>
+      <div style="margin-top:7px">
+        <span class="btn">PAUSE</span><span class="btn">STOP</span><span class="btn">REDO THIS STEP</span>
+        <span style="float:right;color:var(--text3)">BUDGET 45:00 &middot; STEP 5 OF 6</span>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">01</div><div class="s">PROFILE</div></div>
+      <div class="step"><div class="n">02</div><div class="s">MEASURE</div></div>
+      <div class="step"><div class="n">03</div><div class="s">PATCH</div></div>
+      <div class="step"><div class="n">04</div><div class="s">TEST</div></div>
+      <div class="step now"><div class="n">05</div><div class="s">VERIFY</div></div>
+      <div class="step"><div class="n">06</div><div class="s">REPORT</div></div>
+    </div>
+    <div class="panel" style="flex:1;min-height:0">
+      <div class="ph"><span>THINKING AND EXECUTION</span><span>newest last</span></div>
+      <div class="ps">the conversation, in order</div>
+      <div class="turn">
+        <div class="cmd pre"><span class="u">┌─[nomad@cipher]─[~/cipher-platform]</span></div>
+        <div class="cmd"><span class="p">└──╼</span> <span class="c">$</span> cut engine cold start from 6.2 s to under 3.0 s</div>
+      </div>
+      <div class="turn">
+        <div class="cmd pre"><span class="u">┌─[gemma-4-e4b]─[00:05]</span></div>
+        <div class="cmd"><span class="p">└──╼</span> <span class="c">$</span> The 6.2 s splits cleanly in the last run: about 4.1 s in the first weight touch, 1.6 s in tokenizer start-up, 0.5 s of process setup. That is a guess until the profile is re-read.</div>
+      </div>
+      <div class="turn">
+        <div class="cmd pre"><span class="u">┌─[shell]─[00:41]</span></div>
+        <div class="cmd"><span class="p">└──╼</span> <span class="c">$</span> rg -n "warmup|madv" crates/engine/src</div>
+        <div class="cmd">exit 0 &middot; 0.14 s</div>
+      </div>
+      <div class="turn">
+        <div class="cmd pre"><span class="u">┌─[plan]─[01:12]</span></div>
+        <div class="cmd"><span class="p">└──╼</span> <span class="c">$</span> Six steps, three gates: profile, measure, patch, test, bench, report.</div>
+      </div>
+      <div class="turn">
+        <div class="cmd pre"><span class="u">┌─[terminal]─[01:48]</span></div>
+        <div class="cmd"><span class="p">└──╼</span> <span class="c">$</span> cargo build --release</div>
+        <div class="cmd">exit 0 &middot; 38.2 s &middot; 3 warnings, 0 errors</div>
+      </div>
+      <div class="turn">
+        <div class="cmd pre"><span class="u">┌─[gate]─[02:30]</span></div>
+        <div class="cmd"><span class="p">└──╼</span> <span class="c">$</span> <b>VERIFY</b> 3 of 5 clean runs are under 3.0 s. It needs all five before it reports.</div>
+      </div>
+      <div class="turn">
+        <div class="cmd pre"><span class="u">┌─[ask]─[02:44]</span></div>
+        <div class="cmd"><span class="p">└──╼</span> <span class="c">$</span> It stopped and asked you one question. It will not continue without an answer.</div>
+      </div>
+      <div class="note">Nothing further yet. It is waiting on you.</div>
+    </div>
+    <div class="composer">
+      <div class="modes">
+        <div class="mode">TALK</div><div class="mode">PLAN</div><div class="mode on">BUILD</div>
+      </div>
+      <div class="cmd pre"><span class="u">┌─[nomad@cipher]─[~/cipher-platform]</span></div>
+      <div class="cmd"><span class="p">└──╼</span> <span class="c">$</span> _</div>
+      <div class="note">/ for commands &middot; @ to name what goes in context &middot; enter to send</div>
+    </div>
+  </div>
+  <div class="col r">
+    <div class="panel">
+      <div class="ph"><span>ENGINE PULSE</span><span class="state">THINKING</span></div>
+      <div class="ps">is it thinking right now</div>
+      <svg width="302" height="38" viewBox="0 0 302 38">
+        <polyline points="0,19 76,19 82,12 88,28 94,5 100,33 106,16 114,19 302,19"
+          fill="none" stroke="#7d5fff" stroke-width="2"/>
+      </svg>
+      <div class="row" style="margin-top:4px"><span class="k">speed</span><span class="v"><b>28.4</b> tokens per second</span></div>
+      <div class="row"><span class="k">first word after</span><span class="v">412 ms</span></div>
+      <div class="note">Only this line and the dot change colour.</div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span>MODEL IDENTITY</span><span>local</span></div>
+      <div class="ps">which model is running</div>
+      <div class="mid">gemma-4-e4b-it</div>
+      <div class="row"><span class="k">file</span><span class="v">Q4_K_M &middot; 4.9 GB</span></div>
+      <div class="row"><span class="k">runs on</span><span class="v">this GPU</span></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span>LIVE METRICS</span><span>this machine</span></div>
+      <div class="ps">what this machine is doing</div>
+      <div class="row"><span class="k">processor</span><span class="v">23%</span></div>
+      <div class="bar"><i style="width:23%"></i></div>
+      <div class="row"><span class="k">memory</span><span class="v">68%</span></div>
+      <div class="bar"><i style="width:68%"></i></div>
+      <div class="row"><span class="k">graphics card</span><span class="v">4.9 of 6 GB</span></div>
+      <div class="bar"><i style="width:82%"></i></div>
+      <div class="row"><span class="k">disk</span><span class="v">97%</span></div>
+      <div class="bar"><i style="width:97%"></i></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span>APPROVAL</span><span>nothing runs without it</span></div>
+      <div class="ps">your decision</div>
+      <div class="arow"><div class="k">you asked for</div><div class="v">cold start under 3.0 s</div></div>
+      <div class="arow"><div class="k">this action</div><div class="v">delete 2.1 GB of build cache</div></div>
+      <div class="arow"><div class="k">where &middot; permission class</div><div class="v">E:\covert-engine\target &middot; write-file</div></div>
+      <div class="arow"><div class="k">this run already touched</div><div class="v">4 files &middot; 0 bytes sent out</div></div>
+      <div class="note">Check it: receipt 3f9a21.</div>
+      <div style="margin-top:6px"><span class="btn pri">APPROVE</span><span class="btn">DENY</span></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><span>MEMORY SUBSTRATE</span><span>records</span></div>
+      <div class="row"><span class="k">it remembers</span><span class="v">1,284 things</span></div>
+    </div>
+  </div>
+</div>
+<div class="foot">
+  <span class="claim">LOCAL TAB &middot; NO CLOUD TAB RUNNING</span>
+  <span>sent out 0 B</span>
+  <span>received 20,119 B/s</span>
+  <span class="spacer"></span>
+  <span>GOAL M-2417</span>
+  <span>1 APPROVAL WAITING</span>
+</div>
+</body>
+</html>

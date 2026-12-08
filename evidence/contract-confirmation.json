@@ -1,0 +1,464 @@
+{
+  "at": "2026-12-07T17:45:37.298Z",
+  "base": "http://127.0.0.1:8788",
+  "checks": {
+    "system": {
+      "ok": true,
+      "wallMs": 65,
+      "status": 200,
+      "httpOk": true,
+      "body": {
+        "api": "v1",
+        "auth": "bearer install token",
+        "bind": "127.0.0.1:8788",
+        "capabilities": {
+          "reasoning_summary": true,
+          "reasoning_summary_channel": "choices[0].delta.reasoning_summary",
+          "stream_chunk_object": "chat.completion.chunk",
+          "stream_done_sentinel": "[DONE]",
+          "stream_endpoint": "/v1/chat",
+          "stream_parameter": "stream",
+          "stream_parity": "streamed_assembly_equals_buffered_answer",
+          "stream_protocol": "text/event-stream",
+          "streaming": true,
+          "thinking": true,
+          "thinking_parameter": "thinking",
+          "thinking_streaming": true,
+          "unknown_parameters": "refused"
+        },
+        "config": {
+          "ctx_len": 8192,
+          "external_server": false,
+          "inference_owner": "covert-engine",
+          "model_path": "E:\\models\\gemma4-e4b\\gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+          "n_gpu_layers": 99,
+          "threads": 8
+        },
+        "daemon_version": "0.1.0",
+        "engine": {
+          "arch_family": "gemma4",
+          "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+          "ctx_len": 8192,
+          "lifecycle": "READY",
+          "load_error": null,
+          "load_error_code": null,
+          "load_ms": 139398,
+          "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+          "model_loaded": true,
+          "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+          "session_phase": "READY",
+          "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+          "template_source": "model-api",
+          "tokenizer_sha256": null
+        },
+        "engine_crate": "covert-engine-runtime",
+        "execution": {
+          "allow_cpu_fallback": false,
+          "device": {
+            "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+            "backend_policy": "covert-engine-inprocess",
+            "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+            "canonicality": "GPU_VULKAN",
+            "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+            "fallback_status": "NONE",
+            "n_gpu_layers": 99,
+            "requested_device": "vulkan",
+            "selected_device": "vulkan"
+          },
+          "requested_device": "vulkan",
+          "requested_policy": "covert-engine-inprocess"
+        },
+        "loopback_only": true,
+        "memory": {
+          "model_bytes": 5335289696,
+          "state_bytes_measured": 975890,
+          "state_bytes_measured_at_tokens": 1
+        },
+        "mode": "loopback in-process inference; Engine-owned model lifecycle; no standalone llama-server",
+        "service": "covert-engine",
+        "started_ms": 1796664185048,
+        "supported_families": [
+          "lfm3",
+          "lfm2",
+          "qwen2",
+          "qwen35",
+          "gemma4"
+        ],
+        "uptime_ms": 1352305
+      }
+    },
+    "buffered_turn": {
+      "ok": true,
+      "wallMs": 493,
+      "status": 200,
+      "httpOk": true,
+      "body": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "message": {
+              "content": "READY",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1796665537,
+        "engine": {
+          "api": "v1",
+          "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+          "model": {
+            "arch_family": "gemma4",
+            "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+            "ctx_len": 8192,
+            "file_name": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+            "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+            "quantization": "Q4_K - Medium",
+            "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+            "tokenizer_identity": "GGUF-embedded tokenizer (llama.cpp library)",
+            "tokenizer_sha256": null
+          },
+          "provider": "covert-engine",
+          "runtime": {
+            "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+            "backend_policy": "covert-engine-inprocess",
+            "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+            "canonicality": "GPU_VULKAN",
+            "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+            "fallback_status": "NONE",
+            "n_gpu_layers": 99,
+            "requested_device": "vulkan",
+            "selected_device": "vulkan"
+          },
+          "service": "covert-engine",
+          "state": {
+            "cache_mode": null,
+            "detail": null,
+            "enabled": false,
+            "lookup": "COLD_PATH",
+            "namespace": "chat",
+            "path": "COLD_PATH",
+            "reused_tokens": 0,
+            "save": "SKIPPED_DISABLED",
+            "state_bytes": null,
+            "state_digest": null
+          }
+        },
+        "id": "chat-gemma4-1796665537849",
+        "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "object": "covert.chat",
+        "run_id": "run-gemma4-1796665537849",
+        "timings": {
+          "decode_ms": 347.9612,
+          "prompt_ms": 24.8776,
+          "tokens_per_sec": 2.87,
+          "ttft_ms": 331.0473
+        },
+        "usage": {
+          "completion_tokens": 1,
+          "prompt_tokens": 16,
+          "total_tokens": 17
+        }
+      }
+    },
+    "streamed_turn": {
+      "ok": true,
+      "wallMs": 401,
+      "status": 200,
+      "httpOk": true,
+      "firstChunkMs": 327,
+      "eventCount": 4,
+      "events": [
+        {
+          "type": "chunk",
+          "json": {
+            "choices": [
+              {
+                "delta": {
+                  "content": "",
+                  "role": "assistant"
+                },
+                "finish_reason": null,
+                "index": 0
+              }
+            ],
+            "created": 1796665537,
+            "engine": {
+              "api": "v1",
+              "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+              "model": {
+                "arch_family": "gemma4",
+                "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+                "ctx_len": 8192,
+                "file_name": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+                "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+                "quantization": "Q4_K - Medium",
+                "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+                "tokenizer_identity": "GGUF-embedded tokenizer (llama.cpp library)",
+                "tokenizer_sha256": null
+              },
+              "provider": "covert-engine",
+              "runtime": {
+                "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+                "backend_policy": "covert-engine-inprocess",
+                "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+                "canonicality": "GPU_VULKAN",
+                "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+                "fallback_status": "NONE",
+                "n_gpu_layers": 99,
+                "requested_device": "vulkan",
+                "selected_device": "vulkan"
+              },
+              "service": "covert-engine",
+              "state": {
+                "cache_mode": null,
+                "detail": null,
+                "enabled": false,
+                "lookup": "COLD_PATH",
+                "namespace": "chat",
+                "path": "COLD_PATH",
+                "reused_tokens": 0,
+                "save": "SKIPPED_DISABLED",
+                "state_bytes": null,
+                "state_digest": null
+              }
+            },
+            "id": "chat-gemma4-1796665537957",
+            "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+            "object": "chat.completion.chunk",
+            "stream": {
+              "chunk_object": "chat.completion.chunk",
+              "done_sentinel": "[DONE]",
+              "endpoint": "/v1/chat",
+              "parameter": "stream",
+              "parity": "streamed_assembly_equals_buffered_answer",
+              "protocol": "text/event-stream",
+              "reasoning_parity_field": "reasoning_parity",
+              "reasoning_summary_channel": "choices[0].delta.reasoning_summary",
+              "reasoning_summary_final_field": "reasoning_summary",
+              "supported": true,
+              "thinking_complete_field": "thinking_complete"
+            }
+          }
+        },
+        {
+          "type": "chunk",
+          "json": {
+            "choices": [
+              {
+                "delta": {
+                  "content": "READY"
+                },
+                "finish_reason": null,
+                "index": 0
+              }
+            ],
+            "created": 1796665537,
+            "id": "chat-gemma4-1796665537957",
+            "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+            "object": "chat.completion.chunk"
+          }
+        },
+        {
+          "type": "chunk",
+          "json": {
+            "choices": [
+              {
+                "delta": {},
+                "finish_reason": "stop",
+                "index": 0
+              }
+            ],
+            "content": "READY",
+            "created": 1796665537,
+            "engine": {
+              "api": "v1",
+              "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+              "model": {
+                "arch_family": "gemma4",
+                "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+                "ctx_len": 8192,
+                "file_name": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+                "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+                "quantization": "Q4_K - Medium",
+                "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+                "tokenizer_identity": "GGUF-embedded tokenizer (llama.cpp library)",
+                "tokenizer_sha256": null
+              },
+              "provider": "covert-engine",
+              "runtime": {
+                "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+                "backend_policy": "covert-engine-inprocess",
+                "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+                "canonicality": "GPU_VULKAN",
+                "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+                "fallback_status": "NONE",
+                "n_gpu_layers": 99,
+                "requested_device": "vulkan",
+                "selected_device": "vulkan"
+              },
+              "service": "covert-engine",
+              "state": {
+                "cache_mode": null,
+                "detail": null,
+                "enabled": false,
+                "lookup": "COLD_PATH",
+                "namespace": "chat",
+                "path": "COLD_PATH",
+                "reused_tokens": 0,
+                "save": "SKIPPED_DISABLED",
+                "state_bytes": null,
+                "state_digest": null
+              }
+            },
+            "id": "chat-gemma4-1796665537957",
+            "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+            "object": "chat.completion.chunk",
+            "parity": "MATCH",
+            "run_id": "run-gemma4-1796665538230",
+            "timings": {
+              "decode_ms": 246.272,
+              "prompt_ms": 15.0553,
+              "tokens_per_sec": 4.06,
+              "ttft_ms": 223.76399999999998
+            },
+            "usage": {
+              "completion_tokens": 1,
+              "prompt_tokens": 16,
+              "total_tokens": 17
+            }
+          }
+        },
+        {
+          "type": "done"
+        }
+      ],
+      "body": null
+    },
+    "concurrent_second_request": {
+      "ok": true,
+      "wallMs": 1209,
+      "a": {
+        "status": 200,
+        "wallMs": 1209,
+        "error": null
+      },
+      "b": {
+        "status": 503,
+        "wallMs": 99,
+        "error": {
+          "code": "ENGINE_BUSY",
+          "message": "another inference request is in flight"
+        }
+      }
+    },
+    "repeat_prompt_probe": {
+      "ok": true,
+      "wallMs": 2102,
+      "turns": [
+        {
+          "label": "p1_a",
+          "status": 200,
+          "wallMs": 397,
+          "content": "READY",
+          "timings": {
+            "decode_ms": 241.6511,
+            "prompt_ms": 16.1444,
+            "tokens_per_sec": 4.14,
+            "ttft_ms": 220.777
+          },
+          "usage": {
+            "completion_tokens": 1,
+            "prompt_tokens": 16,
+            "total_tokens": 17
+          },
+          "reusedTokens": 0,
+          "stateLookup": "COLD_PATH"
+        },
+        {
+          "label": "p1_b",
+          "status": 200,
+          "wallMs": 401,
+          "content": "READY",
+          "timings": {
+            "decode_ms": 243.4741,
+            "prompt_ms": 13.1204,
+            "tokens_per_sec": 4.11,
+            "ttft_ms": 218.8448
+          },
+          "usage": {
+            "completion_tokens": 1,
+            "prompt_tokens": 16,
+            "total_tokens": 17
+          },
+          "reusedTokens": 0,
+          "stateLookup": "COLD_PATH"
+        },
+        {
+          "label": "p2_a",
+          "status": 200,
+          "wallMs": 909,
+          "content": "GREEN",
+          "timings": {
+            "decode_ms": 570.929,
+            "prompt_ms": 207.1421,
+            "tokens_per_sec": 1.75,
+            "ttft_ms": 425.7915
+          },
+          "usage": {
+            "completion_tokens": 1,
+            "prompt_tokens": 16,
+            "total_tokens": 17
+          },
+          "reusedTokens": 0,
+          "stateLookup": "COLD_PATH"
+        },
+        {
+          "label": "p1_c",
+          "status": 200,
+          "wallMs": 395,
+          "content": "READY",
+          "timings": {
+            "decode_ms": 241.6642,
+            "prompt_ms": 16.6538,
+            "tokens_per_sec": 4.14,
+            "ttft_ms": 221.90570000000002
+          },
+          "usage": {
+            "completion_tokens": 1,
+            "prompt_tokens": 16,
+            "total_tokens": 17
+          },
+          "reusedTokens": 0,
+          "stateLookup": "COLD_PATH"
+        }
+      ]
+    },
+    "system_after_turns": {
+      "ok": true,
+      "wallMs": 99,
+      "status": 200,
+      "stateBytesMeasured": 975890,
+      "stateBytesMeasuredAtTokens": 1,
+      "sessionPhase": "READY",
+      "uptimeMs": 1356622
+    },
+    "long_turn_throughput": {
+      "ok": true,
+      "wallMs": 3646,
+      "status": 200,
+      "content": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20",
+      "timings": {
+        "decode_ms": 2206.0157,
+        "prompt_ms": 1290.4127999999998,
+        "tokens_per_sec": 22.67,
+        "ttft_ms": 1508.2645000000002
+      },
+      "usage": {
+        "completion_tokens": 50,
+        "prompt_tokens": 26,
+        "total_tokens": 76
+      }
+    }
+  }
+}

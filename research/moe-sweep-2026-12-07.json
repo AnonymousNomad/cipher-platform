@@ -1,0 +1,3170 @@
+[
+  {
+    "id": "nomic-ai/nomic-embed-text-v2-moe-GGUF",
+    "dl": 185921,
+    "likes": 82,
+    "lic": "license:apache-2.0",
+    "date": "2025-04-30",
+    "term": "moe"
+  },
+  {
+    "id": "DavidAU/Llama-3.2-8X3B-MOE-Dark-Champion-Instruct-uncensored-abliterated-18.4B-GGUF",
+    "dl": 55274,
+    "likes": 697,
+    "lic": "license:apache-2.0",
+    "date": "2024-12-10",
+    "term": "moe"
+  },
+  {
+    "id": "ggml-org-dev/stories15M_MOE",
+    "dl": 40929,
+    "likes": 0,
+    "lic": "license:mit",
+    "date": "2026-11-11",
+    "term": "moe"
+  },
+  {
+    "id": "ggml-org/stories15M_MOE",
+    "dl": 33362,
+    "likes": 9,
+    "lic": "license:mit",
+    "date": "2024-07-11",
+    "term": "moe"
+  },
+  {
+    "id": "mradermacher/L3.1-MOE-6X8B-Dark-Reasoning-Dantes-Peak-Hermes-R1-Uncensored-36B-i1-GGUF",
+    "dl": 23160,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-04-04",
+    "term": "moe"
+  },
+  {
+    "id": "DavidAU/L3.1-MOE-6X8B-Dark-Reasoning-Dantes-Peak-HORROR-R1-Uncensored-36B-GGUF",
+    "dl": 18626,
+    "likes": 32,
+    "lic": "license:apache-2.0",
+    "date": "2025-04-04",
+    "term": "moe"
+  },
+  {
+    "id": "mradermacher/L3.1-MOE-4X8B-Dark-Reasoning-Super-Nova-RP-Hermes-R1-Uncensored-25B-i1-GGUF",
+    "dl": 16806,
+    "likes": 5,
+    "lic": "license:apache-2.0",
+    "date": "2025-04-02",
+    "term": "moe"
+  },
+  {
+    "id": "mradermacher/L3.1-MOE-4X8B-Dark-Reasoning-Dark-Planet-Hermes-R1-Uncensored-e32-25B-i1-GGUF",
+    "dl": 16482,
+    "likes": 5,
+    "lic": "license:apache-2.0",
+    "date": "2025-04-02",
+    "term": "moe"
+  },
+  {
+    "id": "SzymonOzog/test-gguf-moe-sample",
+    "dl": 14752,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-03-06",
+    "term": "moe"
+  },
+  {
+    "id": "MoziAier/MoziAier-35B-A3B-MOE",
+    "dl": 14520,
+    "likes": 27,
+    "lic": "license:other",
+    "date": "2026-08-10",
+    "term": "moe"
+  },
+  {
+    "id": "DavidAU/Mistral-MOE-4X7B-Dark-MultiVerse-Uncensored-Enhanced32-24B-gguf",
+    "dl": 13541,
+    "likes": 175,
+    "lic": "license:apache-2.0",
+    "date": "2024-12-26",
+    "term": "moe"
+  },
+  {
+    "id": "DavidAU/Llama-3.2-8X4B-MOE-V2-Dark-Champion-Instruct-uncensored-abliterated-21B-GGUF",
+    "dl": 13453,
+    "likes": 174,
+    "lic": "license:apache-2.0",
+    "date": "2025-02-12",
+    "term": "moe"
+  },
+  {
+    "id": "ChiKoi7/VibeCoder-20B-RL1_0-MXFP4_MoE-GGUF",
+    "dl": 12393,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2026-01-24",
+    "term": "moe"
+  },
+  {
+    "id": "mradermacher/L3.1-MOE-4X8B-Dark-Reasoning-Super-Nova-RP-Hermes-R1-Uncensored-25B-GGUF",
+    "dl": 10628,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-04-02",
+    "term": "moe"
+  },
+  {
+    "id": "tianrui6641/gemma-4-26b-a4b-gguf-mxfp4-moe",
+    "dl": 8865,
+    "likes": 3,
+    "lic": "license:apache-2.0",
+    "date": "2026-04-03",
+    "term": "moe"
+  },
+  {
+    "id": "fsxedx/Llama-3.2-4X3B-MOE-Hell-California-Uncensored-10B-GGUF",
+    "dl": 6936,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2026-07-24",
+    "term": "moe"
+  },
+  {
+    "id": "mradermacher/MoE-tikz-DPO-V2-i1-GGUF",
+    "dl": 6316,
+    "likes": 1,
+    "lic": "none",
+    "date": "2026-11-29",
+    "term": "moe"
+  },
+  {
+    "id": "NANI-Nithin/Instella-MoE-16B-A3B-Think-GGUF",
+    "dl": 6094,
+    "likes": 3,
+    "lic": "license:apache-2.0",
+    "date": "2026-08-19",
+    "term": "moe"
+  },
+  {
+    "id": "unsloth/cogito-v2-preview-llama-109B-MoE-GGUF",
+    "dl": 5864,
+    "likes": 10,
+    "lic": "license:llama4",
+    "date": "2025-07-30",
+    "term": "moe"
+  },
+  {
+    "id": "mradermacher/MoE-tikz-DPO-V2-GGUF",
+    "dl": 5814,
+    "likes": 0,
+    "lic": "none",
+    "date": "2026-11-29",
+    "term": "moe"
+  },
+  {
+    "id": "DavidAU/Llama-3.2-4X3B-MOE-Hell-California-Uncensored-10B-GGUF",
+    "dl": 5511,
+    "likes": 101,
+    "lic": "license:apache-2.0",
+    "date": "2024-12-12",
+    "term": "moe"
+  },
+  {
+    "id": "moeru-ai/Verre-26B-A3B-Preview-1129-GGUF",
+    "dl": 5187,
+    "likes": 7,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-29",
+    "term": "moe"
+  },
+  {
+    "id": "noctrex/Huihui-gpt-oss-20b-abliterated-v2-MXFP4_MOE-GGUF",
+    "dl": 5027,
+    "likes": 3,
+    "lic": "none",
+    "date": "2025-10-25",
+    "term": "moe"
+  },
+  {
+    "id": "DavidAU/DeepSeek-MOE-4X8B-R1-Distill-Llama-3.1-Deep-Thinker-Uncensored-24B-GGUF",
+    "dl": 4968,
+    "likes": 40,
+    "lic": "license:apache-2.0",
+    "date": "2025-02-10",
+    "term": "moe"
+  },
+  {
+    "id": "mradermacher/gpt-oss-6.0b-specialized-all-pruned-moe-only-7-experts-GGUF",
+    "dl": 4968,
+    "likes": 2,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-11",
+    "term": "moe"
+  },
+  {
+    "id": "noctrex/gemma-4-26B-A4B-it-uncensored-heretic-MXFP4_MOE-GGUF",
+    "dl": 4967,
+    "likes": 14,
+    "lic": "none",
+    "date": "2026-05-03",
+    "term": "moe"
+  },
+  {
+    "id": "TheBloke/Mixtral-8x7B-MoE-RP-Story-GGUF",
+    "dl": 4851,
+    "likes": 52,
+    "lic": "license:cc-by-nc-4.0",
+    "date": "2023-12-14",
+    "term": "moe"
+  },
+  {
+    "id": "ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+    "dl": 3827193,
+    "likes": 1662,
+    "lic": "license:mit",
+    "date": "2026-08-18",
+    "term": "A3B"
+  },
+  {
+    "id": "peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF-MTP",
+    "dl": 2043546,
+    "likes": 353,
+    "lic": "license:mit",
+    "date": "2026-08-24",
+    "term": "A3B"
+  },
+  {
+    "id": "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+    "dl": 1080896,
+    "likes": 438,
+    "lic": "license:mit",
+    "date": "2026-08-31",
+    "term": "A3B"
+  },
+  {
+    "id": "AtomicChat/MiniCPM-V-4.7-35B-A3B-Uncensored-GGUF",
+    "dl": 715203,
+    "likes": 59,
+    "lic": "license:apache-2.0",
+    "date": "2026-10-12",
+    "term": "A3B"
+  },
+  {
+    "id": "mudler/Ornith-1.5-35B-A3B-APEX-MTP-GGUF",
+    "dl": 531088,
+    "likes": 105,
+    "lic": "license:apache-2.0",
+    "date": "2026-08-19",
+    "term": "A3B"
+  },
+  {
+    "id": "ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+    "dl": 455711,
+    "likes": 41,
+    "lic": "license:other",
+    "date": "2026-08-11",
+    "term": "A3B"
+  },
+  {
+    "id": "peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF",
+    "dl": 362072,
+    "likes": 437,
+    "lic": "license:mit",
+    "date": "2026-08-19",
+    "term": "A3B"
+  },
+  {
+    "id": "mudler/Ornith-1.5-35B-A3B-APEX-GGUF",
+    "dl": 361719,
+    "likes": 42,
+    "lic": "license:apache-2.0",
+    "date": "2026-08-20",
+    "term": "A3B"
+  },
+  {
+    "id": "openbmb/MiniCPM-V-4.7-35B-A3B-gguf",
+    "dl": 348492,
+    "likes": 250,
+    "lic": "license:apache-2.0",
+    "date": "2026-10-06",
+    "term": "A3B"
+  },
+  {
+    "id": "Hcompany/Holo-3.1-35B-A3B-GGUF",
+    "dl": 213414,
+    "likes": 54,
+    "lic": "license:apache-2.0",
+    "date": "2026-06-02",
+    "term": "A3B"
+  },
+  {
+    "id": "TokenTinkerer/Cyber-Tiel-Coder-35B-A3B-MTP-TTQ-GGUF",
+    "dl": 203177,
+    "likes": 6,
+    "lic": "license:mit",
+    "date": "2026-10-25",
+    "term": "A3B"
+  },
+  {
+    "id": "AtomicChat/LFM2.5-24B-A2B-Uncensored-GGUF",
+    "dl": 1243025,
+    "likes": 93,
+    "lic": "license:other",
+    "date": "2026-10-09",
+    "term": "A2B"
+  },
+  {
+    "id": "DavidAU/LFM2.5-24B-A2B-Turbo-Brilliance-50X-NEO-MAX-Imatrix-GGUF",
+    "dl": 1122592,
+    "likes": 69,
+    "lic": "license:other",
+    "date": "2026-10-13",
+    "term": "A2B"
+  },
+  {
+    "id": "unsloth/LFM2.5-24B-A2B-GGUF",
+    "dl": 730061,
+    "likes": 134,
+    "lic": "license:other",
+    "date": "2026-10-13",
+    "term": "A2B"
+  },
+  {
+    "id": "LiquidAI/LFM2.5-24B-A2B-GGUF",
+    "dl": 134325,
+    "likes": 281,
+    "lic": "license:other",
+    "date": "2026-10-09",
+    "term": "A2B"
+  },
+  {
+    "id": "abenzerps/LFM2.5-24B-A2B-Uncensored-GSQ-RCO-GGUF",
+    "dl": 19574,
+    "likes": 27,
+    "lic": "license:other",
+    "date": "2026-10-27",
+    "term": "A2B"
+  },
+  {
+    "id": "LiquidAI/LFM2-24B-A2B-GGUF",
+    "dl": 16886,
+    "likes": 164,
+    "lic": "license:other",
+    "date": "2026-02-17",
+    "term": "A2B"
+  },
+  {
+    "id": "AtomicChat/LFM2.5-24B-A2B-GGUF",
+    "dl": 12839,
+    "likes": 9,
+    "lic": "license:other",
+    "date": "2026-10-08",
+    "term": "A2B"
+  },
+  {
+    "id": "bartowski/LFM2.5-24B-A2B-GGUF",
+    "dl": 11974,
+    "likes": 5,
+    "lic": "license:other",
+    "date": "2026-10-14",
+    "term": "A2B"
+  },
+  {
+    "id": "bartowski/Lythri_Lythri-4B-A2B-GGUF",
+    "dl": 11574,
+    "likes": 3,
+    "lic": "license:apache-2.0",
+    "date": "2026-10-02",
+    "term": "A2B"
+  },
+  {
+    "id": "lmstudio-community/LFM2-24B-A2B-GGUF",
+    "dl": 10924,
+    "likes": 1,
+    "lic": "none",
+    "date": "2026-02-23",
+    "term": "A2B"
+  },
+  {
+    "id": "bartowski/ItachiSan_LiquidCode-2.5-24B-A2B-GGUF",
+    "dl": 10056,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-10",
+    "term": "A2B"
+  },
+  {
+    "id": "ggml-org/LFM2.5-24B-A2B-GGUF",
+    "dl": 7623,
+    "likes": 5,
+    "lic": "license:other",
+    "date": "2026-10-15",
+    "term": "A2B"
+  },
+  {
+    "id": "mradermacher/LiquidCode-2.5-24B-A2B-i1-GGUF",
+    "dl": 5555,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-07",
+    "term": "A2B"
+  },
+  {
+    "id": "NANI-Nithin/LFM2.5-24B-A2B-GGUF",
+    "dl": 5213,
+    "likes": 2,
+    "lic": "none",
+    "date": "2026-10-13",
+    "term": "A2B"
+  },
+  {
+    "id": "mradermacher/LFM2.5-24B-A2B-i1-GGUF",
+    "dl": 4744,
+    "likes": 3,
+    "lic": "license:other",
+    "date": "2026-10-14",
+    "term": "A2B"
+  },
+  {
+    "id": "mradermacher/LFM2.5-24B-A2B-Uncensored-Heretic-i1-GGUF",
+    "dl": 4719,
+    "likes": 3,
+    "lic": "license:other",
+    "date": "2026-10-17",
+    "term": "A2B"
+  },
+  {
+    "id": "pottokao/LFM2.5-24B-A2B-Uncensored-GGUF",
+    "dl": 4393,
+    "likes": 1,
+    "lic": "license:other",
+    "date": "2026-10-21",
+    "term": "A2B"
+  },
+  {
+    "id": "mradermacher/LFM2.5-24B-A2B-Uncensored-BF16-i1-GGUF",
+    "dl": 3851,
+    "likes": 1,
+    "lic": "license:other",
+    "date": "2026-11-05",
+    "term": "A2B"
+  },
+  {
+    "id": "OS-Software/LFM2.5-24B-A2B-Uncensored-Heretic-GGUF",
+    "dl": 3836,
+    "likes": 5,
+    "lic": "license:other",
+    "date": "2026-10-16",
+    "term": "A2B"
+  },
+  {
+    "id": "ngquocvinh/LFM2.5-24B-A2B-GGUF",
+    "dl": 3683,
+    "likes": 2,
+    "lic": "license:other",
+    "date": "2026-10-14",
+    "term": "A2B"
+  },
+  {
+    "id": "bartowski/LiquidAI_LFM2-24B-A2B-GGUF",
+    "dl": 3583,
+    "likes": 11,
+    "lic": "license:other",
+    "date": "2026-02-26",
+    "term": "A2B"
+  },
+  {
+    "id": "mradermacher/LFM2-24B-A2B-REAP-i1-GGUF",
+    "dl": 3528,
+    "likes": 4,
+    "lic": "none",
+    "date": "2026-03-10",
+    "term": "A2B"
+  },
+  {
+    "id": "LiquidAI/LFM2.5-24B-A2B-DSpark-GGUF",
+    "dl": 3338,
+    "likes": 14,
+    "lic": "license:other",
+    "date": "2026-10-20",
+    "term": "A2B"
+  },
+  {
+    "id": "mudler/LFM2.5-24B-A2B-APEX-GGUF",
+    "dl": 3297,
+    "likes": 10,
+    "lic": "license:other",
+    "date": "2026-10-14",
+    "term": "A2B"
+  },
+  {
+    "id": "mradermacher/LFM2.5-24B-A2B-uncensored-fiction-nblora-merged2-i1-GGUF",
+    "dl": 2593,
+    "likes": 0,
+    "lic": "none",
+    "date": "2026-11-06",
+    "term": "A2B"
+  },
+  {
+    "id": "PollardWeights/LFM2.5-24B-A2B-Pollard",
+    "dl": 2255,
+    "likes": 3,
+    "lic": "license:other",
+    "date": "2026-10-17",
+    "term": "A2B"
+  },
+  {
+    "id": "SmallAICreator/GRAFT-10B-A2B-Mobile-GGUF",
+    "dl": 2225,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-10-08",
+    "term": "A2B"
+  },
+  {
+    "id": "0xSojalSec/LFM2.5-24B-A2B-Uncensored-no-refusal",
+    "dl": 2127,
+    "likes": 5,
+    "lic": "license:other",
+    "date": "2026-10-14",
+    "term": "A2B"
+  },
+  {
+    "id": "mradermacher/diffusion-lfm2.5-24b-a2b-blocktune-GGUF",
+    "dl": 2103,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2026-11-13",
+    "term": "A2B"
+  },
+  {
+    "id": "mradermacher/LiquidCode-2.5-24B-A2B-GGUF",
+    "dl": 1856,
+    "likes": 2,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-07",
+    "term": "A2B"
+  },
+  {
+    "id": "mudler/LFM2-24B-A2B-APEX-GGUF",
+    "dl": 1791,
+    "likes": 10,
+    "lic": "license:other",
+    "date": "2026-04-05",
+    "term": "A2B"
+  },
+  {
+    "id": "alexwkleung/LFM2.5-24B-A2B-Abliterated-GGUF",
+    "dl": 1719,
+    "likes": 2,
+    "lic": "license:other",
+    "date": "2026-10-14",
+    "term": "A2B"
+  },
+  {
+    "id": "mudler/Huihui-LFM2-24B-A2B-abliterated-APEX-GGUF",
+    "dl": 1693,
+    "likes": 1,
+    "lic": "license:other",
+    "date": "2026-11-01",
+    "term": "A2B"
+  },
+  {
+    "id": "mradermacher/LFM2.5-24B-A2B-uncensored-i1-GGUF",
+    "dl": 1619,
+    "likes": 5,
+    "lic": "license:other",
+    "date": "2026-10-20",
+    "term": "A2B"
+  },
+  {
+    "id": "mojealterego/LFM2.5-24B-A2B-Uncensored-GGUF",
+    "dl": 1502,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2026-11-28",
+    "term": "A2B"
+  },
+  {
+    "id": "freakyskittle/LFM2.5-24B-A2B-DERISKED-GGUF",
+    "dl": 1463,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2026-10-15",
+    "term": "A2B"
+  },
+  {
+    "id": "netgoat-ai/koda-24b-a2b",
+    "dl": 1452,
+    "likes": 2,
+    "lic": "license:other",
+    "date": "2026-12-03",
+    "term": "A2B"
+  },
+  {
+    "id": "mradermacher/LFM2.5-24B-A2B-uncensored2-i1-GGUF",
+    "dl": 1328,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2026-10-23",
+    "term": "A2B"
+  },
+  {
+    "id": "mradermacher/LFM2.5-24B-A2B-abliterated-i1-GGUF",
+    "dl": 1323,
+    "likes": 0,
+    "lic": "none",
+    "date": "2026-10-22",
+    "term": "A2B"
+  },
+  {
+    "id": "mradermacher/Huihui-LFM2-24B-A2B-abliterated-i1-GGUF",
+    "dl": 1278,
+    "likes": 6,
+    "lic": "license:other",
+    "date": "2026-03-10",
+    "term": "A2B"
+  },
+  {
+    "id": "LiquidAI/LFM2.5-8B-A1B-GGUF",
+    "dl": 156131,
+    "likes": 340,
+    "lic": "license:other",
+    "date": "2026-05-24",
+    "term": "A1B"
+  },
+  {
+    "id": "tablinum/Moon-Beam-2-8B-A1B-GGUF-Research",
+    "dl": 50100,
+    "likes": 4,
+    "lic": "license:mit",
+    "date": "2026-11-29",
+    "term": "A1B"
+  },
+  {
+    "id": "unsloth/LFM2.5-8B-A1B-GGUF",
+    "dl": 22996,
+    "likes": 133,
+    "lic": "license:other",
+    "date": "2026-05-29",
+    "term": "A1B"
+  },
+  {
+    "id": "tablinum/Moon-Beam-2-8B-A1B-GGUF",
+    "dl": 15909,
+    "likes": 2,
+    "lic": "license:mit",
+    "date": "2026-12-03",
+    "term": "A1B"
+  },
+  {
+    "id": "mradermacher/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-GGUF",
+    "dl": 12825,
+    "likes": 2,
+    "lic": "license:other",
+    "date": "2026-09-19",
+    "term": "A1B"
+  },
+  {
+    "id": "mradermacher/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v2-GGUF",
+    "dl": 12457,
+    "likes": 3,
+    "lic": "license:other",
+    "date": "2026-09-18",
+    "term": "A1B"
+  },
+  {
+    "id": "mradermacher/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-i1-GGUF",
+    "dl": 12454,
+    "likes": 3,
+    "lic": "license:other",
+    "date": "2026-09-19",
+    "term": "A1B"
+  },
+  {
+    "id": "DuoNeural/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-GGUF",
+    "dl": 12444,
+    "likes": 21,
+    "lic": "license:apache-2.0",
+    "date": "2026-09-18",
+    "term": "A1B"
+  },
+  {
+    "id": "mradermacher/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v2-i1-GGUF",
+    "dl": 10882,
+    "likes": 3,
+    "lic": "license:other",
+    "date": "2026-09-19",
+    "term": "A1B"
+  },
+  {
+    "id": "tablinum/Moon-Beam-2-8B-A1B-GGUF-Preview-Checkpoint-1",
+    "dl": 8214,
+    "likes": 0,
+    "lic": "license:mit",
+    "date": "2026-12-01",
+    "term": "A1B"
+  },
+  {
+    "id": "LiquidAI/LFM2-8B-A1B-GGUF",
+    "dl": 7020,
+    "likes": 119,
+    "lic": "license:other",
+    "date": "2025-10-06",
+    "term": "A1B"
+  },
+  {
+    "id": "tablinum/Moon-Beam-8B-A1B-GGUF",
+    "dl": 6730,
+    "likes": 12,
+    "lic": "license:mit",
+    "date": "2026-11-05",
+    "term": "A1B"
+  },
+  {
+    "id": "w-ahmad/LFM2.5-8B-A1B-GGUF-MoQ",
+    "dl": 5224,
+    "likes": 12,
+    "lic": "license:mit",
+    "date": "2026-06-05",
+    "term": "A1B"
+  },
+  {
+    "id": "unsloth/LFM2-8B-A1B-GGUF",
+    "dl": 4999,
+    "likes": 62,
+    "lic": "license:other",
+    "date": "2025-10-08",
+    "term": "A1B"
+  },
+  {
+    "id": "mradermacher/Huihui-LFM2.5-8B-A1B-abliterated-i1-GGUF",
+    "dl": 4853,
+    "likes": 9,
+    "lic": "license:other",
+    "date": "2026-06-02",
+    "term": "A1B"
+  },
+  {
+    "id": "mradermacher/LFM2.5-Queen-Opus-4.7-8B-A1B-i1-GGUF",
+    "dl": 4476,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2026-06-03",
+    "term": "A1B"
+  },
+  {
+    "id": "gaston-parravicini/LFM2.5-8B-A1B-Uncensored-Gaston-GGUF",
+    "dl": 4349,
+    "likes": 37,
+    "lic": "license:other",
+    "date": "2026-05-30",
+    "term": "A1B"
+  },
+  {
+    "id": "mradermacher/LFM2-8B-A1B-absolute-heresy-i1-GGUF",
+    "dl": 4234,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2026-01-13",
+    "term": "A1B"
+  },
+  {
+    "id": "RemySkye/LFM2.5-8B-A1B-i1-GGUF",
+    "dl": 3758,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2026-05-28",
+    "term": "A1B"
+  },
+  {
+    "id": "zaakirio/LFM2.5-8B-A1B-Uncensored-GGUF",
+    "dl": 3258,
+    "likes": 4,
+    "lic": "license:other",
+    "date": "2026-06-04",
+    "term": "A1B"
+  },
+  {
+    "id": "LiquidAI/LFM2.5-8B-A1B-DSpark-GGUF",
+    "dl": 3088,
+    "likes": 32,
+    "lic": "license:other",
+    "date": "2026-08-19",
+    "term": "A1B"
+  },
+  {
+    "id": "webmp3/Sakura-Moon-Beam-2-8B-A1B-Preview-Checkpoint-1-GGUF",
+    "dl": 2891,
+    "likes": 1,
+    "lic": "license:mit",
+    "date": "2026-12-02",
+    "term": "A1B"
+  },
+  {
+    "id": "bartowski/iselabvn_Tini-Cybersec-8B-A1B-GGUF",
+    "dl": 2816,
+    "likes": 6,
+    "lic": "license:apache-2.0",
+    "date": "2026-07-22",
+    "term": "A1B"
+  },
+  {
+    "id": "mudler/LFM2.5-8B-A1B-APEX-GGUF",
+    "dl": 2770,
+    "likes": 33,
+    "lic": "license:other",
+    "date": "2026-05-28",
+    "term": "A1B"
+  },
+  {
+    "id": "saidutta69/LFM2.5-8B-A1B-heretic",
+    "dl": 2760,
+    "likes": 3,
+    "lic": "license:other",
+    "date": "2026-10-04",
+    "term": "A1B"
+  },
+  {
+    "id": "mradermacher/LFM2.5-8B-A1B-Coder-i1-GGUF",
+    "dl": 2697,
+    "likes": 5,
+    "lic": "none",
+    "date": "2026-06-13",
+    "term": "A1B"
+  },
+  {
+    "id": "magnitudedev/LFM2.5-8B-A1B-DSpark-GGUF",
+    "dl": 2502,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2026-10-06",
+    "term": "A1B"
+  },
+  {
+    "id": "tablinum/Moon-Beam-2-8B-A1B-NVFP4-Research-Preview",
+    "dl": 2428,
+    "likes": 0,
+    "lic": "license:mit",
+    "date": "2026-11-29",
+    "term": "A1B"
+  },
+  {
+    "id": "cipher-000/edge0-8b-a1b-gguf",
+    "dl": 2335,
+    "likes": 5,
+    "lic": "license:apache-2.0",
+    "date": "2026-10-03",
+    "term": "A1B"
+  },
+  {
+    "id": "mradermacher/LFM2-12B-A1B-GLM-4.7-Thinking-Quantum-IQ1C-P-TR1-S2-i1-GGUF",
+    "dl": 2287,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2026-05-20",
+    "term": "A1B"
+  },
+  {
+    "id": "DreamEmulatorLSD/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-GGUF",
+    "dl": 2190,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-24",
+    "term": "A1B"
+  },
+  {
+    "id": "tablinum/Moon-Beam-2-8B-A1B-NPU-Research-Preview",
+    "dl": 2161,
+    "likes": 0,
+    "lic": "license:mit",
+    "date": "2026-11-29",
+    "term": "A1B"
+  },
+  {
+    "id": "mradermacher/LLaDA-MoE-7B-A1B-Base-i1-GGUF",
+    "dl": 2085,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-17",
+    "term": "A1B"
+  },
+  {
+    "id": "AtomicChat/LFM2.5-8B-A1B-GGUF",
+    "dl": 2033,
+    "likes": 5,
+    "lic": "license:other",
+    "date": "2026-06-17",
+    "term": "A1B"
+  },
+  {
+    "id": "mradermacher/Liquid-A1B-8B-PL-Coder-i1-GGUF",
+    "dl": 2011,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2026-08-14",
+    "term": "A1B"
+  },
+  {
+    "id": "Deadcracker23/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-GGUF",
+    "dl": 1926,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-27",
+    "term": "A1B"
+  },
+  {
+    "id": "fnjerry/LFM2.5-8B-A1B-Uncensored-GGUF",
+    "dl": 1873,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2026-11-16",
+    "term": "A1B"
+  },
+  {
+    "id": "nandai-org/Destiny-Swift-LFM2-8B-A1B-GGUF",
+    "dl": 1846,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2026-11-29",
+    "term": "A1B"
+  },
+  {
+    "id": "mradermacher/LFM2-12B-A1B-SpeedDemon-The-Deckard-II-HERETIC-Uncensored-i1-GGUF",
+    "dl": 1825,
+    "likes": 7,
+    "lic": "license:apache-2.0",
+    "date": "2026-04-20",
+    "term": "A1B"
+  },
+  {
+    "id": "ggml-org/gpt-oss-20b-GGUF",
+    "dl": 594501,
+    "likes": 210,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-02",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "unsloth/gpt-oss-20b-GGUF",
+    "dl": 574373,
+    "likes": 936,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-05",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "ggml-org/gpt-oss-120b-GGUF",
+    "dl": 523803,
+    "likes": 87,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-02",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "unsloth/gpt-oss-120b-GGUF",
+    "dl": 138853,
+    "likes": 306,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-05",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "lmstudio-community/gpt-oss-20b-GGUF",
+    "dl": 137000,
+    "likes": 93,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-05",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "mradermacher/gpt-oss-120b-abliterated-i1-GGUF",
+    "dl": 116589,
+    "likes": 12,
+    "lic": "license:apache-2.0",
+    "date": "2026-04-23",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "mradermacher/gpt-oss-120b-Uncensored-i1-GGUF",
+    "dl": 95173,
+    "likes": 3,
+    "lic": "license:apache-2.0",
+    "date": "2026-09-28",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "mradermacher/gpt-oss-120b-Uncensored-xCloud-i1-GGUF",
+    "dl": 93809,
+    "likes": 3,
+    "lic": "license:apache-2.0",
+    "date": "2026-07-01",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "bartowski/kldzj_gpt-oss-120b-heretic-v2-GGUF",
+    "dl": 71284,
+    "likes": 35,
+    "lic": "license:apache-2.0",
+    "date": "2025-11-21",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "DavidAU/OpenAi-GPT-oss-20b-HERETIC-uncensored-NEO-Imatrix-gguf",
+    "dl": 70757,
+    "likes": 233,
+    "lic": "license:apache-2.0",
+    "date": "2025-11-17",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "DavidAU/OpenAi-GPT-oss-20b-abliterated-uncensored-NEO-Imatrix-gguf",
+    "dl": 57112,
+    "likes": 568,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-07",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "HauhauCS/GPTOSS-120B-Uncensored-HauhauCS-Aggressive",
+    "dl": 56545,
+    "likes": 108,
+    "lic": "license:apache-2.0",
+    "date": "2026-02-13",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "MaziyarPanahi/gpt-oss-20b-Derestricted-GGUF",
+    "dl": 52414,
+    "likes": 4,
+    "lic": "none",
+    "date": "2025-11-28",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "Userb1az/gpt-oss-120b-BF16-abliterated-GGUF",
+    "dl": 50486,
+    "likes": 2,
+    "lic": "license:apache-2.0",
+    "date": "2025-11-13",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "lmstudio-community/gpt-oss-120b-GGUF",
+    "dl": 36948,
+    "likes": 20,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-05",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "mradermacher/gpt-oss-120b-abliterated-GGUF",
+    "dl": 33340,
+    "likes": 7,
+    "lic": "license:apache-2.0",
+    "date": "2026-04-23",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "mradermacher/GPT-OSS-Cybersecurity-20B-Merged-i1-GGUF",
+    "dl": 25827,
+    "likes": 14,
+    "lic": "license:apache-2.0",
+    "date": "2025-12-07",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "mradermacher/OpenAI-gpt-oss-20B-GPT5.1-5.2-DISTILL-Heretic-Uncensored-MXFP4-i1-GGUF",
+    "dl": 25156,
+    "likes": 3,
+    "lic": "license:apache-2.0",
+    "date": "2026-02-11",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "huihui-ai/Huihui-gpt-oss-20b-mxfp4-abliterated-v2",
+    "dl": 24305,
+    "likes": 21,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-27",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "bartowski/huihui-ai_Huihui-gpt-oss-20b-BF16-abliterated-GGUF",
+    "dl": 24271,
+    "likes": 46,
+    "lic": "none",
+    "date": "2025-08-07",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "mradermacher/OpenAI-gpt-oss-20B-INSTRUCT-Heretic-Uncensored-MXFP4-i1-GGUF",
+    "dl": 23023,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2026-02-07",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "huihui-ai/Huihui-gpt-oss-20b-BF16-abliterated",
+    "dl": 22541,
+    "likes": 230,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-06",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "nguyenthilaitrieulong/gpt-oss-20b-uncensored-i1-GGUF",
+    "dl": 20875,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-08-08",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "mradermacher/gpt-oss-20b-uncensured-i1-GGUF",
+    "dl": 20780,
+    "likes": 3,
+    "lic": "license:apache-2.0",
+    "date": "2026-04-02",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "mradermacher/ANITA-NEXT-20B-gpt-oss-ITA-i1-GGUF",
+    "dl": 19584,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-17",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "mradermacher/gpt-oss-20b-heretic-ara-v3-i1-GGUF",
+    "dl": 19059,
+    "likes": 9,
+    "lic": "license:apache-2.0",
+    "date": "2026-03-06",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "marix64/OpenAi-GPT-oss-20b-abliterated-uncensored-NEO-Imatrix-gguf",
+    "dl": 18802,
+    "likes": 2,
+    "lic": "license:apache-2.0",
+    "date": "2026-03-23",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "Inlest/OpenAi-GPT-oss-20b-abliterated-uncensored-NEO-Imatrix-gguf",
+    "dl": 18683,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-03-14",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "llmfan46/gpt-oss-120b-heretic-v2-GGUF",
+    "dl": 18075,
+    "likes": 13,
+    "lic": "license:apache-2.0",
+    "date": "2026-03-08",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "bartowski/openai_gpt-oss-20b-GGUF",
+    "dl": 16443,
+    "likes": 40,
+    "lic": "none",
+    "date": "2025-08-05",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "huihui-ai/Huihui-gpt-oss-20b-BF16-abliterated-v2",
+    "dl": 13676,
+    "likes": 48,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-27",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "HauhauCS/GPT-OSS-20B-Uncensored-HauhauCS-Aggressive",
+    "dl": 13639,
+    "likes": 75,
+    "lic": "license:other",
+    "date": "2026-01-24",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "Jinx-org/Jinx-gpt-oss-20b-GGUF",
+    "dl": 13056,
+    "likes": 81,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-14",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "mradermacher/gpt-oss-20b-abliterated-i1-GGUF",
+    "dl": 11660,
+    "likes": 3,
+    "lic": "license:apache-2.0",
+    "date": "2026-04-21",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "bartowski/p-e-w_gpt-oss-20b-heretic-GGUF",
+    "dl": 9833,
+    "likes": 15,
+    "lic": "license:apache-2.0",
+    "date": "2025-11-17",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "xCloudinfo/gpt-oss-120b-Uncensored-xCloud-GGUF",
+    "dl": 9555,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-06-24",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "MuXodious/gpt-oss-120b-tainted-heresy-GGUF",
+    "dl": 8766,
+    "likes": 3,
+    "lic": "license:apache-2.0",
+    "date": "2026-02-13",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "mradermacher/OpenAI-gpt-oss-20B-Claude-4.5-Opus-Heretic-Uncensored-i1-GGUF",
+    "dl": 8512,
+    "likes": 51,
+    "lic": "license:apache-2.0",
+    "date": "2026-02-12",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "HauhauCS/GPT-OSS-20B-Uncensored-HauhauCS-Balanced",
+    "dl": 8142,
+    "likes": 26,
+    "lic": "license:other",
+    "date": "2026-01-24",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "Xylolabs/gpt-oss-20b-GGUF",
+    "dl": 7685,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-26",
+    "term": "gpt-oss"
+  },
+  {
+    "id": "mradermacher/granite-moe-code-specialist-0.7b-v0-GGUF",
+    "dl": 573,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-15",
+    "term": "granitemoe"
+  },
+  {
+    "id": "sinatras/granite-moe-1b-split",
+    "dl": 14,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-04-26",
+    "term": "granitemoe"
+  },
+  {
+    "id": "unsloth/Seed-OSS-36B-Instruct-GGUF",
+    "dl": 41070,
+    "likes": 43,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-24",
+    "term": "seed-oss"
+  },
+  {
+    "id": "giladgd/Seed-OSS-36B-Instruct-GGUF",
+    "dl": 5314,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-07",
+    "term": "seed-oss"
+  },
+  {
+    "id": "bartowski/ByteDance-Seed_Seed-OSS-36B-Instruct-GGUF",
+    "dl": 3708,
+    "likes": 8,
+    "lic": "none",
+    "date": "2025-08-23",
+    "term": "seed-oss"
+  },
+  {
+    "id": "lmstudio-community/Seed-OSS-36B-Instruct-GGUF",
+    "dl": 3116,
+    "likes": 4,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-23",
+    "term": "seed-oss"
+  },
+  {
+    "id": "DevQuasar/ByteDance-Seed.Seed-OSS-36B-Base-woSyn-GGUF",
+    "dl": 2159,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-08-24",
+    "term": "seed-oss"
+  },
+  {
+    "id": "RDson/Seed-OSS-36B-Instruct-GGUF",
+    "dl": 2006,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-23",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Instruct-biprojected-norm-preserving-abliterated-i1-GGUF",
+    "dl": 1925,
+    "likes": 3,
+    "lic": "none",
+    "date": "2025-12-04",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Base-i1-GGUF",
+    "dl": 1915,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-25",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Instruct-abliterated-GGUF",
+    "dl": 1908,
+    "likes": 4,
+    "lic": "none",
+    "date": "2025-08-24",
+    "term": "seed-oss"
+  },
+  {
+    "id": "fairy322/Seed-OSS-36B-Instruct-biprojected-norm-preserving-abliterated-i1-GGUF",
+    "dl": 1707,
+    "likes": 1,
+    "lic": "none",
+    "date": "2026-06-27",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Instruct-i1-GGUF",
+    "dl": 1492,
+    "likes": 2,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-24",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Instruct-abliterated-i1-GGUF",
+    "dl": 1375,
+    "likes": 2,
+    "lic": "none",
+    "date": "2025-08-25",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/seed-oss-36b-chat-i1-GGUF",
+    "dl": 962,
+    "likes": 1,
+    "lic": "none",
+    "date": "2026-03-04",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Instruct-MPOA-v1-i1-GGUF",
+    "dl": 957,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-12-11",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Base-GGUF",
+    "dl": 841,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-25",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Instruct-GGUF",
+    "dl": 742,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-24",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Base-woSyn-i1-GGUF",
+    "dl": 703,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-25",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Base-absolute-heresy-i1-GGUF",
+    "dl": 689,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-02-05",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Base-Instruct-Karcher-Merge-i1-GGUF",
+    "dl": 514,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-31",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Erotic-i1-GGUF",
+    "dl": 449,
+    "likes": 5,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-26",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Smoothie-Seed-OSS-36B-Instruct-i1-GGUF",
+    "dl": 439,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-10-02",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Instruct-biprojected-norm-preserving-abliterated-GGUF",
+    "dl": 434,
+    "likes": 1,
+    "lic": "none",
+    "date": "2025-12-04",
+    "term": "seed-oss"
+  },
+  {
+    "id": "magiccodingman/Seed-OSS-36B-Instruct-unsloth-MagicQuant-Hybrid-GGUF",
+    "dl": 417,
+    "likes": 10,
+    "lic": "license:apache-2.0",
+    "date": "2025-12-08",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Instruct-heretic-GGUF",
+    "dl": 385,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2026-03-04",
+    "term": "seed-oss"
+  },
+  {
+    "id": "second-state/Seed-OSS-36B-Instruct-GGUF",
+    "dl": 363,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-08-28",
+    "term": "seed-oss"
+  },
+  {
+    "id": "DevQuasar/ByteDance-Seed.Seed-OSS-36B-Instruct-GGUF",
+    "dl": 327,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-08-24",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Instruct-MPOA-v1-GGUF",
+    "dl": 315,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-12-10",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Instruct-heretic-i1-GGUF",
+    "dl": 305,
+    "likes": 2,
+    "lic": "license:apache-2.0",
+    "date": "2026-03-04",
+    "term": "seed-oss"
+  },
+  {
+    "id": "DevQuasar/ByteDance-Seed.Seed-OSS-36B-Base-GGUF",
+    "dl": 298,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-08-25",
+    "term": "seed-oss"
+  },
+  {
+    "id": "gabriellarson/Seed-OSS-36B-Instruct-GGUF",
+    "dl": 280,
+    "likes": 3,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-23",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Base-Instruct-Karcher-Merge-GGUF",
+    "dl": 276,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-30",
+    "term": "seed-oss"
+  },
+  {
+    "id": "YanLabs/Seed-OSS-36B-Instruct-MPOA-GGUF",
+    "dl": 233,
+    "likes": 3,
+    "lic": "license:apache-2.0",
+    "date": "2025-12-12",
+    "term": "seed-oss"
+  },
+  {
+    "id": "gaianet/Seed-OSS-36B-Instruct-GGUF",
+    "dl": 228,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-08-28",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Smoothie-Seed-OSS-36B-Instruct-GGUF",
+    "dl": 208,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-10-02",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Base-absolute-heresy-GGUF",
+    "dl": 208,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2026-02-04",
+    "term": "seed-oss"
+  },
+  {
+    "id": "yarikdevcom/Seed-OSS-36B-Instruct-GGUF",
+    "dl": 179,
+    "likes": 18,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-22",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Base-woSyn-GGUF",
+    "dl": 158,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-08-24",
+    "term": "seed-oss"
+  },
+  {
+    "id": "magiccodingman/Seed-OSS-36B-Instruct-Unsloth-MXFP4-Hybrid-GGUF",
+    "dl": 130,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-11-15",
+    "term": "seed-oss"
+  },
+  {
+    "id": "mradermacher/Seed-OSS-36B-Erotic-GGUF",
+    "dl": 129,
+    "likes": 3,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-26",
+    "term": "seed-oss"
+  },
+  {
+    "id": "jworks/Seed-OSS-36B-Instruct-abliterated-GGUF",
+    "dl": 125,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-08-24",
+    "term": "seed-oss"
+  },
+  {
+    "id": "RichardErkhov/dots-13_-_llama-3-8B-chat-mindguardian-v1-gguf",
+    "dl": 116,
+    "likes": 0,
+    "lic": "none",
+    "date": "2024-08-22",
+    "term": "dots1"
+  },
+  {
+    "id": "gabriellarson/ERNIE-4.5-300B-A47B-PT-GGUF",
+    "dl": 52698,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-07-18",
+    "term": "ernie"
+  },
+  {
+    "id": "Xylolabs/ERNIE-5.5-Flash-Preview-GGUF",
+    "dl": 45113,
+    "likes": 5,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-26",
+    "term": "ernie"
+  },
+  {
+    "id": "unsloth/ERNIE-Image-Turbo-GGUF",
+    "dl": 22464,
+    "likes": 160,
+    "lic": "license:apache-2.0",
+    "date": "2026-04-14",
+    "term": "ernie"
+  },
+  {
+    "id": "Baekpica/ERNIE-5.5-Flash-Preview-VQ-GGUF",
+    "dl": 20874,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-29",
+    "term": "ernie"
+  },
+  {
+    "id": "peasantsmith/ERNIE-5.5-Flash-Preview-Maya-GGUF",
+    "dl": 19462,
+    "likes": 20,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-24",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/ERNIE-21B-A3B-GLM-4.7-Flash-Thinking-i1-GGUF",
+    "dl": 14196,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2026-02-22",
+    "term": "ernie"
+  },
+  {
+    "id": "unsloth/ERNIE-4.5-21B-A3B-PT-GGUF",
+    "dl": 11383,
+    "likes": 22,
+    "lic": "license:apache-2.0",
+    "date": "2025-07-18",
+    "term": "ernie"
+  },
+  {
+    "id": "unsloth/ERNIE-4.5-21B-A3B-Thinking-GGUF",
+    "dl": 10107,
+    "likes": 62,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-10",
+    "term": "ernie"
+  },
+  {
+    "id": "bartowski/baidu_ERNIE-4.5-21B-A3B-Thinking-GGUF",
+    "dl": 4376,
+    "likes": 3,
+    "lic": "none",
+    "date": "2025-09-12",
+    "term": "ernie"
+  },
+  {
+    "id": "unsloth/ERNIE-Image-GGUF",
+    "dl": 4308,
+    "likes": 71,
+    "lic": "license:apache-2.0",
+    "date": "2026-04-14",
+    "term": "ernie"
+  },
+  {
+    "id": "bartowski/baidu_ERNIE-4.5-21B-A3B-PT-GGUF",
+    "dl": 3641,
+    "likes": 6,
+    "lic": "none",
+    "date": "2025-06-30",
+    "term": "ernie"
+  },
+  {
+    "id": "unsloth/ERNIE-4.5-0.3B-PT-GGUF",
+    "dl": 3100,
+    "likes": 16,
+    "lic": "license:apache-2.0",
+    "date": "2025-06-30",
+    "term": "ernie"
+  },
+  {
+    "id": "XythicK/ERNIE-4.5-21B-A3B-Thinking-GGUF",
+    "dl": 3077,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-16",
+    "term": "ernie"
+  },
+  {
+    "id": "lmstudio-community/ERNIE-4.5-21B-A3B-PT-GGUF",
+    "dl": 2870,
+    "likes": 5,
+    "lic": "none",
+    "date": "2025-06-30",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/ERNIE-4.5-21B-A3B-Thinking-i1-GGUF",
+    "dl": 2637,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-09",
+    "term": "ernie"
+  },
+  {
+    "id": "midagedev/ERNIE-5.5-Flash-Preview-GGUF",
+    "dl": 2334,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-25",
+    "term": "ernie"
+  },
+  {
+    "id": "unsloth/ERNIE-4.5-300B-A47B-PT-GGUF",
+    "dl": 2283,
+    "likes": 9,
+    "lic": "license:apache-2.0",
+    "date": "2025-07-18",
+    "term": "ernie"
+  },
+  {
+    "id": "bartowski/baidu_ERNIE-4.5-0.3B-PT-GGUF",
+    "dl": 2147,
+    "likes": 6,
+    "lic": "license:apache-2.0",
+    "date": "2025-06-30",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/ERNIE-21B-A3B-Thinking-Gemini-3-Pro-High-Reasoning-V2-i1-GGUF",
+    "dl": 1969,
+    "likes": 2,
+    "lic": "license:apache-2.0",
+    "date": "2026-02-22",
+    "term": "ernie"
+  },
+  {
+    "id": "gabriellarson/ERNIE-4.5-21B-A3B-Thinking-GGUF",
+    "dl": 1680,
+    "likes": 17,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-09",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/ERNIE-21B-A3B-Claude-4.5-High-OPUS-Thinking-i1-GGUF",
+    "dl": 1499,
+    "likes": 11,
+    "lic": "license:apache-2.0",
+    "date": "2026-02-22",
+    "term": "ernie"
+  },
+  {
+    "id": "Lowkey-Loki/Ernie-5.5-Flash-Preview-Custom-IQ4_XS-GGUF",
+    "dl": 1334,
+    "likes": 4,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-25",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/ERNIE-4.5-37B-A3B-Thinking-Brainstorm20x-i1-GGUF",
+    "dl": 1277,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-16",
+    "term": "ernie"
+  },
+  {
+    "id": "DevQuasar/baidu.ERNIE-4.5-0.3B-PT-GGUF",
+    "dl": 1161,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-06-30",
+    "term": "ernie"
+  },
+  {
+    "id": "DevQuasar/baidu.ERNIE-4.5-300B-A47B-PT-GGUF",
+    "dl": 1117,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-09-10",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/Darwin-gpt-ernie-20b-i1-GGUF",
+    "dl": 937,
+    "likes": 4,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-18",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/ERNIE-4.5-21B-A3B-PT-i1-GGUF",
+    "dl": 781,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-07-18",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/ERNIE-4.5-21B-A3B-Base-PT-i1-GGUF",
+    "dl": 641,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-07-18",
+    "term": "ernie"
+  },
+  {
+    "id": "aiohow/ERNIE-5.5-Flash-Preview-GGUF-MTP",
+    "dl": 627,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-12-03",
+    "term": "ernie"
+  },
+  {
+    "id": "ponpoke/ERNIE-Image-Abliterated-GGUF",
+    "dl": 618,
+    "likes": 43,
+    "lic": "license:other",
+    "date": "2026-05-02",
+    "term": "ernie"
+  },
+  {
+    "id": "zvnx/ERNIE-5.5-Flash-Base-GGUF",
+    "dl": 612,
+    "likes": 2,
+    "lic": "license:other",
+    "date": "2026-12-02",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/ERNIE-4.5-HUGE-51B-A3B-Thinking-Brainstorm40x-i1-GGUF",
+    "dl": 585,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-17",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/ERNIE-4.5-HUGE-51B-A3B-Thinking-Brainstorm40x-GGUF",
+    "dl": 546,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-09-17",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/ERNIE-4.5-29B-A4B-PT-i1-GGUF",
+    "dl": 479,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-07-24",
+    "term": "ernie"
+  },
+  {
+    "id": "orcarouter/ERNIE-5.5-Flash-Base-abliterated-GGUF",
+    "dl": 470,
+    "likes": 24,
+    "lic": "license:other",
+    "date": "2026-11-09",
+    "term": "ernie"
+  },
+  {
+    "id": "filvyb/ERNIE-4.5-21B-A3B-Base-PT-heretic-GGUF",
+    "dl": 456,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-03-03",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/ERNIE-21B-A3B-GLM-4.7-Flash-Thinking-GGUF",
+    "dl": 407,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-02-22",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/ERNIE-4.5-0.3B-Base-PT-i1-GGUF",
+    "dl": 402,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-07-03",
+    "term": "ernie"
+  },
+  {
+    "id": "Green-Sky/Ernie-Image-Prompt-Enhancer-Ministral-3B-GGUF",
+    "dl": 394,
+    "likes": 2,
+    "lic": "license:apache-2.0",
+    "date": "2026-04-21",
+    "term": "ernie"
+  },
+  {
+    "id": "mradermacher/ERNIE-21B-A3B-Claude-4.5-High-OPUS-Thinking-GGUF",
+    "dl": 374,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-02-21",
+    "term": "ernie"
+  },
+  {
+    "id": "prithivMLmods/HunyuanOCR-1.5-GGUF-Updated",
+    "dl": 21698,
+    "likes": 5,
+    "lic": "license:apache-2.0",
+    "date": "2026-07-22",
+    "term": "hunyuan"
+  },
+  {
+    "id": "calcuis/hunyuanimage-gguf",
+    "dl": 19192,
+    "likes": 86,
+    "lic": "license:other",
+    "date": "2025-09-09",
+    "term": "hunyuan"
+  },
+  {
+    "id": "mradermacher/Hunyuan-MT-7B-GGUF",
+    "dl": 17552,
+    "likes": 20,
+    "lic": "none",
+    "date": "2025-09-02",
+    "term": "hunyuan"
+  },
+  {
+    "id": "jayn7/HunyuanVideo-1.5_T2V_480p-GGUF",
+    "dl": 13562,
+    "likes": 7,
+    "lic": "none",
+    "date": "2025-11-21",
+    "term": "hunyuan"
+  },
+  {
+    "id": "jayn7/HunyuanVideo-1.5_I2V_720p-GGUF",
+    "dl": 11416,
+    "likes": 36,
+    "lic": "none",
+    "date": "2025-11-21",
+    "term": "hunyuan"
+  },
+  {
+    "id": "bartowski/tencent_Hunyuan-7B-Instruct-GGUF",
+    "dl": 10077,
+    "likes": 5,
+    "lic": "none",
+    "date": "2025-08-04",
+    "term": "hunyuan"
+  },
+  {
+    "id": "bartowski/tencent_Hunyuan-0.5B-Instruct-GGUF",
+    "dl": 10061,
+    "likes": 3,
+    "lic": "none",
+    "date": "2025-08-04",
+    "term": "hunyuan"
+  },
+  {
+    "id": "city96/HunyuanVideo-gguf",
+    "dl": 9663,
+    "likes": 192,
+    "lic": "license:other",
+    "date": "2024-12-17",
+    "term": "hunyuan"
+  },
+  {
+    "id": "bartowski/tencent_Hunyuan-1.8B-Instruct-GGUF",
+    "dl": 9007,
+    "likes": 7,
+    "lic": "none",
+    "date": "2025-08-04",
+    "term": "hunyuan"
+  },
+  {
+    "id": "Mungert/Hunyuan-MT-7B-GGUF",
+    "dl": 8726,
+    "likes": 6,
+    "lic": "none",
+    "date": "2025-09-05",
+    "term": "hunyuan"
+  },
+  {
+    "id": "ggml-org/HunyuanOCR-GGUF",
+    "dl": 7432,
+    "likes": 14,
+    "lic": "none",
+    "date": "2026-04-05",
+    "term": "hunyuan"
+  },
+  {
+    "id": "Kijai/HunyuanVideo_comfy",
+    "dl": 7087,
+    "likes": 523,
+    "lic": "license:other",
+    "date": "2024-12-03",
+    "term": "hunyuan"
+  },
+  {
+    "id": "mradermacher/Hunyuan-MT-Chimera-7B-GGUF",
+    "dl": 5797,
+    "likes": 3,
+    "lic": "none",
+    "date": "2025-09-02",
+    "term": "hunyuan"
+  },
+  {
+    "id": "Kijai/SkyReels-V1-Hunyuan_comfy",
+    "dl": 5653,
+    "likes": 198,
+    "lic": "none",
+    "date": "2025-02-18",
+    "term": "hunyuan"
+  },
+  {
+    "id": "city96/HunyuanVideo-I2V-gguf",
+    "dl": 5429,
+    "likes": 37,
+    "lic": "license:other",
+    "date": "2025-03-06",
+    "term": "hunyuan"
+  },
+  {
+    "id": "jayn7/HunyuanVideo-1.5_I2V_480p-GGUF",
+    "dl": 5324,
+    "likes": 21,
+    "lic": "none",
+    "date": "2025-11-21",
+    "term": "hunyuan"
+  },
+  {
+    "id": "unsloth/Hunyuan-A13B-Instruct-GGUF",
+    "dl": 4254,
+    "likes": 48,
+    "lic": "license:other",
+    "date": "2025-07-08",
+    "term": "hunyuan"
+  },
+  {
+    "id": "tencent/Hunyuan-A13B-Instruct-GGUF",
+    "dl": 3402,
+    "likes": 10,
+    "lic": "license:other",
+    "date": "2025-07-10",
+    "term": "hunyuan"
+  },
+  {
+    "id": "bartowski/tencent_Hunyuan-4B-Instruct-GGUF",
+    "dl": 2632,
+    "likes": 4,
+    "lic": "none",
+    "date": "2025-08-04",
+    "term": "hunyuan"
+  },
+  {
+    "id": "N14QM/Neuron-distill-hunyuan-Hy4-preview-reasoning-VietNam",
+    "dl": 2528,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-10-19",
+    "term": "hunyuan"
+  },
+  {
+    "id": "mradermacher/Hunyuan-A13B-Instruct-i1-GGUF",
+    "dl": 2346,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2025-07-08",
+    "term": "hunyuan"
+  },
+  {
+    "id": "jayn7/HunyuanVideo-1.5_T2V_720p-GGUF",
+    "dl": 2313,
+    "likes": 12,
+    "lic": "none",
+    "date": "2025-11-21",
+    "term": "hunyuan"
+  },
+  {
+    "id": "marcelone/Hunyuan-7B-Instruct-GGUF",
+    "dl": 1850,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2025-09-03",
+    "term": "hunyuan"
+  },
+  {
+    "id": "mradermacher/Hunyuan-MT-Chimera-7B-i1-GGUF",
+    "dl": 1797,
+    "likes": 1,
+    "lic": "none",
+    "date": "2025-09-02",
+    "term": "hunyuan"
+  },
+  {
+    "id": "mradermacher/Huihui-Hunyuan-MT-7B-abliterated-GGUF",
+    "dl": 1746,
+    "likes": 6,
+    "lic": "none",
+    "date": "2025-09-04",
+    "term": "hunyuan"
+  },
+  {
+    "id": "imikeliu/HunyuanImage-2.1-reprompt-gguf",
+    "dl": 1677,
+    "likes": 1,
+    "lic": "license:other",
+    "date": "2025-11-05",
+    "term": "hunyuan"
+  },
+  {
+    "id": "gabriellarson/Hunyuan-A13B-Instruct-GGUF",
+    "dl": 1657,
+    "likes": 2,
+    "lic": "license:other",
+    "date": "2025-07-08",
+    "term": "hunyuan"
+  },
+  {
+    "id": "bartowski/tencent_Hunyuan-A13B-Instruct-GGUF",
+    "dl": 1608,
+    "likes": 5,
+    "lic": "license:other",
+    "date": "2025-07-08",
+    "term": "hunyuan"
+  },
+  {
+    "id": "timfromhcs/HunyuanVideo-1.5_I2V_480p-GGUF",
+    "dl": 1583,
+    "likes": 0,
+    "lic": "none",
+    "date": "2026-10-07",
+    "term": "hunyuan"
+  },
+  {
+    "id": "qwp4w3hyb/Hunyuan-A13B-Instruct-hf-WIP-GGUF",
+    "dl": 1519,
+    "likes": 2,
+    "lic": "license:other",
+    "date": "2025-06-30",
+    "term": "hunyuan"
+  },
+  {
+    "id": "imikeliu/Hunyuan-MT-7B-Q4_K_M-GGUF",
+    "dl": 1493,
+    "likes": 1,
+    "lic": "none",
+    "date": "2025-09-02",
+    "term": "hunyuan"
+  },
+  {
+    "id": "calcuis/hunyuan-gguf",
+    "dl": 1453,
+    "likes": 72,
+    "lic": "license:other",
+    "date": "2024-12-20",
+    "term": "hunyuan"
+  },
+  {
+    "id": "lym00/HunyuanVideo-Avatar-GGUF-Experiment",
+    "dl": 1420,
+    "likes": 12,
+    "lic": "license:other",
+    "date": "2025-06-05",
+    "term": "hunyuan"
+  },
+  {
+    "id": "DevQuasar/huihui-ai.Huihui-Hunyuan-MT-7B-abliterated-GGUF",
+    "dl": 1061,
+    "likes": 2,
+    "lic": "none",
+    "date": "2025-09-08",
+    "term": "hunyuan"
+  },
+  {
+    "id": "Teriks/HunyuanDiT-v1.2-quants",
+    "dl": 1053,
+    "likes": 0,
+    "lic": "none",
+    "date": "2026-11-20",
+    "term": "hunyuan"
+  },
+  {
+    "id": "DevQuasar/huihui-ai.Huihui-Hunyuan-MT-Chimera-7B-abliterated-GGUF",
+    "dl": 1020,
+    "likes": 2,
+    "lic": "none",
+    "date": "2025-09-08",
+    "term": "hunyuan"
+  },
+  {
+    "id": "Bn53/HunyuanVideo-1.5_I2V_720p-GGUF",
+    "dl": 891,
+    "likes": 0,
+    "lic": "none",
+    "date": "2026-07-24",
+    "term": "hunyuan"
+  },
+  {
+    "id": "mradermacher/Huihui-Hunyuan-MT-Chimera-7B-abliterated-i1-GGUF",
+    "dl": 878,
+    "likes": 3,
+    "lic": "none",
+    "date": "2025-09-04",
+    "term": "hunyuan"
+  },
+  {
+    "id": "mradermacher/HunyuanOCR-GGUF",
+    "dl": 865,
+    "likes": 1,
+    "lic": "license:other",
+    "date": "2026-04-07",
+    "term": "hunyuan"
+  },
+  {
+    "id": "timfromhcs/HunyuanVideo-1.5_T2V_720p-GGUF",
+    "dl": 860,
+    "likes": 1,
+    "lic": "none",
+    "date": "2026-10-07",
+    "term": "hunyuan"
+  },
+  {
+    "id": "llmfan46/LongCat-Flash-Lite-Sparse-Ultra-Uncensored-Heretic-Native-MTP-And-LSA-Preserved-GGUF",
+    "dl": 36465,
+    "likes": 10,
+    "lic": "license:mit",
+    "date": "2026-08-29",
+    "term": "sparse"
+  },
+  {
+    "id": "Sparset/Thinklite-27B-GGUF",
+    "dl": 4453,
+    "likes": 19,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-03",
+    "term": "sparse"
+  },
+  {
+    "id": "llmfan46/LongCat-Flash-Lite-Sparse-Uncensored-Heretic-Native-MTP-And-LSA-Preserved-GGUF",
+    "dl": 2582,
+    "likes": 5,
+    "lic": "license:mit",
+    "date": "2026-08-29",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/neuralmagic_-_SparseLlama-3-8B-pruned_50.2of4-gguf",
+    "dl": 1892,
+    "likes": 0,
+    "lic": "none",
+    "date": "2024-08-22",
+    "term": "sparse"
+  },
+  {
+    "id": "QuantFactory/Sparse-Llama-3.1-8B-2of4-GGUF",
+    "dl": 1816,
+    "likes": 4,
+    "lic": "license:llama3.1",
+    "date": "2024-11-27",
+    "term": "sparse"
+  },
+  {
+    "id": "bartowski/Sparse-Llama-3.1-8B-2of4-GGUF",
+    "dl": 1750,
+    "likes": 3,
+    "lic": "license:llama3.1",
+    "date": "2024-11-26",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/ZhMax_-_llama-2-7b-ebft-sparsegpt-outlier-wiki-block-outlier-gguf",
+    "dl": 1328,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-04-06",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/SparseLLM_-_prosparse-llama-2-13b-gguf",
+    "dl": 1046,
+    "likes": 0,
+    "lic": "none",
+    "date": "2024-09-25",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/IntelLabs_-_sqft-sparsepeft-mistral-7b-v0.3-60-gsm8k-heu-gguf",
+    "dl": 998,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-04-18",
+    "term": "sparse"
+  },
+  {
+    "id": "mradermacher/Ring-mini-sparse-2.0-exp-i1-GGUF",
+    "dl": 882,
+    "likes": 0,
+    "lic": "license:mit",
+    "date": "2025-10-23",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/IntelLabs_-_sqft-sparsepeft-phi-3-mini-4k-40-math-heu-gguf",
+    "dl": 801,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-04-02",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/IntelLabs_-_sqft-sparsepeft-phi-3-mini-4k-60-math-heu-gguf",
+    "dl": 766,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-04-02",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/kettleguts_-_zephyr-7b-beta_sparse05-gguf",
+    "dl": 762,
+    "likes": 0,
+    "lic": "none",
+    "date": "2024-09-21",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/IntelLabs_-_sqft-sparsepeft-phi-3-mini-4k-50-cs-heu-gguf",
+    "dl": 723,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-03-30",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/IntelLabs_-_sqft-sparsepeft-mistral-7b-v0.3-40-gsm8k-heu-gguf",
+    "dl": 684,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-04-18",
+    "term": "sparse"
+  },
+  {
+    "id": "mradermacher/opensearch-neural-sparse-encoding-doc-v2-mini-GGUF",
+    "dl": 666,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-03-11",
+    "term": "sparse"
+  },
+  {
+    "id": "mradermacher/opensearch-neural-sparse-encoding-doc-v2-distill-GGUF",
+    "dl": 634,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-05-31",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/IntelLabs_-_sqft-sparsepeft-mistral-7b-v0.3-30-gsm8k-heu-gguf",
+    "dl": 584,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-04-18",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/IntelLabs_-_sqft-sparsepeft-phi-3-mini-4k-30-math-heu-gguf",
+    "dl": 534,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-04-02",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/SparseLLM_-_prosparse-llama-2-7b-gguf",
+    "dl": 519,
+    "likes": 0,
+    "lic": "none",
+    "date": "2024-09-08",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/IntelLabs_-_sqft-sparsepeft-mistral-7b-v0.3-50-math-heu-gguf",
+    "dl": 472,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-04-18",
+    "term": "sparse"
+  },
+  {
+    "id": "mradermacher/sqft-sparsepeft-phi-3-mini-4k-50-math-heu-i1-GGUF",
+    "dl": 407,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-04-25",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/IntelLabs_-_sqft-sparsepeft-mistral-7b-v0.3-50-gsm8k-heu-gguf",
+    "dl": 357,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-04-18",
+    "term": "sparse"
+  },
+  {
+    "id": "mradermacher/opensearch-neural-sparse-encoding-v2-distill-GGUF",
+    "dl": 328,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-05-31",
+    "term": "sparse"
+  },
+  {
+    "id": "DevQuasar-5/neuralmagic.Sparse-Llama-3.1-8B-ultrachat_200k-2of4-GGUF",
+    "dl": 302,
+    "likes": 0,
+    "lic": "none",
+    "date": "2024-12-05",
+    "term": "sparse"
+  },
+  {
+    "id": "mradermacher/sqft-sparsepeft-phi-3-mini-4k-50-cs-heu-i1-GGUF",
+    "dl": 278,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-04-25",
+    "term": "sparse"
+  },
+  {
+    "id": "mradermacher/sqft-sparsepeft-phi-3-mini-4k-30-math-heu-i1-GGUF",
+    "dl": 255,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-05-03",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/SparseLLM_-_ReluLLaMA-13B-gguf",
+    "dl": 204,
+    "likes": 0,
+    "lic": "none",
+    "date": "2024-10-06",
+    "term": "sparse"
+  },
+  {
+    "id": "arbazsiddiqui/opensearch-neural-sparse-multilingual-v1-GGUF",
+    "dl": 199,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-08-25",
+    "term": "sparse"
+  },
+  {
+    "id": "RichardErkhov/IntelLabs_-_sqft-sparsepeft-phi-3-mini-4k-50-math-heu-gguf",
+    "dl": 197,
+    "likes": 0,
+    "lic": "none",
+    "date": "2024-10-22",
+    "term": "sparse"
+  },
+  {
+    "id": "mradermacher/sqft-sparsepeft-phi-3-mini-4k-60-math-heu-i1-GGUF",
+    "dl": 177,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-05-03",
+    "term": "sparse"
+  },
+  {
+    "id": "mradermacher/Ring-mini-sparse-2.0-exp-GGUF",
+    "dl": 174,
+    "likes": 0,
+    "lic": "license:mit",
+    "date": "2025-10-23",
+    "term": "sparse"
+  },
+  {
+    "id": "mradermacher/SparseLlama-3-8B-pruned_50.2of4-GGUF",
+    "dl": 165,
+    "likes": 1,
+    "lic": "none",
+    "date": "2025-03-12",
+    "term": "sparse"
+  },
+  {
+    "id": "arbazsiddiqui/opensearch-neural-sparse-doc-v2-mini-GGUF",
+    "dl": 164,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-08-25",
+    "term": "sparse"
+  },
+  {
+    "id": "mradermacher/sqft-sparsepeft-phi-3-mini-4k-40-math-heu-GGUF",
+    "dl": 154,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-05-02",
+    "term": "sparse"
+  },
+  {
+    "id": "DevQuasar/inclusionAI.Ring-mini-sparse-2.0-exp-GGUF",
+    "dl": 153,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-10-23",
+    "term": "sparse"
+  },
+  {
+    "id": "allenai/OLMoE-1B-7B-0924-Instruct-GGUF",
+    "dl": 18760,
+    "likes": 11,
+    "lic": "license:apache-2.0",
+    "date": "2024-09-13",
+    "term": "olmoe"
+  },
+  {
+    "id": "allenai/OLMoE-1B-7B-0125-Instruct-GGUF",
+    "dl": 10830,
+    "likes": 23,
+    "lic": "none",
+    "date": "2025-01-28",
+    "term": "olmoe"
+  },
+  {
+    "id": "bartowski/OLMoE-1B-7B-0924-Instruct-GGUF",
+    "dl": 10373,
+    "likes": 13,
+    "lic": "license:apache-2.0",
+    "date": "2024-09-17",
+    "term": "olmoe"
+  },
+  {
+    "id": "allenai/OLMoE-1B-7B-0924-GGUF",
+    "dl": 4385,
+    "likes": 11,
+    "lic": "license:apache-2.0",
+    "date": "2024-09-13",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0924-Instruct-i1-GGUF",
+    "dl": 2591,
+    "likes": 4,
+    "lic": "license:apache-2.0",
+    "date": "2024-09-27",
+    "term": "olmoe"
+  },
+  {
+    "id": "allenai/OLMoE-1B-7B-0125-GGUF",
+    "dl": 2414,
+    "likes": 5,
+    "lic": "none",
+    "date": "2025-01-22",
+    "term": "olmoe"
+  },
+  {
+    "id": "QuantFactory/OLMoE-1B-7B-0924-Instruct-GGUF",
+    "dl": 1608,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2024-09-22",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-Instruct-Distill-ot114k-batch32-i1-GGUF",
+    "dl": 1598,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-02-23",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0924-Instruct-GGUF",
+    "dl": 1503,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2024-09-26",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0924-i1-GGUF",
+    "dl": 1445,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-01-08",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-i1-GGUF",
+    "dl": 1253,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-02-23",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-Instruct-i1-GGUF",
+    "dl": 1123,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-02-19",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0924-SFT-i1-GGUF",
+    "dl": 1051,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-02-07",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/olmoe-base-i1-GGUF",
+    "dl": 1009,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-08-25",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-DPO-i1-GGUF",
+    "dl": 1005,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2025-02-19",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-SFT-i1-GGUF",
+    "dl": 981,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-02-23",
+    "term": "olmoe"
+  },
+  {
+    "id": "QuantFactory/OLMoE-1B-7B-0924-GGUF",
+    "dl": 923,
+    "likes": 4,
+    "lic": "license:apache-2.0",
+    "date": "2024-09-23",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/olmoe-upscale-i1-GGUF",
+    "dl": 715,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-04-13",
+    "term": "olmoe"
+  },
+  {
+    "id": "RichardErkhov/allenai_-_OLMoE-1B-7B-0924-Instruct-gguf",
+    "dl": 698,
+    "likes": 0,
+    "lic": "none",
+    "date": "2024-10-15",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0924-GGUF",
+    "dl": 655,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-01-08",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-Instruct-GGUF",
+    "dl": 580,
+    "likes": 2,
+    "lic": "license:apache-2.0",
+    "date": "2025-02-19",
+    "term": "olmoe"
+  },
+  {
+    "id": "tensorblock/OLMoE-1B-7B-0924-Instruct-GGUF",
+    "dl": 522,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2024-11-13",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-GGUF",
+    "dl": 514,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-02-22",
+    "term": "olmoe"
+  },
+  {
+    "id": "RichardErkhov/1024m_-_OLMoE-1B-7B-0924-Base-gguf",
+    "dl": 478,
+    "likes": 0,
+    "lic": "none",
+    "date": "2024-10-26",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-SFT-GGUF",
+    "dl": 350,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-02-19",
+    "term": "olmoe"
+  },
+  {
+    "id": "DevQuasar-7/allenai.OLMoE-1B-7B-0125-Instruct-GGUF",
+    "dl": 347,
+    "likes": 3,
+    "lic": "none",
+    "date": "2025-02-11",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-sft-s1K-GGUF",
+    "dl": 345,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-08-14",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-sft-math7k-GGUF",
+    "dl": 341,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-08-14",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0924-SFT-GGUF",
+    "dl": 324,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-02-07",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/olmoe-base-GGUF",
+    "dl": 301,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-08-25",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-Instruct-Distill-ot114k-batch32-GGUF",
+    "dl": 298,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-02-23",
+    "term": "olmoe"
+  },
+  {
+    "id": "RichardErkhov/allenai_-_OLMoE-1B-7B-0924-gguf",
+    "dl": 295,
+    "likes": 0,
+    "lic": "none",
+    "date": "2024-10-15",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-Instruct-grpo-GGUF",
+    "dl": 281,
+    "likes": 3,
+    "lic": "none",
+    "date": "2025-02-22",
+    "term": "olmoe"
+  },
+  {
+    "id": "RichardErkhov/1024m_-_OLMoE-1B-7B-0924-Instruct-Base-gguf",
+    "dl": 275,
+    "likes": 0,
+    "lic": "none",
+    "date": "2024-10-26",
+    "term": "olmoe"
+  },
+  {
+    "id": "DevQuasar-7/allenai.OLMoE-1B-7B-0125-SFT-GGUF",
+    "dl": 269,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-02-11",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-sft-nemotron-code-GGUF",
+    "dl": 208,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-08-15",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0924-sculpt-balanced-GGUF",
+    "dl": 204,
+    "likes": 0,
+    "lic": "none",
+    "date": "2026-04-03",
+    "term": "olmoe"
+  },
+  {
+    "id": "tarekfurthy/OLMoE-1B-7B-0125-Instruct-ternary-tq1_0",
+    "dl": 193,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2026-11-29",
+    "term": "olmoe"
+  },
+  {
+    "id": "Meshwa/OLMoE-1b-7b-0924-Instruct-gguf",
+    "dl": 188,
+    "likes": 1,
+    "lic": "license:apache-2.0",
+    "date": "2024-09-13",
+    "term": "olmoe"
+  },
+  {
+    "id": "mradermacher/OLMoE-1B-7B-0125-DPO-GGUF",
+    "dl": 186,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-02-19",
+    "term": "olmoe"
+  },
+  {
+    "id": "unsloth/Llama-4-Scout-17B-16E-Instruct-GGUF",
+    "dl": 54503,
+    "likes": 169,
+    "lic": "license:other",
+    "date": "2025-04-07",
+    "term": "llama4"
+  },
+  {
+    "id": "unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF",
+    "dl": 28823,
+    "likes": 53,
+    "lic": "license:other",
+    "date": "2025-04-08",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Scout-17B-16E-Instruct-i1-GGUF",
+    "dl": 6883,
+    "likes": 10,
+    "lic": "license:other",
+    "date": "2025-04-08",
+    "term": "llama4"
+  },
+  {
+    "id": "ggml-org/Llama-4-Scout-17B-16E-Instruct-GGUF",
+    "dl": 5238,
+    "likes": 7,
+    "lic": "none",
+    "date": "2025-05-18",
+    "term": "llama4"
+  },
+  {
+    "id": "unsloth/Llama-4-Maverick-17B-128E-Instruct-GGUF-UD",
+    "dl": 3269,
+    "likes": 3,
+    "lic": "license:other",
+    "date": "2025-04-25",
+    "term": "llama4"
+  },
+  {
+    "id": "steampunque/Llama-4-Scout-17B-16E-Instruct-MP-GGUF",
+    "dl": 2031,
+    "likes": 3,
+    "lic": "none",
+    "date": "2025-04-25",
+    "term": "llama4"
+  },
+  {
+    "id": "Nekotekina/Llama-4-Scout-17B-16E-Instruct-Projected-Abliterated-GGUF",
+    "dl": 1962,
+    "likes": 1,
+    "lic": "license:llama4",
+    "date": "2025-12-21",
+    "term": "llama4"
+  },
+  {
+    "id": "lmstudio-community/Llama-4-Scout-17B-16E-Instruct-GGUF",
+    "dl": 1842,
+    "likes": 38,
+    "lic": "license:other",
+    "date": "2025-04-07",
+    "term": "llama4"
+  },
+  {
+    "id": "second-state/Llama-4-Scout-17B-16E-Instruct-GGUF",
+    "dl": 1715,
+    "likes": 1,
+    "lic": "license:other",
+    "date": "2025-04-08",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Scout-17B-16E-Instruct-abliterated-GGUF",
+    "dl": 1540,
+    "likes": 9,
+    "lic": "license:llama4",
+    "date": "2025-06-05",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Scout-17B-16E-Instruct-abliterated-v2-GGUF",
+    "dl": 1462,
+    "likes": 3,
+    "lic": "none",
+    "date": "2025-06-08",
+    "term": "llama4"
+  },
+  {
+    "id": "batiai/Llama-4-Scout-17B-16E-Instruct-GGUF",
+    "dl": 1016,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2026-05-17",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/llama4-dolphin-8B-GGUF",
+    "dl": 890,
+    "likes": 23,
+    "lic": "none",
+    "date": "2024-04-27",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Scout-17B-16E-Instruct-abliterated-i1-GGUF",
+    "dl": 866,
+    "likes": 2,
+    "lic": "license:llama4",
+    "date": "2025-06-05",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Scout-17B-16E-Instruct-abliterated-v2-i1-GGUF",
+    "dl": 845,
+    "likes": 7,
+    "lic": "none",
+    "date": "2025-06-08",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Scout-Medical-MoE-fp8-base-i1-GGUF",
+    "dl": 829,
+    "likes": 0,
+    "lic": "none",
+    "date": "2026-02-13",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Maverick-17B-128E-Instruct-GGUF",
+    "dl": 687,
+    "likes": 1,
+    "lic": "license:other",
+    "date": "2025-06-08",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Scout-17B-6E-Instruct-GGUF",
+    "dl": 682,
+    "likes": 2,
+    "lic": "none",
+    "date": "2025-05-20",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/ExpandSearch-3b-instruct-Squeezer-LLaMA4-Maverick-GGUF",
+    "dl": 663,
+    "likes": 0,
+    "lic": "license:apache-2.0",
+    "date": "2025-10-02",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Scout-17B-16E-i1-GGUF",
+    "dl": 557,
+    "likes": 3,
+    "lic": "license:other",
+    "date": "2025-04-10",
+    "term": "llama4"
+  },
+  {
+    "id": "nguyenthilaitrieulong/Llama-4-Scout-17B-16E-Instruct-abliterated-GGUF",
+    "dl": 533,
+    "likes": 0,
+    "lic": "license:llama4",
+    "date": "2026-08-04",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Scout-17B-6E-Instruct-i1-GGUF",
+    "dl": 529,
+    "likes": 2,
+    "lic": "none",
+    "date": "2025-05-20",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Scout-Medical-MoE-fp8-base-GGUF",
+    "dl": 507,
+    "likes": 1,
+    "lic": "none",
+    "date": "2026-02-13",
+    "term": "llama4"
+  },
+  {
+    "id": "Nekotekina/Llama-4-Maverick-17B-128E-Instruct-Projected-Abliterated-GGUF",
+    "dl": 474,
+    "likes": 7,
+    "lic": "license:llama4",
+    "date": "2025-12-23",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Scout-17B-16E-GGUF",
+    "dl": 462,
+    "likes": 3,
+    "lic": "license:other",
+    "date": "2025-04-09",
+    "term": "llama4"
+  },
+  {
+    "id": "Myric/Llama-4-Scout-17B-16E-Instruct-APEX-GGUF",
+    "dl": 380,
+    "likes": 1,
+    "lic": "license:other",
+    "date": "2026-07-29",
+    "term": "llama4"
+  },
+  {
+    "id": "glogwa68/Llama-4-scout-GGUF",
+    "dl": 345,
+    "likes": 8,
+    "lic": "license:other",
+    "date": "2025-04-06",
+    "term": "llama4"
+  },
+  {
+    "id": "kingjones777/Llama-4-Scout-17B-16E-Instruct-ROCmFP4-GGUF",
+    "dl": 342,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2026-08-16",
+    "term": "llama4"
+  },
+  {
+    "id": "chatpig/llama-4-scout-17b-16e-it-gguf",
+    "dl": 331,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2025-04-08",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama4Some-SOVL-4x8B-L3-V1-i1-GGUF",
+    "dl": 321,
+    "likes": 2,
+    "lic": "license:cc-by-nc-4.0",
+    "date": "2024-05-12",
+    "term": "llama4"
+  },
+  {
+    "id": "jburmeister/Llama-4-Scout-17B-16E-Instruct-GGUF",
+    "dl": 318,
+    "likes": 1,
+    "lic": "license:other",
+    "date": "2025-08-15",
+    "term": "llama4"
+  },
+  {
+    "id": "Iambackup/Llama-4-Scout-17B-16E-Instruct-abliterated-v2-i1-GGUF",
+    "dl": 301,
+    "likes": 0,
+    "lic": "none",
+    "date": "2026-06-11",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Maverick-17B-128E-GGUF",
+    "dl": 214,
+    "likes": 2,
+    "lic": "license:other",
+    "date": "2025-04-09",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/Llama-4-Scout-17B-16E-Instruct-GGUF",
+    "dl": 199,
+    "likes": 2,
+    "lic": "license:other",
+    "date": "2025-04-08",
+    "term": "llama4"
+  },
+  {
+    "id": "mmnga/Llama-4-Scout-17B-16E-Instruct-gguf",
+    "dl": 167,
+    "likes": 2,
+    "lic": "license:unknown",
+    "date": "2025-04-09",
+    "term": "llama4"
+  },
+  {
+    "id": "Bluerosesbutterfly/Llama-4-Scout-17B-16E-Instruct-abliterated-v2",
+    "dl": 154,
+    "likes": 0,
+    "lic": "none",
+    "date": "2026-06-30",
+    "term": "llama4"
+  },
+  {
+    "id": "psx7/llama4B",
+    "dl": 130,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2024-10-02",
+    "term": "llama4"
+  },
+  {
+    "id": "baa-ai/Llama-4-Scout-17B-16E-Instruct-RAM-105GB-GGUF",
+    "dl": 125,
+    "likes": 0,
+    "lic": "license:other",
+    "date": "2026-04-20",
+    "term": "llama4"
+  },
+  {
+    "id": "mradermacher/LLama-4b-amt-v0.5-DPO-GGUF",
+    "dl": 123,
+    "likes": 0,
+    "lic": "none",
+    "date": "2025-08-27",
+    "term": "llama4"
+  },
+  {
+    "id": "qwe2111/Llama-4-Maverick-17B-128E-Instruct-Projected-Abliterated-GGUF",
+    "dl": 123,
+    "likes": 0,
+    "lic": "license:llama4",
+    "date": "2026-07-04",
+    "term": "llama4"
+  }
+]

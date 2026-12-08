@@ -1,0 +1,4037 @@
+[
+  {
+    "id": "yuxinlu1/gemma-4-12B-coder-fable5-composer2.5-v1-GGUF",
+    "created": "2026-06-10T07:24:02Z",
+    "downloads": 98006,
+    "likes": 3012,
+    "pipeline": "text-generation",
+    "license": "apache-2.0",
+    "base_model": "google/gemma-4-12B-it",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 1823
+      },
+      {
+        "p": "README.md",
+        "b": 8071
+      },
+      {
+        "p": "gemma4-coding-Q2_K.gguf",
+        "b": 4830147104
+      },
+      {
+        "p": "gemma4-coding-Q3_K_M.gguf",
+        "b": 6087086624
+      },
+      {
+        "p": "gemma4-coding-Q4_K_M.gguf",
+        "b": 7381381664
+      },
+      {
+        "p": "gemma4-coding-Q6_K.gguf",
+        "b": 9786020384
+      },
+      {
+        "p": "gemma4-coding-Q8_0.gguf",
+        "b": 12669645344
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "gemma4_unified",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "yuxinlu1/gemma-4-12B-agentic-fable5-composer2.5-v2-3.5x-tau2-GGUF",
+    "created": "2026-06-19T00:06:07Z",
+    "downloads": 64432,
+    "likes": 1802,
+    "pipeline": "text-generation",
+    "license": "apache-2.0",
+    "base_model": "google/gemma-4-12B-it",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 2009
+      },
+      {
+        "p": "MTP/gemma-4-12B-it-MTP-BF16.gguf",
+        "b": 861520128
+      },
+      {
+        "p": "MTP/gemma-4-12B-it-MTP-F16.gguf",
+        "b": 861520128
+      },
+      {
+        "p": "MTP/gemma-4-12B-it-MTP-Q8_0.gguf",
+        "b": 465109248
+      },
+      {
+        "p": "README.md",
+        "b": 14367
+      },
+      {
+        "p": "gemma4-v2-Q3_K_M.gguf",
+        "b": 6087086624
+      },
+      {
+        "p": "gemma4-v2-Q4_K_M.gguf",
+        "b": 7381381664
+      },
+      {
+        "p": "gemma4-v2-Q6_K.gguf",
+        "b": 9786020384
+      },
+      {
+        "p": "gemma4-v2-Q8_0.gguf",
+        "b": 12669645344
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "gemma4_unified",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "Tesslate/OmniCoder-9B-GGUF",
+    "created": "2026-03-12T06:56:48Z",
+    "downloads": 12716,
+    "likes": 356,
+    "pipeline": null,
+    "license": "apache-2.0",
+    "base_model": "Tesslate/OmniCoder-9B",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 2300
+      },
+      {
+        "p": "README.md",
+        "b": 1896
+      },
+      {
+        "p": "omnicoder-9b-bf16.gguf",
+        "b": 17920696640
+      },
+      {
+        "p": "omnicoder-9b-q2_k.gguf",
+        "b": 3827261760
+      },
+      {
+        "p": "omnicoder-9b-q3_k_l.gguf",
+        "b": 4925514048
+      },
+      {
+        "p": "omnicoder-9b-q3_k_m.gguf",
+        "b": 4623524160
+      },
+      {
+        "p": "omnicoder-9b-q3_k_s.gguf",
+        "b": 4259406144
+      },
+      {
+        "p": "omnicoder-9b-q4_0.gguf",
+        "b": 5313356096
+      },
+      {
+        "p": "omnicoder-9b-q4_k_m.gguf",
+        "b": 5737242944
+      },
+      {
+        "p": "omnicoder-9b-q4_k_s.gguf",
+        "b": 5351629120
+      },
+      {
+        "p": "omnicoder-9b-q5_0.gguf",
+        "b": 6305308992
+      },
+      {
+        "p": "omnicoder-9b-q5_k_m.gguf",
+        "b": 6523674944
+      },
+      {
+        "p": "omnicoder-9b-q5_k_s.gguf",
+        "b": 6305308992
+      },
+      {
+        "p": "omnicoder-9b-q6_k.gguf",
+        "b": 7359258944
+      },
+      {
+        "p": "omnicoder-9b-q8_0.gguf",
+        "b": 9527501120
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "qwen3_5",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "bartowski/Kwaipilot_KAT-Coder-V2.5-Dev-GGUF",
+    "created": "2026-07-23T17:06:03Z",
+    "downloads": 28526,
+    "likes": 150,
+    "pipeline": "text-generation",
+    "license": "apache-2.0",
+    "base_model": "Kwaipilot/KAT-Coder-V2.5-Dev",
+    "gguf_arch": "qwen35moe",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 3837
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-IQ2_M.gguf",
+        "b": 12066716064
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-IQ2_S.gguf",
+        "b": 11010275744
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-IQ2_XS.gguf",
+        "b": 10797144480
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-IQ2_XXS.gguf",
+        "b": 9778452896
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-IQ3_M.gguf",
+        "b": 16900258208
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-IQ3_XS.gguf",
+        "b": 16218683808
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-IQ3_XXS.gguf",
+        "b": 14870829472
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-IQ4_NL.gguf",
+        "b": 19861346720
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-IQ4_XS.gguf",
+        "b": 18806446496
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q2_K.gguf",
+        "b": 12617079200
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q2_K_L.gguf",
+        "b": 13113719200
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q3_K_L.gguf",
+        "b": 16886495648
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q3_K_M.gguf",
+        "b": 16226548128
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q3_K_S.gguf",
+        "b": 15513516448
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q3_K_XL.gguf",
+        "b": 17331485088
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q4_0.gguf",
+        "b": 19942611360
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q4_1.gguf",
+        "b": 21973768608
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q4_K_L.gguf",
+        "b": 21768894880
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q4_K_M.gguf",
+        "b": 21391448480
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q4_K_S.gguf",
+        "b": 20592728480
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q5_K_L.gguf",
+        "b": 25331333536
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q5_K_M.gguf",
+        "b": 25017457056
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q5_K_S.gguf",
+        "b": 24156150176
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q6_K.gguf",
+        "b": 30053415328
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q6_K_L.gguf",
+        "b": 30299748768
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-Q8_0.gguf",
+        "b": 36914690464
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-bf16/Kwaipilot_KAT-Coder-V2.5-Dev-bf16-00001-of-00002.gguf",
+        "b": 39682772768
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-bf16/Kwaipilot_KAT-Coder-V2.5-Dev-bf16-00002-of-00002.gguf",
+        "b": 29693864480
+      },
+      {
+        "p": "Kwaipilot_KAT-Coder-V2.5-Dev-imatrix.gguf",
+        "b": 192223904
+      },
+      {
+        "p": "README.md",
+        "b": 15307
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "qwen3_5_moe",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "ccore/Inkling-2-Mini-3D-Coder",
+    "created": "2026-11-29T01:17:23Z",
+    "downloads": 176902,
+    "likes": 268,
+    "pipeline": "text-generation",
+    "license": "apache-2.0",
+    "base_model": "thinkingmachines/Inkling-2-Mini",
+    "gguf_arch": "inkling2_loop",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 3144
+      },
+      {
+        "p": "LICENSE",
+        "b": 11358
+      },
+      {
+        "p": "README.md",
+        "b": 12281
+      },
+      {
+        "p": "adapter/README.md",
+        "b": 565
+      },
+      {
+        "p": "adapter/adapter_config.json",
+        "b": 934
+      },
+      {
+        "p": "adapter/adapter_model.safetensors",
+        "b": 742290290
+      },
+      {
+        "p": "chat_template.jinja",
+        "b": 6868
+      },
+      {
+        "p": "config.json",
+        "b": 2631
+      },
+      {
+        "p": "examples/cello-base.png",
+        "b": 616220
+      },
+      {
+        "p": "examples/cello-epoch5.png",
+        "b": 554362
+      },
+      {
+        "p": "examples/conservatory-base.png",
+        "b": 552005
+      },
+      {
+        "p": "examples/conservatory-epoch5.png",
+        "b": 367802
+      },
+      {
+        "p": "examples/floating-market-base.png",
+        "b": 447939
+      },
+      {
+        "p": "examples/floating-market-epoch5.png",
+        "b": 391831
+      },
+      {
+        "p": "examples/house-base.png",
+        "b": 286991
+      },
+      {
+        "p": "examples/house-epoch5.png",
+        "b": 281501
+      },
+      {
+        "p": "examples/manhattan-base.png",
+        "b": 133481
+      },
+      {
+        "p": "examples/manhattan-epoch5.png",
+        "b": 142668
+      },
+      {
+        "p": "examples/mars-base.png",
+        "b": 321677
+      },
+      {
+        "p": "examples/mars-epoch5.png",
+        "b": 544221
+      },
+      {
+        "p": "examples/panda-base.png",
+        "b": 420978
+      },
+      {
+        "p": "examples/panda-epoch5.png",
+        "b": 357159
+      },
+      {
+        "p": "examples/riverside-base.png",
+        "b": 462076
+      },
+      {
+        "p": "examples/riverside-epoch5.png",
+        "b": 273938
+      },
+      {
+        "p": "examples/sakura-3d-coder.png",
+        "b": 215145
+      },
+      {
+        "p": "examples/sakura-base.png",
+        "b": 297862
+      },
+      {
+        "p": "examples/skeletons-base.png",
+        "b": 410893
+      },
+      {
+        "p": "examples/skeletons-epoch5.png",
+        "b": 369285
+      },
+      {
+        "p": "generation_config.json",
+        "b": 98
+      },
+      {
+        "p": "gguf/F16.json",
+        "b": 243
+      },
+      {
+        "p": "gguf/Inkling-2-Mini-3D-Coder-F16.gguf",
+        "b": 52226509344
+      },
+      {
+        "p": "gguf/Inkling-2-Mini-3D-Coder-Q4_K_M.gguf",
+        "b": 17478093984
+      },
+      {
+        "p": "gguf/Inkling-2-Mini-3D-Coder-Q8_0.gguf",
+        "b": 27820099104
+      },
+      {
+        "p": "gguf/Q4_K_M.json",
+        "b": 246
+      },
+      {
+        "p": "gguf/Q8_0.json",
+        "b": 244
+      },
+      {
+        "p": "mmproj-Inkling-2-Mini-BF16.gguf",
+        "b": 641805984
+      },
+      {
+        "p": "model-00001-of-00025.safetensors",
+        "b": 3073620600
+      },
+      {
+        "p": "model-00002-of-00025.safetensors",
+        "b": 2097631216
+      },
+      {
+        "p": "model-00003-of-00025.safetensors",
+        "b": 2097926384
+      },
+      {
+        "p": "model-00004-of-00025.safetensors",
+        "b": 2097640664
+      },
+      {
+        "p": "model-00005-of-00025.safetensors",
+        "b": 2097631224
+      },
+      {
+        "p": "model-00006-of-00025.safetensors",
+        "b": 2097631224
+      },
+      {
+        "p": "model-00007-of-00025.safetensors",
+        "b": 2097631224
+      },
+      {
+        "p": "model-00008-of-00025.safetensors",
+        "b": 2097631224
+      },
+      {
+        "p": "model-00009-of-00025.safetensors",
+        "b": 2097926384
+      },
+      {
+        "p": "model-00010-of-00025.safetensors",
+        "b": 2092920592
+      },
+      {
+        "p": "model-00011-of-00025.safetensors",
+        "b": 2092911144
+      },
+      {
+        "p": "model-00012-of-00025.safetensors",
+        "b": 2092911136
+      },
+      {
+        "p": "model-00013-of-00025.safetensors",
+        "b": 2092911144
+      },
+      {
+        "p": "model-00014-of-00025.safetensors",
+        "b": 2092911144
+      },
+      {
+        "p": "model-00015-of-00025.safetensors",
+        "b": 2092911144
+      },
+      {
+        "p": "model-00016-of-00025.safetensors",
+        "b": 2093206304
+      },
+      {
+        "p": "model-00017-of-00025.safetensors",
+        "b": 2092920576
+      },
+      {
+        "p": "model-00018-of-00025.safetensors",
+        "b": 2092911128
+      },
+      {
+        "p": "model-00019-of-00025.safetensors",
+        "b": 2093206280
+      },
+      {
+        "p": "model-00020-of-00025.safetensors",
+        "b": 2097640632
+      },
+      {
+        "p": "model-00021-of-00025.safetensors",
+        "b": 2097631192
+      },
+      {
+        "p": "model-00022-of-00025.safetensors",
+        "b": 2097631192
+      },
+      {
+        "p": "model-00023-of-00025.safetensors",
+        "b": 2097631192
+      },
+      {
+        "p": "model-00024-of-00025.safetensors",
+        "b": 3220261672
+      },
+      {
+        "p": "model-00025-of-00025.safetensors",
+        "b": 382114032
+      },
+      {
+        "p": "model.safetensors.index.json",
+        "b": 92460
+      },
+      {
+        "p": "processor_config.json",
+        "b": 461
+      },
+      {
+        "p": "special_tokens_map.json",
+        "b": 529
+      },
+      {
+        "p": "tiktoken/tokenizer.model",
+        "b": 3386494
+      },
+      {
+        "p": "tokenizer.json",
+        "b": 26178678
+      },
+      {
+        "p": "tokenizer_config.json",
+        "b": 13235
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "inkling2_loop",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF",
+    "created": "2024-06-17T14:35:57Z",
+    "downloads": 63123,
+    "likes": 204,
+    "pipeline": "text-generation",
+    "license": "other",
+    "base_model": "",
+    "gguf_arch": "deepseek2",
+    "gguf_ctx": 163840,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 3611
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-IQ2_M.gguf",
+        "b": 6328456960
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-IQ2_S.gguf",
+        "b": 6005212928
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-IQ2_XS.gguf",
+        "b": 5967402752
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-IQ3_M.gguf",
+        "b": 7553175296
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-IQ3_XS.gguf",
+        "b": 7122857728
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-IQ3_XXS.gguf",
+        "b": 6964057856
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-IQ4_XS.gguf",
+        "b": 8571593472
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q2_K.gguf",
+        "b": 6430464768
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q3_K_L.gguf",
+        "b": 8459398912
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q3_K_M.gguf",
+        "b": 8126607104
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q3_K_S.gguf",
+        "b": 7487663872
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q4_K_L.gguf",
+        "b": 10913280768
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf",
+        "b": 10364416768
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q4_K_S.gguf",
+        "b": 9533608704
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q5_K_L.gguf",
+        "b": 12373963520
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q5_K_M.gguf",
+        "b": 11851313920
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q5_K_S.gguf",
+        "b": 11143058176
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q6_K.gguf",
+        "b": 14066972416
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q6_K_L.gguf",
+        "b": 14561769216
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q8_0.gguf",
+        "b": 16702518016
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-Q8_0_L.gguf",
+        "b": 17095734016
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-f32.gguf/DeepSeek-Coder-V2-Lite-Instruct-f32-00001-of-00002.gguf",
+        "b": 39436017344
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct-f32.gguf/DeepSeek-Coder-V2-Lite-Instruct-f32-00002-of-00002.gguf",
+        "b": 23393915904
+      },
+      {
+        "p": "DeepSeek-Coder-V2-Lite-Instruct.imatrix",
+        "b": 38356422
+      },
+      {
+        "p": "README.md",
+        "b": 9115
+      }
+    ],
+    "readme_head": "---\nlicense: other\nlicense_name: deepseek-license\nlicense_link: LICENSE\nquantized_by: bartowski\npipeline_tag: text-generation\n---\n\n## Llamacpp imatrix Quantizations of DeepSeek-Coder-V2-Lite-Instruct\n\nUsing <a href=\"https://github.com/ggerganov/llama.cpp/\">llama.cpp</a> release <a href=\"https://github.com/ggerganov/llama.cpp/releases/tag/b3166\">b3166</a> for quantization.\n\nOriginal model: https://huggingface.co/deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct\n\nAll quants made using imatrix option with dataset from [here](https://gist.github.com/bartowski1182/eb213dccb3571f863da82e99418f81e8)\n\n## Prompt format\n\n```\n<｜begin▁of▁sentence｜>{system_prompt}\n\nUser: {prompt}\n\nAssistant: <｜end▁of▁sentence｜>Assistant:\n```\n\n## Download a file (not the whole branch) from below:\n\n| Filename | Quant type | File Size | Description |\n| -------- | ---------- | --------- | ----------- |\n| [DeepSeek-Coder-V2-Lite-Instruct-Q8_0_L.gguf](https://huggingface.co/bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF/blob/main/DeepSeek-Coder-V2-Lite-Instruct-Q8_0_L.gguf) | Q8_0_L | 17.09GB | *Experimental*, uses f16 for embed and output weights. Please provide any feedback of differences. Extremely high quality, generally unneeded but max available quant. |\n| [DeepSeek-Coder-V2-Lite-Instruct-Q8_0.gguf](https://huggingface.co/bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF/blob/main/DeepSeek-Coder-V2-Lite-Instruct-Q8_0.gguf) | Q8_0 | 16.70GB | Extremely high quality, generally unneeded but max available quant. |\n| [DeepSeek-Coder-V2-Lite-Instruct-Q6_K_L.gguf](https://huggingface.co/bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF/blob/main/DeepSeek-Coder-V2-Lite-Instruct-Q6_K_L.gguf) | Q6_K_L | 14.56GB | *Experimental*, uses f16 for embed and output weights. Please provide any feedback of differences. Very high quality, near perfect, *recommended*. |\n| [DeepSeek-Coder-V2-Lite-Instruct-Q6_K.gguf](https://huggingface.co/bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF/blob/main/DeepSeek-Coder-V2-Lite-Instruct-Q6_K.gguf) | Q6_K | 14.06GB | Very high quality, near perfect, *recommended*. |\n| [DeepSeek-Coder-V2-Lite-Instruct-Q5_K_L.gguf](https://huggingface.co/bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF/blob/main/DeepSeek-Coder-V2-Lite-Instruct-Q5_K_L.gguf) | Q5_K_L | 12.37GB | *Experimental*, uses f16 for embed and output weights. Please provide any feedback of differences. High quality, *recommended*. |\n| [DeepSeek-Coder-V2-Lite-Instruct-Q5_K_M.gguf](https://huggingface.co/bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF/blob/main/DeepSeek-Coder-V2-Lite-Instruct-Q5_K_M.gguf) | Q5_K_M | 11.85GB | High quality, *recommended*. |\n| [DeepSeek-Coder-V2-Lite-Instruct-Q5_K_S.gguf](https://huggingface.co/bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF/blob/main/DeepSeek-Coder-V2-Lite-Instruct-Q5_K_S.gguf) | Q5_K_S | 11.14GB | High quality, *recommended*. |\n| [DeepSeek-Coder-V2-Lite-Instruct-Q4_K_L.gguf](https://huggingface.co/bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF/blob/main/DeepSeek-Coder-V2-Lite-Instruct-Q4_K_L.gguf) | Q4_K_L | 10.91GB | *Experimental*, uses f16 for embed and output weights. Please provide any feedback of differences. Good quality, uses about 4.83 bits per weight, *recommended*. |\n| [DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf](https://huggingface.co/bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF/blob/main/DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf) | Q4_K_M | 10.36GB | Good quality, uses about 4.83 bits per weight, *recommended*. |\n| [DeepSeek-Coder-V2-Lite-Instruc"
+  },
+  {
+    "id": "unsloth/DeepSeek-V4-Flash-0731-GGUF",
+    "created": "2026-07-31T12:24:24Z",
+    "downloads": 148315,
+    "likes": 756,
+    "pipeline": null,
+    "license": "mit",
+    "base_model": "deepseek-ai/DeepSeek-V4-Flash-0731",
+    "gguf_arch": "deepseek4",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 6028
+      },
+      {
+        "p": "README.md",
+        "b": 5826
+      },
+      {
+        "p": "UD-IQ1_M/DeepSeek-V4-Flash-0731-UD-IQ1_M-00001-of-00003.gguf",
+        "b": 5257664
+      },
+      {
+        "p": "UD-IQ1_M/DeepSeek-V4-Flash-0731-UD-IQ1_M-00002-of-00003.gguf",
+        "b": 49448084864
+      },
+      {
+        "p": "UD-IQ1_M/DeepSeek-V4-Flash-0731-UD-IQ1_M-00003-of-00003.gguf",
+        "b": 37447971424
+      },
+      {
+        "p": "UD-IQ1_S/DeepSeek-V4-Flash-0731-UD-IQ1_S-00001-of-00003.gguf",
+        "b": 5257664
+      },
+      {
+        "p": "UD-IQ1_S/DeepSeek-V4-Flash-0731-UD-IQ1_S-00002-of-00003.gguf",
+        "b": 49093726624
+      },
+      {
+        "p": "UD-IQ1_S/DeepSeek-V4-Flash-0731-UD-IQ1_S-00003-of-00003.gguf",
+        "b": 33440253504
+      },
+      {
+        "p": "UD-IQ2_M/DeepSeek-V4-Flash-0731-UD-IQ2_M-00001-of-00003.gguf",
+        "b": 5257664
+      },
+      {
+        "p": "UD-IQ2_M/DeepSeek-V4-Flash-0731-UD-IQ2_M-00002-of-00003.gguf",
+        "b": 49956780160
+      },
+      {
+        "p": "UD-IQ2_M/DeepSeek-V4-Flash-0731-UD-IQ2_M-00003-of-00003.gguf",
+        "b": 40964890464
+      },
+      {
+        "p": "UD-IQ2_XXS/DeepSeek-V4-Flash-0731-UD-IQ2_XXS-00001-of-00003.gguf",
+        "b": 5257664
+      },
+      {
+        "p": "UD-IQ2_XXS/DeepSeek-V4-Flash-0731-UD-IQ2_XXS-00002-of-00003.gguf",
+        "b": 49890588800
+      },
+      {
+        "p": "UD-IQ2_XXS/DeepSeek-V4-Flash-0731-UD-IQ2_XXS-00003-of-00003.gguf",
+        "b": 40964890464
+      },
+      {
+        "p": "UD-IQ3_S/DeepSeek-V4-Flash-0731-UD-IQ3_S-00001-of-00004.gguf",
+        "b": 5257664
+      },
+      {
+        "p": "UD-IQ3_S/DeepSeek-V4-Flash-0731-UD-IQ3_S-00002-of-00004.gguf",
+        "b": 48999127776
+      },
+      {
+        "p": "UD-IQ3_S/DeepSeek-V4-Flash-0731-UD-IQ3_S-00003-of-00004.gguf",
+        "b": 49649654880
+      },
+      {
+        "p": "UD-IQ3_S/DeepSeek-V4-Flash-0731-UD-IQ3_S-00004-of-00004.gguf",
+        "b": 17415299392
+      },
+      {
+        "p": "UD-IQ3_XXS/DeepSeek-V4-Flash-0731-UD-IQ3_XXS-00001-of-00004.gguf",
+        "b": 5257696
+      },
+      {
+        "p": "UD-IQ3_XXS/DeepSeek-V4-Flash-0731-UD-IQ3_XXS-00002-of-00004.gguf",
+        "b": 49910532416
+      },
+      {
+        "p": "UD-IQ3_XXS/DeepSeek-V4-Flash-0731-UD-IQ3_XXS-00003-of-00004.gguf",
+        "b": 49257859456
+      },
+      {
+        "p": "UD-IQ3_XXS/DeepSeek-V4-Flash-0731-UD-IQ3_XXS-00004-of-00004.gguf",
+        "b": 5034198464
+      },
+      {
+        "p": "UD-IQ4_NL/DeepSeek-V4-Flash-0731-UD-IQ4_NL-00001-of-00004.gguf",
+        "b": 5257664
+      },
+      {
+        "p": "UD-IQ4_NL/DeepSeek-V4-Flash-0731-UD-IQ4_NL-00002-of-00004.gguf",
+        "b": 49431060672
+      },
+      {
+        "p": "UD-IQ4_NL/DeepSeek-V4-Flash-0731-UD-IQ4_NL-00003-of-00004.gguf",
+        "b": 49605340544
+      },
+      {
+        "p": "UD-IQ4_NL/DeepSeek-V4-Flash-0731-UD-IQ4_NL-00004-of-00004.gguf",
+        "b": 37620787776
+      },
+      {
+        "p": "UD-IQ4_XS/DeepSeek-V4-Flash-0731-UD-IQ4_XS-00001-of-00004.gguf",
+        "b": 5257664
+      },
+      {
+        "p": "UD-IQ4_XS/DeepSeek-V4-Flash-0731-UD-IQ4_XS-00002-of-00004.gguf",
+        "b": 49431060672
+      },
+      {
+        "p": "UD-IQ4_XS/DeepSeek-V4-Flash-0731-UD-IQ4_XS-00003-of-00004.gguf",
+        "b": 49605340544
+      },
+      {
+        "p": "UD-IQ4_XS/DeepSeek-V4-Flash-0731-UD-IQ4_XS-00004-of-00004.gguf",
+        "b": 37620787776
+      },
+      {
+        "p": "UD-Q2_K_XL/DeepSeek-V4-Flash-0731-UD-Q2_K_XL-00001-of-00003.gguf",
+        "b": 5257664
+      },
+      {
+        "p": "UD-Q2_K_XL/DeepSeek-V4-Flash-0731-UD-Q2_K_XL-00002-of-00003.gguf",
+        "b": 49437013568
+      },
+      {
+        "p": "UD-Q2_K_XL/DeepSeek-V4-Flash-0731-UD-Q2_K_XL-00003-of-00003.gguf",
+        "b": 47390237120
+      },
+      {
+        "p": "UD-Q3_K_M/DeepSeek-V4-Flash-0731-UD-Q3_K_M-00001-of-00004.gguf",
+        "b": 5257664
+      },
+      {
+        "p": "UD-Q3_K_M/DeepSeek-V4-Flash-0731-UD-Q3_K_M-00002-of-00004.gguf",
+        "b": 49222528448
+      },
+      {
+        "p": "UD-Q3_K_M/DeepSeek-V4-Flash-0731-UD-Q3_K_M-00003-of-00004.gguf",
+        "b": 49533038144
+      },
+      {
+        "p": "UD-Q3_K_M/DeepSeek-V4-Flash-0731-UD-Q3_K_M-00004-of-00004.gguf",
+        "b": 29317659776
+      },
+      {
+        "p": "UD-Q3_K_XL/DeepSeek-V4-Flash-0731-UD-Q3_K_XL-00001-of-00004.gguf",
+        "b": 5257664
+      },
+      {
+        "p": "UD-Q3_K_XL/DeepSeek-V4-Flash-0731-UD-Q3_K_XL-00002-of-00004.gguf",
+        "b": 49350774208
+      },
+      {
+        "p": "UD-Q3_K_XL/DeepSeek-V4-Flash-0731-UD-Q3_K_XL-00003-of-00004.gguf",
+        "b": 49533038144
+      },
+      {
+        "p": "UD-Q3_K_XL/DeepSeek-V4-Flash-0731-UD-Q3_K_XL-00004-of-00004.gguf",
+        "b": 29317659776
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4-Flash-0731-UD-Q4_K_XL-00001-of-00005.gguf",
+        "b": 5257408
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4-Flash-0731-UD-Q4_K_XL-00002-of-00005.gguf",
+        "b": 48935523072
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4-Flash-0731-UD-Q4_K_XL-00003-of-00005.gguf",
+        "b": 48980787136
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4-Flash-0731-UD-Q4_K_XL-00004-of-00005.gguf",
+        "b": 49999168416
+      },
+      {
+        "p": "UD-Q4_K_XL/DeepSeek-V4-Flash-0731-UD-Q4_K_XL-00005-of-00005.gguf",
+        "b": 7174505088
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4-Flash-0731-UD-Q8_K_XL-00001-of-00005.gguf",
+        "b": 5257408
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4-Flash-0731-UD-Q8_K_XL-00002-of-00005.gguf",
+        "b": 49215492960
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4-Flash-0731-UD-Q8_K_XL-00003-of-00005.gguf",
+        "b": 49700372160
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4-Flash-0731-UD-Q8_K_XL-00004-of-00005.gguf",
+        "b": 49466495968
+      },
+      {
+        "p": "UD-Q8_K_XL/DeepSeek-V4-Flash-0731-UD-Q8_K_XL-00005-of-00005.gguf",
+        "b": 13481997024
+      },
+      {
+        "p": "dspark-DeepSeek-V4-Flash-0731-Q8_0.gguf",
+        "b": 10896057440
+      },
+      {
+        "p": "dspark/README.md",
+        "b": 9159
+      },
+      {
+        "p": "dspark/dspark-DeepSeek-V4-Flash-0731-BF16.gguf",
+        "b": 11314832480
+      }
+    ],
+    "base_license": "mit",
+    "cfg": {
+      "model_type": "deepseek_v4",
+      "layers": 43,
+      "hidden": 4096,
+      "heads": 64,
+      "kv_heads": 1,
+      "head_dim": 512,
+      "inter": null,
+      "vocab": 129280,
+      "n_routed_experts": 256,
+      "num_experts": null,
+      "experts_per_tok": 6,
+      "moe_inter": 2048,
+      "sliding_window": 128
+    }
+  },
+  {
+    "id": "antirez/deepseek-v4-gguf",
+    "created": "2026-04-26T07:54:05Z",
+    "downloads": 489032,
+    "likes": 479,
+    "pipeline": "text-generation",
+    "license": "mit",
+    "base_model": "deepseek-ai/DeepSeek-V4-Flash",
+    "gguf_arch": "deepseek4",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 4173
+      },
+      {
+        "p": "DeepSeek-V4-Flash-DSpark-support-0731.gguf",
+        "b": 5989114272
+      },
+      {
+        "p": "DeepSeek-V4-Flash-DSpark-support.gguf",
+        "b": 5989114272
+      },
+      {
+        "p": "DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix-0731.gguf",
+        "b": 86720111488
+      },
+      {
+        "p": "DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix.gguf",
+        "b": 86720111488
+      },
+      {
+        "p": "DeepSeek-V4-Flash-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-chat-v2.gguf",
+        "b": 86720111200
+      },
+      {
+        "p": "DeepSeek-V4-Flash-Layers37-42Q4KExperts-OtherExpertLayersIQ2XXSGateUp-Q2KDown-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix-fixed-0731.gguf",
+        "b": 97591747456
+      },
+      {
+        "p": "DeepSeek-V4-Flash-Layers37-42Q4KExperts-OtherExpertLayersIQ2XXSGateUp-Q2KDown-AProjQ8-SExpQ8-OutQ8-chat-v2-imatrix-fixed.gguf",
+        "b": 97591747456
+      },
+      {
+        "p": "DeepSeek-V4-Flash-MTP-Q4K-Q8_0-F32.gguf",
+        "b": 3807602400
+      },
+      {
+        "p": "DeepSeek-V4-Flash-MXFP4Experts-F16HC-F16Compressor-F16Indexer-Q8Attn-Q8Shared-Q8Out-chat-v2-mxfp4-0731.gguf",
+        "b": 155976458848
+      },
+      {
+        "p": "DeepSeek-V4-Flash-Q4KExperts-F16HC-F16Compressor-F16Indexer-Q8Attn-Q8Shared-Q8Out-chat-v2-imatrix-0731.gguf",
+        "b": 164633502592
+      },
+      {
+        "p": "DeepSeek-V4-Flash-Q4KExperts-F16HC-F16Compressor-F16Indexer-Q8Attn-Q8Shared-Q8Out-chat-v2-imatrix.gguf",
+        "b": 164633502592
+      },
+      {
+        "p": "DeepSeek-V4-Flash-Q4KExperts-F16HC-F16Compressor-F16Indexer-Q8Attn-Q8Shared-Q8Out-chat-v2.gguf",
+        "b": 164633502304
+      },
+      {
+        "p": "DeepSeek-V4-Flash-Vision-Encoder.gguf",
+        "b": 932857760
+      },
+      {
+        "p": "DeepSeek-V4-Flash-Vision-Exp-DSpark-support.gguf",
+        "b": 5989114528
+      },
+      {
+        "p": "DeepSeek-V4-Flash-Vision-Exp-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8.gguf",
+        "b": 86720111776
+      },
+      {
+        "p": "DeepSeek-V4-Flash-Vision-Exp-Layers37-42Q4KExperts-OtherExpertLayersIQ2XXSGateUp-Q2KDown-AProjQ8-SExpQ8-OutQ8.gguf",
+        "b": 97591747744
+      },
+      {
+        "p": "DeepSeek-V4-Flash-Vision-Exp-MXFP4Experts-F16HC-F16Compressor-F16Indexer-Q8Attn-Q8Shared-Q8Out.gguf",
+        "b": 155976459136
+      },
+      {
+        "p": "DeepSeek-V4-Pro-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-Instruct-imatrix-0813.gguf",
+        "b": 464627334560
+      },
+      {
+        "p": "DeepSeek-V4-Pro-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-Instruct-imatrix.gguf",
+        "b": 464627334560
+      },
+      {
+        "p": "DeepSeek-V4-Pro-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8-Instruct.gguf",
+        "b": 464627334240
+      },
+      {
+        "p": "DeepSeek-V4-Pro-Q4K-Layers-31-output.gguf",
+        "b": 441962533120
+      },
+      {
+        "p": "DeepSeek-V4-Pro-Q4K-Layers00-30.gguf",
+        "b": 457521327328
+      },
+      {
+        "p": "README.md",
+        "b": 3528
+      },
+      {
+        "p": "imatrix/DeepSeek-V4-Flash-chat-v2-routed-moe-ds4-1p5m.dat",
+        "b": 450892648
+      }
+    ],
+    "base_license": "mit",
+    "cfg": {
+      "model_type": "deepseek_v4",
+      "layers": 43,
+      "hidden": 4096,
+      "heads": 64,
+      "kv_heads": 1,
+      "head_dim": 512,
+      "inter": null,
+      "vocab": 129280,
+      "n_routed_experts": 256,
+      "num_experts": null,
+      "experts_per_tok": 6,
+      "moe_inter": 2048,
+      "sliding_window": 128
+    }
+  },
+  {
+    "id": "peculiar-ragdoll/Tiel-Coder-35B-A3B-GGUF",
+    "created": "2026-08-19T23:11:19Z",
+    "downloads": 362072,
+    "likes": 437,
+    "pipeline": "image-text-to-text",
+    "license": "mit",
+    "base_model": "ornith-ai/Ornith-1.5-35B-A3B",
+    "gguf_arch": "qwen35moe",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 3132
+      },
+      {
+        "p": "README.md",
+        "b": 11965
+      },
+      {
+        "p": "Tiel-Coder-35B-A3B-UD-IQ3_S.gguf",
+        "b": 13676745312
+      },
+      {
+        "p": "Tiel-Coder-35B-A3B-UD-IQ3_XXS.gguf",
+        "b": 13211177344
+      },
+      {
+        "p": "Tiel-Coder-35B-A3B-UD-IQ4_XS.gguf",
+        "b": 17730531712
+      },
+      {
+        "p": "Tiel-Coder-35B-A3B-UD-Q2_K_XL.gguf",
+        "b": 12290650496
+      },
+      {
+        "p": "Tiel-Coder-35B-A3B-UD-Q3_K_XL.gguf",
+        "b": 16845533568
+      },
+      {
+        "p": "Tiel-Coder-35B-A3B-UD-Q4_K_S.gguf",
+        "b": 20893036928
+      },
+      {
+        "p": "Tiel-Coder-35B-A3B-UD-Q4_K_XL.gguf",
+        "b": 22360478080
+      },
+      {
+        "p": "Tiel-Coder-35B-A3B-UD-Q5_K_S.gguf",
+        "b": 24942072416
+      },
+      {
+        "p": "Tiel-Coder-35B-A3B-UD-Q5_K_XL.gguf",
+        "b": 26592530816
+      },
+      {
+        "p": "Tiel-Coder-35B-A3B-UD-Q6_K_XL.gguf",
+        "b": 31843799424
+      },
+      {
+        "p": "Tiel-Coder-35B-A3B-UD-Q8_K_XL.gguf",
+        "b": 38451204480
+      },
+      {
+        "p": "Tiel-Coder-35B-A3B.imatrix.gguf",
+        "b": 192223936
+      },
+      {
+        "p": "assets/card_tiel_claw.png",
+        "b": 328613
+      },
+      {
+        "p": "assets/card_tiel_local.png",
+        "b": 290154
+      },
+      {
+        "p": "assets/card_tiel_mmlu.png",
+        "b": 457642
+      },
+      {
+        "p": "assets/card_tiel_swe.png",
+        "b": 484597
+      },
+      {
+        "p": "assets/tiel_banner_eyebrow.png",
+        "b": 402958
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 902822016
+      },
+      {
+        "p": "mtp-Tiel-Coder-35B-A3B.gguf",
+        "b": 1493665664
+      }
+    ],
+    "base_license": "mit",
+    "cfg": {
+      "model_type": "qwen3_5_moe",
+      "layers": null,
+      "hidden": 2048,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "unsloth/Kimi-K2.7-Code-GGUF",
+    "created": "2026-06-12T18:03:48Z",
+    "downloads": 17548,
+    "likes": 199,
+    "pipeline": "image-text-to-text",
+    "license": "other",
+    "base_model": "moonshotai/Kimi-K2.7-Code",
+    "gguf_arch": "deepseek2",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 15823
+      },
+      {
+        "p": "README.md",
+        "b": 15735
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K2.7-Code-UD-IQ1_M-00001-of-00008.gguf",
+        "b": 6913184
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K2.7-Code-UD-IQ1_M-00002-of-00008.gguf",
+        "b": 49638722336
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K2.7-Code-UD-IQ1_M-00003-of-00008.gguf",
+        "b": 48368994848
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K2.7-Code-UD-IQ1_M-00004-of-00008.gguf",
+        "b": 48368994848
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K2.7-Code-UD-IQ1_M-00005-of-00008.gguf",
+        "b": 49246454080
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K2.7-Code-UD-IQ1_M-00006-of-00008.gguf",
+        "b": 49253143328
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K2.7-Code-UD-IQ1_M-00007-of-00008.gguf",
+        "b": 49885925408
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K2.7-Code-UD-IQ1_M-00008-of-00008.gguf",
+        "b": 9140022432
+      },
+      {
+        "p": "UD-IQ2_M/Kimi-K2.7-Code-UD-IQ2_M-00001-of-00008.gguf",
+        "b": 6913184
+      },
+      {
+        "p": "UD-IQ2_M/Kimi-K2.7-Code-UD-IQ2_M-00002-of-00008.gguf",
+        "b": 49826218528
+      },
+      {
+        "p": "UD-IQ2_M/Kimi-K2.7-Code-UD-IQ2_M-00003-of-00008.gguf",
+        "b": 48247740576
+      },
+      {
+        "p": "UD-IQ2_M/Kimi-K2.7-Code-UD-IQ2_M-00004-of-00008.gguf",
+        "b": 48873000992
+      },
+      {
+        "p": "UD-IQ2_M/Kimi-K2.7-Code-UD-IQ2_M-00005-of-00008.gguf",
+        "b": 49722198432
+      },
+      {
+        "p": "UD-IQ2_M/Kimi-K2.7-Code-UD-IQ2_M-00006-of-00008.gguf",
+        "b": 48873000992
+      },
+      {
+        "p": "UD-IQ2_M/Kimi-K2.7-Code-UD-IQ2_M-00007-of-00008.gguf",
+        "b": 49722198432
+      },
+      {
+        "p": "UD-IQ2_M/Kimi-K2.7-Code-UD-IQ2_M-00008-of-00008.gguf",
+        "b": 22701400672
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K2.7-Code-UD-IQ2_XXS-00001-of-00008.gguf",
+        "b": 6913184
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K2.7-Code-UD-IQ2_XXS-00002-of-00008.gguf",
+        "b": 49679417888
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K2.7-Code-UD-IQ2_XXS-00003-of-00008.gguf",
+        "b": 48247740576
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K2.7-Code-UD-IQ2_XXS-00004-of-00008.gguf",
+        "b": 48873000992
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K2.7-Code-UD-IQ2_XXS-00005-of-00008.gguf",
+        "b": 49722198432
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K2.7-Code-UD-IQ2_XXS-00006-of-00008.gguf",
+        "b": 48873000992
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K2.7-Code-UD-IQ2_XXS-00007-of-00008.gguf",
+        "b": 49722198432
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K2.7-Code-UD-IQ2_XXS-00008-of-00008.gguf",
+        "b": 22701400672
+      },
+      {
+        "p": "UD-IQ3_S/Kimi-K2.7-Code-UD-IQ3_S-00001-of-00010.gguf",
+        "b": 6913184
+      },
+      {
+        "p": "UD-IQ3_S/Kimi-K2.7-Code-UD-IQ3_S-00002-of-00010.gguf",
+        "b": 48396450848
+      },
+      {
+        "p": "UD-IQ3_S/Kimi-K2.7-Code-UD-IQ3_S-00003-of-00010.gguf",
+        "b": 48439642688
+      },
+      {
+        "p": "UD-IQ3_S/Kimi-K2.7-Code-UD-IQ3_S-00004-of-00010.gguf",
+        "b": 48439642752
+      },
+      {
+        "p": "UD-IQ3_S/Kimi-K2.7-Code-UD-IQ3_S-00005-of-00010.gguf",
+        "b": 48439642752
+      },
+      {
+        "p": "UD-IQ3_S/Kimi-K2.7-Code-UD-IQ3_S-00006-of-00010.gguf",
+        "b": 48439642752
+      },
+      {
+        "p": "UD-IQ3_S/Kimi-K2.7-Code-UD-IQ3_S-00007-of-00010.gguf",
+        "b": 48439642752
+      },
+      {
+        "p": "UD-IQ3_S/Kimi-K2.7-Code-UD-IQ3_S-00008-of-00010.gguf",
+        "b": 48439642752
+      },
+      {
+        "p": "UD-IQ3_S/Kimi-K2.7-Code-UD-IQ3_S-00009-of-00010.gguf",
+        "b": 48439642752
+      },
+      {
+        "p": "UD-IQ3_S/Kimi-K2.7-Code-UD-IQ3_S-00010-of-00010.gguf",
+        "b": 31326215264
+      },
+      {
+        "p": "UD-IQ4_XS/Kimi-K2.7-Code-UD-IQ4_XS-00001-of-00012.gguf",
+        "b": 6913184
+      },
+      {
+        "p": "UD-IQ4_XS/Kimi-K2.7-Code-UD-IQ4_XS-00002-of-00012.gguf",
+        "b": 46936969632
+      },
+      {
+        "p": "UD-IQ4_XS/Kimi-K2.7-Code-UD-IQ4_XS-00003-of-00012.gguf",
+        "b": 47394643744
+      },
+      {
+        "p": "UD-IQ4_XS/Kimi-K2.7-Code-UD-IQ4_XS-00004-of-00012.gguf",
+        "b": 49083768800
+      },
+      {
+        "p": "UD-IQ4_XS/Kimi-K2.7-Code-UD-IQ4_XS-00005-of-00012.gguf",
+        "b": 49083768800
+      },
+      {
+        "p": "UD-IQ4_XS/Kimi-K2.7-Code-UD-IQ4_XS-00006-of-00012.gguf",
+        "b": 49083768800
+      },
+      {
+        "p": "UD-IQ4_XS/Kimi-K2.7-Code-UD-IQ4_XS-00007-of-00012.gguf",
+        "b": 49083768800
+      },
+      {
+        "p": "UD-IQ4_XS/Kimi-K2.7-Code-UD-IQ4_XS-00008-of-00012.gguf",
+        "b": 49083768800
+      },
+      {
+        "p": "UD-IQ4_XS/Kimi-K2.7-Code-UD-IQ4_XS-00009-of-00012.gguf",
+        "b": 49083768800
+      },
+      {
+        "p": "UD-IQ4_XS/Kimi-K2.7-Code-UD-IQ4_XS-00010-of-00012.gguf",
+        "b": 49083768800
+      },
+      {
+        "p": "UD-IQ4_XS/Kimi-K2.7-Code-UD-IQ4_XS-00011-of-00012.gguf",
+        "b": 49083768800
+      },
+      {
+        "p": "UD-IQ4_XS/Kimi-K2.7-Code-UD-IQ4_XS-00012-of-00012.gguf",
+        "b": 8073147040
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K2.7-Code-UD-Q2_K_XL-00001-of-00008.gguf",
+        "b": 6913184
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K2.7-Code-UD-Q2_K_XL-00002-of-00008.gguf",
+        "b": 49352642720
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K2.7-Code-UD-Q2_K_XL-00003-of-00008.gguf",
+        "b": 49873883040
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K2.7-Code-UD-Q2_K_XL-00004-of-00008.gguf",
+        "b": 49873883040
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K2.7-Code-UD-Q2_K_XL-00005-of-00008.gguf",
+        "b": 49873883040
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K2.7-Code-UD-Q2_K_XL-00006-of-00008.gguf",
+        "b": 49873883040
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K2.7-Code-UD-Q2_K_XL-00007-of-00008.gguf",
+        "b": 49873883040
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K2.7-Code-UD-Q2_K_XL-00008-of-00008.gguf",
+        "b": 40735314432
+      },
+      {
+        "p": "UD-Q3_K_M/Kimi-K2.7-Code-UD-Q3_K_M-00001-of-00011.gguf",
+        "b": 6913184
+      },
+      {
+        "p": "UD-Q3_K_M/Kimi-K2.7-Code-UD-Q3_K_M-00002-of-00011.gguf",
+        "b": 47207662240
+      },
+      {
+        "p": "UD-Q3_K_M/Kimi-K2.7-Code-UD-Q3_K_M-00003-of-00011.gguf",
+        "b": 49206847648
+      },
+      {
+        "p": "UD-Q3_K_M/Kimi-K2.7-Code-UD-Q3_K_M-00004-of-00011.gguf",
+        "b": 49099366528
+      },
+      {
+        "p": "UD-Q3_K_M/Kimi-K2.7-Code-UD-Q3_K_M-00005-of-00011.gguf",
+        "b": 48097480928
+      },
+      {
+        "p": "UD-Q3_K_M/Kimi-K2.7-Code-UD-Q3_K_M-00006-of-00011.gguf",
+        "b": 48193923296
+      },
+      {
+        "p": "UD-Q3_K_M/Kimi-K2.7-Code-UD-Q3_K_M-00007-of-00011.gguf",
+        "b": 49099366528
+      },
+      {
+        "p": "UD-Q3_K_M/Kimi-K2.7-Code-UD-Q3_K_M-00008-of-00011.gguf",
+        "b": 48097480928
+      },
+      {
+        "p": "UD-Q3_K_M/Kimi-K2.7-Code-UD-Q3_K_M-00009-of-00011.gguf",
+        "b": 48193923296
+      },
+      {
+        "p": "UD-Q3_K_M/Kimi-K2.7-Code-UD-Q3_K_M-00010-of-00011.gguf",
+        "b": 49099366528
+      },
+      {
+        "p": "UD-Q3_K_M/Kimi-K2.7-Code-UD-Q3_K_M-00011-of-00011.gguf",
+        "b": 27314610624
+      },
+      {
+        "p": "UD-Q3_K_XL/Kimi-K2.7-Code-UD-Q3_K_XL-00001-of-00011.gguf",
+        "b": 6913184
+      },
+      {
+        "p": "UD-Q3_K_XL/Kimi-K2.7-Code-UD-Q3_K_XL-00002-of-00011.gguf",
+        "b": 47492088480
+      },
+      {
+        "p": "UD-Q3_K_XL/Kimi-K2.7-Code-UD-Q3_K_XL-00003-of-00011.gguf",
+        "b": 49206847648
+      },
+      {
+        "p": "UD-Q3_K_XL/Kimi-K2.7-Code-UD-Q3_K_XL-00004-of-00011.gguf",
+        "b": 49099366528
+      },
+      {
+        "p": "UD-Q3_K_XL/Kimi-K2.7-Code-UD-Q3_K_XL-00005-of-00011.gguf",
+        "b": 48097480928
+      },
+      {
+        "p": "UD-Q3_K_XL/Kimi-K2.7-Code-UD-Q3_K_XL-00006-of-00011.gguf",
+        "b": 48193923296
+      },
+      {
+        "p": "UD-Q3_K_XL/Kimi-K2.7-Code-UD-Q3_K_XL-00007-of-00011.gguf",
+        "b": 49099366528
+      },
+      {
+        "p": "UD-Q3_K_XL/Kimi-K2.7-Code-UD-Q3_K_XL-00008-of-00011.gguf",
+        "b": 48097480928
+      },
+      {
+        "p": "UD-Q3_K_XL/Kimi-K2.7-Code-UD-Q3_K_XL-00009-of-00011.gguf",
+        "b": 48193923296
+      },
+      {
+        "p": "UD-Q3_K_XL/Kimi-K2.7-Code-UD-Q3_K_XL-00010-of-00011.gguf",
+        "b": 49099366528
+      },
+      {
+        "p": "UD-Q3_K_XL/Kimi-K2.7-Code-UD-Q3_K_XL-00011-of-00011.gguf",
+        "b": 27314610624
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00001-of-00014.gguf",
+        "b": 6912928
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00002-of-00014.gguf",
+        "b": 48227764256
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00003-of-00014.gguf",
+        "b": 48389973248
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00004-of-00014.gguf",
+        "b": 48389973344
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00005-of-00014.gguf",
+        "b": 48389973344
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00006-of-00014.gguf",
+        "b": 48389973344
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00007-of-00014.gguf",
+        "b": 48389973344
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00008-of-00014.gguf",
+        "b": 48389973344
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00009-of-00014.gguf",
+        "b": 48389973344
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00010-of-00014.gguf",
+        "b": 48389973344
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00011-of-00014.gguf",
+        "b": 48389973344
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00012-of-00014.gguf",
+        "b": 48389973344
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00013-of-00014.gguf",
+        "b": 48389973344
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K2.7-Code-UD-Q4_K_XL-00014-of-00014.gguf",
+        "b": 3186491648
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00001-of-00014.gguf",
+        "b": 6912928
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00002-of-00014.gguf",
+        "b": 48351557408
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00003-of-00014.gguf",
+        "b": 49070421248
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00004-of-00014.gguf",
+        "b": 49070421344
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00005-of-00014.gguf",
+        "b": 49070421344
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00006-of-00014.gguf",
+        "b": 49070421344
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00007-of-00014.gguf",
+        "b": 49070421344
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00008-of-00014.gguf",
+        "b": 49070421344
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00009-of-00014.gguf",
+        "b": 49070421344
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00010-of-00014.gguf",
+        "b": 49070421344
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00011-of-00014.gguf",
+        "b": 49070421344
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00012-of-00014.gguf",
+        "b": 49070421344
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00013-of-00014.gguf",
+        "b": 49070421344
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K2.7-Code-UD-Q8_K_XL-00014-of-00014.gguf",
+        "b": 6411547136
+      },
+      {
+        "p": "config.json",
+        "b": 5668
+      },
+      {
+        "p": "imatrix_unsloth.gguf_file",
+        "b": 1531999648
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 953927072
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 952572320
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 1884595616
+      }
+    ],
+    "base_license": "other",
+    "cfg": {
+      "model_type": "kimi_k25",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    },
+    "readme_head": "---\ntags:\n- compressed-tensors\n- kimi_k25\n- unsloth\nlicense: other\nlicense_name: modified-mit\nlibrary_name: transformers\npipeline_tag: image-text-to-text\nbase_model:\n- moonshotai/Kimi-K2.7-Code\n---\n# Read our How to [Run Kimi K2.7 Code Guide!](https://unsloth.ai/docs/models/kimi-k2.7-code)\n<div>\n  <p style=\"margin: 0 0 0px 0; margin-top: 0px;\">\n    <em>See <a href=\"https://unsloth.ai/docs/basics/unsloth-dynamic-v2.0-gguf\">Unsloth Dynamic 2.0 GGUFs</a> for our quantization benchmarks.</em>\n  </p>\n  <div style=\"display: flex; gap: 5px; align-items: center; margin-bottom: 0px;\">\n    <a href=\"https://github.com/unslothai/unsloth/\">\n      <img src=\"https://github.com/unslothai/unsloth/raw/main/images/unsloth%20new%20logo.png\" width=\"133\">\n    </a>\n    <a href=\"https://discord.gg/unsloth\">\n      <img src=\"https://github.com/unslothai/unsloth/raw/main/images/Discord%20button.png\" width=\"173\">\n    </a>\n    <a href=\"https://unsloth.ai/docs/models/kimi-k2.7-code\">\n      <img src=\"https://raw.githubusercontent.com/unslothai/unsloth/refs/heads/main/images/documentation%20green%20button.png\" width=\"143\">\n    </a>\n  </div>\n    <ul style=\"margin: 0;\">\n    <li>To run Kimi K2.7 Code in full precision lossless, run Q8 (UD-Q8_K_XL), which is 595GB and only 10GB bigger than Q4 (UD-Q4_K_XL).</li>\n    <li>See our <a href=\"https://unsloth.ai/docs/models/kimi-k2.7-code\">Kimi K2.7 Code guide</a> for quantization analysis and instructions.</li>\n  </ul>\n</div>\n\n<br>\n\n---\n\n# Kimi-K2.7-Code\n\n<hr>\n<div align=\"center\" style=\"line-height:1\">\n  <a href=\"https://www.kimi.com/code\" target=\"_blank\"><img alt=\"Chat\" src=\"https://img.shields.io/badge/🤖-Kimi--Code-ff6b6b?color=1783ff&logoColor=white\"/></a>\n  <a href=\"https://www.moonshot.ai\" target=\"_blank\"><img alt=\"Homepage\" src=\"https://img.shields.io/badge/Homepage-Moonshot%20AI-white?logo=Kimi&logoColor=white\"/></a>\n</div>\n\n<div align=\"center\" style=\"line-height: 1;\">\n  <a href=\"https://huggingface.co/moonshotai\" target=\"_blank\"><img alt=\"Hugging Face\" src=\"https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Moonshot%20AI-ffc107?color=ffc107&logoColor=white\"/></a>\n  <a href=\"https://twitter.com/kimi_moonshot\" target=\"_blank\"><img alt=\"Twitter Follow\" src=\"https://img.shields.io/badge/Twitter-Kimi.ai-white?logo=x&logoColor=white\"/></a>\n  <a href=\"https://discord.gg/TYU2fdJykW\" target=\"_blank\"><img alt=\"Discord\" src=\"https://img.shields.io/badge/Discord-Kimi.ai-white?logo=discord&logoColor=white\"/></a>\n  <a href=\"https://modelscope.cn/organization/moonshotai\" target=\"_blank\"><img alt=\"ModelScope\" src=\"https://img.shields.io/badge/ModelScope-Moonshot%20AI-white?labelColor=rgb(99%2C%2074%2C%20255)\"/></a>\n</div>\n<div align=\"center\" style=\"line-height: 1;\">\n  <a href=\"https://huggingface.co/moonshotai/Kimi-K2.7-Code/blob/main/LICENSE\"><img alt=\"License\" src=\"https://img.shields.io/badge/License-Modified_MIT-f5de53?&color=f5de53\"/></a>\n</div>\n\n## 1. Model Introduction\n\nKimi K2.7 Code is a coding-focused agentic model built upon Kimi K2.6. With substantial improvements on real-world long-horizon coding tasks, it strengthens end-to-end task completion across complex software engineering workflows while improving token efficiency, reducing thinking-token usage by approximately 30% compared with Kimi K2.6.\n\n## 2. Model Summary\n\n<div align=\"center\">\n\n\n| | |\n|:---:|:---:|\n| **Architecture** | Mixture-of-Experts (MoE) |\n| **Total Parameters** | 1T |\n| **Activated Parameters** | 32B |\n| **Number of Layers** (Dense layer include"
+  },
+  {
+    "id": "ibm-granite/granite-vision-4.1-4b-GGUF",
+    "created": "2026-06-18T13:39:38Z",
+    "downloads": 9248,
+    "likes": 10,
+    "pipeline": null,
+    "license": "apache-2.0",
+    "base_model": "ibm-granite/granite-vision-4.1-4b",
+    "gguf_arch": "granite",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 1980
+      },
+      {
+        "p": "README.md",
+        "b": 2241
+      },
+      {
+        "p": "granite-vision-4.1-4b-Q4_K_M.gguf",
+        "b": 2099509216
+      },
+      {
+        "p": "granite-vision-4.1-4b-Q4_K_M.sig",
+        "b": 5697
+      },
+      {
+        "p": "granite-vision-4.1-4b-Q5_K_M.gguf",
+        "b": 2437019616
+      },
+      {
+        "p": "granite-vision-4.1-4b-Q5_K_M.sig",
+        "b": 5697
+      },
+      {
+        "p": "granite-vision-4.1-4b-Q6_K.gguf",
+        "b": 2795624416
+      },
+      {
+        "p": "granite-vision-4.1-4b-Q6_K.sig",
+        "b": 5689
+      },
+      {
+        "p": "granite-vision-4.1-4b-Q8_0.gguf",
+        "b": 3619698656
+      },
+      {
+        "p": "granite-vision-4.1-4b-Q8_0.sig",
+        "b": 5689
+      },
+      {
+        "p": "granite-vision-4.1-4b-bf16.gguf",
+        "b": 6809663456
+      },
+      {
+        "p": "granite-vision-4.1-4b-bf16.sig",
+        "b": 5689
+      },
+      {
+        "p": "mmproj-model-bf16.gguf",
+        "b": 1164117408
+      },
+      {
+        "p": "mmproj-model-bf16.sig",
+        "b": 5665
+      },
+      {
+        "p": "mmproj-model-f16.gguf",
+        "b": 1162347936
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "granite4_vision",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "ibm-granite/granite-vision-5.0-4b-GGUF",
+    "created": "2026-12-01T22:49:13Z",
+    "downloads": 7923,
+    "likes": 19,
+    "pipeline": null,
+    "license": "apache-2.0",
+    "base_model": "ibm-granite/granite-vision-5.0-4b",
+    "gguf_arch": "granite",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 1922
+      },
+      {
+        "p": "README.md",
+        "b": 2336
+      },
+      {
+        "p": "granite-vision-5.0-4b-Q4_K_M.gguf",
+        "b": 2099508800
+      },
+      {
+        "p": "granite-vision-5.0-4b-Q4_K_M.sig",
+        "b": 5697
+      },
+      {
+        "p": "granite-vision-5.0-4b-Q5_K_M.gguf",
+        "b": 2437019200
+      },
+      {
+        "p": "granite-vision-5.0-4b-Q5_K_M.sig",
+        "b": 5697
+      },
+      {
+        "p": "granite-vision-5.0-4b-Q6_K.gguf",
+        "b": 2795624000
+      },
+      {
+        "p": "granite-vision-5.0-4b-Q6_K.sig",
+        "b": 5689
+      },
+      {
+        "p": "granite-vision-5.0-4b-Q8_0.gguf",
+        "b": 3619698240
+      },
+      {
+        "p": "granite-vision-5.0-4b-Q8_0.sig",
+        "b": 5689
+      },
+      {
+        "p": "granite-vision-5.0-4b-bf16.gguf",
+        "b": 6809663040
+      },
+      {
+        "p": "granite-vision-5.0-4b-bf16.sig",
+        "b": 5689
+      },
+      {
+        "p": "mmproj-model-bf16.gguf",
+        "b": 1164118464
+      },
+      {
+        "p": "mmproj-model-bf16.sig",
+        "b": 5665
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "granite4_vision",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "taronaeo/Granite-4.0-3B-Vision-BE-GGUF",
+    "created": "2026-10-18T09:01:24Z",
+    "downloads": 268201,
+    "likes": 0,
+    "pipeline": "image-text-to-text",
+    "license": "apache-2.0",
+    "base_model": "ibm-granite/granite-4.0-3b-vision",
+    "gguf_arch": "granite",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 3261
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-BF16.gguf",
+        "b": 7323475264
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-F16.gguf",
+        "b": 7323475264
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-F32.gguf",
+        "b": 14642545984
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-IQ4_NL.gguf",
+        "b": 2148786976
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-IQ4_XS.gguf",
+        "b": 2047369952
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q2_K.gguf",
+        "b": 1455743200
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q3_K_L.gguf",
+        "b": 1974583776
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q3_K_M.gguf",
+        "b": 1835975136
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q3_K_S.gguf",
+        "b": 1677214176
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q4_0.gguf",
+        "b": 2129126176
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q4_1.gguf",
+        "b": 2341790656
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q4_K_M.gguf",
+        "b": 2244018976
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q4_K_S.gguf",
+        "b": 2142888736
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q5_0.gguf",
+        "b": 2554455136
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q5_1.gguf",
+        "b": 2767119616
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q5_K_M.gguf",
+        "b": 2613642336
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q5_K_S.gguf",
+        "b": 2554455136
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q6_K.gguf",
+        "b": 3006367168
+      },
+      {
+        "p": "Granite-4.0-3B-Vision-BE-Q8_0.gguf",
+        "b": 3892660864
+      },
+      {
+        "p": "README.md",
+        "b": 23110
+      },
+      {
+        "p": "chart.jpg",
+        "b": 60268
+      },
+      {
+        "p": "charts.jpg",
+        "b": 266532
+      },
+      {
+        "p": "invoice.png",
+        "b": 612732
+      },
+      {
+        "p": "mmproj-Granite-4.0-3B-Vision-BE-F16.gguf",
+        "b": 1162347808
+      },
+      {
+        "p": "table.png",
+        "b": 289918
+      },
+      {
+        "p": "tables-cropped.jpg",
+        "b": 171673
+      },
+      {
+        "p": "tables-full-page.jpg",
+        "b": 159207
+      },
+      {
+        "p": "tables.jpg",
+        "b": 230261
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "granite4_vision",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "LiquidAI/LFM2.5-VL-3B-GGUF",
+    "created": "2026-08-11T22:54:11Z",
+    "downloads": 40417,
+    "likes": 76,
+    "pipeline": "image-text-to-text",
+    "license": "other",
+    "base_model": "LiquidAI/LFM2.5-VL-3B",
+    "gguf_arch": "lfm2",
+    "gguf_ctx": 32768,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 1562
+      },
+      {
+        "p": "LFM2.5-VL-3B-BF16.gguf",
+        "b": 5403158560
+      },
+      {
+        "p": "LFM2.5-VL-3B-F16.gguf",
+        "b": 5403158560
+      },
+      {
+        "p": "LFM2.5-VL-3B-Q4_0.gguf",
+        "b": 1593894944
+      },
+      {
+        "p": "LFM2.5-VL-3B-Q4_K_M.gguf",
+        "b": 1674455072
+      },
+      {
+        "p": "LFM2.5-VL-3B-Q5_K_M.gguf",
+        "b": 1939744800
+      },
+      {
+        "p": "LFM2.5-VL-3B-Q6_K.gguf",
+        "b": 2221615136
+      },
+      {
+        "p": "LFM2.5-VL-3B-Q8_0.gguf",
+        "b": 2874779680
+      },
+      {
+        "p": "LICENSE",
+        "b": 10574
+      },
+      {
+        "p": "README.md",
+        "b": 1736
+      },
+      {
+        "p": "mmproj-LFM2.5-VL-3B-BF16.gguf",
+        "b": 855763424
+      },
+      {
+        "p": "mmproj-LFM2.5-VL-3B-F16.gguf",
+        "b": 853993952
+      },
+      {
+        "p": "mmproj-LFM2.5-VL-3B-Q8_0.gguf",
+        "b": 583109984
+      }
+    ],
+    "base_license": "other",
+    "cfg": {
+      "model_type": "lfm2_vl",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    },
+    "readme_head": "---\nlibrary_name: gguf\nlicense: other\nlicense_name: lfm1.0\nlicense_link: LICENSE\nlanguage:\n- ar\n- zh\n- en\n- fr\n- de\n- hi\n- id\n- it\n- ja\n- ko\n- pl\n- pt\n- ru\n- es\n- th\n- vi\npipeline_tag: image-text-to-text\nbase_model: LiquidAI/LFM2.5-VL-3B\ntags:\n- liquid\n- lfm2\n- lfm2-vl\n- edge\n- lfm2.5\n- lfm2.5-vl\n- gguf\n- llama.cpp\n---\n\n<div align=\"center\">\n  <img\n    src=\"https://cdn-uploads.huggingface.co/production/uploads/61b8e2ba285851687028d395/2b08LKpev0DNEk6DlnWkY.png\"\n    alt=\"Liquid AI\"\n    style=\"width: 100%; max-width: 100%; height: auto; display: inline-block; margin-bottom: 0.5em; margin-top: 0.5em;\"\n  />\n  <div style=\"display: flex; justify-content: center; gap: 0.5em; margin-bottom: 1em;\">\n    <a href=\"https://playground.liquid.ai/\"><strong>Try LFM</strong></a> •\n    <a href=\"https://docs.liquid.ai/lfm/getting-started/welcome\"><strong>Docs</strong></a> •\n    <a href=\"https://leap.liquid.ai/\"><strong>LEAP</strong></a> •\n    <a href=\"https://discord.com/invite/liquid-ai\"><strong>Discord</strong></a>\n  </div>\n</div>\n\n# LFM2.5-VL-3B-GGUF\n\nLFM2.5 is a new generation of hybrid models developed by [Liquid AI](https://www.liquid.ai/), specifically designed for edge AI and on-device deployment. It sets a new standard in terms of quality, speed, and memory efficiency.\n\nFind more details in the original model card: https://huggingface.co/LiquidAI/LFM2.5-VL-3B\n\n## 🏃 How to run LFM2.5-VL-3B\n\nExample usage with [llama.cpp](https://github.com/ggml-org/llama.cpp):\n\n```bash\nllama-cli \\\n  -hf LiquidAI/LFM2.5-VL-3B-GGUF \\\n  --temp 0.2 \\\n  --top-k 50 \\\n  --repeat-penalty 1.0\n```\n\nThen you can type `/image <IMAGE PATH>` to add an image to the chat, then ask `What is in the image?` or any other question about the image.\n"
+  },
+  {
+    "id": "LiquidAI/LFM3-VL-2B-GGUF",
+    "created": "2026-10-19T20:29:48Z",
+    "downloads": 168530,
+    "likes": 83,
+    "pipeline": "image-text-to-text",
+    "license": "other",
+    "base_model": "LiquidAI/LFM3-VL-2B;LiquidAI/LFM3-VL-2B-NVFP4",
+    "gguf_arch": "lfm3",
+    "gguf_ctx": 128000,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 2231
+      },
+      {
+        "p": "LFM3-VL-2B-BF16.gguf",
+        "b": 3466626336
+      },
+      {
+        "p": "LFM3-VL-2B-F16.gguf",
+        "b": 3466626336
+      },
+      {
+        "p": "LFM3-VL-2B-NVFP4.gguf",
+        "b": 1280020064
+      },
+      {
+        "p": "LFM3-VL-2B-Q4_K_M.gguf",
+        "b": 1099627808
+      },
+      {
+        "p": "LFM3-VL-2B-Q5_K_M.gguf",
+        "b": 1258663200
+      },
+      {
+        "p": "LFM3-VL-2B-Q6_K.gguf",
+        "b": 1427638304
+      },
+      {
+        "p": "LFM3-VL-2B-Q8_0.gguf",
+        "b": 1846238496
+      },
+      {
+        "p": "LFM3-VL-2B-QAD-Q4_0.gguf",
+        "b": 1049615648
+      },
+      {
+        "p": "LICENSE",
+        "b": 10574
+      },
+      {
+        "p": "README.md",
+        "b": 6363
+      },
+      {
+        "p": "leap/F16.json",
+        "b": 401
+      },
+      {
+        "p": "leap/Q4_0.json",
+        "b": 407
+      },
+      {
+        "p": "leap/Q8_0.json",
+        "b": 403
+      },
+      {
+        "p": "mmproj-LFM3-VL-2B-BF16.gguf",
+        "b": 378996032
+      },
+      {
+        "p": "mmproj-LFM3-VL-2B-F16.gguf",
+        "b": 378996032
+      },
+      {
+        "p": "mmproj-LFM3-VL-2B-Q8_0.gguf",
+        "b": 203031872
+      }
+    ],
+    "base_license": "other",
+    "cfg": {
+      "model_type": "lfm3_vl",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    },
+    "readme_head": "---\nlibrary_name: gguf\nlicense: other\nlicense_name: lfm1.0\nlicense_link: LICENSE\npipeline_tag: image-text-to-text\ntags:\n- liquid\n- lfm3\n- gguf\n- llama.cpp\nlanguage:\n- en\n- ar\n- zh\n- fr\n- de\n- it\n- ja\n- ko\n- pt\n- es\n- vi\n- th\n- id\n- hi\n- ru\n- pl\nbase_model:\n- LiquidAI/LFM3-VL-2B\n- LiquidAI/LFM3-VL-2B-NVFP4\nbase_model_relation: quantized\n---\n\n<div align=\"center\">\n  <img\n    src=\"https://huggingface.co/LiquidAI/LFM3-1.7B/resolve/main/assets/liquid-ai-banner.webp\"\n    alt=\"Liquid AI\"\n    style=\"width: 100%; max-width: 100%; height: auto; display: block; margin: 0;\"\n  />\n  <div align=\"center\" style=\"display: flex; justify-content: center; align-items: center; gap: 1.25em; margin: 8px 0 1.7rem; padding: 0; line-height: 1.3;\">\n    <a href=\"https://console.liquid.ai/dashboard\" style=\"display: inline-flex; align-items: center; gap: 6px;\"><img src=\"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cstyle%3Epath%7Bstroke:%23000%7D%40media (prefers-color-scheme:dark)%7Bpath%7Bstroke:%23d1d5dc%7D%7D%3C/style%3E%3Cpath d=%22m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16%22/%3E%3C/svg%3E\" width=\"16\" height=\"16\" alt=\"\" aria-hidden=\"true\" style=\"display: block; flex: 0 0 16px; width: 16px; height: 16px; margin: 0;\" /><strong>API</strong></a>\n    <a href=\"https://playground.liquid.ai/\" style=\"display: inline-flex; align-items: center; gap: 6px;\"><img src=\"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cstyle%3Epath%7Bstroke:%23000%7D%40media (prefers-color-scheme:dark)%7Bpath%7Bstroke:%23d1d5dc%7D%7D%3C/style%3E%3Cpath transform=%22translate(3 0)%22 d=%22M8 5.5v13L19 12 8 5.5Z%22/%3E%3C/svg%3E\" width=\"16\" height=\"16\" alt=\"\" aria-hidden=\"true\" style=\"display: block; flex: 0 0 16px; width: 16px; height: 16px; margin: 0;\" /><strong>Try</strong></a>\n    <a href=\"https://docs.liquid.ai/lfm/getting-started/welcome\" style=\"display: inline-flex; align-items: center; gap: 6px;\"><img src=\"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cstyle%3Epath%7Bstroke:%23000%7D%40media (prefers-color-scheme:dark)%7Bpath%7Bstroke:%23d1d5dc%7D%7D%3C/style%3E%3Cpath d=%22M12 6c-3-2-6-2.5-10-2v15c4-.5 7 0 10 2m0-15c3-2 6-2.5 10-2v15c-4-.5-7 0-10 2V6Z%22/%3E%3C/svg%3E\" width=\"16\" height=\"16\" alt=\"\" aria-hidden=\"true\" style=\"display: block; flex: 0 0 16px; width: 16px; height: 16px; margin: 0;\" /><strong>Docs</strong></a>\n    <a href=\"https://www.liquid.ai/blog/lfm3\" style=\"display: inline-flex; align-items: center; gap: 6px;\"><img src=\"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cstyle%3Epath%7Bstroke:%23000%7D%40media (prefers-color-scheme:dark)%7Bpath%7Bstroke:%23d1d5dc%7D%7D%3C/style%3E%3Cpath transform=%22translate(1 0)%22 d=%22m16 3 5 5L8 21H3v-5L16 3Zm-3 3 5 5%22/%3E%3C/svg%3E\" width=\"16\" height=\"16\" alt=\"\" aria-hidden=\"true\" style=\"display: block; flex: 0 0 16px; width: 16px; height: 16px; margin: 0;\" /><strong>"
+  },
+  {
+    "id": "bartowski/LingSante-3.1-air-VL-GGUF",
+    "created": "2026-11-24T00:10:10Z",
+    "downloads": 144028,
+    "likes": 9,
+    "pipeline": "image-text-to-text",
+    "license": "mit",
+    "base_model": "inclusionAI/LingSante-3.1-air-VL",
+    "gguf_arch": "bailingmoe3",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 7742
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ1_M.gguf",
+        "b": 31300674272
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ1_S.gguf",
+        "b": 28065095392
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ2_M.gguf",
+        "b": 45320276960
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ2_S.gguf",
+        "b": 41006820320
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ2_XS.gguf",
+        "b": 38604598240
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ2_XXS.gguf",
+        "b": 36692503520
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ3_M/LingSante-3.1-air-VL-IQ3_M-00001-of-00002.gguf",
+        "b": 39799920256
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ3_M/LingSante-3.1-air-VL-IQ3_M-00002-of-00002.gguf",
+        "b": 27812755008
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ3_XS/LingSante-3.1-air-VL-IQ3_XS-00001-of-00002.gguf",
+        "b": 39646749408
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ3_XS/LingSante-3.1-air-VL-IQ3_XS-00002-of-00002.gguf",
+        "b": 17183943136
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ3_XXS/LingSante-3.1-air-VL-IQ3_XXS-00001-of-00002.gguf",
+        "b": 39474012928
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ3_XXS/LingSante-3.1-air-VL-IQ3_XXS-00002-of-00002.gguf",
+        "b": 14462609824
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ4_NL/LingSante-3.1-air-VL-IQ4_NL-00001-of-00002.gguf",
+        "b": 39484639424
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ4_NL/LingSante-3.1-air-VL-IQ4_NL-00002-of-00002.gguf",
+        "b": 39193134080
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ4_XS/LingSante-3.1-air-VL-IQ4_XS-00001-of-00002.gguf",
+        "b": 40000056512
+      },
+      {
+        "p": "LingSante-3.1-air-VL-IQ4_XS/LingSante-3.1-air-VL-IQ4_XS-00002-of-00002.gguf",
+        "b": 29374226432
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q2_K.gguf",
+        "b": 47805205472
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q3_K_L/LingSante-3.1-air-VL-Q3_K_L-00001-of-00002.gguf",
+        "b": 39691671200
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q3_K_L/LingSante-3.1-air-VL-Q3_K_L-00002-of-00002.gguf",
+        "b": 23653430816
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q3_K_M/LingSante-3.1-air-VL-Q3_K_M-00001-of-00002.gguf",
+        "b": 39762728672
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q3_K_M/LingSante-3.1-air-VL-Q3_K_M-00002-of-00002.gguf",
+        "b": 20004107744
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q3_K_S/LingSante-3.1-air-VL-Q3_K_S-00001-of-00002.gguf",
+        "b": 39648715488
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q3_K_S/LingSante-3.1-air-VL-Q3_K_S-00002-of-00002.gguf",
+        "b": 17184729568
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q4_0/LingSante-3.1-air-VL-Q4_0-00001-of-00002.gguf",
+        "b": 39598079360
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q4_0/LingSante-3.1-air-VL-Q4_0-00002-of-00002.gguf",
+        "b": 31513088832
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q4_1/LingSante-3.1-air-VL-Q4_1-00001-of-00002.gguf",
+        "b": 39659608288
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q4_1/LingSante-3.1-air-VL-Q4_1-00002-of-00002.gguf",
+        "b": 38814188480
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q4_K_L/LingSante-3.1-air-VL-Q4_K_L-00001-of-00003.gguf",
+        "b": 39874425376
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q4_K_L/LingSante-3.1-air-VL-Q4_K_L-00002-of-00003.gguf",
+        "b": 39501307776
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q4_K_L/LingSante-3.1-air-VL-Q4_K_L-00003-of-00003.gguf",
+        "b": 5506464672
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q4_K_M/LingSante-3.1-air-VL-Q4_K_M-00001-of-00002.gguf",
+        "b": 39487785152
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q4_K_M/LingSante-3.1-air-VL-Q4_K_M-00002-of-00002.gguf",
+        "b": 39173735424
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q4_K_S/LingSante-3.1-air-VL-Q4_K_S-00001-of-00002.gguf",
+        "b": 40003838848
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q4_K_S/LingSante-3.1-air-VL-Q4_K_S-00002-of-00002.gguf",
+        "b": 33973823808
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q5_K_M/LingSante-3.1-air-VL-Q5_K_M-00001-of-00003.gguf",
+        "b": 39434634528
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q5_K_M/LingSante-3.1-air-VL-Q5_K_M-00002-of-00003.gguf",
+        "b": 39954665504
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q5_K_M/LingSante-3.1-air-VL-Q5_K_M-00003-of-00003.gguf",
+        "b": 16495081472
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q5_K_S/LingSante-3.1-air-VL-Q5_K_S-00001-of-00003.gguf",
+        "b": 39826960864
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q5_K_S/LingSante-3.1-air-VL-Q5_K_S-00002-of-00003.gguf",
+        "b": 39453843264
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q5_K_S/LingSante-3.1-air-VL-Q5_K_S-00003-of-00003.gguf",
+        "b": 9675111424
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q6_K/LingSante-3.1-air-VL-Q6_K-00001-of-00003.gguf",
+        "b": 39521385440
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q6_K/LingSante-3.1-air-VL-Q6_K-00002-of-00003.gguf",
+        "b": 39971530656
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q6_K/LingSante-3.1-air-VL-Q6_K-00003-of-00003.gguf",
+        "b": 30201211296
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q6_K_S/LingSante-3.1-air-VL-Q6_K_S-00001-of-00003.gguf",
+        "b": 39253755168
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q6_K_S/LingSante-3.1-air-VL-Q6_K_S-00002-of-00003.gguf",
+        "b": 39966277440
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q6_K_S/LingSante-3.1-air-VL-Q6_K_S-00003-of-00003.gguf",
+        "b": 25354422496
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q8_0/LingSante-3.1-air-VL-Q8_0-00001-of-00004.gguf",
+        "b": 39386131328
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q8_0/LingSante-3.1-air-VL-Q8_0-00002-of-00004.gguf",
+        "b": 39383925568
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q8_0/LingSante-3.1-air-VL-Q8_0-00003-of-00004.gguf",
+        "b": 39383925568
+      },
+      {
+        "p": "LingSante-3.1-air-VL-Q8_0/LingSante-3.1-air-VL-Q8_0-00004-of-00004.gguf",
+        "b": 14211294880
+      },
+      {
+        "p": "LingSante-3.1-air-VL-bf16/LingSante-3.1-air-VL-bf16-00001-of-00007.gguf",
+        "b": 38431859232
+      },
+      {
+        "p": "LingSante-3.1-air-VL-bf16/LingSante-3.1-air-VL-bf16-00002-of-00007.gguf",
+        "b": 39049397760
+      },
+      {
+        "p": "LingSante-3.1-air-VL-bf16/LingSante-3.1-air-VL-bf16-00003-of-00007.gguf",
+        "b": 39049397792
+      },
+      {
+        "p": "LingSante-3.1-air-VL-bf16/LingSante-3.1-air-VL-bf16-00004-of-00007.gguf",
+        "b": 39192667520
+      },
+      {
+        "p": "LingSante-3.1-air-VL-bf16/LingSante-3.1-air-VL-bf16-00005-of-00007.gguf",
+        "b": 39049397792
+      },
+      {
+        "p": "LingSante-3.1-air-VL-bf16/LingSante-3.1-air-VL-bf16-00006-of-00007.gguf",
+        "b": 39049397792
+      },
+      {
+        "p": "LingSante-3.1-air-VL-bf16/LingSante-3.1-air-VL-bf16-00007-of-00007.gguf",
+        "b": 15121929696
+      },
+      {
+        "p": "LingSante-3.1-air-VL-calibration-v6.txt",
+        "b": 1198257
+      },
+      {
+        "p": "LingSante-3.1-air-VL-imatrix.gguf",
+        "b": 975271872
+      },
+      {
+        "p": "README.md",
+        "b": 20358
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ1_M.layout.json",
+        "b": 8795
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ1_M.tensor-types.txt",
+        "b": 18673
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ1_S.layout.json",
+        "b": 8801
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ1_S.tensor-types.txt",
+        "b": 18693
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ2_M.layout.json",
+        "b": 8710
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ2_M.tensor-types.txt",
+        "b": 18639
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ2_S.layout.json",
+        "b": 8627
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ2_S.tensor-types.txt",
+        "b": 18774
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ2_XS.layout.json",
+        "b": 8708
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ2_XS.tensor-types.txt",
+        "b": 18754
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ2_XXS.layout.json",
+        "b": 8757
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ2_XXS.tensor-types.txt",
+        "b": 18850
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ3_M.layout.json",
+        "b": 8580
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ3_M.tensor-types.txt",
+        "b": 18593
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ3_XS.layout.json",
+        "b": 8561
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ3_XS.tensor-types.txt",
+        "b": 18632
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ3_XXS.layout.json",
+        "b": 8595
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ3_XXS.tensor-types.txt",
+        "b": 18846
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ4_NL.layout.json",
+        "b": 8568
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ4_NL.tensor-types.txt",
+        "b": 18708
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ4_XS.layout.json",
+        "b": 8567
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-IQ4_XS.tensor-types.txt",
+        "b": 18746
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q2_K.layout.json",
+        "b": 8505
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q2_K.tensor-types.txt",
+        "b": 18502
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q3_K_L.layout.json",
+        "b": 8530
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q3_K_L.tensor-types.txt",
+        "b": 18502
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q3_K_M.layout.json",
+        "b": 8528
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q3_K_M.tensor-types.txt",
+        "b": 18502
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q3_K_S.layout.json",
+        "b": 8511
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q3_K_S.tensor-types.txt",
+        "b": 18502
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q4_K_L.layout.json",
+        "b": 8529
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q4_K_L.tensor-types.txt",
+        "b": 18502
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q4_K_M.layout.json",
+        "b": 8547
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q4_K_M.tensor-types.txt",
+        "b": 18502
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q4_K_S.layout.json",
+        "b": 8495
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q4_K_S.tensor-types.txt",
+        "b": 18502
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q5_K_M.layout.json",
+        "b": 8515
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q5_K_M.tensor-types.txt",
+        "b": 18502
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q5_K_S.layout.json",
+        "b": 8495
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q5_K_S.tensor-types.txt",
+        "b": 18502
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q6_K.layout.json",
+        "b": 8495
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q6_K.tensor-types.txt",
+        "b": 18502
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q6_K_S.layout.json",
+        "b": 8494
+      },
+      {
+        "p": "layouts/LingSante-3.1-air-VL-Q6_K_S.tensor-types.txt",
+        "b": 18502
+      },
+      {
+        "p": "mmproj-LingSante-3.1-air-VL-bf16.gguf",
+        "b": 878174272
+      },
+      {
+        "p": "mmproj-LingSante-3.1-air-VL-f16.gguf",
+        "b": 874635328
+      }
+    ],
+    "base_license": "mit",
+    "cfg": {
+      "model_type": "bailing_moe_v3_vl",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "PaddlePaddle/PaddleOCR-VL-1.6-GGUF",
+    "created": "2026-05-29T09:33:38Z",
+    "downloads": 99100,
+    "likes": 85,
+    "pipeline": null,
+    "license": "apache-2.0",
+    "base_model": "",
+    "gguf_arch": "paddleocr",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 1562
+      },
+      {
+        "p": "PaddleOCR-VL-1.6-GGUF-mmproj.gguf",
+        "b": 881770560
+      },
+      {
+        "p": "PaddleOCR-VL-1.6-GGUF.gguf",
+        "b": 935769056
+      },
+      {
+        "p": "README.md",
+        "b": 14958
+      },
+      {
+        "p": "chat_template.jinja",
+        "b": 1831
+      }
+    ]
+  },
+  {
+    "id": "openbmb/MiniCPM-V-4.7-35B-A3B-gguf",
+    "created": "2026-10-06T18:05:14Z",
+    "downloads": 348492,
+    "likes": 250,
+    "pipeline": "image-text-to-text",
+    "license": "apache-2.0",
+    "base_model": "openbmb/MiniCPM-V-4.7-35B-A3B",
+    "gguf_arch": "qwen35moe",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 4220
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-F16.gguf",
+        "b": 69375191008
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-IQ3_M.gguf",
+        "b": 15440064448
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-IQ3_XS.gguf",
+        "b": 14483689408
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-IQ4_NL.gguf",
+        "b": 19778776256
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-IQ4_XS.gguf",
+        "b": 18728286400
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-Q4_0.gguf",
+        "b": 19714550688
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-Q4_1.gguf",
+        "b": 21847643040
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-Q4_K_M.gguf",
+        "b": 21166255008
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-Q4_K_S.gguf",
+        "b": 19889400736
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-Q5_0.gguf",
+        "b": 23980735392
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-Q5_1.gguf",
+        "b": 26113827744
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-Q5_K_M.gguf",
+        "b": 24728583072
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-Q5_K_S.gguf",
+        "b": 23980735392
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-Q6_K.gguf",
+        "b": 28513556640
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-Q8_0.gguf",
+        "b": 36902368928
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-mix_q3gud_im.gguf",
+        "b": 15503944896
+      },
+      {
+        "p": "MiniCPM-V-4_7-35B-A3B-mix_q3gud_im.tensor-types.txt",
+        "b": 29
+      },
+      {
+        "p": "README.md",
+        "b": 31706
+      },
+      {
+        "p": "dspark-MiniCPM-V-4_7-35B-A3B-F16.gguf",
+        "b": 789442368
+      },
+      {
+        "p": "mmproj-model-f16-4x.gguf",
+        "b": 910491648
+      },
+      {
+        "p": "mmproj-model-f16.gguf",
+        "b": 1119575840
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-F16-thinking.gguf",
+        "b": 69375191008
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-IQ3_M-thinking.gguf",
+        "b": 15440064448
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-IQ3_XS-thinking.gguf",
+        "b": 14483689408
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-IQ4_NL-thinking.gguf",
+        "b": 19778776256
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-IQ4_XS-thinking.gguf",
+        "b": 18728286400
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-Q4_0-thinking.gguf",
+        "b": 19714550688
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-Q4_1-thinking.gguf",
+        "b": 21847643040
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-Q4_K_M-thinking.gguf",
+        "b": 21166255008
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-Q4_K_S-thinking.gguf",
+        "b": 19889400736
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-Q5_0-thinking.gguf",
+        "b": 23980735392
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-Q5_1-thinking.gguf",
+        "b": 26113827744
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-Q5_K_M-thinking.gguf",
+        "b": 24728583072
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-Q5_K_S-thinking.gguf",
+        "b": 23980735392
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-Q6_K-thinking.gguf",
+        "b": 28513556640
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-Q8_0-thinking.gguf",
+        "b": 36902368928
+      },
+      {
+        "p": "thinking/MiniCPM-V-4_7-35B-A3B-mix_q3gud_im-thinking.gguf",
+        "b": 15503944896
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "minicpmv4_7",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "LiquidAI/LFM3-Audio-2B-GGUF",
+    "created": "2026-10-27T16:38:08Z",
+    "downloads": 394284,
+    "likes": 49,
+    "pipeline": "any-to-any",
+    "license": "other",
+    "base_model": "LiquidAI/LFM3-Audio-2B",
+    "gguf_arch": "lfm3",
+    "gguf_ctx": 128000,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 2256
+      },
+      {
+        "p": "LFM3-Audio-2B-BF16.gguf",
+        "b": 3466624544
+      },
+      {
+        "p": "LFM3-Audio-2B-F16.gguf",
+        "b": 3466624544
+      },
+      {
+        "p": "LFM3-Audio-2B-Q4_0.gguf",
+        "b": 1049613856
+      },
+      {
+        "p": "LFM3-Audio-2B-Q4_K_M.gguf",
+        "b": 1099626016
+      },
+      {
+        "p": "LFM3-Audio-2B-Q8_0.gguf",
+        "b": 1846236704
+      },
+      {
+        "p": "LICENSE",
+        "b": 10574
+      },
+      {
+        "p": "README.md",
+        "b": 6103
+      },
+      {
+        "p": "mmproj-LFM3-Audio-2B-BF16.gguf",
+        "b": 570846400
+      },
+      {
+        "p": "mmproj-LFM3-Audio-2B-F16.gguf",
+        "b": 570846400
+      },
+      {
+        "p": "mmproj-LFM3-Audio-2B-Q4_0.gguf",
+        "b": 161393408
+      },
+      {
+        "p": "mmproj-LFM3-Audio-2B-Q4_K_M.gguf",
+        "b": 172418048
+      },
+      {
+        "p": "mmproj-LFM3-Audio-2B-Q8_0.gguf",
+        "b": 303811840
+      }
+    ],
+    "base_license": "other",
+    "cfg": {
+      "model_type": "lfm3_audio",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    },
+    "readme_head": "---\nlibrary_name: gguf\nlicense: other\nlicense_name: lfm1.0\nlicense_link: LICENSE\npipeline_tag: any-to-any\ntags:\n- liquid\n- lfm3\n- lfm3-audio\n- audio\n- speech\n- gguf\n- llama.cpp\nlanguage:\n- en\n- ar\n- da\n- de\n- el\n- fi\n- fr\n- he\n- it\n- ja\n- ko\n- nl\n- pl\n- pt\n- es\n- sv\n- tr\n- zh\nbase_model: LiquidAI/LFM3-Audio-2B\n---\n\n\n<div align=\"center\">\n  <img\n    src=\"https://huggingface.co/LiquidAI/LFM3-1.7B/resolve/main/assets/liquid-ai-banner.webp\"\n    alt=\"Liquid AI\"\n    style=\"width: 100%; max-width: 100%; height: auto; display: block; margin: 0;\"\n  />\n  <div align=\"center\" style=\"display: flex; justify-content: center; align-items: center; gap: 1.25em; margin: 8px 0 1.7rem; padding: 0; line-height: 1.3;\">\n    <a href=\"https://console.liquid.ai/dashboard\" style=\"display: inline-flex; align-items: center; gap: 6px;\"><img src=\"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cstyle%3Epath%7Bstroke:%23000%7D%40media (prefers-color-scheme:dark)%7Bpath%7Bstroke:%23d1d5dc%7D%7D%3C/style%3E%3Cpath d=%22m8 6-6 6 6 6m8-12 6 6-6 6m-2-14-4 16%22/%3E%3C/svg%3E\" width=\"16\" height=\"16\" alt=\"\" aria-hidden=\"true\" style=\"display: block; flex: 0 0 16px; width: 16px; height: 16px; margin: 0;\" /><strong>API</strong></a>\n    <a href=\"https://playground.liquid.ai/\" style=\"display: inline-flex; align-items: center; gap: 6px;\"><img src=\"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cstyle%3Epath%7Bstroke:%23000%7D%40media (prefers-color-scheme:dark)%7Bpath%7Bstroke:%23d1d5dc%7D%7D%3C/style%3E%3Cpath transform=%22translate(3 0)%22 d=%22M8 5.5v13L19 12 8 5.5Z%22/%3E%3C/svg%3E\" width=\"16\" height=\"16\" alt=\"\" aria-hidden=\"true\" style=\"display: block; flex: 0 0 16px; width: 16px; height: 16px; margin: 0;\" /><strong>Try</strong></a>\n    <a href=\"https://docs.liquid.ai/lfm/getting-started/welcome\" style=\"display: inline-flex; align-items: center; gap: 6px;\"><img src=\"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cstyle%3Epath%7Bstroke:%23000%7D%40media (prefers-color-scheme:dark)%7Bpath%7Bstroke:%23d1d5dc%7D%7D%3C/style%3E%3Cpath d=%22M12 6c-3-2-6-2.5-10-2v15c4-.5 7 0 10 2m0-15c3-2 6-2.5 10-2v15c-4-.5-7 0-10 2V6Z%22/%3E%3C/svg%3E\" width=\"16\" height=\"16\" alt=\"\" aria-hidden=\"true\" style=\"display: block; flex: 0 0 16px; width: 16px; height: 16px; margin: 0;\" /><strong>Docs</strong></a>\n    <a href=\"https://www.liquid.ai/blog/lfm3\" style=\"display: inline-flex; align-items: center; gap: 6px;\"><img src=\"data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cstyle%3Epath%7Bstroke:%23000%7D%40media (prefers-color-scheme:dark)%7Bpath%7Bstroke:%23d1d5dc%7D%7D%3C/style%3E%3Cpath transform=%22translate(1 0)%22 d=%22m16 3 5 5L8 21H3v-5L16 3Zm-3 3 5 5%22/%3E%3C/svg%3E\" width=\"16\" height=\"16\" alt=\"\" aria-hidden=\"true\" style=\"display: block; flex: 0 0 16px; width: 16px; height: 16px; margin: 0;\" /><strong>Blog</strong></a>\n  </div"
+  },
+  {
+    "id": "ibm-granite/granite-speech-5.0-2b-GGUF",
+    "created": "2026-10-14T21:06:49Z",
+    "downloads": 7947,
+    "likes": 5,
+    "pipeline": null,
+    "license": "apache-2.0",
+    "base_model": "ibm-granite/granite-speech-5.0-2b",
+    "gguf_arch": "granite",
+    "gguf_ctx": 16384,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 2611
+      },
+      {
+        "p": "README.md",
+        "b": 3260
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q2_K.gguf",
+        "b": 769132320
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q3_K_L.gguf",
+        "b": 1014466560
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q3_K_M.gguf",
+        "b": 948668416
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q3_K_S.gguf",
+        "b": 873891840
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q4_0.gguf",
+        "b": 1090586880
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q4_1.gguf",
+        "b": 1192561024
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q4_K_M.gguf",
+        "b": 1139247360
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q4_K_S.gguf",
+        "b": 1096354048
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q5_0.gguf",
+        "b": 1294535168
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q5_1.gguf",
+        "b": 1396509312
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q5_K_M.gguf",
+        "b": 1319602688
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q5_K_S.gguf",
+        "b": 1294535168
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q6_K.gguf",
+        "b": 1511230240
+      },
+      {
+        "p": "granite-speech-5.0-2b-Q8_0.gguf",
+        "b": 1956155104
+      },
+      {
+        "p": "granite-speech-5.0-2b-bf16.gguf",
+        "b": 3678445024
+      },
+      {
+        "p": "mmproj-model-f16.gguf",
+        "b": 1159354752
+      },
+      {
+        "p": "model.sig",
+        "b": 9593
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "granite_speech",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "handy-computer/whisper-large-v3-turbo-gguf",
+    "created": "2026-04-27T02:11:18Z",
+    "downloads": 759782,
+    "likes": 9,
+    "pipeline": "automatic-speech-recognition",
+    "license": "mit",
+    "base_model": "openai/whisper-large-v3-turbo",
+    "gguf_arch": "whisper",
+    "gguf_ctx": null,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 1867
+      },
+      {
+        "p": "LICENSE",
+        "b": 1063
+      },
+      {
+        "p": "NOTICE",
+        "b": 402
+      },
+      {
+        "p": "README.md",
+        "b": 28028
+      },
+      {
+        "p": "whisper-large-v3-turbo-F16.gguf",
+        "b": 1625935488
+      },
+      {
+        "p": "whisper-large-v3-turbo-Q4_K_M.gguf",
+        "b": 536069696
+      },
+      {
+        "p": "whisper-large-v3-turbo-Q5_K_M.gguf",
+        "b": 619628096
+      },
+      {
+        "p": "whisper-large-v3-turbo-Q6_K.gguf",
+        "b": 692536896
+      },
+      {
+        "p": "whisper-large-v3-turbo-Q8_0.gguf",
+        "b": 886381728
+      }
+    ],
+    "base_license": "mit",
+    "cfg": {
+      "model_type": "whisper",
+      "layers": 32,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": 51866,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "cstr/kokoro-voices-GGUF",
+    "created": "2026-05-01T10:51:07Z",
+    "downloads": 2765,
+    "likes": 4,
+    "pipeline": "text-to-speech",
+    "license": "apache-2.0",
+    "base_model": "",
+    "gguf_arch": "kokoro-voice",
+    "gguf_ctx": null,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 1961
+      },
+      {
+        "p": "README.md",
+        "b": 6790
+      },
+      {
+        "p": "kokoro-voice-af_heart.gguf",
+        "b": 522784
+      },
+      {
+        "p": "kokoro-voice-df_eva.gguf",
+        "b": 524832
+      },
+      {
+        "p": "kokoro-voice-df_victoria.gguf",
+        "b": 522784
+      },
+      {
+        "p": "kokoro-voice-dm_bernd.gguf",
+        "b": 524832
+      },
+      {
+        "p": "kokoro-voice-dm_martin.gguf",
+        "b": 522784
+      },
+      {
+        "p": "kokoro-voice-ef_dora.gguf",
+        "b": 522784
+      },
+      {
+        "p": "kokoro-voice-ff_siwis.gguf",
+        "b": 522784
+      }
+    ]
+  },
+  {
+    "id": "AtomicChat/Inkling-2-Mini-Uncensored-GGUF",
+    "created": "2026-11-20T20:42:23Z",
+    "downloads": 2741170,
+    "likes": 1320,
+    "pipeline": "image-text-to-text",
+    "license": "apache-2.0",
+    "base_model": "thinkingmachines/Inkling-2-Mini",
+    "gguf_arch": "inkling2_loop",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 2879
+      },
+      {
+        "p": "Inkling-2-Mini-Uncensored-AD-IQ2_M.gguf",
+        "b": 8665091680
+      },
+      {
+        "p": "Inkling-2-Mini-Uncensored-AD-IQ2_S.gguf",
+        "b": 11640047584
+      },
+      {
+        "p": "Inkling-2-Mini-Uncensored-AD-IQ2_XXS.gguf",
+        "b": 10508660320
+      },
+      {
+        "p": "Inkling-2-Mini-Uncensored-AD-IQ3_S.gguf",
+        "b": 13340510176
+      },
+      {
+        "p": "Inkling-2-Mini-Uncensored-AD-IQ3_XXS.gguf",
+        "b": 12659263456
+      },
+      {
+        "p": "Inkling-2-Mini-Uncensored-AD-IQ4_XS.gguf",
+        "b": 15079901152
+      },
+      {
+        "p": "Inkling-2-Mini-Uncensored-AD-Q4_K.gguf",
+        "b": 16525559776
+      },
+      {
+        "p": "Inkling-2-Mini-Uncensored-AD-Q5_K.gguf",
+        "b": 19156764640
+      },
+      {
+        "p": "Inkling-2-Mini-Uncensored-AD-Q6_K.gguf",
+        "b": 23870638048
+      },
+      {
+        "p": "Inkling-2-Mini-Uncensored-LoRA.gguf",
+        "b": 43805184
+      },
+      {
+        "p": "Inkling-2-Mini-Uncensored-Q8_0.gguf",
+        "b": 27820099328
+      },
+      {
+        "p": "LICENSE",
+        "b": 11358
+      },
+      {
+        "p": "README.md",
+        "b": 11528
+      },
+      {
+        "p": "dspark-Inkling-2-Mini-Q8_0.gguf",
+        "b": 503857696
+      },
+      {
+        "p": "evaluation/ladder-2026-11-26/AD-IQ2_S.json",
+        "b": 1831
+      },
+      {
+        "p": "evaluation/ladder-2026-11-26/AD-IQ2_XXS.json",
+        "b": 1866
+      },
+      {
+        "p": "evaluation/ladder-2026-11-26/AD-IQ3_XXS.json",
+        "b": 1845
+      },
+      {
+        "p": "evaluation/ladder-2026-11-26/AD-IQ4_XS.json",
+        "b": 1830
+      },
+      {
+        "p": "evaluation/ladder-2026-11-26/AD-Q5_K.json",
+        "b": 1809
+      },
+      {
+        "p": "evaluation/ladder-2026-11-26/AD-Q6_K.json",
+        "b": 1772
+      },
+      {
+        "p": "evaluation/ladder-2026-11-26/Q8_0.json",
+        "b": 1407
+      },
+      {
+        "p": "experimental/2026-11-26/AD-IQ1_M.evaluation.json",
+        "b": 1915
+      },
+      {
+        "p": "experimental/2026-11-26/AD-IQ1_S.evaluation.json",
+        "b": 1917
+      },
+      {
+        "p": "experimental/2026-11-26/AD-IQ2_M.evaluation.json",
+        "b": 2025
+      },
+      {
+        "p": "experimental/2026-11-26/AD-IQ2_XXS-Q2.evaluation.json",
+        "b": 1936
+      },
+      {
+        "p": "experimental/2026-11-26/Inkling-2-Mini-Uncensored-AD-IQ1_M.gguf",
+        "b": 7346835040
+      },
+      {
+        "p": "experimental/2026-11-26/Inkling-2-Mini-Uncensored-AD-IQ1_S.gguf",
+        "b": 6964629088
+      },
+      {
+        "p": "experimental/2026-11-26/Inkling-2-Mini-Uncensored-AD-IQ2_M.gguf",
+        "b": 8748256864
+      },
+      {
+        "p": "experimental/2026-11-26/Inkling-2-Mini-Uncensored-AD-IQ2_XXS-Q2.gguf",
+        "b": 7983844960
+      },
+      {
+        "p": "experimental/2026-11-26/README.md",
+        "b": 661
+      },
+      {
+        "p": "mmproj-Inkling-2-Mini-Uncensored-BF16.gguf",
+        "b": 641806048
+      },
+      {
+        "p": "mmproj-Inkling-2-Mini-Uncensored-F16.gguf",
+        "b": 639348448
+      },
+      {
+        "p": "research/2026-11-26/AD-IQ3_S.evaluation.json",
+        "b": 1840
+      },
+      {
+        "p": "research/2026-11-26/AD-Q4_K.evaluation.json",
+        "b": 1829
+      },
+      {
+        "p": "research/2026-11-26/Inkling-2-Mini-Uncensored-AD-IQ3_S.gguf",
+        "b": 13423675360
+      },
+      {
+        "p": "research/2026-11-26/Inkling-2-Mini-Uncensored-AD-Q4_K.gguf",
+        "b": 16608724960
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "inkling2_loop",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "mradermacher/Ornith-1.5-9B-uncensored-GGUF",
+    "created": "2026-08-20T05:08:43Z",
+    "downloads": 1858626,
+    "likes": 290,
+    "pipeline": null,
+    "license": "apache-2.0",
+    "base_model": "junafinity/Ornith-1.5-9B-uncensored",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 2541
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.IQ4_XS.gguf",
+        "b": 5227898016
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q2_K.gguf",
+        "b": 3827262624
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q3_K_L.gguf",
+        "b": 4925514912
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q3_K_M.gguf",
+        "b": 4623525024
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q3_K_S.gguf",
+        "b": 4259407008
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q4_K_M.gguf",
+        "b": 5629109408
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q4_K_S.gguf",
+        "b": 5351629984
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q5_K_M.gguf",
+        "b": 6467970208
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q5_K_S.gguf",
+        "b": 6305309856
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q6_K.gguf",
+        "b": 7359259808
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q8_0.gguf",
+        "b": 9527501984
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.f16.gguf",
+        "b": 17920697504
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.mmproj-Q8_0.gguf",
+        "b": 624229760
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.mmproj-f16.gguf",
+        "b": 918166016
+      },
+      {
+        "p": "README.md",
+        "b": 4176
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "qwen3_5",
+      "layers": null,
+      "hidden": 4096,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "AtomicChat/LFM2.5-24B-A2B-Uncensored-GGUF",
+    "created": "2026-10-09T13:38:34Z",
+    "downloads": 1243025,
+    "likes": 93,
+    "pipeline": "text-generation",
+    "license": "other",
+    "base_model": "LiquidAI/LFM2.5-24B-A2B",
+    "gguf_arch": "lfm2moe",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 3443
+      },
+      {
+        "p": "LFM2.5-24B-A2B-Uncensored-AD-IQ3_M.gguf",
+        "b": 12108661472
+      },
+      {
+        "p": "LFM2.5-24B-A2B-Uncensored-AD-IQ4_XS.gguf",
+        "b": 14496269024
+      },
+      {
+        "p": "LFM2.5-24B-A2B-Uncensored-AD-Q4_K_M.gguf",
+        "b": 15359771360
+      },
+      {
+        "p": "LFM2.5-24B-A2B-Uncensored-AD-Q5_K_M.gguf",
+        "b": 17288102624
+      },
+      {
+        "p": "LFM2.5-24B-A2B-Uncensored-AD-Q6_K.gguf",
+        "b": 20912374496
+      },
+      {
+        "p": "LFM2.5-24B-A2B-Uncensored-AD-Q8_0.gguf",
+        "b": 25739494112
+      },
+      {
+        "p": "LICENSE",
+        "b": 10572
+      },
+      {
+        "p": "README.md",
+        "b": 11531
+      },
+      {
+        "p": "btn_atomic.png",
+        "b": 22007
+      },
+      {
+        "p": "btn_discord.png",
+        "b": 20457
+      },
+      {
+        "p": "btn_github.png",
+        "b": 14442
+      },
+      {
+        "p": "lora/LFM2.5-24B-A2B-Uncensored-LoRA.gguf",
+        "b": 24290400
+      }
+    ],
+    "base_license": "other",
+    "cfg": {
+      "model_type": "lfm2_moe",
+      "layers": 40,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 8,
+      "head_dim": null,
+      "inter": 11776,
+      "vocab": 128000,
+      "n_routed_experts": null,
+      "num_experts": 64,
+      "experts_per_tok": 4,
+      "moe_inter": 1536,
+      "sliding_window": null
+    },
+    "readme_head": "---\nlicense: other\nlicense_name: lfm1.0\nlicense_link: LICENSE\nbase_model:\n- LiquidAI/LFM2.5-24B-A2B\nbase_model_relation: finetune\nquantized_by: AtomicChat\npipeline_tag: text-generation\nlibrary_name: gguf\nlanguage:\n- en\n- ar\n- zh\n- fr\n- de\n- ja\n- ko\n- es\n- pt\n- it\ntags:\n- atomic-chat\n- liquid\n- lfm2.5\n- lfm2moe\n- moe\n- gguf\n- imatrix\n- llama.cpp\n- lora\n- abliteration\n- refusal-direction\n---\n\n# How to Run LFM2.5-24B-A2B Without Refusals Locally\n<p style=\"margin-top: 0; margin-bottom: 0;\">\n  <em>Liquid's refusal behaviour projected out of the original weights, in the second two thirds of the network only. Shipped two ways: six baked GGUF builds, and a 24 MB LoRA adapter for the LFM2.5-24B-A2B quants you already have. The <a href=\"https://huggingface.co/datasets/AtomicChat/LFM2.5-24B-A2B-Uncensored-GGUF-metrics\">measurements</a> behind this card are public.</em>\n</p>\n<div style=\"display: flex; gap: 8px; align-items: center; margin-top: 10px; margin-bottom: 10px;\">\n  <a href=\"https://atomic.chat/?utm_source=huggingface&utm_medium=referral&utm_campaign=hf_lfm2_5_24b_a2b_abliterate&utm_content=btn_atomic\"><img src=\"https://huggingface.co/AtomicChat/LFM2.5-24B-A2B-Uncensored-GGUF/resolve/main/btn_atomic.png\" width=\"162\" alt=\"Atomic Chat\"></a>\n  <a href=\"https://discord.gg/8wGSsvmg4V\"><img src=\"https://huggingface.co/AtomicChat/LFM2.5-24B-A2B-Uncensored-GGUF/resolve/main/btn_discord.png\" width=\"119\" alt=\"Discord\"></a>\n  <a href=\"https://github.com/AtomicBot-ai/Atomic-Chat\"><img src=\"https://huggingface.co/AtomicChat/LFM2.5-24B-A2B-Uncensored-GGUF/resolve/main/btn_github.png\" width=\"115\" alt=\"GitHub\"></a>\n  <a href=\"https://x.com/atomic_chat_hq\"><img src=\"https://huggingface.co/AtomicChat/Qwen3.8-27B-GGUF/resolve/main/btn_x.png\" width=\"108\" alt=\"X\"></a>\n</div>\n<ul style=\"margin: 0 0 12px 0;\">\n  <li>Built by the team behind <a href=\"https://atomic.chat/?utm_source=huggingface&utm_medium=referral&utm_campaign=hf_lfm2_5_24b_a2b_abliterate&utm_content=bullet_app\">Atomic Chat</a>, the app that runs open-weight models locally and offline.</li>\n  <li>On held-out prompts, refusals fall from 96.3% to 1.2% in English, and from 30 of 30 to none with thinking. MMLU stays where it was: 64.40% before, 65.55% after (inside the noise). No empty or looping replies.</li>\n  <li>Only blocks 14-39 are edited. The same edit across all 40 blocks also removed the refusals, but cost 4 MMLU points; the first 14 blocks carry the damage, not the refusal.</li>\n  <li>Already running our <a href=\"https://huggingface.co/AtomicChat/LFM2.5-24B-A2B-GGUF\">LFM2.5-24B-A2B quants</a>? Add the adapter with <code>--lora-scaled</code> instead of downloading a new model.</li>\n</ul>\n<hr style=\"margin: 0 0 16px 0;\">\n\n## The builds\n\n| Build | On disk | Mean KLD | Same top-1 | Refused: EN / XSTest |\n|---|---|---|---|---|\n| `AD-Q8_0` | 25.7 GB | 0.229 | 81.4% | 1.2% / 0% |\n| `AD-Q6_K` | 20.9 GB | 0.239 | 81.0% | - |\n| `AD-Q5_K_M` | 17.3 GB | 0.271 | 80.3% | - |\n| **`AD-Q4_K_M`** | **15.4 GB** | **0.274** | **79.6%** | 1.2% / 0% |\n| `AD-IQ4_XS` | 14.5 GB | 0.274 | 79.3% | - |\n| `AD-IQ3_M` | 12.1 GB | 0.359 | 76.0% | - |\n\n**`AD-Q4_K_M` is the one to take** on a 24 GB machine. With 32 GB, `AD-Q6_K` is\nnearly as close to the original as `AD-Q8_0` at 5 GB less; `AD-IQ3_M` is the\nsmallest build here. Refusals were measured on `AD-Q8_0` and `AD-Q4_K_M`;\nneither gave an empty or looping reply. A smaller `AD-IQ3_XXS` (11.1 GB) was\nmade too and is held back: it matched the original's token choice only 7"
+  },
+  {
+    "id": "Kujira/Underdog-Saluki-27B-1.0-MTP-Abliterated-GGUF",
+    "created": "2026-10-09T14:50:08Z",
+    "downloads": 629332,
+    "likes": 70,
+    "pipeline": "text-generation",
+    "license": "apache-2.0",
+    "base_model": "Kujira/Underdog-Saluki-27B-1.0-MTP-GGUF;ConwayResearch/Underdog-Saluki-27B-1.0",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 1608
+      },
+      {
+        "p": "LICENSE",
+        "b": 11358
+      },
+      {
+        "p": "NOTICE",
+        "b": 2074
+      },
+      {
+        "p": "README.md",
+        "b": 6777
+      },
+      {
+        "p": "Underdog-Saluki-27B-1.0-IQ2-mix-MTP-abliterated.gguf",
+        "b": 8349689920
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg_err": "Response status code does not indicate success: 404 (Not Found)."
+  },
+  {
+    "id": "huihui-ai/Huihui-GLM-5.3-Flash-abliterated-GGUF",
+    "created": "2026-09-26T04:52:38Z",
+    "downloads": 221688,
+    "likes": 495,
+    "pipeline": "image-text-to-text",
+    "license": "mit",
+    "base_model": "zai-org/GLM-5.3-Flash",
+    "gguf_arch": "glm5-next",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 5785
+      },
+      {
+        "p": "README.md",
+        "b": 2900
+      },
+      {
+        "p": "UD-IQ1_M/GLM-5.3-Flash-UD-IQ1_M-00001-of-00003.gguf",
+        "b": 9430112
+      },
+      {
+        "p": "UD-IQ1_M/GLM-5.3-Flash-UD-IQ1_M-00002-of-00003.gguf",
+        "b": 49996246720
+      },
+      {
+        "p": "UD-IQ1_M/GLM-5.3-Flash-UD-IQ1_M-00003-of-00003.gguf",
+        "b": 47573668224
+      },
+      {
+        "p": "UD-IQ1_S/GLM-5.3-Flash-UD-IQ1_S-00001-of-00003.gguf",
+        "b": 9429984
+      },
+      {
+        "p": "UD-IQ1_S/GLM-5.3-Flash-UD-IQ1_S-00002-of-00003.gguf",
+        "b": 49621122656
+      },
+      {
+        "p": "UD-IQ1_S/GLM-5.3-Flash-UD-IQ1_S-00003-of-00003.gguf",
+        "b": 43456692768
+      },
+      {
+        "p": "UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-00001-of-00004.gguf",
+        "b": 9430112
+      },
+      {
+        "p": "UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-00002-of-00004.gguf",
+        "b": 49896298208
+      },
+      {
+        "p": "UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-00003-of-00004.gguf",
+        "b": 49248507968
+      },
+      {
+        "p": "UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-00004-of-00004.gguf",
+        "b": 2690716128
+      },
+      {
+        "p": "UD-IQ3_XXS/GLM-5.3-Flash-UD-IQ3_XXS-00001-of-00004.gguf",
+        "b": 9430112
+      },
+      {
+        "p": "UD-IQ3_XXS/GLM-5.3-Flash-UD-IQ3_XXS-00002-of-00004.gguf",
+        "b": 49261511712
+      },
+      {
+        "p": "UD-IQ3_XXS/GLM-5.3-Flash-UD-IQ3_XXS-00003-of-00004.gguf",
+        "b": 49075832608
+      },
+      {
+        "p": "UD-IQ3_XXS/GLM-5.3-Flash-UD-IQ3_XXS-00004-of-00004.gguf",
+        "b": 22020797920
+      },
+      {
+        "p": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00001-of-00005.gguf",
+        "b": 9429984
+      },
+      {
+        "p": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00002-of-00005.gguf",
+        "b": 49989334368
+      },
+      {
+        "p": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00003-of-00005.gguf",
+        "b": 49607025472
+      },
+      {
+        "p": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00004-of-00005.gguf",
+        "b": 49486530304
+      },
+      {
+        "p": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00005-of-00005.gguf",
+        "b": 7729791808
+      },
+      {
+        "p": "UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00001-of-00004.gguf",
+        "b": 9430112
+      },
+      {
+        "p": "UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00002-of-00004.gguf",
+        "b": 49294976064
+      },
+      {
+        "p": "UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00003-of-00004.gguf",
+        "b": 49949266176
+      },
+      {
+        "p": "UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00004-of-00004.gguf",
+        "b": 9466399712
+      },
+      {
+        "p": "UD-Q3_K_XL/GLM-5.3-Flash-UD-Q3_K_XL-00001-of-00004.gguf",
+        "b": 9430112
+      },
+      {
+        "p": "UD-Q3_K_XL/GLM-5.3-Flash-UD-Q3_K_XL-00002-of-00004.gguf",
+        "b": 49609243680
+      },
+      {
+        "p": "UD-Q3_K_XL/GLM-5.3-Flash-UD-Q3_K_XL-00003-of-00004.gguf",
+        "b": 49623486144
+      },
+      {
+        "p": "UD-Q3_K_XL/GLM-5.3-Flash-UD-Q3_K_XL-00004-of-00004.gguf",
+        "b": 48293762624
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00001-of-00006.gguf",
+        "b": 9429984
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00002-of-00006.gguf",
+        "b": 49198039392
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00003-of-00006.gguf",
+        "b": 49988626464
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00004-of-00006.gguf",
+        "b": 48700701504
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00005-of-00006.gguf",
+        "b": 49026026912
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00006-of-00006.gguf",
+        "b": 2784498048
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-5.3-Flash-UD-Q5_K_XL-00001-of-00006.gguf",
+        "b": 9430112
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-5.3-Flash-UD-Q5_K_XL-00002-of-00006.gguf",
+        "b": 48806959456
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-5.3-Flash-UD-Q5_K_XL-00003-of-00006.gguf",
+        "b": 48557435840
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-5.3-Flash-UD-Q5_K_XL-00004-of-00006.gguf",
+        "b": 49317045248
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-5.3-Flash-UD-Q5_K_XL-00005-of-00006.gguf",
+        "b": 49317045248
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-5.3-Flash-UD-Q5_K_XL-00006-of-00006.gguf",
+        "b": 44298171872
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00001-of-00007.gguf",
+        "b": 9430112
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00002-of-00007.gguf",
+        "b": 49354106816
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00003-of-00007.gguf",
+        "b": 48109732832
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00004-of-00007.gguf",
+        "b": 49515349120
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00005-of-00007.gguf",
+        "b": 48930700480
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00006-of-00007.gguf",
+        "b": 49077752416
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00007-of-00007.gguf",
+        "b": 46836040928
+      },
+      {
+        "p": "mmproj-model-bf16.gguf",
+        "b": 1164010176
+      }
+    ],
+    "base_license": "mit",
+    "cfg": {
+      "model_type": "glm5_next",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "DavidAU/OpenAi-GPT-oss-20b-HERETIC-uncensored-NEO-Imatrix-gguf",
+    "created": "2025-11-17T05:52:55Z",
+    "downloads": 70757,
+    "likes": 233,
+    "pipeline": "text-generation",
+    "license": "apache-2.0",
+    "base_model": "p-e-w/gpt-oss-20b-heretic",
+    "gguf_arch": "gpt-oss",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 3079
+      },
+      {
+        "p": "OpenAI-20B-NEO-CODE-DI-Uncensored-Q5_1.gguf",
+        "b": 15728920544
+      },
+      {
+        "p": "OpenAI-20B-NEO-CODE-DI-Uncensored-Q8_0.gguf",
+        "b": 22080933344
+      },
+      {
+        "p": "OpenAI-20B-NEO-CODEPlus-Uncensored-IQ4_NL.gguf",
+        "b": 11815760864
+      },
+      {
+        "p": "OpenAI-20B-NEO-CODEPlus-Uncensored-Q5_1.gguf",
+        "b": 15728920544
+      },
+      {
+        "p": "OpenAI-20B-NEO-CODEPlus16-Uncensored-IQ4_NL.gguf",
+        "b": 12648265184
+      },
+      {
+        "p": "OpenAI-20B-NEO-HRR-CODE-5-TRI-Uncensored-Q8_0.gguf",
+        "b": 22080933344
+      },
+      {
+        "p": "OpenAI-20B-NEO-HRR-CODE-TRI-Uncensored-IQ4_NL.gguf",
+        "b": 11815760864
+      },
+      {
+        "p": "OpenAI-20B-NEO-HRR-CODE-TRI-Uncensored-Q5_1.gguf",
+        "b": 15728920544
+      },
+      {
+        "p": "OpenAI-20B-NEO-HRR-CODE-TRI-Uncensored-Q8_0.gguf",
+        "b": 21972345824
+      },
+      {
+        "p": "OpenAI-20B-NEO-HRR-DI-Uncensored-Q5_1.gguf",
+        "b": 15728920544
+      },
+      {
+        "p": "OpenAI-20B-NEO-HRR-DI-Uncensored-Q8_0.gguf",
+        "b": 22080933344
+      },
+      {
+        "p": "OpenAI-20B-NEO-HRRPlus-Uncensored-IQ4_NL.gguf",
+        "b": 11815760864
+      },
+      {
+        "p": "OpenAI-20B-NEO-Uncensored2-IQ4_NL.gguf",
+        "b": 12648265152
+      },
+      {
+        "p": "OpenAI-20B-NEO-Uncensored2-Q5_1.gguf",
+        "b": 16452837312
+      },
+      {
+        "p": "OpenAI-20B-NEOPlus-Uncensored-IQ4_NL.gguf",
+        "b": 11815760864
+      },
+      {
+        "p": "OpenAI-20B-NEOPlus-Uncensored-Q5_1.gguf",
+        "b": 15728920544
+      },
+      {
+        "p": "OpenAI-20B-NEOPlus-Uncensored-Q8_0.gguf",
+        "b": 22080933344
+      },
+      {
+        "p": "README.md",
+        "b": 11781
+      },
+      {
+        "p": "power-the-matrix.gif",
+        "b": 147332
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "gpt_oss",
+      "layers": 24,
+      "hidden": 2880,
+      "heads": 64,
+      "kv_heads": 8,
+      "head_dim": 64,
+      "inter": 2880,
+      "vocab": 201088,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": 4,
+      "moe_inter": null,
+      "sliding_window": 128
+    }
+  },
+  {
+    "id": "huihui-ai/Huihui-DeepSeek-V4-Flash-Vision-Exp-abliterated-GGUF",
+    "created": "2026-09-09T10:45:55Z",
+    "downloads": 39684,
+    "likes": 39,
+    "pipeline": "image-text-to-text",
+    "license": "mit",
+    "base_model": "deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+    "gguf_arch": "deepseek4",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 1917
+      },
+      {
+        "p": "Huihui-DeepSeek-V4-Flash-Vision-Exp-abliterated-Q3_K.gguf",
+        "b": 135319020672
+      },
+      {
+        "p": "Huihui-DeepSeek-V4-Flash-Vision-Exp-abliterated-Q4_K.gguf",
+        "b": 151542871456
+      },
+      {
+        "p": "Huihui-DeepSeek-V4-Flash-Vision-Exp-abliterated-bf16.gguf",
+        "b": 156378392928
+      },
+      {
+        "p": "README.md",
+        "b": 2501
+      },
+      {
+        "p": "mmproj-model-bf16.gguf",
+        "b": 934455456
+      }
+    ],
+    "base_license": "mit",
+    "cfg": {
+      "model_type": "deepseek_v4",
+      "layers": 43,
+      "hidden": 4096,
+      "heads": 64,
+      "kv_heads": 1,
+      "head_dim": 512,
+      "inter": null,
+      "vocab": 129280,
+      "n_routed_experts": 256,
+      "num_experts": null,
+      "experts_per_tok": 6,
+      "moe_inter": 2048,
+      "sliding_window": 128
+    }
+  },
+  {
+    "id": "HauhauCS/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced",
+    "created": "2026-06-22T14:32:34Z",
+    "downloads": 849295,
+    "likes": 641,
+    "pipeline": "image-text-to-text",
+    "license": "gemma",
+    "base_model": "google/gemma-4-12B-it",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": ".gitattributes",
+        "b": 1768
+      },
+      {
+        "p": "Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+        "b": 7381381760
+      },
+      {
+        "p": "README.md",
+        "b": 3843
+      },
+      {
+        "p": "mmproj-Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf",
+        "b": 175115264
+      },
+      {
+        "p": "mtp-gemma-4-12B-it.gguf",
+        "b": 253707328
+      }
+    ],
+    "base_license": "apache-2.0",
+    "cfg": {
+      "model_type": "gemma4_unified",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "inter": null,
+      "vocab": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    },
+    "readme_head": "---\nlicense: gemma\ntags:\n  - uncensored\n  - gemma4\n  - gguf\n  - vision\n  - multimodal\n  - agentic\n  - coding\n  - creative-writing\n  - roleplay\n  - rp\n  - conversational\nlanguage:\n  - en\npipeline_tag: image-text-to-text\nbase_model: google/gemma-4-12B-it\n---\n\n# Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced\n\n> **[Join the Discord](https://discord.gg/SZ5vacTXYf)** for updates, roadmaps, projects, or just to chat.\n\nGemma4-12B (QAT) uncensored by HauhauCS. **0/465 Refusals***\n\n## About\n\nNo changes to datasets or capabilities — fully functional, 100% of what the original authors intended, just without the refusals. Built from the official QAT weights, so the 4-bit quant stays close to full-precision quality.\n\n## Balanced\n\nThe **Balanced** variant (recommended — 99%+ of users will be happy here) uses optimized full uncensoring tuned especially for agentic coding, reasoning, creative writing and reliability-critical tasks. It reasons before answering and stays dependable and on-instruction. An **Aggressive** variant, for cases where Balanced still deflects too much, after current testing is not required.\n\n## ~60% faster with MTP\n\nShips with an MTP (multi-token-prediction) draft head for **speculative decoding** — roughly **60% faster generation with identical output** (the model verifies every drafted token, so quality is unchanged — pure speed). This release is tuned to pair well with the included MTP head.\n\nllama.cpp:\n```bash\nllama-server \\\n  -m Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf \\\n  -md mtp-gemma-4-12B-it.gguf --spec-type draft-mtp \\\n  -ngl 99 -fa on\n```\n\n**Note:** the MTP speedup was currently tested by me through **llama.cpp** (`llama-server` / `llama-cli`).\n\n## Downloads\n\n| File | Type | Size |\n|------|------|------|\n| `Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf` | Q4_K_M (text) | 6.9 GB |\n| `mmproj-Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf` | mmproj (vision) | 168 MB |\n| `mtp-gemma-4-12B-it.gguf` | MTP speculative drafter | 242 MB |\n\n> **Why only Q4_K_M?** Gemma 4 is quantization-aware-trained for ~4-bit, so Q4_K_M is the sweet spot — higher-precision quants add size with no real quality gain. Carefully quantized for best quality at 4-bit.\n\n## Vision\n\nLoad the mmproj alongside the model for image input:\n```bash\nllama-server -m Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf \\\n  --mmproj mmproj-Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf -ngl 99 -fa on\n```\n\n## Recommended sampling\n\nThese are dialed in specifically for this HauhauCS build — use them for the intended behaviour and quality:\n\n- `temperature 0.6`\n- `top_k 64`\n- `top_p 0.9`\n- `min_p 0.05`\n- `repeat_penalty 1.1`\n\nThis release is tuned end-to-end as its own thing; the settings above are part of that and aren't the stock Gemma defaults.\n\n## Specs\n\n- 12B dense · 256K (262144) context\n- Vision (image input) via mmproj\n- Based on [Gemma 4 12B](https://huggingface.co/google/gemma-4-12B-it) by Google DeepMind\n\n## Compatibility\n\n- Works with llama.cpp, LM Studio, Jan, koboldcpp, and other GGUF runtimes.\n- **Multi-GPU + LM Studio:** I've personally noticed Gemma 4 can crash under LM Studio's *tensor-split* mode — use a single GPU (layer-split or priority order) for this model.\n\n## Acknowledgements\n\n- **Google DeepMind** — Gemma 4.\n- The included `mtp-gemma-4-12B-it.gguf` speculative draft head comes from **Unsloth**'s Gemma 4 release — many thanks to the Unsloth team for it.\n\n\n\\* _Tested with both automated and manual refusal b"
+  }
+]

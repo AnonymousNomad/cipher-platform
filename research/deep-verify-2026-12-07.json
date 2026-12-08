@@ -1,0 +1,3919 @@
+[
+  {
+    "id": "unsloth/GLM-4.7-Flash-GGUF",
+    "downloads": 261331,
+    "likes": 753,
+    "created": "2026-01-20T00:14:42Z",
+    "license": "mit",
+    "base_model": "zai-org/GLM-4.7-Flash",
+    "gguf_arch": "deepseek2",
+    "gguf_ctx": 202752,
+    "files": [
+      {
+        "p": "BF16/GLM-4.7-Flash-BF16-00001-of-00002.gguf",
+        "b": 49912579232,
+        "gib": 46.485
+      },
+      {
+        "p": "BF16/GLM-4.7-Flash-BF16-00002-of-00002.gguf",
+        "b": 9996258464,
+        "gib": 9.31
+      },
+      {
+        "p": "GLM-4.7-Flash-IQ4_NL.gguf",
+        "b": 17165033824,
+        "gib": 15.986
+      },
+      {
+        "p": "GLM-4.7-Flash-IQ4_XS.gguf",
+        "b": 16271360352,
+        "gib": 15.154
+      },
+      {
+        "p": "GLM-4.7-Flash-MXFP4_MOE.gguf",
+        "b": 16968499296,
+        "gib": 15.803
+      },
+      {
+        "p": "GLM-4.7-Flash-Q2_K.gguf",
+        "b": 11344720224,
+        "gib": 10.566
+      },
+      {
+        "p": "GLM-4.7-Flash-Q2_K_L.gguf",
+        "b": 11419062624,
+        "gib": 10.635
+      },
+      {
+        "p": "GLM-4.7-Flash-Q3_K_M.gguf",
+        "b": 14614624608,
+        "gib": 13.611
+      },
+      {
+        "p": "GLM-4.7-Flash-Q3_K_S.gguf",
+        "b": 13288618336,
+        "gib": 12.376
+      },
+      {
+        "p": "GLM-4.7-Flash-Q4_0.gguf",
+        "b": 17216676192,
+        "gib": 16.034
+      },
+      {
+        "p": "GLM-4.7-Flash-Q4_1.gguf",
+        "b": 18972205408,
+        "gib": 17.669
+      },
+      {
+        "p": "GLM-4.7-Flash-Q4_K_M.gguf",
+        "b": 18312339808,
+        "gib": 17.055
+      },
+      {
+        "p": "GLM-4.7-Flash-Q4_K_S.gguf",
+        "b": 17268318560,
+        "gib": 16.082
+      },
+      {
+        "p": "GLM-4.7-Flash-Q5_K_M.gguf",
+        "b": 21408850272,
+        "gib": 19.939
+      },
+      {
+        "p": "GLM-4.7-Flash-Q5_K_S.gguf",
+        "b": 20817813856,
+        "gib": 19.388
+      },
+      {
+        "p": "GLM-4.7-Flash-Q6_K.gguf",
+        "b": 24693098848,
+        "gib": 22.997
+      },
+      {
+        "p": "GLM-4.7-Flash-Q8_0.gguf",
+        "b": 31842799968,
+        "gib": 29.656
+      },
+      {
+        "p": "GLM-4.7-Flash-UD-IQ1_M.gguf",
+        "b": 9808507232,
+        "gib": 9.135
+      },
+      {
+        "p": "GLM-4.7-Flash-UD-IQ1_S.gguf",
+        "b": 9247983968,
+        "gib": 8.613
+      },
+      {
+        "p": "GLM-4.7-Flash-UD-IQ2_M.gguf",
+        "b": 10991776096,
+        "gib": 10.237
+      },
+      {
+        "p": "GLM-4.7-Flash-UD-IQ2_XXS.gguf",
+        "b": 10513625440,
+        "gib": 9.792
+      },
+      {
+        "p": "GLM-4.7-Flash-UD-IQ3_XXS.gguf",
+        "b": 12907368800,
+        "gib": 12.021
+      },
+      {
+        "p": "GLM-4.7-Flash-UD-Q2_K_XL.gguf",
+        "b": 11888759136,
+        "gib": 11.072
+      },
+      {
+        "p": "GLM-4.7-Flash-UD-Q3_K_XL.gguf",
+        "b": 13782004064,
+        "gib": 12.835
+      },
+      {
+        "p": "GLM-4.7-Flash-UD-Q4_K_XL.gguf",
+        "b": 17520169312,
+        "gib": 16.317
+      },
+      {
+        "p": "GLM-4.7-Flash-UD-Q5_K_XL.gguf",
+        "b": 21693931872,
+        "gib": 20.204
+      },
+      {
+        "p": "GLM-4.7-Flash-UD-Q6_K_XL.gguf",
+        "b": 26175238496,
+        "gib": 24.378
+      },
+      {
+        "p": "GLM-4.7-Flash-UD-Q8_K_XL.gguf",
+        "b": 35624923488,
+        "gib": 33.178
+      },
+      {
+        "p": "GLM-4.7-Flash-UD-TQ1_0.gguf",
+        "b": 8331004256,
+        "gib": 7.759
+      }
+    ],
+    "cfg": {
+      "model_type": "glm4_moe_lite",
+      "layers": 47,
+      "hidden": 2048,
+      "heads": 20,
+      "kv_heads": 20,
+      "head_dim": null,
+      "n_routed_experts": 64,
+      "num_experts": null,
+      "experts_per_tok": 4,
+      "moe_inter": 1536,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "unsloth/GLM-5.3-Flash-GGUF",
+    "downloads": 815270,
+    "likes": 541,
+    "created": "2026-08-26T14:21:15Z",
+    "license": "mit",
+    "base_model": "zai-org/GLM-5.3-Flash",
+    "gguf_arch": "glm5-next",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00001-of-00014.gguf",
+        "b": 9429728,
+        "gib": 0.009
+      },
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00002-of-00014.gguf",
+        "b": 48155668736,
+        "gib": 44.848
+      },
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00003-of-00014.gguf",
+        "b": 49289812544,
+        "gib": 45.905
+      },
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00004-of-00014.gguf",
+        "b": 49315393792,
+        "gib": 45.929
+      },
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00005-of-00014.gguf",
+        "b": 49998245760,
+        "gib": 46.564
+      },
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00006-of-00014.gguf",
+        "b": 49492991520,
+        "gib": 46.094
+      },
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00007-of-00014.gguf",
+        "b": 49289812544,
+        "gib": 45.905
+      },
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00008-of-00014.gguf",
+        "b": 49596568192,
+        "gib": 46.19
+      },
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00009-of-00014.gguf",
+        "b": 49315393792,
+        "gib": 45.929
+      },
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00010-of-00014.gguf",
+        "b": 49289812544,
+        "gib": 45.905
+      },
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00011-of-00014.gguf",
+        "b": 49622149440,
+        "gib": 46.214
+      },
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00012-of-00014.gguf",
+        "b": 49289812544,
+        "gib": 45.905
+      },
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00013-of-00014.gguf",
+        "b": 49355397280,
+        "gib": 45.966
+      },
+      {
+        "p": "BF16/GLM-5.3-Flash-BF16-00014-of-00014.gguf",
+        "b": 49620575872,
+        "gib": 46.213
+      },
+      {
+        "p": "Q8_0/GLM-5.3-Flash-Q8_0-00001-of-00008.gguf",
+        "b": 9429984,
+        "gib": 0.009
+      },
+      {
+        "p": "Q8_0/GLM-5.3-Flash-Q8_0-00002-of-00008.gguf",
+        "b": 49665857344,
+        "gib": 46.255
+      },
+      {
+        "p": "Q8_0/GLM-5.3-Flash-Q8_0-00003-of-00008.gguf",
+        "b": 49822821280,
+        "gib": 46.401
+      },
+      {
+        "p": "Q8_0/GLM-5.3-Flash-Q8_0-00004-of-00008.gguf",
+        "b": 49849652064,
+        "gib": 46.426
+      },
+      {
+        "p": "Q8_0/GLM-5.3-Flash-Q8_0-00005-of-00008.gguf",
+        "b": 49974608352,
+        "gib": 46.542
+      },
+      {
+        "p": "Q8_0/GLM-5.3-Flash-Q8_0-00006-of-00008.gguf",
+        "b": 49840638624,
+        "gib": 46.418
+      },
+      {
+        "p": "Q8_0/GLM-5.3-Flash-Q8_0-00007-of-00008.gguf",
+        "b": 49831834720,
+        "gib": 46.41
+      },
+      {
+        "p": "Q8_0/GLM-5.3-Flash-Q8_0-00008-of-00008.gguf",
+        "b": 41987123840,
+        "gib": 39.104
+      },
+      {
+        "p": "UD-IQ1_M/GLM-5.3-Flash-UD-IQ1_M-00001-of-00003.gguf",
+        "b": 9429984,
+        "gib": 0.009
+      },
+      {
+        "p": "UD-IQ1_M/GLM-5.3-Flash-UD-IQ1_M-00002-of-00003.gguf",
+        "b": 49996246592,
+        "gib": 46.563
+      },
+      {
+        "p": "UD-IQ1_M/GLM-5.3-Flash-UD-IQ1_M-00003-of-00003.gguf",
+        "b": 47573668096,
+        "gib": 44.306
+      },
+      {
+        "p": "UD-IQ1_S/GLM-5.3-Flash-UD-IQ1_S-00001-of-00003.gguf",
+        "b": 9429984,
+        "gib": 0.009
+      },
+      {
+        "p": "UD-IQ1_S/GLM-5.3-Flash-UD-IQ1_S-00002-of-00003.gguf",
+        "b": 49621122496,
+        "gib": 46.213
+      },
+      {
+        "p": "UD-IQ1_S/GLM-5.3-Flash-UD-IQ1_S-00003-of-00003.gguf",
+        "b": 43456692608,
+        "gib": 40.472
+      },
+      {
+        "p": "UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-00001-of-00004.gguf",
+        "b": 9429984,
+        "gib": 0.009
+      },
+      {
+        "p": "UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-00002-of-00004.gguf",
+        "b": 49896298080,
+        "gib": 46.47
+      },
+      {
+        "p": "UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-00003-of-00004.gguf",
+        "b": 49248507840,
+        "gib": 45.866
+      },
+      {
+        "p": "UD-IQ2_XXS/GLM-5.3-Flash-UD-IQ2_XXS-00004-of-00004.gguf",
+        "b": 2690716000,
+        "gib": 2.506
+      },
+      {
+        "p": "UD-IQ3_XXS/GLM-5.3-Flash-UD-IQ3_XXS-00001-of-00004.gguf",
+        "b": 9429984,
+        "gib": 0.009
+      },
+      {
+        "p": "UD-IQ3_XXS/GLM-5.3-Flash-UD-IQ3_XXS-00002-of-00004.gguf",
+        "b": 49261511584,
+        "gib": 45.878
+      },
+      {
+        "p": "UD-IQ3_XXS/GLM-5.3-Flash-UD-IQ3_XXS-00003-of-00004.gguf",
+        "b": 49075832480,
+        "gib": 45.705
+      },
+      {
+        "p": "UD-IQ3_XXS/GLM-5.3-Flash-UD-IQ3_XXS-00004-of-00004.gguf",
+        "b": 22020797792,
+        "gib": 20.508
+      },
+      {
+        "p": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00001-of-00005.gguf",
+        "b": 9429984,
+        "gib": 0.009
+      },
+      {
+        "p": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00002-of-00005.gguf",
+        "b": 49989334176,
+        "gib": 46.556
+      },
+      {
+        "p": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00003-of-00005.gguf",
+        "b": 49607025280,
+        "gib": 46.2
+      },
+      {
+        "p": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00004-of-00005.gguf",
+        "b": 49486530144,
+        "gib": 46.088
+      },
+      {
+        "p": "UD-IQ4_XS/GLM-5.3-Flash-UD-IQ4_XS-00005-of-00005.gguf",
+        "b": 7729791616,
+        "gib": 7.199
+      },
+      {
+        "p": "UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00001-of-00004.gguf",
+        "b": 9429984,
+        "gib": 0.009
+      },
+      {
+        "p": "UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00002-of-00004.gguf",
+        "b": 49294975936,
+        "gib": 45.91
+      },
+      {
+        "p": "UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00003-of-00004.gguf",
+        "b": 49949266048,
+        "gib": 46.519
+      },
+      {
+        "p": "UD-Q2_K_XL/GLM-5.3-Flash-UD-Q2_K_XL-00004-of-00004.gguf",
+        "b": 9466399584,
+        "gib": 8.816
+      },
+      {
+        "p": "UD-Q3_K_XL/GLM-5.3-Flash-UD-Q3_K_XL-00001-of-00004.gguf",
+        "b": 9429984,
+        "gib": 0.009
+      },
+      {
+        "p": "UD-Q3_K_XL/GLM-5.3-Flash-UD-Q3_K_XL-00002-of-00004.gguf",
+        "b": 49609243584,
+        "gib": 46.202
+      },
+      {
+        "p": "UD-Q3_K_XL/GLM-5.3-Flash-UD-Q3_K_XL-00003-of-00004.gguf",
+        "b": 49623486016,
+        "gib": 46.215
+      },
+      {
+        "p": "UD-Q3_K_XL/GLM-5.3-Flash-UD-Q3_K_XL-00004-of-00004.gguf",
+        "b": 48293762496,
+        "gib": 44.977
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00001-of-00006.gguf",
+        "b": 9429984,
+        "gib": 0.009
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00002-of-00006.gguf",
+        "b": 49198039200,
+        "gib": 45.819
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00003-of-00006.gguf",
+        "b": 49988626304,
+        "gib": 46.556
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00004-of-00006.gguf",
+        "b": 48700701344,
+        "gib": 45.356
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00005-of-00006.gguf",
+        "b": 49026026752,
+        "gib": 45.659
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00006-of-00006.gguf",
+        "b": 2784497888,
+        "gib": 2.593
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-5.3-Flash-UD-Q5_K_XL-00001-of-00006.gguf",
+        "b": 9429984,
+        "gib": 0.009
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-5.3-Flash-UD-Q5_K_XL-00002-of-00006.gguf",
+        "b": 48806959328,
+        "gib": 45.455
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-5.3-Flash-UD-Q5_K_XL-00003-of-00006.gguf",
+        "b": 48557435712,
+        "gib": 45.223
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-5.3-Flash-UD-Q5_K_XL-00004-of-00006.gguf",
+        "b": 49317045120,
+        "gib": 45.93
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-5.3-Flash-UD-Q5_K_XL-00005-of-00006.gguf",
+        "b": 49317045120,
+        "gib": 45.93
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-5.3-Flash-UD-Q5_K_XL-00006-of-00006.gguf",
+        "b": 44298171744,
+        "gib": 41.256
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00001-of-00007.gguf",
+        "b": 9429984,
+        "gib": 0.009
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00002-of-00007.gguf",
+        "b": 49354106688,
+        "gib": 45.965
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00003-of-00007.gguf",
+        "b": 48109732704,
+        "gib": 44.806
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00004-of-00007.gguf",
+        "b": 49515348992,
+        "gib": 46.115
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00005-of-00007.gguf",
+        "b": 48930700352,
+        "gib": 45.57
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00006-of-00007.gguf",
+        "b": 49077752288,
+        "gib": 45.707
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-5.3-Flash-UD-Q6_K_XL-00007-of-00007.gguf",
+        "b": 46836040800,
+        "gib": 43.619
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 1164010176,
+        "gib": 1.084
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 1128047296,
+        "gib": 1.051
+      }
+    ],
+    "cfg": {
+      "model_type": "glm5_next",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "antirez/glm-5.3-flash-gguf",
+    "downloads": 53081,
+    "likes": 40,
+    "created": "2026-08-27T09:03:19Z",
+    "license": "",
+    "base_model": "",
+    "gguf_arch": "glm5-next",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": "GLM-5.3-Flash-FP8.gguf",
+        "b": 327209059584,
+        "gib": 304.737
+      },
+      {
+        "p": "GLM-5.3-Flash-Q2.gguf",
+        "b": 96505816384,
+        "gib": 89.878
+      },
+      {
+        "p": "GLM-5.3-Flash-Q4_K.gguf",
+        "b": 190875526464,
+        "gib": 177.767
+      },
+      {
+        "p": "GLM-5.3-Flash-Vision-Encoder.gguf",
+        "b": 1127280960,
+        "gib": 1.05
+      }
+    ]
+  },
+  {
+    "id": "peoplesmith/GLM-5.3-Flash-Maya-GGUF",
+    "meta_err": "Response status code does not indicate success: 401 (Unauthorized).",
+    "gguf_err": "Response status code does not indicate success: 401 (Unauthorized).",
+    "tree_err": "Response status code does not indicate success: 401 (Unauthorized)."
+  },
+  {
+    "id": "unsloth/GLM-4.5-Air-GGUF",
+    "downloads": 53107,
+    "likes": 190,
+    "created": "2025-08-05T01:04:25Z",
+    "license": "mit",
+    "base_model": "zai-org/GLM-4.5-Air",
+    "gguf_arch": "glm4moe",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": "BF16/GLM-4.5-Air-BF16-00001-of-00005.gguf",
+        "b": 49820314848,
+        "gib": 46.399
+      },
+      {
+        "p": "BF16/GLM-4.5-Air-BF16-00002-of-00005.gguf",
+        "b": 49793597056,
+        "gib": 46.374
+      },
+      {
+        "p": "BF16/GLM-4.5-Air-BF16-00003-of-00005.gguf",
+        "b": 48572097408,
+        "gib": 45.236
+      },
+      {
+        "p": "BF16/GLM-4.5-Air-BF16-00004-of-00005.gguf",
+        "b": 49793597056,
+        "gib": 46.374
+      },
+      {
+        "p": "BF16/GLM-4.5-Air-BF16-00005-of-00005.gguf",
+        "b": 23017799712,
+        "gib": 21.437
+      },
+      {
+        "p": "GLM-4.5-Air-Q2_K.gguf",
+        "b": 45322103872,
+        "gib": 42.209
+      },
+      {
+        "p": "GLM-4.5-Air-Q2_K_L.gguf",
+        "b": 45467593792,
+        "gib": 42.345
+      },
+      {
+        "p": "GLM-4.5-Air-UD-IQ1_M.gguf",
+        "b": 40061520960,
+        "gib": 37.31
+      },
+      {
+        "p": "GLM-4.5-Air-UD-IQ1_S.gguf",
+        "b": 38503140416,
+        "gib": 35.859
+      },
+      {
+        "p": "GLM-4.5-Air-UD-IQ2_M.gguf",
+        "b": 44389321792,
+        "gib": 41.341
+      },
+      {
+        "p": "GLM-4.5-Air-UD-IQ2_XXS.gguf",
+        "b": 42682240064,
+        "gib": 39.751
+      },
+      {
+        "p": "GLM-4.5-Air-UD-Q2_K_XL.gguf",
+        "b": 47444888640,
+        "gib": 44.186
+      },
+      {
+        "p": "GLM-4.5-Air-UD-TQ1_0.gguf",
+        "b": 38260919360,
+        "gib": 35.633
+      },
+      {
+        "p": "IQ4_NL/GLM-4.5-Air-IQ4_NL-00001-of-00002.gguf",
+        "b": 49989059680,
+        "gib": 46.556
+      },
+      {
+        "p": "IQ4_NL/GLM-4.5-Air-IQ4_NL-00002-of-00002.gguf",
+        "b": 12721555616,
+        "gib": 11.848
+      },
+      {
+        "p": "IQ4_XS/GLM-4.5-Air-IQ4_XS-00001-of-00002.gguf",
+        "b": 49906712160,
+        "gib": 46.479
+      },
+      {
+        "p": "IQ4_XS/GLM-4.5-Air-IQ4_XS-00002-of-00002.gguf",
+        "b": 10574188192,
+        "gib": 9.848
+      },
+      {
+        "p": "Q3_K_M/GLM-4.5-Air-Q3_K_M-00001-of-00002.gguf",
+        "b": 49958754976,
+        "gib": 46.528
+      },
+      {
+        "p": "Q3_K_M/GLM-4.5-Air-Q3_K_M-00002-of-00002.gguf",
+        "b": 7244939872,
+        "gib": 6.747
+      },
+      {
+        "p": "Q3_K_S/GLM-4.5-Air-Q3_K_S-00001-of-00002.gguf",
+        "b": 49839534784,
+        "gib": 46.417
+      },
+      {
+        "p": "Q3_K_S/GLM-4.5-Air-Q3_K_S-00002-of-00002.gguf",
+        "b": 2815847008,
+        "gib": 2.622
+      },
+      {
+        "p": "Q4_0/GLM-4.5-Air-Q4_0-00001-of-00002.gguf",
+        "b": 49734890208,
+        "gib": 46.319
+      },
+      {
+        "p": "Q4_0/GLM-4.5-Air-Q4_0-00002-of-00002.gguf",
+        "b": 13046159904,
+        "gib": 12.15
+      },
+      {
+        "p": "Q4_1/GLM-4.5-Air-Q4_1-00001-of-00002.gguf",
+        "b": 49588338464,
+        "gib": 46.183
+      },
+      {
+        "p": "Q4_1/GLM-4.5-Air-Q4_1-00002-of-00002.gguf",
+        "b": 19819548128,
+        "gib": 18.458
+      },
+      {
+        "p": "Q4_K_M/GLM-4.5-Air-Q4_K_M-00001-of-00002.gguf",
+        "b": 50000746752,
+        "gib": 46.567
+      },
+      {
+        "p": "Q4_K_M/GLM-4.5-Air-Q4_K_M-00002-of-00002.gguf",
+        "b": 22975001632,
+        "gib": 21.397
+      },
+      {
+        "p": "Q4_K_S/GLM-4.5-Air-Q4_K_S-00001-of-00002.gguf",
+        "b": 49904313792,
+        "gib": 46.477
+      },
+      {
+        "p": "Q4_K_S/GLM-4.5-Air-Q4_K_S-00002-of-00002.gguf",
+        "b": 17129072448,
+        "gib": 15.953
+      },
+      {
+        "p": "Q5_K_M/GLM-4.5-Air-Q5_K_M-00001-of-00002.gguf",
+        "b": 49912654752,
+        "gib": 46.485
+      },
+      {
+        "p": "Q5_K_M/GLM-4.5-Air-Q5_K_M-00002-of-00002.gguf",
+        "b": 33606934880,
+        "gib": 31.299
+      },
+      {
+        "p": "Q5_K_S/GLM-4.5-Air-Q5_K_S-00001-of-00002.gguf",
+        "b": 49931667232,
+        "gib": 46.502
+      },
+      {
+        "p": "Q5_K_S/GLM-4.5-Air-Q5_K_S-00002-of-00002.gguf",
+        "b": 28485993984,
+        "gib": 26.53
+      },
+      {
+        "p": "Q6_K/GLM-4.5-Air-Q6_K-00001-of-00002.gguf",
+        "b": 49689530784,
+        "gib": 46.277
+      },
+      {
+        "p": "Q6_K/GLM-4.5-Air-Q6_K-00002-of-00002.gguf",
+        "b": 49317997408,
+        "gib": 45.931
+      },
+      {
+        "p": "Q8_0/GLM-4.5-Air-Q8_0-00001-of-00003.gguf",
+        "b": 49793116576,
+        "gib": 46.373
+      },
+      {
+        "p": "Q8_0/GLM-4.5-Air-Q8_0-00002-of-00003.gguf",
+        "b": 49788877664,
+        "gib": 46.37
+      },
+      {
+        "p": "Q8_0/GLM-4.5-Air-Q8_0-00003-of-00003.gguf",
+        "b": 17874512000,
+        "gib": 16.647
+      },
+      {
+        "p": "UD-IQ3_XXS/GLM-4.5-Air-UD-IQ3_XXS-00001-of-00002.gguf",
+        "b": 49742530784,
+        "gib": 46.326
+      },
+      {
+        "p": "UD-IQ3_XXS/GLM-4.5-Air-UD-IQ3_XXS-00002-of-00002.gguf",
+        "b": 1702757440,
+        "gib": 1.586
+      },
+      {
+        "p": "UD-Q3_K_XL/GLM-4.5-Air-UD-Q3_K_XL-00001-of-00002.gguf",
+        "b": 49926035200,
+        "gib": 46.497
+      },
+      {
+        "p": "UD-Q3_K_XL/GLM-4.5-Air-UD-Q3_K_XL-00002-of-00002.gguf",
+        "b": 4859770400,
+        "gib": 4.526
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-4.5-Air-UD-Q4_K_XL-00001-of-00002.gguf",
+        "b": 49580287296,
+        "gib": 46.175
+      },
+      {
+        "p": "UD-Q4_K_XL/GLM-4.5-Air-UD-Q4_K_XL-00002-of-00002.gguf",
+        "b": 18140784576,
+        "gib": 16.895
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-4.5-Air-UD-Q5_K_XL-00001-of-00002.gguf",
+        "b": 49924337920,
+        "gib": 46.496
+      },
+      {
+        "p": "UD-Q5_K_XL/GLM-4.5-Air-UD-Q5_K_XL-00002-of-00002.gguf",
+        "b": 32920685600,
+        "gib": 30.66
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-4.5-Air-UD-Q6_K_XL-00001-of-00003.gguf",
+        "b": 49817607200,
+        "gib": 46.396
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-4.5-Air-UD-Q6_K_XL-00002-of-00003.gguf",
+        "b": 49467993536,
+        "gib": 46.071
+      },
+      {
+        "p": "UD-Q6_K_XL/GLM-4.5-Air-UD-Q6_K_XL-00003-of-00003.gguf",
+        "b": 2271478688,
+        "gib": 2.115
+      },
+      {
+        "p": "UD-Q8_K_XL/GLM-4.5-Air-UD-Q8_K_XL-00001-of-00003.gguf",
+        "b": 49786100928,
+        "gib": 46.367
+      },
+      {
+        "p": "UD-Q8_K_XL/GLM-4.5-Air-UD-Q8_K_XL-00002-of-00003.gguf",
+        "b": 49975655264,
+        "gib": 46.543
+      },
+      {
+        "p": "UD-Q8_K_XL/GLM-4.5-Air-UD-Q8_K_XL-00003-of-00003.gguf",
+        "b": 27978577248,
+        "gib": 26.057
+      }
+    ],
+    "cfg": {
+      "model_type": "glm4_moe",
+      "layers": 46,
+      "hidden": 4096,
+      "heads": 96,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "n_routed_experts": 128,
+      "num_experts": null,
+      "experts_per_tok": 8,
+      "moe_inter": 1408,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "BoldingBuilds/GLM-5.3-Flash-Uncensored-GGUF",
+    "downloads": 198065,
+    "likes": 5,
+    "created": "2026-09-05T16:42:32Z",
+    "license": "mit",
+    "base_model": "zai-org/GLM-5.3-Flash",
+    "gguf_arch": "glm5-next",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": "GLM-5.3-Flash-Uncensored-IQ1S-00001-of-00002.gguf",
+        "b": 44984374336,
+        "gib": 41.895
+      },
+      {
+        "p": "GLM-5.3-Flash-Uncensored-IQ1S-00002-of-00002.gguf",
+        "b": 31810244064,
+        "gib": 29.626
+      },
+      {
+        "p": "mmproj-GLM-5.3-Flash-F16.gguf",
+        "b": 1128047456,
+        "gib": 1.051
+      }
+    ],
+    "cfg": {
+      "model_type": "glm5_next",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "unsloth/MiniMax-H3-GGUF",
+    "downloads": 3662123,
+    "likes": 444,
+    "created": "2026-08-07T04:13:22Z",
+    "license": "other",
+    "base_model": "MiniMaxAI/MiniMax-H3",
+    "gguf_arch": null,
+    "gguf_ctx": null,
+    "files": [
+      {
+        "p": "minimax_h3_fl2va_pruned-Q2_K.gguf",
+        "b": 6724190304,
+        "gib": 6.262
+      },
+      {
+        "p": "minimax_h3_fl2va_pruned-Q3_K.gguf",
+        "b": 8759328864,
+        "gib": 8.158
+      },
+      {
+        "p": "minimax_h3_fl2va_pruned-Q4_K.gguf",
+        "b": 11420663904,
+        "gib": 10.636
+      },
+      {
+        "p": "minimax_h3_fl2va_pruned-Q5_0.gguf",
+        "b": 13923170400,
+        "gib": 12.967
+      },
+      {
+        "p": "minimax_h3_fl2va_pruned-Q6_K.gguf",
+        "b": 16586784864,
+        "gib": 15.448
+      },
+      {
+        "p": "minimax_h3_fl2va_pruned-Q8_0.gguf",
+        "b": 21437786208,
+        "gib": 19.965
+      },
+      {
+        "p": "minimax_h3_fl2va_pruned-UD-Q2_K_XL.gguf",
+        "b": 8063029344,
+        "gib": 7.509
+      },
+      {
+        "p": "minimax_h3_fl2va_pruned-UD-Q3_K_XL.gguf",
+        "b": 9558675552,
+        "gib": 8.902
+      },
+      {
+        "p": "minimax_h3_ref2va_pruned-Q2_K.gguf",
+        "b": 6678171744,
+        "gib": 6.22
+      },
+      {
+        "p": "minimax_h3_ref2va_pruned-Q3_K.gguf",
+        "b": 8716105824,
+        "gib": 8.118
+      },
+      {
+        "p": "minimax_h3_ref2va_pruned-Q4_K.gguf",
+        "b": 11381096544,
+        "gib": 10.599
+      },
+      {
+        "p": "minimax_h3_ref2va_pruned-Q5_0.gguf",
+        "b": 13889323104,
+        "gib": 12.935
+      },
+      {
+        "p": "minimax_h3_ref2va_pruned-Q6_K.gguf",
+        "b": 16554313824,
+        "gib": 15.417
+      },
+      {
+        "p": "minimax_h3_ref2va_pruned-Q8_0.gguf",
+        "b": 21414002784,
+        "gib": 19.943
+      },
+      {
+        "p": "qwen3vl_32b_minimax_h3-Q2_K_M.gguf",
+        "b": 13102161024,
+        "gib": 12.202
+      },
+      {
+        "p": "qwen3vl_32b_minimax_h3-Q4_K_M.gguf",
+        "b": 18218065024,
+        "gib": 16.967
+      }
+    ],
+    "cfg_err": "Response status code does not indicate success: 404 (Not Found)."
+  },
+  {
+    "id": "Abiray/MiniMax-H3-Pruned-GGUF",
+    "downloads": 885595,
+    "likes": 92,
+    "created": "2026-08-07T15:11:24Z",
+    "license": "other",
+    "base_model": "MiniMaxAI/MiniMax-H3",
+    "gguf_arch": "wan",
+    "gguf_ctx": null,
+    "files": [
+      {
+        "p": "MiniMax-H3-FL2VA-Pruned-Q3_K_M.gguf",
+        "b": 8902845536,
+        "gib": 8.291
+      },
+      {
+        "p": "MiniMax-H3-FL2VA-Pruned-Q4_K_M.gguf",
+        "b": 11564180576,
+        "gib": 10.77
+      },
+      {
+        "p": "MiniMax-H3-FL2VA-Pruned-Q4_K_S.gguf",
+        "b": 11564180576,
+        "gib": 10.77
+      },
+      {
+        "p": "MiniMax-H3-FL2VA-Pruned-Q5_K_M.gguf",
+        "b": 14068966496,
+        "gib": 13.103
+      },
+      {
+        "p": "MiniMax-H3-FL2VA-Pruned-Q5_K_S.gguf",
+        "b": 14068966496,
+        "gib": 13.103
+      },
+      {
+        "p": "MiniMax-H3-FL2VA-Pruned-Q6_K.gguf",
+        "b": 16730301536,
+        "gib": 15.581
+      },
+      {
+        "p": "MiniMax-H3-FL2VA-Pruned-Q8_0.gguf",
+        "b": 21583324256,
+        "gib": 20.101
+      },
+      {
+        "p": "MiniMax-H3-Ref2VA-Pruned-Q3_K_M.gguf",
+        "b": 8902845536,
+        "gib": 8.291
+      },
+      {
+        "p": "MiniMax-H3-Ref2VA-Pruned-Q4_K_M.gguf",
+        "b": 11564180576,
+        "gib": 10.77
+      },
+      {
+        "p": "MiniMax-H3-Ref2VA-Pruned-Q4_K_S.gguf",
+        "b": 11564180576,
+        "gib": 10.77
+      },
+      {
+        "p": "MiniMax-H3-Ref2VA-Pruned-Q5_K_M.gguf",
+        "b": 14068966496,
+        "gib": 13.103
+      },
+      {
+        "p": "MiniMax-H3-Ref2VA-Pruned-Q5_K_S.gguf",
+        "b": 14068966496,
+        "gib": 13.103
+      },
+      {
+        "p": "MiniMax-H3-Ref2VA-Pruned-Q6_K.gguf",
+        "b": 16730301536,
+        "gib": 15.581
+      },
+      {
+        "p": "MiniMax-H3-Ref2VA-Pruned-Q8_0.gguf",
+        "b": 21583324256,
+        "gib": 20.101
+      }
+    ],
+    "cfg_err": "Response status code does not indicate success: 404 (Not Found)."
+  },
+  {
+    "id": "unsloth/MiniMax-M3.1-Flash-GGUF",
+    "downloads": 22544,
+    "likes": 66,
+    "created": "2026-10-23T04:20:27Z",
+    "license": "other",
+    "base_model": "MiniMaxAI/MiniMax-M3.1-Flash",
+    "gguf_arch": "minimax-m3",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": "UD-IQ1_M/MiniMax-M3.1-Flash-UD-IQ1_M-00001-of-00004.gguf",
+        "b": 8243332,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-IQ1_M/MiniMax-M3.1-Flash-UD-IQ1_M-00002-of-00004.gguf",
+        "b": 49558582272,
+        "gib": 46.155
+      },
+      {
+        "p": "UD-IQ1_M/MiniMax-M3.1-Flash-UD-IQ1_M-00003-of-00004.gguf",
+        "b": 49187867040,
+        "gib": 45.81
+      },
+      {
+        "p": "UD-IQ1_M/MiniMax-M3.1-Flash-UD-IQ1_M-00004-of-00004.gguf",
+        "b": 30606383904,
+        "gib": 28.504
+      },
+      {
+        "p": "UD-IQ2_XXS/MiniMax-M3.1-Flash-UD-IQ2_XXS-00001-of-00004.gguf",
+        "b": 8243332,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-IQ2_XXS/MiniMax-M3.1-Flash-UD-IQ2_XXS-00002-of-00004.gguf",
+        "b": 49926404000,
+        "gib": 46.498
+      },
+      {
+        "p": "UD-IQ2_XXS/MiniMax-M3.1-Flash-UD-IQ2_XXS-00003-of-00004.gguf",
+        "b": 49118488576,
+        "gib": 45.745
+      },
+      {
+        "p": "UD-IQ2_XXS/MiniMax-M3.1-Flash-UD-IQ2_XXS-00004-of-00004.gguf",
+        "b": 35894753536,
+        "gib": 33.43
+      },
+      {
+        "p": "UD-IQ3_S/MiniMax-M3.1-Flash-UD-IQ3_S-00001-of-00005.gguf",
+        "b": 8243332,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-IQ3_S/MiniMax-M3.1-Flash-UD-IQ3_S-00002-of-00005.gguf",
+        "b": 49433893696,
+        "gib": 46.039
+      },
+      {
+        "p": "UD-IQ3_S/MiniMax-M3.1-Flash-UD-IQ3_S-00003-of-00005.gguf",
+        "b": 49769955008,
+        "gib": 46.352
+      },
+      {
+        "p": "UD-IQ3_S/MiniMax-M3.1-Flash-UD-IQ3_S-00004-of-00005.gguf",
+        "b": 49769955008,
+        "gib": 46.352
+      },
+      {
+        "p": "UD-IQ3_S/MiniMax-M3.1-Flash-UD-IQ3_S-00005-of-00005.gguf",
+        "b": 26468407040,
+        "gib": 24.651
+      },
+      {
+        "p": "UD-IQ3_XXS/MiniMax-M3.1-Flash-UD-IQ3_XXS-00001-of-00005.gguf",
+        "b": 8243332,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-IQ3_XXS/MiniMax-M3.1-Flash-UD-IQ3_XXS-00002-of-00005.gguf",
+        "b": 49851247168,
+        "gib": 46.428
+      },
+      {
+        "p": "UD-IQ3_XXS/MiniMax-M3.1-Flash-UD-IQ3_XXS-00003-of-00005.gguf",
+        "b": 49493191616,
+        "gib": 46.094
+      },
+      {
+        "p": "UD-IQ3_XXS/MiniMax-M3.1-Flash-UD-IQ3_XXS-00004-of-00005.gguf",
+        "b": 49256955744,
+        "gib": 45.874
+      },
+      {
+        "p": "UD-IQ3_XXS/MiniMax-M3.1-Flash-UD-IQ3_XXS-00005-of-00005.gguf",
+        "b": 11439330272,
+        "gib": 10.654
+      },
+      {
+        "p": "UD-Q2_K_XL/MiniMax-M3.1-Flash-UD-Q2_K_XL-00001-of-00004.gguf",
+        "b": 8243332,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q2_K_XL/MiniMax-M3.1-Flash-UD-Q2_K_XL-00002-of-00004.gguf",
+        "b": 49084401440,
+        "gib": 45.713
+      },
+      {
+        "p": "UD-Q2_K_XL/MiniMax-M3.1-Flash-UD-Q2_K_XL-00003-of-00004.gguf",
+        "b": 49125534656,
+        "gib": 45.752
+      },
+      {
+        "p": "UD-Q2_K_XL/MiniMax-M3.1-Flash-UD-Q2_K_XL-00004-of-00004.gguf",
+        "b": 45691889152,
+        "gib": 42.554
+      },
+      {
+        "p": "UD-Q3_K_XL/MiniMax-M3.1-Flash-UD-Q3_K_XL-00001-of-00005.gguf",
+        "b": 8243332,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q3_K_XL/MiniMax-M3.1-Flash-UD-Q3_K_XL-00002-of-00005.gguf",
+        "b": 49990172448,
+        "gib": 46.557
+      },
+      {
+        "p": "UD-Q3_K_XL/MiniMax-M3.1-Flash-UD-Q3_K_XL-00003-of-00005.gguf",
+        "b": 49998407168,
+        "gib": 46.565
+      },
+      {
+        "p": "UD-Q3_K_XL/MiniMax-M3.1-Flash-UD-Q3_K_XL-00004-of-00005.gguf",
+        "b": 49888108768,
+        "gib": 46.462
+      },
+      {
+        "p": "UD-Q3_K_XL/MiniMax-M3.1-Flash-UD-Q3_K_XL-00005-of-00005.gguf",
+        "b": 44066415072,
+        "gib": 41.04
+      },
+      {
+        "p": "UD-Q4_K_XL/MiniMax-M3.1-Flash-UD-Q4_K_XL-00001-of-00007.gguf",
+        "b": 8243070,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q4_K_XL/MiniMax-M3.1-Flash-UD-Q4_K_XL-00002-of-00007.gguf",
+        "b": 48922385120,
+        "gib": 45.563
+      },
+      {
+        "p": "UD-Q4_K_XL/MiniMax-M3.1-Flash-UD-Q4_K_XL-00003-of-00007.gguf",
+        "b": 48922385152,
+        "gib": 45.563
+      },
+      {
+        "p": "UD-Q4_K_XL/MiniMax-M3.1-Flash-UD-Q4_K_XL-00004-of-00007.gguf",
+        "b": 48922385152,
+        "gib": 45.563
+      },
+      {
+        "p": "UD-Q4_K_XL/MiniMax-M3.1-Flash-UD-Q4_K_XL-00005-of-00007.gguf",
+        "b": 48922385152,
+        "gib": 45.563
+      },
+      {
+        "p": "UD-Q4_K_XL/MiniMax-M3.1-Flash-UD-Q4_K_XL-00006-of-00007.gguf",
+        "b": 49985658336,
+        "gib": 46.553
+      },
+      {
+        "p": "UD-Q4_K_XL/MiniMax-M3.1-Flash-UD-Q4_K_XL-00007-of-00007.gguf",
+        "b": 3718663328,
+        "gib": 3.463
+      },
+      {
+        "p": "UD-Q8_K_XL/MiniMax-M3.1-Flash-UD-Q8_K_XL-00001-of-00007.gguf",
+        "b": 8243070,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q8_K_XL/MiniMax-M3.1-Flash-UD-Q8_K_XL-00002-of-00007.gguf",
+        "b": 48922385120,
+        "gib": 45.563
+      },
+      {
+        "p": "UD-Q8_K_XL/MiniMax-M3.1-Flash-UD-Q8_K_XL-00003-of-00007.gguf",
+        "b": 48922385152,
+        "gib": 45.563
+      },
+      {
+        "p": "UD-Q8_K_XL/MiniMax-M3.1-Flash-UD-Q8_K_XL-00004-of-00007.gguf",
+        "b": 48922385152,
+        "gib": 45.563
+      },
+      {
+        "p": "UD-Q8_K_XL/MiniMax-M3.1-Flash-UD-Q8_K_XL-00005-of-00007.gguf",
+        "b": 48922385152,
+        "gib": 45.563
+      },
+      {
+        "p": "UD-Q8_K_XL/MiniMax-M3.1-Flash-UD-Q8_K_XL-00006-of-00007.gguf",
+        "b": 49964746656,
+        "gib": 46.533
+      },
+      {
+        "p": "UD-Q8_K_XL/MiniMax-M3.1-Flash-UD-Q8_K_XL-00007-of-00007.gguf",
+        "b": 13418586880,
+        "gib": 12.497
+      },
+      {
+        "p": "dspark-MiniMax-M3.1-Flash-Q8_0.gguf",
+        "b": 2089384768,
+        "gib": 1.946
+      },
+      {
+        "p": "imatrix_unsloth.gguf",
+        "b": 463011616,
+        "gib": 0.431
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 1735294720,
+        "gib": 1.616
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 3462299392,
+        "gib": 3.225
+      }
+    ],
+    "cfg": {
+      "model_type": "minimax_m3_vl",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "unsloth/MiniMax-M2.7-GGUF",
+    "downloads": 14730,
+    "likes": 223,
+    "created": "2026-04-11T23:31:02Z",
+    "license": "other",
+    "base_model": "MiniMaxAI/MiniMax-M2.7",
+    "gguf_arch": "minimax-m2",
+    "gguf_ctx": 196608,
+    "files": [
+      {
+        "p": "BF16/MiniMax-M2.7-BF16-00001-of-00010.gguf",
+        "b": 47778861952,
+        "gib": 44.498
+      },
+      {
+        "p": "BF16/MiniMax-M2.7-BF16-00002-of-00010.gguf",
+        "b": 48957350464,
+        "gib": 45.595
+      },
+      {
+        "p": "BF16/MiniMax-M2.7-BF16-00003-of-00010.gguf",
+        "b": 48866069536,
+        "gib": 45.51
+      },
+      {
+        "p": "BF16/MiniMax-M2.7-BF16-00004-of-00010.gguf",
+        "b": 48957350496,
+        "gib": 45.595
+      },
+      {
+        "p": "BF16/MiniMax-M2.7-BF16-00005-of-00010.gguf",
+        "b": 48957350496,
+        "gib": 45.595
+      },
+      {
+        "p": "BF16/MiniMax-M2.7-BF16-00006-of-00010.gguf",
+        "b": 48866069536,
+        "gib": 45.51
+      },
+      {
+        "p": "BF16/MiniMax-M2.7-BF16-00007-of-00010.gguf",
+        "b": 48957350496,
+        "gib": 45.595
+      },
+      {
+        "p": "BF16/MiniMax-M2.7-BF16-00008-of-00010.gguf",
+        "b": 48957350496,
+        "gib": 45.595
+      },
+      {
+        "p": "BF16/MiniMax-M2.7-BF16-00009-of-00010.gguf",
+        "b": 48866069536,
+        "gib": 45.51
+      },
+      {
+        "p": "BF16/MiniMax-M2.7-BF16-00010-of-00010.gguf",
+        "b": 18323201920,
+        "gib": 17.065
+      },
+      {
+        "p": "MXFP4_MOE/MiniMax-M2.7-MXFP4_MOE-00001-of-00004.gguf",
+        "b": 8237856,
+        "gib": 0.008
+      },
+      {
+        "p": "MXFP4_MOE/MiniMax-M2.7-MXFP4_MOE-00002-of-00004.gguf",
+        "b": 49789637760,
+        "gib": 46.37
+      },
+      {
+        "p": "MXFP4_MOE/MiniMax-M2.7-MXFP4_MOE-00003-of-00004.gguf",
+        "b": 49770222944,
+        "gib": 46.352
+      },
+      {
+        "p": "MXFP4_MOE/MiniMax-M2.7-MXFP4_MOE-00004-of-00004.gguf",
+        "b": 36607730752,
+        "gib": 34.094
+      },
+      {
+        "p": "Q8_0/MiniMax-M2.7-Q8_0-00001-of-00006.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "Q8_0/MiniMax-M2.7-Q8_0-00002-of-00006.gguf",
+        "b": 49440697536,
+        "gib": 46.045
+      },
+      {
+        "p": "Q8_0/MiniMax-M2.7-Q8_0-00003-of-00006.gguf",
+        "b": 49421282656,
+        "gib": 46.027
+      },
+      {
+        "p": "Q8_0/MiniMax-M2.7-Q8_0-00004-of-00006.gguf",
+        "b": 49374447520,
+        "gib": 45.984
+      },
+      {
+        "p": "Q8_0/MiniMax-M2.7-Q8_0-00005-of-00006.gguf",
+        "b": 49418124544,
+        "gib": 46.024
+      },
+      {
+        "p": "Q8_0/MiniMax-M2.7-Q8_0-00006-of-00006.gguf",
+        "b": 45474082912,
+        "gib": 42.351
+      },
+      {
+        "p": "UD-IQ1_M/MiniMax-M2.7-UD-IQ1_M-00001-of-00003.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-IQ1_M/MiniMax-M2.7-UD-IQ1_M-00002-of-00003.gguf",
+        "b": 49735749152,
+        "gib": 46.32
+      },
+      {
+        "p": "UD-IQ1_M/MiniMax-M2.7-UD-IQ1_M-00003-of-00003.gguf",
+        "b": 10956783520,
+        "gib": 10.204
+      },
+      {
+        "p": "UD-IQ2_M/MiniMax-M2.7-UD-IQ2_M-00001-of-00003.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-IQ2_M/MiniMax-M2.7-UD-IQ2_M-00002-of-00003.gguf",
+        "b": 49995640032,
+        "gib": 46.562
+      },
+      {
+        "p": "UD-IQ2_M/MiniMax-M2.7-UD-IQ2_M-00003-of-00003.gguf",
+        "b": 20135403744,
+        "gib": 18.753
+      },
+      {
+        "p": "UD-IQ2_XXS/MiniMax-M2.7-UD-IQ2_XXS-00001-of-00003.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-IQ2_XXS/MiniMax-M2.7-UD-IQ2_XXS-00002-of-00003.gguf",
+        "b": 49754838912,
+        "gib": 46.338
+      },
+      {
+        "p": "UD-IQ2_XXS/MiniMax-M2.7-UD-IQ2_XXS-00003-of-00003.gguf",
+        "b": 15618537024,
+        "gib": 14.546
+      },
+      {
+        "p": "UD-IQ3_S/MiniMax-M2.7-UD-IQ3_S-00001-of-00003.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-IQ3_S/MiniMax-M2.7-UD-IQ3_S-00002-of-00003.gguf",
+        "b": 49913614752,
+        "gib": 46.486
+      },
+      {
+        "p": "UD-IQ3_S/MiniMax-M2.7-UD-IQ3_S-00003-of-00003.gguf",
+        "b": 33692468224,
+        "gib": 31.379
+      },
+      {
+        "p": "UD-IQ3_XXS/MiniMax-M2.7-UD-IQ3_XXS-00001-of-00003.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-IQ3_XXS/MiniMax-M2.7-UD-IQ3_XXS-00002-of-00003.gguf",
+        "b": 49979674432,
+        "gib": 46.547
+      },
+      {
+        "p": "UD-IQ3_XXS/MiniMax-M2.7-UD-IQ3_XXS-00003-of-00003.gguf",
+        "b": 30115776128,
+        "gib": 28.048
+      },
+      {
+        "p": "UD-IQ4_NL/MiniMax-M2.7-UD-IQ4_NL-00001-of-00004.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-IQ4_NL/MiniMax-M2.7-UD-IQ4_NL-00002-of-00004.gguf",
+        "b": 49607642208,
+        "gib": 46.201
+      },
+      {
+        "p": "UD-IQ4_NL/MiniMax-M2.7-UD-IQ4_NL-00003-of-00004.gguf",
+        "b": 49491708224,
+        "gib": 46.093
+      },
+      {
+        "p": "UD-IQ4_NL/MiniMax-M2.7-UD-IQ4_NL-00004-of-00004.gguf",
+        "b": 11646614656,
+        "gib": 10.847
+      },
+      {
+        "p": "UD-IQ4_XS/MiniMax-M2.7-UD-IQ4_XS-00001-of-00004.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-IQ4_XS/MiniMax-M2.7-UD-IQ4_XS-00002-of-00004.gguf",
+        "b": 49638761280,
+        "gib": 46.23
+      },
+      {
+        "p": "UD-IQ4_XS/MiniMax-M2.7-UD-IQ4_XS-00003-of-00004.gguf",
+        "b": 49598675552,
+        "gib": 46.192
+      },
+      {
+        "p": "UD-IQ4_XS/MiniMax-M2.7-UD-IQ4_XS-00004-of-00004.gguf",
+        "b": 9168106656,
+        "gib": 8.538
+      },
+      {
+        "p": "UD-Q2_K_XL/MiniMax-M2.7-UD-Q2_K_XL-00001-of-00003.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q2_K_XL/MiniMax-M2.7-UD-Q2_K_XL-00002-of-00003.gguf",
+        "b": 49798007936,
+        "gib": 46.378
+      },
+      {
+        "p": "UD-Q2_K_XL/MiniMax-M2.7-UD-Q2_K_XL-00003-of-00003.gguf",
+        "b": 25478021440,
+        "gib": 23.728
+      },
+      {
+        "p": "UD-Q3_K_M/MiniMax-M2.7-UD-Q3_K_M-00001-of-00004.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q3_K_M/MiniMax-M2.7-UD-Q3_K_M-00002-of-00004.gguf",
+        "b": 49552151968,
+        "gib": 46.149
+      },
+      {
+        "p": "UD-Q3_K_M/MiniMax-M2.7-UD-Q3_K_M-00003-of-00004.gguf",
+        "b": 49604290720,
+        "gib": 46.198
+      },
+      {
+        "p": "UD-Q3_K_M/MiniMax-M2.7-UD-Q3_K_M-00004-of-00004.gguf",
+        "b": 2078988256,
+        "gib": 1.936
+      },
+      {
+        "p": "UD-Q3_K_S/MiniMax-M2.7-UD-Q3_K_S-00001-of-00003.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q3_K_S/MiniMax-M2.7-UD-Q3_K_S-00002-of-00003.gguf",
+        "b": 49844040960,
+        "gib": 46.421
+      },
+      {
+        "p": "UD-Q3_K_S/MiniMax-M2.7-UD-Q3_K_S-00003-of-00003.gguf",
+        "b": 43785019584,
+        "gib": 40.778
+      },
+      {
+        "p": "UD-Q3_K_XL/MiniMax-M2.7-UD-Q3_K_XL-00001-of-00004.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q3_K_XL/MiniMax-M2.7-UD-Q3_K_XL-00002-of-00004.gguf",
+        "b": 49700999584,
+        "gib": 46.288
+      },
+      {
+        "p": "UD-Q3_K_XL/MiniMax-M2.7-UD-Q3_K_XL-00003-of-00004.gguf",
+        "b": 49972340896,
+        "gib": 46.54
+      },
+      {
+        "p": "UD-Q3_K_XL/MiniMax-M2.7-UD-Q3_K_XL-00004-of-00004.gguf",
+        "b": 2258294752,
+        "gib": 2.103
+      },
+      {
+        "p": "UD-Q4_K_M/MiniMax-M2.7-UD-Q4_K_M-00001-of-00004.gguf",
+        "b": 8237856,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q4_K_M/MiniMax-M2.7-UD-Q4_K_M-00002-of-00004.gguf",
+        "b": 49744949792,
+        "gib": 46.329
+      },
+      {
+        "p": "UD-Q4_K_M/MiniMax-M2.7-UD-Q4_K_M-00003-of-00004.gguf",
+        "b": 49993557088,
+        "gib": 46.56
+      },
+      {
+        "p": "UD-Q4_K_M/MiniMax-M2.7-UD-Q4_K_M-00004-of-00004.gguf",
+        "b": 40423160768,
+        "gib": 37.647
+      },
+      {
+        "p": "UD-Q4_K_S/MiniMax-M2.7-UD-Q4_K_S-00001-of-00004.gguf",
+        "b": 8237856,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q4_K_S/MiniMax-M2.7-UD-Q4_K_S-00002-of-00004.gguf",
+        "b": 49917276064,
+        "gib": 46.489
+      },
+      {
+        "p": "UD-Q4_K_S/MiniMax-M2.7-UD-Q4_K_S-00003-of-00004.gguf",
+        "b": 49442729024,
+        "gib": 46.047
+      },
+      {
+        "p": "UD-Q4_K_S/MiniMax-M2.7-UD-Q4_K_S-00004-of-00004.gguf",
+        "b": 31590970944,
+        "gib": 29.421
+      },
+      {
+        "p": "UD-Q4_K_XL/MiniMax-M2.7-UD-Q4_K_XL-00001-of-00004.gguf",
+        "b": 8237856,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q4_K_XL/MiniMax-M2.7-UD-Q4_K_XL-00002-of-00004.gguf",
+        "b": 49893797408,
+        "gib": 46.467
+      },
+      {
+        "p": "UD-Q4_K_XL/MiniMax-M2.7-UD-Q4_K_XL-00003-of-00004.gguf",
+        "b": 49993557088,
+        "gib": 46.56
+      },
+      {
+        "p": "UD-Q4_K_XL/MiniMax-M2.7-UD-Q4_K_XL-00004-of-00004.gguf",
+        "b": 40885582784,
+        "gib": 38.078
+      },
+      {
+        "p": "UD-Q5_K_M/MiniMax-M2.7-UD-Q5_K_M-00001-of-00005.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q5_K_M/MiniMax-M2.7-UD-Q5_K_M-00002-of-00005.gguf",
+        "b": 49986025344,
+        "gib": 46.553
+      },
+      {
+        "p": "UD-Q5_K_M/MiniMax-M2.7-UD-Q5_K_M-00003-of-00005.gguf",
+        "b": 49624064480,
+        "gib": 46.216
+      },
+      {
+        "p": "UD-Q5_K_M/MiniMax-M2.7-UD-Q5_K_M-00004-of-00005.gguf",
+        "b": 49466790496,
+        "gib": 46.07
+      },
+      {
+        "p": "UD-Q5_K_M/MiniMax-M2.7-UD-Q5_K_M-00005-of-00005.gguf",
+        "b": 19743367936,
+        "gib": 18.387
+      },
+      {
+        "p": "UD-Q5_K_S/MiniMax-M2.7-UD-Q5_K_S-00001-of-00005.gguf",
+        "b": 8237856,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q5_K_S/MiniMax-M2.7-UD-Q5_K_S-00002-of-00005.gguf",
+        "b": 49639657152,
+        "gib": 46.231
+      },
+      {
+        "p": "UD-Q5_K_S/MiniMax-M2.7-UD-Q5_K_S-00003-of-00005.gguf",
+        "b": 49950894528,
+        "gib": 46.52
+      },
+      {
+        "p": "UD-Q5_K_S/MiniMax-M2.7-UD-Q5_K_S-00004-of-00005.gguf",
+        "b": 49994571552,
+        "gib": 46.561
+      },
+      {
+        "p": "UD-Q5_K_S/MiniMax-M2.7-UD-Q5_K_S-00005-of-00005.gguf",
+        "b": 9448765184,
+        "gib": 8.8
+      },
+      {
+        "p": "UD-Q5_K_XL/MiniMax-M2.7-UD-Q5_K_XL-00001-of-00005.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q5_K_XL/MiniMax-M2.7-UD-Q5_K_XL-00002-of-00005.gguf",
+        "b": 49986025344,
+        "gib": 46.553
+      },
+      {
+        "p": "UD-Q5_K_XL/MiniMax-M2.7-UD-Q5_K_XL-00003-of-00005.gguf",
+        "b": 49624064480,
+        "gib": 46.216
+      },
+      {
+        "p": "UD-Q5_K_XL/MiniMax-M2.7-UD-Q5_K_XL-00004-of-00005.gguf",
+        "b": 49466790496,
+        "gib": 46.07
+      },
+      {
+        "p": "UD-Q5_K_XL/MiniMax-M2.7-UD-Q5_K_XL-00005-of-00005.gguf",
+        "b": 20356784896,
+        "gib": 18.959
+      },
+      {
+        "p": "UD-Q6_K/MiniMax-M2.7-UD-Q6_K-00001-of-00005.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q6_K/MiniMax-M2.7-UD-Q6_K-00002-of-00005.gguf",
+        "b": 49534847264,
+        "gib": 46.133
+      },
+      {
+        "p": "UD-Q6_K/MiniMax-M2.7-UD-Q6_K-00003-of-00005.gguf",
+        "b": 49183552384,
+        "gib": 45.806
+      },
+      {
+        "p": "UD-Q6_K/MiniMax-M2.7-UD-Q6_K-00004-of-00005.gguf",
+        "b": 49186710528,
+        "gib": 45.809
+      },
+      {
+        "p": "UD-Q6_K/MiniMax-M2.7-UD-Q6_K-00005-of-00005.gguf",
+        "b": 40147430912,
+        "gib": 37.39
+      },
+      {
+        "p": "UD-Q6_K_XL/MiniMax-M2.7-UD-Q6_K_XL-00001-of-00006.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q6_K_XL/MiniMax-M2.7-UD-Q6_K_XL-00002-of-00006.gguf",
+        "b": 49049951008,
+        "gib": 45.681
+      },
+      {
+        "p": "UD-Q6_K_XL/MiniMax-M2.7-UD-Q6_K_XL-00003-of-00006.gguf",
+        "b": 49728887808,
+        "gib": 46.314
+      },
+      {
+        "p": "UD-Q6_K_XL/MiniMax-M2.7-UD-Q6_K_XL-00004-of-00006.gguf",
+        "b": 49728887808,
+        "gib": 46.314
+      },
+      {
+        "p": "UD-Q6_K_XL/MiniMax-M2.7-UD-Q6_K_XL-00005-of-00006.gguf",
+        "b": 49728887808,
+        "gib": 46.314
+      },
+      {
+        "p": "UD-Q6_K_XL/MiniMax-M2.7-UD-Q6_K_XL-00006-of-00006.gguf",
+        "b": 9200590816,
+        "gib": 8.569
+      },
+      {
+        "p": "UD-Q8_K_XL/MiniMax-M2.7-UD-Q8_K_XL-00001-of-00006.gguf",
+        "b": 8237824,
+        "gib": 0.008
+      },
+      {
+        "p": "UD-Q8_K_XL/MiniMax-M2.7-UD-Q8_K_XL-00002-of-00006.gguf",
+        "b": 49440697536,
+        "gib": 46.045
+      },
+      {
+        "p": "UD-Q8_K_XL/MiniMax-M2.7-UD-Q8_K_XL-00003-of-00006.gguf",
+        "b": 49421282656,
+        "gib": 46.027
+      },
+      {
+        "p": "UD-Q8_K_XL/MiniMax-M2.7-UD-Q8_K_XL-00004-of-00006.gguf",
+        "b": 49374447520,
+        "gib": 45.984
+      },
+      {
+        "p": "UD-Q8_K_XL/MiniMax-M2.7-UD-Q8_K_XL-00005-of-00006.gguf",
+        "b": 49418124544,
+        "gib": 46.024
+      },
+      {
+        "p": "UD-Q8_K_XL/MiniMax-M2.7-UD-Q8_K_XL-00006-of-00006.gguf",
+        "b": 48912756832,
+        "gib": 45.554
+      }
+    ],
+    "cfg": {
+      "model_type": "minimax_m2",
+      "layers": 62,
+      "hidden": 3072,
+      "heads": 48,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": 8,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "webmp3/Sakura-MiniMax-H3-Uncensored-GGUF",
+    "downloads": 116453,
+    "likes": 71,
+    "created": "2026-10-13T03:47:39Z",
+    "license": "other",
+    "base_model": "MiniMaxAI/MiniMax-H3",
+    "gguf_arch": null,
+    "gguf_ctx": null,
+    "files": [
+      {
+        "p": "Sakura-MiniMax-H3-TextEncoder-Uncensored-Q4_K_M-14.05GiB.gguf",
+        "b": 15084123104,
+        "gib": 14.048
+      },
+      {
+        "p": "Sakura-MiniMax-H3-TextEncoder-Uncensored-Q5_K_M-17.00GiB.gguf",
+        "b": 18251265184,
+        "gib": 16.998
+      },
+      {
+        "p": "Sakura-MiniMax-H3-TextEncoder-Uncensored-Q6_K-20.13GiB.gguf",
+        "b": 21616356128,
+        "gib": 20.132
+      },
+      {
+        "p": "Sakura-MiniMax-H3-TextEncoder-Uncensored-Q8_0-25.60GiB.gguf",
+        "b": 27492749824,
+        "gib": 25.605
+      }
+    ],
+    "cfg_err": "Response status code does not indicate success: 404 (Not Found)."
+  },
+  {
+    "id": "bartowski/moonshotai_Kimi-Linear-48B-A3B-Instruct-GGUF",
+    "downloads": 57585,
+    "likes": 34,
+    "created": "2026-02-06T20:37:23Z",
+    "license": "mit",
+    "base_model": "moonshotai/Kimi-Linear-48B-A3B-Instruct",
+    "gguf_arch": "kimi-linear",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-IQ1_M.gguf",
+        "b": 10924162720,
+        "gib": 10.174
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-IQ1_S.gguf",
+        "b": 10489931680,
+        "gib": 9.77
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-IQ2_M.gguf",
+        "b": 15792109472,
+        "gib": 14.708
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-IQ2_S.gguf",
+        "b": 13967426464,
+        "gib": 13.008
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-IQ2_XS.gguf",
+        "b": 13897237408,
+        "gib": 12.943
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-IQ2_XXS.gguf",
+        "b": 12129177504,
+        "gib": 11.296
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-IQ3_M.gguf",
+        "b": 22656365984,
+        "gib": 21.1
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-IQ3_XS.gguf",
+        "b": 20439715232,
+        "gib": 19.036
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-IQ3_XXS.gguf",
+        "b": 19651346336,
+        "gib": 18.302
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-IQ4_NL.gguf",
+        "b": 27969510048,
+        "gib": 26.049
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-IQ4_XS.gguf",
+        "b": 26464880288,
+        "gib": 24.647
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q2_K.gguf",
+        "b": 17533148320,
+        "gib": 16.329
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q2_K_L.gguf",
+        "b": 17901788320,
+        "gib": 16.672
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q3_K_L.gguf",
+        "b": 23617811872,
+        "gib": 21.996
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q3_K_M.gguf",
+        "b": 22680802720,
+        "gib": 21.123
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q3_K_S.gguf",
+        "b": 21605092768,
+        "gib": 20.121
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q3_K_XL.gguf",
+        "b": 23948113312,
+        "gib": 22.303
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q4_0.gguf",
+        "b": 28441221792,
+        "gib": 26.488
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q4_1.gguf",
+        "b": 30976574112,
+        "gib": 28.849
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q4_K_L.gguf",
+        "b": 30341225120,
+        "gib": 28.257
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q4_K_M.gguf",
+        "b": 30061058720,
+        "gib": 27.997
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q4_K_S.gguf",
+        "b": 28977060512,
+        "gib": 26.987
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q5_K_L.gguf",
+        "b": 35330454176,
+        "gib": 32.904
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q5_K_M.gguf",
+        "b": 35097473696,
+        "gib": 32.687
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q5_K_S.gguf",
+        "b": 34013471392,
+        "gib": 31.678
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q6_K.gguf",
+        "b": 40460212128,
+        "gib": 37.682
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q6_K_L.gguf",
+        "b": 40643057568,
+        "gib": 37.852
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q8_0/moonshotai_Kimi-Linear-48B-A3B-Instruct-Q8_0-00001-of-00002.gguf",
+        "b": 39761166432,
+        "gib": 37.03
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-Q8_0/moonshotai_Kimi-Linear-48B-A3B-Instruct-Q8_0-00002-of-00002.gguf",
+        "b": 12487220000,
+        "gib": 11.63
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-bf16/moonshotai_Kimi-Linear-48B-A3B-Instruct-bf16-00001-of-00003.gguf",
+        "b": 39388323616,
+        "gib": 36.683
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-bf16/moonshotai_Kimi-Linear-48B-A3B-Instruct-bf16-00002-of-00003.gguf",
+        "b": 39665281664,
+        "gib": 36.941
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-bf16/moonshotai_Kimi-Linear-48B-A3B-Instruct-bf16-00003-of-00003.gguf",
+        "b": 19231788288,
+        "gib": 17.911
+      },
+      {
+        "p": "moonshotai_Kimi-Linear-48B-A3B-Instruct-imatrix.gguf",
+        "b": 153240320,
+        "gib": 0.143
+      }
+    ],
+    "cfg": {
+      "model_type": "kimi_linear",
+      "layers": 27,
+      "hidden": 2304,
+      "heads": 32,
+      "kv_heads": 32,
+      "head_dim": 72,
+      "n_routed_experts": null,
+      "num_experts": 256,
+      "experts_per_tok": null,
+      "moe_inter": 1024,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "mradermacher/Kimi-VL-A3B-Instruct-GGUF",
+    "downloads": 31381,
+    "likes": 11,
+    "created": "2025-08-31T17:41:39Z",
+    "license": "mit",
+    "base_model": "moonshotai/Kimi-VL-A3B-Instruct",
+    "gguf_arch": "deepseek2",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": "Kimi-VL-A3B-Instruct.IQ4_XS.gguf",
+        "b": 8820448800,
+        "gib": 8.215
+      },
+      {
+        "p": "Kimi-VL-A3B-Instruct.Q2_K.gguf",
+        "b": 6582289952,
+        "gib": 6.13
+      },
+      {
+        "p": "Kimi-VL-A3B-Instruct.Q3_K_L.gguf",
+        "b": 8623006240,
+        "gib": 8.031
+      },
+      {
+        "p": "Kimi-VL-A3B-Instruct.Q3_K_M.gguf",
+        "b": 8290214432,
+        "gib": 7.721
+      },
+      {
+        "p": "Kimi-VL-A3B-Instruct.Q3_K_S.gguf",
+        "b": 7649526304,
+        "gib": 7.124
+      },
+      {
+        "p": "Kimi-VL-A3B-Instruct.Q4_K_M.gguf",
+        "b": 10540748320,
+        "gib": 9.817
+      },
+      {
+        "p": "Kimi-VL-A3B-Instruct.Q4_K_S.gguf",
+        "b": 9713880608,
+        "gib": 9.047
+      },
+      {
+        "p": "Kimi-VL-A3B-Instruct.Q5_K_M.gguf",
+        "b": 12041768480,
+        "gib": 11.215
+      },
+      {
+        "p": "Kimi-VL-A3B-Instruct.Q5_K_S.gguf",
+        "b": 11337453088,
+        "gib": 10.559
+      },
+      {
+        "p": "Kimi-VL-A3B-Instruct.Q6_K.gguf",
+        "b": 14279399968,
+        "gib": 13.299
+      },
+      {
+        "p": "Kimi-VL-A3B-Instruct.Q8_0.gguf",
+        "b": 16974941728,
+        "gib": 15.809
+      },
+      {
+        "p": "Kimi-VL-A3B-Instruct.mmproj-Q8_0.gguf",
+        "b": 618098816,
+        "gib": 0.576
+      },
+      {
+        "p": "Kimi-VL-A3B-Instruct.mmproj-f16.gguf",
+        "b": 905371904,
+        "gib": 0.843
+      }
+    ],
+    "cfg": {
+      "model_type": "kimi_vl",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "mradermacher/Qwen3.5-9B-Kimi-k3-Distilled-GGUF",
+    "downloads": 990764,
+    "likes": 24,
+    "created": "2026-09-16T13:10:13Z",
+    "license": "apache-2.0",
+    "base_model": "khazarai/Qwen3.5-9B-Kimi-k3-Distilled",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.IQ4_XS.gguf",
+        "b": 5357876096,
+        "gib": 4.99
+      },
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.Q2_K.gguf",
+        "b": 3914969984,
+        "gib": 3.646
+      },
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.Q3_K_L.gguf",
+        "b": 5048513408,
+        "gib": 4.702
+      },
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.Q3_K_M.gguf",
+        "b": 4737610624,
+        "gib": 4.412
+      },
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.Q3_K_S.gguf",
+        "b": 4364022656,
+        "gib": 4.064
+      },
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.Q4_K_M.gguf",
+        "b": 5780091776,
+        "gib": 5.383
+      },
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.Q4_K_S.gguf",
+        "b": 5488554880,
+        "gib": 5.112
+      },
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.Q5_K_M.gguf",
+        "b": 6642545536,
+        "gib": 6.186
+      },
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.Q5_K_S.gguf",
+        "b": 6472643456,
+        "gib": 6.028
+      },
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.Q6_K.gguf",
+        "b": 7558902656,
+        "gib": 7.04
+      },
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.Q8_0.gguf",
+        "b": 9786061696,
+        "gib": 9.114
+      },
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.f16.gguf",
+        "b": 18407322496,
+        "gib": 17.143
+      },
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.mmproj-Q8_0.gguf",
+        "b": 624230144,
+        "gib": 0.581
+      },
+      {
+        "p": "Qwen3.5-9B-Kimi-k3-Distilled.mmproj-f16.gguf",
+        "b": 918166400,
+        "gib": 0.855
+      }
+    ],
+    "cfg": {
+      "model_type": "qwen3_5",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "unsloth/Kimi-K3-GGUF",
+    "downloads": 172023,
+    "likes": 403,
+    "created": "2026-07-27T17:24:30Z",
+    "license": "other",
+    "base_model": "moonshotai/Kimi-K3",
+    "gguf_arch": "kimi-k3",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00001-of-00015.gguf",
+        "b": 6934144,
+        "gib": 0.006
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00002-of-00015.gguf",
+        "b": 48284490176,
+        "gib": 44.968
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00003-of-00015.gguf",
+        "b": 49314306624,
+        "gib": 45.928
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00004-of-00015.gguf",
+        "b": 49372224480,
+        "gib": 45.981
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00005-of-00015.gguf",
+        "b": 48384572352,
+        "gib": 45.062
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00006-of-00015.gguf",
+        "b": 49372224480,
+        "gib": 45.981
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00007-of-00015.gguf",
+        "b": 49994559904,
+        "gib": 46.561
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00008-of-00015.gguf",
+        "b": 49857848480,
+        "gib": 46.434
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00009-of-00015.gguf",
+        "b": 48365900224,
+        "gib": 45.044
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00010-of-00015.gguf",
+        "b": 49286304192,
+        "gib": 45.901
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00011-of-00015.gguf",
+        "b": 49372224480,
+        "gib": 45.981
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00012-of-00015.gguf",
+        "b": 49332978816,
+        "gib": 45.945
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00013-of-00015.gguf",
+        "b": 48570117056,
+        "gib": 45.234
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00014-of-00015.gguf",
+        "b": 47848961952,
+        "gib": 44.563
+      },
+      {
+        "p": "UD-IQ1_M/Kimi-K3-UD-IQ1_M-00015-of-00015.gguf",
+        "b": 11508365088,
+        "gib": 10.718
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00001-of-00014.gguf",
+        "b": 6934144,
+        "gib": 0.006
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00002-of-00014.gguf",
+        "b": 47094999008,
+        "gib": 43.861
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00003-of-00014.gguf",
+        "b": 49220694048,
+        "gib": 45.84
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00004-of-00014.gguf",
+        "b": 48208733792,
+        "gib": 44.898
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00005-of-00014.gguf",
+        "b": 48276643808,
+        "gib": 44.961
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00006-of-00014.gguf",
+        "b": 48006508320,
+        "gib": 44.71
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00007-of-00014.gguf",
+        "b": 48208733792,
+        "gib": 44.898
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00008-of-00014.gguf",
+        "b": 50742894560,
+        "gib": 47.258
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00009-of-00014.gguf",
+        "b": 51608874592,
+        "gib": 48.065
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00010-of-00014.gguf",
+        "b": 49441859168,
+        "gib": 46.046
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00011-of-00014.gguf",
+        "b": 51976019936,
+        "gib": 48.406
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00012-of-00014.gguf",
+        "b": 48526061152,
+        "gib": 45.193
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00013-of-00014.gguf",
+        "b": 48728286656,
+        "gib": 45.382
+      },
+      {
+        "p": "UD-IQ1_S/Kimi-K3-UD-IQ1_S-00014-of-00014.gguf",
+        "b": 3993680640,
+        "gib": 3.719
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00001-of-00016.gguf",
+        "b": 6934144,
+        "gib": 0.006
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00002-of-00016.gguf",
+        "b": 48075715040,
+        "gib": 44.774
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00003-of-00016.gguf",
+        "b": 49830236512,
+        "gib": 46.408
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00004-of-00016.gguf",
+        "b": 48292113216,
+        "gib": 44.976
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00005-of-00016.gguf",
+        "b": 49104523200,
+        "gib": 45.732
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00006-of-00016.gguf",
+        "b": 47922150336,
+        "gib": 44.631
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00007-of-00016.gguf",
+        "b": 48333819840,
+        "gib": 45.014
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00008-of-00016.gguf",
+        "b": 48292113216,
+        "gib": 44.976
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00009-of-00016.gguf",
+        "b": 48129122560,
+        "gib": 44.824
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00010-of-00016.gguf",
+        "b": 49514113632,
+        "gib": 46.114
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00011-of-00016.gguf",
+        "b": 48129122560,
+        "gib": 44.824
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00012-of-00016.gguf",
+        "b": 48419740160,
+        "gib": 45.094
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00013-of-00016.gguf",
+        "b": 49463557056,
+        "gib": 46.067
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00014-of-00016.gguf",
+        "b": 49825796544,
+        "gib": 46.404
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00015-of-00016.gguf",
+        "b": 48157125088,
+        "gib": 44.85
+      },
+      {
+        "p": "UD-IQ2_XXS/Kimi-K3-UD-IQ2_XXS-00016-of-00016.gguf",
+        "b": 29571590560,
+        "gib": 27.541
+      },
+      {
+        "p": "UD-Q1_0/Kimi-K3-UD-Q1_0-00001-of-00011.gguf",
+        "b": 6934176,
+        "gib": 0.006
+      },
+      {
+        "p": "UD-Q1_0/Kimi-K3-UD-Q1_0-00002-of-00011.gguf",
+        "b": 49451648256,
+        "gib": 46.055
+      },
+      {
+        "p": "UD-Q1_0/Kimi-K3-UD-Q1_0-00003-of-00011.gguf",
+        "b": 49915144704,
+        "gib": 46.487
+      },
+      {
+        "p": "UD-Q1_0/Kimi-K3-UD-Q1_0-00004-of-00011.gguf",
+        "b": 48718816992,
+        "gib": 45.373
+      },
+      {
+        "p": "UD-Q1_0/Kimi-K3-UD-Q1_0-00005-of-00011.gguf",
+        "b": 48704075008,
+        "gib": 45.359
+      },
+      {
+        "p": "UD-Q1_0/Kimi-K3-UD-Q1_0-00006-of-00011.gguf",
+        "b": 48812431168,
+        "gib": 45.46
+      },
+      {
+        "p": "UD-Q1_0/Kimi-K3-UD-Q1_0-00007-of-00011.gguf",
+        "b": 49955195808,
+        "gib": 46.524
+      },
+      {
+        "p": "UD-Q1_0/Kimi-K3-UD-Q1_0-00008-of-00011.gguf",
+        "b": 48678765856,
+        "gib": 45.336
+      },
+      {
+        "p": "UD-Q1_0/Kimi-K3-UD-Q1_0-00009-of-00011.gguf",
+        "b": 48831701952,
+        "gib": 45.478
+      },
+      {
+        "p": "UD-Q1_0/Kimi-K3-UD-Q1_0-00010-of-00011.gguf",
+        "b": 48684804256,
+        "gib": 45.341
+      },
+      {
+        "p": "UD-Q1_0/Kimi-K3-UD-Q1_0-00011-of-00011.gguf",
+        "b": 24609938144,
+        "gib": 22.92
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00001-of-00019.gguf",
+        "b": 6934144,
+        "gib": 0.006
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00002-of-00019.gguf",
+        "b": 49949612160,
+        "gib": 46.519
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00003-of-00019.gguf",
+        "b": 48978554752,
+        "gib": 45.615
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00004-of-00019.gguf",
+        "b": 49824551744,
+        "gib": 46.403
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00005-of-00019.gguf",
+        "b": 49393005856,
+        "gib": 46.001
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00006-of-00019.gguf",
+        "b": 47742644320,
+        "gib": 44.464
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00007-of-00019.gguf",
+        "b": 49744198080,
+        "gib": 46.328
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00008-of-00019.gguf",
+        "b": 47870271264,
+        "gib": 44.583
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00009-of-00019.gguf",
+        "b": 48999332128,
+        "gib": 45.634
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00010-of-00019.gguf",
+        "b": 49165754528,
+        "gib": 45.789
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00011-of-00019.gguf",
+        "b": 49843822496,
+        "gib": 46.421
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00012-of-00019.gguf",
+        "b": 48999332128,
+        "gib": 45.634
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00013-of-00019.gguf",
+        "b": 49997009440,
+        "gib": 46.563
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00014-of-00019.gguf",
+        "b": 49012567584,
+        "gib": 45.647
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00015-of-00019.gguf",
+        "b": 49924176160,
+        "gib": 46.496
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00016-of-00019.gguf",
+        "b": 49165754528,
+        "gib": 45.789
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00017-of-00019.gguf",
+        "b": 49843822496,
+        "gib": 46.421
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00018-of-00019.gguf",
+        "b": 48999332128,
+        "gib": 45.634
+      },
+      {
+        "p": "UD-Q2_K_XL/Kimi-K3-UD-Q2_K_XL-00019-of-00019.gguf",
+        "b": 23817182976,
+        "gib": 22.181
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00001-of-00032.gguf",
+        "b": 6934144,
+        "gib": 0.006
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00002-of-00032.gguf",
+        "b": 47478326816,
+        "gib": 44.218
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00003-of-00032.gguf",
+        "b": 49151700032,
+        "gib": 45.776
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00004-of-00032.gguf",
+        "b": 49024073088,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00005-of-00032.gguf",
+        "b": 49024073152,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00006-of-00032.gguf",
+        "b": 49123697600,
+        "gib": 45.75
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00007-of-00032.gguf",
+        "b": 49151700096,
+        "gib": 45.776
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00008-of-00032.gguf",
+        "b": 49024073184,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00009-of-00032.gguf",
+        "b": 49024073184,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00010-of-00032.gguf",
+        "b": 49123697600,
+        "gib": 45.75
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00011-of-00032.gguf",
+        "b": 49151700096,
+        "gib": 45.776
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00012-of-00032.gguf",
+        "b": 49024073184,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00013-of-00032.gguf",
+        "b": 49024073184,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00014-of-00032.gguf",
+        "b": 49123697600,
+        "gib": 45.75
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00015-of-00032.gguf",
+        "b": 49151700096,
+        "gib": 45.776
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00016-of-00032.gguf",
+        "b": 49024073184,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00017-of-00032.gguf",
+        "b": 49024073184,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00018-of-00032.gguf",
+        "b": 49123697600,
+        "gib": 45.75
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00019-of-00032.gguf",
+        "b": 49151700096,
+        "gib": 45.776
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00020-of-00032.gguf",
+        "b": 49024073184,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00021-of-00032.gguf",
+        "b": 49024073184,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00022-of-00032.gguf",
+        "b": 49123697600,
+        "gib": 45.75
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00023-of-00032.gguf",
+        "b": 49151700096,
+        "gib": 45.776
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00024-of-00032.gguf",
+        "b": 49024073184,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00025-of-00032.gguf",
+        "b": 49024073184,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00026-of-00032.gguf",
+        "b": 49123697600,
+        "gib": 45.75
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00027-of-00032.gguf",
+        "b": 49151700096,
+        "gib": 45.776
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00028-of-00032.gguf",
+        "b": 49024073184,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00029-of-00032.gguf",
+        "b": 49024073184,
+        "gib": 45.657
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00030-of-00032.gguf",
+        "b": 49123697600,
+        "gib": 45.75
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00031-of-00032.gguf",
+        "b": 49151700096,
+        "gib": 45.776
+      },
+      {
+        "p": "UD-Q4_K_XL/Kimi-K3-UD-Q4_K_XL-00032-of-00032.gguf",
+        "b": 37766913792,
+        "gib": 35.173
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00001-of-00034.gguf",
+        "b": 46835693536,
+        "gib": 43.619
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00002-of-00034.gguf",
+        "b": 45344738656,
+        "gib": 42.231
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00003-of-00034.gguf",
+        "b": 45344738656,
+        "gib": 42.231
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00004-of-00034.gguf",
+        "b": 49944848960,
+        "gib": 46.515
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00005-of-00034.gguf",
+        "b": 45128189504,
+        "gib": 42.029
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00006-of-00034.gguf",
+        "b": 45344738752,
+        "gib": 42.231
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00007-of-00034.gguf",
+        "b": 45344738752,
+        "gib": 42.231
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00008-of-00034.gguf",
+        "b": 49944848992,
+        "gib": 46.515
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00009-of-00034.gguf",
+        "b": 45128189504,
+        "gib": 42.029
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00010-of-00034.gguf",
+        "b": 45344738752,
+        "gib": 42.231
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00011-of-00034.gguf",
+        "b": 45768143456,
+        "gib": 42.625
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00012-of-00034.gguf",
+        "b": 49880484416,
+        "gib": 46.455
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00013-of-00034.gguf",
+        "b": 44769149344,
+        "gib": 41.695
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00014-of-00034.gguf",
+        "b": 45768143456,
+        "gib": 42.625
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00015-of-00034.gguf",
+        "b": 45344738752,
+        "gib": 42.231
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00016-of-00034.gguf",
+        "b": 49880484416,
+        "gib": 46.455
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00017-of-00034.gguf",
+        "b": 45192554080,
+        "gib": 42.089
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00018-of-00034.gguf",
+        "b": 45344738752,
+        "gib": 42.231
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00019-of-00034.gguf",
+        "b": 45344738752,
+        "gib": 42.231
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00020-of-00034.gguf",
+        "b": 49944848992,
+        "gib": 46.515
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00021-of-00034.gguf",
+        "b": 45128189504,
+        "gib": 42.029
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00022-of-00034.gguf",
+        "b": 45344738752,
+        "gib": 42.231
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00023-of-00034.gguf",
+        "b": 45344738752,
+        "gib": 42.231
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00024-of-00034.gguf",
+        "b": 49944848992,
+        "gib": 46.515
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00025-of-00034.gguf",
+        "b": 45128189504,
+        "gib": 42.029
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00026-of-00034.gguf",
+        "b": 45344738752,
+        "gib": 42.231
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00027-of-00034.gguf",
+        "b": 45768143456,
+        "gib": 42.625
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00028-of-00034.gguf",
+        "b": 49880484416,
+        "gib": 46.455
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00029-of-00034.gguf",
+        "b": 44769149344,
+        "gib": 41.695
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00030-of-00034.gguf",
+        "b": 45768143456,
+        "gib": 42.625
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00031-of-00034.gguf",
+        "b": 45344738752,
+        "gib": 42.231
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00032-of-00034.gguf",
+        "b": 49880484416,
+        "gib": 46.455
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00033-of-00034.gguf",
+        "b": 45192554080,
+        "gib": 42.089
+      },
+      {
+        "p": "UD-Q8_K_XL/Kimi-K3-UD-Q8_K_XL-00034-of-00034.gguf",
+        "b": 27375253728,
+        "gib": 25.495
+      },
+      {
+        "p": "UD-TQ1_0/Kimi-K3-UD-TQ1_0-00001-of-00012.gguf",
+        "b": 6934176,
+        "gib": 0.006
+      },
+      {
+        "p": "UD-TQ1_0/Kimi-K3-UD-TQ1_0-00002-of-00012.gguf",
+        "b": 49728525568,
+        "gib": 46.313
+      },
+      {
+        "p": "UD-TQ1_0/Kimi-K3-UD-TQ1_0-00003-of-00012.gguf",
+        "b": 49497214208,
+        "gib": 46.098
+      },
+      {
+        "p": "UD-TQ1_0/Kimi-K3-UD-TQ1_0-00004-of-00012.gguf",
+        "b": 49369587296,
+        "gib": 45.979
+      },
+      {
+        "p": "UD-TQ1_0/Kimi-K3-UD-TQ1_0-00005-of-00012.gguf",
+        "b": 49397589824,
+        "gib": 46.005
+      },
+      {
+        "p": "UD-TQ1_0/Kimi-K3-UD-TQ1_0-00006-of-00012.gguf",
+        "b": 49497214240,
+        "gib": 46.098
+      },
+      {
+        "p": "UD-TQ1_0/Kimi-K3-UD-TQ1_0-00007-of-00012.gguf",
+        "b": 49497214240,
+        "gib": 46.098
+      },
+      {
+        "p": "UD-TQ1_0/Kimi-K3-UD-TQ1_0-00008-of-00012.gguf",
+        "b": 49369587296,
+        "gib": 45.979
+      },
+      {
+        "p": "UD-TQ1_0/Kimi-K3-UD-TQ1_0-00009-of-00012.gguf",
+        "b": 49397589824,
+        "gib": 46.005
+      },
+      {
+        "p": "UD-TQ1_0/Kimi-K3-UD-TQ1_0-00010-of-00012.gguf",
+        "b": 49497214240,
+        "gib": 46.098
+      },
+      {
+        "p": "UD-TQ1_0/Kimi-K3-UD-TQ1_0-00011-of-00012.gguf",
+        "b": 49497214240,
+        "gib": 46.098
+      },
+      {
+        "p": "UD-TQ1_0/Kimi-K3-UD-TQ1_0-00012-of-00012.gguf",
+        "b": 14156396800,
+        "gib": 13.184
+      },
+      {
+        "p": "UD-TQ2_0/Kimi-K3-UD-TQ2_0-00001-of-00013.gguf",
+        "b": 6934176,
+        "gib": 0.006
+      },
+      {
+        "p": "UD-TQ2_0/Kimi-K3-UD-TQ2_0-00002-of-00013.gguf",
+        "b": 49469193824,
+        "gib": 46.072
+      },
+      {
+        "p": "UD-TQ2_0/Kimi-K3-UD-TQ2_0-00003-of-00013.gguf",
+        "b": 49939837536,
+        "gib": 46.51
+      },
+      {
+        "p": "UD-TQ2_0/Kimi-K3-UD-TQ2_0-00004-of-00013.gguf",
+        "b": 49465810176,
+        "gib": 46.069
+      },
+      {
+        "p": "UD-TQ2_0/Kimi-K3-UD-TQ2_0-00005-of-00013.gguf",
+        "b": 49546163840,
+        "gib": 46.143
+      },
+      {
+        "p": "UD-TQ2_0/Kimi-K3-UD-TQ2_0-00006-of-00013.gguf",
+        "b": 49939837568,
+        "gib": 46.51
+      },
+      {
+        "p": "UD-TQ2_0/Kimi-K3-UD-TQ2_0-00007-of-00013.gguf",
+        "b": 49465810176,
+        "gib": 46.069
+      },
+      {
+        "p": "UD-TQ2_0/Kimi-K3-UD-TQ2_0-00008-of-00013.gguf",
+        "b": 49546163840,
+        "gib": 46.143
+      },
+      {
+        "p": "UD-TQ2_0/Kimi-K3-UD-TQ2_0-00009-of-00013.gguf",
+        "b": 49812210624,
+        "gib": 46.391
+      },
+      {
+        "p": "UD-TQ2_0/Kimi-K3-UD-TQ2_0-00010-of-00013.gguf",
+        "b": 49465810176,
+        "gib": 46.069
+      },
+      {
+        "p": "UD-TQ2_0/Kimi-K3-UD-TQ2_0-00011-of-00013.gguf",
+        "b": 49546163840,
+        "gib": 46.143
+      },
+      {
+        "p": "UD-TQ2_0/Kimi-K3-UD-TQ2_0-00012-of-00013.gguf",
+        "b": 49712586208,
+        "gib": 46.298
+      },
+      {
+        "p": "UD-TQ2_0/Kimi-K3-UD-TQ2_0-00013-of-00013.gguf",
+        "b": 5538585504,
+        "gib": 5.158
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 904449056,
+        "gib": 0.842
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 903244832,
+        "gib": 0.841
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 1789447200,
+        "gib": 1.667
+      }
+    ],
+    "cfg": {
+      "model_type": "kimi_k3",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "stepfun-ai/Step-3.7-Flash-GGUF",
+    "downloads": 23543,
+    "likes": 170,
+    "created": "2026-05-28T11:34:17Z",
+    "license": "apache-2.0",
+    "base_model": "stepfun-ai/Step-3.7-Flash",
+    "gguf_arch": "step35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "BF16/Step3.7-flash-bf16-00001-of-00009.gguf",
+        "b": 44661465152,
+        "gib": 41.594
+      },
+      {
+        "p": "BF16/Step3.7-flash-bf16-00002-of-00009.gguf",
+        "b": 46506622944,
+        "gib": 43.313
+      },
+      {
+        "p": "BF16/Step3.7-flash-bf16-00003-of-00009.gguf",
+        "b": 46439251968,
+        "gib": 43.25
+      },
+      {
+        "p": "BF16/Step3.7-flash-bf16-00004-of-00009.gguf",
+        "b": 46506622976,
+        "gib": 43.313
+      },
+      {
+        "p": "BF16/Step3.7-flash-bf16-00005-of-00009.gguf",
+        "b": 46506622976,
+        "gib": 43.313
+      },
+      {
+        "p": "BF16/Step3.7-flash-bf16-00006-of-00009.gguf",
+        "b": 46506622976,
+        "gib": 43.313
+      },
+      {
+        "p": "BF16/Step3.7-flash-bf16-00007-of-00009.gguf",
+        "b": 46439251968,
+        "gib": 43.25
+      },
+      {
+        "p": "BF16/Step3.7-flash-bf16-00008-of-00009.gguf",
+        "b": 46506622976,
+        "gib": 43.313
+      },
+      {
+        "p": "BF16/Step3.7-flash-bf16-00009-of-00009.gguf",
+        "b": 23944339840,
+        "gib": 22.3
+      },
+      {
+        "p": "IQ3_XXS/Step-3.7-flash-IQ3_XXS-00001-of-00002.gguf",
+        "b": 46645813024,
+        "gib": 43.442
+      },
+      {
+        "p": "IQ3_XXS/Step-3.7-flash-IQ3_XXS-00002-of-00002.gguf",
+        "b": 29112867936,
+        "gib": 27.113
+      },
+      {
+        "p": "IQ4_XS/Step-3.7-flash-IQ4_XS-00001-of-00003.gguf",
+        "b": 46483327296,
+        "gib": 43.291
+      },
+      {
+        "p": "IQ4_XS/Step-3.7-flash-IQ4_XS-00002-of-00003.gguf",
+        "b": 46999941600,
+        "gib": 43.772
+      },
+      {
+        "p": "IQ4_XS/Step-3.7-flash-IQ4_XS-00003-of-00003.gguf",
+        "b": 11510293728,
+        "gib": 10.72
+      },
+      {
+        "p": "Q3_K_L/Step-3.7-flash-Q3_K_L-00001-of-00003.gguf",
+        "b": 46544161344,
+        "gib": 43.348
+      },
+      {
+        "p": "Q3_K_L/Step-3.7-flash-Q3_K_L-00002-of-00003.gguf",
+        "b": 46401560832,
+        "gib": 43.215
+      },
+      {
+        "p": "Q3_K_L/Step-3.7-flash-Q3_K_L-00003-of-00003.gguf",
+        "b": 9558706368,
+        "gib": 8.902
+      },
+      {
+        "p": "Q3_K_M/Step-3.7-flash-Q3_K_M-00001-of-00003.gguf",
+        "b": 46768409504,
+        "gib": 43.556
+      },
+      {
+        "p": "Q3_K_M/Step-3.7-flash-Q3_K_M-00002-of-00003.gguf",
+        "b": 46381975392,
+        "gib": 43.197
+      },
+      {
+        "p": "Q3_K_M/Step-3.7-flash-Q3_K_M-00003-of-00003.gguf",
+        "b": 651059456,
+        "gib": 0.606
+      },
+      {
+        "p": "Q4_K_S/Step-3.7-flash-Q4_K_S-00001-of-00003.gguf",
+        "b": 46946540672,
+        "gib": 43.722
+      },
+      {
+        "p": "Q4_K_S/Step-3.7-flash-Q4_K_S-00002-of-00003.gguf",
+        "b": 46289593504,
+        "gib": 43.111
+      },
+      {
+        "p": "Q4_K_S/Step-3.7-flash-Q4_K_S-00003-of-00003.gguf",
+        "b": 18262953696,
+        "gib": 17.009
+      },
+      {
+        "p": "Q8_0/Step-3.7-flash-Q8_0-00001-of-00005.gguf",
+        "b": 46446888192,
+        "gib": 43.257
+      },
+      {
+        "p": "Q8_0/Step-3.7-flash-Q8_0-00002-of-00005.gguf",
+        "b": 46094750560,
+        "gib": 42.929
+      },
+      {
+        "p": "Q8_0/Step-3.7-flash-Q8_0-00003-of-00005.gguf",
+        "b": 46099485664,
+        "gib": 42.933
+      },
+      {
+        "p": "Q8_0/Step-3.7-flash-Q8_0-00004-of-00005.gguf",
+        "b": 46175264256,
+        "gib": 43.004
+      },
+      {
+        "p": "Q8_0/Step-3.7-flash-Q8_0-00005-of-00005.gguf",
+        "b": 24601482592,
+        "gib": 22.912
+      },
+      {
+        "p": "Step-3.7.imatrix.gguf",
+        "b": 465998112,
+        "gib": 0.434
+      },
+      {
+        "p": "Step3.7-flash-mtp-BF16.gguf",
+        "b": 6973549696,
+        "gib": 6.495
+      },
+      {
+        "p": "Step3.7-flash-mtp-Q8_0.gguf",
+        "b": 3707276416,
+        "gib": 3.453
+      },
+      {
+        "p": "mmproj-step3.7-flash-f16.gguf",
+        "b": 3972828768,
+        "gib": 3.7
+      }
+    ],
+    "cfg": {
+      "model_type": "step3p7",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "bartowski/stepfun-ai_Step-3.5-Flash-GGUF",
+    "downloads": 53360,
+    "likes": 43,
+    "created": "2026-02-07T00:23:11Z",
+    "license": "apache-2.0",
+    "base_model": "stepfun-ai/Step-3.5-Flash",
+    "gguf_arch": "step35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ1_M.gguf",
+        "b": 43127491808,
+        "gib": 40.166
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ1_S.gguf",
+        "b": 41301534944,
+        "gib": 38.465
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ2_M/stepfun-ai_Step-3.5-Flash-IQ2_M-00001-of-00002.gguf",
+        "b": 39763678752,
+        "gib": 37.033
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ2_M/stepfun-ai_Step-3.5-Flash-IQ2_M-00002-of-00002.gguf",
+        "b": 23186064288,
+        "gib": 21.594
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ2_S/stepfun-ai_Step-3.5-Flash-IQ2_S-00001-of-00002.gguf",
+        "b": 39751427040,
+        "gib": 37.021
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ2_S/stepfun-ai_Step-3.5-Flash-IQ2_S-00002-of-00002.gguf",
+        "b": 15761999328,
+        "gib": 14.68
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ2_XS/stepfun-ai_Step-3.5-Flash-IQ2_XS-00001-of-00002.gguf",
+        "b": 39884248288,
+        "gib": 37.145
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ2_XS/stepfun-ai_Step-3.5-Flash-IQ2_XS-00002-of-00002.gguf",
+        "b": 15303550144,
+        "gib": 14.253
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ2_XXS.gguf",
+        "b": 48034597088,
+        "gib": 44.736
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ3_M/stepfun-ai_Step-3.5-Flash-IQ3_M-00001-of-00003.gguf",
+        "b": 39943235424,
+        "gib": 37.2
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ3_M/stepfun-ai_Step-3.5-Flash-IQ3_M-00002-of-00003.gguf",
+        "b": 39998169504,
+        "gib": 37.251
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ3_M/stepfun-ai_Step-3.5-Flash-IQ3_M-00003-of-00003.gguf",
+        "b": 10226821408,
+        "gib": 9.524
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ3_XS/stepfun-ai_Step-3.5-Flash-IQ3_XS-00001-of-00003.gguf",
+        "b": 39573891296,
+        "gib": 36.856
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ3_XS/stepfun-ai_Step-3.5-Flash-IQ3_XS-00002-of-00003.gguf",
+        "b": 39487047360,
+        "gib": 36.775
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ3_XS/stepfun-ai_Step-3.5-Flash-IQ3_XS-00003-of-00003.gguf",
+        "b": 1967866528,
+        "gib": 1.833
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ3_XXS/stepfun-ai_Step-3.5-Flash-IQ3_XXS-00001-of-00002.gguf",
+        "b": 39560125696,
+        "gib": 36.843
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ3_XXS/stepfun-ai_Step-3.5-Flash-IQ3_XXS-00002-of-00002.gguf",
+        "b": 38630546624,
+        "gib": 35.978
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ4_NL/stepfun-ai_Step-3.5-Flash-IQ4_NL-00001-of-00003.gguf",
+        "b": 39767569824,
+        "gib": 37.036
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ4_NL/stepfun-ai_Step-3.5-Flash-IQ4_NL-00002-of-00003.gguf",
+        "b": 39436902176,
+        "gib": 36.728
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ4_NL/stepfun-ai_Step-3.5-Flash-IQ4_NL-00003-of-00003.gguf",
+        "b": 32437483904,
+        "gib": 30.21
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ4_XS/stepfun-ai_Step-3.5-Flash-IQ4_XS-00001-of-00003.gguf",
+        "b": 39311548736,
+        "gib": 36.612
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ4_XS/stepfun-ai_Step-3.5-Flash-IQ4_XS-00002-of-00003.gguf",
+        "b": 39778225088,
+        "gib": 37.046
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-IQ4_XS/stepfun-ai_Step-3.5-Flash-IQ4_XS-00003-of-00003.gguf",
+        "b": 26501968160,
+        "gib": 24.682
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q2_K/stepfun-ai_Step-3.5-Flash-Q2_K-00001-of-00002.gguf",
+        "b": 39987114880,
+        "gib": 37.241
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q2_K/stepfun-ai_Step-3.5-Flash-Q2_K-00002-of-00002.gguf",
+        "b": 29566554688,
+        "gib": 27.536
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q2_K_L/stepfun-ai_Step-3.5-Flash-Q2_K_L-00001-of-00002.gguf",
+        "b": 39999694848,
+        "gib": 37.253
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q2_K_L/stepfun-ai_Step-3.5-Flash-Q2_K_L-00002-of-00002.gguf",
+        "b": 30069558720,
+        "gib": 28.004
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q3_K_L/stepfun-ai_Step-3.5-Flash-Q3_K_L-00001-of-00003.gguf",
+        "b": 39421429440,
+        "gib": 36.714
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q3_K_L/stepfun-ai_Step-3.5-Flash-Q3_K_L-00002-of-00003.gguf",
+        "b": 39903034720,
+        "gib": 37.163
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q3_K_L/stepfun-ai_Step-3.5-Flash-Q3_K_L-00003-of-00003.gguf",
+        "b": 14367862304,
+        "gib": 13.381
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q3_K_M/stepfun-ai_Step-3.5-Flash-Q3_K_M-00001-of-00003.gguf",
+        "b": 39978755936,
+        "gib": 37.233
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q3_K_M/stepfun-ai_Step-3.5-Flash-Q3_K_M-00002-of-00003.gguf",
+        "b": 39177494880,
+        "gib": 36.487
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q3_K_M/stepfun-ai_Step-3.5-Flash-Q3_K_M-00003-of-00003.gguf",
+        "b": 11076168032,
+        "gib": 10.315
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q3_K_S/stepfun-ai_Step-3.5-Flash-Q3_K_S-00001-of-00003.gguf",
+        "b": 39502907296,
+        "gib": 36.79
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q3_K_S/stepfun-ai_Step-3.5-Flash-Q3_K_S-00002-of-00003.gguf",
+        "b": 39734928256,
+        "gib": 37.006
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q3_K_S/stepfun-ai_Step-3.5-Flash-Q3_K_S-00003-of-00003.gguf",
+        "b": 6727206688,
+        "gib": 6.265
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q3_K_XL/stepfun-ai_Step-3.5-Flash-Q3_K_XL-00001-of-00003.gguf",
+        "b": 39883392704,
+        "gib": 37.144
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q3_K_XL/stepfun-ai_Step-3.5-Flash-Q3_K_XL-00002-of-00003.gguf",
+        "b": 39903034720,
+        "gib": 37.163
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q3_K_XL/stepfun-ai_Step-3.5-Flash-Q3_K_XL-00003-of-00003.gguf",
+        "b": 14367862304,
+        "gib": 13.381
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_0/stepfun-ai_Step-3.5-Flash-Q4_0-00001-of-00003.gguf",
+        "b": 39574418592,
+        "gib": 36.857
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_0/stepfun-ai_Step-3.5-Flash-Q4_0-00002-of-00003.gguf",
+        "b": 39834574624,
+        "gib": 37.099
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_0/stepfun-ai_Step-3.5-Flash-Q4_0-00003-of-00003.gguf",
+        "b": 33983167104,
+        "gib": 31.649
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_1/stepfun-ai_Step-3.5-Flash-Q4_1-00001-of-00004.gguf",
+        "b": 39171327840,
+        "gib": 36.481
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_1/stepfun-ai_Step-3.5-Flash-Q4_1-00002-of-00004.gguf",
+        "b": 39794730816,
+        "gib": 37.062
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_1/stepfun-ai_Step-3.5-Flash-Q4_1-00003-of-00004.gguf",
+        "b": 39871721824,
+        "gib": 37.133
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_1/stepfun-ai_Step-3.5-Flash-Q4_1-00004-of-00004.gguf",
+        "b": 4805119680,
+        "gib": 4.475
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_K_L/stepfun-ai_Step-3.5-Flash-Q4_K_L-00001-of-00004.gguf",
+        "b": 39840126944,
+        "gib": 37.104
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_K_L/stepfun-ai_Step-3.5-Flash-Q4_K_L-00002-of-00004.gguf",
+        "b": 39273558880,
+        "gib": 36.576
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_K_L/stepfun-ai_Step-3.5-Flash-Q4_K_L-00003-of-00004.gguf",
+        "b": 39501541728,
+        "gib": 36.789
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_K_L/stepfun-ai_Step-3.5-Flash-Q4_K_L-00004-of-00004.gguf",
+        "b": 1714569728,
+        "gib": 1.597
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_K_M/stepfun-ai_Step-3.5-Flash-Q4_K_M-00001-of-00004.gguf",
+        "b": 39448283104,
+        "gib": 36.739
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_K_M/stepfun-ai_Step-3.5-Flash-Q4_K_M-00002-of-00004.gguf",
+        "b": 39273558880,
+        "gib": 36.576
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_K_M/stepfun-ai_Step-3.5-Flash-Q4_K_M-00003-of-00004.gguf",
+        "b": 39501541728,
+        "gib": 36.789
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_K_M/stepfun-ai_Step-3.5-Flash-Q4_K_M-00004-of-00004.gguf",
+        "b": 1714569728,
+        "gib": 1.597
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_K_S/stepfun-ai_Step-3.5-Flash-Q4_K_S-00001-of-00003.gguf",
+        "b": 39589950464,
+        "gib": 36.871
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_K_S/stepfun-ai_Step-3.5-Flash-Q4_K_S-00002-of-00003.gguf",
+        "b": 39488574464,
+        "gib": 36.777
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q4_K_S/stepfun-ai_Step-3.5-Flash-Q4_K_S-00003-of-00003.gguf",
+        "b": 36564141632,
+        "gib": 34.053
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q5_K_L/stepfun-ai_Step-3.5-Flash-Q5_K_L-00001-of-00004.gguf",
+        "b": 39435755136,
+        "gib": 36.727
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q5_K_L/stepfun-ai_Step-3.5-Flash-Q5_K_L-00002-of-00004.gguf",
+        "b": 39285553408,
+        "gib": 36.588
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q5_K_L/stepfun-ai_Step-3.5-Flash-Q5_K_L-00003-of-00004.gguf",
+        "b": 39285553408,
+        "gib": 36.588
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q5_K_L/stepfun-ai_Step-3.5-Flash-Q5_K_L-00004-of-00004.gguf",
+        "b": 22527643200,
+        "gib": 20.981
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q5_K_M/stepfun-ai_Step-3.5-Flash-Q5_K_M-00001-of-00004.gguf",
+        "b": 39109906048,
+        "gib": 36.424
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q5_K_M/stepfun-ai_Step-3.5-Flash-Q5_K_M-00002-of-00004.gguf",
+        "b": 39285553408,
+        "gib": 36.588
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q5_K_M/stepfun-ai_Step-3.5-Flash-Q5_K_M-00003-of-00004.gguf",
+        "b": 39285553408,
+        "gib": 36.588
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q5_K_M/stepfun-ai_Step-3.5-Flash-Q5_K_M-00004-of-00004.gguf",
+        "b": 22527643200,
+        "gib": 20.981
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q5_K_S/stepfun-ai_Step-3.5-Flash-Q5_K_S-00001-of-00004.gguf",
+        "b": 39833131680,
+        "gib": 37.097
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q5_K_S/stepfun-ai_Step-3.5-Flash-Q5_K_S-00002-of-00004.gguf",
+        "b": 39493081472,
+        "gib": 36.781
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q5_K_S/stepfun-ai_Step-3.5-Flash-Q5_K_S-00003-of-00004.gguf",
+        "b": 39500356096,
+        "gib": 36.788
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q5_K_S/stepfun-ai_Step-3.5-Flash-Q5_K_S-00004-of-00004.gguf",
+        "b": 17060110464,
+        "gib": 15.888
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q6_K/stepfun-ai_Step-3.5-Flash-Q6_K-00001-of-00005.gguf",
+        "b": 39746349376,
+        "gib": 37.017
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q6_K/stepfun-ai_Step-3.5-Flash-Q6_K-00002-of-00005.gguf",
+        "b": 39470460960,
+        "gib": 36.76
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q6_K/stepfun-ai_Step-3.5-Flash-Q6_K-00003-of-00005.gguf",
+        "b": 39447563424,
+        "gib": 36.738
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q6_K/stepfun-ai_Step-3.5-Flash-Q6_K-00004-of-00005.gguf",
+        "b": 39533642400,
+        "gib": 36.819
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q6_K/stepfun-ai_Step-3.5-Flash-Q6_K-00005-of-00005.gguf",
+        "b": 3737338528,
+        "gib": 3.481
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q8_0/stepfun-ai_Step-3.5-Flash-Q8_0-00001-of-00006.gguf",
+        "b": 39805766560,
+        "gib": 37.072
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q8_0/stepfun-ai_Step-3.5-Flash-Q8_0-00002-of-00006.gguf",
+        "b": 39534143008,
+        "gib": 36.819
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q8_0/stepfun-ai_Step-3.5-Flash-Q8_0-00003-of-00006.gguf",
+        "b": 39534143008,
+        "gib": 36.819
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q8_0/stepfun-ai_Step-3.5-Flash-Q8_0-00004-of-00006.gguf",
+        "b": 39534143008,
+        "gib": 36.819
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q8_0/stepfun-ai_Step-3.5-Flash-Q8_0-00005-of-00006.gguf",
+        "b": 39534143008,
+        "gib": 36.819
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-Q8_0/stepfun-ai_Step-3.5-Flash-Q8_0-00006-of-00006.gguf",
+        "b": 11475532384,
+        "gib": 10.687
+      },
+      {
+        "p": "stepfun-ai_Step-3.5-Flash-imatrix.gguf",
+        "b": 465998080,
+        "gib": 0.434
+      }
+    ],
+    "cfg": {
+      "model_type": "step3p5",
+      "layers": 45,
+      "hidden": 4096,
+      "heads": 64,
+      "kv_heads": null,
+      "head_dim": 128,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": 1280,
+      "sliding_window": 512
+    }
+  },
+  {
+    "id": "internlm/internlm3-8b-instruct-gguf",
+    "downloads": 9436,
+    "likes": 28,
+    "created": "2025-01-14T11:30:49Z",
+    "license": "apache-2.0",
+    "base_model": "internlm/internlm3-8b-instruct",
+    "gguf_arch": "llama",
+    "gguf_ctx": 32768,
+    "files": [
+      {
+        "p": "internlm3-8b-instruct-q2_k.gguf",
+        "b": 3450641600,
+        "gib": 3.214
+      },
+      {
+        "p": "internlm3-8b-instruct-q3_k_m.gguf",
+        "b": 4390280384,
+        "gib": 4.089
+      },
+      {
+        "p": "internlm3-8b-instruct-q4_0.gguf",
+        "b": 5092613312,
+        "gib": 4.743
+      },
+      {
+        "p": "internlm3-8b-instruct-q4_k_m.gguf",
+        "b": 5358623936,
+        "gib": 4.991
+      },
+      {
+        "p": "internlm3-8b-instruct-q5_0.gguf",
+        "b": 6127295680,
+        "gib": 5.706
+      },
+      {
+        "p": "internlm3-8b-instruct-q5_k_m.gguf",
+        "b": 6264331456,
+        "gib": 5.834
+      },
+      {
+        "p": "internlm3-8b-instruct-q6_k.gguf",
+        "b": 7226645696,
+        "gib": 6.73
+      },
+      {
+        "p": "internlm3-8b-instruct-q8_0.gguf",
+        "b": 9358826688,
+        "gib": 8.716
+      },
+      {
+        "p": "internlm3-8b-instruct.gguf",
+        "b": 17612430528,
+        "gib": 16.403
+      }
+    ],
+    "cfg": {
+      "model_type": "internlm3",
+      "layers": 48,
+      "hidden": 4096,
+      "heads": 32,
+      "kv_heads": 2,
+      "head_dim": 128,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "ggml-org/GLM-4.6V-GGUF",
+    "downloads": 50817,
+    "likes": 7,
+    "created": "2025-12-16T10:52:32Z",
+    "license": "",
+    "base_model": "zai-org/GLM-4.6V",
+    "gguf_arch": "glm4moe",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": "GLM-4.6V-Q4_K_M.gguf",
+        "b": 70448211840,
+        "gib": 65.61
+      },
+      {
+        "p": "GLM-4.6V-Q8_0-00001-of-00003.gguf",
+        "b": 39838052448,
+        "gib": 37.102
+      },
+      {
+        "p": "GLM-4.6V-Q8_0-00002-of-00003.gguf",
+        "b": 39831102144,
+        "gib": 37.096
+      },
+      {
+        "p": "GLM-4.6V-Q8_0-00003-of-00003.gguf",
+        "b": 33943098912,
+        "gib": 31.612
+      },
+      {
+        "p": "mmproj-GLM-4.6V-Q8_0.gguf",
+        "b": 944125568,
+        "gib": 0.879
+      }
+    ],
+    "cfg": {
+      "model_type": "glm4v_moe",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  },
+  {
+    "id": "ggml-org/GLM-OCR-GGUF",
+    "downloads": 75773,
+    "likes": 127,
+    "created": "2026-02-17T00:04:10Z",
+    "license": "",
+    "base_model": "zai-org/GLM-OCR",
+    "gguf_arch": "glm4",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": "GLM-OCR-Q8_0.gguf",
+        "b": 950433408,
+        "gib": 0.885
+      },
+      {
+        "p": "GLM-OCR-f16.gguf",
+        "b": 1785771648,
+        "gib": 1.663
+      },
+      {
+        "p": "mmproj-GLM-OCR-Q8_0.gguf",
+        "b": 484403648,
+        "gib": 0.451
+      }
+    ],
+    "cfg": {
+      "model_type": "glm_ocr",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "n_routed_experts": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "moe_inter": null,
+      "sliding_window": null
+    }
+  }
+]

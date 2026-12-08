@@ -1,0 +1,474 @@
+# AGENT_NOTES.md — Cipher Platform
+
+Read this first, every turn, before any tool call in this project.
+
+## What this project is
+Cipher Platform: Nomad's own equivalent of MiniMax Code, running his own models locally.
+Project root: E:\cipher-platform. Separate product from Covert Coder — never merge them.
+
+**Architecture, owner's decision 2026-12-07: Cipher Platform ships INSIDE Nomad OS.** Nomad OS is a
+complete operating system (not an app) inspired by Parrot OS and Hack The Box, for video game
+development, software engineering and cybersecurity operations. Cipher is software inside it, packed
+with its own runtime engine and local models. The OS is what gets built; this repository is the engine
+room. **Two tabs only — 01 LOCAL and 02 CLOUD.** Chat and work are the same tab; talk / plan / build are
+composer modes, never tabs. The Parrot-style terminal aesthetic covers the whole app face.
+
+## The active lane
+**The whole-platform goal.** The owner has asked for a goal covering the entire Cipher Platform —
+UI, tools, MCP servers, models, abilities, runtime engine, harness, orchestrator — and will set it
+and walk away. Work continues until every done-condition is met.
+
+The model-lineup lane that was active on 2026-12-07 produced `research/LINEUP_2026-12-07.md`
+(first lineup, partly approved) and `research/SESSION_RECORD_2026-12-07.md`. That session ended
+`aborted / user-stop` with the revised lineup still **pending**. Do not re-derive what it recorded.
+
+## Research index — read before researching anything
+| file | covers |
+|---|---|
+| `research/SESSION_RECORD_2026-12-07.md` | machine budget, runtime facts from source, architectures in llama.dll, what is on disk, licences, open work |
+| `research/LINEUP_2026-12-07.md` | the first lineup, partly approved |
+| `research/q01` … `research/q15` | fifteen answered engineering questions, each with a threat matrix and provenance labels |
+| `research/PLATFORM_RESEARCH_ROUND1_20261207.md` | harness effects, verification leverage, context management, constrained decoding, serving engines, platform architecture, MCP scale |
+| `research/PLATFORM_RESEARCH_ROUND2_20261207.md` | memory, cloud routing, evaluation, sandboxing, multimodal, orchestration |
+| `research/PLATFORM_RESEARCH_ROUND3_20261207.md` | context engine, harness and Covert offloading, role orchestration, pre-execution scaffolding, SOP-as-instructions, skills governance, metacognition, speculative decoding, KV cache |
+| `research/PLATFORM_RESEARCH_ROUND4_20261207.md` | the Agent Workstation: environment engineering, agent-computer interface, tool-surface size, verification layer, reasoning sub-agents, artifact-level learning, browser trust, LSP and DAP, RAM cost |
+| `research/PLATFORM_RESEARCH_ROUND5_20261207.md` | UI and interaction design: terminal-as-exemplar, command surface, trajectory reading, consequence-oriented approval, confirmation cadence, latency as a design variable, alert fatigue, verdict-not-confidence, provable trust claims, accessibility |
+| `research/PLATFORM_RESEARCH_ROUND6_20261207.md` | settings surface and the four clocks, inference controls, reasoning-depth rule, the ten MiniMax Code conversation affordances, Rewind, approval scope |
+| `research/PLATFORM_RESEARCH_ROUND7_20261207.md` | cloud-tab economics: the three endpoints priced from public pages, cache-read at 1/16 of input, and what public price cannot decide |
+| `research/PLATFORM_RESEARCH_ROUND8_20261207.md` | **WITHDRAWN — premise rejected by the owner. Do not act on it.** |
+| `research/PLATFORM_RESEARCH_ROUND9_20261207.md` | installability, packaging and updates |
+| `research/PLATFORM_RESEARCH_ROUND10_20261207.md` | local small-model throughput: the benchmark inversion at real depth, the flag dependency order, quantisation as a file-size lever, prefill |
+| `research/PLATFORM_RESEARCH_ROUND11_20261207.md` | the always-on local voice assistant: hot-word engines, the four-stage pipeline, the authority problem |
+| `research/PLATFORM_RESEARCH_ROUND12_20261208.md` | the voice pipeline's engineering — speech-to-text, text-to-speech, the stage budget and its levers — and the daemon contract: approval transport, live model switch, test double, service abstraction |
+| `research/CLOUD_ENDPOINT_REGISTRY_20261208.md` | the three cloud endpoints, verified; supersedes the 2026-12-07 registry |
+| `contracts/cloud-endpoints.json` and `contracts/cloud-endpoints.md` | the machine-readable endpoint contract and the key drop-in instructions |
+| `research/PLATFORM_RESEARCH_ROUND13_20261208.md` | the three limits the harness states about itself: egress beyond one process, user-space path boundaries, idempotency versus exactly-once |
+| `research/PLATFORM_RESEARCH_ROUND14_20261208.md` | MiniMax Code itself: two-stage compaction, Advisor, Steer/Queue, Side Chat, Compact, Fork, the reasoning ladder's two hidden costs, model pairing, Goal, permissions |
+| `research/HARNESS_INSPECTION_20261208.md` | the harness inspection and verdict: 174 of 174 contract tests, what is solid, what is weak, three corrections |
+
+**Two findings that must not be re-derived.** (1) The certified engine is pinned to llama.cpp
+**b11946**; multimodal through `libmtmd` needs **b11960+**, so the vision/audio gap is a library
+version, not a missing capability. (2) The engine's architecture gate admits only
+`lfm3 | lfm2 | qwen2 | qwen35 | gemma4`; every other family needs both a gate widening and a
+byte-exact renderer, because `llama_chat_apply_template` does not evaluate Jinja and silently falls
+back to ChatML.
+
+**Round 3 findings that must not be re-derived either.** (3) Self-rated confidence carries no
+information about correctness — AUC 0.488–0.543, mean 0.512, across nine open-weight models from 1B
+to 9B — so no router, gate, retry policy or escalation rule may be built on it; use the scorer, the
+tests and the receipts instead. (4) Very small models frequently fail to retrieve or select the correct
+skill, so the harness routes tools and skills and the model never chooses. (5) Retrieved instructions
+beat retrieved passages (MedQA +10.6 points against +3.9) and few-shot examples taken from a stronger
+teacher *lower* accuracy, so the SOP corpus is instruction-shaped: background knowledge, procedure and
+common mistakes. (6) 26.1% of community-contributed skills contain vulnerabilities, so skill
+provenance must gate capability through a four-tier model.
+
+**Round 4 findings that must not be re-derived either.** (7) The interface over the machine must be
+shaped for the model, not for a human — a purpose-built agent-computer interface beats the Linux
+shell (SWE-agent, arXiv 2405.15793). (8) A workstation is a **large machine behind a small tool
+surface**: one unnecessary related tool took six models from 98.2% to 63.5% on questions they could
+answer unaided, and a single code-execution surface tied a rich tool set on pass rate at lower cost.
+(9) Compiler, tests, LSP diagnostics and debugger are **gates the controller enforces**, not tools the
+model uses; only verification outcomes write memory; an agent halts by declining rather than by
+exhaustion (VReAct, arXiv 2609.31937). (10) Discussion-based multi-agent orchestration does not hold for
+small models — independent generation plus selection does (SLM-MUX, ICLR 2026) — and planning degraded
+performance once verification was present. (11) The browser needs contextual least privilege between
+the DOM and the context, with labels that can only decrease in privilege (Prismata, arXiv 2607.08147).
+
+**The Agent Workstation, in one sentence:** the environment supplies facts and verdicts; the model
+supplies judgement.
+
+**Open, and it is the first measurement to run:** what the workstation actually costs in RAM on this
+machine. Every figure in round 4 section 9 comes from someone else's hardware (about 1 GB pyright, about
+2.5 GB tsserver, 245 to 740 MB headless Chromium). On a 16 GB box where spilled layers are the scarce
+resource, this decides how much of the workstation fits at all.
+
+**Round 5 findings that must not be re-derived either.** (12) An approval prompt that shows only the
+next step is a cumulative authorization failure; the fix is four principles — restate intent, bind to the
+exact action, compose the cumulative consequence, keep every claim checkable — with artifact lineage
+supplying the evidence (arXiv 2611.28454). (13) The face shows **verdicts, never confidence**: round 3
+measured self-rated confidence at AUC 0.488–0.543, and MARC separately forbids conflating capability
+with confidence or displaying a band without its target. (14) **Declining is a first-class outcome**,
+rendered as a completed result with reason and receipt, never as an error (VReAct; MARC's ABSTAIN
+action). (15) Steering from the interface is a real lever on small models — up to 34pp of task-completion
+gain from automated drift prevention across a 0.8B–9B ladder (AgentGUI, preliminary). (16) Alert fatigue
+is learned disregard of the display: rank the timeline, keep absence as its own state, and remove any
+panel that cannot change anything.
+
+**Round 6 findings that must not be re-derived either.** (17) **Every setting carries a clock** —
+load-time, session-start, per-turn, or never — and the clock is shown next to the control. A control
+that costs a model reload says so before it is touched. (18) **Reasoning level is session-start only**,
+shown next to the model because the two together are the cache key; there is no "think harder" control
+anywhere, and per-turn depth variation happens through a steering line that costs nothing. MiniMax
+Code's own documentation states this as a rule: prefix cache binds to Model + Reasoning Level, and
+switching mid-thread forces a full recompute of the history — which on this box is Q2's full prefill.
+(19) **Sampling is exposed per-turn and every value goes in the receipt; greedy is forced on scored
+probes, never offered.** (20) **Rewind is the missing affordance**: conversation and files rewind
+together, each affected file is listed Restore / Delete / Skip, and **conflicts are skipped, never
+overwritten**. (21) **Approval scope narrows**: each allow covers one call, and manual approval stays for
+delete, overwrite, upload and outbound messaging.
+
+**Round 10 findings that must not be re-derived either.** (22) **A short benchmark inverts its own
+conclusion at real length** — measured by one builder on one card: CUDA +20% on a short prompt and 45%
+slower at 64K tokens, speculative decoding +25% and −12%, n-gram lookup +400% and −34%, a draft model
++29% and −43%. No throughput claim is accepted without the context depth it was measured at. (23) The
+flag order is a **dependency chain, not a checklist**: size the model, then GPU layers, then MoE offload,
+then context, then KV type, then speculative decoding, then multi-GPU — and a rebuild can move speed as
+much as a flag. (24) Decode on this card is **bandwidth-bound, so it is a file-size problem**: the resident
+12B at Q4_K_M measured 4.94 tok/s through 192 GB/s. Drop model size before going below 4 bits; i-quants do
+more arithmetic per weight and can be smaller and slower on Pascal, which is still unresolved and still
+wants a measurement.
+
+**Round 11 findings that must not be re-derived either.** (25) The hot word exists so the expensive stages
+are not always running, it runs locally, and the resident model must never be the thing that is always
+listening. (26) **Voice adds seconds, not milliseconds** — one build report measured ~3.4 s of
+speech-to-text on a Pi and said the wake word took longer than everything else combined, costing a week
+more than estimated. (27) **"Listen" is a new capability class** and is not in the approval matrix; an
+always-on detector is visible and stoppable or it does not ship.
+
+**Round 12 findings that must not be re-derived either.** (28) Audio cannot reach the model on the
+certified engine — multimodal input needs b11960+ and the engine is pinned at b11946 — so speech-to-text
+is **mandatory**, not a preference. (29) The metric for a spoken turn is **final-transcript latency, not
+throughput**; a streaming recognizer beats a faster batch model. (30) On one measured machine Piper was
+**8.7 to 9.3 times faster** than Kokoro-82M and Kokoro ran below real time, so Piper is the default voice
+here and Kokoro needs measured headroom. (31) **Voice mode is its own session** with its own
+model-and-reasoning pair, so finding 18 survives and no per-turn reasoning override exists. (32) **No
+second resident model for voice** — a handoff evicts and reloads, which is slower, not faster. (33) The
+microphone is **gated off while the platform speaks**, or the hot word can fire on Cipher's own voice.
+(34) One always-on process with thin clients; do not build a second one, and the tray is a interface onto
+it. (35) **The approval path is in the wire protocol from day one** — a transport that cannot carry a tool
+decision makes every gated tool hang and auto-deny. (36) A late click must not resolve the wrong prompt;
+that is what `confirm_id` is for. (37) A **daemon-shaped test double is infrastructure** from the first
+client phase, not a later nuisance. (38) A scheduler without an executor is a plan — no scheduling surface
+before one job kind runs end to end. (39) Anything proactive is **cheap-first and intention-gated**: zero
+tokens on a quiet day.
+
+**Standing decision, owner's answer 2026-12-07 — the UI base.** The base is
+`references/ui-benchmark-face.png` (the instrument face) **combined with** the terminal design in
+`references/ui-terminal-chat.png` and slash-command interaction of the kind code apps and environments
+use. The terminal reference contributes the prompt grammar and reading order; **its colours must not be
+copied** — Cipher uses its own palette. He has already answered this; do not ask again.
+
+**Open, and it belongs to the redesign rather than to research:** the face itself. Round 5 produced
+requirements and evidence, not a design.
+
+**Design proposals v1–v5, 2026-12-07 — v5 is the latest.** `design/ui-proposal-v5-20261207.html` and
+`design/ui-proposal-v5-20261207.png`. v1–v4 are superseded and kept, not deleted.
+
+**Stop gate, 2026-12-07 — FAILED, and the work stopped.** The owner authorised one more attempt with
+a gate: stop if the top bar drifts more than 20 per channel. v5 measured **51.44** on the top-bar brand
+and **31.36** on the chips. Cause identified: his brand is a crest image (`/assets/icon-256.png`) that
+I do not have, and I substituted a CSS orb. The shell stylesheet `design-chat-ui.css` is also still
+missing.
+
+**RESOLVED 2026-12-07 — the source was never missing, only misnamed.** The real face is
+`design-20261204\instrument-20261204\cipher-run-instrument-v3.html` in the session workspace: a
+physically modelled instrument (brushed anodised plate with a 3–19% value range, recessed wells with
+machined chamfers, light pipes that spill, a glass-tube pulse, corner screws) set in **Bahnschrift at
+87.5% stretch**. Its own palette is `--cyan:#63d0e6 --violet:#b992ff --red:#ff6b7f --copper:#e58e55
+--plate:#13171b`, with the law **cyan is structure, violet is the living edge, copper asks for the
+operator, red is fault, grey is unknown**. v6 is that file with **only** the THINKING AND EXECUTION
+block replaced by a terminal conversation. Measured drift against the approved image: top bar **2.46**,
+left **3.10**, right **3.25**, footer **2.62**, centre **9.58** — and the centre is the intended change.
+Five earlier rebuilds from the picture measured 17 to 51.
+
+**Never rebuild from a picture again. Edit the source.**
+
+**Scope correction, owner, 2026-12-07 — read this before researching the engine.** The Covert engine is
+**his own engine** (`covert-engine.exe`). The ggml and llama DLLs in `E:\covert-engine-r7` are its
+**backend**, not the engine, and **the backend is not a research subject in this programme.** Round 8
+researched an upgrade path for it on an assumption that was never checked with him; it is marked
+WITHDRAWN and no work depends on it. **Unsloth is also out** — the owner believed it was a runtime
+engine, it is a backend, and he directed it be disregarded. Do not raise either again.
+
+**Round 9, 2026-12-07:** `research/PLATFORM_RESEARCH_ROUND9_20261207.md` — installability, packaging
+and updates: desktop installers not containers, the manifest → download → SHA-256 → atomic-replace
+update cycle, pull-based transport, and a clean-install gate that redirects the user environment to a
+temporary directory and keys its evidence to the artifact hash.
+
+**Applied 2026-12-07 to v6, on the owner's word.** Two tabs only — `01 LOCAL` (active) and `02 CLOUD`,
+replacing the source's 01 CHAT / 02 WORK / 03 CLOUD. And a **COMPOSER** panel at the foot of the centre
+column: the Parrot prompt line, **one mode dropdown** (`MODE BUILD ▾` — clicking it lists PLAN and
+TALK, so the composer stays uncluttered), and in the same box the **MODEL** selector
+(`gemma-4-e4b-it ▾`) and the **REASONING** selector (`high ▾`). The reasoning block carries a
+`READ THE FULL REASONING ▾` affordance. **Open question, not resolved:** the face's own caption says
+"the raw chain of thought is not stored", which contradicts the owner's 2026-12-07 requirement to read
+the model's internal reasoning. Flagged, not silently changed. Drift after the change:
+left **3.11**, right **3.25**, footer **2.62** — the three regions not touched, flat. Top bar moved
+2.46 → **4.17** and centre 9.58 → **9.93**, both of which are the intended edits. **The model and
+reasoning values shown are sample readings, not live.**
+
+**Design proposal v3, 2026-12-07.** `design/ui-proposal-v3-20261207.html` and
+`design/ui-proposal-v3-20261207.png`. v1 and v2 are superseded and kept, not deleted.
+
+**The owner rejected v2.** It flattened the base's palette to grey and changed far more than the
+conversation. **v3's rule is: change only the conversation.** Everything else is rebuilt from
+`references/ui-benchmark-face.png` — the full violet / cyan / amber palette, the coloured panel headers
+and accent bars, the violet italic captions, the `/api/...` hints, the step cards, the bottom-left
+signature block and the footer. Only THINKING AND EXECUTION and the composer are new: a terminal
+conversation whose box lines are **not** one colour (cyan-dim headers, bright cyan elbow and `$`, white
+commands, violet model turns, a purple-tinted reasoning inset, amber tool commands, dim output). Two
+tabs only — 01 LOCAL and 02 CLOUD — and talk / plan / build are composer modes, never tabs.
+
+**Lesson, so it is not repeated:** he asked for one area changed and got the whole face rebuilt. When he
+names a part, change that part and leave the rest byte-for-byte close to the reference.
+Owner's corrections applied: **two tabs only** (01 LOCAL, 02 CLOUD); **talk / plan / build are composer
+modes, never tabs**; the **Parrot terminal skin covers the conversation only** — the transcript and the
+composer — while every other panel stays the instrument design; approved panel names kept
+(MISSION / CURRENT / ACTIVITY / AUTHORITY left; OBJECTIVE, step cards and THINKING AND EXECUTION centre;
+ENGINE PULSE / MODEL IDENTITY / LIVE METRICS / APPROVAL / MEMORY SUBSTRATE right) with a plain-language
+subtitle under each. Its rules: the heartbeat line
+and the dot beside CIPHER are the **only** elements that change colour with model state; selection
+(step, tab, goal) is carried by brightness and geometry, never hue; every panel feeds a decision; the
+approval card composes the cumulative consequence and carries a receipt. **It is a proposal, not an
+approved reference** — `references/` holds the approved ones and was not touched.
+
+**Open, one command, needs his word:** which flags the pinned b11946 build actually exposes. The
+current llama.cpp docs use `--spec-type`; `q05` cites `--lookup-cache-dynamic`. Unresolved until the
+binary's own help output is read.
+
+**Open question, logged 2026-12-07 on the owner's word: which MCP server Cipher mounts first.** An earlier
+session note claimed a decision to make Godot the first adapter, in `src/delegation/`, behind the
+six-registry gate. **The repository has no record of it** — `src/delegation/` does not exist and the word
+Godot appears nowhere in `E:\cipher-platform`. It is therefore NOT a settled decision. Per D03, MCP server
+selection is a platform-mechanism question whose answer belongs with Covert Coder, which is deferred.
+
+Nothing is downloaded. Research first, then plan and choose, then download and verify on his word.
+
+## Cloud endpoints — configured 2026-12-08, verified (revised the same day)
+
+**Two corrections to what follows.** The credential variables are the product's own `CIPHER_CLOUD_*` names,
+not the vendor names first written here — `src/cloud/providers.mjs` reads the product's. And MiniMax stays
+on the **OpenAI-compatible** surface, where thinking arrives as `reasoning_content`; the parameter notes
+below were written for the Anthropic surface and hold in substance, since `temperature` is fixed at 1 and
+`top_p` at 0.95 on both. **Every slot is off by default and needs a spend ceiling before a call; neither
+was changed.**
+
+The owner asked for the three endpoints to be set up so he can drop his keys in. They are configured as
+a contract. **No credential is present on this machine** — all three variables were absent from user,
+machine and process scope when checked — and nothing in the repository holds a key value.
+
+| id | base URL | protocol | credential variable | base URL provenance |
+|---|---|---|---|---|
+| `nvidia` | `https://integrate.api.nvidia.com/v1` | OpenAI Chat Completions | `CIPHER_CLOUD_NVIDIA_KEY` | OFFICIAL |
+| `amd` | `https://api.tokenlab.amd.com/v1` | OpenAI Chat Completions | `CIPHER_CLOUD_AMD_PLAN_KEY` | SECONDARY, corroborated, **not AMD-official** |
+| `minimax` | `https://api.minimax.io/v1` | OpenAI Chat Completions | `CIPHER_CLOUD_MINIMAX_KEY` | OFFICIAL |
+
+**Measured on this machine:** all three are reachable. NVIDIA's model list answers **without a key**
+(HTTP 200, 32 models), AMD and MiniMax return 401 unauthenticated. NVIDIA model discovery therefore works
+before any key exists.
+
+**Facts that constrain the platform, from MiniMax's own documentation:** seven parameters including
+`temperature`, `top_p`, `top_k` and `stop_sequences` are **ignored** on the Anthropic surface, so a receipt
+must record that sampling was not honoured rather than claim a value took effect; `max_tokens` counts
+thinking tokens; M4 and M3.1-Flash always think and `disabled` returns 400; `output_config.effort` is a
+real five-step ladder; `tool_choice` supports only `auto`; and the full `response.content` including
+thinking blocks must be appended in multi-turn tool conversations.
+
+**Two MiniMax key kinds exist and are not interchangeable** — a pay-as-you-go API Key, and an M Plan
+Subscription Key. Which one goes in `MINIMAX_API_KEY` decides what turns are billed against. That is the
+owner's call, not a technical one.
+
+**Still open:** his contracted rates, quotas and rate limits on all three; AMD's base URL against AMD's
+own documentation, which one authenticated call closes; and NVIDIA's free-tier terms, which phase 7's
+entry gate says to re-read.
+
+## The master goal
+
+Written 2026-12-08: `C:\Users\Grey_\OneDrive\Documents\MiniMax\cipher platform\CIPHER_MASTER_GOAL_20261208.md`.
+It carries the pasteable objective, the order of work, the done-conditions per phase, and the calls made
+on his behalf so he can correct individual lines. **Revision 2 was written after the harness inspection.**
+
+## The harness — inspected 2026-12-08
+
+**Verdict: the mechanism is solid, one layer is weak, and it needs adjustments rather than an advance or a
+rebuild.** Full evidence in `research/HARNESS_INSPECTION_20261208.md`.
+
+Measured this session: 17 harness contract test files, **174 tests, 174 pass, 0 fail**, 81.4 seconds, exit
+code 0, working tree clean before and after. `E:\pc-manager` declares no dependencies. The harness is 19
+files and 151,315 B — exactly what the 2026-12-07 note recorded, so that note described this code.
+
+**Solid:** the six registries with validators; the default policy failing closed; approvals bound to
+`pending_id` + `tool_id` + `args_sha256`; the context contract with grants, revocation receipts and
+`UNKNOWN` for an undeclared scope; raw evidence carrying both the requested and the actual model; replay
+with zero model calls; the egress guard; one path policy whose check compares real paths; the scoped write
+path with a checkpoint, one named file and a named test.
+
+**Weak, in order:** the dossier is not wired — **zero** references anywhere in `src`, which I re-checked
+myself — while the role table the harness actually serves from is a static hypothesis table; the producer
+and daemon pin CPU and the environment key cannot express a Vulkan run; there is no `listen` capability
+class; the egress proof covers one process while missions spawn children; exactly-once is process-level; the
+path boundary is user-space; and the orchestrator is one 206 KB live file.
+
+**Three things I told him that were wrong:** D12 is withdrawn, D15 is rescoped, and the credential names in
+the contract I first wrote would have been invisible to his product.
+## Voice and sensors — what actually exists (read 2026-12-08)
+
+**Rounds 11 and 12 were written without reading this code, and are wrong in their premises.**
+
+`src/capabilities/audio.mjs` — push-to-talk, whisper.cpp CLI preferred, ffmpeg DirectShow capture to 16 kHz
+mono, base.en and tiny.en models plus a Silero VAD candidate, audio mode **OFF by default**, cooperative
+cancel, `local_only: true` on every refusal, and `conversation_start()` returning a truthful
+`CONVERSATION_NOT_IMPLEMENTED`.
+
+`src/capabilities/voice.mjs` — Piper neural as the primary offline TTS at `C:/CipherModels/tts/piper`,
+Windows SAPI as the emergency fallback, health probed from disk and never assumed.
+
+`src/voice/loop.mjs` — a voice state machine with `enableAlwaysReady()` ("operator action, never
+automatic"), `disableAlwaysReady()`, `mute()`, `bargeIn()`, and `wake_suspended_for_tts` so Cipher's own
+speaker cannot self-trigger. Its law: **transcript is not intent, and awareness is not authority.**
+
+`src/engine/admission.mjs` — the organs model: brain, vision, audio. "This laptop cannot hold them all at
+once, so organs are lazy-loaded, resource-admitted, and released when idle. Identity, memory and
+authority live above this layer and are NEVER part of an organ." The vision organ is observe-only, with
+per-request Resource Admission enforced inside the CLI.
+
+**The sensor surface is wider than the microphone**, and it is gated on the workstation bus with a
+class: camera with a privacy indicator, screen capture, desktop UIA mutation, ADB device control
+including install and reboot, a browser, and Godot.
+
+**Two defects found while reading it.** (a) `admission.mjs` `tts()` reports `windows-sapi`, while
+`capabilities/voice.mjs` reports Piper neural as primary — the inventory understates the real backend.
+(b) `voice.mjs` plays each utterance by spawning PowerShell `Media.SoundPlayer.PlaySync()`, so every
+spoken sentence costs a process spawn, which is the exact per-sentence cost round 12 flagged for Windows.
+
+## The full suite — measured 2026-12-08, and what it does and does not prove
+
+Run against an **empty scratch `CIPHER_HOME`** so the owner's live state could not be touched:
+
+| result | value |
+|---|---|
+| tests | 924 |
+| pass | 802 |
+| fail | **116** |
+| skipped | 6 |
+| duration | 340 s |
+| exit code | 1 |
+| working tree after | clean |
+| node processes after | 11, the same as the baseline |
+
+**This does not mean 116 defects.** The decisive comparison: the harness contract files passed **174 of
+174** against the real home earlier the same session, and six of them appear in this run's failures —
+`harness-delegation-counterpart`, `harness-local-machine-context`, `harness-local-provider`,
+`harness-review-capabilities`, `harness-tier-exclusion-contract`, `harness-write-binding-contract`. Same
+code, different home. **Resolved 2026-12-08: the failures were caused by this agent, not by the product.**
+
+**The cause.** The verification commands assigned a scratch path to a variable named `$home`. In
+PowerShell `$HOME` is a read-only automatic variable, so the assignment failed and `CIPHER_HOME` was set
+to the operator's profile root. `config.mjs` refuses that path with `CIPHER_HOME_UNSAFE`, so every test
+that imports it threw. That is why the same six harness files failed both in the 161-file run and in an
+isolated 17-file run, and why they pass when the home is set correctly.
+
+**The corrected result.** The same 17 harness files, with `CIPHER_HOME` set to a real scratch directory:
+**174 tests, 174 pass, 0 fail, 21.6 s.**
+
+**The profile root was not polluted by these runs.** Nothing Cipher-shaped at `C:\Users\Grey_` was
+modified in the last three hours. The `state` directory there is dated 2026-12-03, which matches the
+documented 2026-12-03 incident, not today. The home-guard did its job.
+
+**The scratch home never existed.** The first run reported `cipher-verify-home` as created and later
+missing. It was never created, for the same reason.
+
+**What IS established (2026-12-08, read from the test sources):** every `home` variable in the suite is a
+fresh `fs.mkdtempSync` temporary directory, and every `CIPHER_HOME` reference sets it to a scratch path.
+**No test binds to `E:\CipherHome`.** The `fs.rmSync(home, { recursive: true, force: true })` calls in
+`boot-guard`, `browser-egress-contract`, `continuity-route-boundary`, `delegation-local-project-evidence`,
+`harness-pending-execute-route-contract`, `http-credential-hardening`, `http-refusal-contract`,
+`http-same-device-bootstrap` and `execution-trace` therefore target scratch the test itself created.
+**The suite cannot delete the operator's live home.**
+
+**Two verification attempts were blocked by the local safety policy and did not run:** a recursive copy of
+`E:\CipherHome` to a scratch path, and a re-run of the 17 harness files with a changed working directory.
+Neither produced a result, and neither is reported as one.
+
+The named failures cluster into four environmental classes: tests that need the **resident engine** (which
+is not running — the owner stopped it and ports 8788/8799 are not listening), tests that need **real
+CipherHome content**, tests that need a **running daemon or a browser**, and tests that need the **DSH
+external runner**.
+
+**What is still unproven:** how many of the 116 are environmental and how many are real. That needs one
+more run against a home with realistic content. The safe way is to copy `E:\CipherHome` minus `bin` to a
+scratch path and point `CIPHER_HOME` at the copy — realistic content, live state untouched.
+
+Durable log: `C:\Users\Grey_\AppData\Local\Temp\cipher-fullsuite.log`, 299,978 B. The scratch home was
+created by this run and no longer exists; this agent did not delete it.
+
+
+
+
+## Out of scope for this lane — do not do these
+- Runtime and engine work: DLL archaeology, chat-template probing, architecture gates, placement
+  flags, KV-planner analysis. Engine limits are COST LINES in the lineup, never research tasks.
+- Starting or stopping any engine process without his explicit instruction in that turn.
+- Re-deriving a finding that already exists in research/ or SESSION_RECORD_2026-12-07.md.
+- Downloading anything.
+
+## Standing decisions — do not re-open without a new instruction
+D01 the own runtime advances; cutover on a named benchmark (D07)
+D02 Harness Sync
+D03 plan before building
+D09 a blocker is a work item until proven otherwise
+D10 the runtime is his; engine limits are cost lines, never research tasks
+
+## Pre-flight check
+Before any tool call, state in one line which deliverable it serves.
+If it serves none, do not run it.
+
+## Hard operating rules — non-negotiable (the Developer's Way, made enforceable)
+
+These are not guidance. Breaking one is a defect in the work, not a style choice.
+
+**R1 — Verify first.** No claim about a file, a process, a count or a state without a tool result from
+THIS session that shows it. A compaction summary, a memory note or my own recollection is not a tool
+result.
+
+**R2 — A count is a measured fact.** Never write "every", "all" or "each" about a set I did not
+enumerate in this session. State the count and the exceptions in the same sentence.
+
+**R3 — A provenance label is a claim about what I did.** OPENED means I fetched the page and read the
+text the claim comes from. SEARCH-SNIPPET means I saw only the search result. SECONDARY means someone
+else's summary. Never promote one to another — in a document, or in a summary of a document.
+
+**R4 — Never summarise a document more confidently than the document.** Before summarising a source
+table, count it. The table is the truth; my sentence about the table is a claim about the table.
+
+**R5 — Verify results by looking.** A render is not verified until I have read the image. A process is
+not stopped until I have checked it is gone. A file is not written until I have read it back.
+
+**R6 — Never weaken a check to manufacture success.** If a check fails, report the failure and the
+evidence.
+
+**R7 — When the owner names a part, change that part.** Changing more than the named part is a defect.
+(2026-12-07: he asked for the conversation changed; v2 rebuilt the whole face and was rejected.)
+
+**R8 — No deletion without a named go.** Ambiguous words are not a go.
+
+**R9 — When caught, name the exact claim and the exact evidence.** A general apology is not a
+correction.
+
+### The failure that produced these rules — 2026-12-07
+
+In the round 3, 4 and 5 summaries I wrote "I opened the arXiv abstract for every paper that had an ID"
+and "I opened the primary source for all four papers that had an arXiv ID". The audit against the source
+tables: round 3 had **12** sources with an arXiv ID and I opened **10**; round 4 had **9** and I opened
+**6**; round 5 had **7** and I opened **3**. The documents themselves are correctly labelled and contain
+no overstatement — the lie was in my summaries of them. **Count the table before describing it.**
+
+## Evidence rules
+Label every claim: RESEARCHED / WRITTEN / IMPLEMENTED / TESTED / VERIFIED / OWNER-ACCEPTED /
+BLOCKED, plus NOT VERIFIED, NOT_TESTED, PRELIMINARY, MEASURED.
+A green gate is never visual acceptance.
+Never read, print, log, hash or store a provider key value. Name the variable, never the value.
+
+## Off limits — never touched
+- C:\Users\Grey_\OneDrive\Documents\MiniMax\Cipher program weights\ and its research session
+- E:\Cipher (holds Cipher.vhdx, not opened)
+- E:\CipherHome\state\llama-api-key
+- the token VALUE in %LOCALAPPDATA%\covert-engine\token
+- E:\models\north-mini-code\ weights — metadata only, tensor data never read
+- E: and L: are his working disks: never freeze them, never lecture him about them
+
+## How to work with Nomad
+Push back with evidence. Never agree just to be helpful. Never manage his moods.
+He decides; I do the work and report. No permission questions on engineering choices.
+When a question is needed, use the ask_user panel and WAIT — do not keep working alongside it.

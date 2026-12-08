@@ -1,0 +1,1351 @@
+[
+  {
+    "id": "unsloth/gemma-4-26B-A4B-it-GGUF",
+    "downloads": 5525857,
+    "created": "2026-04-01T14:42:29Z",
+    "license": "apache-2.0",
+    "base_model": "google/gemma-4-26B-A4B-it",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "BF16/gemma-4-26B-A4B-it-BF16-00001-of-00002.gguf",
+        "b": 49923215552,
+        "gib": 46.495
+      },
+      {
+        "p": "BF16/gemma-4-26B-A4B-it-BF16-00002-of-00002.gguf",
+        "b": 581922272,
+        "gib": 0.542
+      },
+      {
+        "p": "MTP/mtp-gemma-4-26B-A4B-it-BF16.gguf",
+        "b": 855228576,
+        "gib": 0.796
+      },
+      {
+        "p": "MTP/mtp-gemma-4-26B-A4B-it-F16.gguf",
+        "b": 855228576,
+        "gib": 0.796
+      },
+      {
+        "p": "MTP/mtp-gemma-4-26B-A4B-it-Q8_0.gguf",
+        "b": 461766816,
+        "gib": 0.43
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-MXFP4_MOE.gguf",
+        "b": 16551048928,
+        "gib": 15.414
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-Q8_0.gguf",
+        "b": 26859861728,
+        "gib": 25.015
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-IQ2_M.gguf",
+        "b": 10014755296,
+        "gib": 9.327
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-IQ2_XXS.gguf",
+        "b": 9922480608,
+        "gib": 9.241
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-IQ3_S.gguf",
+        "b": 11289671136,
+        "gib": 10.514
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-IQ3_XXS.gguf",
+        "b": 11416548832,
+        "gib": 10.632
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-IQ4_NL.gguf",
+        "b": 13613037280,
+        "gib": 12.678
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-IQ4_XS.gguf",
+        "b": 13597177568,
+        "gib": 12.663
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q2_K_XL.gguf",
+        "b": 10546934240,
+        "gib": 9.823
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q3_K_M.gguf",
+        "b": 12728497888,
+        "gib": 11.854
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q3_K_XL.gguf",
+        "b": 12907280096,
+        "gib": 12.021
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+        "b": 16947541728,
+        "gib": 15.784
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q4_K_S.gguf",
+        "b": 16487610080,
+        "gib": 15.355
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
+        "b": 17010980576,
+        "gib": 15.843
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q5_K_M.gguf",
+        "b": 21150365408,
+        "gib": 19.698
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q5_K_S.gguf",
+        "b": 18850707168,
+        "gib": 17.556
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q5_K_XL.gguf",
+        "b": 21217769184,
+        "gib": 19.761
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q6_K.gguf",
+        "b": 23172478688,
+        "gib": 21.581
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q6_K_XL.gguf",
+        "b": 23295391456,
+        "gib": 21.696
+      },
+      {
+        "p": "gemma-4-26B-A4B-it-UD-Q8_K_XL.gguf",
+        "b": 27636232928,
+        "gib": 25.738
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 1194828256,
+        "gib": 1.113
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 1193058784,
+        "gib": 1.111
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 2291200480,
+        "gib": 2.134
+      },
+      {
+        "p": "mtp-gemma-4-26B-A4B-it.gguf",
+        "b": 461766816,
+        "gib": 0.43
+      }
+    ],
+    "smallest_weight_gib": 0.542,
+    "weight_file_count": 22,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 30,
+      "hidden": 2816,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 256,
+      "num_experts": 128,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": 704,
+      "sliding_window": 1024,
+      "full_attn_interval": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "bartowski/TheDrummer_Orion-26B-A4B-v1.1-GGUF",
+    "downloads": 79616,
+    "created": "2026-09-13T18:47:59Z",
+    "license": "",
+    "base_model": "TheDrummer/Orion-26B-A4B-v1.1",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-IQ2_M.gguf",
+        "b": 10900372448,
+        "gib": 10.152
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-IQ2_S.gguf",
+        "b": 10311503200,
+        "gib": 9.603
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-IQ2_XS.gguf",
+        "b": 9895198432,
+        "gib": 9.216
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-IQ3_M.gguf",
+        "b": 14339834848,
+        "gib": 13.355
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-IQ3_XS.gguf",
+        "b": 12835530464,
+        "gib": 11.954
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-IQ3_XXS.gguf",
+        "b": 12611731680,
+        "gib": 11.746
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-IQ4_NL.gguf",
+        "b": 15628841952,
+        "gib": 14.555
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-IQ4_XS.gguf",
+        "b": 14278610784,
+        "gib": 13.298
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q2_K.gguf",
+        "b": 11611603936,
+        "gib": 10.814
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q3_K_L.gguf",
+        "b": 14802988000,
+        "gib": 13.786
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q3_K_M.gguf",
+        "b": 13785116640,
+        "gib": 12.838
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q3_K_S.gguf",
+        "b": 12374810336,
+        "gib": 11.525
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q4_0.gguf",
+        "b": 14759385056,
+        "gib": 13.746
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q4_1.gguf",
+        "b": 16144845792,
+        "gib": 15.036
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q4_K_L.gguf",
+        "b": 18208027616,
+        "gib": 16.958
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q4_K_M.gguf",
+        "b": 17966167008,
+        "gib": 16.732
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q4_K_S.gguf",
+        "b": 16054719712,
+        "gib": 14.952
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q5_K_M.gguf",
+        "b": 20010087392,
+        "gib": 18.636
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q5_K_S.gguf",
+        "b": 18400889824,
+        "gib": 17.137
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q6_K.gguf",
+        "b": 23787041760,
+        "gib": 22.153
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q6_K_L.gguf",
+        "b": 24524518368,
+        "gib": 22.84
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q6_K_S.gguf",
+        "b": 23136162784,
+        "gib": 21.547
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-Q8_0.gguf",
+        "b": 26859860960,
+        "gib": 25.015
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-bf16.gguf",
+        "b": 50505136800,
+        "gib": 47.037
+      },
+      {
+        "p": "TheDrummer_Orion-26B-A4B-v1.1-imatrix.gguf",
+        "b": 56941600,
+        "gib": 0.053
+      },
+      {
+        "p": "mmproj-TheDrummer_Orion-26B-A4B-v1.1-bf16.gguf",
+        "b": 1194827840,
+        "gib": 1.113
+      },
+      {
+        "p": "mmproj-TheDrummer_Orion-26B-A4B-v1.1-f16.gguf",
+        "b": 1193058368,
+        "gib": 1.111
+      }
+    ],
+    "smallest_weight_gib": 0.053,
+    "weight_file_count": 25,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 30,
+      "hidden": 2816,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 256,
+      "num_experts": 128,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": 704,
+      "sliding_window": 1024,
+      "full_attn_interval": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "ornith-ai/Ornith-1.5-9B-GGUF",
+    "downloads": 4904886,
+    "created": "2026-08-19T00:02:44Z",
+    "license": "mit",
+    "base_model": "",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Ornith-1.5-9B-BF16.gguf",
+        "b": 18407321184,
+        "gib": 17.143
+      },
+      {
+        "p": "Ornith-1.5-9B-Q4_K_M.gguf",
+        "b": 5780090816,
+        "gib": 5.383
+      },
+      {
+        "p": "Ornith-1.5-9B-Q5_K_M.gguf",
+        "b": 6642544576,
+        "gib": 6.186
+      },
+      {
+        "p": "Ornith-1.5-9B-Q6_K.gguf",
+        "b": 7558901696,
+        "gib": 7.04
+      },
+      {
+        "p": "Ornith-1.5-9B-Q8_0.gguf",
+        "b": 9786060384,
+        "gib": 9.114
+      },
+      {
+        "p": "mmproj-Ornith-1.5-9B-BF16.gguf",
+        "b": 921704672,
+        "gib": 0.858
+      }
+    ],
+    "smallest_weight_gib": 5.383,
+    "weight_file_count": 5
+  },
+  {
+    "id": "mradermacher/Ornith-1.5-9B-uncensored-GGUF",
+    "downloads": 1858626,
+    "created": "2026-08-20T05:08:43Z",
+    "license": "apache-2.0",
+    "base_model": "junafinity/Ornith-1.5-9B-uncensored",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Ornith-1.5-9B-uncensored.IQ4_XS.gguf",
+        "b": 5227898016,
+        "gib": 4.869
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q2_K.gguf",
+        "b": 3827262624,
+        "gib": 3.564
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q3_K_L.gguf",
+        "b": 4925514912,
+        "gib": 4.587
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q3_K_M.gguf",
+        "b": 4623525024,
+        "gib": 4.306
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q3_K_S.gguf",
+        "b": 4259407008,
+        "gib": 3.967
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q4_K_M.gguf",
+        "b": 5629109408,
+        "gib": 5.243
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q4_K_S.gguf",
+        "b": 5351629984,
+        "gib": 4.984
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q5_K_M.gguf",
+        "b": 6467970208,
+        "gib": 6.024
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q5_K_S.gguf",
+        "b": 6305309856,
+        "gib": 5.872
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q6_K.gguf",
+        "b": 7359259808,
+        "gib": 6.854
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.Q8_0.gguf",
+        "b": 9527501984,
+        "gib": 8.873
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.f16.gguf",
+        "b": 17920697504,
+        "gib": 16.69
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.mmproj-Q8_0.gguf",
+        "b": 624229760,
+        "gib": 0.581
+      },
+      {
+        "p": "Ornith-1.5-9B-uncensored.mmproj-f16.gguf",
+        "b": 918166016,
+        "gib": 0.855
+      }
+    ],
+    "smallest_weight_gib": 3.564,
+    "weight_file_count": 12,
+    "cfg": {
+      "model_type": "qwen3_5",
+      "layers": 32,
+      "hidden": 4096,
+      "heads": 16,
+      "kv_heads": 4,
+      "head_dim": 256,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": 4,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 248320
+    }
+  },
+  {
+    "id": "ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+    "downloads": 3827193,
+    "created": "2026-08-18T06:38:41Z",
+    "license": "mit",
+    "base_model": "",
+    "gguf_arch": "qwen35moe",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Ornith-1.5-35B-BF16.gguf",
+        "b": 71066994400,
+        "gib": 66.186
+      },
+      {
+        "p": "Ornith-1.5-35B-Q4_K_M.gguf",
+        "b": 21713463040,
+        "gib": 20.222
+      },
+      {
+        "p": "Ornith-1.5-35B-Q5_K_M.gguf",
+        "b": 25347532544,
+        "gib": 23.607
+      },
+      {
+        "p": "Ornith-1.5-35B-Q6_K.gguf",
+        "b": 29208731392,
+        "gib": 27.203
+      },
+      {
+        "p": "Ornith-1.5-35B-Q8_0.gguf",
+        "b": 37802149280,
+        "gib": 35.206
+      },
+      {
+        "p": "mmproj-Ornith-1.5-35B-BF16.gguf",
+        "b": 902822240,
+        "gib": 0.841
+      }
+    ],
+    "smallest_weight_gib": 20.222,
+    "weight_file_count": 5
+  },
+  {
+    "id": "prism-ml/Ternary-Bonsai-2-9B-gguf",
+    "downloads": 2334244,
+    "created": "2026-09-23T06:12:31Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen3.5-9B",
+    "gguf_arch": "dflash",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Ternary-Bonsai-2-9B-DFlash2-Q8_0.gguf",
+        "b": 1574233856,
+        "gib": 1.466
+      },
+      {
+        "p": "Ternary-Bonsai-2-9B-PQ2_0-MTP-Q8_0.gguf",
+        "b": 2675410720,
+        "gib": 2.492
+      },
+      {
+        "p": "Ternary-Bonsai-2-9B-PQ2_0.gguf",
+        "b": 2416851840,
+        "gib": 2.251
+      },
+      {
+        "p": "Ternary-Bonsai-2-9B-PTQ1_0.gguf",
+        "b": 1997486976,
+        "gib": 1.86
+      },
+      {
+        "p": "Ternary-Bonsai-2-9B-Q2_0.gguf",
+        "b": 2556640128,
+        "gib": 2.381
+      },
+      {
+        "p": "Ternary-Bonsai-2-9B-mmproj-BF16.gguf",
+        "b": 921704864,
+        "gib": 0.858
+      },
+      {
+        "p": "Ternary-Bonsai-2-9B-mmproj-Q8_0.gguf",
+        "b": 624229664,
+        "gib": 0.581
+      }
+    ],
+    "smallest_weight_gib": 1.466,
+    "weight_file_count": 4,
+    "cfg": {
+      "model_type": "qwen3_5",
+      "layers": 32,
+      "hidden": 4096,
+      "heads": 16,
+      "kv_heads": 4,
+      "head_dim": 256,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": 4,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 248320
+    }
+  },
+  {
+    "id": "prism-ml/Ternary-Bonsai-2-2B-gguf",
+    "downloads": 2205341,
+    "created": "2026-09-23T05:51:42Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen3.5-2B",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Ternary-Bonsai-2-2B-PQ2_0.gguf",
+        "b": 517312992,
+        "gib": 0.482
+      },
+      {
+        "p": "Ternary-Bonsai-2-2B-PTQ1_0.gguf",
+        "b": 429183456,
+        "gib": 0.4
+      },
+      {
+        "p": "Ternary-Bonsai-2-2B-Q2_0.gguf",
+        "b": 546689504,
+        "gib": 0.509
+      },
+      {
+        "p": "Ternary-Bonsai-2-2B-mmproj-BF16.gguf",
+        "b": 671372832,
+        "gib": 0.625
+      },
+      {
+        "p": "Ternary-Bonsai-2-2B-mmproj-Q8_0.gguf",
+        "b": 364664352,
+        "gib": 0.34
+      }
+    ],
+    "smallest_weight_gib": 0.4,
+    "weight_file_count": 3,
+    "cfg": {
+      "model_type": "qwen3_5",
+      "layers": 24,
+      "hidden": 2048,
+      "heads": 8,
+      "kv_heads": 2,
+      "head_dim": 256,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": 4,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 248320
+    }
+  },
+  {
+    "id": "peculiar-ragdoll/Sharp-Spark-X2.5-4B-GGUF",
+    "downloads": 1014173,
+    "created": "2026-09-03T23:54:02Z",
+    "license": "apache-2.0",
+    "base_model": "XHToken/Spark-X2.5-4B",
+    "gguf_arch": "spark2_5",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": "Sharp-Spark-X2.5-4B-Q4_K_XL.gguf",
+        "b": 2677961984,
+        "gib": 2.494
+      },
+      {
+        "p": "Sharp-Spark-X2.5-4B-Q5_K_XL.gguf",
+        "b": 3246363904,
+        "gib": 3.023
+      },
+      {
+        "p": "Sharp-Spark-X2.5-4B-Q6_K_XL.gguf",
+        "b": 3612423424,
+        "gib": 3.364
+      },
+      {
+        "p": "Spark-X2.5-4B-cyber.imatrix.gguf",
+        "b": 3572704,
+        "gib": 0.003
+      }
+    ],
+    "smallest_weight_gib": 0.003,
+    "weight_file_count": 4,
+    "cfg": {
+      "model_type": "spark2_5",
+      "layers": 36,
+      "hidden": 2560,
+      "heads": 16,
+      "kv_heads": 4,
+      "head_dim": 256,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": null,
+      "sliding_window": 512,
+      "full_attn_interval": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 131072
+    }
+  },
+  {
+    "id": "XHToken/Spark-X2.6-4B-GGUF",
+    "downloads": 977470,
+    "created": "2026-10-19T09:49:37Z",
+    "license": "apache-2.0",
+    "base_model": "XHToken/Spark-X2.6-4B",
+    "gguf_arch": "spark2_5",
+    "gguf_ctx": 1048576,
+    "files": [
+      {
+        "p": "Spark-X2.6-4B-Q4_K_M.gguf",
+        "b": 3543441312,
+        "gib": 3.3
+      },
+      {
+        "p": "Spark-X2.6-4B-Q8_0.gguf",
+        "b": 4375021824,
+        "gib": 4.075
+      },
+      {
+        "p": "Spark-X2.6-4B.gguf",
+        "b": 8229921024,
+        "gib": 7.665
+      }
+    ],
+    "smallest_weight_gib": 3.3,
+    "weight_file_count": 3,
+    "cfg": {
+      "model_type": "spark2_5",
+      "layers": 36,
+      "hidden": 2560,
+      "heads": 16,
+      "kv_heads": 4,
+      "head_dim": 256,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": null,
+      "sliding_window": 512,
+      "full_attn_interval": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 131072
+    }
+  },
+  {
+    "id": "handy-computer/parakeet-ultra-gguf",
+    "downloads": 3777319,
+    "created": "2026-10-05T02:49:48Z",
+    "license": "cc-by-4.0",
+    "base_model": "moondream/parakeet-ultra",
+    "gguf_arch": "parakeet",
+    "gguf_ctx": null,
+    "files": [
+      {
+        "p": "parakeet-ultra-F16.gguf",
+        "b": 1256724448,
+        "gib": 1.17
+      },
+      {
+        "p": "parakeet-ultra-F32.gguf",
+        "b": 2509290240,
+        "gib": 2.337
+      },
+      {
+        "p": "parakeet-ultra-Q4_K_M.gguf",
+        "b": 486280096,
+        "gib": 0.453
+      },
+      {
+        "p": "parakeet-ultra-Q5_K_M.gguf",
+        "b": 549800864,
+        "gib": 0.512
+      },
+      {
+        "p": "parakeet-ultra-Q6_K.gguf",
+        "b": 611196832,
+        "gib": 0.569
+      },
+      {
+        "p": "parakeet-ultra-Q8_0.gguf",
+        "b": 740363168,
+        "gib": 0.69
+      }
+    ],
+    "smallest_weight_gib": 0.453,
+    "weight_file_count": 6,
+    "cfg": {
+      "model_type": "parakeet_tdt",
+      "layers": null,
+      "hidden": null,
+      "heads": null,
+      "kv_heads": null,
+      "head_dim": null,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "hybrid": false,
+      "kv_lora_rank": null,
+      "vocab": 8193
+    }
+  },
+  {
+    "id": "handy-computer/parakeet-unified-en-0.6b-gguf",
+    "downloads": 2085956,
+    "created": "2026-05-10T11:26:24Z",
+    "license": "other",
+    "base_model": "nvidia/parakeet-unified-en-0.6b",
+    "gguf_arch": "parakeet",
+    "gguf_ctx": null,
+    "files": [
+      {
+        "p": "parakeet-unified-en-0.6b-F16.gguf",
+        "b": 1239114240,
+        "gib": 1.154
+      },
+      {
+        "p": "parakeet-unified-en-0.6b-F32.gguf",
+        "b": 2473323520,
+        "gib": 2.303
+      },
+      {
+        "p": "parakeet-unified-en-0.6b-Q4_K_M.gguf",
+        "b": 477274496,
+        "gib": 0.444
+      },
+      {
+        "p": "parakeet-unified-en-0.6b-Q5_K_M.gguf",
+        "b": 540795264,
+        "gib": 0.504
+      },
+      {
+        "p": "parakeet-unified-en-0.6b-Q6_K.gguf",
+        "b": 602191232,
+        "gib": 0.561
+      },
+      {
+        "p": "parakeet-unified-en-0.6b-Q8_0.gguf",
+        "b": 731357568,
+        "gib": 0.681
+      }
+    ],
+    "smallest_weight_gib": 0.444,
+    "weight_file_count": 6,
+    "cfg_err": "Response status code does not indicate success: 404 (Not Found)."
+  },
+  {
+    "id": "pnnbao-ump/VieNeu-TTS-v3-Turbo",
+    "downloads": 2443642,
+    "created": "2026-06-05T06:45:01Z",
+    "license": "apache-2.0",
+    "base_model": "",
+    "gguf_arch": "audiocpp",
+    "gguf_ctx": null,
+    "files": [
+      {
+        "p": "gguf/vieneu-v3-turbo-bf16.gguf",
+        "b": 292024704,
+        "gib": 0.272
+      },
+      {
+        "p": "gguf/vieneu-v3-turbo-q8_0.gguf",
+        "b": 187917664,
+        "gib": 0.175
+      }
+    ],
+    "smallest_weight_gib": 0.175,
+    "weight_file_count": 2
+  },
+  {
+    "id": "mixedbread-ai/mxbai-embed-large-v1",
+    "downloads": 1822212,
+    "created": "2024-03-07T15:45:34Z",
+    "license": "apache-2.0",
+    "base_model": "",
+    "gguf_arch": "bert",
+    "gguf_ctx": 512,
+    "files": [
+      {
+        "p": "gguf/mxbai-embed-large-v1-f16.gguf",
+        "b": 669603712,
+        "gib": 0.624
+      }
+    ],
+    "smallest_weight_gib": 0.624,
+    "weight_file_count": 1
+  },
+  {
+    "id": "PaddlePaddle/PaddleOCR-VL-1.6-GGUF",
+    "downloads": 99100,
+    "created": "2026-05-29T09:33:38Z",
+    "license": "apache-2.0",
+    "base_model": "",
+    "gguf_arch": "paddleocr",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": "PaddleOCR-VL-1.6-GGUF-mmproj.gguf",
+        "b": 881770560,
+        "gib": 0.821
+      },
+      {
+        "p": "PaddleOCR-VL-1.6-GGUF.gguf",
+        "b": 935769056,
+        "gib": 0.872
+      }
+    ],
+    "smallest_weight_gib": 0.872,
+    "weight_file_count": 1
+  },
+  {
+    "id": "mradermacher/Orion-9B-Agentic-CodeCore-Merge-i1-GGUF",
+    "downloads": 3125,
+    "created": "2026-09-25T17:00:55Z",
+    "license": "apache-2.0",
+    "base_model": "prithivMLmods/Orion-9B-Agentic-CodeCore-Merge",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-IQ3_M.gguf",
+        "b": 4522784224,
+        "gib": 4.212
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-IQ3_S.gguf",
+        "b": 4475991520,
+        "gib": 4.169
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-IQ4_NL.gguf",
+        "b": 5555664352,
+        "gib": 5.174
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-IQ4_XS.gguf",
+        "b": 5326419424,
+        "gib": 4.961
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-Q2_K.gguf",
+        "b": 3914970592,
+        "gib": 3.646
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-Q3_K_L.gguf",
+        "b": 5048514016,
+        "gib": 4.702
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-Q3_K_M.gguf",
+        "b": 4737611232,
+        "gib": 4.412
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-Q3_K_S.gguf",
+        "b": 4364023264,
+        "gib": 4.064
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-Q4_0.gguf",
+        "b": 5462865376,
+        "gib": 5.088
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-Q4_1.gguf",
+        "b": 5961463264,
+        "gib": 5.552
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-Q4_K_M.gguf",
+        "b": 5780092384,
+        "gib": 5.383
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-Q4_K_S.gguf",
+        "b": 5488555488,
+        "gib": 5.112
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-Q5_K_M.gguf",
+        "b": 6642546144,
+        "gib": 6.186
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-Q5_K_S.gguf",
+        "b": 6472644064,
+        "gib": 6.028
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.i1-Q6_K.gguf",
+        "b": 7558903264,
+        "gib": 7.04
+      },
+      {
+        "p": "Orion-9B-Agentic-CodeCore-Merge.imatrix.gguf",
+        "b": 5150176,
+        "gib": 0.005
+      }
+    ],
+    "smallest_weight_gib": 0.005,
+    "weight_file_count": 16,
+    "cfg": {
+      "model_type": "qwen3_5",
+      "layers": 32,
+      "hidden": 4096,
+      "heads": 16,
+      "kv_heads": 4,
+      "head_dim": 256,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": 4,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 248320
+    }
+  },
+  {
+    "id": "unsloth/gemma-4-12b-it-GGUF",
+    "downloads": 2074913,
+    "created": "2026-05-29T11:25:59Z",
+    "license": "apache-2.0",
+    "base_model": "google/gemma-4-12B-it",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "MTP/mtp-gemma-4-12b-it-BF16.gguf",
+        "b": 861520128,
+        "gib": 0.802
+      },
+      {
+        "p": "MTP/mtp-gemma-4-12b-it-F16.gguf",
+        "b": 861520128,
+        "gib": 0.802
+      },
+      {
+        "p": "MTP/mtp-gemma-4-12b-it-Q8_0.gguf",
+        "b": 465109248,
+        "gib": 0.433
+      },
+      {
+        "p": "gemma-4-12b-it-BF16.gguf",
+        "b": 23832066656,
+        "gib": 22.195
+      },
+      {
+        "p": "gemma-4-12b-it-IQ4_NL.gguf",
+        "b": 6716357440,
+        "gib": 6.255
+      },
+      {
+        "p": "gemma-4-12b-it-IQ4_XS.gguf",
+        "b": 6375734080,
+        "gib": 5.938
+      },
+      {
+        "p": "gemma-4-12b-it-Q3_K_M.gguf",
+        "b": 5693872960,
+        "gib": 5.303
+      },
+      {
+        "p": "gemma-4-12b-it-Q3_K_S.gguf",
+        "b": 5135014720,
+        "gib": 4.782
+      },
+      {
+        "p": "gemma-4-12b-it-Q4_0.gguf",
+        "b": 6738475840,
+        "gib": 6.276
+      },
+      {
+        "p": "gemma-4-12b-it-Q4_1.gguf",
+        "b": 7397604160,
+        "gib": 6.89
+      },
+      {
+        "p": "gemma-4-12b-it-Q4_K_M.gguf",
+        "b": 7121861440,
+        "gib": 6.633
+      },
+      {
+        "p": "gemma-4-12b-it-Q4_K_S.gguf",
+        "b": 6764526400,
+        "gib": 6.3
+      },
+      {
+        "p": "gemma-4-12b-it-Q5_K_M.gguf",
+        "b": 8413576000,
+        "gib": 7.836
+      },
+      {
+        "p": "gemma-4-12b-it-Q5_K_S.gguf",
+        "b": 8204680000,
+        "gib": 7.641
+      },
+      {
+        "p": "gemma-4-12b-it-Q6_K.gguf",
+        "b": 9786022720,
+        "gib": 9.114
+      },
+      {
+        "p": "gemma-4-12b-it-Q8_0.gguf",
+        "b": 12669647680,
+        "gib": 11.8
+      },
+      {
+        "p": "gemma-4-12b-it-UD-IQ2_M.gguf",
+        "b": 4213353280,
+        "gib": 3.924
+      },
+      {
+        "p": "gemma-4-12b-it-UD-IQ3_XXS.gguf",
+        "b": 4639716160,
+        "gib": 4.321
+      },
+      {
+        "p": "gemma-4-12b-it-UD-Q2_K_XL.gguf",
+        "b": 4661419840,
+        "gib": 4.341
+      },
+      {
+        "p": "gemma-4-12b-it-UD-Q3_K_XL.gguf",
+        "b": 6022684480,
+        "gib": 5.609
+      },
+      {
+        "p": "gemma-4-12b-it-UD-Q4_K_XL.gguf",
+        "b": 7366423360,
+        "gib": 6.861
+      },
+      {
+        "p": "gemma-4-12b-it-UD-Q5_K_XL.gguf",
+        "b": 8606021440,
+        "gib": 8.015
+      },
+      {
+        "p": "gemma-4-12b-it-UD-Q6_K_XL.gguf",
+        "b": 10685012800,
+        "gib": 9.951
+      },
+      {
+        "p": "gemma-4-12b-it-UD-Q8_K_XL.gguf",
+        "b": 13637327680,
+        "gib": 12.701
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 175115840,
+        "gib": 0.163
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 175115840,
+        "gib": 0.163
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 209522240,
+        "gib": 0.195
+      },
+      {
+        "p": "mtp-gemma-4-12b-it.gguf",
+        "b": 465109248,
+        "gib": 0.433
+      }
+    ],
+    "smallest_weight_gib": 3.924,
+    "weight_file_count": 21,
+    "cfg": {
+      "model_type": "gemma4_unified",
+      "layers": 48,
+      "hidden": 3840,
+      "heads": 16,
+      "kv_heads": 8,
+      "head_dim": 256,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": null,
+      "sliding_window": 1024,
+      "full_attn_interval": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "turintech/gemma-4-E2B-it-Artemis-GGUF",
+    "downloads": 2296040,
+    "created": "2026-10-12T20:52:18Z",
+    "license": "apache-2.0",
+    "base_model": "google/gemma-4-E2B-it-qat-q4_0-unquantized",
+    "gguf_arch": "gemma4",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": "MTP/mtp-gemma-4-E2B-it-Artemis-Q4_0.gguf",
+        "b": 76537248,
+        "gib": 0.071
+      },
+      {
+        "p": "gemma-4-E2B-it-Artemis-IQ2_M.gguf",
+        "b": 1780060160,
+        "gib": 1.658
+      },
+      {
+        "p": "gemma-4-E2B-it-Artemis-IQ3_XXS.gguf",
+        "b": 2051518464,
+        "gib": 1.911
+      },
+      {
+        "p": "gemma-4-E2B-it-Artemis-Q3_K_L.gguf",
+        "b": 2308419584,
+        "gib": 2.15
+      },
+      {
+        "p": "gemma-4-E2B-it-Artemis-Q3_K_M.gguf",
+        "b": 2198319104,
+        "gib": 2.047
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 986833600,
+        "gib": 0.919
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 985653952,
+        "gib": 0.918
+      },
+      {
+        "p": "mtp-gemma-4-E2B-it-Artemis.gguf",
+        "b": 76537248,
+        "gib": 0.071
+      }
+    ],
+    "smallest_weight_gib": 1.658,
+    "weight_file_count": 4,
+    "cfg": {
+      "model_type": "gemma4",
+      "layers": 35,
+      "hidden": 1536,
+      "heads": 8,
+      "kv_heads": 1,
+      "head_dim": 256,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": null,
+      "sliding_window": 512,
+      "full_attn_interval": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 262144
+    }
+  },
+  {
+    "id": "mradermacher/Hunyuan-MT-7B-GGUF",
+    "downloads": 17552,
+    "created": "2025-09-02T08:08:48Z",
+    "license": "",
+    "base_model": "tencent/Hunyuan-MT-7B",
+    "gguf_arch": "hunyuan-dense",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Hunyuan-MT-7B.IQ4_XS.gguf",
+        "b": 4204995584,
+        "gib": 3.916
+      },
+      {
+        "p": "Hunyuan-MT-7B.Q2_K.gguf",
+        "b": 3006473216,
+        "gib": 2.8
+      },
+      {
+        "p": "Hunyuan-MT-7B.Q3_K_L.gguf",
+        "b": 4095943680,
+        "gib": 3.815
+      },
+      {
+        "p": "Hunyuan-MT-7B.Q3_K_M.gguf",
+        "b": 3792905216,
+        "gib": 3.532
+      },
+      {
+        "p": "Hunyuan-MT-7B.Q3_K_S.gguf",
+        "b": 3438486528,
+        "gib": 3.202
+      },
+      {
+        "p": "Hunyuan-MT-7B.Q4_K_M.gguf",
+        "b": 4624950272,
+        "gib": 4.307
+      },
+      {
+        "p": "Hunyuan-MT-7B.Q4_K_S.gguf",
+        "b": 4396884992,
+        "gib": 4.095
+      },
+      {
+        "p": "Hunyuan-MT-7B.Q5_K_M.gguf",
+        "b": 5371536384,
+        "gib": 5.003
+      },
+      {
+        "p": "Hunyuan-MT-7B.Q5_K_S.gguf",
+        "b": 5237842944,
+        "gib": 4.878
+      },
+      {
+        "p": "Hunyuan-MT-7B.Q6_K.gguf",
+        "b": 6164784128,
+        "gib": 5.741
+      },
+      {
+        "p": "Hunyuan-MT-7B.Q8_0.gguf",
+        "b": 7982318592,
+        "gib": 7.434
+      },
+      {
+        "p": "Hunyuan-MT-7B.f16.gguf",
+        "b": 15017935872,
+        "gib": 13.987
+      }
+    ],
+    "smallest_weight_gib": 2.8,
+    "weight_file_count": 12,
+    "cfg": {
+      "model_type": "hunyuan_v1_dense",
+      "layers": 32,
+      "hidden": 4096,
+      "heads": 32,
+      "kv_heads": 8,
+      "head_dim": 128,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "full_attn_interval": null,
+      "hybrid": false,
+      "kv_lora_rank": null,
+      "vocab": 128256
+    }
+  }
+]

@@ -1,0 +1,1562 @@
+[
+  {
+    "id": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+    "downloads": 1256950,
+    "created": "2025-07-31T10:27:38Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+    "gguf_arch": "qwen3moe",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "BF16/Qwen3-Coder-30B-A3B-Instruct-BF16-00001-of-00002.gguf",
+        "b": 49655154016,
+        "gib": 46.245
+      },
+      {
+        "p": "BF16/Qwen3-Coder-30B-A3B-Instruct-BF16-00002-of-00002.gguf",
+        "b": 11440652032,
+        "gib": 10.655
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-IQ4_NL.gguf",
+        "b": 17310784672,
+        "gib": 16.122
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-IQ4_XS.gguf",
+        "b": 16378076320,
+        "gib": 15.253
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-Q2_K.gguf",
+        "b": 11258612896,
+        "gib": 10.485
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-Q2_K_L.gguf",
+        "b": 11331542176,
+        "gib": 10.553
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-Q3_K_M.gguf",
+        "b": 14711850144,
+        "gib": 13.701
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-Q3_K_S.gguf",
+        "b": 13292471456,
+        "gib": 12.38
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-Q4_0.gguf",
+        "b": 17379990688,
+        "gib": 16.186
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-Q4_1.gguf",
+        "b": 19192503456,
+        "gib": 17.874
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
+        "b": 18556689568,
+        "gib": 17.282
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-Q4_K_S.gguf",
+        "b": 17456012448,
+        "gib": 16.257
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_M.gguf",
+        "b": 21725584544,
+        "gib": 20.234
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-Q5_K_S.gguf",
+        "b": 21080513696,
+        "gib": 19.633
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-Q6_K.gguf",
+        "b": 25092535456,
+        "gib": 23.369
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-Q8_0.gguf",
+        "b": 32483935392,
+        "gib": 30.253
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-UD-IQ1_M.gguf",
+        "b": 9627540640,
+        "gib": 8.966
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-UD-IQ1_S.gguf",
+        "b": 8914328736,
+        "gib": 8.302
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-UD-IQ2_M.gguf",
+        "b": 10837007520,
+        "gib": 10.093
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-UD-IQ2_XXS.gguf",
+        "b": 10333691040,
+        "gib": 9.624
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-UD-IQ3_XXS.gguf",
+        "b": 12848766112,
+        "gib": 11.966
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-UD-Q2_K_XL.gguf",
+        "b": 11788590240,
+        "gib": 10.979
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-UD-Q3_K_XL.gguf",
+        "b": 13806312608,
+        "gib": 12.858
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-UD-Q4_K_XL.gguf",
+        "b": 17665334432,
+        "gib": 16.452
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-UD-Q5_K_XL.gguf",
+        "b": 21740305568,
+        "gib": 20.247
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-UD-Q6_K_XL.gguf",
+        "b": 26340328608,
+        "gib": 24.531
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-UD-Q8_K_XL.gguf",
+        "b": 35989947552,
+        "gib": 33.518
+      },
+      {
+        "p": "Qwen3-Coder-30B-A3B-Instruct-UD-TQ1_0.gguf",
+        "b": 8005213344,
+        "gib": 7.455
+      }
+    ],
+    "smallest_weight_gib": 7.455,
+    "weight_file_count": 28,
+    "cfg": {
+      "model_type": "qwen3_moe",
+      "layers": 48,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 4,
+      "head_dim": 128,
+      "num_experts": 128,
+      "experts_per_tok": 8,
+      "n_routed": null,
+      "moe_inter": 768,
+      "sliding_window": null,
+      "hybrid": false,
+      "kv_lora_rank": null,
+      "vocab": 151936
+    }
+  },
+  {
+    "id": "mradermacher/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated-i1-GGUF",
+    "downloads": 105147,
+    "created": "2025-08-03T10:14:21Z",
+    "license": "apache-2.0",
+    "base_model": "huihui-ai/Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated",
+    "gguf_arch": "qwen3moe",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-IQ1_M.gguf",
+        "b": 7078295040,
+        "gib": 6.592
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-IQ1_S.gguf",
+        "b": 6416512512,
+        "gib": 5.976
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-IQ2_M.gguf",
+        "b": 10169511424,
+        "gib": 9.471
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-IQ2_S.gguf",
+        "b": 9287134720,
+        "gib": 8.649
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-IQ2_XS.gguf",
+        "b": 9076225536,
+        "gib": 8.453
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-IQ2_XXS.gguf",
+        "b": 8181265920,
+        "gib": 7.619
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-IQ3_M.gguf",
+        "b": 13513065984,
+        "gib": 12.585
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-IQ3_S.gguf",
+        "b": 13299156480,
+        "gib": 12.386
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-IQ3_XS.gguf",
+        "b": 12598445568,
+        "gib": 11.733
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-IQ3_XXS.gguf",
+        "b": 11849330176,
+        "gib": 11.036
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-IQ4_XS.gguf",
+        "b": 16368352768,
+        "gib": 15.244
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q2_K.gguf",
+        "b": 11258613248,
+        "gib": 10.485
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q2_K_S.gguf",
+        "b": 10519367168,
+        "gib": 9.797
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q3_K_L.gguf",
+        "b": 15900673536,
+        "gib": 14.809
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q3_K_M.gguf",
+        "b": 14711850496,
+        "gib": 13.701
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q3_K_S.gguf",
+        "b": 13292471808,
+        "gib": 12.38
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q4_0.gguf",
+        "b": 17379991040,
+        "gib": 16.186
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q4_1.gguf",
+        "b": 19192503808,
+        "gib": 17.874
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q4_K_M.gguf",
+        "b": 18556689920,
+        "gib": 17.282
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q4_K_S.gguf",
+        "b": 17456012800,
+        "gib": 16.257
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q5_K_M.gguf",
+        "b": 21725584896,
+        "gib": 20.234
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q5_K_S.gguf",
+        "b": 21080514048,
+        "gib": 19.633
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.i1-Q6_K.gguf",
+        "b": 25092535808,
+        "gib": 23.369
+      },
+      {
+        "p": "Huihui-Qwen3-Coder-30B-A3B-Instruct-abliterated.imatrix.gguf",
+        "b": 122029312,
+        "gib": 0.114
+      }
+    ],
+    "smallest_weight_gib": 5.976,
+    "weight_file_count": 23,
+    "cfg": {
+      "model_type": "qwen3_moe",
+      "layers": 48,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 4,
+      "head_dim": 128,
+      "num_experts": 128,
+      "experts_per_tok": 8,
+      "n_routed": null,
+      "moe_inter": 768,
+      "sliding_window": null,
+      "hybrid": false,
+      "kv_lora_rank": null,
+      "vocab": 151936
+    }
+  },
+  {
+    "id": "unsloth/Qwen3.5-35B-A3B-GGUF",
+    "downloads": 417815,
+    "created": "2026-02-24T14:48:31Z",
+    "license": "apache-2.0",
+    "base_model": "Qwen/Qwen3.5-35B-A3B",
+    "gguf_arch": "qwen35moe",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "BF16/Qwen3.5-35B-A3B-BF16-00001-of-00002.gguf",
+        "b": 49826698560,
+        "gib": 46.405
+      },
+      {
+        "p": "BF16/Qwen3.5-35B-A3B-BF16-00002-of-00002.gguf",
+        "b": 19549939264,
+        "gib": 18.207
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-MXFP4_MOE.gguf",
+        "b": 21587638912,
+        "gib": 20.105
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-Q3_K_M.gguf",
+        "b": 16356375168,
+        "gib": 15.233
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-Q3_K_S.gguf",
+        "b": 15265856128,
+        "gib": 14.217
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-Q4_K_M.gguf",
+        "b": 22016023168,
+        "gib": 20.504
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-Q4_K_S.gguf",
+        "b": 20673845888,
+        "gib": 19.254
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-Q5_K_M.gguf",
+        "b": 26249607808,
+        "gib": 24.447
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-Q5_K_S.gguf",
+        "b": 24823544448,
+        "gib": 23.119
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-Q6_K.gguf",
+        "b": 28852861568,
+        "gib": 26.871
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-Q8_0.gguf",
+        "b": 36903139968,
+        "gib": 34.369
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-IQ2_M.gguf",
+        "b": 11391613568,
+        "gib": 10.609
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-IQ2_XXS.gguf",
+        "b": 10656955008,
+        "gib": 9.925
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-IQ3_S.gguf",
+        "b": 13583383168,
+        "gib": 12.651
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-IQ3_XXS.gguf",
+        "b": 13080066688,
+        "gib": 12.182
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-IQ4_NL.gguf",
+        "b": 17821719168,
+        "gib": 16.598
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-IQ4_XS.gguf",
+        "b": 17486174848,
+        "gib": 16.285
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-Q2_K_XL.gguf",
+        "b": 12156754560,
+        "gib": 11.322
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-Q3_K_XL.gguf",
+        "b": 16601176704,
+        "gib": 15.461
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-Q4_K_L.gguf",
+        "b": 20205632160,
+        "gib": 18.818
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-Q4_K_XL.gguf",
+        "b": 22241950336,
+        "gib": 20.714
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-Q5_K_XL.gguf",
+        "b": 26385922688,
+        "gib": 24.574
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-Q6_K_S.gguf",
+        "b": 28515105440,
+        "gib": 26.557
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-Q6_K_XL.gguf",
+        "b": 32071842432,
+        "gib": 29.869
+      },
+      {
+        "p": "Qwen3.5-35B-A3B-UD-Q8_K_XL.gguf",
+        "b": 48688560768,
+        "gib": 45.345
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 902822592,
+        "gib": 0.841
+      },
+      {
+        "p": "mmproj-F16.gguf",
+        "b": 899283648,
+        "gib": 0.838
+      },
+      {
+        "p": "mmproj-F32.gguf",
+        "b": 1786305216,
+        "gib": 1.664
+      }
+    ],
+    "smallest_weight_gib": 9.925,
+    "weight_file_count": 25,
+    "cfg": {
+      "model_type": "qwen3_5_moe",
+      "layers": 40,
+      "hidden": 2048,
+      "heads": 16,
+      "kv_heads": 2,
+      "head_dim": 256,
+      "num_experts": 256,
+      "experts_per_tok": 8,
+      "n_routed": null,
+      "moe_inter": 512,
+      "sliding_window": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 248320
+    }
+  },
+  {
+    "id": "empero-ai/Qwen3.8-35B-A3B-Distill-GGUF",
+    "downloads": 766652,
+    "created": "2026-09-16T18:58:46Z",
+    "license": "apache-2.0",
+    "base_model": "empero-ai/Qwen3.8-35B-A3B-Distill",
+    "gguf_arch": "qwen35moe",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Qwen3.8-35B-A3B-BF16.gguf",
+        "b": 71066994688,
+        "gib": 66.186
+      },
+      {
+        "p": "Qwen3.8-35B-A3B-IQ2_M.gguf",
+        "b": 12558245760,
+        "gib": 11.696
+      },
+      {
+        "p": "Qwen3.8-35B-A3B-IQ3_M.gguf",
+        "b": 16339529600,
+        "gib": 15.217
+      },
+      {
+        "p": "Qwen3.8-35B-A3B-IQ4_XS.gguf",
+        "b": 19627788160,
+        "gib": 18.28
+      },
+      {
+        "p": "Qwen3.8-35B-A3B-Q2_K.gguf",
+        "b": 13838604160,
+        "gib": 12.888
+      },
+      {
+        "p": "Qwen3.8-35B-A3B-Q3_K_M.gguf",
+        "b": 17663774592,
+        "gib": 16.451
+      },
+      {
+        "p": "Qwen3.8-35B-A3B-Q4_K_M.gguf",
+        "b": 21713462944,
+        "gib": 20.222
+      },
+      {
+        "p": "Qwen3.8-35B-A3B-Q5_K_M.gguf",
+        "b": 25347532448,
+        "gib": 23.607
+      },
+      {
+        "p": "Qwen3.8-35B-A3B-Q6_K.gguf",
+        "b": 29208731296,
+        "gib": 27.203
+      },
+      {
+        "p": "Qwen3.8-35B-A3B-Q8_0.gguf",
+        "b": 37802149536,
+        "gib": 35.206
+      },
+      {
+        "p": "mmproj-Qwen3.8-35B-A3B-F16.gguf",
+        "b": 899283520,
+        "gib": 0.838
+      }
+    ],
+    "smallest_weight_gib": 11.696,
+    "weight_file_count": 10,
+    "cfg": {
+      "model_type": "qwen3_5_moe",
+      "layers": 40,
+      "hidden": 2048,
+      "heads": 16,
+      "kv_heads": 2,
+      "head_dim": 256,
+      "num_experts": 256,
+      "experts_per_tok": 8,
+      "n_routed": null,
+      "moe_inter": 512,
+      "sliding_window": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 248320
+    }
+  },
+  {
+    "id": "ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+    "downloads": 455711,
+    "created": "2026-08-11T13:26:29Z",
+    "license": "other",
+    "base_model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+    "gguf_arch": "nemotron_h_moe",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.gguf",
+        "b": 63181504608,
+        "gib": 58.842
+      },
+      {
+        "p": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4.gguf",
+        "b": 19789004320,
+        "gib": 18.43
+      },
+      {
+        "p": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf",
+        "b": 18898091616,
+        "gib": 17.6
+      },
+      {
+        "p": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q8_0.gguf",
+        "b": 33585495648,
+        "gib": 31.279
+      },
+      {
+        "p": "dflash-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4.gguf",
+        "b": 1185033472,
+        "gib": 1.104
+      },
+      {
+        "p": "dspark-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4.gguf",
+        "b": 1357001280,
+        "gib": 1.264
+      },
+      {
+        "p": "mtp-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.gguf",
+        "b": 4087848928,
+        "gib": 3.807
+      },
+      {
+        "p": "mtp-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf",
+        "b": 1155907552,
+        "gib": 1.077
+      },
+      {
+        "p": "mtp-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q8_0.gguf",
+        "b": 2175713248,
+        "gib": 2.026
+      }
+    ],
+    "smallest_weight_gib": 1.104,
+    "weight_file_count": 5,
+    "cfg": {
+      "model_type": "nemotron_h",
+      "layers": 52,
+      "hidden": 2688,
+      "heads": 32,
+      "kv_heads": 2,
+      "head_dim": 128,
+      "num_experts": null,
+      "experts_per_tok": 6,
+      "n_routed": 128,
+      "moe_inter": 1856,
+      "sliding_window": null,
+      "hybrid": false,
+      "kv_lora_rank": null,
+      "vocab": 131072
+    }
+  },
+  {
+    "id": "AtomicChat/LFM2.5-24B-A2B-Uncensored-GGUF",
+    "downloads": 1243025,
+    "created": "2026-10-09T13:38:34Z",
+    "license": "other",
+    "base_model": "LiquidAI/LFM2.5-24B-A2B",
+    "gguf_arch": "lfm2moe",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": "LFM2.5-24B-A2B-Uncensored-AD-IQ3_M.gguf",
+        "b": 12108661472,
+        "gib": 11.277
+      },
+      {
+        "p": "LFM2.5-24B-A2B-Uncensored-AD-IQ4_XS.gguf",
+        "b": 14496269024,
+        "gib": 13.501
+      },
+      {
+        "p": "LFM2.5-24B-A2B-Uncensored-AD-Q4_K_M.gguf",
+        "b": 15359771360,
+        "gib": 14.305
+      },
+      {
+        "p": "LFM2.5-24B-A2B-Uncensored-AD-Q5_K_M.gguf",
+        "b": 17288102624,
+        "gib": 16.101
+      },
+      {
+        "p": "LFM2.5-24B-A2B-Uncensored-AD-Q6_K.gguf",
+        "b": 20912374496,
+        "gib": 19.476
+      },
+      {
+        "p": "LFM2.5-24B-A2B-Uncensored-AD-Q8_0.gguf",
+        "b": 25739494112,
+        "gib": 23.972
+      },
+      {
+        "p": "lora/LFM2.5-24B-A2B-Uncensored-LoRA.gguf",
+        "b": 24290400,
+        "gib": 0.023
+      }
+    ],
+    "smallest_weight_gib": 0.023,
+    "weight_file_count": 7,
+    "cfg": {
+      "model_type": "lfm2_moe",
+      "layers": 40,
+      "hidden": 2048,
+      "heads": 32,
+      "kv_heads": 8,
+      "head_dim": null,
+      "num_experts": 64,
+      "experts_per_tok": 4,
+      "n_routed": null,
+      "moe_inter": 1536,
+      "sliding_window": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 128000
+    }
+  },
+  {
+    "id": "mradermacher/Cyber-Ornith-1.5-9B-OBLITERATED-i1-GGUF",
+    "downloads": 943092,
+    "created": "2026-09-25T17:15:21Z",
+    "license": "apache-2.0",
+    "base_model": "DuoNeural/Cyber-Ornith-1.5-9B-OBLITERATED",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-IQ1_M.gguf",
+        "b": 2877271616,
+        "gib": 2.68
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-IQ1_S.gguf",
+        "b": 2742644288,
+        "gib": 2.554
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-IQ2_M.gguf",
+        "b": 3607473728,
+        "gib": 3.36
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-IQ2_S.gguf",
+        "b": 3427970624,
+        "gib": 3.193
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-IQ2_XS.gguf",
+        "b": 3285347904,
+        "gib": 3.06
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-IQ2_XXS.gguf",
+        "b": 3101650496,
+        "gib": 2.889
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-IQ3_M.gguf",
+        "b": 4415385152,
+        "gib": 4.112
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-IQ3_S.gguf",
+        "b": 4370820672,
+        "gib": 4.071
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-IQ3_XS.gguf",
+        "b": 4243418688,
+        "gib": 3.952
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-IQ3_XXS.gguf",
+        "b": 3938168384,
+        "gib": 3.668
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-IQ4_NL.gguf",
+        "b": 5418217024,
+        "gib": 5.046
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-IQ4_XS.gguf",
+        "b": 5196443200,
+        "gib": 4.84
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-Q2_K.gguf",
+        "b": 3827265088,
+        "gib": 3.564
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-Q2_K_S.gguf",
+        "b": 3697241664,
+        "gib": 3.443
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-Q3_K_L.gguf",
+        "b": 4925517376,
+        "gib": 4.587
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-Q3_K_M.gguf",
+        "b": 4623527488,
+        "gib": 4.306
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-Q3_K_S.gguf",
+        "b": 4259409472,
+        "gib": 3.967
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-Q4_0.gguf",
+        "b": 5325942336,
+        "gib": 4.96
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-Q4_1.gguf",
+        "b": 5809335872,
+        "gib": 5.41
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-Q4_K_M.gguf",
+        "b": 5629111872,
+        "gib": 5.243
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-Q4_K_S.gguf",
+        "b": 5351632448,
+        "gib": 4.984
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-Q5_K_M.gguf",
+        "b": 6467972672,
+        "gib": 6.024
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-Q5_K_S.gguf",
+        "b": 6305312320,
+        "gib": 5.872
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.i1-Q6_K.gguf",
+        "b": 7359262272,
+        "gib": 6.854
+      },
+      {
+        "p": "Cyber-Ornith-1.5-9B-OBLITERATED.imatrix.gguf",
+        "b": 5150176,
+        "gib": 0.005
+      }
+    ],
+    "smallest_weight_gib": 2.554,
+    "weight_file_count": 24,
+    "cfg": {
+      "model_type": "qwen3_5_text",
+      "layers": 32,
+      "hidden": 4096,
+      "heads": 16,
+      "kv_heads": 4,
+      "head_dim": 256,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 248320
+    }
+  },
+  {
+    "id": "RavichandranJ/Dolphin3-Cyber-8B-GGUF",
+    "downloads": 65268,
+    "created": "2026-02-13T18:01:26Z",
+    "license": "llama3.1",
+    "base_model": "huihui-ai/Dolphin3.0-Llama3.1-8B-abliterated",
+    "gguf_arch": "llama",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": "Dolphin3.0-Llama3.1-8B-abliterated.F16.gguf",
+        "b": 16068924352,
+        "gib": 14.965
+      },
+      {
+        "p": "Dolphin3.0-Llama3.1-8B-abliterated.Q2_K.gguf",
+        "b": 3179141248,
+        "gib": 2.961
+      },
+      {
+        "p": "Dolphin3.0-Llama3.1-8B-abliterated.Q3_K_M.gguf",
+        "b": 4018928576,
+        "gib": 3.743
+      },
+      {
+        "p": "Dolphin3.0-Llama3.1-8B-abliterated.Q4_0.gguf",
+        "b": 4661223424,
+        "gib": 4.341
+      },
+      {
+        "p": "Dolphin3.0-Llama3.1-8B-abliterated.Q4_K_M.gguf",
+        "b": 4920745984,
+        "gib": 4.583
+      },
+      {
+        "p": "Dolphin3.0-Llama3.1-8B-abliterated.Q4_K_S.gguf",
+        "b": 4692680704,
+        "gib": 4.37
+      },
+      {
+        "p": "Dolphin3.0-Llama3.1-8B-abliterated.Q5_0.gguf",
+        "b": 5599306752,
+        "gib": 5.215
+      },
+      {
+        "p": "Dolphin3.0-Llama3.1-8B-abliterated.Q5_K_M.gguf",
+        "b": 5733000192,
+        "gib": 5.339
+      },
+      {
+        "p": "Dolphin3.0-Llama3.1-8B-abliterated.Q5_K_S.gguf",
+        "b": 5599306752,
+        "gib": 5.215
+      },
+      {
+        "p": "Dolphin3.0-Llama3.1-8B-abliterated.Q6_K.gguf",
+        "b": 6596020288,
+        "gib": 6.143
+      },
+      {
+        "p": "Dolphin3.0-Llama3.1-8B-abliterated.Q8_0.gguf",
+        "b": 8540788672,
+        "gib": 7.954
+      }
+    ],
+    "smallest_weight_gib": 2.961,
+    "weight_file_count": 11,
+    "cfg_err": "Response status code does not indicate success: 401 (Unauthorized)."
+  },
+  {
+    "id": "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+    "downloads": 1080896,
+    "created": "2026-08-31T23:57:36Z",
+    "license": "mit",
+    "base_model": "huihui-ai/Huihui-Ornith-1.5-35B-A3B-abliterated",
+    "gguf_arch": "qwen35moe",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-IQ3_S.gguf",
+        "b": 14066147648,
+        "gib": 13.1
+      },
+      {
+        "p": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf",
+        "b": 13600579904,
+        "gib": 12.667
+      },
+      {
+        "p": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-IQ4_XS.gguf",
+        "b": 18119934272,
+        "gib": 16.876
+      },
+      {
+        "p": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q2_K_XL.gguf",
+        "b": 12680053056,
+        "gib": 11.809
+      },
+      {
+        "p": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL.gguf",
+        "b": 17234936128,
+        "gib": 16.051
+      },
+      {
+        "p": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_M.gguf",
+        "b": 22523953472,
+        "gib": 20.977
+      },
+      {
+        "p": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_S.gguf",
+        "b": 21282439488,
+        "gib": 19.821
+      },
+      {
+        "p": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf",
+        "b": 22749880640,
+        "gib": 21.187
+      },
+      {
+        "p": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q5_K_S.gguf",
+        "b": 25331474752,
+        "gib": 23.592
+      },
+      {
+        "p": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q5_K_XL.gguf",
+        "b": 26981933376,
+        "gib": 25.129
+      },
+      {
+        "p": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q6_K_XL.gguf",
+        "b": 32233201984,
+        "gib": 30.02
+      },
+      {
+        "p": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q8_K_XL.gguf",
+        "b": 38840607040,
+        "gib": 36.173
+      },
+      {
+        "p": "Cyber-Tiel-Coder-35B-A3B.imatrix.gguf",
+        "b": 192223904,
+        "gib": 0.179
+      },
+      {
+        "p": "mmproj-BF16.gguf",
+        "b": 902822016,
+        "gib": 0.841
+      },
+      {
+        "p": "mmproj-Q8_0.gguf",
+        "b": 614194752,
+        "gib": 0.572
+      }
+    ],
+    "cfg": {
+      "model_type": "qwen3_5_moe",
+      "layers": 40,
+      "hidden": 2048,
+      "heads": 16,
+      "kv_heads": 2,
+      "head_dim": 256,
+      "num_experts": 256,
+      "experts_per_tok": 8,
+      "n_routed": null,
+      "moe_inter": 512,
+      "sliding_window": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 248320
+    }
+  },
+  {
+    "id": "huihui-ai/Huihui-CyberStrike-OffSec-35B-abliterated-GGUF",
+    "downloads": 85330,
+    "created": "2026-08-11T05:05:19Z",
+    "license": "apache-2.0",
+    "base_model": "oyildirim/CyberStrike-OffSec-35B",
+    "gguf_arch": "qwen35moe",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Huihui-CyberStrike-OffSec-35B-abliterated-Q4_K.gguf",
+        "b": 21713462464,
+        "gib": 20.222
+      },
+      {
+        "p": "Huihui-CyberStrike-OffSec-35B-abliterated-Q5_K.gguf",
+        "b": 25347531968,
+        "gib": 23.607
+      },
+      {
+        "p": "Huihui-CyberStrike-OffSec-35B-abliterated-Q6_K.gguf",
+        "b": 29208730816,
+        "gib": 27.203
+      },
+      {
+        "p": "Huihui-CyberStrike-OffSec-35B-abliterated-Q8_0.gguf",
+        "b": 37802149056,
+        "gib": 35.206
+      },
+      {
+        "p": "Huihui-CyberStrike-OffSec-35B-abliterated-bf16.gguf",
+        "b": 71066994176,
+        "gib": 66.186
+      },
+      {
+        "p": "mmproj-model-bf16.gguf",
+        "b": 902822080,
+        "gib": 0.841
+      }
+    ],
+    "smallest_weight_gib": 20.222,
+    "weight_file_count": 5,
+    "cfg": {
+      "model_type": "qwen3_5_moe",
+      "layers": 40,
+      "hidden": 2048,
+      "heads": 16,
+      "kv_heads": 2,
+      "head_dim": 256,
+      "num_experts": 256,
+      "experts_per_tok": 8,
+      "n_routed": null,
+      "moe_inter": 512,
+      "sliding_window": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 248320
+    }
+  },
+  {
+    "id": "mradermacher/GPT-OSS-Cybersecurity-20B-Merged-i1-GGUF",
+    "downloads": 25827,
+    "created": "2025-12-07T10:52:56Z",
+    "license": "apache-2.0",
+    "base_model": "sainikhiljuluri2015/GPT-OSS-Cybersecurity-20B-Merged",
+    "gguf_arch": "gpt-oss",
+    "gguf_ctx": 131072,
+    "files": [
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-IQ1_M.gguf",
+        "b": 12016855712,
+        "gib": 11.192
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-IQ1_S.gguf",
+        "b": 12016855712,
+        "gib": 11.192
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-IQ2_M.gguf",
+        "b": 12065516192,
+        "gib": 11.237
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-IQ2_S.gguf",
+        "b": 12065516192,
+        "gib": 11.237
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-IQ2_XS.gguf",
+        "b": 12025703072,
+        "gib": 11.2
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-IQ2_XXS.gguf",
+        "b": 12016855712,
+        "gib": 11.192
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-IQ3_M.gguf",
+        "b": 12202650272,
+        "gib": 11.365
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-IQ3_S.gguf",
+        "b": 12065516192,
+        "gib": 11.237
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-IQ3_XS.gguf",
+        "b": 12065516192,
+        "gib": 11.237
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-IQ3_XXS.gguf",
+        "b": 12065516192,
+        "gib": 11.237
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-IQ4_XS.gguf",
+        "b": 12096481952,
+        "gib": 11.266
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-MXFP4_MOE.gguf",
+        "b": 12109568672,
+        "gib": 11.278
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-Q2_K.gguf",
+        "b": 12065516192,
+        "gib": 11.237
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-Q2_K_S.gguf",
+        "b": 12136295072,
+        "gib": 11.303
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-Q3_K_L.gguf",
+        "b": 13335112352,
+        "gib": 12.419
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-Q3_K_M.gguf",
+        "b": 12916152992,
+        "gib": 12.029
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-Q3_K_S.gguf",
+        "b": 12061092512,
+        "gib": 11.233
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-Q4_0.gguf",
+        "b": 12148460192,
+        "gib": 11.314
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-Q4_1.gguf",
+        "b": 13369096352,
+        "gib": 12.451
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-Q4_K_M.gguf",
+        "b": 15805138592,
+        "gib": 14.72
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-Q4_K_S.gguf",
+        "b": 14654244512,
+        "gib": 13.648
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-Q5_K_M.gguf",
+        "b": 16893064352,
+        "gib": 15.733
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-Q5_K_S.gguf",
+        "b": 15892206752,
+        "gib": 14.801
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.i1-Q6_K.gguf",
+        "b": 22193347232,
+        "gib": 20.669
+      },
+      {
+        "p": "GPT-OSS-Cybersecurity-20B-Merged.imatrix.gguf",
+        "b": 28079776,
+        "gib": 0.026
+      }
+    ],
+    "smallest_weight_gib": 11.192,
+    "weight_file_count": 24,
+    "cfg": {
+      "model_type": "gpt_oss",
+      "layers": 24,
+      "hidden": 2880,
+      "heads": 64,
+      "kv_heads": 8,
+      "head_dim": 64,
+      "num_experts": null,
+      "experts_per_tok": 4,
+      "n_routed": null,
+      "moe_inter": null,
+      "sliding_window": 128,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 201088
+    }
+  },
+  {
+    "id": "UraionLabs/Uraion-Cyber-V1.0-GGUF",
+    "downloads": 17777,
+    "created": "2026-11-11T03:16:25Z",
+    "license": "mit",
+    "base_model": "UraionLabs/Uraion-Cyber-V1.0",
+    "gguf_arch": "qwen35moe",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Uraion-Cyber-V1.0-BF16.gguf",
+        "b": 69376638688,
+        "gib": 64.612
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-IQ2_M.gguf",
+        "b": 11659237024,
+        "gib": 10.859
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-IQ2_S.gguf",
+        "b": 10652481184,
+        "gib": 9.921
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-IQ2_XS.gguf",
+        "b": 10507032224,
+        "gib": 9.785
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-IQ2_XXS.gguf",
+        "b": 9497654944,
+        "gib": 8.845
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-IQ3_M.gguf",
+        "b": 15440520864,
+        "gib": 14.38
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-IQ3_XS.gguf",
+        "b": 14484145824,
+        "gib": 13.489
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-IQ3_XXS.gguf",
+        "b": 13623760544,
+        "gib": 12.688
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-IQ4_NL.gguf",
+        "b": 19779280544,
+        "gib": 18.421
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-IQ4_XS.gguf",
+        "b": 18728779424,
+        "gib": 17.443
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q2_K.gguf",
+        "b": 12939595424,
+        "gib": 12.051
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q2_K_L.gguf",
+        "b": 13386018464,
+        "gib": 12.467
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q2_K_M.gguf",
+        "b": 13000748704,
+        "gib": 12.108
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q2_K_S.gguf",
+        "b": 12152098464,
+        "gib": 11.318
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q2_K_XL.gguf",
+        "b": 14211731104,
+        "gib": 13.236
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q2_K_XS.gguf",
+        "b": 11465567904,
+        "gib": 10.678
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q3_K_L.gguf",
+        "b": 18115331744,
+        "gib": 16.871
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q3_K_M.gguf",
+        "b": 16764765856,
+        "gib": 15.613
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q3_K_S.gguf",
+        "b": 15182186144,
+        "gib": 14.14
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q3_K_XL.gguf",
+        "b": 17819231904,
+        "gib": 16.595
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q3_K_XS.gguf",
+        "b": 14983530144,
+        "gib": 13.954
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q4_0.gguf",
+        "b": 19799269024,
+        "gib": 18.44
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q4_1.gguf",
+        "b": 21848170144,
+        "gib": 20.348
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q4_K_L.gguf",
+        "b": 21838872224,
+        "gib": 20.339
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q4_K_M.gguf",
+        "b": 21166759584,
+        "gib": 19.713
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q4_K_S.gguf",
+        "b": 19889905312,
+        "gib": 18.524
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q4_K_XL.gguf",
+        "b": 22014058144,
+        "gib": 20.502
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q4_K_XS.gguf",
+        "b": 19583942304,
+        "gib": 18.239
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q5_K_L.gguf",
+        "b": 25535102624,
+        "gib": 23.781
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q5_K_M.gguf",
+        "b": 24729132704,
+        "gib": 23.031
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q5_K_S.gguf",
+        "b": 23981285024,
+        "gib": 22.334
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q5_K_XL.gguf",
+        "b": 26248134304,
+        "gib": 24.445
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q5_K_XS.gguf",
+        "b": 23913741984,
+        "gib": 22.271
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q6_K.gguf",
+        "b": 28514154144,
+        "gib": 26.556
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q6_K_L.gguf",
+        "b": 28760487584,
+        "gib": 26.785
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q6_K_M.gguf",
+        "b": 28854449824,
+        "gib": 26.873
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q6_K_S.gguf",
+        "b": 28514154144,
+        "gib": 26.556
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q6_K_XL.gguf",
+        "b": 31701251744,
+        "gib": 29.524
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q6_K_XS.gguf",
+        "b": 28514154144,
+        "gib": 26.556
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q8_0.gguf",
+        "b": 36903140768,
+        "gib": 34.369
+      },
+      {
+        "p": "Uraion-Cyber-V1.0-Q8_K_XL.gguf",
+        "b": 39173963168,
+        "gib": 36.484
+      },
+      {
+        "p": "imatrix-Uraion-Cyber-V1.0.gguf",
+        "b": 384343104,
+        "gib": 0.358
+      }
+    ],
+    "smallest_weight_gib": 8.845,
+    "weight_file_count": 41,
+    "cfg": {
+      "model_type": "qwen3_5_moe",
+      "layers": 40,
+      "hidden": 2048,
+      "heads": 16,
+      "kv_heads": 2,
+      "head_dim": 256,
+      "num_experts": 256,
+      "experts_per_tok": 8,
+      "n_routed": null,
+      "moe_inter": 512,
+      "sliding_window": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 248320
+    }
+  },
+  {
+    "id": "philbert440/Qwen3.8-27B-Uncensored-Cyber-GGUF",
+    "downloads": 639817,
+    "created": "2026-08-17T15:52:57Z",
+    "license": "apache-2.0",
+    "base_model": "philbert440/Qwen3.8-27B-Uncensored-Cyber",
+    "gguf_arch": "qwen35",
+    "gguf_ctx": 262144,
+    "files": [
+      {
+        "p": "Qwen3.8-27B-Uncensored-Cyber-Q4_K_M.gguf",
+        "b": 18973870912,
+        "gib": 17.671
+      },
+      {
+        "p": "Qwen3.8-27B-Uncensored-Cyber-Q5_K_M.gguf",
+        "b": 21271890752,
+        "gib": 19.811
+      },
+      {
+        "p": "Qwen3.8-27B-Uncensored-Cyber-Q6_K.gguf",
+        "b": 23713536832,
+        "gib": 22.085
+      },
+      {
+        "p": "Qwen3.8-27B-Uncensored-Cyber-Q8_0.gguf",
+        "b": 28595764032,
+        "gib": 26.632
+      },
+      {
+        "p": "mmproj-Qwen3.8-27B-Uncensored-Cyber-BF16.gguf",
+        "b": 931146272,
+        "gib": 0.867
+      },
+      {
+        "p": "mmproj-Qwen3.8-27B-Uncensored-Cyber-Q8_0.gguf",
+        "b": 629247392,
+        "gib": 0.586
+      },
+      {
+        "p": "mtp-Qwen3.8-27B-Uncensored-Cyber-BF16.gguf",
+        "b": 5946010240,
+        "gib": 5.538
+      },
+      {
+        "p": "mtp-Qwen3.8-27B-Uncensored-Cyber-Q4_0.gguf",
+        "b": 1680272000,
+        "gib": 1.565
+      },
+      {
+        "p": "mtp-Qwen3.8-27B-Uncensored-Cyber-Q8_0.gguf",
+        "b": 3164007040,
+        "gib": 2.947
+      }
+    ],
+    "smallest_weight_gib": 17.671,
+    "weight_file_count": 4,
+    "cfg": {
+      "model_type": "qwen3_5",
+      "layers": 64,
+      "hidden": 5120,
+      "heads": 24,
+      "kv_heads": 4,
+      "head_dim": 256,
+      "num_experts": null,
+      "experts_per_tok": null,
+      "n_routed": null,
+      "moe_inter": null,
+      "sliding_window": null,
+      "hybrid": true,
+      "kv_lora_rank": null,
+      "vocab": 248320
+    }
+  }
+]

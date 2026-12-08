@@ -1,0 +1,230 @@
+[
+  {
+    "id": "ibm-granite/granite-4.2-3b-GGUF",
+    "license": "apache-2.0",
+    "base_model": "- ibm-granite/granite-4.2-3b",
+    "files": [
+      "granite-4.2-3b-Q2_K.gguf=1.356",
+      "granite-4.2-3b-Q3_K_L.gguf=1.839",
+      "granite-4.2-3b-Q3_K_M.gguf=1.71",
+      "granite-4.2-3b-Q3_K_S.gguf=1.562",
+      "granite-4.2-3b-Q4_0.gguf=1.983",
+      "granite-4.2-3b-Q4_1.gguf=2.181",
+      "granite-4.2-3b-Q4_K_M.gguf=2.09",
+      "granite-4.2-3b-Q4_K_S.gguf=1.996",
+      "granite-4.2-3b-Q5_0.gguf=2.379",
+      "granite-4.2-3b-Q5_1.gguf=2.577",
+      "granite-4.2-3b-Q5_K_M.gguf=2.434",
+      "granite-4.2-3b-Q5_K_S.gguf=2.379",
+      "granite-4.2-3b-Q6_K.gguf=2.8",
+      "granite-4.2-3b-Q8_0.gguf=3.625",
+      "granite-4.2-3b-bf16.gguf=6.821"
+    ],
+    "total_gb": 37.73
+  },
+  {
+    "id": "ggml-org/SmolLM3-3B-GGUF",
+    "license": "apache-2.0",
+    "base_model": "- HuggingFaceTB/SmolLM3-3B",
+    "files": [
+      "SmolLM3-Q4_K_M.gguf=1.784",
+      "SmolLM3-Q8_0.gguf=3.051",
+      "SmolLM3-f16.gguf=5.735"
+    ],
+    "total_gb": 10.57
+  },
+  {
+    "id": "unsloth/Phi-4-mini-instruct-GGUF",
+    "license": "mit",
+    "base_model": "microsoft/Phi-4-mini-instruct",
+    "files": [
+      "Phi-4-mini-instruct-Q2_K.gguf=1.567",
+      "Phi-4-mini-instruct-Q2_K_L.gguf=1.567",
+      "Phi-4-mini-instruct-Q3_K_M.gguf=1.972",
+      "Phi-4-mini-instruct-Q4_K_M.gguf=2.321",
+      "Phi-4-mini-instruct-Q5_K_M.gguf=2.653",
+      "Phi-4-mini-instruct-Q6_K.gguf=2.939",
+      "Phi-4-mini-instruct.BF16.gguf=7.153",
+      "Phi-4-mini-instruct.Q8_0.gguf=3.804"
+    ],
+    "total_gb": 23.98
+  },
+  {
+    "id": "Tiiny/SmallThinker-4BA0.6B-Instruct-GGUF",
+    "license": "apache-2.0",
+    "base_model": "- PowerInfer/SmallThinker-4BA0.6B-Instruct",
+    "files": [
+      "SmallThinker-4B-A0.6B-Instruct.F16.gguf=7.959",
+      "SmallThinker-4B-A0.6B-Instruct.IQ4_NL.gguf=2.322",
+      "SmallThinker-4B-A0.6B-Instruct.IQ4_XS.gguf=2.209",
+      "SmallThinker-4B-A0.6B-Instruct.Q3_K.gguf=1.973",
+      "SmallThinker-4B-A0.6B-Instruct.Q3_K_S.gguf=1.804",
+      "SmallThinker-4B-A0.6B-Instruct.Q4_0.gguf=2.303",
+      "SmallThinker-4B-A0.6B-Instruct.Q4_0.powerinfer.gguf=2.135",
+      "SmallThinker-4B-A0.6B-Instruct.Q4_1.gguf=2.538",
+      "SmallThinker-4B-A0.6B-Instruct.Q4_K.gguf=2.45",
+      "SmallThinker-4B-A0.6B-Instruct.Q4_K_S.gguf=2.321",
+      "SmallThinker-4B-A0.6B-Instruct.Q5_K.gguf=2.848",
+      "SmallThinker-4B-A0.6B-Instruct.Q6_K.gguf=3.271",
+      "SmallThinker-4B-A0.6B-Instruct.Q8_0.gguf=4.234"
+    ],
+    "total_gb": 38.37
+  },
+  {
+    "id": "ai21labs/AI21-Jamba-Reasoning-3B-GGUF",
+    "license": "apache-2.0",
+    "base_model": "",
+    "files": [
+      "jamba-reasoning-3b-F16.gguf=5.963",
+      "jamba-reasoning-3b-Q4_K_M.gguf=1.8"
+    ],
+    "total_gb": 7.76
+  },
+  {
+    "id": "openbmb/MiniCPM5-1B-GGUF",
+    "license": "apache-2.0",
+    "base_model": "",
+    "files": [
+      "MiniCPM5-1B-F16.gguf=2.018",
+      "MiniCPM5-1B-Q4_K_M.gguf=0.641",
+      "MiniCPM5-1B-Q8_0.gguf=1.074"
+    ],
+    "total_gb": 3.73
+  },
+  {
+    "id": "unsloth/Apertus-8B-Instruct-2509-GGUF",
+    "license": "apache-2.0",
+    "base_model": "- swiss-ai/Apertus-8B-Instruct-2509",
+    "files": [
+      "Apertus-8B-Instruct-2509-BF16.gguf=15.008",
+      "Apertus-8B-Instruct-2509-IQ4_NL.gguf=4.372",
+      "Apertus-8B-Instruct-2509-IQ4_XS.gguf=4.172",
+      "Apertus-8B-Instruct-2509-Q2_K.gguf=3.062",
+      "Apertus-8B-Instruct-2509-Q2_K_L.gguf=3.179",
+      "Apertus-8B-Instruct-2509-Q3_K_M.gguf=3.879",
+      "Apertus-8B-Instruct-2509-Q3_K_S.gguf=3.426",
+      "Apertus-8B-Instruct-2509-Q4_0.gguf=4.377",
+      "Apertus-8B-Instruct-2509-Q4_1.gguf=4.794",
+      "Apertus-8B-Instruct-2509-Q4_K_M.gguf=4.711",
+      "Apertus-8B-Instruct-2509-Q4_K_S.gguf=4.399",
+      "Apertus-8B-Instruct-2509-Q5_K_M.gguf=5.414",
+      "Apertus-8B-Instruct-2509-Q5_K_S.gguf=5.231",
+      "Apertus-8B-Instruct-2509-Q6_K.gguf=6.161",
+      "Apertus-8B-Instruct-2509-Q8_0.gguf=7.977",
+      "Apertus-8B-Instruct-2509-UD-IQ1_M.gguf=2.187",
+      "Apertus-8B-Instruct-2509-UD-IQ1_S.gguf=2.077",
+      "Apertus-8B-Instruct-2509-UD-IQ2_M.gguf=2.818",
+      "Apertus-8B-Instruct-2509-UD-IQ2_XXS.gguf=2.377",
+      "Apertus-8B-Instruct-2509-UD-IQ3_XXS.gguf=3.126",
+      "Apertus-8B-Instruct-2509-UD-Q2_K_XL.gguf=3.261",
+      "Apertus-8B-Instruct-2509-UD-Q3_K_XL.gguf=4.049",
+      "Apertus-8B-Instruct-2509-UD-Q4_K_XL.gguf=4.783",
+      "Apertus-8B-Instruct-2509-UD-Q5_K_XL.gguf=5.424",
+      "Apertus-8B-Instruct-2509-UD-Q6_K_XL.gguf=6.883",
+      "Apertus-8B-Instruct-2509-UD-Q8_K_XL.gguf=9.892"
+    ],
+    "total_gb": 127.04
+  },
+  {
+    "id": "arcee-ai/AFM-4.5B-GGUF",
+    "license": "apache-2.0",
+    "base_model": "- arcee-ai/AFM-4.5B",
+    "files": [
+      "AFM-4.5B-IQ2_M.gguf=1.585",
+      "AFM-4.5B-IQ3_M.gguf=2.034",
+      "AFM-4.5B-IQ3_XS.gguf=1.913",
+      "AFM-4.5B-IQ3_XXS.gguf=1.764",
+      "AFM-4.5B-IQ4_NL.gguf=2.512",
+      "AFM-4.5B-IQ4_XS.gguf=2.388",
+      "AFM-4.5B-Q2_K.gguf=1.763",
+      "AFM-4.5B-Q2_K_L.gguf=2.061",
+      "AFM-4.5B-Q3_K_L.gguf=2.451",
+      "AFM-4.5B-Q3_K_M.gguf=2.232",
+      "AFM-4.5B-Q3_K_S.gguf=1.976",
+      "AFM-4.5B-Q3_K_XL.gguf=2.719",
+      "AFM-4.5B-Q4_0.gguf=2.517",
+      "AFM-4.5B-Q4_1.gguf=2.756",
+      "AFM-4.5B-Q4_K_L.gguf=2.943",
+      "AFM-4.5B-Q4_K_M.gguf=2.716",
+      "AFM-4.5B-Q4_K_S.gguf=2.529",
+      "AFM-4.5B-Q5_K_L.gguf=3.302",
+      "AFM-4.5B-Q5_K_M.gguf=3.114",
+      "AFM-4.5B-Q5_K_S.gguf=3.006",
+      "AFM-4.5B-Q6_K.gguf=3.537",
+      "AFM-4.5B-Q6_K_L.gguf=3.685",
+      "AFM-4.5B-Q8_0.gguf=4.579",
+      "AFM-4.5B-bf16.gguf=8.612"
+    ],
+    "total_gb": 68.69
+  },
+  {
+    "id": "unsloth/granite-4.1-8b-GGUF",
+    "license": "apache-2.0",
+    "base_model": "- ibm-granite/granite-4.1-8b",
+    "files": [
+      "granite-4.1-8b-BF16.gguf=16.38",
+      "granite-4.1-8b-IQ4_NL.gguf=4.728",
+      "granite-4.1-8b-IQ4_XS.gguf=4.501",
+      "granite-4.1-8b-Q3_K_M.gguf=4.049",
+      "granite-4.1-8b-Q3_K_S.gguf=3.672",
+      "granite-4.1-8b-Q4_0.gguf=4.724",
+      "granite-4.1-8b-Q4_1.gguf=5.197",
+      "granite-4.1-8b-Q4_K_M.gguf=4.981",
+      "granite-4.1-8b-Q4_K_S.gguf=4.741",
+      "granite-4.1-8b-Q5_K_M.gguf=5.824",
+      "granite-4.1-8b-Q5_K_S.gguf=5.684",
+      "granite-4.1-8b-Q6_K.gguf=6.721",
+      "granite-4.1-8b-Q8_0.gguf=8.704",
+      "granite-4.1-8b-UD-IQ2_M.gguf=3.047",
+      "granite-4.1-8b-UD-IQ3_XXS.gguf=3.358",
+      "granite-4.1-8b-UD-Q2_K_XL.gguf=3.376",
+      "granite-4.1-8b-UD-Q3_K_XL.gguf=4.267",
+      "granite-4.1-8b-UD-Q4_K_XL.gguf=5.117",
+      "granite-4.1-8b-UD-Q5_K_XL.gguf=5.859",
+      "granite-4.1-8b-UD-Q6_K_XL.gguf=7.37",
+      "granite-4.1-8b-UD-Q8_K_XL.gguf=10.474"
+    ],
+    "total_gb": 122.77
+  },
+  {
+    "id": "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF",
+    "license": "mit",
+    "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "files": [
+      "DeepSeek-V4.1-Flash-Engram-IQ4_NL.gguf=103",
+      "IQ2_XXS/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf=0.005",
+      "IQ2_XXS/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00002-of-00006.gguf=18.418",
+      "IQ2_XXS/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00003-of-00006.gguf=18.571",
+      "IQ2_XXS/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00004-of-00006.gguf=18.331",
+      "IQ2_XXS/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00005-of-00006.gguf=11.846",
+      "mmproj-DeepSeek-V4.1-Flash-1017-BF16.gguf=0.905"
+    ],
+    "total_gb": 171.08
+  },
+  {
+    "id": "Gaym/MiniCPM5-15B-A2.5B-Consumer-GGUF",
+    "license": "\"apache-2.0\"",
+    "base_model": "\"openbmb/MiniCPM5-15B-A2.5B\"",
+    "files": [
+      "16gb.gguf=8.49",
+      "8gb.gguf=5.407",
+      "MiniCPM5-15B-A2.5B-IQ2_M.gguf=5.407",
+      "MiniCPM5-15B-A2.5B-Q4_K_M.gguf=8.49"
+    ],
+    "total_gb": 27.79
+  },
+  {
+    "id": "IFM/Jais-3-3.7B-GGUF",
+    "license": "apache-2.0",
+    "base_model": "- inception42/Jais-3-3.7B",
+    "files": [
+      "Jais-3-3.7B-BF16.gguf=9.433",
+      "Jais-3-3.7B-Q4_K_M.gguf=2.94",
+      "Jais-3-3.7B-Q5_0.gguf=3.329",
+      "Jais-3-3.7B-Q5_K_M.gguf=3.394",
+      "Jais-3-3.7B-Q6_K.gguf=3.876",
+      "Jais-3-3.7B-Q8_0.gguf=5.016"
+    ],
+    "total_gb": 27.99
+  }
+]

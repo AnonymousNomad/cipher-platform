@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cipher WORK - instrument study v2 (not built)</title>
+<style>
+:root{
+  --plate:#13171b;
+  --well:#0a0d11; --well2:#0d1116;
+  --ink:#f1f5f8; --ink2:#c4ced6; --mute:#94a0ab; --dim:#6b7782;
+  --cyan:#63d0e6; --violet:#b992ff; --red:#ff6b7f; --copper:#e58e55;
+  --sans:"Bahnschrift","DIN Alternate","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --mono:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--plate);color:var(--ink2);
+  font:13px/1.45 var(--sans);overflow:hidden}
+
+/* ---------- THE PLATE ----------
+   Anodised aluminium, brushed horizontally, one workbench lamp at the top left.
+   The plate is LIT - it carries a real value range from about 3% in the far
+   corner to about 19% under the lamp. A black plate shows no material at all. */
+body{background:
+  linear-gradient(90deg,transparent 0 13%,rgba(255,255,255,.045) 21%,rgba(255,255,255,.016) 30%,transparent 44%,
+    transparent 60%,rgba(255,255,255,.022) 69%,transparent 82%),
+  radial-gradient(92% 82% at 20% 0%,rgba(255,255,255,.11),rgba(255,255,255,.03) 46%,transparent 76%),
+  linear-gradient(180deg,rgba(255,255,255,.03),transparent 26%,rgba(0,0,0,.46) 100%),
+  var(--plate)}
+.brush,.brush2,.grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.brush{z-index:0;opacity:.2}
+.brush2{z-index:0;opacity:.22}
+.grain{z-index:10;opacity:.1}
+/* the lens: a photograph falls off toward the corners, object included */
+body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;
+  background:radial-gradient(125% 112% at 27% 14%,transparent 52%,rgba(0,0,0,.46) 100%)}
+
+.app{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:46px 28px 1fr 26px}
+.mono{font-family:var(--mono)}
+
+/* ---------- THE TOP RAIL - a raised strip that casts a shadow on the plate ---------- */
+.top{display:flex;align-items:center;gap:20px;padding:0 16px;position:relative;z-index:3;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 60%,rgba(0,0,0,.12));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.6),
+    0 1px 0 rgba(0,0,0,.55),0 3px 9px rgba(0,0,0,.5)}
+.brand{display:flex;align-items:center;gap:11px}
+.brand b{font:700 15px/1 var(--sans);font-stretch:87.5%;letter-spacing:.30em;color:var(--ink);
+  text-shadow:0 -1px 0 rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.16)}
+.brand .fu{font:600 8px/1 var(--sans);font-stretch:87.5%;letter-spacing:.34em;color:#8b97a2;
+  text-shadow:0 -1px 0 rgba(0,0,0,.85)}
+.jewel{width:16px;height:16px;border-radius:50%;flex:none;position:relative;
+  background:radial-gradient(circle at 34% 30%,#5d6871,#1b2025 68%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.85),0 1px 0 1px rgba(255,255,255,.18),
+    inset 0 1px 0 rgba(255,255,255,.38),1px 2px 5px rgba(0,0,0,.75)}
+.jewel i{position:absolute;inset:3px;border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,#fff 0 14%,#c9a8ff 32%,#6d3fd6 62%,#1a0f33 100%);
+  box-shadow:0 0 9px rgba(185,146,255,.9),inset 0 -2px 3px rgba(0,0,0,.6)}
+.jewel i::after{content:"";position:absolute;left:2px;top:2px;width:3px;height:3px;border-radius:50%;
+  background:rgba(255,255,255,.92)}
+.nav{display:flex;gap:20px;font:600 10px/1 var(--sans);font-stretch:87.5%;letter-spacing:.22em;color:#7f8b96}
+.nav span{text-shadow:0 -1px 0 rgba(0,0,0,.8)}
+.nav span.on{color:var(--ink);box-shadow:0 2px 0 var(--violet),0 0 9px rgba(185,146,255,.85);padding-bottom:6px}
+.sp{flex:1}
+.chip{display:flex;align-items:center;gap:8px;padding:5px 11px;border-radius:3px;
+  background:linear-gradient(180deg,#05070a,#0a0d11);
+  box-shadow:0 0 0 1px rgba(0,0,0,.75),0 1px 0 1px rgba(255,255,255,.12),
+    inset 0 3px 5px rgba(0,0,0,.95),inset 0 -1px 0 rgba(255,255,255,.1)}
+.chip span{font:600 9.5px/1 var(--sans);font-stretch:87.5%;letter-spacing:.2em;color:var(--ink2)}
+.lamp{width:9px;height:9px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 38% 34%,#fff 0 14%,#c9a8ff 30%,#6d3fd6 62%,#170d2e 100%);
+  box-shadow:0 0 10px 1px rgba(185,146,255,.9),0 0 22px 5px rgba(185,146,255,.28)}
+.op{padding:5px 11px;border-radius:3px;font:600 9.5px/1 var(--sans);font-stretch:87.5%;letter-spacing:.2em;color:var(--ink2);
+  background:linear-gradient(180deg,#2c343b,#161b1f);
+  box-shadow:0 0 0 1px rgba(0,0,0,.75),0 1px 0 1px rgba(255,255,255,.1),
+    inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(0,0,0,.55),1px 2px 5px rgba(0,0,0,.6)}
+
+.sub{display:flex;align-items:center;gap:16px;padding:0 16px;
+  font:600 9.5px/1 var(--sans);font-stretch:87.5%;letter-spacing:.18em;color:#7c8893;
+  text-shadow:0 -1px 0 rgba(0,0,0,.7)}
+.sub b{color:var(--ink2);font-weight:600}
+.sub i{font-style:normal;color:#525d67}
+.stamp{color:var(--copper);padding:3px 9px;border-radius:2px;letter-spacing:.16em;text-shadow:none;
+  box-shadow:0 0 0 1px rgba(229,142,85,.4),inset 0 0 12px rgba(229,142,85,.1)}
+
+/* ---------- THE FACEPLATE - three columns separated by machined grooves ---------- */
+.grid{position:relative;display:grid;grid-template-columns:252px 1fr 334px;min-height:0}
+.rail,.centre,.seat{display:flex;flex-direction:column;gap:9px;min-height:0;padding:11px 12px}
+.rail{box-shadow:inset -1px 0 0 rgba(0,0,0,.75),inset -2px 0 0 rgba(255,255,255,.07)}
+.seat{box-shadow:inset 1px 0 0 rgba(0,0,0,.75),inset 2px 0 0 rgba(255,255,255,.07)}
+.seat{overflow:hidden}
+
+.screw{position:absolute;width:10px;height:10px;border-radius:50%;z-index:3;
+  background:radial-gradient(circle at 35% 30%,#56616a,#171b1f 70%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.85),0 1px 0 1px rgba(255,255,255,.16),
+    inset 0 1px 0 rgba(255,255,255,.32),1px 2px 4px rgba(0,0,0,.7)}
+.screw::after{content:"";position:absolute;left:1.5px;right:1.5px;top:4.3px;height:1.4px;
+  background:linear-gradient(180deg,rgba(0,0,0,.92),rgba(255,255,255,.14))}
+
+/* ---------- A PANEL IS A RECESSED WELL ----------
+   Light from the top left: the top and left inner walls fall into shadow, the
+   bottom and right walls catch it, and the chamfer around the pocket is lit
+   on its lower edge. */
+.panel,.obj{position:relative;border-radius:3px;padding:11px 13px 12px;
+  background:
+    linear-gradient(135deg,rgba(0,0,0,.62),transparent 36%),
+    linear-gradient(180deg,var(--well2),var(--well));
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,.8),
+    0 1px 0 1px rgba(255,255,255,.2),
+    0 2px 0 1px rgba(255,255,255,.06),
+    0 -1px 0 1px rgba(0,0,0,.6),
+    -1px 0 0 1px rgba(0,0,0,.45),
+    inset 0 4px 6px rgba(0,0,0,.95),
+    inset 4px 0 6px rgba(0,0,0,.62),
+    inset 0 -1px 0 rgba(255,255,255,.17),
+    inset -1px 0 0 rgba(255,255,255,.09)}
+/* THE LIVING EDGE IS A LIGHT PIPE - and a light pipe SPILLS. */
+.panel::before,.obj::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:2px;border-radius:1px;
+  background:var(--cyan);
+  box-shadow:0 0 5px 1px rgba(99,208,230,.85),0 0 18px 5px rgba(99,208,230,.26)}
+.panel.live::before,.obj::before{background:var(--violet);
+  box-shadow:0 0 5px 1px rgba(185,146,255,.9),0 0 20px 6px rgba(185,146,255,.3)}
+.panel.unbound::before{background:none;box-shadow:none}
+.obj::before{top:11px;bottom:11px}
+
+/* ENGRAVED LEGEND - cut into the surface, filled with paint. */
+.ph{display:flex;align-items:center;gap:9px;margin-bottom:9px;
+  font:600 10px/1 var(--sans);font-stretch:87.5%;letter-spacing:.22em;color:#a2aeb8;
+  text-shadow:0 -1px 0 rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.12)}
+.ph .src{margin-left:auto;font:10px/1 var(--mono);letter-spacing:.01em;color:#55606a;text-shadow:none}
+
+.say{color:var(--violet);font-size:12px;line-height:1.45;margin:7px 0 1px}
+.say.q{color:var(--mute)}
+.big{font:600 19px/1.15 var(--sans);font-stretch:87.5%;letter-spacing:.005em;color:var(--ink)}
+.num{font:600 31px/1 var(--sans);font-stretch:87.5%;letter-spacing:-.015em;color:var(--ink);
+  text-shadow:0 -1px 0 rgba(0,0,0,.9)}
+.lbl{font:600 9.5px/1 var(--sans);font-stretch:87.5%;letter-spacing:.2em;color:var(--mute)}
+
+/* ---------- RAISED KEYS - they sit ON the well and cast a shadow into it ---------- */
+.mcard,.gate,.btn{border-radius:3px;
+  background:linear-gradient(180deg,#2b333a,#14191d);
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,.8),
+    0 1px 0 1px rgba(255,255,255,.1),
+    inset 0 1px 0 rgba(255,255,255,.24),
+    inset 0 -1px 0 rgba(0,0,0,.6),
+    2px 3px 7px rgba(0,0,0,.85)}
+.mcard{padding:8px 10px;margin-bottom:6px}
+.mcard.on{box-shadow:
+  0 0 0 1px rgba(185,146,255,.5),0 0 16px rgba(185,146,255,.16),
+  inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(0,0,0,.6),
+  2px 3px 7px rgba(0,0,0,.85)}
+.mcard .t{font-size:13px;color:var(--ink)}
+.mcard .s{font-size:10px;letter-spacing:.08em;color:var(--mute);margin-top:3px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;padding:3px 0;color:var(--mute)}
+.kv b{color:var(--ink);font-weight:600;font-stretch:87.5%;letter-spacing:.04em}
+
+.obj .meta{font:600 9.5px/1 var(--sans);font-stretch:87.5%;letter-spacing:.2em;color:var(--mute)}
+.obj h1{margin:8px 0 7px;font:600 21px/1.3 var(--sans);letter-spacing:.002em;color:var(--ink)}
+.obj .line{font-size:10px;letter-spacing:.1em;color:var(--mute)}
+.btns{display:flex;gap:8px;margin-top:11px;align-items:center}
+.btn{padding:6px 15px;font:600 9.5px/1 var(--sans);font-stretch:87.5%;letter-spacing:.2em;color:var(--ink2)}
+.btn.lit{color:var(--violet);box-shadow:
+  0 0 0 1px rgba(185,146,255,.5),0 0 14px rgba(185,146,255,.2),
+  inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(0,0,0,.6),
+  2px 3px 7px rgba(0,0,0,.85)}
+
+.gates{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.gate{position:relative;padding:7px 9px 8px}
+.gate .n{font:600 9px/1 var(--sans);font-stretch:87.5%;letter-spacing:.16em;color:var(--mute)}
+.gate .l{font:600 11px/1 var(--sans);font-stretch:87.5%;letter-spacing:.16em;margin-top:4px;color:var(--ink)}
+.gate .v{font-size:10px;color:var(--ink2);margin-top:3px}
+.gate.act{box-shadow:
+  0 0 0 1px rgba(185,146,255,.55),0 0 18px rgba(185,146,255,.2),
+  inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.6),
+  2px 3px 7px rgba(0,0,0,.85)}
+.gate.act .l{color:var(--violet)}
+.gate.act::after{content:"";position:absolute;left:9px;right:9px;bottom:-1px;height:2px;border-radius:1px;
+  background:var(--violet);box-shadow:0 0 9px rgba(185,146,255,.95),0 0 18px 4px rgba(185,146,255,.3)}
+
+.tl{display:flex;flex-direction:column;gap:9px;overflow:auto;position:relative}
+.ev{display:grid;grid-template-columns:44px 14px 1fr;gap:9px}
+.ev .t{font:10px/1 var(--mono);color:var(--dim);padding-top:3px}
+.ev .m{width:8px;height:8px;border-radius:1px;background:var(--cyan);margin-top:5px;
+  box-shadow:0 0 6px rgba(99,208,230,.6)}
+.ev.think .m{background:var(--violet);box-shadow:0 0 8px rgba(185,146,255,.85)}
+.ev .b{border-left:1px solid rgba(0,0,0,.85);box-shadow:-1px 0 0 rgba(255,255,255,.06);padding:0 0 9px 11px}
+.ev .k{font:600 9.5px/1 var(--sans);font-stretch:87.5%;letter-spacing:.2em;color:var(--mute)}
+.ev .x{font-size:12.5px;line-height:1.5;margin-top:4px;color:var(--ink2)}
+.ev .x code{font:11.5px var(--mono);color:#d6e8f0;background:#040609;padding:1px 6px;border-radius:2px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.8),inset 0 1px 2px rgba(0,0,0,.95),0 1px 0 rgba(255,255,255,.07)}
+.ev .note{font-size:10px;color:var(--dim);margin-top:5px;letter-spacing:.04em}
+.tagv{display:inline-block;padding:2px 7px;border-radius:2px;font:600 9px/1 var(--sans);font-stretch:87.5%;
+  letter-spacing:.18em;margin-right:7px;color:var(--violet);
+  box-shadow:0 0 0 1px rgba(185,146,255,.45),inset 0 0 10px rgba(185,146,255,.12)}
+
+/* ---------- THE PULSE IS A PHOSPHOR TRACE IN A GLASS TUBE ---------- */
+.tube{position:relative;height:52px;border-radius:5px;margin:9px 0 3px;overflow:hidden;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.3) 0 1px,rgba(255,255,255,.08) 1px 11px,transparent 22px),
+    linear-gradient(180deg,#020305,#05080c 55%,#0a0f15);
+  box-shadow:
+    inset 0 4px 7px rgba(0,0,0,.95),
+    inset 0 -7px 9px rgba(0,0,0,.75),
+    0 0 0 1px rgba(0,0,0,.85),
+    0 1px 0 1px rgba(255,255,255,.15),
+    0 5px 11px rgba(0,0,0,.7)}
+.tube svg{position:absolute;inset:0;width:100%;height:100%}
+.tube::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#030507 0,transparent 7%,transparent 93%,#030507 100%)}
+.mrow{display:flex;justify-content:space-between;align-items:baseline;font:600 10px/1 var(--sans);
+  font-stretch:87.5%;letter-spacing:.18em;color:var(--mute);padding:5px 0;
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.8)}
+.mrow b{color:var(--ink);font-weight:600;font-size:12px;letter-spacing:.02em}
+.appr{border-radius:3px;padding:10px 11px;margin-top:7px;
+  background:linear-gradient(180deg,#17111f,#0b0810);
+  box-shadow:0 0 0 1px rgba(185,146,255,.38),0 0 18px rgba(185,146,255,.12),
+    inset 0 3px 5px rgba(0,0,0,.8),inset 0 1px 0 rgba(0,0,0,.9)}
+.appr .q{font-size:13.5px;color:var(--ink);margin-bottom:6px}
+
+/* THE CHASSIS LEGEND - engraved into the plate where the rail runs out. */
+.chassis{margin-top:auto;padding:9px 3px 3px;opacity:.9}
+.chassis .mk{font:700 11px/1 var(--sans);font-stretch:87.5%;letter-spacing:.32em;color:#8d99a4;
+  text-shadow:0 -1px 0 rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.14)}
+.chassis .ln{height:1px;margin:8px 0;background:rgba(0,0,0,.7);box-shadow:0 1px 0 rgba(255,255,255,.1)}
+.chassis .sm{font:600 8.5px/1.5 var(--sans);font-stretch:87.5%;letter-spacing:.26em;color:#66727d;
+  text-shadow:0 -1px 0 rgba(0,0,0,.8)}
+
+.status{display:flex;align-items:center;gap:16px;padding:0 16px;
+  font:600 9.5px/1 var(--sans);font-stretch:87.5%;letter-spacing:.18em;color:#7c8893;
+  background:linear-gradient(180deg,#080b0e,#0d1115);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.9),inset 0 1px 0 rgba(0,0,0,.9),0 -1px 0 rgba(255,255,255,.09)}
+.status b{color:var(--ink2);font-weight:600}
+/* ---- the conversation, as a terminal ---- */
+.term{font:11.5px/1.55 var(--mono);margin-bottom:9px}
+.term .bx{color:#3a6b78}
+.term .el{color:var(--cyan)}
+.term .dl{color:var(--cyan)}
+.term .tx{color:var(--ink)}
+.term .mo{color:#5b4a86}
+.term .mt{color:var(--violet)}
+.term .am{color:var(--copper)}
+.term .dm{color:var(--dim)}
+.term .gt{color:var(--violet);font-weight:600}
+.term .rs{margin:4px 0 0 18px;padding:7px 10px;border-left:2px solid var(--violet);background:linear-gradient(180deg,#17111f,#0b0810)}
+.term .rs .rh{font:10px/1 var(--mono);color:#6a5a96}
+.term .rs .rb{color:#c9b6f5;font-size:11.5px;margin-top:4px;line-height:1.5}
+.term .rs .rk{margin-top:8px}
+/* ---- the composer: modes, model and reasoning in the box ---- */
+.comp{padding:9px 12px 11px}
+.ckeys{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:2px}
+.csep{width:1px;height:16px;margin:0 3px;background:rgba(0,0,0,.8);box-shadow:1px 0 0 rgba(255,255,255,.08)}
+.btn.pick{padding:5px 11px;color:var(--mute)}
+.btn.pick b{color:var(--ink);font-weight:600;margin:0 2px 0 4px}
+</style>
+</head>
+<body>
+
+<svg class="brush" aria-hidden="true"><filter id="b1" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency=".0012 1.3" numOctaves="4" seed="11"/>
+  <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.2 0 0 0 -.45"/></filter>
+  <rect width="100%" height="100%" filter="url(#b1)"/></svg>
+<svg class="brush2" aria-hidden="true"><filter id="b2" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency=".0009 1.5" numOctaves="3" seed="29"/>
+  <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 -.45"/></filter>
+  <rect width="100%" height="100%" filter="url(#b2)"/></svg>
+<svg class="grain" aria-hidden="true"><filter id="g1" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed="3"/>
+  <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.2 0 0 0 -.45"/></filter>
+  <rect width="100%" height="100%" filter="url(#g1)"/></svg>
+
+<div class="app">
+
+  <div class="top">
+    <div class="brand"><span class="jewel"><i></i></span><b>CIPHER</b><span class="fu">FIELD UNIT</span></div>
+    <div class="nav"><span class="on">01 LOCAL</span><span>02 CLOUD</span></div>
+    <span class="sp"></span>
+    <div class="chip"><span class="lamp"></span><span>ENGINE READY</span></div>
+    <div class="op">OPERATOR</div>
+  </div>
+
+  <div class="sub">
+    <span>CIPHER FIELD UNIT <i>/</i> WORK <i>/</i> <b>E:\covert-engine</b></span>
+    <span class="sp"></span>
+    <span class="stamp">INSTRUMENT STUDY - NOT BUILT - SAMPLE READINGS</span>
+    <span>CAPTURED 06:25:39</span><span>REFRESH 5 S</span><span>LOOPBACK ONLY</span>
+  </div>
+
+  <div class="grid">
+    <span class="screw" style="left:6px;top:6px;transform:rotate(0deg)"></span>
+    <span class="screw" style="right:6px;top:6px;transform:rotate(52deg)"></span>
+    <span class="screw" style="left:6px;bottom:6px;transform:rotate(115deg)"></span>
+    <span class="screw" style="right:6px;bottom:6px;transform:rotate(20deg)"></span>
+
+    <div class="rail">
+      <div class="panel">
+        <div class="ph">MISSION <span class="src mono">/api/goals</span></div>
+        <div class="mcard on"><div class="t">Cut engine cold start</div>
+          <div class="s mono">M-2417 &middot; 5/6 &middot; gemma-4-e4b</div></div>
+        <div class="mcard"><div class="t">Helix retention rollout</div>
+          <div class="s mono">M-2416 &middot; 3 gates &middot; pc-manager</div></div>
+        <div class="mcard"><div class="t">Rewrite tablet pairing UI</div>
+          <div class="s mono">M-2415 &middot; STOPPED BY YOU</div></div>
+        <div class="say">Three goals are on record. This one is running.</div>
+      </div>
+      <div class="panel">
+        <div class="ph">CURRENT <span class="src mono">/api/plan/current</span></div>
+        <div class="kv"><span>STEP</span><b>5 of 6</b></div>
+        <div class="kv"><span>ELAPSED</span><b>04:12</b></div>
+        <div class="kv"><span>STOPS</span><b>0</b></div>
+        <div class="say">One step left, then it reports to you.</div>
+      </div>
+      <div class="panel unbound">
+        <div class="ph">ACTIVITY <span class="src mono">/api/events</span></div>
+        <div class="kv"><span>FILTERS</span><b>ALL &middot; TOOLS &middot; GATES</b></div>
+        <div class="kv"><span>EVENTS</span><b>NONE REPORTED</b></div>
+        <div class="say q">This route answered nothing, so this panel has no edge.</div>
+      </div>
+      <div class="panel live">
+        <div class="ph">AUTHORITY <span class="src mono">/api/pending</span></div>
+        <div class="kv"><span>WAITING</span><b>1 decision</b></div>
+        <div class="kv"><span>ASKED</span><b>00:38 ago</b></div>
+        <div class="say">Nothing is deleted until you stamp it.</div>
+      </div>
+      <div class="chassis">
+        <div class="mk">CIPHER FIELD UNIT</div>
+        <div class="ln"></div>
+        <div class="sm">LOCAL-FIRST DEVELOPMENT CONSOLE<br>THIS MACHINE &middot; NO CLOUD TIER RUNNING</div>
+      </div>
+    </div>
+
+    <div class="centre">
+      <div class="obj">
+        <div class="meta">OBJECTIVE &middot; M-2417 &middot; SUPERVISED &middot; 1 APPROVAL WAITING</div>
+        <h1>Cut engine cold start from 6.2 s to under 3.0 s without changing the model or its quant.</h1>
+        <div class="line mono">PROJECT covert-engine &middot; ROUTE gemma-4-e4b &middot; WORKSPACE E:\covert-engine &middot; EGRESS 0 B</div>
+        <div class="say">It is on step 5 of 6 and it is asking you one question before it finishes.</div>
+        <div class="btns"><span class="btn">PAUSE</span><span class="btn">STOP</span>
+          <span class="btn" style="margin-left:auto">BUDGET 45:00</span><span class="btn">STEP 5 OF 6</span></div>
+      </div>
+
+      <div class="gates">
+        <div class="gate"><div class="n">01</div><div class="l">PROFILE</div><div class="v">baseline 6.2 s</div></div>
+        <div class="gate"><div class="n">02</div><div class="l">MEASURE</div><div class="v">4.1 s &middot; 1.6 s</div></div>
+        <div class="gate"><div class="n">03</div><div class="l">PATCH</div><div class="v">boot.rs +18 -0</div></div>
+        <div class="gate"><div class="n">04</div><div class="l">TEST</div><div class="v">412 passed</div></div>
+        <div class="gate act"><div class="n">05</div><div class="l">VERIFY</div><div class="v">bench 3/5</div></div>
+        <div class="gate"><div class="n">06</div><div class="l">REPORT</div><div class="v">not started</div></div>
+      </div>
+
+      <div class="panel" style="flex:1;min-height:0">
+        <div class="ph">THINKING AND EXECUTION <span class="src mono">/api/events &middot; /api/thinking</span></div>
+        <div class="say" style="margin:0 0 10px">Every step it took, in the order it took it.</div>
+          <div class="tl">
+    <div class="term">
+      <div><span class="bx">┌─[nomad@cipher]─[~/cipher-platform]</span></div>
+      <div><span class="el">└──╼</span> <span class="dl">$</span> <span class="tx">cut engine cold start from 6.2 s to under 3.0 s</span></div>
+    </div>
+    <div class="term">
+      <div><span class="mo">┌─[gemma-4-e4b]─[00:05]</span></div>
+      <div><span class="el">└──╼</span> <span class="dl">$</span> <span class="mt">Reading the last profile before I touch anything.</span></div>
+      <div class="rs">
+        <div class="rh">▾ ┌─[reasoning · gemma-4-e4b]</div>
+        <div class="rb">The 6.2 s splits cleanly in the last run: about 4.1 s in the first weight touch, 1.6 s in tokenizer start-up, 0.5 s of process setup. That is a guess until the profile is re-read, so it re-reads it.</div>
+        <div class="rk"><span class="btn pick">READ THE FULL REASONING<b></b>▾</span></div>
+      </div>
+    </div>
+    <div class="term">
+      <div><span class="bx">┌─[shell]─[00:41]</span></div>
+      <div><span class="el">└──╼</span> <span class="dl">$</span> <span class="am">rg -n "warmup|mmap|MADV" crates/engine/src</span></div>
+      <div><span class="dm">exit 0 · 0.14 s</span></div>
+    </div>
+    <div class="term">
+      <div><span class="bx">┌─[plan]─[01:12]</span></div>
+      <div><span class="el">└──╼</span> <span class="dl">$</span> <span class="tx">Six steps, three gates: profile, measure, patch, test, bench, report.</span></div>
+    </div>
+    <div class="term">
+      <div><span class="bx">┌─[terminal]─[01:48]</span></div>
+      <div><span class="el">└──╼</span> <span class="dl">$</span> <span class="am">cargo build --release</span></div>
+      <div><span class="dm">exit 0 · 38.2 s · 3 warnings · 0 errors · built in the copy, not in your tree</span></div>
+    </div>
+    <div class="term">
+      <div><span class="mo">┌─[gate]─[02:30]</span></div>
+      <div><span class="el">└──╼</span> <span class="dl">$</span> <span class="gt">VERIFY</span> <span class="tx">Three of the five clean runs are under 3.0 s so far. It needs all five before it reports to you.</span></div>
+    </div>
+  </div>
+      </div>
+      <div class="panel live comp">
+        <div class="ph">COMPOSER <span class="src mono">/api/composer</span></div>
+        <div class="term" style="margin-bottom:9px">
+          <div><span class="bx">┌─[nomad@cipher]─[~/cipher-platform]</span></div>
+          <div><span class="el">└──╼</span> <span class="dl">$</span> <span class="tx">_</span></div>
+        </div>
+        <div class="ckeys">
+          <span class="btn lit pick">MODE<b>BUILD</b>▾</span>
+          <span class="csep"></span>
+          <span class="btn pick">MODEL<b>gemma-4-e4b-it</b>▾</span>
+          <span class="btn pick">REASONING<b>high</b>▾</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="seat">
+      <div class="panel live">
+        <div class="ph">ENGINE PULSE <span class="src mono">/api/engine</span></div>
+        <div style="display:flex;align-items:baseline;gap:16px">
+          <div><div class="num">28.4</div><div class="lbl" style="margin-top:4px">TOKENS PER SECOND</div></div>
+          <div><div class="num" style="font-size:22px">412 ms</div><div class="lbl" style="margin-top:4px">FIRST TOKEN</div></div>
+        </div>
+        <div class="tube">
+          <svg viewBox="0 0 300 52" preserveAspectRatio="none">
+            <path d="M0 13H300M0 26H300M0 39H300" stroke="rgba(255,255,255,.05)" stroke-width=".5"/>
+            <path d="M75 0V52M150 0V52M225 0V52" stroke="rgba(255,255,255,.03)" stroke-width=".5"/>
+            <g opacity=".15" transform="translate(0,52) scale(1,-.34)">
+              <polyline fill="none" stroke="#b992ff" stroke-width="3"
+                points="0,30 40,30 52,30 60,12 68,45 76,21 84,30 130,30 142,30 150,9 158,47 166,24 174,30 230,30 242,30 250,15 258,42 266,30 300,30"/>
+            </g>
+            <polyline fill="none" stroke="#b992ff" stroke-width="6" opacity=".22" style="filter:blur(4px)"
+              points="0,30 40,30 52,30 60,12 68,45 76,21 84,30 130,30 142,30 150,9 158,47 166,24 174,30 230,30 242,30 250,15 258,42 266,30 300,30"/>
+            <polyline fill="none" stroke="#b992ff" stroke-width="2.4" opacity=".7"
+              points="0,30 40,30 52,30 60,12 68,45 76,21 84,30 130,30 142,30 150,9 158,47 166,24 174,30 230,30 242,30 250,15 258,42 266,30 300,30"/>
+            <polyline fill="none" stroke="#f3ecff" stroke-width="1.1"
+              points="0,30 40,30 52,30 60,12 68,45 76,21 84,30 130,30 142,30 150,9 158,47 166,24 174,30 230,30 242,30 250,15 258,42 266,30 300,30"/>
+          </svg>
+        </div>
+        <div class="say">Alive and answering. Nothing is decoding right now, so the line is flat between beats.</div>
+      </div>
+
+      <div class="panel">
+        <div class="ph">MODEL IDENTITY <span class="src mono">/api/models</span></div>
+        <div class="big">gemma-4-e4b-it</div>
+        <div class="lbl mono" style="margin-top:5px;letter-spacing:.06em">Q4_K_M &middot; 4.9 GB &middot; CTX 8192 &middot; LOCAL</div>
+        <div class="say">This is the model that will write the report.</div>
+      </div>
+
+      <div class="panel">
+        <div class="ph">LIVE METRICS <span class="src mono">/api/workshop/telemetry</span></div>
+        <div class="mrow"><span>CPU LOAD</span><b>23 %</b></div>
+        <div class="mrow"><span>MEMORY USED</span><b>68 %</b></div>
+        <div class="mrow"><span>DISK USED</span><b>97 %</b></div>
+        <div class="mrow" style="box-shadow:none"><span>NETWORK</span><b>20,719 B/s</b></div>
+        <div class="say">These are real readings from this machine.</div>
+      </div>
+
+      <div class="panel live">
+        <div class="ph">APPROVAL <span class="src mono">/api/pending</span></div>
+        <div class="appr">
+          <div class="q">Delete 2.1 GB of incremental build cache?</div>
+          <div class="lbl mono" style="letter-spacing:.04em">E:\covert-engine\target\debug\incremental</div>
+          <div class="say" style="margin-top:7px">It cannot finish the run without this. Nothing is deleted until you stamp it.</div>
+          <div class="btns"><span class="btn lit">APPROVE</span><span class="btn">DENY</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="ph">MEMORY SUBSTRATE <span class="src mono">/api/memory</span></div>
+        <div class="num" style="font-size:22px">1,284 <span class="lbl">RECORDS</span></div>
+        <div class="say">It remembers 1,284 things from earlier sessions.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="status">
+    <span>ENGINE <b>READY</b></span><span>MODEL <b>gemma-4-e4b</b></span>
+    <span>GOAL <b>M-2417</b></span><span>APPROVAL <b>1 WAITING</b></span>
+    <span class="sp"></span>
+    <span>NOTHING HAS LEFT THIS MACHINE</span>
+  </div>
+</div>
+</body>
+</html>

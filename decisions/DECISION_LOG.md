@@ -1,0 +1,362 @@
+# Decision log
+
+Every entry names the decision, who made it, the evidence that forced it, and what it changes.
+A decision with no evidence is a guess and is labelled as one.
+
+| id | date | decision | made by | status |
+|---|---|---|---|---|
+| D01 | 2026-12-07 | r7 keeps serving; the own runtime advances; cutover on a named benchmark | owner | ACCEPTED |
+| D02 | 2026-12-07 | Harness Sync: strict env binding, cheap re-probe, credits not a blocker, decline = "not measured" | owner | ACCEPTED |
+| D03 | 2026-12-07 | Every phase planned, documented and skill-covered before any building | owner | ACCEPTED |
+| D04 | 2026-12-07 | Stop the orphaned `covert-engine.exe` (PID 22476) | owner | EXECUTED |
+| D05 | 2026-12-07 | Capture the dirty `E:\covert-engine` tree into the safety net | owner | EXECUTED — already captured, verified identical |
+| D06 | 2026-12-07 | Project folder is `E:\cipher-platform` | agent (mechanical) | PROPOSED — rename freely |
+| D07 | 2026-12-07 | The cutover benchmark definition | agent | PROPOSED — owner corrects |
+| D08 | 2026-12-07 | Design brief lines 202 and 215 amended to match D02 | agent, on the owner's authorisation of full access | EXECUTED |
+| D09 | 2026-12-07 | No pseudo-blockers: a blocker must name its owner, the smallest change that clears it, and whether the agent may make that change | owner | ACCEPTED |
+| D10 | 2026-12-07 | The runtime is the owner's own: engine limits are cost lines, never research tasks; no engine probe without his go-ahead | owner | ACCEPTED |
+| D11 | 2026-12-08 | The three cloud endpoints are configured as a contract; credentials by variable name only | agent, on the owner's instruction to set them up | EXECUTED — files written, no credential present |
+| D12 | 2026-12-08 | MiniMax is reached over the Anthropic Messages surface | agent | **WITHDRAWN the same day** — the OpenAI-compatible surface carries the same thinking |
+| D13 | 2026-12-08 | NVIDIA and AMD model identifiers are discovered at runtime; MiniMax identifiers are official and may be named | agent | PROPOSED — owner corrects |
+| D14 | 2026-12-08 | Voice mode is its own session with its own model-and-reasoning pair; no per-turn reasoning override | agent | PROPOSED — owner corrects |
+| D15 | 2026-12-08 | The approval path is part of the wire protocol from the first client | agent | **RESCOPED** — the binding already exists in the kernel; the work is a second transport |
+| D16 | 2026-12-08 | The client test suite runs against a fake server speaking the real protocol, from the first client phase | agent | PROPOSED — owner corrects |
+| D17 | 2026-12-08 | Cipher's own first-party read-only workspace MCP server is mounted first; third-party servers enter only through the provenance gate | agent | PROPOSED — owner corrects |
+| D18 | 2026-12-08 | Setting the master goal is the owner's word to build, and replaces D03's no-building clause for the phases that goal names | agent | PROPOSED — takes effect only if he sets the goal |
+| D19 | 2026-12-08 | The planning corpus is committed as a baseline before the first build phase; commits are part of building from then on | agent | PROPOSED — owner corrects |
+| D20 | 2026-12-08 | whisper.cpp is the default speech-to-text candidate | agent | **SUPERSEDED** — the product already uses the whisper.cpp CLI |
+| D21 | 2026-12-08 | Piper is the default voice | agent | **SUPERSEDED** — the product already uses Piper neural as the primary TTS |
+| D22 | 2026-12-08 | The existing harness is adopted and extended, not rebuilt | agent | PROPOSED — owner corrects |
+| D23 | 2026-12-08 | The credential variables are the product's own `CIPHER_CLOUD_*` names | agent | EXECUTED — contract and scripts rewritten |
+| D24 | 2026-12-08 | The claim is idempotency over a durable key, not exactly-once | agent | PROPOSED — owner corrects |
+| D25 | 2026-12-08 | The egress proof states its boundary | agent | PROPOSED — owner corrects |
+| D26 | 2026-12-08 | The threat model is named on the face | agent | PROPOSED — owner corrects |
+| D27 | 2026-12-08 | The wake word ships as a visible operator control called **LIVE**, bound to the existing always-ready voice mode | owner, 2026-12-08 | ACCEPTED |
+| D28 | 2026-12-08 | The workstation bus — not the harness's ten classes — is the authority system for microphone, camera, screen, desktop mutation, ADB and browser | agent | PROPOSED — owner corrects |
+| D29 | 2026-12-08 | Cordis is not adopted; its plugin pattern is copied instead | agent | PROPOSED — owner corrects |
+| D30 | 2026-12-08 | The MiniMax licence question is a gate inside the plan, not a blocker before it | agent, on the owner's statement that the sale is undecided | PROPOSED — owner corrects |
+
+## D04 — the orphan is stopped (EXECUTED)
+
+`covert-engine.exe` PID 22476, `E:\covert-engine-r7\covert-engine.exe`, listening on
+127.0.0.1:8788, holding 3,781 MiB of the 6,144 MiB card. Its parent app was deleted in the
+2026-12-07 cut. Identity confirmed before the stop: name, executable path, `--token-file` flag
+present, command line 394 characters (the flag path only — no token value was read).
+
+Result, measured after the stop: process gone, port 8788 free, GPU memory used **3,889 MiB → 713 MiB**.
+The frozen build is intact and can be restarted from `E:\covert-engine-r7` at any time.
+
+## D05 — the dirty tree was already safe (EXECUTED, no duplicate made)
+
+The owner asked for a capture. Verification found the capture **already exists and is identical**,
+so no second copy was written. Evidence:
+
+- current `git status --porcelain=v2` = 11 lines, identical to
+  `E:\Cipher-Consolidation\2026-12-07-cut\covert-engine\status-porcelain-v2.txt`
+- current normalised `git diff` SHA-256 = `687e5500721832e6c9c1999cc3257be2045e3f5bbbddae9a5ffefe7ae7130c7c`
+  = the captured `tracked.patch` normalised SHA-256
+- the three untracked files re-hashed live and match `capture-receipt.json` exactly
+  (`s3_chat.rs` 16,119 B `577f7066…`, `statestore.rs` 0 B `e3b0c442…`, `COMPANION_APP_BRIEF.md`
+  7,757 B `e2ec258b…`)
+
+**One fact worth knowing:** `crates/covert-engine/src/statestore.rs` is **0 bytes**. The "new
+statestore" is an empty placeholder, not work in progress.
+
+## D07 — the cutover benchmark (PROPOSED)
+
+Cutover from r7 to the own runtime happens when the own runtime passes **all** of these on this
+machine, on the same pinned model artifact, same context length, greedy decoding:
+
+1. decode tokens/s **≥** r7's figure for the same model and context;
+2. TTFT measured **from the start of the request**, including prefill — r7's own defect list shows
+   a false TTFT is worse than no TTFT;
+3. a prompt far larger than the batch size is accepted (prefill chunking);
+4. cold load reaches READY at the same free-RAM floor r7 reached;
+5. the placement actually used is reported, and the mode (GPU-resident or mixed) is named;
+6. the token-identity contract is either met or the divergence is measured, documented and accepted
+   by the owner — it is currently `P4_TOKEN_IDENTITY_BLOCKED`;
+7. the dossier's environment key can express the run that actually happened.
+
+Failing any one of these keeps r7 in service.
+
+## D08 — the design brief's stale constraints are amended (EXECUTED)
+
+`E:\pc-manager\docs\design\2026-12-02-sovereign-harness-design-brief.md` carried two lines that
+contradicted the owner's accepted decision D02 (credits are not a blocker). Both were amended in
+place. Neither original sentence was deleted: each keeps its text and gains a dated amendment, so
+the history is corrected rather than rewritten.
+
+- **Line 202, explicit non-goals.** The blanket "no paid or subscription service" prohibition is
+  withdrawn. What still holds is that the local default path must never require a paid,
+  subscription or credit-bearing service, and must never depend on the cloud. The "no download"
+  clause was left exactly as written because its scope was not established and guessing it would
+  have been an invention.
+- **Line 215, decision 2 rationale.** "It costs no credits" is no longer a reason. The
+  fixture/replay provider is chosen because it is deterministic and needs no credential. Cost is
+  not a constraint on the cloud lane; the real credential path remains a separate authorisation.
+
+Evidence, measured before and after the edit: the file matched `HEAD` (blob
+`1cee88b6b3cf31ed210d55161ec7fe35520a1855`) beforehand, so the change is the only one in that file.
+The diff is two lines in two hunks (`1cee88b..7ec08c4`). Line count 337 before and after; LF-only
+before and after (`CRLF=0`); 47,027 B to 47,655 B; SHA-256
+`891405785F94F3B54A5FF81DA62C74E1BF40307CA57B8F416054666DCE066FC7` to
+`B87DB22A27AF238D2D2B07B7DE496FADF17C4C5F14B59EEDD5B78D785496BE93`. `E:\pc-manager` status
+entries went 485 to 486. No commit, no other file touched.
+
+## D09 — a blocker is a work item until proven otherwise (ACCEPTED)
+
+The owner corrected a framing error on 2026-12-07. The engine is his, built by him, and the agent
+had converted work-not-yet-done into constraints, then let those constraints shape a plan. His
+words: "we're not blocked by what model it can or cannot run ... Any blockers we unblock we build
+bridges and we improve what we have to."
+
+Rule, in force from this entry:
+
+1. Every item labelled BLOCKED must name three things: **who owns it**, **the smallest change that
+   clears it**, and **whether the agent is allowed to make that change**. If the agent is allowed,
+   the item is a WORK ITEM with an estimate — never a blocker.
+2. "This certified artifact cannot be patched" stays separate from "the system cannot do it".
+   The first is usually true and useful; the second is almost never true in a system the owner built.
+3. Runtime limits are **cost lines** in a recommendation, never filters on it. "Admit family X: one
+   line in `llama.rs:600` plus a byte-exact renderer and a test" is information that helps the owner
+   choose; it is not a reason to drop the model.
+
+Items reclassified by this rule on 2026-12-07 — each was previously carried as a blocker:
+
+| item | was | is now |
+|---|---|---|
+| r7 architecture gate `llama.rs:600` (lfm3, lfm2, qwen2, qwen35, gemma4) | "hidden gems cannot be loaded" | one-line admit list in our own source + a renderer per non-ChatML family + a test |
+| "r7 cannot be rebuilt" (`source_head` de73796 != shipped binary) | blocker | the certified binary cannot be patched in place; a new build from our source is a new artifact with its own certification |
+| `P4_TOKEN_IDENTITY_BLOCKED` | blocker | a divergence to measure, document and accept |
+| Phase 2 CUDA path NOT VERIFIED | blocker | a test to run |
+| `fair-helix-v1.source.json` missing | "battery cannot be re-run" | a manifest to reconstruct |
+| Q7 i-quant on Pascal (two sources contradict) | open by design | a three-minute load test on this card |
+| "never spend credits" (profile line 2026-11-11) | constraint | withdrawn by the owner on 2026-12-07; the profile line is his to delete in Settings |
+| C: 3.2 GB free | constraint | route downloads to E: (85 GB free) |
+
+## D10 — the runtime is the owner's own; engine limits are cost lines (ACCEPTED)
+
+The owner corrected a repeated drift on 2026-12-07, after the agent spent most of a research turn
+proving a limitation in the shipped runtime instead of delivering the model research he asked for.
+His words: "my runtime engine is my own we can improve it and adjust it when we need to it can ship
+whatever fucking model my hardware can allow."
+
+This entry exists because the same mistake happened twice in one session and a promise did not stop
+it. Only a written rule will.
+
+Rule, in force from this entry:
+
+1. **The runtime is the owner's.** It is his code and he may change it. A limitation of the current
+   engine build is a **cost line** in a recommendation — one line naming the change and its size —
+   and never a filter on the recommendation, never a research task, never a reason to reorder the work.
+2. **Engine work is out of scope for the model-research lane.** No DLL archaeology, no chat-template
+   probing, no second engine process, no architecture-gate analysis, no placement or KV-planner
+   investigation, unless the owner asks for it in that turn.
+3. **Findings already made are recorded, not re-run.** They live in research/ and in
+   research/SESSION_RECORD_2026-12-07.md as cost lines. Re-deriving them is drift.
+4. **Pre-flight check.** Before any tool call in this lane the agent states which deliverable the
+   call serves. If it serves none, the call is not made.
+
+Settled decisions this rule protects — do not re-open them without a new instruction from the owner:
+D01 (the own runtime advances, cutover on a named benchmark), D02 (Harness Sync), D03 (plan before
+building), D09 (a blocker is a work item until proven otherwise).
+
+Evidence that forced this entry, 2026-12-07: the agent measured that the shipped llama.dll returns
+-1 from llama_chat_apply_template for every template that is not a built-in format name, and that the
+engine turns that into CHAT_TEMPLATE_FAILED. That is a real and useful fact. Treating it as a
+research project, and starting a second engine process to prove it, was the drift the owner named.
+The fact stays in the record as a cost line; the behaviour stops here.
+## D27 — the wake word ships as LIVE (ACCEPTED, owner 2026-12-08)
+
+The owner said: the hot word should be a button you can enable, called LIVE or similar.
+
+**This is not a new feature.** `src/voice/loop.mjs` already implements `enableAlwaysReady()` — commented
+"operator action, never automatic" — with `disableAlwaysReady()`, `mute()` and `unmute()`, and it detects
+four runtimes at init, failing closed on each: the ffmpeg whisper filter, whisper-server, **sherpa-onnx
+KWS** and **Silero VAD**. `src/engine/admission.mjs` states the current position honestly: "KWS wake-word
+and continuous conversation are not qualified."
+
+So the work is a visible control on the face bound to those two functions, with the runtime qualification
+as its precondition. **Push-to-talk stays the default** and the microphone stays OFF until the operator
+turns LIVE on. The product's own law stands: awareness is not authority, and a detected intent grants
+nothing.
+
+## D28 — the sensor bus is the authority system (PROPOSED)
+
+`src/workstation/index.mjs` registers every capability with a class, 0 for read and 1 for mutate, and the
+sensors are gated there rather than in the harness's ten capability classes: `audio_listen_once`,
+`audio_mode`, `camera_enable` (which "shows privacy indicator"), `camera_snapshot`, `vision_capture_screen`,
+`desktop_invoke` and `desktop_set_value` (both marked "mutation, Authority-gated"), `adb_install_apk`,
+`adb_reboot`, `godot_run`, `browser_show` and `voice_speak` are all class 1.
+
+The consequence for the plan: **"listen is not a capability class" was the wrong question.** The microphone
+has an authority path, a privacy indicator pattern and an OFF-by-default mode. The harness's ten classes
+govern harness tools; the workstation bus governs the machine.
+
+
+Note on D01: "r7 keeps serving" is not currently true. The owner stopped the idle engine on
+2026-12-07 (see below). D01's intent — advance the own runtime and cut over on a named benchmark —
+is unchanged.
+
+Also executed under this entry, on the owner's explicit instruction: the idle engine on
+127.0.0.1:8788 (PID 21316) was stopped. Measured after the stop: no covert-engine process remains,
+port 8788 free, GPU used 3,981 MiB to 797 MiB (5,235 MiB free), free RAM 4.95 GiB. It had been
+holding the warm slot and about 4 GB of the card while nothing ran through it. It can be restarted
+from E:\covert-engine-r7 whenever the owner wants it.
+
+## D11 — the three cloud endpoints are configured (EXECUTED)
+
+The owner asked on 2026-12-08 for the AMD Token Lab, MiniMax and NVIDIA endpoints to be set up so he
+can drop his keys in. Written: `contracts/cloud-endpoints.json` (the machine-readable contract),
+`contracts/cloud-endpoints.md` (what is verified and how to drop keys in), `scripts/set-cloud-keys.ps1`
+(hidden input, user scope, nothing written to a file) and `scripts/verify-cloud-endpoints.ps1`
+(presence as a boolean, optional unauthenticated reachability, optional authenticated model-list probe
+that scrubs the key from any error text).
+
+**No credential is present on this machine.** All three variables were absent from user, machine and
+process scope when checked. Nothing in the repository holds a key value.
+
+Verified in the same turn: MiniMax's base URLs from MiniMax's own documentation; NVIDIA's from NVIDIA's
+own catalogue; AMD's base URL corroborated by several independent third parties and **not** AMD-official,
+because AMD's Token Lab page sits behind an account sign-in. All three endpoints are reachable from this
+box. NVIDIA's model list answers without a key (HTTP 200, 32 models); AMD and MiniMax return 401.
+
+## D12 — MiniMax over the Anthropic Messages surface (WITHDRAWN 2026-12-08, the same day)
+
+**Withdrawn.** The OpenAI-compatible surface carries the same thinking, as `reasoning_content`, with
+`reasoning_effort` and a `reasoning_split` switch, and it is the surface the product already uses. One
+wire protocol across all three providers is worth more than the preference below. MiniMax stays on
+`https://api.minimax.io/v1`. The reasoning that produced the original proposal is kept as the record.
+
+MiniMax publishes both an Anthropic-compatible base (`https://api.minimax.io/anthropic`) and an
+OpenAI-compatible base (`https://api.minimax.io/v1`), and recommends the Anthropic SDK. The thinking-block
+contract — returned as content blocks, streamed as `thinking_delta`, and required to be preserved in
+later turns — is documented on the Anthropic surface. The owner asked to read the model's internal
+reasoning, so that surface is the default. The OpenAI-compatible base stays available and is named
+explicitly when used; there is no silent fallback between them.
+
+**Cost of this choice, recorded:** on that surface `temperature`, `top_p`, `top_k`, `stop_sequences`,
+`mcp_servers`, `context_management` and `container` are ignored, `tool_choice` supports only `auto`, and
+`max_tokens` counts thinking tokens. A receipt must record that sampling was not honoured rather than
+claim a value took effect.
+
+## D13 — which model identifiers may be named (PROPOSED)
+
+Phase 7 says not to hard-code a hosted model identifier, because the design brief recorded them as
+UNVERIFIED. That has changed for one provider only: `MiniMax-M4`, `MiniMax-M3.1-Flash` and `MiniMax-M3`
+are official. NVIDIA and AMD identifiers are discovered at runtime from the provider model list, which
+for NVIDIA works even before a key exists.
+
+## D14 — voice mode is a session, not a per-turn override (PROPOSED)
+
+The voice engineering evidence says reasoning is turned down for spoken turns so the spoken block is not
+waiting on thinking. Finding 18 says reasoning level is session-start only, because model and reasoning
+together are the cache key. A per-turn override would break the rule the face displays. Voice mode is
+therefore its own session with its own model-and-reasoning pair, chosen at session start.
+
+## D15 — the approval path is in the protocol from the first client (RESCOPED 2026-12-08)
+
+**Rescoped.** The harness inspection found the binding already exists: `approvalScope` requires
+`pending_id`, `tool_id` and `args_sha256` and checks all three against the call in front of the kernel. The
+work is to carry that binding across a **second** transport when the OS integration forces thin clients —
+not to invent it.
+
+Evidence: GAIA's daemon transport could not carry a tool approval at all — no endpoint that delivers a
+tool decision, no `confirm_id`, no allow / deny / always — so every gated tool would have hung until it
+timed out and auto-denied. Cipher's approval matrix is the safety path, and shipping inside Nomad OS
+forces thin clients, so this cannot be deferred to a transport change.
+
+## D16 — a fake server for client tests, from the start (PROPOSED)
+
+Evidence: the same project's transport flip compiled and broke two packages because its whole test-double
+strategy pointed subprocess agents at a mock binary, and a daemon agent has no binary to point at. The
+fix was a test-infrastructure project they had to sequence last.
+
+## D17 — the first MCP server is Cipher's own (PROPOSED)
+
+The open question logged on 2026-12-07 asked which MCP server Cipher mounts first. Round 3 established
+that the harness routes tools and the model never chooses, and round 4 that a large machine belongs
+behind a small tool surface. So the first mounted server is Cipher's own first-party, read-only workspace
+server behind the six-registry gate; a third-party server enters only when a phase needs one, and only
+through the provenance gate. This does not re-open D03 and does not merge the two products.
+
+## D18 and D19 — what setting the master goal authorises (PROPOSED)
+
+The owner said he will set a master goal and walk away. For that to work, setting the goal has to be the
+authorisation. D18 records the mechanism: **setting the goal replaces D03's no-building clause for the
+phases that goal names, and nothing else.** D19 follows from it: the planning corpus is committed as a
+baseline before the first build phase, because building on an uncommitted tree risks the corpus. Both
+take effect only if he sets the goal, and both are his to strike.
+
+## D20 and D21 — the voice engine defaults (SUPERSEDED 2026-12-08, the same day)
+
+**Both superseded by reading the code.** `src/capabilities/audio.mjs` already prefers the whisper.cpp CLI,
+and `src/capabilities/voice.mjs` already runs Piper neural as the primary offline TTS with Windows SAPI as
+the emergency fallback. Neither was a decision waiting to be made. The reasoning that produced them is kept
+below as the record.
+
+whisper.cpp is the default recogniser because it does not depend on an unanswered question — whether
+CUDA 12 with cuDNN 9 runs on a GTX 1060 — and because it keeps a CPU path, which is where this box will
+most likely run speech-to-text while the resident model holds the card. Piper is the default voice
+because on the one machine where both were measured, Piper was 8.7 to 9.3 times faster and Kokoro ran
+below real time. Neither is permanent: both are replaced by measurement, not by preference.
+
+## D22 — the harness is adopted and extended, not rebuilt (PROPOSED)
+
+Evidence, measured 2026-12-08: the harness contract tests pass **174 of 174** across 17 files in 81.4
+seconds, with the working tree clean before and after. The six registries, the kernel with bound approvals,
+the context contract, raw evidence, replay and the egress guard are all present. `E:\pc-manager` declares
+no dependencies at all. The 2026-12-07 note that said not to build on these files is superseded by what is
+on disk: the registries it said to rebuild against are already there.
+
+## D23 — the credential names are the product's (EXECUTED)
+
+`src/cloud/providers.mjs` reads `CIPHER_CLOUD_MINIMAX_KEY`, `CIPHER_CLOUD_NVIDIA_KEY`,
+`CIPHER_CLOUD_AMD_PLAN_KEY` and `CIPHER_CLOUD_AMD_PLAN2_KEY`. The contract first written on 2026-12-08 used
+the vendors' own names, which the product would never have read. The contract, both scripts and both
+documents were rewritten the same day. **Every slot is off by default and needs a spend ceiling before a
+call; neither was changed.**
+
+## D24, D25 and D26 — three claims tightened (PROPOSED)
+
+D24: the approval seam enforces exactly-once against the ledger and a process-local in-flight set, and says
+so. With thin clients and an OS-level daemon that stops being true of the system, so the claim becomes
+idempotency over a durable key with an atomic uniqueness rule in the store.
+
+D25: the egress guard observes its own process and not sockets opened by a child, and the write path runs
+its named test through `terminal_execute` — so a real mission does spawn a child. The proof states its
+boundary.
+
+D26: round 13 records that a user-space path check is a guardrail rather than a boundary, with a published
+symlink-swap race that bypassed exactly that pattern. The harness's own check is better than the one that
+failed — it compares real paths — but the threat model is named: it contains a model that may be wrong or
+steered, not an adversary racing the checker.
+
+## D27 — the wake word ships as LIVE (ACCEPTED, owner 2026-12-08)
+
+The owner said: the hot word should be a button you can enable, called LIVE or similar.
+
+**This is not a new feature.** `src/voice/loop.mjs` already implements `enableAlwaysReady()` — commented
+"operator action, never automatic" — with `disableAlwaysReady()`, `mute()` and `unmute()`, and it detects
+four runtimes at init, failing closed on each: the ffmpeg whisper filter, whisper-server, **sherpa-onnx
+KWS** and **Silero VAD**. `src/engine/admission.mjs` states the current position honestly: "KWS wake-word
+and continuous conversation are not qualified."
+
+So the work is a visible control on the face bound to those two functions, with the runtime qualification
+as its precondition. **Push-to-talk stays the default** and the microphone stays OFF until the operator
+turns LIVE on. The product's own law stands: awareness is not authority, and a detected intent grants
+nothing.
+
+## D28 — the sensor bus is the authority system (PROPOSED)
+
+`src/workstation/index.mjs` registers every capability with a class, 0 for read and 1 for mutate, and the
+sensors are gated there rather than in the harness's ten capability classes: `audio_listen_once`,
+`audio_mode`, `camera_enable` (which "shows privacy indicator"), `camera_snapshot`, `vision_capture_screen`,
+`desktop_invoke` and `desktop_set_value` (both marked "mutation, Authority-gated"), `adb_install_apk`,
+`adb_reboot`, `godot_run`, `browser_show` and `voice_speak` are all class 1.
+
+The consequence for the plan: **"listen is not a capability class" was the wrong question.** The microphone
+has an authority path, a privacy-indicator pattern and an OFF-by-default mode. The harness's ten classes
+govern harness tools; the workstation bus governs the machine.
+
+
