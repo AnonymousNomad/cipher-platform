@@ -278,6 +278,26 @@ killed-client gate cannot be designed until it is read. The daemon's entry point
 `POST /api/shutdown` with a bearer token, and the server exposes receipts from the evidence ledger as
 `mission_receipt` and `action_receipt` with a `receipt_id`.
 
+## The platform's client-facing surface — read 2026-12-08
+
+`src/router.mjs` registers **no** `/api/` paths: it is intent routing, not HTTP routing. The HTTP surface is
+in `src/server.mjs`, roughly 120 routes.
+
+**The turn endpoint a thin client calls is `/api/chat` (POST).** It is served by **two** modules —
+`src/server.mjs:1396` and `src/http-server.mjs:188` — and `http-server.mjs:155` guards it with
+`GUEST_ROUTE_DENIED` for anything that is not a POST, using an access principal. `/api/chat/history` (GET) is
+in both, and `/api/turn` (GET) returns the turn snapshot.
+
+**Engine control:** `/api/engine`, `/api/engine/restart`, `/api/engine/hold`, `/api/engine/release`.
+**Receipts:** the receipts endpoint reads `mission_receipt` and `action_receipt` from the evidence ledger
+and returns summary fields with a `receipt_id`.
+
+**A scope observation, not a change.** The surface includes `/api/godot/export` and `/api/godot/presets`,
+plus `/api/games/catalog` and `/api/games/adapter/<id>`. Godot is game-development tooling, which D03 assigns
+to Covert Coder. This is the same question the `MOD_AUTHOR` mode raised, now visible at the HTTP surface.
+Nothing was changed.
+
+
 
 
 
