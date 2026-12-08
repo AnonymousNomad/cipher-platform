@@ -38,5 +38,21 @@ and the mission-resume suite **4 of 4**.
 
 - **No test drives the real endpoint.** `/api/harness/pending/execute` exists and calls
   `service.executeApproved`, but the full ask → approve → execute flow is not yet driven end to end
-  through the server, and no service in `server.mjs` is constructed with an `idempotency` ledger yet.
+  through the server.
 - **The mission journal is not wired** into the harness's mission loop.
+
+## Both services now bind the durable ledger
+
+`localService` (`src/harness/local-routes.mjs`) and `cloudService` (`src/cloud/routes.mjs`) are each
+constructed with `createIdempotencyLedger({ dir: <CIPHER_HOME>/state/idempotency })`, beside the
+operator's pending ledger they already bound. The harness contract suite is unchanged at **174 of 174**.
+
+## Why the endpoint test is harder than it looks
+
+Two facts, read from the product rather than assumed. `openPending` **mints its own record id** (`p_`
+plus a UUID), so two processes cannot be made to collide on a chosen id. And the pending ledger is
+**file-backed**, so a second process sees the first's `result_at` and is refused by
+`PENDING_ALREADY_EXECUTED` — the pending ledger's own guard, not the claim.
+
+The claim is therefore the backstop for the window **between claiming and recording**, which a test can
+only exercise by pausing the first process mid-invoke.
