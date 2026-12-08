@@ -1,0 +1,93 @@
+# Phase 2 — model server telemetry: gap analysis
+
+**Date:** 2026-12-08 · **Status:** WRITTEN — analysis only. No fix is implemented in this step.
+
+**Gate:** ledger row 2 — "a client killed and restarted mid-session loses no receipt, and the warm slot
+is either restored or its loss reported."
+
+---
+
+## The requirement
+
+From the master goal, phase 2: "Telemetry on every turn: TTFT measured from the start of the request,
+tokens/s, token counts, exit codes, receipt id, and the reused-token count."
+`phases/phase-03-model-server.md` work item 3 carries the same list, as gap **G13**.
+
+## What was read, this session
+
+| file | what was read |
+|---|---|
+| `src/engine/turn-state.mjs` | the truth layer: `open`, `setPhase`, `markActivity`, `addTokens`, `addTiming`, `addDecodeMs`, `close`, `snapshot` |
+| `src/resident.mjs:2139-2141` | the only caller of `addTiming` |
+| `src/execution-trace.mjs` | the usage allowlist that preserves `reused_tokens` |
+| `src/engine/covert-client.mjs` | searched for any TTFT computation |
+| `src/evidence.mjs`, `src/store.mjs` | the ledger append path |
+
+## What already exists, and it is good
+
+The turn record at close carries: `id`, `seq`, `source`, `opened_at`, `closed_at`, `phase`, `activity`,
+`tokens`, `engine_tps`, `ttft_ms`, `decode_ms`, `wall_ms`, `calls`, `model_calls`, `outcome`, `reason`,
+`tps`, `tps_source`.
+
+The module's own rules are stated in the file and are worth keeping verbatim in the record: a phase is
+only ever set from a real engine event and **there is no timer in the file** — "a heartbeat that runs on
+a clock is decoration, not truth"; a turn that never closes is a **fault, not a green light**, and the
+close sits in a `finally` block at the one choke point every turn passes through; tokens and tps are
+**null until the engine reports them, never zero and never a guess**; the state is memory-only so a
+daemon restart starts honest; concurrent turns are counted, not merged. `tps` is derived from the engine's
+own numbers, with a labelled wall-clock fallback used only when the engine reports nothing — and the file
+records the failure that produced the rule: an early build derived 150 tok/s from a 6-token reply the
+engine itself reported as 27.68 tok/s.
+
+## Gap 1 — TTFT is the engine's number, not the platform's (VERIFIED)
+
+`src/resident.mjs:2141` passes `eng.ttft_ms` straight into `addTiming`. A search of
+`src/engine/covert-client.mjs` for `ttft`, `time_to_first` and `first_token` returns **nothing**, so the
+client does not compute TTFT itself.
+
+The requirement is TTFT **measured from the start of the request, including prefill**. D07's benchmark
+point 2 says the same and adds that a false TTFT is worse than no TTFT, and the interim contract records
+that r7's own defect list shows this.
+
+**Consequence:** the platform cannot currently distinguish a slow prefill from a slow first token, and a
+turn's TTFT is only as honest as the engine's own report.
+
+## Gap 2 — no exit code and no receipt id on the turn (VERIFIED)
+
+`close()` accepts `outcome` and `reason` only. There is no exit-code field and no receipt id. Receipts do
+exist elsewhere — `src/workstation/v0/receipt.mjs`, and the harness kernel records `receipt_id` per tool
+call — but not per engine turn.
+
+## Gap 3 — reuse is captured, not measured (VERIFIED)
+
+`src/execution-trace.mjs` preserves `reused_tokens` as a numeric measurement, with the comment "Usage
+counts are measurements, not credentials." So the value survives when the engine reports it.
+
+The interim contract measured that r7 reports `reused_tokens: 0` and `COLD_PATH` on every reply while
+demonstrably reusing context: the same 16-token prompt prefills in 13–17 ms, a different 16-token prompt
+takes 207 ms. `phases/phase-03-model-server.md` says the platform "must therefore measure reuse in the
+platform and never take r7's count as truth."
+
+**Nothing in the product measures reuse today.** A search of `src` for reuse handling returns only
+session-reuse guards, PID-reuse guards and the trace allowlist.
+
+## Gap 4 — the evidence ledger appends without an fsync (VERIFIED)
+
+`src/store.mjs:28` is `fs.appendFileSync(file, ...)` — synchronous, so a killed **client** loses nothing,
+because the daemon still writes. A machine crash could lose the tail.
+
+## What is blocked, and why
+
+**Gaps 1 and 3 cannot be closed without the engine running.** Both need a live calibration: what the
+engine reports for a cold prefix against a warm one, and what the platform's own request-start clock
+measures beside it. The engine is not running, and `AGENT_NOTES.md` reserves starting an engine process
+to the owner's explicit word in that turn.
+
+Gaps 2 and 4 are engine-free, but they touch the live product.
+
+## What was changed in the product during this phase
+
+One change, **uncommitted**: `src/engine/supervisor.mjs`, 4 insertions and 3 deletions. A dead
+`READY_TIMEOUT_MS` constant was replaced with a comment stating that no readiness timeout exists, and
+the header comment's "~20 s" model-load claim was corrected to the measured 139–244 s. The supervisor's
+own tests after the change: **15 tests, 9 pass, 0 fail, 6 skipped** — the skips need a real engine.
