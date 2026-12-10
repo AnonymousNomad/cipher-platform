@@ -69,6 +69,8 @@ A decision with no evidence is a guess and is labelled as one.
 | D62 | 2026-12-09 | The owner authorises a loadable whisper model and sherpa-onnx KWS; whisper is downloaded and hash-verified, KWS is pending | owner, implementation by agent | ACCEPTED — PARTIALLY EXECUTED |
 | D63 | 2026-12-09 | An audio-file turn now completes STT, THINK and TTS locally with every stage timed and zero external destinations; it is not a microphone or LIVE admission proof | agent | MEASURED |
 | D64 | 2026-12-10 | Work is sequential and resource-gated: measure RAM/VRAM/disk and Godot competition before tests, and request admission when headroom is insufficient | owner | ACCEPTED |
+| D65 | 2026-12-10 | The context-window default is DERIVED from the engine window at three quarters, not chosen; the 4,096 proposal was measured too tight and the platform estimate over-states by about half | agent | MEASURED |
+| D66 | 2026-12-10 | Loss-aware compaction is triggered by the checkpoint point before the rot threshold, and the CAPABILITIES block is never dropped by the fit path | agent | IMPLEMENTED and TESTED — live firing not observed |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -970,6 +972,42 @@ inline executable script.
 **What this decision does not claim.** It does not decide whether the client should ship five pages, and it
 does not repair the panel-source-honesty loader or the desktop-offline-honesty expectations. Those are phase
 7's client, and the face awaits the operator's acceptance.
+
+
+## D65 — the window default is derived from the engine window (MEASURED)
+
+**What was decided.** src/harness/window-policy.mjs composes the two verified units into one policy, and the
+turn path runs at three quarters of the engine's own window. At 8,192 that is 6,144, with 1,536 reserved
+for output, 4,608 usable for the prompt, a checkpoint at 4,377 and a stated rot threshold of 4,915. The
+number is overridable with CIPHER_CONTEXT_WINDOW, and a requested default at or above the maximum is
+clamped, never honoured.
+
+**The evidence that forced it.** The 4,096 proposal came from phase 2, which measured a short message at
+1,988 prompt tokens. A live turn on 2026-12-10 measured deeper than the platform's own estimate of
+3,095/3,200 suggested: the ENGINE's own count was 2,043 and 2,162, while the platform's estimate over-states
+by about half because it divides characters by three. At 4,096 the usable budget of 3,072 sat below the
+ESTIMATE, so the fit path fired on an ordinary turn and dropped two items. With the derived window the same
+two live turns recorded compaction not run, trimmed 0, rot not reached.
+
+**What this decision does not claim.** It does not claim 4,096 was wrong in engine terms — it was not, and
+the correction is that the platform's estimator, not the window, drove the destructive fit. The estimate
+remains conservative and is still an estimate, not a measurement.
+
+## D66 — compaction is triggered by the checkpoint, and the tool surface is protected (IMPLEMENTED and TESTED)
+
+**What was decided.** Loss-aware compaction now runs when the prompt crosses the checkpoint point, which is
+BELOW the rot threshold, so the context is refreshed before it rots; CIPHER_COMPACTION=1 forces it on and
+=0 turns it off. The fit path never drops the CAPABILITIES block, and when only the tool surface remains the
+fit stops rather than dropping it. The receipt reports what was dropped by kind.
+
+**The evidence that forced it.** The first live run at the 4,096 default dropped two items on an ordinary
+turn, which showed the destructive path is live in ordinary operation and not a theory. The compaction unit's
+suite is unchanged at 12 of 12, the turn/budget/ceiling/state suites pass 87 of 87 including the new
+trigger test, and the 17 harness contract files pass 174 of 174.
+
+**What this decision does not claim.** Compaction has NOT been observed firing in a live turn: no live turn
+crossed the checkpoint, so the automatic path is proven by test only. The Advisor and the session
+affordances remain unwired.
 
 
 ## D61 — the owner accepts the rendered face (ACCEPTED)

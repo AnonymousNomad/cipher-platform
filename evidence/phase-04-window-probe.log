@@ -1,0 +1,179 @@
+{
+ "error": null,
+ "engine": {
+  "ready": true,
+  "observed_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+  "matches_roster": true,
+  "ctx": "8192"
+ },
+ "turn1": {
+  "ms": 12034,
+  "status": 200,
+  "reply_head": "A durable ledger is a permanent, tamper-resistant record of transactions or data that is designed to remain accurate and accessible over a long period.",
+  "state": "observant",
+  "failure": null,
+  "mark": {
+   "fingerprint": "1efa2995",
+   "summary": "17.0 tok/s · 2043→28 tok · ttft 9.42s · turn 10.7s",
+   "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+   "build": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+   "run": "run-gemma4-1796943960774",
+   "usage": {
+    "prompt_tokens": 2043,
+    "completion_tokens": 28,
+    "total_tokens": 2071
+   },
+   "engine_timings": {
+    "tokens_per_sec": 17,
+    "ttft_ms": 9415.5634,
+    "prompt_ms": 8709.4314,
+    "decode_ms": 1646.8854
+   },
+   "calls": [
+    {
+     "step": 0,
+     "ms": 10615,
+     "prompt_tokens": 2043,
+     "completion_tokens": 28,
+     "available": true,
+     "reason": null
+    }
+   ],
+   "tools": [],
+   "total_ms": 10698
+  },
+  "turn_truth": {
+   "live": false,
+   "phase": null,
+   "activity": "conversation",
+   "tokens": 28,
+   "tps": 17,
+   "tps_source": "engine",
+   "ttft_ms": 9415.5634,
+   "platform_ttft_ms": 9884,
+   "receipt_ids": [],
+   "ceiling": {
+    "schema": "cipher-harness-turn-budget/1",
+    "thinking_tokens": 0,
+    "output_tokens": 28,
+    "used_tokens": 28,
+    "ceiling_tokens": 1024,
+    "headroom_tokens": 996,
+    "over_ceiling": false,
+    "reason": null,
+    "thinking_tokens_source": "estimated from the thinking text; the engine reports no thinking token count",
+    "window": {
+     "maximum_tokens": 8192,
+     "default_tokens": 6144,
+     "rot_threshold_tokens": 4915,
+     "output_reserve_tokens": 1536,
+     "usable_tokens": 4608,
+     "checkpoint_at_tokens": 4377,
+     "estimated_prompt_tokens": 3095,
+     "compaction_ran": false,
+     "compaction_archived": 0,
+     "rot_reached": false,
+     "trimmed_items": 0,
+     "trimmed_kinds": []
+    }
+   },
+   "exit_code": 0,
+   "opened_at": "2026-12-10T23:05:48.795Z",
+   "closed_at": "2026-12-10T23:06:00.817Z",
+   "source": "chat",
+   "turn_id": "turn-1-mxi614or",
+   "outcome": "ok",
+   "reason": null,
+   "active_turns": 0,
+   "model_calls": 1
+  }
+ },
+ "turn2": {
+  "ms": 11097,
+  "status": 200,
+  "reply_head": "A second process might be refused if it violates resource admission, lacks necessary permissions, or conflicts with the current operational scope.",
+  "state": "observant",
+  "failure": null,
+  "mark": {
+   "fingerprint": "ad632c34",
+   "summary": "15.8 tok/s · 2162→24 tok · ttft 10.12s · turn 11.1s",
+   "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+   "build": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+   "run": "run-gemma4-1796943971884",
+   "usage": {
+    "prompt_tokens": 2162,
+    "completion_tokens": 24,
+    "total_tokens": 2186
+   },
+   "engine_timings": {
+    "tokens_per_sec": 15.78,
+    "ttft_ms": 10119.2858,
+    "prompt_ms": 9411.7608,
+    "decode_ms": 1520.7616000000003
+   },
+   "calls": [
+    {
+     "step": 0,
+     "ms": 11065,
+     "prompt_tokens": 2162,
+     "completion_tokens": 24,
+     "available": true,
+     "reason": null
+    }
+   ],
+   "tools": [],
+   "total_ms": 11086
+  },
+  "turn_truth": {
+   "live": false,
+   "phase": null,
+   "activity": "conversation",
+   "tokens": 24,
+   "tps": 15.8,
+   "tps_source": "engine",
+   "ttft_ms": 10119.2858,
+   "platform_ttft_ms": 10389,
+   "receipt_ids": [],
+   "ceiling": {
+    "schema": "cipher-harness-turn-budget/1",
+    "thinking_tokens": 0,
+    "output_tokens": 24,
+    "used_tokens": 24,
+    "ceiling_tokens": 1024,
+    "headroom_tokens": 1000,
+    "over_ceiling": false,
+    "reason": null,
+    "thinking_tokens_source": "estimated from the thinking text; the engine reports no thinking token count",
+    "window": {
+     "maximum_tokens": 8192,
+     "default_tokens": 6144,
+     "rot_threshold_tokens": 4915,
+     "output_reserve_tokens": 1536,
+     "usable_tokens": 4608,
+     "checkpoint_at_tokens": 4377,
+     "estimated_prompt_tokens": 3275,
+     "compaction_ran": false,
+     "compaction_archived": 0,
+     "rot_reached": false,
+     "trimmed_items": 0,
+     "trimmed_kinds": []
+    }
+   },
+   "exit_code": 0,
+   "opened_at": "2026-12-10T23:06:00.825Z",
+   "closed_at": "2026-12-10T23:06:11.917Z",
+   "source": "chat",
+   "turn_id": "turn-2-mxi61dyx",
+   "outcome": "ok",
+   "reason": null,
+   "active_turns": 0,
+   "model_calls": 1
+  }
+ },
+ "stop": {
+  "exit_code": 0,
+  "stdout": "Cipher stopped gracefully (recorded its own shutdown).\n",
+  "daemon_port_open": false,
+  "engine_port_open": false
+ }
+}
