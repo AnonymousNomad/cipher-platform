@@ -1,6 +1,6 @@
 # Cipher Platform — the record
 
-**Written 2026-12-08, from the gate ledger and the phase evidence.** This record states what is implemented,
+**Written 2026-12-08; reconciled 2026-12-10 from the gate ledger, owner decisions and the phase evidence.** This record states what is implemented,
 tested, verified and not verified. No line here is stronger than the evidence it names, and a green gate is
 never acceptance.
 
@@ -17,8 +17,9 @@ Status vocabulary: IMPLEMENTED · TESTED · VERIFIED · MEASURED · NOT VERIFIED
   (evidence/phase-06-cloud-gate.md).
 - **A live cloud turn is NOT PROVEN.** No provider was contacted — no credential exists on this machine — and no
   slot is enabled, because a spend ceiling is the operator's setting.
-- **The same UI is rendered, not accepted.** The cloud tab was captured with four slots, each OFF, the credential
-  ABSENT and the ceiling NOT SET (evidence/phase-07-cloud-1440x900.png).
+- **The local face is OWNER-ACCEPTED; the cloud tab is rendered.** The cloud tab was captured with four slots,
+  each OFF, the credential ABSENT and the ceiling NOT SET (evidence/phase-07-cloud-1440x900.png). A live cloud
+  turn in that UI remains unproven.
 
 ### 1.2 A model is served from measured evidence, and an unmeasured model is never served silently — PARTIAL
 
@@ -48,31 +49,32 @@ nothing returned to a caller or written to a receipt carries it, and that only t
 variable at all (evidence/phase-06-cloud-gate.md). **No credential exists on this machine, so the live half has
 never run.**
 
-### 1.5 The client renders the approved face and the drift is measured per region and reported — RENDERED, MEASURED, NOT ACCEPTED
+### 1.5 The client renders the approved face and the drift is measured per region and reported — OWNER-ACCEPTED
 
 The face is built from source, rendered against the product's own daemon on a scratch home with the certified
 resident READY, and every panel's rectangle was measured in the page; the drift is measured for all fifteen
 regions (evidence/phase-07-face.md, evidence/phase-07-face-1440x900.drift.json). A metrics defect was diagnosed
 and fixed: the reader looked at the top level of the telemetry body while the readings live under signals.
-**Acceptance is the operator's eye, and a green run is not acceptance.**
+**The operator accepted the rendered face on 2026-12-09 (D61).** The pairing page remains unbuilt, and the
+classified client-test issues are not hidden by that acceptance.
 
 ### 1.6 LIVE produces a spoken answer with no network call, and every stage timing is recorded — PARTIAL: the turn is measured, LIVE's own admission is not
 
-- **A spoken answer is MEASURED, with every stage recorded and no network call** — through a text-driven turn,
-  because speech-to-text cannot run on this host. Receipt 81222eb0: CAPTURE and STT recorded as not run with
-  their reasons, THINK 14,674 ms through the governed pipeline and the resident model, TTS 1,834 ms on
-  piper-neural with fallback false, the answer "The capital city of Portugal is Lisbon.", no microphone opened,
-  the session asleep afterwards. Under an ETW capture and a socket-table sampler the verdict was
-  ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE with both controls detected, and the probe watched the speech
-  binaries themselves (evidence/phase-09-spoken-turn.md).
+- **An audio-file spoken answer is MEASURED, with every stage recorded and no network call.** Receipt 5929c621:
+  CAPTURE not run because a file was supplied, STT 12,511 ms through whisper.cpp-cli, THINK 18,209 ms through
+  the governed resident-model pipeline, TTS 2,136 ms on piper-neural with fallback false, total 32,856 ms.
+  The answer was "The capital city of Portugal is Lisbon." Both egress instruments reported zero external
+  destinations with both controls detected (evidence/phase-09-audio-file-turn.md).
+- **The model fault was isolated and corrected.** The old file did not match the publisher hash; the authorised
+  official replacement does. The damaged file is preserved, not deleted. EARS now reports stt_runnable true (D62).
 - **Two defects that made a spoken answer impossible are fixed and verified**: push-to-talk had no way to enter
   the session, and the turn's THINK stage reached no pipeline (D56).
 - **A stage that cannot run now refuses before a microphone opens.** EARS reported speech-to-text as available
   from the model file's presence alone; the only ASR model here carries a valid GGML header and still cannot be
   loaded by whisper.cpp 1.9.5 (unknown tensor '' in model file). A runnability probe now measures it, the
   capture path refuses in 4 ms, and LIVE qualifies only on a runtime measured to run (D57).
-- **LIVE's own admission is still refused, and cannot be met on this host**: the wake-word runtime is missing and
-  downloading is out of scope for this lane. No microphone capture was measured.
+- **LIVE's own admission remains unproven**: sherpa-onnx KWS is authorised but not yet installed, no real
+  microphone capture has been measured, and the visible LIVE control is not yet on the accepted face.
 
 ### 1.7 A clean install from the artifact passes, keyed to the artifact hash — MEASURED for a hash-keyed tree
 
@@ -98,9 +100,9 @@ format, which stays an open decision.**
 | 4 | Harness core | mission resumes with zero lost receipts; approval at most once across processes | MET — VERIFIED; the context-engine mechanisms 4a-4e are verified units and NOT WIRED |
 | 5 | Memory, identity, skills | one identity across a model switch | MET — VERIFIED, with one named limit; carried: the unreceipted persona write, and model-swap-identity failing 3 of 5 because cipher-forge is not on disk |
 | 6 | Cloud | each provider emits the same schema; no key read or logged | IN PROGRESS — both halves MET as tests; the live proof is BLOCKED on the operator's credentials and ceiling |
-| 7 | Client | drift measured per region against the reference | IN PROGRESS — rendered and measured; NOT ACCEPTED |
+| 7 | Client | drift measured per region against the reference | MET — OWNER-ACCEPTED 2026-12-09; pairing page and classified client-test issues carried |
 | 8 | Environment | a sandboxed action has no outside effect; a mission under capture shows zero external connections | MET — four items carried, listed below |
-| 9 | LIVE | a spoken answer with no network call and every stage timing | IN PROGRESS — a spoken answer is MEASURED with every stage recorded and no network call; the audio path refuses on a model that cannot be loaded, and LIVE's own wake-word admission cannot be met here |
+| 9 | LIVE | a spoken answer with no network call and every stage timing | IN PROGRESS — an audio-file spoken answer is MEASURED end to end with no network call; LIVE admission, real microphone capture and the face control remain unproven |
 | 10 | Integration and record | clean install keyed to the artifact hash; the honest record | IN PROGRESS — the clean install is measured; this record is the second half |
 
 ---
@@ -109,7 +111,6 @@ format, which stays an open decision.**
 
 **The operator's:**
 - the three CIPHER_CLOUD_* keys and a spend ceiling per slot — phase 6's live proof;
-- acceptance or rejection of the rendered face — phase 7, and it also gates the visible LIVE control;
 - whether the sandbox layer is on by default for terminal commands;
 - whether a build or test should run sandboxed at all;
 - whether an unmeasured model should be blocked rather than labelled;
@@ -125,11 +126,10 @@ format, which stays an open decision.**
 - the full suite's failures are now classified, 71 of 71: two classes were real defects and both are fixed, and the two UI honesty tests fail on their own preconditions while the shipped client is clean (evidence/phase-04-suite-classification.md);
 - prefix reuse at depth is not established.
 
-**Not possible on this host:**
-- LIVE's own wake-word admission — the sherpa-onnx KWS runtime is missing and downloading is out of scope for
-  this lane;
-- speech-to-text — the only ASR model present cannot be loaded by whisper.cpp 1.9.5, so no microphone turn can
-  be measured here until a loadable model is on disk.
+**Not yet proven:**
+- LIVE wake-word admission and real microphone capture — sherpa-onnx KWS is authorised but not installed;
+- the visible LIVE control on the owner-accepted face;
+- a live cloud turn with the operator's credentials and ceilings.
 
 ---
 

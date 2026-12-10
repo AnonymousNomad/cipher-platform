@@ -65,6 +65,10 @@ A decision with no evidence is a guess and is labelled as one.
 | D58 | 2026-12-08 | The three voice capabilities broke the projection contract by being in no profile; they join the voice profile and the contract is green | agent | PROPOSED — owner corrects |
 | D59 | 2026-12-08 | A sleeping session no longer reports a listening microphone; the defect was found in a measured receipt | agent | PROPOSED — owner corrects |
 | D60 | 2026-12-08 | The suite classification is complete: all 71 failures are accounted for, two classes were real defects and both are fixed | agent | PROPOSED — owner corrects |
+| D61 | 2026-12-09 | The rendered face is accepted by the owner; the visible LIVE control is unblocked | owner | ACCEPTED |
+| D62 | 2026-12-09 | The owner authorises a loadable whisper model and sherpa-onnx KWS; whisper is downloaded and hash-verified, KWS is pending | owner, implementation by agent | ACCEPTED — PARTIALLY EXECUTED |
+| D63 | 2026-12-09 | An audio-file turn now completes STT, THINK and TTS locally with every stage timed and zero external destinations; it is not a microphone or LIVE admission proof | agent | MEASURED |
+| D64 | 2026-12-10 | Work is sequential and resource-gated: measure RAM/VRAM/disk and Godot competition before tests, and request admission when headroom is insufficient | owner | ACCEPTED |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -966,5 +970,22 @@ inline executable script.
 **What this decision does not claim.** It does not decide whether the client should ship five pages, and it
 does not repair the panel-source-honesty loader or the desktop-offline-honesty expectations. Those are phase
 7's client, and the face awaits the operator's acceptance.
+
+
+## D61 — the owner accepts the rendered face (ACCEPTED)
+
+The owner answered Accept the face as rendered in the questionnaire on 2026-12-09. The face had already been built from source, rendered against the real daemon, compared by eye and measured across fifteen regions. This is visual acceptance, not a claim that the client or cloud turn is finished. The pairing page remains unbuilt and client-test issues remain classified rather than hidden.
+
+## D62 — the two voice downloads are authorised (ACCEPTED, PARTIALLY EXECUTED)
+
+The owner authorised obtaining a loadable whisper model and the sherpa-onnx KWS runtime on 2026-12-09. The official ggml-base.en.bin was downloaded after the on-disk file's SHA-1 was found not to match the publisher's hash despite identical byte count. The replacement matches publisher SHA-1 137c40403d78fd54d454da0f9bd998f78703390c and its repository declares the MIT licence. The damaged file is preserved, not deleted. KWS is authorised but not installed, so LIVE admission is still unproven.
+
+## D63 — the audio-file turn is measured end to end (MEASURED)
+
+Receipt 5929c621-817f-4323-bb02-85ba9ffb4322 records CAPTURE not run, STT 12,511 ms, THINK 18,209 ms and TTS 2,136 ms, total 32,856 ms. The local transcript was answered with The capital city of Portugal is Lisbon and spoken by piper-neural. Both egress instruments reported zero external destinations with both controls detected. This supersedes the earlier STT_MODEL_NOT_LOADABLE result for the current model, but it does not prove a microphone capture or LIVE wake-word admission. Evidence: evidence/phase-09-audio-file-turn.md.
+
+## D64 — sequential work and resource admission (ACCEPTED)
+
+The owner requires one deliverable at a time, the Developer's Way at all times, and a resource check before tests. RAM, VRAM, disk and competing Godot work are measured first; if headroom is insufficient, resource admission goes through the Worker Mesh. The 2026-12-10 baseline was 8.02 GB RAM free, 5.42 GB VRAM free and no Godot process. C: had 1.57 GB free, so later runtime downloads must be size-checked and placed on E:.
 
 

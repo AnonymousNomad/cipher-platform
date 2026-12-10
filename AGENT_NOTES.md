@@ -13,6 +13,15 @@ with its own runtime engine and local models. The OS is what gets built; this re
 room. **Two tabs only — 01 LOCAL and 02 CLOUD.** Chat and work are the same tab; talk / plan / build are
 composer modes, never tabs. The Parrot-style terminal aesthetic covers the whole app face.
 
+## Current operator directives — 2026-12-10
+
+- The Developer's Way SOP is loaded and binding at all times.
+- Work one deliverable at a time. Do not run parallel research or test lanes.
+- Measure RAM, GPU VRAM, disk and competing Godot work before any test. If headroom is insufficient, request resource admission through the Worker Mesh rather than competing for the machine.
+- On 2026-12-09 the owner accepted the rendered face in the questionnaire. This unblocks the visible LIVE control; it does not prove a live cloud turn.
+- On 2026-12-09 the owner authorised a loadable whisper model and the sherpa-onnx KWS runtime. The whisper model is downloaded and publisher-hash-verified; KWS remains to be installed and measured.
+- Resource baseline measured 2026-12-10: 8.02 GB RAM free, 5.42 GB VRAM free, no Godot process; C: had only 1.57 GB free, so later runtime downloads belong on E: after size checks.
+
 ## The active lane
 **The whole-platform goal.** The owner has asked for a goal covering the entire Cipher Platform —
 UI, tools, MCP servers, models, abilities, runtime engine, harness, orchestrator — and will set it
@@ -233,7 +242,7 @@ six-registry gate. **The repository has no record of it** — `src/delegation/` 
 Godot appears nowhere in `E:\cipher-platform`. It is therefore NOT a settled decision. Per D03, MCP server
 selection is a platform-mechanism question whose answer belongs with Covert Coder, which is deferred.
 
-Nothing is downloaded. Research first, then plan and choose, then download and verify on his word.
+Before 2026-12-09 nothing was downloaded. The owner has since authorised the two voice components named in Current operator directives; everything else still requires his word before download.
 
 ## Cloud endpoints — configured 2026-12-08, verified (revised the same day)
 
@@ -440,7 +449,7 @@ created by this run and no longer exists; this agent did not delete it.
   flags, KV-planner analysis. Engine limits are COST LINES in the lineup, never research tasks.
 - Starting or stopping any engine process without his explicit instruction in that turn.
 - Re-deriving a finding that already exists in research/ or SESSION_RECORD_2026-12-07.md.
-- Downloading anything.
+- Downloading anything beyond the whisper.cpp base.en model and sherpa-onnx KWS runtime explicitly authorised by the owner on 2026-12-09. The whisper model is downloaded and hash-verified; KWS is authorised but not yet installed.
 
 ## Standing decisions — do not re-open without a new instruction
 D01 the own runtime advances; cutover on a named benchmark (D07)

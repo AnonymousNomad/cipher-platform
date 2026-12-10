@@ -1,18 +1,133 @@
 {
  "error": null,
  "turn": {
-  "ok": false,
+  "ok": true,
   "name": "voice_spoken_turn",
   "authority": {
    "class": 1,
    "via": "explicit_approval"
   },
   "adapter": "inline",
-  "verification": "failed",
-  "timing_ms": 4,
-  "error": "STT_MODEL_NOT_LOADABLE",
-  "detail": "error: failed to initialize whisper context\r\n",
-  "receipt_id": "1514e03d-cea5-461a-86de-87d718bcd3e0"
+  "verification": "executed",
+  "timing_ms": 32857,
+  "result": {
+   "schema": "cipher-voice-turn/2",
+   "ok": true,
+   "error": null,
+   "detail": null,
+   "total_ms": 32856,
+   "stages": [
+    {
+     "stage": "CAPTURE",
+     "ran": false,
+     "ms": null,
+     "reason": "an audio file was supplied: this turn opens no microphone"
+    },
+    {
+     "stage": "STT",
+     "ran": true,
+     "ms": 12511,
+     "ok": true,
+     "backend": "whisper.cpp-cli",
+     "model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+     "source": "audio_file",
+     "error": null,
+     "detail": null
+    },
+    {
+     "stage": "THINK",
+     "ran": true,
+     "ms": 18209,
+     "ok": true,
+     "error": null,
+     "detail": null
+    },
+    {
+     "stage": "TTS",
+     "ran": true,
+     "ms": 2136,
+     "ok": true,
+     "backend": "piper-neural",
+     "fallback": false,
+     "error": null
+    }
+   ],
+   "input_source": "audio_file",
+   "microphone_opened": false,
+   "pipeline": "governed",
+   "stt": {
+    "ok": true,
+    "op": "transcribe",
+    "transcript": "Name the capital city of Portugal in one short sentence.",
+    "backend": "whisper.cpp-cli",
+    "stt_ms": 12509,
+    "whisper_model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+    "local_only": true
+   },
+   "raw_transcript": "Name the capital city of Portugal in one short sentence.",
+   "normalized_transcript": "Name the capital city of Portugal in one short sentence.",
+   "interpreted_intent": {
+    "raw_transcript": null,
+    "normalized_transcript": "Name the capital city of Portugal in one short sentence.",
+    "interpreted_intent": "unknown",
+    "targets": [],
+    "confidence": 0.44,
+    "confidence_tier": "LOW",
+    "authority_requirement": "READ_ONLY",
+    "mutating": false,
+    "context_sources": [],
+    "observed_at": "2026-12-09T11:32:34.238Z",
+    "needs_clarification": true,
+    "clarification_question": "I heard \"Name the capital city of Portugal in one short sentence.\". Did you mean something else?"
+   },
+   "answer": "The capital city of Portugal is Lisbon.",
+   "spoken": {
+    "ok": true,
+    "speaking": true,
+    "backend": "piper-neural",
+    "fallback": false,
+    "synthesis_ms": 2107
+   },
+   "session": {
+    "state": "SLEEPING",
+    "mic": "muted",
+    "muted": false,
+    "speaking": false,
+    "conversation_active": false,
+    "conversation_turns": 1,
+    "stt_available": false,
+    "runtime_reason": "no local STT/KWS/VAD runtime installed",
+    "last_transcript": "Name the capital city of Portugal in one short sentence.",
+    "last_intent": "unknown"
+   },
+   "session_entry": {
+    "before": {
+     "state": "WAKE_READY",
+     "mode": "OFF",
+     "conversation_turns": 0,
+     "listening": false,
+     "muted": false,
+     "stt_available": false,
+     "kws_available": false,
+     "runtime_reason": "no local STT/KWS/VAD runtime installed",
+     "last_intent": null,
+     "last_confidence": null
+    },
+    "after": {
+     "state": "SLEEPING",
+     "mode": "OFF",
+     "conversation_turns": 1,
+     "listening": false,
+     "muted": false,
+     "stt_available": false,
+     "kws_available": false,
+     "runtime_reason": "no local STT/KWS/VAD runtime installed",
+     "last_intent": "unknown",
+     "last_confidence": 0.44
+    }
+   }
+  },
+  "receipt_id": "5929c621-817f-4323-bb02-85ba9ffb4322"
  },
  "stop": {
   "exit_code": 0,
@@ -20,14 +135,20 @@
   "engine_port_open": false
  },
  "watched_names": {
-  "5908": "powershell.exe",
-  "13640": "covert-engine.exe",
-  "20004": "piper.exe",
-  "25164": "node.exe",
-  "40548": "conhost.exe",
-  "47276": "powershell.exe",
-  "64140": "conhost.exe",
-  "68544": "conhost.exe",
-  "69984": "conhost.exe"
+  "8920": "conhost.exe",
+  "9108": "powershell.exe",
+  "16772": "conhost.exe",
+  "24500": "conhost.exe",
+  "26172": "piper.exe",
+  "26184": "powershell.exe",
+  "27080": "whisper-cli.exe",
+  "31320": "NETSTAT.EXE",
+  "35460": "conhost.exe",
+  "39132": "covert-engine.exe",
+  "47016": "conhost.exe",
+  "57136": "piper.exe",
+  "60520": "node.exe",
+  "63368": "conhost.exe",
+  "67800": "conhost.exe"
  }
 }

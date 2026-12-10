@@ -5,25 +5,144 @@
                       "for Destination\\s+([0-9a-fA-F:.]+)"
                   ],
     "classification":  "loopback = 127.0.0.0/8 and ::1; unspecified = 0.0.0.0 and ::; link-local = fe80::/10 and 169.254.0.0/16; multicast = ff02:: and 224.0.0.0/4; everything else is external",
-    "analysed_at":  "2026-12-08T20:50:32.2136830Z",
-    "etl":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-turntrace-5QW6hK\\turn.etl",
-    "etl_bytes":  8388608,
+    "analysed_at":  "2026-12-09T11:37:23.8048082Z",
+    "etl":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-turntrace-fgG0TC\\turn.etl",
+    "etl_bytes":  11010048,
     "mission":  {
                     "turn":  {
                                  "status":  200,
                                  "json":  {
-                                              "ok":  false,
+                                              "ok":  true,
                                               "name":  "voice_spoken_turn",
                                               "authority":  {
                                                                 "class":  1,
                                                                 "via":  "explicit_approval"
                                                             },
                                               "adapter":  "inline",
-                                              "verification":  "failed",
-                                              "timing_ms":  4,
-                                              "error":  "STT_MODEL_NOT_LOADABLE",
-                                              "detail":  "error: failed to initialize whisper context\r\n",
-                                              "receipt_id":  "1514e03d-cea5-461a-86de-87d718bcd3e0"
+                                              "verification":  "executed",
+                                              "timing_ms":  32857,
+                                              "result":  {
+                                                             "schema":  "cipher-voice-turn/2",
+                                                             "ok":  true,
+                                                             "error":  null,
+                                                             "detail":  null,
+                                                             "total_ms":  32856,
+                                                             "stages":  [
+                                                                            {
+                                                                                "stage":  "CAPTURE",
+                                                                                "ran":  false,
+                                                                                "ms":  null,
+                                                                                "reason":  "an audio file was supplied: this turn opens no microphone"
+                                                                            },
+                                                                            {
+                                                                                "stage":  "STT",
+                                                                                "ran":  true,
+                                                                                "ms":  12511,
+                                                                                "ok":  true,
+                                                                                "backend":  "whisper.cpp-cli",
+                                                                                "model":  "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+                                                                                "source":  "audio_file",
+                                                                                "error":  null,
+                                                                                "detail":  null
+                                                                            },
+                                                                            {
+                                                                                "stage":  "THINK",
+                                                                                "ran":  true,
+                                                                                "ms":  18209,
+                                                                                "ok":  true,
+                                                                                "error":  null,
+                                                                                "detail":  null
+                                                                            },
+                                                                            {
+                                                                                "stage":  "TTS",
+                                                                                "ran":  true,
+                                                                                "ms":  2136,
+                                                                                "ok":  true,
+                                                                                "backend":  "piper-neural",
+                                                                                "fallback":  false,
+                                                                                "error":  null
+                                                                            }
+                                                                        ],
+                                                             "input_source":  "audio_file",
+                                                             "microphone_opened":  false,
+                                                             "pipeline":  "governed",
+                                                             "stt":  {
+                                                                         "ok":  true,
+                                                                         "op":  "transcribe",
+                                                                         "transcript":  "Name the capital city of Portugal in one short sentence.",
+                                                                         "backend":  "whisper.cpp-cli",
+                                                                         "stt_ms":  12509,
+                                                                         "whisper_model":  "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+                                                                         "local_only":  true
+                                                                     },
+                                                             "raw_transcript":  "Name the capital city of Portugal in one short sentence.",
+                                                             "normalized_transcript":  "Name the capital city of Portugal in one short sentence.",
+                                                             "interpreted_intent":  {
+                                                                                        "raw_transcript":  null,
+                                                                                        "normalized_transcript":  "Name the capital city of Portugal in one short sentence.",
+                                                                                        "interpreted_intent":  "unknown",
+                                                                                        "targets":  [
+
+                                                                                                    ],
+                                                                                        "confidence":  0.44,
+                                                                                        "confidence_tier":  "LOW",
+                                                                                        "authority_requirement":  "READ_ONLY",
+                                                                                        "mutating":  false,
+                                                                                        "context_sources":  [
+
+                                                                                                            ],
+                                                                                        "observed_at":  "2026-12-09T11:32:34.238Z",
+                                                                                        "needs_clarification":  true,
+                                                                                        "clarification_question":  "I heard \"Name the capital city of Portugal in one short sentence.\". Did you mean something else?"
+                                                                                    },
+                                                             "answer":  "The capital city of Portugal is Lisbon.",
+                                                             "spoken":  {
+                                                                            "ok":  true,
+                                                                            "speaking":  true,
+                                                                            "backend":  "piper-neural",
+                                                                            "fallback":  false,
+                                                                            "synthesis_ms":  2107
+                                                                        },
+                                                             "session":  {
+                                                                             "state":  "SLEEPING",
+                                                                             "mic":  "muted",
+                                                                             "muted":  false,
+                                                                             "speaking":  false,
+                                                                             "conversation_active":  false,
+                                                                             "conversation_turns":  1,
+                                                                             "stt_available":  false,
+                                                                             "runtime_reason":  "no local STT/KWS/VAD runtime installed",
+                                                                             "last_transcript":  "Name the capital city of Portugal in one short sentence.",
+                                                                             "last_intent":  "unknown"
+                                                                         },
+                                                             "session_entry":  {
+                                                                                   "before":  {
+                                                                                                  "state":  "WAKE_READY",
+                                                                                                  "mode":  "OFF",
+                                                                                                  "conversation_turns":  0,
+                                                                                                  "listening":  false,
+                                                                                                  "muted":  false,
+                                                                                                  "stt_available":  false,
+                                                                                                  "kws_available":  false,
+                                                                                                  "runtime_reason":  "no local STT/KWS/VAD runtime installed",
+                                                                                                  "last_intent":  null,
+                                                                                                  "last_confidence":  null
+                                                                                              },
+                                                                                   "after":  {
+                                                                                                 "state":  "SLEEPING",
+                                                                                                 "mode":  "OFF",
+                                                                                                 "conversation_turns":  1,
+                                                                                                 "listening":  false,
+                                                                                                 "muted":  false,
+                                                                                                 "stt_available":  false,
+                                                                                                 "kws_available":  false,
+                                                                                                 "runtime_reason":  "no local STT/KWS/VAD runtime installed",
+                                                                                                 "last_intent":  "unknown",
+                                                                                                 "last_confidence":  0.44
+                                                                                             }
+                                                                               }
+                                                         },
+                                              "receipt_id":  "5929c621-817f-4323-bb02-85ba9ffb4322"
                                           }
                              },
                     "turn_text":  {
@@ -37,13 +156,13 @@
                                                                  },
                                                    "adapter":  "inline",
                                                    "verification":  "executed",
-                                                   "timing_ms":  16508,
+                                                   "timing_ms":  15976,
                                                    "result":  {
                                                                   "schema":  "cipher-voice-turn/2",
                                                                   "ok":  true,
                                                                   "error":  null,
                                                                   "detail":  null,
-                                                                  "total_ms":  16508,
+                                                                  "total_ms":  15975,
                                                                   "stages":  [
                                                                                  {
                                                                                      "stage":  "CAPTURE",
@@ -60,7 +179,7 @@
                                                                                  {
                                                                                      "stage":  "THINK",
                                                                                      "ran":  true,
-                                                                                     "ms":  14674,
+                                                                                     "ms":  14061,
                                                                                      "ok":  true,
                                                                                      "error":  null,
                                                                                      "detail":  null
@@ -68,7 +187,7 @@
                                                                                  {
                                                                                      "stage":  "TTS",
                                                                                      "ran":  true,
-                                                                                     "ms":  1834,
+                                                                                     "ms":  1914,
                                                                                      "ok":  true,
                                                                                      "backend":  "piper-neural",
                                                                                      "fallback":  false,
@@ -95,7 +214,7 @@
                                                                                              "context_sources":  [
 
                                                                                                                  ],
-                                                                                             "observed_at":  "2026-12-08T20:47:39.856Z",
+                                                                                             "observed_at":  "2026-12-09T11:32:50.448Z",
                                                                                              "needs_clarification":  true,
                                                                                              "clarification_question":  "I heard \"Name the capital city of Portugal, in one short sentence.\". Did you mean something else?"
                                                                                          },
@@ -105,7 +224,7 @@
                                                                                  "speaking":  true,
                                                                                  "backend":  "piper-neural",
                                                                                  "fallback":  false,
-                                                                                 "synthesis_ms":  1807
+                                                                                 "synthesis_ms":  1895
                                                                              },
                                                                   "session":  {
                                                                                   "state":  "SLEEPING",
@@ -113,7 +232,7 @@
                                                                                   "muted":  false,
                                                                                   "speaking":  false,
                                                                                   "conversation_active":  false,
-                                                                                  "conversation_turns":  1,
+                                                                                  "conversation_turns":  2,
                                                                                   "stt_available":  false,
                                                                                   "runtime_reason":  "no local STT/KWS/VAD runtime installed",
                                                                                   "last_transcript":  "Name the capital city of Portugal, in one short sentence.",
@@ -123,19 +242,19 @@
                                                                                         "before":  {
                                                                                                        "state":  "WAKE_READY",
                                                                                                        "mode":  "OFF",
-                                                                                                       "conversation_turns":  0,
+                                                                                                       "conversation_turns":  1,
                                                                                                        "listening":  false,
                                                                                                        "muted":  false,
                                                                                                        "stt_available":  false,
                                                                                                        "kws_available":  false,
                                                                                                        "runtime_reason":  "no local STT/KWS/VAD runtime installed",
-                                                                                                       "last_intent":  null,
-                                                                                                       "last_confidence":  null
+                                                                                                       "last_intent":  "unknown",
+                                                                                                       "last_confidence":  0.44
                                                                                                    },
                                                                                         "after":  {
                                                                                                       "state":  "SLEEPING",
                                                                                                       "mode":  "OFF",
-                                                                                                      "conversation_turns":  1,
+                                                                                                      "conversation_turns":  2,
                                                                                                       "listening":  false,
                                                                                                       "muted":  false,
                                                                                                       "stt_available":  false,
@@ -146,121 +265,62 @@
                                                                                                   }
                                                                                     }
                                                               },
-                                                   "receipt_id":  "81222eb0-2051-4642-a9d2-846153b5765f"
+                                                   "receipt_id":  "63948e47-a876-4458-87a6-9ba2b2dc8c35"
                                                }
                                   }
                 },
     "control":  {
-                    "pid":  9720,
+                    "pid":  44848,
                     "timed_out":  false,
                     "exit_code":  0,
-                    "stdout":  "HTTP/1.1 200 OK\r\nDate: Tue, 08 Dec 2026 20:47:26 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Tue, 08 Dec 2026 17:46:19 GMT\r\nallow: GET, HEAD"
+                    "stdout":  "HTTP/1.1 200 OK\r\nDate: Wed, 09 Dec 2026 11:32:03 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Tue, 08 Dec 2026 17:44:48 GMT\r\nallow: GET, HEAD"
                 },
     "tree_pids":  [
-                      5908,
-                      13640,
-                      20004,
-                      25164,
-                      40548,
-                      47276,
-                      64140,
-                      68544,
-                      69984
+                      8920,
+                      9108,
+                      16772,
+                      24500,
+                      26172,
+                      26184,
+                      27080,
+                      31320,
+                      35460,
+                      39132,
+                      47016,
+                      57136,
+                      60520,
+                      63368,
+                      67800
                   ],
-    "control_pid":  9720,
-    "total_events_read":  29331,
-    "watched_events":  3567,
-    "events_without_rendered_message":  62,
+    "control_pid":  44848,
+    "total_events_read":  53662,
+    "watched_events":  7377,
+    "events_without_rendered_message":  108,
     "per_pid":  [
                     {
-                        "pid":  5908,
+                        "pid":  26184,
                         "role":  "daemon-tree",
-                        "events":  12,
+                        "events":  5,
                         "providers":  {
-                                          "Microsoft-Windows-TCPIP":  12
+                                          "Microsoft-Windows-TCPIP":  5
                                       },
                         "destinations":  [
 
                                          ]
                     },
                     {
-                        "pid":  13640,
-                        "role":  "daemon-tree",
-                        "events":  2038,
-                        "providers":  {
-                                          "Microsoft-Windows-Winsock-AFD":  669,
-                                          "Microsoft-Windows-TCPIP":  1363
-                                      },
-                        "destinations":  [
-
-                                         ]
-                    },
-                    {
-                        "pid":  25164,
-                        "role":  "daemon-tree",
-                        "events":  1189,
-                        "providers":  {
-                                          "Microsoft-Windows-Winsock-AFD":  180,
-                                          "Microsoft-Windows-TCPIP":  1004
-                                      },
-                        "destinations":  [
-                                             {
-                                                 "address":  "127.0.0.1:60688",
-                                                 "class":  "loopback",
-                                                 "events":  1
-                                             },
-                                             {
-                                                 "address":  "127.0.0.1:49367",
-                                                 "class":  "loopback",
-                                                 "events":  1
-                                             },
-                                             {
-                                                 "address":  "127.0.0.1:60689",
-                                                 "class":  "loopback",
-                                                 "events":  1
-                                             },
-                                             {
-                                                 "address":  "127.0.0.1:60687",
-                                                 "class":  "loopback",
-                                                 "events":  1
-                                             },
-                                             {
-                                                 "address":  "127.0.0.1",
-                                                 "class":  "loopback",
-                                                 "events":  10
-                                             },
-                                             {
-                                                 "address":  "127.0.0.1:60690",
-                                                 "class":  "loopback",
-                                                 "events":  1
-                                             }
-                                         ]
-                    },
-                    {
-                        "pid":  47276,
-                        "role":  "daemon-tree",
-                        "events":  75,
-                        "providers":  {
-                                          "Microsoft-Windows-Winsock-AFD":  2,
-                                          "Microsoft-Windows-TCPIP":  73
-                                      },
-                        "destinations":  [
-
-                                         ]
-                    },
-                    {
-                        "pid":  9720,
+                        "pid":  44848,
                         "role":  "positive-control",
-                        "events":  231,
+                        "events":  255,
                         "providers":  {
                                           "Microsoft-Windows-Winsock-AFD":  62,
-                                          "Microsoft-Windows-TCPIP":  135
+                                          "Microsoft-Windows-TCPIP":  143
                                       },
                         "destinations":  [
                                              {
                                                  "address":  "2606:4700:10::6814:179a",
                                                  "class":  "external",
-                                                 "events":  19
+                                                 "events":  23
                                              },
                                              {
                                                  "address":  "172.66.147.243",
@@ -275,17 +335,134 @@
                                              {
                                                  "address":  "2606:4700:10::ac42:93f3",
                                                  "class":  "external",
-                                                 "events":  18
+                                                 "events":  22
                                              }
                                          ]
                     },
                     {
-                        "pid":  20004,
+                        "pid":  60520,
                         "role":  "daemon-tree",
-                        "events":  22,
+                        "events":  2508,
+                        "providers":  {
+                                          "Microsoft-Windows-Winsock-AFD":  346,
+                                          "Microsoft-Windows-TCPIP":  2156
+                                      },
+                        "destinations":  [
+                                             {
+                                                 "address":  "127.0.0.1",
+                                                 "class":  "loopback",
+                                                 "events":  26
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:54119",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:61804",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:53752",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:57593",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:51125",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:57592",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:61803",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:60837",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:61802",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:53280",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:60838",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:53751",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:53279",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             }
+                                         ]
+                    },
+                    {
+                        "pid":  27080,
+                        "role":  "daemon-tree",
+                        "events":  65,
                         "providers":  {
                                           "Microsoft-Windows-Winsock-AFD":  1,
-                                          "Microsoft-Windows-TCPIP":  21
+                                          "Microsoft-Windows-TCPIP":  64
+                                      },
+                        "destinations":  [
+
+                                         ]
+                    },
+                    {
+                        "pid":  57136,
+                        "role":  "daemon-tree",
+                        "events":  158,
+                        "providers":  {
+                                          "Microsoft-Windows-Winsock-AFD":  9,
+                                          "Microsoft-Windows-TCPIP":  149
+                                      },
+                        "destinations":  [
+
+                                         ]
+                    },
+                    {
+                        "pid":  39132,
+                        "role":  "daemon-tree",
+                        "events":  4345,
+                        "providers":  {
+                                          "Microsoft-Windows-Winsock-AFD":  1452,
+                                          "Microsoft-Windows-TCPIP":  2886
+                                      },
+                        "destinations":  [
+
+                                         ]
+                    },
+                    {
+                        "pid":  26172,
+                        "role":  "daemon-tree",
+                        "events":  41,
+                        "providers":  {
+                                          "Microsoft-Windows-Winsock-AFD":  1,
+                                          "Microsoft-Windows-TCPIP":  40
                                       },
                         "destinations":  [
 
@@ -296,12 +473,20 @@
 
                                           ],
     "daemon_tree_loopback_destinations":  [
-                                              "127.0.0.1:60688",
-                                              "127.0.0.1:49367",
-                                              "127.0.0.1:60689",
-                                              "127.0.0.1:60687",
                                               "127.0.0.1",
-                                              "127.0.0.1:60690"
+                                              "127.0.0.1:54119",
+                                              "127.0.0.1:61804",
+                                              "127.0.0.1:53752",
+                                              "127.0.0.1:57593",
+                                              "127.0.0.1:51125",
+                                              "127.0.0.1:57592",
+                                              "127.0.0.1:61803",
+                                              "127.0.0.1:60837",
+                                              "127.0.0.1:61802",
+                                              "127.0.0.1:53280",
+                                              "127.0.0.1:60838",
+                                              "127.0.0.1:53751",
+                                              "127.0.0.1:53279"
                                           ],
     "control_external_destinations":  [
                                           "2606:4700:10::6814:179a",
@@ -310,65 +495,65 @@
                                           "2606:4700:10::ac42:93f3"
                                       ],
     "control_detected":  true,
-    "socket_samples":  179,
+    "socket_samples":  349,
     "socket_per_pid":  [
                            {
-                               "pid":  51760,
+                               "pid":  14940,
                                "role":  "positive-control",
                                "connections":  [
                                                    {
                                                        "address":  "2606:4700:10::6814:179a",
                                                        "state":  "Established",
                                                        "class":  "external",
-                                                       "seen":  7
+                                                       "seen":  6
                                                    },
                                                    {
                                                        "address":  "::",
                                                        "state":  "Bound",
                                                        "class":  "unspecified",
-                                                       "seen":  7
+                                                       "seen":  6
                                                    }
                                                ]
                            },
                            {
-                               "pid":  13640,
+                               "pid":  39132,
                                "role":  "daemon-tree",
                                "connections":  [
                                                    {
                                                        "address":  "0.0.0.0",
                                                        "state":  "Listen",
                                                        "class":  "unspecified",
-                                                       "seen":  30
+                                                       "seen":  71
                                                    },
                                                    {
                                                        "address":  "127.0.0.1",
                                                        "state":  "Established",
                                                        "class":  "loopback",
-                                                       "seen":  23
+                                                       "seen":  41
                                                    }
                                                ]
                            },
                            {
-                               "pid":  25164,
+                               "pid":  60520,
                                "role":  "daemon-tree",
                                "connections":  [
                                                    {
                                                        "address":  "127.0.0.1",
                                                        "state":  "Established",
                                                        "class":  "loopback",
-                                                       "seen":  59
+                                                       "seen":  113
                                                    },
                                                    {
                                                        "address":  "0.0.0.0",
                                                        "state":  "Listen",
                                                        "class":  "unspecified",
-                                                       "seen":  30
+                                                       "seen":  71
                                                    },
                                                    {
                                                        "address":  "0.0.0.0",
                                                        "state":  "Bound",
                                                        "class":  "unspecified",
-                                                       "seen":  23
+                                                       "seen":  41
                                                    }
                                                ]
                            }
