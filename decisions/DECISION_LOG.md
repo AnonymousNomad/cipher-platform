@@ -76,6 +76,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D69 | 2026-12-10 | The credential bridge is by NAME: the operator points MiniMax Code config.yaml at the product CIPHER_CLOUD_* names and sets those variables once, so no key value ever crosses a product boundary | agent, on the owner instruction | PROPOSED — owner executes |
 | D70 | 2026-12-10 | DELEGATION MODE has four levels (OFF, ASK, HANDOFF, PARALLEL) with separate caps for depth, spend, time, egress and write scope; the model may REQUEST delegation and never authorise it | agent | PROPOSED — owner corrects |
 | D71 | 2026-12-11 | The cloud credential reaches the product by NAME only. A bridge that read the literal out of the MiniMax Code config was written, judged non-compliant and DELETED without being run; the live proof is the operator own one command in a terminal that holds the variable | agent | ACCEPTED — the bridge is removed and stays removed |
+| D72 | 2026-12-11 | The wake-word runtime is a BINARY under the model store, probed by running it - the same shape as whisper and Piper - and the admission note about it is derived from the last measurement, never hard-coded | agent | MEASURED — LIVE now qualifies and arms; the microphone is not yet listening |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1103,7 +1104,9 @@ D3 is not two agents writing one directory. It is both sides working on the same
 base, each inside a declared write scope, meeting at a merge point where the LOCAL side applies the cloud
 patch under the write path and the approval gate, and the local side is the author of the merged result.
 
-
+**What this decision does not claim.** It does not claim D3 is buildable today: the cross-process,
+cross-delegate claim on one path has NOT been measured, and the whole level depends on it. It does not claim
+a live cloud delegate exists: the route is a fixture and no credential path is configured.
 
 ## D71 — the credential reaches the product by name, and the bridge that did not is gone (ACCEPTED)
 
@@ -1122,9 +1125,32 @@ verified.
 **What this decision does not claim.** It does not claim a live NVIDIA mission has run: it has not. The
 credential has never been in this agent reach, by design. It does not claim the AMD and MiniMax slots are
 anything but OFF and waiting for the operator own keys.
-**What this decision does not claim.** It does not claim D3 is buildable today: the cross-process,
-cross-delegate claim on one path has NOT been measured, and the whole level depends on it. It does not claim
-a live cloud delegate exists: the route is a fixture and no credential path is configured.
+## D72 — the wake-word runtime is a binary, probed by running it (MEASURED)
+
+**What was decided.** src/voice/kws-runtime.mjs joins the other runtimes in the product own shape: a
+standalone binary, a model and a keyword list under the model store, found on C: or E:, and probed by
+RUNNING the real engine on a short silent waveform. The probe proves the binary runs, the model LOADS and
+the keyword list parses, and it fails closed if the engine fires on silence. The engine admission note about
+the wake word is derived from the last measurement instead of being a hard-coded sentence.
+
+**The evidence that forced it.** The loop had required an npm module, sherpa-onnx-node, that this platform
+does not have and does not want, so LIVE refused for an artefact of the probe rather than of the machine.
+After the install, the same probe measured: qualified TRUE with missing []; sherpa_onnx_kws available with
+version 2.0.4; turning LIVE on returning ok true, on true, mic wake_ready and a class 1 receipt; turning it
+off returning to muted and SLEEPING; teardown clean. The DETECTOR was measured on audio: the synthesised
+Hey Cipher. produced HEY_CIPHER at 0.16 to 0.76 s with RTF 0.036, and an ordinary sentence produced no
+detection. A second defect was closed at the same time: the admission note hard-coded that the wake word was
+not qualified, which became false the moment the runtime was measured.
+
+**The store finding, recorded because it will bite again.** The install went to E: and the product still
+could not see it: the convention is C:/CipherModels, where whisper and Piper live, and C: had 1.55 GB free.
+The product was honest. The store is now searched on both drives and the product reports the path it used.
+
+**What this decision does not claim.** It does not claim the microphone is listening: LIVE is admitted and
+ARMS the session, and the product runs no continuous capture loop that feeds the detector, so no wake word
+has been detected from a live microphone. It does not claim hot-word accuracy for a human voice. And the
+licence of the model archive is NOT STATED by the publisher, which is recorded rather than assumed, and
+which is a blocker if that archive ever ships.
 
 
 ## D61 — the owner accepts the rendered face (ACCEPTED)

@@ -19,7 +19,7 @@ composer modes, never tabs. The Parrot-style terminal aesthetic covers the whole
 - Work one deliverable at a time. Do not run parallel research or test lanes.
 - Measure RAM, GPU VRAM, disk and competing Godot work before any test. If headroom is insufficient, request resource admission through the Worker Mesh rather than competing for the machine.
 - On 2026-12-09 the owner accepted the rendered face in the questionnaire. This unblocks the visible LIVE control; it does not prove a live cloud turn.
-- On 2026-12-09 the owner authorised a loadable whisper model and the sherpa-onnx KWS runtime. The whisper model is downloaded and publisher-hash-verified; KWS remains to be installed and measured.
+- On 2026-12-09 the owner authorised a loadable whisper model and the sherpa-onnx KWS runtime. BOTH are now installed and measured (2026-12-11): the whisper model is publisher-hash-verified, and sherpa-onnx 2.0.4 with a zh-en Zipformer 3M model and the keyword list @HEY_CIPHER lives under E:/CipherModels/sherpa. The product probes the KWS runtime by RUNNING it, on both C: and E:.
 - Resource baseline measured 2026-12-10: 8.02 GB RAM free, 5.42 GB VRAM free, no Godot process; C: had only 1.57 GB free, so later runtime downloads belong on E: after size checks.
 - On 2026-12-10 the owner renamed the Advisor to **DELEGATION MODE** and widened it: local models and cloud models
   communicate and work together on one project, with graduated levels and governed checkpoints. The reviewer
@@ -35,6 +35,9 @@ composer modes, never tabs. The Parrot-style terminal aesthetic covers the whole
   nvidia-3, and the product sees no CIPHER_CLOUD_* name yet. The bridge is by NAME and only the owner can
   do it: point the MiniMax Code config at the product CIPHER_CLOUD_* names and set those variables once.
   NEVER read, print, log, hash or copy a key value out of the MiniMax Code config.
+- LIVE QUALIFIES as of 2026-12-11 (D72): the wake-word runtime is installed and measured, and the product probes
+  it by RUNNING the engine. THE MICROPHONE IS NOT YET LISTENING: no continuous capture loop feeds the
+  detector, so a wake word has never been detected from a live microphone.
 
 ## The active lane
 **The whole-platform goal.** The owner has asked for a goal covering the entire Cipher Platform —

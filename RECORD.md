@@ -58,7 +58,7 @@ and fixed: the reader looked at the top level of the telemetry body while the re
 **The operator accepted the rendered face on 2026-12-09 (D61).** The pairing page remains unbuilt, and the
 classified client-test issues are not hidden by that acceptance.
 
-### 1.6 LIVE produces a spoken answer with no network call, and every stage timing is recorded — PARTIAL: the turn is measured, LIVE's own admission is not
+### 1.6 LIVE produces a spoken answer with no network call, and every stage timing is recorded — PARTIAL: the turn and the wake word are measured; the microphone is not yet listening
 
 - **An audio-file spoken answer is MEASURED, with every stage recorded and no network call.** Receipt 5929c621:
   CAPTURE not run because a file was supplied, STT 12,511 ms through whisper.cpp-cli, THINK 18,209 ms through
@@ -70,11 +70,20 @@ classified client-test issues are not hidden by that acceptance.
 - **Two defects that made a spoken answer impossible are fixed and verified**: push-to-talk had no way to enter
   the session, and the turn's THINK stage reached no pipeline (D56).
 - **A stage that cannot run now refuses before a microphone opens.** EARS reported speech-to-text as available
-  from the model file's presence alone; the only ASR model here carries a valid GGML header and still cannot be
-  loaded by whisper.cpp 1.9.5 (unknown tensor '' in model file). A runnability probe now measures it, the
-  capture path refuses in 4 ms, and LIVE qualifies only on a runtime measured to run (D57).
-- **LIVE's own admission remains unproven**: sherpa-onnx KWS is authorised but not yet installed, no real
-  microphone capture has been measured, and the visible LIVE control is not yet on the accepted face.
+  from the model file's presence alone, and the model that was here carried a valid GGML header and still
+  could not be loaded by whisper.cpp 1.9.5 (unknown tensor '' in model file). A runnability probe now
+  measures it, the capture path refuses before it opens, and LIVE qualifies only on a runtime measured to
+  run (D57).
+- **THE WAKE-WORD RUNTIME IS INSTALLED AND MEASURED** (D72): sherpa-onnx 2.0.4 with a Chinese and English
+  Zipformer 3M model and the keyword list HH EY1 S AY1 F ER0 @HEY_CIPHER. The synthesised Hey Cipher.
+  produced HEY_CIPHER at 0.16 to 0.76 s with RTF 0.036, while an ordinary sentence produced no detection.
+  The product probe now RUNS the engine instead of requiring an npm module that does not exist, and the
+  admission note about the wake word is derived from the last measurement instead of being hard-coded.
+- **LIVE NOW QUALIFIES AND ARMS**: missing [], turning it on returned ok true with mic wake_ready and a class 1
+  approval receipt, and turning it off returned to muted. **THE MICROPHONE IS NOT LISTENING** - the detector
+  is armed and proven on files, and the product runs no continuous capture loop that feeds it, so no wake word
+  has been detected from a live microphone and no hot-word accuracy for a human voice exists. The visible LIVE
+  control is not yet on the accepted face.
 
 ### 1.7 A clean install from the artifact passes, keyed to the artifact hash — MEASURED for a hash-keyed tree
 
@@ -102,7 +111,7 @@ format, which stays an open decision.**
 | 6 | Cloud | each provider emits the same schema; no key read or logged | IN PROGRESS — both halves MET as tests; the live proof is BLOCKED on the operator's credentials and ceiling |
 | 7 | Client | drift measured per region against the reference | MET — OWNER-ACCEPTED 2026-12-09; pairing page and classified client-test issues carried |
 | 8 | Environment | a sandboxed action has no outside effect; a mission under capture shows zero external connections | MET — four items carried, listed below |
-| 9 | LIVE | a spoken answer with no network call and every stage timing | IN PROGRESS — an audio-file spoken answer is MEASURED end to end with no network call; LIVE admission, real microphone capture and the face control remain unproven |
+| 9 | LIVE | a spoken answer with no network call and every stage timing | IN PROGRESS — an audio-file spoken answer is MEASURED end to end with no network call, and the wake-word runtime is installed and MEASURED, so LIVE qualifies and arms; the microphone is not yet listening and the face control is unproven |
 | 10 | Integration and record | clean install keyed to the artifact hash; the honest record | IN PROGRESS — the clean install is measured; this record is the second half |
 
 ---
@@ -132,7 +141,8 @@ format, which stays an open decision.**
 - prefix reuse at depth is not established.
 
 **Not yet proven:**
-- LIVE wake-word admission and real microphone capture — sherpa-onnx KWS is authorised but not installed;
+- LIVE from a live microphone — the wake-word runtime is installed and measured on files, and the
+  detector is armed, but the product runs no continuous capture loop that feeds it;
 - the visible LIVE control on the owner-accepted face;
 - a live cloud turn with the operator's credentials and ceilings.
 
