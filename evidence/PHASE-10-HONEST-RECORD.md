@@ -63,7 +63,7 @@ in the turn or to take the control off the face.
 | the KWS archive's licence | the operator | read and record the publisher's licence before that archive ships |
 | 4c: the output ceiling is estimated, not enforced | the agent | count thinking tokens where the engine reports them |
 | the first turn of a conversation still estimates its prompt | the agent | the calibration needs a measured predecessor; a token-count route would remove the dependency, and one is **not yet found** |
-| one unexplained external destination in the microphone control run | the agent | identify it: the ETW instrument attributed `2606:b740:1:20::102` to the daemon's tree once, the socket sampler saw none, and it did not reproduce in three other runs |
+| one external destination attributed to a recycled process id | the agent | make the egress analyser attribute by pid AND creation time, the way the engine's ownership record already does; the connection was attributed to the short-lived keyword-spotter child, which the socket sampler never saw |
 | 4d: the delegation reviewer is unwired | the agent | wire the cloud reviewer to the reviewed turn points |
 | 4e: manual Compact does not reduce the model context | the agent | make the manual compact act on the resident's own context |
 | phase 8's environment inheritance leak | the agent | a method that replaces the child's environment block; two approaches failed identically |
