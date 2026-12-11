@@ -551,6 +551,21 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - Measured in a real browser against the real daemon: OFF → ARMED in 1,007 ms → OFF in 1,019 ms.
 - **The microphone is still not listening.** No continuous capture loop feeds the wake detector. ARMED is a mode.
 
+## The composer's chat path was broken until 2026-12-11
+
+- **The shipped client could not send a turn.** `src/ui/desktop/app.js` posted `{ message, mode }` to
+  `/api/chat`; the operator chat route accepts only `message` (and `delivery` while a turn is live) and refuses
+  every other key with **400 INVALID_MESSAGE**. Every turn typed into the accepted face was refused.
+- **Why it survived:** nothing had ever driven a turn THROUGH THE CLIENT. The client work measured the face and
+  its drift; the API work called the route directly. The phase-10 acceptance run is the first thing that types
+  into the shipped composer and sends it.
+- **The fix is in the client, not the route.** The route's contract is deliberate, and the product has no
+  talk/plan/build concept — the operating profile is only `personal` and `developer`. `send()` posts
+  `{ message }` only. `tests/desktop-chat-contract.test.mjs` drives the shipped module and was observed RED with
+  exactly `mode` before the fix.
+- **The gap it leaves:** the composer's TALK / PLAN / BUILD buttons now move a highlight and nothing else. They
+  are a control that cannot change anything. **That is the operator's call** — give the modes a meaning in the
+  turn, or take the control off the face. The agent did not invent a meaning.
 ## Browser-instrument teardown — the lesson (2026-12-11)
 
 - `edge.kill()` kills only the PARENT Edge process. Its children survive and keep the debug port.

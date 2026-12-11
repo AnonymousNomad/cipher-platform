@@ -79,6 +79,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D72 | 2026-12-11 | The wake-word runtime is a BINARY under the model store, probed by running it - the same shape as whisper and Piper - and the admission note about it is derived from the last measurement, never hard-coded | agent | MEASURED — LIVE now qualifies and arms; the microphone is not yet listening |
 | D73 | 2026-12-11 | The visible LIVE card ships in the LEFT rail, not the right: the right rail is 91% full and the card overflowed the footer there, while the left rail carries a ~300 px void; the move keeps 11 of the 15 accepted regions identical in rectangle and drift | agent | MEASURED |
 | D74 | 2026-12-11 | Browser instruments kill and count only their own profile's processes: `edge.kill()` kills the parent only, and `tasklist` cannot see a command line, so the earlier `edge_after` figures were invalid readings | agent | MEASURED |
+| D75 | 2026-12-11 | The client stops sending `mode` on a chat turn, because the route refuses it and the product has no talk/plan/build concept to receive it; the composer's mode buttons are left inert and the gap is the operator's call | agent | MEASURED |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1204,6 +1205,28 @@ receipt carries `edge_after_owned`.
 
 **What this decision does not claim.** It does not claim the operator's own Edge sessions are unaffected — they
 are, because the match is on the run's own profile directory and nothing else is touched.
+
+## D75 — the client stops sending a field the route refuses (MEASURED)
+
+**What was decided.** The shipped LOCAL client posts `{ message }` and not `{ message, mode }`. The operator chat
+route keeps its strict contract, and the composer mode buttons are left as a client-side selection.
+
+**The evidence that forced it.** The phase-10 acceptance run typed a question into the shipped composer and sent it
+through the shipped form: the route answered **400 INVALID_MESSAGE**, and the client painted “The turn was
+refused: INVALID_MESSAGE.” The client had always posted `{ message, mode }`; the route accepts only `message` and
+optional `delivery`. Nothing had driven a turn through the client before, so the defect survived every earlier
+phase. The contract test was observed RED with exactly `mode` and is 13 of 13 green after the fix.
+
+**Why the client and not the route.** The route's refusal of an unknown body key is deliberate, and the product
+has no talk/plan/build concept to receive: the operating profile is only `personal` and `developer`. Widening the
+route would accept a field nothing reads, which is a lie on the wire.
+
+**What this decision does not claim.** It does not claim the composer's TALK / PLAN / BUILD buttons now do
+something: they move a highlight and nothing else, because the product has no such concept. That is a control
+which cannot change anything, and it is the operator's call to give the modes a meaning in the turn or to take
+the control off the face. It does not claim a live cloud turn: the cloud route is still the fixture and the live
+NVIDIA proof still needs the operator's own credential.
+
 
 
 

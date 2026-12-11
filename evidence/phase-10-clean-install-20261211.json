@@ -1,0 +1,72 @@
+{
+  "schema": "cipher-phase10-clean-install/1",
+  "at": "2026-12-11T19:55:34.765Z",
+  "artifact_tree_sha256": "c0f91bded02ba48bfa3cb3d3f887345d07a6d4d3f213cb01c4cfcc48add33431",
+  "manifest_file": "E:/cipher-platform/evidence/phase-10-artifact-manifest-20261211.json",
+  "source": "E:/pc-manager",
+  "checks": [
+    {
+      "name": "source matches the manifest hash",
+      "ok": true,
+      "detail": {
+        "manifest": "c0f91bded02ba48bfa3cb3d3f887345d07a6d4d3f213cb01c4cfcc48add33431",
+        "now": "c0f91bded02ba48bfa3cb3d3f887345d07a6d4d3f213cb01c4cfcc48add33431",
+        "file_count": 847
+      }
+    },
+    {
+      "name": "the installed copy is the artifact",
+      "ok": true,
+      "detail": {
+        "install_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-install-LBYyem",
+        "tree_sha256": "c0f91bded02ba48bfa3cb3d3f887345d07a6d4d3f213cb01c4cfcc48add33431",
+        "file_count": 847,
+        "bytes": 18421982
+      }
+    },
+    {
+      "name": "the installed daemon answers /health",
+      "ok": true,
+      "detail": {
+        "waited_ms": 4239
+      }
+    },
+    {
+      "name": "the install writes its own operator token into the temporary home",
+      "ok": true,
+      "detail": {
+        "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-m0xiyj"
+      }
+    },
+    {
+      "name": "the install serves the senses route",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "the install serves the LIVE status and reports the runtime honestly",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "on": false,
+        "qualified": true,
+        "missing": []
+      }
+    }
+  ],
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false
+  },
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (5317caf5-20f6-4de1-8506-ab8644a32dbe)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-m0xiyj\n  url      : http://127.0.0.1:8762/\n  engine   : starting (NO_TOKEN)\n",
+  "ok": true,
+  "not_proven": [
+    "a model turn: the models are separate artifacts and are not part of this tree",
+    "the shipping format: this gate verifies a hash-keyed tree, and a package can wrap it",
+    "the operator home: nothing here touched it, by construction"
+  ],
+  "finished_at": "2026-12-11T19:56:30.685Z"
+}
