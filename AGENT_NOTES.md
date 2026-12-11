@@ -21,6 +21,20 @@ composer modes, never tabs. The Parrot-style terminal aesthetic covers the whole
 - On 2026-12-09 the owner accepted the rendered face in the questionnaire. This unblocks the visible LIVE control; it does not prove a live cloud turn.
 - On 2026-12-09 the owner authorised a loadable whisper model and the sherpa-onnx KWS runtime. The whisper model is downloaded and publisher-hash-verified; KWS remains to be installed and measured.
 - Resource baseline measured 2026-12-10: 8.02 GB RAM free, 5.42 GB VRAM free, no Godot process; C: had only 1.57 GB free, so later runtime downloads belong on E: after size checks.
+- On 2026-12-10 the owner renamed the Advisor to **DELEGATION MODE** and widened it: local models and cloud models
+  communicate and work together on one project, with graduated levels and governed checkpoints. The reviewer
+  is the **cloud tier** (NVIDIA, AMD Token Lab, MiniMax) so the local cache is never evicted.
+- The owner also asked for a Cipher-native resident assistant inspired by the MiniMax Code Bunny mode, with its
+  own harness and OpenClaw/Hermes-class abilities, backed by a cloud model (MiniMax M3.1 Flash).
+- The design for both is written and NOT built: research/CIPHER_DELEGATION_MODE_DESIGN_20261210.md and
+  research/CIPHER_OVERSEER_DESIGN_20261210.md.
+- Standing instruction from the owner on 2026-12-10: do not drift from the project, verify everything, run
+  actual tests, never trust the code, always verify it.
+- The product cloud route is still the deterministic in-process fixture. The owner keys live in MiniMax Code
+  config.yaml as LITERALS under provider ids minimax, amd-token-a, nvidia, nvidia-2, provider-9aa06b and
+  nvidia-3, and the product sees no CIPHER_CLOUD_* name yet. The bridge is by NAME and only the owner can
+  do it: point the MiniMax Code config at the product CIPHER_CLOUD_* names and set those variables once.
+  NEVER read, print, log, hash or copy a key value out of the MiniMax Code config.
 
 ## The active lane
 **The whole-platform goal.** The owner has asked for a goal covering the entire Cipher Platform —

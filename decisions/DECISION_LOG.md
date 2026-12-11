@@ -72,6 +72,9 @@ A decision with no evidence is a guess and is labelled as one.
 | D65 | 2026-12-10 | The context-window default is DERIVED from the engine window at three quarters, not chosen; the 4,096 proposal was measured too tight and the platform estimate over-states by about half | agent | MEASURED |
 | D66 | 2026-12-10 | Loss-aware compaction is triggered by the checkpoint point before the rot threshold, and the CAPABILITIES block is never dropped by the fit path | agent | IMPLEMENTED and TESTED — live firing not observed |
 | D67 | 2026-12-11 | The conversation affordances are wired: the delivery mode is required while a turn is live, a steer reaches the owning turn only, a queued message is delivered AND answered, and a side chat or fork never moves the main transcript | agent | MEASURED live — PARTIAL: manual Compact does not yet reduce model context; side chat and fork are not yet persistent |
+| D68 | 2026-12-10 | The Delegation mode reviewer is the CLOUD tier: NVIDIA, AMD Token Lab and the MiniMax platform key, so the local cache is never evicted | owner | ACCEPTED |
+| D69 | 2026-12-10 | The credential bridge is by NAME: the operator points MiniMax Code config.yaml at the product CIPHER_CLOUD_* names and sets those variables once, so no key value ever crosses a product boundary | agent, on the owner instruction | PROPOSED — owner executes |
+| D70 | 2026-12-10 | DELEGATION MODE has four levels (OFF, ASK, HANDOFF, PARALLEL) with separate caps for depth, spend, time, egress and write scope; the model may REQUEST delegation and never authorise it | agent | PROPOSED — owner corrects |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1040,6 +1043,68 @@ proof 3 of 3, the affected suites 150 of 150, and the 17 harness contract files 
 **What this decision does not claim.** It does not claim 4e is complete: the manual Compact does not yet
 reduce the model context, and Side Chat and Fork cannot be resumed. It does not claim the client offers any
 of this yet — no button on the face calls these affordances.
+
+
+## D68 — the Delegation mode reviewer is the cloud tier (ACCEPTED)
+
+**What was decided.** The owner chose the cloud tier as the reviewer: the NVIDIA endpoint, the AMD Token Lab
+key and the MiniMax platform key, all of which the owner has already set up inside MiniMax Code. The Advisor
+mechanism is renamed DELEGATION MODE and widened beyond review.
+
+**Why this resolves the one conflict that existed.** A local second tier would evict the resident and
+destroy the prompt cache the mechanism exists to protect. A cloud reviewer evicts nothing, so the main model
+is never switched and the local cache survives.
+
+**What this decision does not claim.** It does not claim a live cloud reviewer exists yet: the product cloud
+route is still the deterministic in-process fixture, and no credential path is configured.
+
+## D69 — the credential bridge is by name, and only the owner can do it (PROPOSED)
+
+**What was decided.** The product reads CIPHER_CLOUD_NVIDIA_KEY, CIPHER_CLOUD_AMD_PLAN_KEY and
+CIPHER_CLOUD_MINIMAX_KEY. MiniMax Code reads a ${NAME} reference in its own config.yaml, resolved from its
+own process environment. The bridge is therefore by NAME: the operator points the MiniMax Code config at the
+product names and sets those variables once, so one variable per provider serves both products and no key
+value ever crosses a product boundary.
+
+**The evidence that forced it.** MEASURED on this machine, names only and no value read: C:/MiniMaxData/
+config.yaml carries five apiKey fields configured as LITERALS under provider ids minimax, amd-token-a,
+nvidia, nvidia-2, provider-9aa06b and nvidia-3, and the session environment exposes no CIPHER_CLOUD_* name
+at all. The platform law forbids the agent from reading, printing, logging, hashing or storing a provider key
+value, so copying a literal across is forbidden by the product own law and not merely by prudence. The
+reference also states that the desktop app keeps its own process environment, so a terminal change does not
+reach a running app.
+
+**What this decision does not claim.** It does not claim the keys are set up for the PRODUCT: they are set up
+for MiniMax Code, in a form the product cannot see. The product already ships the safe half of the bridge,
+scripts/set-cloud-keys.ps1, which takes hidden input and writes nothing to disk.
+
+## D70 — the Delegation mode levels and caps (PROPOSED)
+
+**What was decided.** Four levels: D0 OFF (the default), D1 ASK (the cloud model advises and cannot write),
+D2 HANDOFF (the cloud model does a bounded work unit and returns an artifact or a patch that the local side
+applies under the write path), D3 PARALLEL (both sides work on the same project at once and meet at a merge
+point). Three axes, not one dial: HOW DEEP is the level, HOW MUCH is tokens and spend and the number of units,
+HOW LONG is the wall clock; the egress scope and the write scope are separate caps. The main model may
+REQUEST a delegation and may never authorise it: the level and the caps are the operator policy, and the
+meter, the mandates, the write binding and the approval path decide.
+
+**The evidence that forced it.** The design was built against the product own source, not against a picture
+of it: the delegation broker with mission records, admission, receipts and route availability; the Claw
+in-house agent loop with its three laws (the legal universe is fixed before the first turn, the loop is
+bounded, the specialist gets no more than the task); the local model provider with cache keys shared across
+tiers; the mission journal, the idempotency ledger, the mandates, the write path and binding, the egress
+guard, the cloud meter with its ceilings and the cloud transport with redaction at one exit. The cloud route
+itself is still the fixture, and its own record says so: real_model false, NOT_A_MODEL_RESULT, egress NONE,
+hosted_api_id UNVERIFIED. It is the insertion point where a real provider replaces the fixture.
+
+**THE TECHNICAL TRUTH THE DESIGN STATES PLAINLY.** A remote provider cannot edit the local filesystem, so
+D3 is not two agents writing one directory. It is both sides working on the same project from the same named
+base, each inside a declared write scope, meeting at a merge point where the LOCAL side applies the cloud
+patch under the write path and the approval gate, and the local side is the author of the merged result.
+
+**What this decision does not claim.** It does not claim D3 is buildable today: the cross-process,
+cross-delegate claim on one path has NOT been measured, and the whole level depends on it. It does not claim
+a live cloud delegate exists: the route is a fixture and no credential path is configured.
 
 
 ## D61 — the owner accepts the rendered face (ACCEPTED)
