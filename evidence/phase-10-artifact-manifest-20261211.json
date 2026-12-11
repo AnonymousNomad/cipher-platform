@@ -1,10 +1,10 @@
 {
   "schema": "cipher-phase10-artifact-manifest/1",
-  "at": "2026-12-11T20:49:18.259Z",
+  "at": "2026-12-11T22:33:00.425Z",
   "source": "E:/pc-manager",
-  "file_count": 849,
-  "total_bytes": 18440574,
-  "tree_sha256": "33de015eb9135536bbbda79e831acf2d4a30a6feeb9a9c8be14426799750a5d8",
+  "file_count": 851,
+  "total_bytes": 18449518,
+  "tree_sha256": "382e9af1ef15aa176280b0bf3f78b096479621707e48ded0adb3265179223633",
   "skip_dirs": [
     "node_modules",
     ".git",
@@ -2549,6 +2549,11 @@
       "sha256": "35edf50d0eca50398ea09af7158412ac3862c957761ac26857ac22e20fab83dd"
     },
     {
+      "path": "src/harness/prompt-estimate.mjs",
+      "bytes": 4654,
+      "sha256": "19050422b39fc891cd190a6e19eafe8e2a6d4b3337fe7e1d7396444e95d0ba24"
+    },
+    {
       "path": "src/harness/registries.mjs",
       "bytes": 1393,
       "sha256": "0510592aa9b5f11a9aa0399124b14d4b1f76953dbdd4394d519d98791e77d9fa"
@@ -2790,8 +2795,8 @@
     },
     {
       "path": "src/resident.mjs",
-      "bytes": 215698,
-      "sha256": "3f6711e021d8e2931dbb3d54c14e125ed44b9df92acc1d15e642ce00da3c5efe"
+      "bytes": 217319,
+      "sha256": "d65876cedc6ae86c79736372759404a1d03abcc77e75434f6c63e600d9d3da47"
     },
     {
       "path": "src/router.mjs",
@@ -4012,6 +4017,11 @@
       "path": "tests/projection-r1.test.mjs",
       "bytes": 15578,
       "sha256": "1e76bbf9e439a122d4414b820625eaa82b012f7b2bcc6c2c65ad14cb386097a5"
+    },
+    {
+      "path": "tests/prompt-estimate.test.mjs",
+      "bytes": 2669,
+      "sha256": "73e69790e1a7cb11166a08899a3721d5aeb48486766b71fd84677f250b09bd01"
     },
     {
       "path": "tests/provider-device.test.mjs",

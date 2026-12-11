@@ -1,7 +1,7 @@
 {
   "schema": "cipher-phase10-clean-install/1",
-  "at": "2026-12-11T20:49:19.315Z",
-  "artifact_tree_sha256": "33de015eb9135536bbbda79e831acf2d4a30a6feeb9a9c8be14426799750a5d8",
+  "at": "2026-12-11T22:33:02.007Z",
+  "artifact_tree_sha256": "382e9af1ef15aa176280b0bf3f78b096479621707e48ded0adb3265179223633",
   "manifest_file": "E:/cipher-platform/evidence/phase-10-artifact-manifest-20261211.json",
   "source": "E:/pc-manager",
   "checks": [
@@ -9,33 +9,33 @@
       "name": "source matches the manifest hash",
       "ok": true,
       "detail": {
-        "manifest": "33de015eb9135536bbbda79e831acf2d4a30a6feeb9a9c8be14426799750a5d8",
-        "now": "33de015eb9135536bbbda79e831acf2d4a30a6feeb9a9c8be14426799750a5d8",
-        "file_count": 849
+        "manifest": "382e9af1ef15aa176280b0bf3f78b096479621707e48ded0adb3265179223633",
+        "now": "382e9af1ef15aa176280b0bf3f78b096479621707e48ded0adb3265179223633",
+        "file_count": 851
       }
     },
     {
       "name": "the installed copy is the artifact",
       "ok": true,
       "detail": {
-        "install_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-install-xcAP5Z",
-        "tree_sha256": "33de015eb9135536bbbda79e831acf2d4a30a6feeb9a9c8be14426799750a5d8",
-        "file_count": 849,
-        "bytes": 18440574
+        "install_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-install-206TAq",
+        "tree_sha256": "382e9af1ef15aa176280b0bf3f78b096479621707e48ded0adb3265179223633",
+        "file_count": 851,
+        "bytes": 18449518
       }
     },
     {
       "name": "the installed daemon answers /health",
       "ok": true,
       "detail": {
-        "waited_ms": 2854
+        "waited_ms": 4356
       }
     },
     {
       "name": "the install writes its own operator token into the temporary home",
       "ok": true,
       "detail": {
-        "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-ldoZJj"
+        "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-H0f77r"
       }
     },
     {
@@ -61,12 +61,12 @@
     "daemon_port_open": false,
     "engine_port_open": false
   },
-  "daemon_log_tail": "Cipher online.\n  identity : Cipher (cd06f3f2-ea7b-4c9b-af16-c9c6f219f988)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-ldoZJj\n  url      : http://127.0.0.1:8762/\n  engine   : starting (NO_TOKEN)\n",
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (247783b0-a9ba-4922-8026-489f8a0aded4)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-H0f77r\n  url      : http://127.0.0.1:8762/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (182 ready)\n",
   "ok": true,
   "not_proven": [
     "a model turn: the models are separate artifacts and are not part of this tree",
     "the shipping format: this gate verifies a hash-keyed tree, and a package can wrap it",
     "the operator home: nothing here touched it, by construction"
   ],
-  "finished_at": "2026-12-11T20:49:36.481Z"
+  "finished_at": "2026-12-11T22:34:16.148Z"
 }

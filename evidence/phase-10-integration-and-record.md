@@ -17,9 +17,9 @@ The tree changed since the 2026-12-08 run, so the artifact was re-hashed and the
 
 | | 2026-12-08 | 2026-12-11 |
 |---|---|---|
-| files | 831 | **849** |
-| bytes | 18,304,856 | **18,440,574** |
-| tree SHA-256 | 319b0c22… | **33de015eb9135536bbbda79e831acf2d4a30a6feeb9a9c8be14426799750a5d8** |
+| files | 831 | **851** |
+| bytes | 18,304,856 | **18,449,518** |
+| tree SHA-256 | 319b0c22… | **382e9af1ef15aa176280b0bf3f78b096479621707e48ded0adb3265179223633** |
 
 All six checks pass against the new hash: the source still matches the manifest, the installed copy IS the
 artifact (same 847 files, same tree hash), the installed daemon answers `/health` (2,557 ms), the install writes
@@ -118,7 +118,7 @@ exchange.
 
 ## 6 — The regression suite for this tree
 
-**1,501 tests, 1,427 pass, 68 fail, 6 skipped, 342 s, exit 1** (`evidence/full-suite-after-wake-listener.log`), against a
+**1,506 tests, 1,432 pass, 68 fail, 6 skipped, 356 s, exit 1** (`evidence/full-suite-after-calibration.log`), against a
 scratch `CIPHER_HOME`, with every test file enumerated. (The flat enumeration used earlier missed
 `tests/acceptance/task-completion.contract.test.mjs`; it is included here.)
 

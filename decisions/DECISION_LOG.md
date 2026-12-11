@@ -82,6 +82,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D75 | 2026-12-11 | The client stops sending `mode` on a chat turn, because the route refuses it and the product has no talk/plan/build concept to receive it; the composer's mode buttons are left inert and the gap is the operator's call | agent | MEASURED |
 | D76 | 2026-12-11 | LIVE arms a real always-on listener: short windows, the local keyword spotter, one turn per detection, the microphone gated off while Cipher speaks, and a near-silent window refused before transcription | agent | MEASURED |
 | D77 | 2026-12-11 | The loss-aware compaction fires in a live turn, and its trigger is recorded as an estimate that over-stated by 1.65x in the very run that proved it fires | agent | MEASURED |
+| D78 | 2026-12-11 | The prompt estimate is calibrated against the engine's own count of a previous turn: the false rot crossing is gone, and the first turn of a conversation still estimates and says so | agent | MEASURED |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1264,6 +1265,33 @@ not claim that the prefix was unchanged in a live turn — the adapter proves th
 did not measure it. And it does not claim the estimator is a measurement: everything above it acts on a number
 that can be nearly half again wrong.
 
+## D78 - the prompt estimate is calibrated against a measured count (MEASURED)
+
+**What was decided.** The prompt estimate is no longer a bare character division. `src/harness/prompt-estimate.mjs`
+holds the arithmetic and a small store; the resident reads the last measured pair before it fits the context,
+uses the calibrated number for the compaction trigger, the reply allowance and the receipt, and writes the new
+measured pair back after the turn. The receipt says which of the three it is: measured, calibrated, or estimated.
+
+**The evidence that forced it.** D77 measured the defect: the character estimate over-stated a live prompt by
+1.65x, so the platform compacted and declared the context rotten on a prompt that fitted. One conversation, two
+turns, against the real daemon and the real resident model:
+
+| | turn 1 | turn 2 |
+|---|---|---|
+| raw estimate | 6,082 | 3,938 |
+| calibration factor | null (no measured predecessor) | 0.608 |
+| the estimate used | 6,082 | 2,394 |
+| the engine's own count | 3,697 | 2,528 |
+| the error | 1.65x over | 5.3% under |
+| compaction_ran / rot_reached | true / true | **false / false** |
+
+**What this decision does not claim.** The FIRST turn of a conversation still has no measured predecessor, so it
+still estimates and its receipt says so - the trigger can still fire falsely there. The calibration is per model
+and per store, and the engine names the model by file name while the supervisor names it by path, so the
+comparison accepts either form for one model and discards the calibration for two different paths. And a
+token-count route - which would remove the first-turn dependency entirely - has **not been found**: the engine's
+own count arrives after the call, and a probe of its HTTP surface proved nothing because it was aimed at a base
+where even the platform's own routes answered 404.
 **The smallest change that clears the defect - and what is actually known.** The platform needs a MEASURED
 prompt count. The engine embeds a GGUF tokenizer and reports `usage.prompt_tokens` after a call, but that count
 arrives too late for a trigger that runs before the call, and a probe of the engine's HTTP surface proved

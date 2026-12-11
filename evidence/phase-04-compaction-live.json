@@ -1,7 +1,7 @@
 {
   "schema": "cipher-phase04-compaction-live/1",
-  "at": "2026-12-11T21:11:48.541Z",
-  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase04-compaction-YnD1nt",
+  "at": "2026-12-11T22:29:00.042Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase04-compaction-600NsB",
   "daemon_port": 8768,
   "engine_port": 8798,
   "steps": {
@@ -19,18 +19,18 @@
       "reason": null,
       "restarts": 1
     },
-    "engine_wait_ms": 56223,
+    "engine_wait_ms": 97574,
     "message_chars": 9000,
     "chat_status": 200,
-    "reply": "Cipher maintains a strict separation between the record of the process (receipt), the supporting data (evidence), and the final conclusion (verdict), ensuring nothing is presented as complete until fully verified.",
+    "reply": "Cipher maintains a strict separation between the record of the transaction (receipt), the supporting data (evidence), and the final conclusion (verdict), ensuring nothing is presented as complete until fully verified.",
     "usage": {
       "completion_tokens": 38,
-      "prompt_tokens": 3696,
-      "total_tokens": 3734
+      "prompt_tokens": 3697,
+      "total_tokens": 3735
     },
     "mark": {
-      "fingerprint": "a31f4a4a",
-      "summary": "17.7 tok/s · 3696→38 tok · ttft 19.79s · turn 21.5s"
+      "fingerprint": "911f6863",
+      "summary": "17.6 tok/s · 3697→38 tok · ttft 19.25s · turn 21.2s"
     },
     "receipt": {
       "schema": "cipher-harness-turn-budget/1",
@@ -50,6 +50,12 @@
         "usable_tokens": 4608,
         "checkpoint_at_tokens": 4377,
         "estimated_prompt_tokens": 6082,
+        "prompt_estimate": {
+          "raw": 6082,
+          "tokens": 6082,
+          "factor": null,
+          "source": "character estimate; no measured turn yet"
+        },
         "compaction_ran": true,
         "compaction_archived": 0,
         "rot_reached": true,
@@ -65,11 +71,57 @@
       "usable_tokens": 4608,
       "checkpoint_at_tokens": 4377,
       "estimated_prompt_tokens": 6082,
+      "prompt_estimate": {
+        "raw": 6082,
+        "tokens": 6082,
+        "factor": null,
+        "source": "character estimate; no measured turn yet"
+      },
       "compaction_ran": true,
       "compaction_archived": 0,
       "rot_reached": true,
       "trimmed_items": 0,
       "trimmed_kinds": []
+    },
+    "second_turn_status": 200,
+    "second_reply": "I do not know the population; the note provided only repeated a statement about how Cipher handles evidence and verdicts.",
+    "second_usage": {
+      "completion_tokens": 22,
+      "prompt_tokens": 2528,
+      "total_tokens": 2550
+    },
+    "second_window": {
+      "maximum_tokens": 8192,
+      "default_tokens": 6144,
+      "rot_threshold_tokens": 4915,
+      "output_reserve_tokens": 1536,
+      "usable_tokens": 4608,
+      "checkpoint_at_tokens": 4377,
+      "estimated_prompt_tokens": 2394,
+      "prompt_estimate": {
+        "raw": 3938,
+        "tokens": 2394,
+        "factor": 0.608,
+        "source": "calibrated against the engine measured prompt count of a previous turn"
+      },
+      "compaction_ran": false,
+      "compaction_archived": 0,
+      "rot_reached": false,
+      "trimmed_items": 0,
+      "trimmed_kinds": []
+    },
+    "second_prompt_estimate": {
+      "raw": 3938,
+      "tokens": 2394,
+      "factor": 0.608,
+      "source": "calibrated against the engine measured prompt count of a previous turn"
+    },
+    "calibration_file": {
+      "schema": "cipher-prompt-estimate/1",
+      "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "estimate": 2394,
+      "actual": 2528,
+      "at": "2026-12-11T22:31:36.259Z"
     }
   },
   "stop": {
@@ -78,6 +130,6 @@
     "engine_port_open": false,
     "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
   },
-  "daemon_log_tail": "Cipher online.\n  identity : Cipher (3cace078-5001-4831-a8ee-0a39ff27a85a)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase04-compaction-YnD1nt\n  url      : http://127.0.0.1:8768/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (180 ready)\n",
-  "finished_at": "2026-12-11T21:13:17.397Z"
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (07d33fed-f918-4bcb-b376-6ff4fc68d66c)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase04-compaction-600NsB\n  url      : http://127.0.0.1:8768/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (180 ready)\n",
+  "finished_at": "2026-12-11T22:31:40.227Z"
 }

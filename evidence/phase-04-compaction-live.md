@@ -55,6 +55,39 @@ engine through the platform's own client to prove the base answers before probin
 (`lastEngine.usage.prompt_tokens`) and uses it for the first turn of a conversation. Calibrating the estimate
 against that measured count is a smaller change than a new route, and it is available today.
 
+## The calibration, measured
+
+The fix for the defect above is a CALIBRATION, not a new route: the engine counts every turn it answers, so
+the next turn's estimate is corrected by a measured number instead of a division. `src/harness/prompt-estimate.mjs`
+holds the arithmetic and the store; `src/resident.mjs` reads it before the fitting, uses it for the compaction
+trigger, the reply allowance and the receipt, and writes the measured pair back after the turn.
+
+One conversation, two turns, measured against the real daemon and the real resident model:
+
+| | turn 1 | turn 2 |
+|---|---|---|
+| the raw character estimate | 6,082 | 3,938 |
+| the calibration factor | **null** — no measured predecessor | **0.608** — from turn 1 |
+| the estimate the platform used | 6,082 | **2,394** |
+| the engine's own count | 3,697 | **2,528** |
+| how far off the estimate was | 1.65x over | **5.3% under** |
+| compaction_ran | true | **false** |
+| rot_reached | true | **false** |
+| the receipt's own words | "character estimate; no measured turn yet" | "calibrated against the engine measured prompt count of a previous turn" |
+
+**The false crossing is gone.** Turn 2's true prompt fitted the window, and the platform now says so: no
+compaction, no rot, and an estimate within 5.3% of the engine's own count instead of 65% away from it.
+
+**What is still open:**
+
+- **The first turn of a conversation still has no measured predecessor**, so its estimate is still a division
+  and its receipt says so. The trigger can still fire falsely on the very first turn of a conversation.
+- **The calibration is per model and per store.** The engine names the model by FILE NAME and the supervisor
+  names it by PATH, so the comparison accepts the same file name in either form; two different paths are two
+  different models and the calibration is discarded.
+- **The factor is measured, not derived.** It is the ratio between one turn's estimate and that turn's actual
+  count, so it carries the shape of that conversation's text into the next turn.
+
 ## The other limit
 
 **Nothing was archived, and that is correct here.** The archive rule protects tool OUTPUTS past 256 KiB, and a
