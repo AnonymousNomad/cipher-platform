@@ -3,6 +3,9 @@
 **Date:** 2026-12-11 · **Status: IMPLEMENTED, TESTED and MEASURED. The wake word is detected, the turn
 answers, the answer is spoken, every stage is timed, and both egress instruments saw no external
 destination.** The microphone is opened only while the operator has LIVE on.
+**Measured against the tree as it stands now** (the window-directory fix and the calibrated estimate are in it);
+the numbers below come from that run.
+**Measured against the tree as it stands now** (the window-directory fix and the calibrated estimate are in it).
 **Evidence:** this file · `evidence/phase-09-wake-listener-wake.json` (the wake run) ·
 `evidence/phase-09-wake-listener-mic.json` (the real-microphone control) ·
 `evidence/phase-09-wake-listener-wake-egress.json` (the egress analysis) ·
@@ -39,11 +42,11 @@ carries, and the microphone control below covers the other half.
 |---|---|
 | the wake detector | **HEY_CIPHER**, on the second window |
 | CAPTURE | ran, 0 ms, source **file** |
-| STT | ran, **2,322 ms**, whisper.cpp-cli — “Hey Cypher, what is the capital of Portugal?” |
-| THINK | ran, **11,138 ms**, pipeline **governed** |
-| TTS | ran, **1,677 ms**, backend **piper-neural**, fallback false |
+| STT | ran, **2,934 ms**, whisper.cpp-cli — “Hey Cypher, what is the capital of Portugal?” |
+| THINK | ran, **10,870 ms**, pipeline **governed** |
+| TTS | ran, **1,381 ms**, backend **piper-neural**, fallback false |
 | the answer spoken | **“The capital of Portugal is Lisbon.”** |
-| the turn total | 15,141 ms |
+| the turn total | 15,199 ms |
 | the microphone | **not opened** (`microphone_opened: false`, because the source was a file) |
 | egress | **ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)**, control detected |
 
@@ -58,6 +61,13 @@ With the file seam absent, the listener captured from the actual microphone:
 | detections on room noise | **0** — the detector is not a false-positive factory |
 | the capture reality while it ran | `WAKE_DETECTOR LISTENING`, `recording_phase: recording` |
 
+**One unexplained external destination, in this run only.** The ETW instrument attributed ONE external
+destination to the daemon's process tree: `2606:b740:1:20::102`, which is NOT one of this machine's own
+addresses (they are `2607:fb90::` and `fdfe::`), so it is genuinely outside. The socket sampler saw nothing
+external in the tree. **It did not reproduce:** the earlier microphone run and both wake runs saw none under
+either instrument. The instrument watches the union of the tree before and after the run, so a RECYCLED process
+id is a known way for an unrelated connection to be attributed to the tree — that is a likely explanation, not a
+proven one. **It is carried as UNIDENTIFIED.**
 **What that control does NOT prove:** no human voice has woken the platform on this machine. The file run
 proves the detector and the turn; the microphone run proves the capture and the absence of false positives.
 The link between them — a person saying “Hey Cipher” into the microphone — is still unmeasured, and it needs

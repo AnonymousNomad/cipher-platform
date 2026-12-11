@@ -1,27 +1,27 @@
 {
   "schema": "cipher-phase09-wake-listener-run/1",
   "mode": "wake",
-  "at": "2026-12-11T20:28:50.575Z",
-  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-CdWtZ0",
-  "trace_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-Iq1DSA",
-  "etl": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-Iq1DSA\\wake.etl",
+  "at": "2026-12-11T22:45:02.303Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-sKPBgM",
+  "trace_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-h5QG6m",
+  "etl": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-h5QG6m\\wake.etl",
   "daemon_port": 8766,
   "engine_port": 8798,
   "steps": {
     "synthesis": {
       "ok": true,
       "exit_code": 0,
-      "bytes": 139424,
-      "file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-CdWtZ0\\wake-question.wav"
+      "bytes": 140448,
+      "file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-sKPBgM\\wake-question.wav"
     },
     "engine": {
       "desired": "running",
       "running": true,
       "ready": true,
-      "pid": 5900,
+      "pid": 17104,
       "reason": null,
       "last_error": null,
-      "last_start": "2026-12-11T20:28:53.363Z",
+      "last_start": "2026-12-11T22:45:05.536Z",
       "restarts": 1,
       "phase": "READY",
       "busy": false,
@@ -38,7 +38,7 @@
       "tier_id": "cipher",
       "backend": "covert-engine-inprocess",
       "endpoint": "http://127.0.0.1:8798",
-      "token_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-CdWtZ0\\state\\engine-token",
+      "token_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-sKPBgM\\state\\engine-token",
       "token_reason": "TOKEN_PROVISIONED",
       "token_provisioned": true,
       "wedge_since": null,
@@ -48,7 +48,7 @@
     "engine_probe_last_error": null,
     "trace_start": {
       "exit_code": 0,
-      "stdout": "race File:         C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-Iq1DSA\\wake.etl\r\nAppend:             Off\r\nCircular:           On\r\nMax Size:           512 MB\r\nReport:             Off\r\n\r\n"
+      "stdout": "race File:         C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-h5QG6m\\wake.etl\r\nAppend:             Off\r\nCircular:           On\r\nMax Size:           512 MB\r\nReport:             Off\r\n\r\n"
     },
     "live_on": {
       "status": 200,
@@ -61,7 +61,7 @@
         },
         "adapter": "inline",
         "verification": "executed",
-        "timing_ms": 1776,
+        "timing_ms": 2278,
         "result": {
           "ok": true,
           "schema": "cipher-voice-live/1",
@@ -121,7 +121,7 @@
             "last_detection": null,
             "last_turn": null,
             "errors": [],
-            "started_at": "2026-12-11T20:29:04.703Z",
+            "started_at": "2026-12-11T22:45:46.752Z",
             "stopped_at": null
           },
           "admission": {
@@ -131,7 +131,7 @@
           },
           "default_mode": "PUSH_TO_TALK"
         },
-        "receipt_id": "9682d3f1-d26f-4f6c-9c26-9d52e5d23c97"
+        "receipt_id": "b4baa625-383c-4e6a-b448-299c9075afe2"
       }
     },
     "live_on_status": {
@@ -193,7 +193,7 @@
         "last_detection": null,
         "last_turn": null,
         "errors": [],
-        "started_at": "2026-12-11T20:29:04.703Z",
+        "started_at": "2026-12-11T22:45:46.752Z",
         "stopped_at": null
       },
       "admission": {
@@ -210,7 +210,7 @@
       "windows": 2,
       "detections": 1,
       "last_detection": {
-        "at": "2026-12-11T20:29:05.938Z",
+        "at": "2026-12-11T22:45:48.505Z",
         "keyword": "HEY_CIPHER",
         "start_s": null,
         "end_s": null
@@ -220,7 +220,7 @@
         "ok": true,
         "error": null,
         "detail": null,
-        "total_ms": 15141,
+        "total_ms": 15199,
         "stages": [
           {
             "stage": "CAPTURE",
@@ -232,7 +232,7 @@
           {
             "stage": "STT",
             "ran": true,
-            "ms": 2322,
+            "ms": 2934,
             "ok": true,
             "backend": "whisper.cpp-cli",
             "model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
@@ -243,7 +243,7 @@
           {
             "stage": "THINK",
             "ran": true,
-            "ms": 11138,
+            "ms": 10870,
             "ok": true,
             "error": null,
             "detail": null
@@ -251,7 +251,7 @@
           {
             "stage": "TTS",
             "ran": true,
-            "ms": 1677,
+            "ms": 1381,
             "ok": true,
             "backend": "piper-neural",
             "fallback": false,
@@ -266,7 +266,7 @@
           "op": "transcribe",
           "transcript": "Hey Cypher, what is the capital of Portugal?",
           "backend": "whisper.cpp-cli",
-          "stt_ms": 2321,
+          "stt_ms": 2931,
           "whisper_model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
           "local_only": true
         },
@@ -282,7 +282,7 @@
           "authority_requirement": "READ_ONLY",
           "mutating": false,
           "context_sources": [],
-          "observed_at": "2026-12-11T20:29:19.405Z",
+          "observed_at": "2026-12-11T22:46:02.326Z",
           "needs_clarification": true,
           "clarification_question": "I heard \"Hey Cypher, what is the capital of Portugal?\". Did you mean something else?"
         },
@@ -292,7 +292,7 @@
           "speaking": true,
           "backend": "piper-neural",
           "fallback": false,
-          "synthesis_ms": 1644
+          "synthesis_ms": 1357
         },
         "session": {
           "state": "CONVERSATION_READY",
@@ -334,7 +334,7 @@
         }
       },
       "errors": [],
-      "started_at": "2026-12-11T20:29:04.703Z",
+      "started_at": "2026-12-11T22:45:46.752Z",
       "stopped_at": null
     },
     "turn_receipt": {
@@ -342,7 +342,7 @@
       "ok": true,
       "error": null,
       "detail": null,
-      "total_ms": 15141,
+      "total_ms": 15199,
       "stages": [
         {
           "stage": "CAPTURE",
@@ -354,7 +354,7 @@
         {
           "stage": "STT",
           "ran": true,
-          "ms": 2322,
+          "ms": 2934,
           "ok": true,
           "backend": "whisper.cpp-cli",
           "model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
@@ -365,7 +365,7 @@
         {
           "stage": "THINK",
           "ran": true,
-          "ms": 11138,
+          "ms": 10870,
           "ok": true,
           "error": null,
           "detail": null
@@ -373,7 +373,7 @@
         {
           "stage": "TTS",
           "ran": true,
-          "ms": 1677,
+          "ms": 1381,
           "ok": true,
           "backend": "piper-neural",
           "fallback": false,
@@ -388,7 +388,7 @@
         "op": "transcribe",
         "transcript": "Hey Cypher, what is the capital of Portugal?",
         "backend": "whisper.cpp-cli",
-        "stt_ms": 2321,
+        "stt_ms": 2931,
         "whisper_model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
         "local_only": true
       },
@@ -404,7 +404,7 @@
         "authority_requirement": "READ_ONLY",
         "mutating": false,
         "context_sources": [],
-        "observed_at": "2026-12-11T20:29:19.405Z",
+        "observed_at": "2026-12-11T22:46:02.326Z",
         "needs_clarification": true,
         "clarification_question": "I heard \"Hey Cypher, what is the capital of Portugal?\". Did you mean something else?"
       },
@@ -414,7 +414,7 @@
         "speaking": true,
         "backend": "piper-neural",
         "fallback": false,
-        "synthesis_ms": 1644
+        "synthesis_ms": 1357
       },
       "session": {
         "state": "CONVERSATION_READY",
@@ -473,7 +473,7 @@
         },
         "adapter": "inline",
         "verification": "executed",
-        "timing_ms": 4,
+        "timing_ms": 5,
         "result": {
           "ok": true,
           "schema": "cipher-voice-live/1",
@@ -531,7 +531,7 @@
             "windows": 2,
             "detections": 1,
             "last_detection": {
-              "at": "2026-12-11T20:29:05.938Z",
+              "at": "2026-12-11T22:45:48.505Z",
               "keyword": "HEY_CIPHER",
               "start_s": null,
               "end_s": null
@@ -541,7 +541,7 @@
               "ok": true,
               "error": null,
               "detail": null,
-              "total_ms": 15141,
+              "total_ms": 15199,
               "stages": [
                 {
                   "stage": "CAPTURE",
@@ -553,7 +553,7 @@
                 {
                   "stage": "STT",
                   "ran": true,
-                  "ms": 2322,
+                  "ms": 2934,
                   "ok": true,
                   "backend": "whisper.cpp-cli",
                   "model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
@@ -564,7 +564,7 @@
                 {
                   "stage": "THINK",
                   "ran": true,
-                  "ms": 11138,
+                  "ms": 10870,
                   "ok": true,
                   "error": null,
                   "detail": null
@@ -572,7 +572,7 @@
                 {
                   "stage": "TTS",
                   "ran": true,
-                  "ms": 1677,
+                  "ms": 1381,
                   "ok": true,
                   "backend": "piper-neural",
                   "fallback": false,
@@ -587,7 +587,7 @@
                 "op": "transcribe",
                 "transcript": "Hey Cypher, what is the capital of Portugal?",
                 "backend": "whisper.cpp-cli",
-                "stt_ms": 2321,
+                "stt_ms": 2931,
                 "whisper_model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
                 "local_only": true
               },
@@ -603,7 +603,7 @@
                 "authority_requirement": "READ_ONLY",
                 "mutating": false,
                 "context_sources": [],
-                "observed_at": "2026-12-11T20:29:19.405Z",
+                "observed_at": "2026-12-11T22:46:02.326Z",
                 "needs_clarification": true,
                 "clarification_question": "I heard \"Hey Cypher, what is the capital of Portugal?\". Did you mean something else?"
               },
@@ -613,7 +613,7 @@
                 "speaking": true,
                 "backend": "piper-neural",
                 "fallback": false,
-                "synthesis_ms": 1644
+                "synthesis_ms": 1357
               },
               "session": {
                 "state": "CONVERSATION_READY",
@@ -655,7 +655,7 @@
               }
             },
             "errors": [],
-            "started_at": "2026-12-11T20:29:04.703Z",
+            "started_at": "2026-12-11T22:45:46.752Z",
             "stopped_at": null
           },
           "admission": {
@@ -665,62 +665,62 @@
           },
           "default_mode": "PUSH_TO_TALK"
         },
-        "receipt_id": "d9f7bee0-5ef4-4e8e-961b-a559314042c3"
+        "receipt_id": "7d31bd00-cd1c-4d49-9ef8-a6ad17016c5d"
       }
     },
     "trace_stop": {
       "exit_code": 0,
-      "stdout": "pData\\Local\\Temp\\cipher-phase09-wake-trace-Iq1DSA\\wake.cab\".\r\nFile location = C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-Iq1DSA\\wake.etl\r\nTracing session was successfully stopped.\r\n\r\n"
+      "stdout": "pData\\Local\\Temp\\cipher-phase09-wake-trace-h5QG6m\\wake.cab\".\r\nFile location = C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-h5QG6m\\wake.etl\r\nTracing session was successfully stopped.\r\n\r\n"
     }
   },
   "tree_before": [
-    5900,
-    19436,
-    26048
+    11516,
+    11668,
+    17104
   ],
   "control": {
-    "pid": 11360,
+    "pid": 16128,
     "timed_out": false,
     "exit_code": 0,
-    "stdout": "HTTP/1.1 200 OK\r\nDate: Fri, 11 Dec 2026 20:29:05 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Thu, 10 Dec 2026 21:00:20 GMT\r\nallow: GET, HEAD"
+    "stdout": "HTTP/1.1 200 OK\r\nDate: Fri, 11 Dec 2026 22:45:44 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Thu, 10 Dec 2026 21:00:20 GMT\r\nallow: GET, HEAD"
   },
   "hold_control": {
-    "pid": 3644,
+    "pid": 17500,
     "timed_out": false,
     "exit_code": 0
   },
   "sampler": {
-    "pid": 19776,
+    "pid": 10552,
     "timed_out": false,
     "exit_code": 0
   },
-  "socket_samples_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-Iq1DSA\\socket-samples.json",
+  "socket_samples_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-h5QG6m\\socket-samples.json",
   "tree_after": [
-    4224,
-    4424,
-    5900,
-    7832,
-    19436,
-    25396,
-    26048
+    11516,
+    11668,
+    16872,
+    17076,
+    17104,
+    21948,
+    22432
   ],
   "tree_pids": [
-    4224,
-    4424,
-    5900,
-    7832,
-    19436,
-    25396,
-    26048
+    11516,
+    11668,
+    16872,
+    17076,
+    17104,
+    21948,
+    22432
   ],
   "tree_names": {
-    "4224": "sherpa-onnx-keyword-spotter.exe",
-    "4424": "conhost.exe",
-    "5900": "covert-engine.exe",
-    "7832": "conhost.exe",
-    "19436": "conhost.exe",
-    "25396": "powershell.exe",
-    "26048": "node.exe"
+    "11516": "node.exe",
+    "11668": "conhost.exe",
+    "16872": "conhost.exe",
+    "17076": "sherpa-onnx-keyword-spotter.exe",
+    "17104": "covert-engine.exe",
+    "21948": "conhost.exe",
+    "22432": "powershell.exe"
   },
   "stop": {
     "exit_code": 0,
@@ -728,12 +728,12 @@
     "engine_port_open": false,
     "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
   },
-  "etl_bytes": 9961472,
-  "daemon_log_tail": "Cipher online.\n  identity : Cipher (45176f5d-83a4-4d8a-a203-77871a85f94f)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-CdWtZ0\n  url      : http://127.0.0.1:8766/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (185 ready)\n",
-  "finished_at": "2026-12-11T20:31:31.318Z",
+  "etl_bytes": 11010048,
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (6517756b-d2b3-4e88-9763-bc67ec823e27)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-sKPBgM\n  url      : http://127.0.0.1:8766/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (185 ready)\n",
+  "finished_at": "2026-12-11T22:48:21.477Z",
   "analysis": {
     "exit_code": 0,
-    "stdout_tail": "147.243\",\"state\":\"SynSent\",\"class\":\"external\",\"seen\":1},{\"address\":\"2606:4700:10::6814:179a\",\"state\":\"SynSent\",\"class\":\"external\",\"seen\":1},{\"address\":\"::\",\"state\":\"Bound\",\"class\":\"unspecified\",\"seen\":11},{\"address\":\"2606:4700:10::ac42:93f3\",\"state\":\"SynSent\",\"class\":\"external\",\"seen\":1},{\"address\":\"2606:4700:10::ac42:93f3\",\"state\":\"Established\",\"class\":\"external\",\"seen\":9},{\"address\":\"0.0.0.0\",\"state\":\"Bound\",\"class\":\"unspecified\",\"seen\":1}]}],\"socket_daemon_tree_external\":[],\"socket_daemon_tree_loopback\":[\"127.0.0.1\"],\"socket_control_external\":[\"104.20.23.154\",\"2606:4700:10::ac42:93f3\",\"2606:4700:10::6814:179a\",\"172.66.147.243\"],\"socket_control_detected\":true,\"verdict\":\"ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)\",\"tree_external_count\":0,\"socket_tree_external_count\":0}\r\n",
+    "stdout_tail": ":\"Bound\",\"class\":\"unspecified\",\"seen\":5}]},{\"pid\":11516,\"role\":\"daemon-tree\",\"connections\":[{\"address\":\"127.0.0.1\",\"state\":\"Established\",\"class\":\"loopback\",\"seen\":37},{\"address\":\"0.0.0.0\",\"state\":\"Listen\",\"class\":\"unspecified\",\"seen\":20},{\"address\":\"0.0.0.0\",\"state\":\"Bound\",\"class\":\"unspecified\",\"seen\":12}]},{\"pid\":17104,\"role\":\"daemon-tree\",\"connections\":[{\"address\":\"0.0.0.0\",\"state\":\"Listen\",\"class\":\"unspecified\",\"seen\":20},{\"address\":\"127.0.0.1\",\"state\":\"Established\",\"class\":\"loopback\",\"seen\":12}]}],\"socket_daemon_tree_external\":[],\"socket_daemon_tree_loopback\":[\"127.0.0.1\"],\"socket_control_external\":[\"2606:4700:10::ac42:93f3\"],\"socket_control_detected\":true,\"verdict\":\"ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)\",\"tree_external_count\":0,\"socket_tree_external_count\":0}\r\n",
     "stderr_tail": ""
   }
 }

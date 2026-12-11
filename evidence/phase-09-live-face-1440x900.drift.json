@@ -2,7 +2,7 @@
   "render": "E:\\cipher-platform\\evidence\\phase-09-live-face-1440x900.png",
   "reference": "E:\\cipher-platform\\references\\ui-benchmark-face.png",
   "regions": 16,
-  "origin": "http://127.0.0.1:50408",
+  "origin": "http://127.0.0.1:63834",
   "images": {
     "render": {
       "width": 1440,
@@ -262,21 +262,21 @@
         "x": 12,
         "y": 573,
         "w": 250,
-        "h": 152
+        "h": 183
       },
       "render_mean_rgb": [
-        34,
-        39.2,
-        46.5
+        36.9,
+        42.1,
+        49.2
       ],
       "reference_mean_rgb": [
-        23.6,
-        27.2,
-        32.6
+        24.6,
+        27.6,
+        34.1
       ],
-      "delta_rgb": 21.1,
-      "render_lum_sd": 34.8,
-      "reference_lum_sd": 30.4
+      "delta_rgb": 24.2,
+      "render_lum_sd": 39.8,
+      "reference_lum_sd": 30.8
     },
     {
       "region": "live metrics",
@@ -296,7 +296,7 @@
         24.8,
         30.9
       ],
-      "delta_rgb": 21.3,
+      "delta_rgb": 21.4,
       "render_lum_sd": 31.7,
       "reference_lum_sd": 28.8
     },
@@ -368,5 +368,5 @@
     }
   ],
   "note": "Each region is the element rectangle measured in the rendered page; the reference is sampled at the same rectangle. delta_rgb is the Euclidean distance between the mean colours; the luminance spread says whether the region carries the same amount of structure.",
-  "edge_after": 0
+  "edge_after": 1
 }

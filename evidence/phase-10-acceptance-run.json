@@ -2,11 +2,11 @@
   "schema": "cipher-phase10-acceptance-run/1",
   "out": "E:\\cipher-platform\\evidence\\phase-10-acceptance-client.png",
   "outJson": "E:\\cipher-platform\\evidence\\phase-10-acceptance-run.json",
-  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-accept-home-YF6UOc",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-accept-home-IwVai3",
   "port": 8764,
   "enginePort": 8796,
   "question": "In one sentence, what is the capital of Portugal?",
-  "started_at": "2026-12-11T19:52:57.860Z",
+  "started_at": "2026-12-11T22:43:13.539Z",
   "ports": {
     "requested": {
       "daemon": 8764,
@@ -17,12 +17,12 @@
       "engine": 8796
     }
   },
-  "daemon_up_ms": 4783,
+  "daemon_up_ms": 3251,
   "operator_token_present": true,
   "engine_probe_failures": 0,
   "engine_probe_last_error": null,
-  "engine_wait_ms": 72804,
-  "daemon_log_tail": "Cipher online.\n  identity : Cipher (e1f84735-9568-4d2b-b1b1-33cc8516c2b8)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-accept-home-YF6UOc\n  url      : http://127.0.0.1:8764/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (185 ready)\nCipher online.\n  identity : Cipher (e1f84735-9568-4d2b-b1b1-33cc8516c2b8)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-accept-home-YF6UOc\n  url      : http://127.0.0.1:8764/\n  engine   : starting (fetch failed)\n  workshop: 197 capabilities measured (185 ready)\n",
+  "engine_wait_ms": 61733,
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (fdf8d3e3-5294-4795-aa08-952ff577c0dd)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-accept-home-IwVai3\n  url      : http://127.0.0.1:8764/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (185 ready)\nCipher online.\n  identity : Cipher (fdf8d3e3-5294-4795-aa08-952ff577c0dd)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-accept-home-IwVai3\n  url      : http://127.0.0.1:8764/\n  engine   : starting (fetch failed)\n  workshop: 197 capabilities measured (185 ready)\n",
   "engine": {
     "ready": true,
     "phase": "READY",
@@ -30,12 +30,12 @@
   },
   "typed_into_composer": "In one sentence, what is the capital of Portugal?",
   "form_submit": "submitted",
-  "turn_wait_ms": 20333,
+  "turn_wait_ms": 14171,
   "chat_calls": [
     {
       "url": "/api/chat",
       "status": 200,
-      "body": "{\"intent\":\"model\",\"state\":\"observant\",\"reply\":\"The capital of Portugal is Lisbon.\",\"engine\":{\"run_id\":\"run-gemma4-1797018880063\",\"build_id\":\"covert-engine-inprocess-b11946-gemma4-r7-20261117\",\"model\":\"gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf\",\"usage\":{\"completion_tokens\":7,\"prompt_tokens\":2048,\"total_tokens\":2055},\"timings\":{\"decode_ms\":946.4531000000001,\"prompt_ms\":12763.598,\"tokens_per_sec\":7.4,\"ttft_ms\":13447.2118},\"provider\":\"covert-engine\"},\"private_reasoning_observed\":false,\"data\":{\"projection\":{\"generated_at\":\"2026-12-11T19:54:24.496Z\",\"sections\":[\"RUNTIME IDENTITY\",\"IDENTITY IN FORCE (receipted and versioned; the model does not own it)\",\"### TOOLS FOR THIS TASK (task-scoped view; the complete universe stays legal)\",\"### CIPHER HOME (authoritative)\"]},\"tool_calls\":[],\"guard_refusals\":[],\"failure\":null,\"claim_rejection\":null,\"discarded_reply\":null,\"timings\":{\"projection_ms\":137,\"model_calls\":[{\"step\":0,\"ms\":15619,\"available\":true,\"reason\":null,\"prompt_tokens\":2048,\"completion_tokens\":7}],\"tool_calls\":[],\"total_ms\":15783}},\"mark\":{\"fingerprint\":\"70cb4887\",\"summary\":\"7.4 tok/s · 2048→7 tok · ttft 13.45s · turn 15.8s\",\"model\":\"gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf\",\"build\":\"covert-engine-inprocess-b11946-gemma4-r7-20261117\",\"run\":\"run-gemma4-1797018880063\",\"usage\":{\"prompt_tokens\":2048,\"completion_tokens\":7,\"total_tokens\":2055},\"engine_timings\":{\"tokens_per_sec\":7.4,\"ttft_ms\":13447.2118,\"prompt_ms\":12763.598,\"decode_ms\":946.4531000000001},\"calls\":[{\"step\":0,\"ms\":15619,\"prompt_tokens\":2048,\"completion_tokens\":7,\"available\":true,\"reason\":null}],\"tools\":[],\"total_ms\":15783},\"identity\":{\"state\":\"NONE_RECORDED\",\"version\":null,\"sha256\":null,\"by\":null,\"at\":null,\"reason\":null,\"payload\":null,\"problems\":[]},\"engine_gate\":{\"certified\":true,\"provider\":\"covert-engine\",\"build_id\":\"covert-engine-inprocess-b11946-gemma4-r7-20261117\",\"model_sha256\":\"f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc\",\"model_tie\":{\"tier_id\":\"cipher\",\"label\":\"Cipher\",\"via\":\"CERTIFIED_ROSTER\"},\"reason\":\"CERTIFIED\"},\"execution_trace\":{\"schema\":\"cipher.execution-trace/1\",\"id\":\"5f0b86c8-4501-4cd0-9aa8-6e9aa0c5e7a7\",\"createdAt\":\"2026-12-11T19:54:20.663Z\",\"status\":\"completed\",\"planStep\":null,\"model\":{\"provider\":\"covert-engine\",\"name\":\"gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf\",\"build\":\"covert-engine-inprocess-b11946-gemma4-r7-20261117\"},\"reasoning\":{\"capability\":\"declared-summary-channel-empty\",\"userFacingSummary\":false,\"privateReasoningObserved\":false,\"disclosure\":\"summary-only\"},\"decisionSummary\":\"Evidence-based explanation: no workstation inspection or tool result was recorded for this answer. Any explanation of the workstation still needs direct verification.\",\"droppedEventCount\":0,\"events\":[{\"id\":\"3d4cef50-016d-4529-a360-b3a1234b3888\",\"at\":\"2026-12-11T19:54:20.665Z\",\"kind\":\"turn.started\",\"data\":{\"status\":\"accepted\"}},{\"id\":\"65bb9a6a-12e5-4d71-a4cd-4c44a3bd5089\",\"at\":\"2026-12-11T19:54:20.665Z\",\"kind\":\"progress.update\",\"data\":{\"message\":\"Cipher accepted the request and is handing it to the router.\",\"stage\":\"request-routing\",\"status\":\"running\"}},{\"id\":\"3d1a3d38-2ba5-4be1-a685-947a0a504409\",\"at\":\"2026-12-11T19:54:20.669Z\",\"kind\":\"progress.update\",\"data\":{\"message\":\"Reading the request and matching it to an available Cipher workflow.\",\"stage\":\"request-routing\",\"status\":\"running\"}},{\"id\":\"c3571cc4-1ae3-4a66-9d49-ae4d720619cf\",\"at\":\"2026-12-11T19:54:20.705Z\",\"kind\":\"progress.update\",\"data\":{\"message\":\"Checking the certified local inference route before asking the resident model.\",\"stage\":\"model-admission\",\"status\":\"running\"}},{\"id\":\"334bfb8e-4be5-4e3c-b9ae-ae47cc4a5c4d\",\"at\":\"2026-12-11T19:54:24.504Z\",\"kind\":\"progress.update\",\"data\":{\"message\":\"The certified model call is starting. No tool action has run in this step.\",\"stage\":\"model-inference\",\"status\":\"running\"}},{\"id\":\"fdf1c0a3-0e8a-43b8-a8c9-12aec2b2d754\",\"at\":\"2026-12-11T19:54:24.504Z\",\"kind\":\"model.call.started\",\"data\":{\"step\":0,\"streamingRequested\":true}},{\"id\":\"ecfa2d15-b542-4446-8663-fecb51113348\",\"at\":\"2026-12-11T19:54:40.121Z\",\"kind\":\"progress.update\",\"data\":{\"message\":\"The model response returned. Cipher is checking it against the observed tool and execution results.\",\"stage\":\"evidence-review\",\"status\":\"running\"}},{\"id\":\"db8c1fed-58aa-4591-b521-1281d257a8e1\",\"at\":\"2026-12-11T19:54:40.126Z\",\"kind\":\"model.call.completed\",\"data\":{\"step\":0,\"available\":true,\"reason\":null,\"duration_ms\":15623,\"prompt_tokens\":2048,\"completion_tokens\":7,\"answer_streamed\":true,\"user_facing_reasoning_summary\":false,\"reply_head\":\"The capital of Portugal is Lisbon.\",\"parsed_kind\":\"answer\",\"parsed_tool\":null,\"parsed_ok\":null,\"parsed_reason\":null}},{\"id\":\"db18b7ef-ce2f-4efe-92db-253ee6612147\",\"at\":\"2026-12-11T19:54:40.127Z\",\"kind\":\"model.reasoning_capability\",\"data\":{\"provider\":\"covert-engine\",\"summaryChannelDeclared\":true,\"summaryObserved\":false,\"privateReasoningObserved\":false,\"disclosure\":\"summary-only\"}},{\"id\":\"c5c628e5-3b10-48b8-8cc6-cca2126cb74e\",\"at\":\"2026-12-11T19:54:40.145Z\",\"kind\":\"route.completed\",\"data\":{\"intent\":\"model\",\"state\":\"observant\",\"hasFailure\":false}},{\"id\":\"8bc54878-219a-4b9e-ad0e-bee7534b66bb\",\"at\":\"2026-12-11T19:54:40.145Z\",\"kind\":\"decision.summary\",\"data\":{\"source\":\"observed-execution-events\",\"text\":\"Evidence-based explanation: no workstation inspection or tool result was recorded for this answer. Any explanation of the workstation still needs direct verification.\"}},{\"id\":\"7cc148fe-e499-4196-86bb-af4811d007fb\",\"at\":\"2026-12-11T19:54:40.145Z\",\"kind\":\"turn.completed\",\"data\":{\"status\":\"completed\"}}]},\"delivery\":{\"queued_delivered\":0,\"queued\":[],\"steers_not_seen\":0},\"evidence\":{\"status\":\"NOT_MEASURED\",\"reason\":\"DOSSIER_BINARY_NOT_CONFIGURED\",\"revision\":null,\"matches_serving_model\":false}}"
+      "body": "{\"intent\":\"model\",\"state\":\"observant\",\"reply\":\"The capital of Portugal is Lisbon.\",\"engine\":{\"run_id\":\"run-gemma4-1797029076875\",\"build_id\":\"covert-engine-inprocess-b11946-gemma4-r7-20261117\",\"model\":\"gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf\",\"usage\":{\"completion_tokens\":7,\"prompt_tokens\":2046,\"total_tokens\":2053},\"timings\":{\"decode_ms\":966.2015,\"prompt_ms\":9171.8191,\"tokens_per_sec\":7.24,\"ttft_ms\":9883.2369},\"provider\":\"covert-engine\"},\"private_reasoning_observed\":false,\"data\":{\"projection\":{\"generated_at\":\"2026-12-11T22:44:26.556Z\",\"sections\":[\"RUNTIME IDENTITY\",\"IDENTITY IN FORCE (receipted and versioned; the model does not own it)\",\"### TOOLS FOR THIS TASK (task-scoped view; the complete universe stays legal)\",\"### CIPHER HOME (authoritative)\"]},\"tool_calls\":[],\"guard_refusals\":[],\"failure\":null,\"claim_rejection\":null,\"discarded_reply\":null,\"timings\":{\"projection_ms\":189,\"model_calls\":[{\"step\":0,\"ms\":10339,\"available\":true,\"reason\":null,\"prompt_tokens\":2046,\"completion_tokens\":7}],\"tool_calls\":[],\"total_ms\":10543}},\"mark\":{\"fingerprint\":\"04cd3d11\",\"summary\":\"7.2 tok/s · 2046→7 tok · ttft 9.88s · turn 10.5s\",\"model\":\"gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf\",\"build\":\"covert-engine-inprocess-b11946-gemma4-r7-20261117\",\"run\":\"run-gemma4-1797029076875\",\"usage\":{\"prompt_tokens\":2046,\"completion_tokens\":7,\"total_tokens\":2053},\"engine_timings\":{\"tokens_per_sec\":7.24,\"ttft_ms\":9883.2369,\"prompt_ms\":9171.8191,\"decode_ms\":966.2015},\"calls\":[{\"step\":0,\"ms\":10339,\"prompt_tokens\":2046,\"completion_tokens\":7,\"available\":true,\"reason\":null}],\"tools\":[],\"total_ms\":10543},\"identity\":{\"state\":\"NONE_RECORDED\",\"version\":null,\"sha256\":null,\"by\":null,\"at\":null,\"reason\":null,\"payload\":null,\"problems\":[]},\"engine_gate\":{\"certified\":true,\"provider\":\"covert-engine\",\"build_id\":\"covert-engine-inprocess-b11946-gemma4-r7-20261117\",\"model_sha256\":\"f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc\",\"model_tie\":{\"tier_id\":\"cipher\",\"label\":\"Cipher\",\"via\":\"CERTIFIED_ROSTER\"},\"reason\":\"CERTIFIED\"},\"execution_trace\":{\"schema\":\"cipher.execution-trace/1\",\"id\":\"9572acea-b026-4fa7-8d7b-0666b03f5cec\",\"createdAt\":\"2026-12-11T22:44:23.352Z\",\"status\":\"completed\",\"planStep\":null,\"model\":{\"provider\":\"covert-engine\",\"name\":\"gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf\",\"build\":\"covert-engine-inprocess-b11946-gemma4-r7-20261117\"},\"reasoning\":{\"capability\":\"declared-summary-channel-empty\",\"userFacingSummary\":false,\"privateReasoningObserved\":false,\"disclosure\":\"summary-only\"},\"decisionSummary\":\"Evidence-based explanation: no workstation inspection or tool result was recorded for this answer. Any explanation of the workstation still needs direct verification.\",\"droppedEventCount\":0,\"events\":[{\"id\":\"497e91f9-c25c-4b56-8daf-4f3b3964dbaf\",\"at\":\"2026-12-11T22:44:23.353Z\",\"kind\":\"turn.started\",\"data\":{\"status\":\"accepted\"}},{\"id\":\"f4f76bc8-d529-40ca-b964-1188fe2278e0\",\"at\":\"2026-12-11T22:44:23.353Z\",\"kind\":\"progress.update\",\"data\":{\"message\":\"Cipher accepted the request and is handing it to the router.\",\"stage\":\"request-routing\",\"status\":\"running\"}},{\"id\":\"3a01274c-b032-4cd4-93a4-7c9a0e068ccf\",\"at\":\"2026-12-11T22:44:23.356Z\",\"kind\":\"progress.update\",\"data\":{\"message\":\"Reading the request and matching it to an available Cipher workflow.\",\"stage\":\"request-routing\",\"status\":\"running\"}},{\"id\":\"e03137ab-d87e-47a6-be02-338cb7e00afe\",\"at\":\"2026-12-11T22:44:23.392Z\",\"kind\":\"progress.update\",\"data\":{\"message\":\"Checking the certified local inference route before asking the resident model.\",\"stage\":\"model-admission\",\"status\":\"running\"}},{\"id\":\"a785d06f-9f10-4c5b-bba2-721a926c3cce\",\"at\":\"2026-12-11T22:44:26.561Z\",\"kind\":\"progress.update\",\"data\":{\"message\":\"The certified model call is starting. No tool action has run in this step.\",\"stage\":\"model-inference\",\"status\":\"running\"}},{\"id\":\"0b00aa9d-60dc-4c59-8bfe-db5bfd76dca8\",\"at\":\"2026-12-11T22:44:26.561Z\",\"kind\":\"model.call.started\",\"data\":{\"step\":0,\"streamingRequested\":true}},{\"id\":\"04af1774-48bd-41b8-a8f0-087490ae9b99\",\"at\":\"2026-12-11T22:44:36.898Z\",\"kind\":\"progress.update\",\"data\":{\"message\":\"The model response returned. Cipher is checking it against the observed tool and execution results.\",\"stage\":\"evidence-review\",\"status\":\"running\"}},{\"id\":\"5b04ade2-bfbd-41c1-bbd7-52c3a7a72d52\",\"at\":\"2026-12-11T22:44:36.902Z\",\"kind\":\"model.call.completed\",\"data\":{\"step\":0,\"available\":true,\"reason\":null,\"duration_ms\":10341,\"prompt_tokens\":2046,\"completion_tokens\":7,\"answer_streamed\":true,\"user_facing_reasoning_summary\":false,\"reply_head\":\"The capital of Portugal is Lisbon.\",\"parsed_kind\":\"answer\",\"parsed_tool\":null,\"parsed_ok\":null,\"parsed_reason\":null}},{\"id\":\"b0f25555-b39c-4e4e-8ba7-d635724198af\",\"at\":\"2026-12-11T22:44:36.902Z\",\"kind\":\"model.reasoning_capability\",\"data\":{\"provider\":\"covert-engine\",\"summaryChannelDeclared\":true,\"summaryObserved\":false,\"privateReasoningObserved\":false,\"disclosure\":\"summary-only\"}},{\"id\":\"fda4bfb7-4608-483b-8323-d63ad0fa8a71\",\"at\":\"2026-12-11T22:44:36.911Z\",\"kind\":\"route.completed\",\"data\":{\"intent\":\"model\",\"state\":\"observant\",\"hasFailure\":false}},{\"id\":\"601a8412-2deb-45f7-9fba-c4360d727073\",\"at\":\"2026-12-11T22:44:36.912Z\",\"kind\":\"decision.summary\",\"data\":{\"source\":\"observed-execution-events\",\"text\":\"Evidence-based explanation: no workstation inspection or tool result was recorded for this answer. Any explanation of the workstation still needs direct verification.\"}},{\"id\":\"4da3a36a-b1a9-4c1a-9e1b-381ccbfffc6f\",\"at\":\"2026-12-11T22:44:36.912Z\",\"kind\":\"turn.completed\",\"data\":{\"status\":\"completed\"}}]},\"delivery\":{\"queued_delivered\":0,\"queued\":[],\"steers_not_seen\":0},\"evidence\":{\"status\":\"NOT_MEASURED\",\"reason\":\"DOSSIER_BINARY_NOT_CONFIGURED\",\"revision\":null,\"matches_serving_model\":false}}"
     }
   ],
   "transcript_text": "┌─[operator@cipher]─[~]└──╼ $ In one sentence, what is the capital of Portugal?┌─[cipher/cipher]└──╼ $ The capital of Portugal is Lisbon.",
@@ -54,10 +54,10 @@
       "phase": null,
       "activity": "conversation",
       "tokens": 7,
-      "tps": 7.4,
+      "tps": 7.2,
       "tps_source": "engine",
-      "ttft_ms": 13447.2118,
-      "platform_ttft_ms": 13982,
+      "ttft_ms": 9883.2369,
+      "platform_ttft_ms": 10244,
       "receipt_ids": [],
       "ceiling": {
         "schema": "cipher-harness-turn-budget/1",
@@ -77,6 +77,12 @@
           "usable_tokens": 4608,
           "checkpoint_at_tokens": 4377,
           "estimated_prompt_tokens": 3099,
+          "prompt_estimate": {
+            "raw": 3099,
+            "tokens": 3099,
+            "factor": null,
+            "source": "character estimate; no measured turn yet"
+          },
           "compaction_ran": false,
           "compaction_archived": 0,
           "rot_reached": false,
@@ -85,10 +91,10 @@
         }
       },
       "exit_code": 0,
-      "opened_at": "2026-12-11T19:54:20.668Z",
-      "closed_at": "2026-12-11T19:54:40.144Z",
+      "opened_at": "2026-12-11T22:44:23.355Z",
+      "closed_at": "2026-12-11T22:44:36.911Z",
       "source": "chat",
-      "turn_id": "turn-1-mxjemr23",
+      "turn_id": "turn-1-mxjkpfi3",
       "outcome": "ok",
       "reason": null,
       "active_turns": 0,
@@ -123,20 +129,20 @@
     "state": "observant",
     "reply": "The capital of Portugal is Lisbon.",
     "engine": {
-      "run_id": "run-gemma4-1797018880063",
+      "run_id": "run-gemma4-1797029076875",
       "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
       "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
       "provider": "covert-engine",
       "usage": {
         "completion_tokens": 7,
-        "prompt_tokens": 2048,
-        "total_tokens": 2055
+        "prompt_tokens": 2046,
+        "total_tokens": 2053
       },
       "timings": {
-        "decode_ms": 946.4531000000001,
-        "prompt_ms": 12763.598,
-        "tokens_per_sec": 7.4,
-        "ttft_ms": 13447.2118
+        "decode_ms": 966.2015,
+        "prompt_ms": 9171.8191,
+        "tokens_per_sec": 7.24,
+        "ttft_ms": 9883.2369
       }
     },
     "private_reasoning_observed": false,
@@ -150,27 +156,27 @@
       "tool_calls"
     ],
     "data_timings": {
-      "projection_ms": 137,
+      "projection_ms": 189,
       "model_calls": [
         {
           "step": 0,
-          "ms": 15619,
+          "ms": 10339,
           "available": true,
           "reason": null,
-          "prompt_tokens": 2048,
+          "prompt_tokens": 2046,
           "completion_tokens": 7
         }
       ],
       "tool_calls": [],
-      "total_ms": 15783
+      "total_ms": 10543
     },
     "mark": {
-      "fingerprint": "70cb4887",
-      "summary": "7.4 tok/s · 2048→7 tok · ttft 13.45s · turn 15.8s",
+      "fingerprint": "04cd3d11",
+      "summary": "7.2 tok/s · 2046→7 tok · ttft 9.88s · turn 10.5s",
       "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
     }
   },
-  "png_bytes": 221111,
+  "png_bytes": 220532,
   "after_reload": {
     "lines": 2,
     "answer_present": true
@@ -179,7 +185,7 @@
     "exit_code": 0,
     "stdout": "Cipher stopped gracefully (recorded its own shutdown).\n"
   },
-  "daemon_up_ms_after_restart": 9158,
+  "daemon_up_ms_after_restart": 3666,
   "after_restart": {
     "status": 200,
     "turn_count": 1,
@@ -198,5 +204,5 @@
     "covert_engine_processes": "none",
     "covert_engine_gone": true
   },
-  "finished_at": "2026-12-11T19:55:21.372Z"
+  "finished_at": "2026-12-11T22:45:02.174Z"
 }

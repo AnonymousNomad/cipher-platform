@@ -47,11 +47,11 @@ daemon. Everything it starts, it stops.
 | the shipped form submitted it | yes, `/api/chat` **200** |
 | the reply the model gave | **“The capital of Portugal is Lisbon.”** |
 | engine | `covert-engine-inprocess-b11946-gemma4-r7-20261117`, model `gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf` |
-| usage | prompt 2,048 → completion 7 tokens (2,055 total) |
-| timings | prompt 12,763.6 ms · decode 946.5 ms · TTFT 13,447.2 ms · 7.4 tok/s · turn 15,783 ms |
-| the turn receipt | `turn_id turn-1-mxjemr23`, `exit_code 0`, `outcome ok`, `source chat`, `model_calls 1` |
+| usage | prompt 2,046 → completion 7 tokens (2,053 total) |
+| timings | prompt 9,171.8 ms · decode 966.2 ms · TTFT 9,883.2 ms · 7.24 tok/s · turn 10.5 s |
+| the turn receipt | `turn_id turn-1-mxjkpfi3`, `exit_code 0`, `outcome ok`, `source chat`, `model_calls 1` |
 | the turn's evidence keys | data · delivery · engine · engine_gate · evidence · execution_trace · identity · intent · mark · private_reasoning_observed · reply · state |
-| the mark | fingerprint `70cb4887`, “7.4 tok/s · 2048→7 tok · ttft 13.45s · turn 15.8s” |
+| the mark | fingerprint `04cd3d11`, “7.2 tok/s · 2046→7 tok · ttft 9.88s · turn 10.5s” |
 | the output ceiling receipt | `cipher-harness-turn-budget/1`, 7 of 1,024 tokens used, over_ceiling false |
 | the window in that receipt | maximum 8,192 · default 6,144 · rot 4,915 · output reserve 1,536 · checkpoint 4,377 · compaction ran false · rot not reached |
 | the transcript in the client | ONE Parrot-style exchange: the operator's line and the model's reply |
