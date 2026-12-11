@@ -81,6 +81,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D74 | 2026-12-11 | Browser instruments kill and count only their own profile's processes: `edge.kill()` kills the parent only, and `tasklist` cannot see a command line, so the earlier `edge_after` figures were invalid readings | agent | MEASURED |
 | D75 | 2026-12-11 | The client stops sending `mode` on a chat turn, because the route refuses it and the product has no talk/plan/build concept to receive it; the composer's mode buttons are left inert and the gap is the operator's call | agent | MEASURED |
 | D76 | 2026-12-11 | LIVE arms a real always-on listener: short windows, the local keyword spotter, one turn per detection, the microphone gated off while Cipher speaks, and a near-silent window refused before transcription | agent | MEASURED |
+| D77 | 2026-12-11 | The loss-aware compaction fires in a live turn, and its trigger is recorded as an estimate that over-stated by 1.65x in the very run that proved it fires | agent | MEASURED |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1242,6 +1243,30 @@ confident sentence (MEASURED: three seconds of silence transcribes as “you” 
 −17.3 dB) and the model was asked to answer it; the wake turn had no governed handler, so THINK produced no
 answer and nothing could be spoken; and the receipt called a file capture a microphone capture.
 
+## D77 — the compaction fires live, and the trigger is an estimate (MEASURED)
+
+**What was decided.** The loss-aware compaction was observed firing in a REAL turn, and the fact that its
+trigger reads a character-based estimate is recorded as a defect with the agent as its owner.
+
+**The evidence that forced it.** A chat turn carrying a 9,000-character message drove the platform's estimate to
+6,082 prompt tokens, past the derived window's 4,377 checkpoint and its 4,915 rot threshold. The receipt says
+`compaction_ran: true` and `rot_reached: true`, and the turn still answered. Until this run the compaction had
+only ever been trigger-tested (D54, D66).
+
+**The defect the same run exposed.** The engine's own count for that prompt was **3,696 tokens** — it fitted
+comfortably inside the 4,608 usable window — while the platform estimated 6,082, which is 1.65 times the truth and
+above the rot threshold. So the platform compacted and declared the context rotten when neither was true of the
+real prompt. The checkpoint, the rot state and the compaction trigger all read that estimate.
+
+**What this decision does not claim.** It does not claim the ARCHIVING half: a chat turn produces no large tool
+output, so the compaction ran, found nothing eligible and archived nothing (`compaction_archived: 0`). It does
+not claim that the prefix was unchanged in a live turn — the adapter proves that in a test (D54), and this run
+did not measure it. And it does not claim the estimator is a measurement: everything above it acts on a number
+that can be nearly half again wrong.
+
+**The smallest change that clears the defect:** count the prompt with the engine's own tokenizer (the GGUF
+tokenizer is embedded in the engine) instead of dividing characters by three, so the checkpoint and the rot
+state read a measured number.
 **What this decision does not claim.** It does not claim a human voice has woken the platform on this machine —
 the file run proves the detector and the turn, the microphone run proves the capture and the absence of false
 positives, and the link between them needs a person. It does not claim hot-word accuracy for human speech. There

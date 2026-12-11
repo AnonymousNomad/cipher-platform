@@ -566,6 +566,17 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - **The gap it leaves:** the composer's TALK / PLAN / BUILD buttons now move a highlight and nothing else. They
   are a control that cannot change anything. **That is the operator's call** — give the modes a meaning in the
   turn, or take the control off the face. The agent did not invent a meaning.
+## The compaction fires live — and its trigger is an estimate (2026-12-11)
+
+- **MEASURED:** a real turn whose estimated prompt was 6,082 tokens crossed the 4,377 checkpoint; the receipt
+  says `compaction_ran: true` and `rot_reached: true`, and the turn STILL answered. Until this, the compaction
+  had only ever been trigger-tested.
+- **The defect it exposed:** the engine's own count for that prompt was **3,696 tokens** — it FIT — while the
+  platform estimated 6,082, which is 1.65× the truth and above the rot threshold. **The checkpoint, the rot
+  state and the compaction trigger all read a character-based estimate that can be nearly half again wrong.**
+  Owner: the agent; the fix is to count the prompt with the engine's own (GGUF-embedded) tokenizer.
+- **Still unmeasured:** the ARCHIVING half — a live turn that really produces a large tool output. A chat turn
+  has none, so the compaction ran and correctly archived nothing (`compaction_archived: 0`).
 ## The always-on wake listener — measured 2026-12-11
 
 - **LIVE now arms a real listener.** `src/voice/wake-listener.mjs` captures short windows, runs the local

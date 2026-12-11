@@ -1,0 +1,83 @@
+{
+  "schema": "cipher-phase04-compaction-live/1",
+  "at": "2026-12-11T21:11:48.541Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase04-compaction-YnD1nt",
+  "daemon_port": 8768,
+  "engine_port": 8798,
+  "steps": {
+    "csrf_present": false,
+    "engine": {
+      "ready": true,
+      "phase": "READY",
+      "reason": null,
+      "restarts": 1
+    },
+    "engine_probe_failures": 1,
+    "engine_last_state": {
+      "ready": true,
+      "phase": "READY",
+      "reason": null,
+      "restarts": 1
+    },
+    "engine_wait_ms": 56223,
+    "message_chars": 9000,
+    "chat_status": 200,
+    "reply": "Cipher maintains a strict separation between the record of the process (receipt), the supporting data (evidence), and the final conclusion (verdict), ensuring nothing is presented as complete until fully verified.",
+    "usage": {
+      "completion_tokens": 38,
+      "prompt_tokens": 3696,
+      "total_tokens": 3734
+    },
+    "mark": {
+      "fingerprint": "a31f4a4a",
+      "summary": "17.7 tok/s · 3696→38 tok · ttft 19.79s · turn 21.5s"
+    },
+    "receipt": {
+      "schema": "cipher-harness-turn-budget/1",
+      "thinking_tokens": 0,
+      "output_tokens": 38,
+      "used_tokens": 38,
+      "ceiling_tokens": 1024,
+      "headroom_tokens": 986,
+      "over_ceiling": false,
+      "reason": null,
+      "thinking_tokens_source": "estimated from the thinking text; the engine reports no thinking token count",
+      "window": {
+        "maximum_tokens": 8192,
+        "default_tokens": 6144,
+        "rot_threshold_tokens": 4915,
+        "output_reserve_tokens": 1536,
+        "usable_tokens": 4608,
+        "checkpoint_at_tokens": 4377,
+        "estimated_prompt_tokens": 6082,
+        "compaction_ran": true,
+        "compaction_archived": 0,
+        "rot_reached": true,
+        "trimmed_items": 0,
+        "trimmed_kinds": []
+      }
+    },
+    "window": {
+      "maximum_tokens": 8192,
+      "default_tokens": 6144,
+      "rot_threshold_tokens": 4915,
+      "output_reserve_tokens": 1536,
+      "usable_tokens": 4608,
+      "checkpoint_at_tokens": 4377,
+      "estimated_prompt_tokens": 6082,
+      "compaction_ran": true,
+      "compaction_archived": 0,
+      "rot_reached": true,
+      "trimmed_items": 0,
+      "trimmed_kinds": []
+    }
+  },
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
+  },
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (3cace078-5001-4831-a8ee-0a39ff27a85a)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase04-compaction-YnD1nt\n  url      : http://127.0.0.1:8768/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (180 ready)\n",
+  "finished_at": "2026-12-11T21:13:17.397Z"
+}
