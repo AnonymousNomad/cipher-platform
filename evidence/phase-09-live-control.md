@@ -55,6 +55,10 @@ moved into that void. Nothing else was moved, resized or restyled.
 `evidence/phase-09-live-face-1440x900.drift.json` against `evidence/phase-07-face-1440x900.drift.json`. A region
 is the element rectangle measured in the page; the reference is sampled at the same rectangle.
 
+**This table was re-measured** after the always-on listener changed the card: with the listener armed the
+capture line reads WAKE DETECTOR LISTENING and the card is 183 px tall rather than 152, so the LIVE row below
+is the re-measured one and the rest of the table is unchanged.
+
 | region | accepted rect | accepted delta | new rect | new delta |
 |---|---|---|---|---|
 | top bar | 0,0,1440,46 | 42.8 | same | 42.8 |
@@ -68,7 +72,7 @@ is the element rectangle measured in the page; the reference is sampled at the s
 | transcript | 283,285,794,579 | 5.5 | same | 5.5 |
 | engine pulse | 1098,84,330,198 | 3.4 | same | 3.4 |
 | model identity | 1098,292,330,111 | 17.3 | same | 17.3 |
-| **live control** | — | — | **12,573,250,152** | **21.1 (new region)** |
+| **live control** | — | — | **12,573,250,183** | **24.2 (new region)** |
 | live metrics | 1098,414,330,164 | 17.6 | 1098,414,330,**180** | 21.3 |
 | approval | 1098,588,330,99 | 6.9 | 1098,**604**,330,99 | 7.1 |
 | memory | 1098,697,330,97 | 22.1 | 1098,**713**,330,97 | 22.8 |
