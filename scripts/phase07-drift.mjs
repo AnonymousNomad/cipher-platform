@@ -12,7 +12,7 @@
  *
  * argv: [renderPng] [referencePng] [renderReceiptJson]
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -28,9 +28,18 @@ const rects = Object.entries(receipt.measured || {})
   .map(([name, rect]) => ({ name, x: rect.x, y: rect.y, w: rect.w, h: rect.h }));
 
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const DEBUG_PORT = 9334;
+const DEBUG_PORT = 9600 + (process.pid % 200);
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-phase07-drift-edge-'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function edgeForProfile() {
+  const cmd = "$p = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'msedge.exe' -and $_.CommandLine -like '*" + profile + "*' } | Select-Object -ExpandProperty ProcessId); if ($p.Count -gt 0) { Stop-Process -Id $p -Force -ErrorAction SilentlyContinue }";
+  try { spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', cmd], { encoding: 'utf8', timeout: 60000, windowsHide: true }); } catch { /* gone */ }
+}
+function countEdgeForProfile() {
+  const cmd = "@(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'msedge.exe' -and $_.CommandLine -like '*" + profile + "*' }).Count";
+  const res = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', cmd], { encoding: 'utf8', timeout: 60000, windowsHide: true });
+  return parseInt(String(res.stdout || '').trim(), 10) || 0;
+}
 
 const page = '<!doctype html><meta charset="utf-8"><body><img id="a" src="/render.png"><img id="b" src="/reference.png"></body>';
 const server = http.createServer((req, res) => {
@@ -103,8 +112,9 @@ try {
 } catch (error) {
   result.error = String(error && error.message ? error.message : error);
 } finally {
-  try { edge.kill(); } catch { /* already gone */ }
-  await sleep(2000);
+  edgeForProfile();
+  await sleep(2500);
+  result.edge_after = countEdgeForProfile();
   server.close();
 }
 fs.writeFileSync(render.replace(/\.png$/, '.drift.json'), JSON.stringify(result, null, 2) + '\n', 'utf8');

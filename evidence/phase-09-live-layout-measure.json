@@ -1,0 +1,682 @@
+{
+  "origin": "http://127.0.0.1:65463",
+  "profile": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-layout-edge-g1eqvu",
+  "nav": {
+    "frameId": "C000D9750A7ADBE88876E1965811D0BF",
+    "loaderId": "672A58BBB34E858C7D521E94FC2157B0",
+    "isDownload": false
+  },
+  "page": {
+    "href": "http://127.0.0.1:65463/index.html",
+    "title": "Cipher Field Unit - 01 LOCAL",
+    "bodyLen": 8798,
+    "head": "<html lang=\"en\"><head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Cipher Field Unit - 01 LOCAL</title>\n<link rel=\"icon\" href=\"icon.svg\" type=\"image/svg+xml\">\n<link rel=\"stylesheet\" hre"
+  },
+  "measured": {
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "cols": {
+      "rect": {
+        "y": 74,
+        "h": 800,
+        "bottom": 874
+      },
+      "padding": "10px 12px",
+      "rowGap": "10px",
+      "gridRows": "780px"
+    },
+    "footer": {
+      "y": 874,
+      "h": 26,
+      "bottom": 900
+    },
+    "columns": [
+      {
+        "cls": "col left",
+        "rect": {
+          "y": 84,
+          "h": 780,
+          "bottom": 864
+        },
+        "clientH": 780,
+        "scrollH": 780,
+        "gap": "10px",
+        "overflowY": "visible",
+        "cards": [
+          {
+            "id": null,
+            "cls": "card edge-violet",
+            "rect": {
+              "y": 84,
+              "h": 116,
+              "bottom": 200
+            },
+            "pad": "10px 12px",
+            "kids": [
+              {
+                "tag": "H2",
+                "id": null,
+                "cls": "",
+                "rect": {
+                  "y": 95,
+                  "h": 15,
+                  "bottom": 110
+                }
+              },
+              {
+                "tag": "UL",
+                "id": "cc-goals",
+                "cls": "list",
+                "rect": {
+                  "y": 118,
+                  "h": 32,
+                  "bottom": 149
+                }
+              },
+              {
+                "tag": "P",
+                "id": "cc-goals-note",
+                "cls": "note",
+                "rect": {
+                  "y": 157,
+                  "h": 32,
+                  "bottom": 189
+                }
+              }
+            ]
+          },
+          {
+            "id": null,
+            "cls": "card edge-cyan",
+            "rect": {
+              "y": 210,
+              "h": 124,
+              "bottom": 335
+            },
+            "pad": "10px 12px",
+            "kids": [
+              {
+                "tag": "H2",
+                "id": null,
+                "cls": "",
+                "rect": {
+                  "y": 221,
+                  "h": 15,
+                  "bottom": 236
+                }
+              },
+              {
+                "tag": "DL",
+                "id": null,
+                "cls": "kv",
+                "rect": {
+                  "y": 244,
+                  "h": 56,
+                  "bottom": 300
+                }
+              },
+              {
+                "tag": "P",
+                "id": "cc-current-note",
+                "cls": "note",
+                "rect": {
+                  "y": 308,
+                  "h": 16,
+                  "bottom": 324
+                }
+              }
+            ]
+          },
+          {
+            "id": null,
+            "cls": "card edge-cyan",
+            "rect": {
+              "y": 345,
+              "h": 120,
+              "bottom": 465
+            },
+            "pad": "10px 12px",
+            "kids": [
+              {
+                "tag": "H2",
+                "id": null,
+                "cls": "",
+                "rect": {
+                  "y": 356,
+                  "h": 15,
+                  "bottom": 370
+                }
+              },
+              {
+                "tag": "DL",
+                "id": null,
+                "cls": "kv",
+                "rect": {
+                  "y": 378,
+                  "h": 36,
+                  "bottom": 414
+                }
+              },
+              {
+                "tag": "P",
+                "id": "cc-activity-note",
+                "cls": "note",
+                "rect": {
+                  "y": 422,
+                  "h": 32,
+                  "bottom": 454
+                }
+              }
+            ]
+          },
+          {
+            "id": null,
+            "cls": "card edge-violet",
+            "rect": {
+              "y": 475,
+              "h": 104,
+              "bottom": 579
+            },
+            "pad": "10px 12px",
+            "kids": [
+              {
+                "tag": "H2",
+                "id": null,
+                "cls": "",
+                "rect": {
+                  "y": 486,
+                  "h": 15,
+                  "bottom": 500
+                }
+              },
+              {
+                "tag": "DL",
+                "id": null,
+                "cls": "kv",
+                "rect": {
+                  "y": 508,
+                  "h": 36,
+                  "bottom": 544
+                }
+              },
+              {
+                "tag": "P",
+                "id": "cc-authority-note",
+                "cls": "note",
+                "rect": {
+                  "y": 552,
+                  "h": 16,
+                  "bottom": 568
+                }
+              }
+            ]
+          },
+          {
+            "id": "live-control",
+            "cls": "card edge-violet",
+            "rect": {
+              "y": 589,
+              "h": 152,
+              "bottom": 741
+            },
+            "pad": "10px 12px",
+            "kids": [
+              {
+                "tag": "H2",
+                "id": null,
+                "cls": "",
+                "rect": {
+                  "y": 600,
+                  "h": 15,
+                  "bottom": 615
+                }
+              },
+              {
+                "tag": "DL",
+                "id": null,
+                "cls": "kv",
+                "rect": {
+                  "y": 623,
+                  "h": 33,
+                  "bottom": 656
+                }
+              },
+              {
+                "tag": "P",
+                "id": "live-note",
+                "cls": "note",
+                "rect": {
+                  "y": 664,
+                  "h": 31,
+                  "bottom": 694
+                }
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "cls": "actions",
+                "rect": {
+                  "y": 704,
+                  "h": 26,
+                  "bottom": 730
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "cls": "col centre",
+        "rect": {
+          "y": 84,
+          "h": 780,
+          "bottom": 864
+        },
+        "clientH": 780,
+        "scrollH": 780,
+        "gap": "10px",
+        "overflowY": "visible",
+        "cards": [
+          {
+            "id": null,
+            "cls": "card objective edge-violet",
+            "rect": {
+              "y": 84,
+              "h": 127,
+              "bottom": 211
+            },
+            "pad": "10px 12px",
+            "kids": [
+              {
+                "tag": "P",
+                "id": "cc-objective-kicker",
+                "cls": "kicker",
+                "rect": {
+                  "y": 95,
+                  "h": 15,
+                  "bottom": 110
+                }
+              },
+              {
+                "tag": "H1",
+                "id": "cc-objective-title",
+                "cls": "title",
+                "rect": {
+                  "y": 116,
+                  "h": 24,
+                  "bottom": 139
+                }
+              },
+              {
+                "tag": "P",
+                "id": "cc-objective-meta",
+                "cls": "meta",
+                "rect": {
+                  "y": 147,
+                  "h": 15,
+                  "bottom": 162
+                }
+              },
+              {
+                "tag": "P",
+                "id": "cc-objective-note",
+                "cls": "note",
+                "rect": {
+                  "y": 170,
+                  "h": 0,
+                  "bottom": 170
+                }
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "cls": "actions",
+                "rect": {
+                  "y": 172,
+                  "h": 29,
+                  "bottom": 200
+                }
+              }
+            ]
+          },
+          {
+            "id": null,
+            "cls": "card steps",
+            "rect": {
+              "y": 221,
+              "h": 54,
+              "bottom": 275
+            },
+            "pad": "10px 12px",
+            "kids": [
+              {
+                "tag": "OL",
+                "id": "cc-steps",
+                "cls": "steps-row",
+                "rect": {
+                  "y": 232,
+                  "h": 32,
+                  "bottom": 264
+                }
+              }
+            ]
+          },
+          {
+            "id": "chat",
+            "cls": "card transcript",
+            "rect": {
+              "y": 285,
+              "h": 579,
+              "bottom": 864
+            },
+            "pad": "10px 12px",
+            "kids": [
+              {
+                "tag": "H2",
+                "id": null,
+                "cls": "",
+                "rect": {
+                  "y": 296,
+                  "h": 15,
+                  "bottom": 311
+                }
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "cls": "rail",
+                "rect": {
+                  "y": 319,
+                  "h": 21,
+                  "bottom": 340
+                }
+              },
+              {
+                "tag": "DIV",
+                "id": "chat-log",
+                "cls": "log",
+                "rect": {
+                  "y": 348,
+                  "h": 455,
+                  "bottom": 803
+                }
+              },
+              {
+                "tag": "FORM",
+                "id": "chat-form",
+                "cls": "composer",
+                "rect": {
+                  "y": 811,
+                  "h": 42,
+                  "bottom": 853
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "cls": "col right",
+        "rect": {
+          "y": 84,
+          "h": 780,
+          "bottom": 864
+        },
+        "clientH": 780,
+        "scrollH": 780,
+        "gap": "10px",
+        "overflowY": "visible",
+        "cards": [
+          {
+            "id": null,
+            "cls": "card pulse edge-violet",
+            "rect": {
+              "y": 84,
+              "h": 211,
+              "bottom": 295
+            },
+            "pad": "10px 12px",
+            "kids": [
+              {
+                "tag": "H2",
+                "id": null,
+                "cls": "",
+                "rect": {
+                  "y": 95,
+                  "h": 15,
+                  "bottom": 110
+                }
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "cls": "pulse-row",
+                "rect": {
+                  "y": 118,
+                  "h": 79,
+                  "bottom": 196
+                }
+              },
+              {
+                "tag": "svg",
+                "id": null,
+                "cls": {},
+                "rect": {
+                  "y": 206,
+                  "h": 54,
+                  "bottom": 260
+                }
+              },
+              {
+                "tag": "P",
+                "id": "cc-status-line",
+                "cls": "note",
+                "rect": {
+                  "y": 268,
+                  "h": 16,
+                  "bottom": 284
+                }
+              }
+            ]
+          },
+          {
+            "id": "engine-card",
+            "cls": "card edge-cyan",
+            "rect": {
+              "y": 305,
+              "h": 88,
+              "bottom": 393
+            },
+            "pad": "10px 12px",
+            "kids": [
+              {
+                "tag": "H2",
+                "id": null,
+                "cls": "",
+                "rect": {
+                  "y": 316,
+                  "h": 15,
+                  "bottom": 331
+                }
+              },
+              {
+                "tag": "P",
+                "id": null,
+                "cls": "ec-model",
+                "rect": {
+                  "y": 339,
+                  "h": 23,
+                  "bottom": 362
+                }
+              },
+              {
+                "tag": "P",
+                "id": "ec-detail",
+                "cls": "ec-detail",
+                "rect": {
+                  "y": 368,
+                  "h": 15,
+                  "bottom": 382
+                }
+              }
+            ]
+          },
+          {
+            "id": null,
+            "cls": "card edge-cyan",
+            "rect": {
+              "y": 403,
+              "h": 180,
+              "bottom": 584
+            },
+            "pad": "10px 12px",
+            "kids": [
+              {
+                "tag": "H2",
+                "id": null,
+                "cls": "",
+                "rect": {
+                  "y": 414,
+                  "h": 15,
+                  "bottom": 429
+                }
+              },
+              {
+                "tag": "DL",
+                "id": null,
+                "cls": "kv",
+                "rect": {
+                  "y": 437,
+                  "h": 96,
+                  "bottom": 533
+                }
+              },
+              {
+                "tag": "P",
+                "id": "res-note",
+                "cls": "note",
+                "rect": {
+                  "y": 541,
+                  "h": 32,
+                  "bottom": 573
+                }
+              }
+            ]
+          },
+          {
+            "id": "cc-approval",
+            "cls": "card approval edge-copper",
+            "rect": {
+              "y": 594,
+              "h": 123,
+              "bottom": 717
+            },
+            "pad": "10px 12px",
+            "kids": [
+              {
+                "tag": "H2",
+                "id": null,
+                "cls": "",
+                "rect": {
+                  "y": 605,
+                  "h": 15,
+                  "bottom": 619
+                }
+              },
+              {
+                "tag": "P",
+                "id": "cc-approval-title",
+                "cls": "ap-title",
+                "rect": {
+                  "y": 627,
+                  "h": 19,
+                  "bottom": 646
+                }
+              },
+              {
+                "tag": "P",
+                "id": "cc-approval-path",
+                "cls": "ap-path",
+                "rect": {
+                  "y": 650,
+                  "h": 0,
+                  "bottom": 650
+                }
+              },
+              {
+                "tag": "P",
+                "id": "cc-approval-note",
+                "cls": "note",
+                "rect": {
+                  "y": 654,
+                  "h": 16,
+                  "bottom": 670
+                }
+              },
+              {
+                "tag": "DIV",
+                "id": null,
+                "cls": "actions",
+                "rect": {
+                  "y": 680,
+                  "h": 26,
+                  "bottom": 706
+                }
+              }
+            ]
+          },
+          {
+            "id": null,
+            "cls": "card edge-violet",
+            "rect": {
+              "y": 727,
+              "h": 97,
+              "bottom": 824
+            },
+            "pad": "10px 12px",
+            "kids": [
+              {
+                "tag": "H2",
+                "id": null,
+                "cls": "",
+                "rect": {
+                  "y": 738,
+                  "h": 15,
+                  "bottom": 752
+                }
+              },
+              {
+                "tag": "P",
+                "id": null,
+                "cls": "mem",
+                "rect": {
+                  "y": 760,
+                  "h": 29,
+                  "bottom": 789
+                }
+              },
+              {
+                "tag": "P",
+                "id": "cc-memory-note",
+                "cls": "note",
+                "rect": {
+                  "y": 797,
+                  "h": 16,
+                  "bottom": 813
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "counts": {
+      "cols": 1,
+      "col": 3,
+      "right": 1
+    }
+  },
+  "edge_after": 0
+}

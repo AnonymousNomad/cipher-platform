@@ -1,0 +1,211 @@
+{
+  "out": "E:\\cipher-platform\\evidence\\phase-09-live-face-1440x900.png",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase07-home-ajBJRh",
+  "port": 8742,
+  "enginePort": 8792,
+  "page": "/desktop/index.html",
+  "started_at": "2026-12-11T19:09:19.372Z",
+  "edge_before": 0,
+  "daemon_up": true,
+  "daemon_up_ms": 7160,
+  "engine_wait_ms": 85470,
+  "engine": {
+    "ready": true,
+    "phase": "READY",
+    "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+    "serving_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+  },
+  "settle_ms": 7257,
+  "live_before": {
+    "state": "OFF",
+    "capture": "NO CONTINUOUS CAPTURE",
+    "note": "Push-to-talk is the default. LIVE is off; continuous capture is not implemented.",
+    "disabled": false
+  },
+  "live_off_png": "E:\\cipher-platform\\evidence\\phase-09-live-face-1440x900.off.png",
+  "live_after": {
+    "state": "ARMED",
+    "capture": "NO CONTINUOUS CAPTURE",
+    "note": "Wake-word mode is armed; the microphone is not continuously captured.",
+    "disabled": false
+  },
+  "live_click_wait_ms": 1007,
+  "measured": {
+    "top bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 46,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "sub bar": {
+      "x": 0,
+      "y": 46,
+      "w": 1440,
+      "h": 28,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(120, 131, 143)"
+    },
+    "mission": {
+      "x": 12,
+      "y": 84,
+      "w": 250,
+      "h": 100,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "current": {
+      "x": 12,
+      "y": 194,
+      "w": 250,
+      "h": 124,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "activity": {
+      "x": 12,
+      "y": 329,
+      "w": 250,
+      "h": 120,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "authority": {
+      "x": 12,
+      "y": 459,
+      "w": 250,
+      "h": 104,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "objective": {
+      "x": 283,
+      "y": 84,
+      "w": 794,
+      "h": 127,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "steps": {
+      "x": 283,
+      "y": 221,
+      "w": 794,
+      "h": 54,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "transcript": {
+      "x": 283,
+      "y": 285,
+      "w": 794,
+      "h": 579,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "engine pulse": {
+      "x": 1098,
+      "y": 84,
+      "w": 330,
+      "h": 198,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "model identity": {
+      "x": 1098,
+      "y": 292,
+      "w": 330,
+      "h": 111,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "live control": {
+      "x": 12,
+      "y": 573,
+      "w": 250,
+      "h": 152,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "live metrics": {
+      "x": 1098,
+      "y": 414,
+      "w": 330,
+      "h": 180,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "approval": {
+      "x": 1098,
+      "y": 604,
+      "w": 330,
+      "h": 99,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "memory": {
+      "x": 1098,
+      "y": 713,
+      "w": 330,
+      "h": 97,
+      "background": "rgba(0, 0, 0, 0)",
+      "color": "rgb(200, 208, 216)"
+    },
+    "footer": {
+      "x": 0,
+      "y": 874,
+      "w": 1440,
+      "h": 26,
+      "background": "rgb(18, 22, 26)",
+      "color": "rgb(120, 131, 143)"
+    },
+    "__text": {
+      "chip": "READY",
+      "pulse": "READY",
+      "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "detail": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+      "line": "The engine is ready.",
+      "cpu": "UNAVAILABLE",
+      "memory": "1",
+      "events": "NONE REPORTED",
+      "waiting": "0 decisions",
+      "liveState": "ARMED",
+      "liveCapture": "NO CONTINUOUS CAPTURE",
+      "liveNote": "Wake-word mode is armed; the microphone is not continuously captured.",
+      "presence": null
+    },
+    "__viewport": {
+      "w": 1440,
+      "h": 900
+    }
+  },
+  "png_exists": true,
+  "png_bytes": 217401,
+  "live_roundtrip": {
+    "state": "OFF",
+    "capture": "NO CONTINUOUS CAPTURE",
+    "note": "Push-to-talk is the default. LIVE is off; continuous capture is not implemented.",
+    "disabled": false
+  },
+  "live_roundtrip_wait_ms": 1019,
+  "live_roundtrip_png": "E:\\cipher-platform\\evidence\\phase-09-live-face-1440x900.roundtrip.png",
+  "drift": [],
+  "images": {
+    "render": {
+      "width": 1440,
+      "height": 900
+    },
+    "reference": "NOT A PNG"
+  },
+  "drift_note": "Each region is the element rectangle measured in the rendered page; the reference is sampled at the same rectangle. A delta is the Euclidean distance between the mean colours; the luminance spread says whether the region carries the same amount of structure.",
+  "finished_at": "2026-12-11T19:11:07.902Z",
+  "edge_after": 0,
+  "edge_after_owned": 0,
+  "stop": {
+    "exit_code": 0,
+    "stdout": "Cipher stopped gracefully (recorded its own shutdown).\n",
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
+  }
+}

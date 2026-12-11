@@ -77,6 +77,8 @@ A decision with no evidence is a guess and is labelled as one.
 | D70 | 2026-12-10 | DELEGATION MODE has four levels (OFF, ASK, HANDOFF, PARALLEL) with separate caps for depth, spend, time, egress and write scope; the model may REQUEST delegation and never authorise it | agent | PROPOSED — owner corrects |
 | D71 | 2026-12-11 | The cloud credential reaches the product by NAME only. A bridge that read the literal out of the MiniMax Code config was written, judged non-compliant and DELETED without being run; the live proof is the operator own one command in a terminal that holds the variable | agent | ACCEPTED — the bridge is removed and stays removed |
 | D72 | 2026-12-11 | The wake-word runtime is a BINARY under the model store, probed by running it - the same shape as whisper and Piper - and the admission note about it is derived from the last measurement, never hard-coded | agent | MEASURED — LIVE now qualifies and arms; the microphone is not yet listening |
+| D73 | 2026-12-11 | The visible LIVE card ships in the LEFT rail, not the right: the right rail is 91% full and the card overflowed the footer there, while the left rail carries a ~300 px void; the move keeps 11 of the 15 accepted regions identical in rectangle and drift | agent | MEASURED |
+| D74 | 2026-12-11 | Browser instruments kill and count only their own profile's processes: `edge.kill()` kills the parent only, and `tasklist` cannot see a command line, so the earlier `edge_after` figures were invalid readings | agent | MEASURED |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1168,5 +1170,40 @@ Receipt 5929c621-817f-4323-bb02-85ba9ffb4322 records CAPTURE not run, STT 12,511
 ## D64 — sequential work and resource admission (ACCEPTED)
 
 The owner requires one deliverable at a time, the Developer's Way at all times, and a resource check before tests. RAM, VRAM, disk and competing Godot work are measured first; if headroom is insufficient, resource admission goes through the Worker Mesh. The 2026-12-10 baseline was 8.02 GB RAM free, 5.42 GB VRAM free and no Godot process. C: had 1.57 GB free, so later runtime downloads must be size-checked and placed on E:.
+
+## D73 — the LIVE card sits in the left rail (MEASURED)
+
+**What was decided.** The visible LIVE control is one card in the LOCAL face's LEFT rail, below AUTHORITY. The right
+rail is unchanged, and so is every other panel.
+
+**The evidence that forced it.** The first placement was the right rail and the real render measured it broken:
+the rail needed 871 px of a 780 px column, MEMORY landed at y=859 against a footer at 874 and ran past the
+viewport, and the centre transcript grew from the accepted 579 px to 672 px. The accepted face's own receipt
+measures the right rail at 709 of 780 px (91%) and the left rail at 494 of 780 px (63%) with a ~300 px void below
+AUTHORITY. Moving the card into that void measured: LIVE card y=573 h=152, the left rail ends at 725, and the
+transcript returns to the accepted 579 px. Eleven of the fifteen accepted regions then keep the same rectangle
+and the same drift delta; the sub bar keeps its rectangle and its delta moved by 0.1 (23.6 → 23.5); and the three
+that moved were moved by the LIVE METRICS panel being 16 px taller in that run because two sensors answered
+UNAVAILABLE, not by any edit.
+
+**What this decision does not claim.** It does not claim the new card is accepted — D61 accepted the face before
+this card existed, and acceptance is the operator's. It does not claim the microphone listens: ARMED is a mode,
+and no continuous capture loop feeds the detector.
+
+## D74 — the browser instruments own their own teardown (MEASURED)
+
+**What was decided.** Every browser instrument kills and counts only the processes whose command line carries its
+own profile path.
+
+**The evidence that forced it.** `edge.kill()` terminates the parent Edge process only. The render receipt
+recorded `edge_after: 14` and the layout probe recorded `edge_after: 0` while 15 profile-matched processes and a
+debug listener survived. The counter was `tasklist`, which cannot see a command line, so the zero was an artefact
+of the instrument rather than a fact about the machine. After the fix, 72 orphaned processes from five probe runs
+were stopped by profile match, the probe reports `edge_after: 0` with nothing left listening, and the render
+receipt carries `edge_after_owned`.
+
+**What this decision does not claim.** It does not claim the operator's own Edge sessions are unaffected — they
+are, because the match is on the run's own profile directory and nothing else is touched.
+
 
 

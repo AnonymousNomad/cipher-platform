@@ -8,7 +8,7 @@
  * a 1440x900 PNG, decodes both images and reports the per-region drift against
  * references/ui-benchmark-face.png. Everything it starts, it stops.
  *
- * argv: <outPng> [daemonPort] [enginePort] [pagePath]
+ * argv: <outPng> [daemonPort] [enginePort] [pagePath] [liveAction: on]
  */
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -16,14 +16,14 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-const [outArg, portArg, enginePortArg, pagePath] = process.argv.slice(2);
+const [outArg, portArg, enginePortArg, pagePath, liveAction] = process.argv.slice(2);
 const out = outArg || 'E:/cipher-platform/evidence/phase-07-face-1440x900.png';
 const port = Number(portArg || 8742);
 const enginePort = Number(enginePortArg || 8792);
 const page = pagePath || '/desktop/index.html';
 const REFERENCE = 'E:/cipher-platform/references/ui-benchmark-face.png';
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const DEBUG_PORT = 9333;
+const DEBUG_PORT = 9400 + (process.pid % 200);
 const W = 1440;
 const H = 900;
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-phase07-home-'));
@@ -43,6 +43,15 @@ try {
   fs.writeFileSync(path.join(home, 'state', 'model-certifications.json'), bytes);
 } catch { /* the gate says what it could not admit */ }
 
+function edgeForProfile() {
+  const cmd = "$p = @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'msedge.exe' -and $_.CommandLine -like '*" + profile + "*' } | Select-Object -ExpandProperty ProcessId); if ($p.Count -gt 0) { Stop-Process -Id $p -Force -ErrorAction SilentlyContinue }";
+  try { spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', cmd], { encoding: 'utf8', timeout: 60000, windowsHide: true }); } catch { /* gone */ }
+}
+function countEdgeForProfile() {
+  const cmd = "@(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'msedge.exe' -and $_.CommandLine -like '*" + profile + "*' }).Count";
+  const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', cmd], { encoding: 'utf8', timeout: 60000, windowsHide: true });
+  return parseInt(String(r.stdout || '').trim(), 10) || 0;
+}
 const countEdge = () => {
   const r = spawnSync('tasklist.exe', ['/FI', 'IMAGENAME eq msedge.exe', '/FO', 'CSV', '/NH'], { encoding: 'utf8', timeout: 15000, windowsHide: true });
   const lines = String(r.stdout || '').split(/\r?\n/).filter((l) => l.includes('msedge.exe'));
@@ -228,7 +237,31 @@ try {
   receipt.settle_ms = Date.now() - settleStart;
   await sleep(1500);
 
-  const measure = "(() => { const pick = (name, selector) => { const n = document.querySelector(selector); if (!n) return [name, null]; const r = n.getBoundingClientRect(); const cs = getComputedStyle(n); return [name, { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), background: cs.backgroundColor, color: cs.color }]; }; const regions = [['top bar', 'header.top'], ['sub bar', '.sub'], ['mission', '.col.left .card:nth-child(1)'], ['current', '.col.left .card:nth-child(2)'], ['activity', '.col.left .card:nth-child(3)'], ['authority', '.col.left .card:nth-child(4)'], ['objective', '.col.centre .card:nth-child(1)'], ['steps', '.col.centre .card:nth-child(2)'], ['transcript', '.col.centre .card:nth-child(3)'], ['engine pulse', '.col.right .card:nth-child(1)'], ['model identity', '.col.right .card:nth-child(2)'], ['live metrics', '.col.right .card:nth-child(3)'], ['approval', '.col.right .card:nth-child(4)'], ['memory', '.col.right .card:nth-child(5)'], ['footer', 'footer.foot']]; const out = {}; for (const [name, selector] of regions) { const [key, value] = pick(name, selector); out[key] = value; } out.__text = { chip: (document.getElementById('eng-text') || {}).textContent || null, pulse: (document.getElementById('cc-pulse-big') || {}).textContent || null, model: (document.getElementById('ec-model') || {}).textContent || null, detail: (document.getElementById('ec-detail') || {}).textContent || null, line: (document.getElementById('cc-status-line') || {}).textContent || null, cpu: (document.getElementById('res-cpu') || {}).textContent || null, memory: (document.getElementById('cc-memory-count') || {}).textContent || null, events: (document.getElementById('cc-events') || {}).textContent || null, waiting: (document.getElementById('cc-waiting') || {}).textContent || null, presence: (document.getElementById('presence-word') || {}).textContent || null }; out.__viewport = { w: window.innerWidth, h: window.innerHeight }; return JSON.stringify(out); })()";
+  if (liveAction === 'on') {
+    const liveText = "(() => JSON.stringify({ state: (document.getElementById('live-state') || {}).textContent || null, capture: (document.getElementById('live-capture') || {}).textContent || null, note: (document.getElementById('live-note') || {}).textContent || null, disabled: (document.getElementById('live-toggle') || {}).disabled ?? null }))()";
+    const offStart = Date.now();
+    while (Date.now() - offStart < 90000) {
+      const current = JSON.parse((await send('Runtime.evaluate', { expression: liveText, returnByValue: true }, sid)).result.value);
+      receipt.live_before = current;
+      if (current.state === 'OFF') break;
+      await sleep(1000);
+    }
+    const offShot = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: W, height: H, scale: 1 } }, sid);
+    const offOut = out.replace(/\.png$/, '.off.png');
+    fs.writeFileSync(offOut, Buffer.from(offShot.data, 'base64'));
+    receipt.live_off_png = offOut;
+    await send('Runtime.evaluate', { expression: "document.getElementById('live-toggle').click()", returnByValue: true }, sid);
+    const onStart = Date.now();
+    while (Date.now() - onStart < 90000) {
+      const current = JSON.parse((await send('Runtime.evaluate', { expression: liveText, returnByValue: true }, sid)).result.value);
+      receipt.live_after = current;
+      if (current.state === 'ARMED' || current.state === 'REFUSED' || current.state === 'UNREADABLE') break;
+      await sleep(1000);
+    }
+    receipt.live_click_wait_ms = Date.now() - onStart;
+  }
+
+  const measure = "(() => { const pick = (name, selector) => { const n = document.querySelector(selector); if (!n) return [name, null]; const r = n.getBoundingClientRect(); const cs = getComputedStyle(n); return [name, { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), background: cs.backgroundColor, color: cs.color }]; }; const regions = [['top bar', 'header.top'], ['sub bar', '.sub'], ['mission', '.col.left .card:nth-child(1)'], ['current', '.col.left .card:nth-child(2)'], ['activity', '.col.left .card:nth-child(3)'], ['authority', '.col.left .card:nth-child(4)'], ['objective', '.col.centre .card:nth-child(1)'], ['steps', '.col.centre .card:nth-child(2)'], ['transcript', '.col.centre .card:nth-child(3)'], ['engine pulse', '.col.right .card:nth-child(1)'], ['model identity', '.col.right .card:nth-child(2)'], ['live control', '#live-control'], ['live metrics', '.col.right .card:nth-child(3)'], ['approval', '.col.right .card:nth-child(4)'], ['memory', '.col.right .card:nth-child(5)'], ['footer', 'footer.foot']]; const out = {}; for (const [name, selector] of regions) { const [key, value] = pick(name, selector); out[key] = value; } out.__text = { chip: (document.getElementById('eng-text') || {}).textContent || null, pulse: (document.getElementById('cc-pulse-big') || {}).textContent || null, model: (document.getElementById('ec-model') || {}).textContent || null, detail: (document.getElementById('ec-detail') || {}).textContent || null, line: (document.getElementById('cc-status-line') || {}).textContent || null, cpu: (document.getElementById('res-cpu') || {}).textContent || null, memory: (document.getElementById('cc-memory-count') || {}).textContent || null, events: (document.getElementById('cc-events') || {}).textContent || null, waiting: (document.getElementById('cc-waiting') || {}).textContent || null, liveState: (document.getElementById('live-state') || {}).textContent || null, liveCapture: (document.getElementById('live-capture') || {}).textContent || null, liveNote: (document.getElementById('live-note') || {}).textContent || null, presence: (document.getElementById('presence-word') || {}).textContent || null }; out.__viewport = { w: window.innerWidth, h: window.innerHeight }; return JSON.stringify(out); })()";
   const measured = JSON.parse((await send('Runtime.evaluate', { expression: measure, returnByValue: true }, sid)).result.value);
   receipt.measured = measured;
 
@@ -236,6 +269,25 @@ try {
   fs.writeFileSync(out, Buffer.from(shot.data, 'base64'));
   receipt.png_exists = fs.existsSync(out);
   receipt.png_bytes = receipt.png_exists ? fs.statSync(out).size : 0;
+
+  // The operator control must be reversible in the browser, not only at the
+  // daemon: arm it, then switch it back off and record what the face says.
+  if (liveAction === 'on') {
+    const rtText = "(() => JSON.stringify({ state: (document.getElementById('live-state') || {}).textContent || null, capture: (document.getElementById('live-capture') || {}).textContent || null, note: (document.getElementById('live-note') || {}).textContent || null, disabled: (document.getElementById('live-toggle') || {}).disabled ?? null }))()";
+    await send('Runtime.evaluate', { expression: "document.getElementById('live-toggle').click()", returnByValue: true }, sid);
+    const rtStart = Date.now();
+    while (Date.now() - rtStart < 90000) {
+      const current = JSON.parse((await send('Runtime.evaluate', { expression: rtText, returnByValue: true }, sid)).result.value);
+      receipt.live_roundtrip = current;
+      if (current.state === 'OFF' || current.state === 'REFUSED' || current.state === 'UNREADABLE') break;
+      await sleep(1000);
+    }
+    receipt.live_roundtrip_wait_ms = Date.now() - rtStart;
+    const rtShot = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: W, height: H, scale: 1 } }, sid);
+    const rtOut = out.replace(/\.png$/, '.roundtrip.png');
+    fs.writeFileSync(rtOut, Buffer.from(rtShot.data, 'base64'));
+    receipt.live_roundtrip_png = rtOut;
+  }
 
   await send('Target.closeTarget', { targetId: created.targetId });
   ws.close();
@@ -272,9 +324,10 @@ try {
 } catch (error) {
   receipt.error = String(error && error.message ? error.message : error);
 } finally {
-  if (edge) { try { edge.kill(); } catch { /* already gone */ } }
-  await sleep(2500);
+  edgeForProfile();
+  await sleep(3000);
   receipt.edge_after = countEdge();
+  receipt.edge_after_owned = countEdgeForProfile();
   const stop = spawnSync(process.execPath, ['E:/pc-manager/src/main.mjs', '--stop'], { env, cwd: 'E:/pc-manager', encoding: 'utf8', timeout: 60000, windowsHide: true });
   receipt.stop = { exit_code: stop.status, stdout: String(stop.stdout || '').slice(-200) };
   const deadline = Date.now() + 30000;

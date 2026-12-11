@@ -537,3 +537,27 @@ Never read, print, log, hash or store a provider key value. Name the variable, n
 Push back with evidence. Never agree just to be helpful. Never manage his moods.
 He decides; I do the work and report. No permission questions on engineering choices.
 When a question is needed, use the ask_user panel and WAIT — do not keep working alongside it.
+
+## The visible LIVE control — measured 2026-12-11
+
+- The face carries ONE LIVE card, in the **LEFT** rail below AUTHORITY. It was first built in the RIGHT rail and
+  the real render measured that placement as broken: the right rail needed 871 px of a 780 px column, MEMORY
+  overlapped the footer and ran past the viewport. The right rail is 91% full; the left rail is 63% full with a
+  ~300 px void. Moving the card into that void keeps 11 of the 15 accepted regions identical in rectangle and
+  drift delta. **Do not move it back into the right rail without re-measuring the fit.**
+- The card shows MODE, CAPTURE and a plain-language note, plus TURN LIVE ON/OFF. It never claims continuous
+  capture: CAPTURE reads NO CONTINUOUS CAPTURE, or ONE-SHOT RECORDING ACTIVE when a one-shot recording really is
+  active, or CAPTURE NOT REPORTED when the route reports no capture projection. Nothing is hard-coded to false.
+- Measured in a real browser against the real daemon: OFF → ARMED in 1,007 ms → OFF in 1,019 ms.
+- **The microphone is still not listening.** No continuous capture loop feeds the wake detector. ARMED is a mode.
+
+## Browser-instrument teardown — the lesson (2026-12-11)
+
+- `edge.kill()` kills only the PARENT Edge process. Its children survive and keep the debug port.
+- A count taken from `tasklist` cannot see a command line, so an `edge_after` figure from it is an artefact of
+  the instrument, not a fact about the machine. The render receipt once said 14, the layout probe said 0 while
+  15 profile-owned processes survived.
+- Every browser instrument now kills and counts **only** the processes whose command line carries its own profile
+  path, and the render receipt carries `edge_after_owned`. Before any browser run, check the profile-matched
+  processes and the instrument ports: a stale browser on the same port makes the next run attach to the wrong one.
+
