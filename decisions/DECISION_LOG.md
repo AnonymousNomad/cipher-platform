@@ -71,6 +71,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D64 | 2026-12-10 | Work is sequential and resource-gated: measure RAM/VRAM/disk and Godot competition before tests, and request admission when headroom is insufficient | owner | ACCEPTED |
 | D65 | 2026-12-10 | The context-window default is DERIVED from the engine window at three quarters, not chosen; the 4,096 proposal was measured too tight and the platform estimate over-states by about half | agent | MEASURED |
 | D66 | 2026-12-10 | Loss-aware compaction is triggered by the checkpoint point before the rot threshold, and the CAPABILITIES block is never dropped by the fit path | agent | IMPLEMENTED and TESTED — live firing not observed |
+| D67 | 2026-12-11 | The conversation affordances are wired: the delivery mode is required while a turn is live, a steer reaches the owning turn only, a queued message is delivered AND answered, and a side chat or fork never moves the main transcript | agent | MEASURED live — PARTIAL: manual Compact does not yet reduce model context; side chat and fork are not yet persistent |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1008,6 +1009,37 @@ trigger test, and the 17 harness contract files pass 174 of 174.
 **What this decision does not claim.** Compaction has NOT been observed firing in a live turn: no live turn
 crossed the checkpoint, so the automatic path is proven by test only. The Advisor and the session
 affordances remain unwired.
+
+
+## D67 — the conversation affordances are wired, and 4e is PARTIAL (MEASURED live)
+
+**What was decided.** src/harness/conversation-affordances.mjs binds the verified affordance unit to the
+product real chat thread. /api/chat now asks it what to do with an incoming message: delivered immediately
+when no turn is live, and while a turn IS live the operator must say whether the message steers that turn
+or queues for it. A message with no mode is REFUSED with 409 DELIVERY_MODE_REQUIRED_WHILE_A_TURN_IS_LIVE.
+The resident takes the pending steers between its model calls and puts them into the conversation. A queued
+message waits for the live turn to close, is delivered at that point, and then runs as its own turn. A side
+chat and a fork leave the main transcript byte-identical, and a manual compact is refused while a turn is
+live.
+
+**The evidence that forced it.** Two defects the live run found: the delivery field was refused by the
+request body validator before the route ran (400 INVALID_MESSAGE), and the queue DELIVERED without ever
+ANSWERING. Both are fixed. The advisor review then forced three more corrections: the steer proof was
+inferential and is now direct (an injected chat captures the request the model receives, and it carries the
+OPERATOR STEER message), steers are bound to the owning turn by a token so a background turn cannot swallow
+one, and the manual Compact is marked PARTIAL because it compacts the chat thread and does not yet reduce
+the resident own model context. Side Chat and Fork are recorded as ephemeral, with no continuation route
+yet.
+
+**Measured.** Against the real daemon and the real resident: 409 without a mode, 202 for a steer, 202 for a
+queued message, the steer consumed by the running turn (steers not seen 0), the queued question answered
+(7 times 6 is 42.) and written into the chat thread as its own record, and the side chat, fork and compact
+all answered 200 with the main transcript digest unmoved. Tests: the wiring suite 14 of 14, the direct steer
+proof 3 of 3, the affected suites 150 of 150, and the 17 harness contract files 174 of 174.
+
+**What this decision does not claim.** It does not claim 4e is complete: the manual Compact does not yet
+reduce the model context, and Side Chat and Fork cannot be resumed. It does not claim the client offers any
+of this yet — no button on the face calls these affordances.
 
 
 ## D61 — the owner accepts the rendered face (ACCEPTED)

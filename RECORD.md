@@ -97,7 +97,7 @@ format, which stays an open decision.**
 | 1 | Baseline | corpus committed, evidence ledger opened | MET |
 | 2 | Model server | no receipt lost across a client death | MET — VERIFIED; one carried item: prefix reuse at depth is not established |
 | 3 | Harness Sync | unknown model never served silently; tampered dossier refused; adapter changes with the dossier | MET — VERIFIED; labels rather than blocks an unmeasured model |
-| 4 | Harness core | mission resumes with zero lost receipts; approval at most once across processes | MET — VERIFIED; context engine 4a and 4b are now WIRED and measured live, 4d and 4e remain verified units that nothing calls |
+| 4 | Harness core | mission resumes with zero lost receipts; approval at most once across processes | MET — VERIFIED; context engine 4a, 4b and 4e are WIRED and measured live, 4d remains a verified unit that nothing calls and no reviewer is chosen |
 | 5 | Memory, identity, skills | one identity across a model switch | MET — VERIFIED, with one named limit; carried: the unreceipted persona write, and model-swap-identity failing 3 of 5 because cipher-forge is not on disk |
 | 6 | Cloud | each provider emits the same schema; no key read or logged | IN PROGRESS — both halves MET as tests; the live proof is BLOCKED on the operator's credentials and ceiling |
 | 7 | Client | drift measured per region against the reference | MET — OWNER-ACCEPTED 2026-12-09; pairing page and classified client-test issues carried |
@@ -122,8 +122,11 @@ format, which stays an open decision.**
   close it failed and an override is refused by name;
 - no sandboxed build end to end: the toolchain's home cannot be redirected;
 - the context engine is wired for the window policy and the compaction trigger (4a, 4b — measured live
-  on 2026-12-10); the Advisor (4d) and the session affordances (4e) are still verified units and nothing
-  calls them;
+  on 2026-12-10) and for the conversation affordances (4e — Steer versus Queue, Side Chat, manual Compact
+  and Fork are wired and measured live on 2026-12-11); the Advisor (4d) is still a verified unit that
+  nothing calls, and no reviewer model is chosen;
+- the manual Compact is wired but does not yet reduce the resident's own model context, and Side Chat and Fork
+  are in memory with no continuation route yet;
 - the advisor has no reviewer chosen;
 - the full suite's failures are now classified, 71 of 71: two classes were real defects and both are fixed, and the two UI honesty tests fail on their own preconditions while the shipped client is clean (evidence/phase-04-suite-classification.md);
 - prefix reuse at depth is not established.

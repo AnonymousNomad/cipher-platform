@@ -1,0 +1,407 @@
+{
+  "schema": "cipher-phase04-affordances-live/1",
+  "at": "2026-12-11T00:25:15.535Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-aff-live-GlBfcH",
+  "daemon_port": 8752,
+  "engine_port": 8794,
+  "resident_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+  "certification_record": {
+    "source": "E:/CipherHome/state/model-certifications.json",
+    "bytes": 2837
+  },
+  "steps": {
+    "engine": {
+      "ready": true,
+      "matches_roster": true,
+      "ctx": "8192"
+    },
+    "state_before": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "conversation_affordances",
+        "authority": {
+          "class": 0,
+          "via": "read"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 0,
+        "result": {
+          "schema": "cipher-harness-conversation-affordance/1",
+          "session_id": "main",
+          "live": false,
+          "queued": 0,
+          "steers_pending": 0,
+          "items": 0,
+          "transcript_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "checkpoint": null,
+          "receipts": [],
+          "delivery_modes": [
+            "steer",
+            "queued"
+          ],
+          "default_mode_when_idle": "immediate"
+        }
+      }
+    },
+    "turn_went_live": true,
+    "no_mode": {
+      "status": 409,
+      "json": {
+        "error": "DELIVERY_MODE_REQUIRED_WHILE_A_TURN_IS_LIVE",
+        "delivery_modes": [
+          "steer",
+          "queued"
+        ],
+        "detail": "A message that arrives while a turn is live must either steer that turn or wait for it."
+      }
+    },
+    "steer": {
+      "status": 202,
+      "json": {
+        "ok": true,
+        "delivery": "steer",
+        "id": "msg-1",
+        "detail": "The message steers the running turn."
+      }
+    },
+    "queued": {
+      "status": 202,
+      "json": {
+        "ok": true,
+        "delivery": "queued",
+        "id": "msg-1",
+        "detail": "The message is queued and will be delivered when the running turn closes."
+      }
+    },
+    "turn": {
+      "status": 200,
+      "reply_head": "Two prime numbers are 3 and 7, and 4 is not prime because it is divisible by 2.",
+      "state": "observant",
+      "failure": null,
+      "delivery": {
+        "queued_delivered": 1,
+        "queued": [
+          {
+            "id": "msg-1",
+            "delivered_after_turn": true
+          }
+        ],
+        "steers_not_seen": 0,
+        "queued_turns": [
+          {
+            "id": "msg-1",
+            "message": "Now tell me what is 7 times 6.",
+            "reply": "7 times 6 is 42.",
+            "state": "observant",
+            "failure": null
+          }
+        ]
+      }
+    },
+    "state_after": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "conversation_affordances",
+        "authority": {
+          "class": 0,
+          "via": "read"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 1,
+        "result": {
+          "schema": "cipher-harness-conversation-affordance/1",
+          "session_id": "main",
+          "live": false,
+          "queued": 0,
+          "steers_pending": 0,
+          "items": 4,
+          "transcript_sha256": "0e62a260e808b83b933d904cb8e5e8a75e0fe276273bfd89860a2136007c9ccc",
+          "checkpoint": null,
+          "receipts": [
+            {
+              "kind": "DELIVERED",
+              "delivery": "immediate",
+              "id": "msg-1"
+            },
+            {
+              "kind": "DELIVERED",
+              "delivery": "steer",
+              "id": "msg-1"
+            },
+            {
+              "kind": "DELIVERED",
+              "delivery": "queued",
+              "id": "msg-1"
+            },
+            {
+              "kind": "TURN_CLOSED",
+              "outcome": "ok",
+              "queued_delivered": 1
+            },
+            {
+              "kind": "TURN_CLOSED",
+              "outcome": "ok",
+              "queued_delivered": 0
+            }
+          ],
+          "delivery_modes": [
+            "steer",
+            "queued"
+          ],
+          "default_mode_when_idle": "immediate"
+        }
+      }
+    },
+    "side_chat": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "conversation_side_chat",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 0,
+        "result": {
+          "side": {
+            "schema": "cipher-harness-affordance/1",
+            "id": "side-main",
+            "items": [
+              {
+                "id": "side-1",
+                "kind": "user",
+                "text": "a quiet aside"
+              }
+            ],
+            "parent": "main"
+          },
+          "main_digest_before": "0e62a260e808b83b933d904cb8e5e8a75e0fe276273bfd89860a2136007c9ccc",
+          "main_digest_after": "0e62a260e808b83b933d904cb8e5e8a75e0fe276273bfd89860a2136007c9ccc",
+          "main_unchanged": true
+        },
+        "receipt_id": "d72b2289-1b19-4501-be88-00627aaf1c72"
+      }
+    },
+    "fork": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "conversation_fork",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 1,
+        "result": {
+          "child": {
+            "schema": "cipher-harness-affordance/1",
+            "id": "main-fork-4",
+            "items": [
+              {
+                "id": "turn-1-user",
+                "kind": "user",
+                "text": "List two prime numbers, then explain in one sentence why 4 is not prime.",
+                "at": "2026-12-11T00:26:34.328Z"
+              },
+              {
+                "id": "turn-2-assistant",
+                "kind": "assistant",
+                "text": "Two prime numbers are 3 and 7, and 4 is not prime because it is divisible by 2.",
+                "at": "2026-12-11T00:26:34.328Z"
+              },
+              {
+                "id": "turn-3-user",
+                "kind": "user",
+                "text": "Now tell me what is 7 times 6.",
+                "at": "2026-12-11T00:26:44.827Z"
+              },
+              {
+                "id": "turn-4-assistant",
+                "kind": "assistant",
+                "text": "7 times 6 is 42.",
+                "at": "2026-12-11T00:26:44.827Z"
+              }
+            ],
+            "live": false,
+            "queue": [],
+            "steers": [],
+            "checkpoint": null,
+            "receipts": []
+          },
+          "parent_digest_before": "0e62a260e808b83b933d904cb8e5e8a75e0fe276273bfd89860a2136007c9ccc",
+          "parent_digest_after": "0e62a260e808b83b933d904cb8e5e8a75e0fe276273bfd89860a2136007c9ccc",
+          "parent_unchanged": true
+        },
+        "receipt_id": "beb574e0-d883-4662-824c-f83a7cb86b4e"
+      }
+    },
+    "state_after_acts": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "conversation_affordances",
+        "authority": {
+          "class": 0,
+          "via": "read"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 1,
+        "result": {
+          "schema": "cipher-harness-conversation-affordance/1",
+          "session_id": "main",
+          "live": false,
+          "queued": 0,
+          "steers_pending": 0,
+          "items": 4,
+          "transcript_sha256": "0e62a260e808b83b933d904cb8e5e8a75e0fe276273bfd89860a2136007c9ccc",
+          "checkpoint": null,
+          "receipts": [
+            {
+              "kind": "DELIVERED",
+              "delivery": "immediate",
+              "id": "msg-1"
+            },
+            {
+              "kind": "DELIVERED",
+              "delivery": "steer",
+              "id": "msg-1"
+            },
+            {
+              "kind": "DELIVERED",
+              "delivery": "queued",
+              "id": "msg-1"
+            },
+            {
+              "kind": "TURN_CLOSED",
+              "outcome": "ok",
+              "queued_delivered": 1
+            },
+            {
+              "kind": "TURN_CLOSED",
+              "outcome": "ok",
+              "queued_delivered": 0
+            }
+          ],
+          "delivery_modes": [
+            "steer",
+            "queued"
+          ],
+          "default_mode_when_idle": "immediate"
+        }
+      }
+    },
+    "compact": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "conversation_compact",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 1,
+        "result": {
+          "ok": true,
+          "reason": null,
+          "checkpoint": {
+            "id": "ckpt-main-6",
+            "at": "2026-12-11T00:26:44.895Z",
+            "transcript_sha256": "0e62a260e808b83b933d904cb8e5e8a75e0fe276273bfd89860a2136007c9ccc",
+            "archived": 0,
+            "archived_bytes": 0
+          },
+          "prefix_unchanged": true,
+          "archived": [],
+          "schema": "cipher-harness-compaction/1"
+        },
+        "receipt_id": "f8cf3540-ae8e-4e84-9ddc-972fe800567a"
+      }
+    },
+    "state_after_compact": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "conversation_affordances",
+        "authority": {
+          "class": 0,
+          "via": "read"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 0,
+        "result": {
+          "schema": "cipher-harness-conversation-affordance/1",
+          "session_id": "main",
+          "live": false,
+          "queued": 0,
+          "steers_pending": 0,
+          "items": 4,
+          "transcript_sha256": "0e62a260e808b83b933d904cb8e5e8a75e0fe276273bfd89860a2136007c9ccc",
+          "checkpoint": {
+            "id": "ckpt-main-6",
+            "at": "2026-12-11T00:26:44.895Z",
+            "transcript_sha256": "0e62a260e808b83b933d904cb8e5e8a75e0fe276273bfd89860a2136007c9ccc",
+            "archived": 0,
+            "archived_bytes": 0
+          },
+          "receipts": [
+            {
+              "kind": "DELIVERED",
+              "delivery": "immediate",
+              "id": "msg-1"
+            },
+            {
+              "kind": "DELIVERED",
+              "delivery": "steer",
+              "id": "msg-1"
+            },
+            {
+              "kind": "DELIVERED",
+              "delivery": "queued",
+              "id": "msg-1"
+            },
+            {
+              "kind": "TURN_CLOSED",
+              "outcome": "ok",
+              "queued_delivered": 1
+            },
+            {
+              "kind": "TURN_CLOSED",
+              "outcome": "ok",
+              "queued_delivered": 0
+            },
+            {
+              "kind": "MANUAL_COMPACT",
+              "requested_by": "operator",
+              "checkpoint": "ckpt-main-6",
+              "archived": 0
+            }
+          ],
+          "delivery_modes": [
+            "steer",
+            "queued"
+          ],
+          "default_mode_when_idle": "immediate"
+        }
+      }
+    }
+  },
+  "stop": {
+    "exit_code": 0,
+    "stdout": "Cipher stopped gracefully (recorded its own shutdown).\n",
+    "daemon_port_open": false,
+    "engine_port_open": false
+  },
+  "finished_at": "2026-12-11T00:26:47.420Z"
+}
