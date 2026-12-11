@@ -594,6 +594,10 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   instruments, control detected). The audio source in that run was a FILE through the measurement seam; the real
   microphone was measured separately — 3 windows captured, 0 false detections.
 - **Still unmeasured:** a human voice waking it on this machine, and hot-word accuracy for human speech.
+- **The egress analyser attributes by PID alone.** The listener's children are spawned and reaped per window, so a
+  recycled pid can take an unrelated connection with it: one microphone run showed exactly that (the attribution
+  was to the short-lived `sherpa-onnx-keyword-spotter.exe`, which the socket sampler never saw). The engine's own
+  ownership record already guards it — pid AND creation time. The analyser should do the same.
 - **The loop must yield to the event loop.** It once awaited resolved promises only, and starved every timer
   in the daemon — which would have hung the daemon's own HTTP server.
 - **Near silence is not speech.** MEASURED: three seconds of silence transcribes as the confident word “you”

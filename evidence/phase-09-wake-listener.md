@@ -61,13 +61,21 @@ With the file seam absent, the listener captured from the actual microphone:
 | detections on room noise | **0** — the detector is not a false-positive factory |
 | the capture reality while it ran | `WAKE_DETECTOR LISTENING`, `recording_phase: recording` |
 
-**One unexplained external destination, in this run only.** The ETW instrument attributed ONE external
-destination to the daemon's process tree: `2606:b740:1:20::102`, which is NOT one of this machine's own
-addresses (they are `2607:fb90::` and `fdfe::`), so it is genuinely outside. The socket sampler saw nothing
-external in the tree. **It did not reproduce:** the earlier microphone run and both wake runs saw none under
-either instrument. The instrument watches the union of the tree before and after the run, so a RECYCLED process
-id is a known way for an unrelated connection to be attributed to the tree — that is a likely explanation, not a
-proven one. **It is carried as UNIDENTIFIED.**
+**One external destination, attributed to a recycled process id.** The ETW instrument recorded ONE external
+destination in the daemon's tree: `2606:b740:1:20::102`, which is NOT one of this machine's own addresses
+(they are `2607:fb90::` and `fdfe::`), so it is genuinely outside. The socket sampler saw NO external
+destination in the tree. **Who carried it:** the attribution is to pid 16152, which the tree names
+`sherpa-onnx-keyword-spotter.exe` — the short-lived child the listener spawns to check each window, and which
+exits immediately afterwards. **The socket sampler never saw that pid at all**, which is what a process that
+lives for a fraction of a second looks like.
+
+**The explanation, and its limit.** The ETW instrument attributes by PID ALONE, and the listener's children are
+spawned and reaped per window, so a recycled PID can take an unrelated connection with it. The platform's OWN
+engine ownership record already guards exactly this case — it verifies the pid AND the process creation time
+before it treats a process as its own. The egress analyser does not. **So the connection is most probably
+unrelated, but that is not proven**, and it did not reproduce: the earlier microphone run and both wake runs saw
+none under either instrument. It is carried with the agent as owner, and the named fix is to attribute by pid
+AND creation time, the way the engine's ownership record already does.
 **What that control does NOT prove:** no human voice has woken the platform on this machine. The file run
 proves the detector and the turn; the microphone run proves the capture and the absence of false positives.
 The link between them — a person saying “Hey Cipher” into the microphone — is still unmeasured, and it needs
