@@ -15,8 +15,10 @@ LIVE is a visible operator control bound to the existing always-ready voice mode
 the default. The microphone stays closed until LIVE is on.
 
 - **MODE** is the mode itself: `OFF`, `ARMED`, `REFUSED`, `UNREADABLE`.
-- **CAPTURE** is the microphone reality, read from the product's own EARS status: `NO CONTINUOUS CAPTURE`,
-  `ONE-SHOT RECORDING ACTIVE`, or `CAPTURE NOT REPORTED` when the route reports no capture projection at all.
+- **CAPTURE** is the microphone reality, read from the product's own EARS status and the listener's own state:
+  `NO CONTINUOUS CAPTURE` (LIVE off), `WAKE DETECTOR LISTENING` (the always-on listener is running and the
+  microphone is open for the wake detector alone), `ONE-SHOT RECORDING ACTIVE`, or `CAPTURE NOT REPORTED` when the
+  route reports no capture projection at all.
 - **A missing reading stays a missing reading.** `captureReality()` keeps `continuous_loop: "NOT_IMPLEMENTED"`
   separate from the measured `recording.active` / `recording.phase`, and an unreported recording stays `null`.
   Nothing in the card is hard-coded to `false`.
@@ -40,12 +42,18 @@ moved into that void. Nothing else was moved, resized or restyled.
 
 - Engine READY, model `gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf`, serving sha256 `f9dbbe3b…`.
 - **Before the click:** MODE `OFF`, CAPTURE `NO CONTINUOUS CAPTURE`, note “Push-to-talk is the default. LIVE is
-  off; continuous capture is not implemented.”
-- **The click:** ARMED in **1,007 ms**. CAPTURE still `NO CONTINUOUS CAPTURE`. Note: “Wake-word mode is armed; the
-  microphone is not continuously captured.” The button reads TURN LIVE OFF.
-- **The click back:** OFF again in **1,019 ms**, button back to TURN LIVE ON. The operator control is reversible
+  off; the microphone is closed.”
+- **The click:** ARMED in **1,020 ms**. CAPTURE reads **WAKE DETECTOR LISTENING** — the always-on listener is
+  running and the microphone is open for the wake detector alone. Note: “Wake-word mode is armed and the
+  microphone is open for the wake detector only. Nothing is transcribed and no model runs until the wake word is
+  heard.” The button reads TURN LIVE OFF.
+- **The click back:** OFF again in **1,020 ms**, button back to TURN LIVE ON. The operator control is reversible
   in the browser, not only at the daemon.
-- **Geometry:** LIVE card y=573 h=152 (bottom 725); left rail ends at 725 of 780; right rail ends at 810 of 780+
+- **The two captures are no longer byte-identical, and they should not be:** the OFF capture is taken before the
+  listener exists and the round-trip capture after it has run, so the card's text and the live readings differ
+  (216,365 B against 212,682 B). They were byte-identical for the earlier face, when the card said the same
+  thing in both states.
+- **Geometry:** LIVE card y=573 h=183 (bottom 756); right rail ends at 810 of 780+
   (last panel bottom 810); centre transcript y=285 h=579 bottom 864; footer 874–900. **Nothing crosses 864.**
 - **Teardown:** the daemon stopped gracefully and recorded its own shutdown, ports 8742 and 8792 closed, no
   `covert-engine.exe` remained, and **0** Edge processes owned by the run's profile survived.
