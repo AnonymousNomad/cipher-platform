@@ -1,0 +1,739 @@
+{
+  "schema": "cipher-phase09-wake-listener-run/1",
+  "mode": "wake",
+  "at": "2026-12-11T20:28:50.575Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-CdWtZ0",
+  "trace_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-Iq1DSA",
+  "etl": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-Iq1DSA\\wake.etl",
+  "daemon_port": 8766,
+  "engine_port": 8798,
+  "steps": {
+    "synthesis": {
+      "ok": true,
+      "exit_code": 0,
+      "bytes": 139424,
+      "file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-CdWtZ0\\wake-question.wav"
+    },
+    "engine": {
+      "desired": "running",
+      "running": true,
+      "ready": true,
+      "pid": 5900,
+      "reason": null,
+      "last_error": null,
+      "last_start": "2026-12-11T20:28:53.363Z",
+      "restarts": 1,
+      "phase": "READY",
+      "busy": false,
+      "busy_since": null,
+      "ownership": "owned",
+      "adopted": false,
+      "artifact": "E:\\covert-engine-r7\\covert-engine.exe",
+      "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "ctx": "8192",
+      "n_gpu_layers": 99,
+      "cpu_tensor": "per_layer_token_embd.weight",
+      "swa_full": false,
+      "llama_dll": "E:\\covert-engine-r7\\llama.dll",
+      "tier_id": "cipher",
+      "backend": "covert-engine-inprocess",
+      "endpoint": "http://127.0.0.1:8798",
+      "token_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-CdWtZ0\\state\\engine-token",
+      "token_reason": "TOKEN_PROVISIONED",
+      "token_provisioned": true,
+      "wedge_since": null,
+      "stop_evidence": null
+    },
+    "engine_probe_failures": 0,
+    "engine_probe_last_error": null,
+    "trace_start": {
+      "exit_code": 0,
+      "stdout": "race File:         C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-Iq1DSA\\wake.etl\r\nAppend:             Off\r\nCircular:           On\r\nMax Size:           512 MB\r\nReport:             Off\r\n\r\n"
+    },
+    "live_on": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_live_set",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 1776,
+        "result": {
+          "ok": true,
+          "schema": "cipher-voice-live/1",
+          "on": true,
+          "mic": "wake_ready",
+          "muted": false,
+          "state": "WAKE_READY",
+          "speaking": false,
+          "qualified": true,
+          "missing": [],
+          "runtimes": {
+            "ffmpeg_whisper": {
+              "available": false,
+              "reason": "whisper filter not found in ffmpeg build"
+            },
+            "whisper_server": {
+              "available": false,
+              "reason": "whisper-server.exe not on PATH"
+            },
+            "sherpa_onnx_kws": {
+              "available": true,
+              "reason": null,
+              "version": "sherpa-onnx version : 2.0.4",
+              "keyword_list": "E:\\CipherModels\\sherpa\\keywords-cipher.txt"
+            },
+            "silero_vad": {
+              "available": false,
+              "reason": "silero_vad.onnx not found in known model paths"
+            },
+            "sapi_tts": {
+              "available": true,
+              "reason": null
+            }
+          },
+          "ears": {
+            "mode": "PUSH_TO_TALK",
+            "hot": false,
+            "stt_available": true,
+            "stt_runnable": true,
+            "stt_probe_error": null,
+            "stt_backend": "whisper.cpp-cli",
+            "local_only": true
+          },
+          "capture": {
+            "continuous_loop": "WAKE_DETECTOR_LISTENING",
+            "audio_flowing": false,
+            "recording_active": false,
+            "recording_phase": null,
+            "wake_detector_running": true
+          },
+          "listener": {
+            "schema": "cipher-voice-wake-listener/1",
+            "running": true,
+            "suspended": false,
+            "windows": 0,
+            "detections": 0,
+            "last_detection": null,
+            "last_turn": null,
+            "errors": [],
+            "started_at": "2026-12-11T20:29:04.703Z",
+            "stopped_at": null
+          },
+          "admission": {
+            "admitted": true,
+            "reason": "PTT_STT_LOCAL",
+            "note": "PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. The wake-word runtime was measured working (sherpa-onnx version : 2.0.4). Continuous conversation is still not implemented: the detector is armed, not listening."
+          },
+          "default_mode": "PUSH_TO_TALK"
+        },
+        "receipt_id": "9682d3f1-d26f-4f6c-9c26-9d52e5d23c97"
+      }
+    },
+    "live_on_status": {
+      "ok": true,
+      "schema": "cipher-voice-live/1",
+      "on": true,
+      "mic": "wake_ready",
+      "muted": false,
+      "state": "WAKE_READY",
+      "speaking": false,
+      "qualified": true,
+      "missing": [],
+      "runtimes": {
+        "ffmpeg_whisper": {
+          "available": false,
+          "reason": "whisper filter not found in ffmpeg build"
+        },
+        "whisper_server": {
+          "available": false,
+          "reason": "whisper-server.exe not on PATH"
+        },
+        "sherpa_onnx_kws": {
+          "available": true,
+          "reason": null,
+          "version": "sherpa-onnx version : 2.0.4",
+          "keyword_list": "E:\\CipherModels\\sherpa\\keywords-cipher.txt"
+        },
+        "silero_vad": {
+          "available": false,
+          "reason": "silero_vad.onnx not found in known model paths"
+        },
+        "sapi_tts": {
+          "available": true,
+          "reason": null
+        }
+      },
+      "ears": {
+        "mode": "PUSH_TO_TALK",
+        "hot": false,
+        "stt_available": true,
+        "stt_runnable": true,
+        "stt_probe_error": null,
+        "stt_backend": "whisper.cpp-cli",
+        "local_only": true
+      },
+      "capture": {
+        "continuous_loop": "WAKE_DETECTOR_LISTENING",
+        "audio_flowing": false,
+        "recording_active": false,
+        "recording_phase": null,
+        "wake_detector_running": true
+      },
+      "listener": {
+        "schema": "cipher-voice-wake-listener/1",
+        "running": true,
+        "suspended": false,
+        "windows": 0,
+        "detections": 0,
+        "last_detection": null,
+        "last_turn": null,
+        "errors": [],
+        "started_at": "2026-12-11T20:29:04.703Z",
+        "stopped_at": null
+      },
+      "admission": {
+        "admitted": true,
+        "reason": "PTT_STT_LOCAL",
+        "note": "PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. The wake-word runtime was measured working (sherpa-onnx version : 2.0.4). Continuous conversation is still not implemented: the detector is armed, not listening."
+      },
+      "default_mode": "PUSH_TO_TALK"
+    },
+    "listener": {
+      "schema": "cipher-voice-wake-listener/1",
+      "running": true,
+      "suspended": false,
+      "windows": 2,
+      "detections": 1,
+      "last_detection": {
+        "at": "2026-12-11T20:29:05.938Z",
+        "keyword": "HEY_CIPHER",
+        "start_s": null,
+        "end_s": null
+      },
+      "last_turn": {
+        "schema": "cipher-voice-turn/2",
+        "ok": true,
+        "error": null,
+        "detail": null,
+        "total_ms": 15141,
+        "stages": [
+          {
+            "stage": "CAPTURE",
+            "ran": true,
+            "ms": 0,
+            "ok": true,
+            "source": "file"
+          },
+          {
+            "stage": "STT",
+            "ran": true,
+            "ms": 2322,
+            "ok": true,
+            "backend": "whisper.cpp-cli",
+            "model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+            "source": "audio_file",
+            "error": null,
+            "detail": null
+          },
+          {
+            "stage": "THINK",
+            "ran": true,
+            "ms": 11138,
+            "ok": true,
+            "error": null,
+            "detail": null
+          },
+          {
+            "stage": "TTS",
+            "ran": true,
+            "ms": 1677,
+            "ok": true,
+            "backend": "piper-neural",
+            "fallback": false,
+            "error": null
+          }
+        ],
+        "input_source": "audio_file",
+        "microphone_opened": false,
+        "pipeline": "governed",
+        "stt": {
+          "ok": true,
+          "op": "transcribe",
+          "transcript": "Hey Cypher, what is the capital of Portugal?",
+          "backend": "whisper.cpp-cli",
+          "stt_ms": 2321,
+          "whisper_model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+          "local_only": true
+        },
+        "raw_transcript": "Hey Cypher, what is the capital of Portugal?",
+        "normalized_transcript": "Hey Cypher, what is the capital of Portugal?",
+        "interpreted_intent": {
+          "raw_transcript": null,
+          "normalized_transcript": "Hey Cypher, what is the capital of Portugal?",
+          "interpreted_intent": "unknown",
+          "targets": [],
+          "confidence": 0.44,
+          "confidence_tier": "LOW",
+          "authority_requirement": "READ_ONLY",
+          "mutating": false,
+          "context_sources": [],
+          "observed_at": "2026-12-11T20:29:19.405Z",
+          "needs_clarification": true,
+          "clarification_question": "I heard \"Hey Cypher, what is the capital of Portugal?\". Did you mean something else?"
+        },
+        "answer": "The capital of Portugal is Lisbon.",
+        "spoken": {
+          "ok": true,
+          "speaking": true,
+          "backend": "piper-neural",
+          "fallback": false,
+          "synthesis_ms": 1644
+        },
+        "session": {
+          "state": "CONVERSATION_READY",
+          "mic": "listening",
+          "muted": false,
+          "speaking": false,
+          "conversation_active": true,
+          "conversation_turns": 1,
+          "stt_available": false,
+          "runtime_reason": "whisper STT runtime not available",
+          "last_transcript": "Hey Cypher, what is the capital of Portugal?",
+          "last_intent": "unknown"
+        },
+        "session_entry": {
+          "before": {
+            "state": "WAKE_READY",
+            "mode": "CONVERSATION",
+            "conversation_turns": 0,
+            "listening": false,
+            "muted": false,
+            "stt_available": false,
+            "kws_available": true,
+            "runtime_reason": "whisper STT runtime not available",
+            "last_intent": null,
+            "last_confidence": null
+          },
+          "after": {
+            "state": "CONVERSATION_READY",
+            "mode": "CONVERSATION",
+            "conversation_turns": 1,
+            "listening": true,
+            "muted": false,
+            "stt_available": false,
+            "kws_available": true,
+            "runtime_reason": "whisper STT runtime not available",
+            "last_intent": "unknown",
+            "last_confidence": 0.44
+          }
+        }
+      },
+      "errors": [],
+      "started_at": "2026-12-11T20:29:04.703Z",
+      "stopped_at": null
+    },
+    "turn_receipt": {
+      "schema": "cipher-voice-turn/2",
+      "ok": true,
+      "error": null,
+      "detail": null,
+      "total_ms": 15141,
+      "stages": [
+        {
+          "stage": "CAPTURE",
+          "ran": true,
+          "ms": 0,
+          "ok": true,
+          "source": "file"
+        },
+        {
+          "stage": "STT",
+          "ran": true,
+          "ms": 2322,
+          "ok": true,
+          "backend": "whisper.cpp-cli",
+          "model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+          "source": "audio_file",
+          "error": null,
+          "detail": null
+        },
+        {
+          "stage": "THINK",
+          "ran": true,
+          "ms": 11138,
+          "ok": true,
+          "error": null,
+          "detail": null
+        },
+        {
+          "stage": "TTS",
+          "ran": true,
+          "ms": 1677,
+          "ok": true,
+          "backend": "piper-neural",
+          "fallback": false,
+          "error": null
+        }
+      ],
+      "input_source": "audio_file",
+      "microphone_opened": false,
+      "pipeline": "governed",
+      "stt": {
+        "ok": true,
+        "op": "transcribe",
+        "transcript": "Hey Cypher, what is the capital of Portugal?",
+        "backend": "whisper.cpp-cli",
+        "stt_ms": 2321,
+        "whisper_model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+        "local_only": true
+      },
+      "raw_transcript": "Hey Cypher, what is the capital of Portugal?",
+      "normalized_transcript": "Hey Cypher, what is the capital of Portugal?",
+      "interpreted_intent": {
+        "raw_transcript": null,
+        "normalized_transcript": "Hey Cypher, what is the capital of Portugal?",
+        "interpreted_intent": "unknown",
+        "targets": [],
+        "confidence": 0.44,
+        "confidence_tier": "LOW",
+        "authority_requirement": "READ_ONLY",
+        "mutating": false,
+        "context_sources": [],
+        "observed_at": "2026-12-11T20:29:19.405Z",
+        "needs_clarification": true,
+        "clarification_question": "I heard \"Hey Cypher, what is the capital of Portugal?\". Did you mean something else?"
+      },
+      "answer": "The capital of Portugal is Lisbon.",
+      "spoken": {
+        "ok": true,
+        "speaking": true,
+        "backend": "piper-neural",
+        "fallback": false,
+        "synthesis_ms": 1644
+      },
+      "session": {
+        "state": "CONVERSATION_READY",
+        "mic": "listening",
+        "muted": false,
+        "speaking": false,
+        "conversation_active": true,
+        "conversation_turns": 1,
+        "stt_available": false,
+        "runtime_reason": "whisper STT runtime not available",
+        "last_transcript": "Hey Cypher, what is the capital of Portugal?",
+        "last_intent": "unknown"
+      },
+      "session_entry": {
+        "before": {
+          "state": "WAKE_READY",
+          "mode": "CONVERSATION",
+          "conversation_turns": 0,
+          "listening": false,
+          "muted": false,
+          "stt_available": false,
+          "kws_available": true,
+          "runtime_reason": "whisper STT runtime not available",
+          "last_intent": null,
+          "last_confidence": null
+        },
+        "after": {
+          "state": "CONVERSATION_READY",
+          "mode": "CONVERSATION",
+          "conversation_turns": 1,
+          "listening": true,
+          "muted": false,
+          "stt_available": false,
+          "kws_available": true,
+          "runtime_reason": "whisper STT runtime not available",
+          "last_intent": "unknown",
+          "last_confidence": 0.44
+        }
+      }
+    },
+    "capture": {
+      "continuous_loop": "WAKE_DETECTOR_LISTENING",
+      "audio_flowing": false,
+      "recording_active": false,
+      "recording_phase": null,
+      "wake_detector_running": true
+    },
+    "live_off": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_live_set",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 4,
+        "result": {
+          "ok": true,
+          "schema": "cipher-voice-live/1",
+          "on": false,
+          "mic": "muted",
+          "muted": true,
+          "state": "SLEEPING",
+          "speaking": false,
+          "qualified": true,
+          "missing": [],
+          "runtimes": {
+            "ffmpeg_whisper": {
+              "available": false,
+              "reason": "whisper filter not found in ffmpeg build"
+            },
+            "whisper_server": {
+              "available": false,
+              "reason": "whisper-server.exe not on PATH"
+            },
+            "sherpa_onnx_kws": {
+              "available": true,
+              "reason": null,
+              "version": "sherpa-onnx version : 2.0.4",
+              "keyword_list": "E:\\CipherModels\\sherpa\\keywords-cipher.txt"
+            },
+            "silero_vad": {
+              "available": false,
+              "reason": "silero_vad.onnx not found in known model paths"
+            },
+            "sapi_tts": {
+              "available": true,
+              "reason": null
+            }
+          },
+          "ears": {
+            "mode": "PUSH_TO_TALK",
+            "hot": false,
+            "stt_available": true,
+            "stt_runnable": true,
+            "stt_probe_error": null,
+            "stt_backend": "whisper.cpp-cli",
+            "local_only": true
+          },
+          "capture": {
+            "continuous_loop": "WAKE_DETECTOR_LISTENING",
+            "audio_flowing": false,
+            "recording_active": false,
+            "recording_phase": null,
+            "wake_detector_running": true
+          },
+          "listener": {
+            "schema": "cipher-voice-wake-listener/1",
+            "running": true,
+            "suspended": false,
+            "windows": 2,
+            "detections": 1,
+            "last_detection": {
+              "at": "2026-12-11T20:29:05.938Z",
+              "keyword": "HEY_CIPHER",
+              "start_s": null,
+              "end_s": null
+            },
+            "last_turn": {
+              "schema": "cipher-voice-turn/2",
+              "ok": true,
+              "error": null,
+              "detail": null,
+              "total_ms": 15141,
+              "stages": [
+                {
+                  "stage": "CAPTURE",
+                  "ran": true,
+                  "ms": 0,
+                  "ok": true,
+                  "source": "file"
+                },
+                {
+                  "stage": "STT",
+                  "ran": true,
+                  "ms": 2322,
+                  "ok": true,
+                  "backend": "whisper.cpp-cli",
+                  "model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+                  "source": "audio_file",
+                  "error": null,
+                  "detail": null
+                },
+                {
+                  "stage": "THINK",
+                  "ran": true,
+                  "ms": 11138,
+                  "ok": true,
+                  "error": null,
+                  "detail": null
+                },
+                {
+                  "stage": "TTS",
+                  "ran": true,
+                  "ms": 1677,
+                  "ok": true,
+                  "backend": "piper-neural",
+                  "fallback": false,
+                  "error": null
+                }
+              ],
+              "input_source": "audio_file",
+              "microphone_opened": false,
+              "pipeline": "governed",
+              "stt": {
+                "ok": true,
+                "op": "transcribe",
+                "transcript": "Hey Cypher, what is the capital of Portugal?",
+                "backend": "whisper.cpp-cli",
+                "stt_ms": 2321,
+                "whisper_model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
+                "local_only": true
+              },
+              "raw_transcript": "Hey Cypher, what is the capital of Portugal?",
+              "normalized_transcript": "Hey Cypher, what is the capital of Portugal?",
+              "interpreted_intent": {
+                "raw_transcript": null,
+                "normalized_transcript": "Hey Cypher, what is the capital of Portugal?",
+                "interpreted_intent": "unknown",
+                "targets": [],
+                "confidence": 0.44,
+                "confidence_tier": "LOW",
+                "authority_requirement": "READ_ONLY",
+                "mutating": false,
+                "context_sources": [],
+                "observed_at": "2026-12-11T20:29:19.405Z",
+                "needs_clarification": true,
+                "clarification_question": "I heard \"Hey Cypher, what is the capital of Portugal?\". Did you mean something else?"
+              },
+              "answer": "The capital of Portugal is Lisbon.",
+              "spoken": {
+                "ok": true,
+                "speaking": true,
+                "backend": "piper-neural",
+                "fallback": false,
+                "synthesis_ms": 1644
+              },
+              "session": {
+                "state": "CONVERSATION_READY",
+                "mic": "listening",
+                "muted": false,
+                "speaking": false,
+                "conversation_active": true,
+                "conversation_turns": 1,
+                "stt_available": false,
+                "runtime_reason": "whisper STT runtime not available",
+                "last_transcript": "Hey Cypher, what is the capital of Portugal?",
+                "last_intent": "unknown"
+              },
+              "session_entry": {
+                "before": {
+                  "state": "WAKE_READY",
+                  "mode": "CONVERSATION",
+                  "conversation_turns": 0,
+                  "listening": false,
+                  "muted": false,
+                  "stt_available": false,
+                  "kws_available": true,
+                  "runtime_reason": "whisper STT runtime not available",
+                  "last_intent": null,
+                  "last_confidence": null
+                },
+                "after": {
+                  "state": "CONVERSATION_READY",
+                  "mode": "CONVERSATION",
+                  "conversation_turns": 1,
+                  "listening": true,
+                  "muted": false,
+                  "stt_available": false,
+                  "kws_available": true,
+                  "runtime_reason": "whisper STT runtime not available",
+                  "last_intent": "unknown",
+                  "last_confidence": 0.44
+                }
+              }
+            },
+            "errors": [],
+            "started_at": "2026-12-11T20:29:04.703Z",
+            "stopped_at": null
+          },
+          "admission": {
+            "admitted": true,
+            "reason": "PTT_STT_LOCAL",
+            "note": "PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. The wake-word runtime was measured working (sherpa-onnx version : 2.0.4). Continuous conversation is still not implemented: the detector is armed, not listening."
+          },
+          "default_mode": "PUSH_TO_TALK"
+        },
+        "receipt_id": "d9f7bee0-5ef4-4e8e-961b-a559314042c3"
+      }
+    },
+    "trace_stop": {
+      "exit_code": 0,
+      "stdout": "pData\\Local\\Temp\\cipher-phase09-wake-trace-Iq1DSA\\wake.cab\".\r\nFile location = C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-Iq1DSA\\wake.etl\r\nTracing session was successfully stopped.\r\n\r\n"
+    }
+  },
+  "tree_before": [
+    5900,
+    19436,
+    26048
+  ],
+  "control": {
+    "pid": 11360,
+    "timed_out": false,
+    "exit_code": 0,
+    "stdout": "HTTP/1.1 200 OK\r\nDate: Fri, 11 Dec 2026 20:29:05 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Thu, 10 Dec 2026 21:00:20 GMT\r\nallow: GET, HEAD"
+  },
+  "hold_control": {
+    "pid": 3644,
+    "timed_out": false,
+    "exit_code": 0
+  },
+  "sampler": {
+    "pid": 19776,
+    "timed_out": false,
+    "exit_code": 0
+  },
+  "socket_samples_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-Iq1DSA\\socket-samples.json",
+  "tree_after": [
+    4224,
+    4424,
+    5900,
+    7832,
+    19436,
+    25396,
+    26048
+  ],
+  "tree_pids": [
+    4224,
+    4424,
+    5900,
+    7832,
+    19436,
+    25396,
+    26048
+  ],
+  "tree_names": {
+    "4224": "sherpa-onnx-keyword-spotter.exe",
+    "4424": "conhost.exe",
+    "5900": "covert-engine.exe",
+    "7832": "conhost.exe",
+    "19436": "conhost.exe",
+    "25396": "powershell.exe",
+    "26048": "node.exe"
+  },
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
+  },
+  "etl_bytes": 9961472,
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (45176f5d-83a4-4d8a-a203-77871a85f94f)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-CdWtZ0\n  url      : http://127.0.0.1:8766/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (185 ready)\n",
+  "finished_at": "2026-12-11T20:31:31.318Z",
+  "analysis": {
+    "exit_code": 0,
+    "stdout_tail": "147.243\",\"state\":\"SynSent\",\"class\":\"external\",\"seen\":1},{\"address\":\"2606:4700:10::6814:179a\",\"state\":\"SynSent\",\"class\":\"external\",\"seen\":1},{\"address\":\"::\",\"state\":\"Bound\",\"class\":\"unspecified\",\"seen\":11},{\"address\":\"2606:4700:10::ac42:93f3\",\"state\":\"SynSent\",\"class\":\"external\",\"seen\":1},{\"address\":\"2606:4700:10::ac42:93f3\",\"state\":\"Established\",\"class\":\"external\",\"seen\":9},{\"address\":\"0.0.0.0\",\"state\":\"Bound\",\"class\":\"unspecified\",\"seen\":1}]}],\"socket_daemon_tree_external\":[],\"socket_daemon_tree_loopback\":[\"127.0.0.1\"],\"socket_control_external\":[\"104.20.23.154\",\"2606:4700:10::ac42:93f3\",\"2606:4700:10::6814:179a\",\"172.66.147.243\"],\"socket_control_detected\":true,\"verdict\":\"ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)\",\"tree_external_count\":0,\"socket_tree_external_count\":0}\r\n",
+    "stderr_tail": ""
+  }
+}

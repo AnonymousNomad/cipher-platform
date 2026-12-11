@@ -1,0 +1,308 @@
+﻿{
+    "schema":  "cipher-phase08-mission-egress/2",
+    "extractor":  [
+                      "DstAddr:\\s*([0-9a-fA-F:.]+)",
+                      "for Destination\\s+([0-9a-fA-F:.]+)"
+                  ],
+    "classification":  "loopback = 127.0.0.0/8 and ::1; unspecified = 0.0.0.0 and ::; link-local = fe80::/10 and 169.254.0.0/16; multicast = ff02:: and 224.0.0.0/4; everything else is external",
+    "analysed_at":  "2026-12-11T20:33:06.9261648Z",
+    "etl":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-Iq1DSA\\wake.etl",
+    "etl_bytes":  9961472,
+    "mission":  null,
+    "control":  {
+                    "pid":  11360,
+                    "timed_out":  false,
+                    "exit_code":  0,
+                    "stdout":  "HTTP/1.1 200 OK\r\nDate: Fri, 11 Dec 2026 20:29:05 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Thu, 10 Dec 2026 21:00:20 GMT\r\nallow: GET, HEAD"
+                },
+    "tree_pids":  [
+                      4224,
+                      4424,
+                      5900,
+                      7832,
+                      19436,
+                      25396,
+                      26048
+                  ],
+    "control_pid":  11360,
+    "total_events_read":  45363,
+    "watched_events":  3867,
+    "events_without_rendered_message":  49,
+    "per_pid":  [
+                    {
+                        "pid":  26048,
+                        "role":  "daemon-tree",
+                        "events":  1840,
+                        "providers":  {
+                                          "Microsoft-Windows-Winsock-AFD":  317,
+                                          "Microsoft-Windows-TCPIP":  1518
+                                      },
+                        "destinations":  [
+                                             {
+                                                 "address":  "127.0.0.1:63378",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:60434",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:60435",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:60349",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1",
+                                                 "class":  "loopback",
+                                                 "events":  10
+                                             },
+                                             {
+                                                 "address":  "127.0.0.1:63377",
+                                                 "class":  "loopback",
+                                                 "events":  1
+                                             }
+                                         ]
+                    },
+                    {
+                        "pid":  25396,
+                        "role":  "daemon-tree",
+                        "events":  12,
+                        "providers":  {
+                                          "Microsoft-Windows-TCPIP":  12
+                                      },
+                        "destinations":  [
+
+                                         ]
+                    },
+                    {
+                        "pid":  4224,
+                        "role":  "daemon-tree",
+                        "events":  13,
+                        "providers":  {
+                                          "Microsoft-Windows-TCPIP":  13
+                                      },
+                        "destinations":  [
+
+                                         ]
+                    },
+                    {
+                        "pid":  11360,
+                        "role":  "positive-control",
+                        "events":  393,
+                        "providers":  {
+                                          "Microsoft-Windows-Winsock-AFD":  125,
+                                          "Microsoft-Windows-TCPIP":  252
+                                      },
+                        "destinations":  [
+                                             {
+                                                 "address":  "2606:4700:10::6814:179a",
+                                                 "class":  "external",
+                                                 "events":  19
+                                             },
+                                             {
+                                                 "address":  "172.66.147.243",
+                                                 "class":  "external",
+                                                 "events":  2
+                                             },
+                                             {
+                                                 "address":  "104.20.23.154",
+                                                 "class":  "external",
+                                                 "events":  2
+                                             },
+                                             {
+                                                 "address":  "2606:4700:10::ac42:93f3",
+                                                 "class":  "external",
+                                                 "events":  19
+                                             }
+                                         ]
+                    },
+                    {
+                        "pid":  5900,
+                        "role":  "daemon-tree",
+                        "events":  1609,
+                        "providers":  {
+                                          "Microsoft-Windows-Winsock-AFD":  503,
+                                          "Microsoft-Windows-TCPIP":  1101
+                                      },
+                        "destinations":  [
+
+                                         ]
+                    }
+                ],
+    "daemon_tree_external_destinations":  [
+
+                                          ],
+    "daemon_tree_loopback_destinations":  [
+                                              "127.0.0.1:63378",
+                                              "127.0.0.1:60434",
+                                              "127.0.0.1:60435",
+                                              "127.0.0.1:60349",
+                                              "127.0.0.1",
+                                              "127.0.0.1:63377"
+                                          ],
+    "control_external_destinations":  [
+                                          "2606:4700:10::6814:179a",
+                                          "172.66.147.243",
+                                          "104.20.23.154",
+                                          "2606:4700:10::ac42:93f3"
+                                      ],
+    "control_detected":  true,
+    "socket_samples":  194,
+    "socket_per_pid":  [
+                           {
+                               "pid":  5900,
+                               "role":  "daemon-tree",
+                               "connections":  [
+                                                   {
+                                                       "address":  "0.0.0.0",
+                                                       "state":  "Listen",
+                                                       "class":  "unspecified",
+                                                       "seen":  32
+                                                   },
+                                                   {
+                                                       "address":  "127.0.0.1",
+                                                       "state":  "Established",
+                                                       "class":  "loopback",
+                                                       "seen":  18
+                                                   }
+                                               ]
+                           },
+                           {
+                               "pid":  26048,
+                               "role":  "daemon-tree",
+                               "connections":  [
+                                                   {
+                                                       "address":  "127.0.0.1",
+                                                       "state":  "Established",
+                                                       "class":  "loopback",
+                                                       "seen":  58
+                                                   },
+                                                   {
+                                                       "address":  "0.0.0.0",
+                                                       "state":  "Listen",
+                                                       "class":  "unspecified",
+                                                       "seen":  32
+                                                   },
+                                                   {
+                                                       "address":  "0.0.0.0",
+                                                       "state":  "Bound",
+                                                       "class":  "unspecified",
+                                                       "seen":  18
+                                                   }
+                                               ]
+                           },
+                           {
+                               "pid":  11360,
+                               "role":  "positive-control",
+                               "connections":  [
+                                                   {
+                                                       "address":  "172.66.147.243",
+                                                       "state":  "SynSent",
+                                                       "class":  "external",
+                                                       "seen":  1
+                                                   },
+                                                   {
+                                                       "address":  "2606:4700:10::6814:179a",
+                                                       "state":  "SynSent",
+                                                       "class":  "external",
+                                                       "seen":  2
+                                                   },
+                                                   {
+                                                       "address":  "::",
+                                                       "state":  "Bound",
+                                                       "class":  "unspecified",
+                                                       "seen":  4
+                                                   },
+                                                   {
+                                                       "address":  "0.0.0.0",
+                                                       "state":  "Bound",
+                                                       "class":  "unspecified",
+                                                       "seen":  2
+                                                   },
+                                                   {
+                                                       "address":  "104.20.23.154",
+                                                       "state":  "SynSent",
+                                                       "class":  "external",
+                                                       "seen":  1
+                                                   },
+                                                   {
+                                                       "address":  "2606:4700:10::ac42:93f3",
+                                                       "state":  "SynSent",
+                                                       "class":  "external",
+                                                       "seen":  1
+                                                   },
+                                                   {
+                                                       "address":  "2606:4700:10::6814:179a",
+                                                       "state":  "Established",
+                                                       "class":  "external",
+                                                       "seen":  1
+                                                   }
+                                               ]
+                           },
+                           {
+                               "pid":  3644,
+                               "role":  "positive-control",
+                               "connections":  [
+                                                   {
+                                                       "address":  "172.66.147.243",
+                                                       "state":  "SynSent",
+                                                       "class":  "external",
+                                                       "seen":  1
+                                                   },
+                                                   {
+                                                       "address":  "2606:4700:10::6814:179a",
+                                                       "state":  "SynSent",
+                                                       "class":  "external",
+                                                       "seen":  1
+                                                   },
+                                                   {
+                                                       "address":  "::",
+                                                       "state":  "Bound",
+                                                       "class":  "unspecified",
+                                                       "seen":  11
+                                                   },
+                                                   {
+                                                       "address":  "2606:4700:10::ac42:93f3",
+                                                       "state":  "SynSent",
+                                                       "class":  "external",
+                                                       "seen":  1
+                                                   },
+                                                   {
+                                                       "address":  "2606:4700:10::ac42:93f3",
+                                                       "state":  "Established",
+                                                       "class":  "external",
+                                                       "seen":  9
+                                                   },
+                                                   {
+                                                       "address":  "0.0.0.0",
+                                                       "state":  "Bound",
+                                                       "class":  "unspecified",
+                                                       "seen":  1
+                                                   }
+                                               ]
+                           }
+                       ],
+    "socket_daemon_tree_external":  [
+
+                                    ],
+    "socket_daemon_tree_loopback":  [
+                                        "127.0.0.1"
+                                    ],
+    "socket_control_external":  [
+                                    "104.20.23.154",
+                                    "2606:4700:10::ac42:93f3",
+                                    "2606:4700:10::6814:179a",
+                                    "172.66.147.243"
+                                ],
+    "socket_control_detected":  true,
+    "verdict":  "ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)",
+    "tree_external_count":  0,
+    "socket_tree_external_count":  0
+}

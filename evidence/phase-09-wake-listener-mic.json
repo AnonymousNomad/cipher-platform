@@ -1,0 +1,365 @@
+{
+  "schema": "cipher-phase09-wake-listener-run/1",
+  "mode": "mic",
+  "at": "2026-12-11T20:33:19.118Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-QdLdTi",
+  "trace_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-mrJmy6",
+  "etl": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-mrJmy6\\wake.etl",
+  "daemon_port": 8766,
+  "engine_port": 8798,
+  "steps": {
+    "engine": {
+      "desired": "running",
+      "running": true,
+      "ready": true,
+      "pid": 25472,
+      "reason": null,
+      "last_error": null,
+      "last_start": "2026-12-11T20:33:21.429Z",
+      "restarts": 1,
+      "phase": "READY",
+      "busy": false,
+      "busy_since": null,
+      "ownership": "owned",
+      "adopted": false,
+      "artifact": "E:\\covert-engine-r7\\covert-engine.exe",
+      "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "ctx": "8192",
+      "n_gpu_layers": 99,
+      "cpu_tensor": "per_layer_token_embd.weight",
+      "swa_full": false,
+      "llama_dll": "E:\\covert-engine-r7\\llama.dll",
+      "tier_id": "cipher",
+      "backend": "covert-engine-inprocess",
+      "endpoint": "http://127.0.0.1:8798",
+      "token_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-QdLdTi\\state\\engine-token",
+      "token_reason": "TOKEN_PROVISIONED",
+      "token_provisioned": true,
+      "wedge_since": null,
+      "stop_evidence": null
+    },
+    "engine_probe_failures": 0,
+    "engine_probe_last_error": null,
+    "trace_start": {
+      "exit_code": 0,
+      "stdout": "race File:         C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-mrJmy6\\wake.etl\r\nAppend:             Off\r\nCircular:           On\r\nMax Size:           512 MB\r\nReport:             Off\r\n\r\n"
+    },
+    "live_on": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_live_set",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 3788,
+        "result": {
+          "ok": true,
+          "schema": "cipher-voice-live/1",
+          "on": true,
+          "mic": "wake_ready",
+          "muted": false,
+          "state": "WAKE_READY",
+          "speaking": false,
+          "qualified": true,
+          "missing": [],
+          "runtimes": {
+            "ffmpeg_whisper": {
+              "available": false,
+              "reason": "whisper filter not found in ffmpeg build"
+            },
+            "whisper_server": {
+              "available": false,
+              "reason": "whisper-server.exe not on PATH"
+            },
+            "sherpa_onnx_kws": {
+              "available": true,
+              "reason": null,
+              "version": "sherpa-onnx version : 2.0.4",
+              "keyword_list": "E:\\CipherModels\\sherpa\\keywords-cipher.txt"
+            },
+            "silero_vad": {
+              "available": false,
+              "reason": "silero_vad.onnx not found in known model paths"
+            },
+            "sapi_tts": {
+              "available": true,
+              "reason": null
+            }
+          },
+          "ears": {
+            "mode": "PUSH_TO_TALK",
+            "hot": false,
+            "stt_available": true,
+            "stt_runnable": true,
+            "stt_probe_error": null,
+            "stt_backend": "whisper.cpp-cli",
+            "local_only": true
+          },
+          "capture": {
+            "continuous_loop": "WAKE_DETECTOR_LISTENING",
+            "audio_flowing": false,
+            "recording_active": false,
+            "recording_phase": null,
+            "wake_detector_running": true
+          },
+          "listener": {
+            "schema": "cipher-voice-wake-listener/1",
+            "running": true,
+            "suspended": false,
+            "windows": 0,
+            "detections": 0,
+            "last_detection": null,
+            "last_turn": null,
+            "errors": [],
+            "started_at": "2026-12-11T20:34:25.626Z",
+            "stopped_at": null
+          },
+          "admission": {
+            "admitted": true,
+            "reason": "PTT_STT_LOCAL",
+            "note": "PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. The wake-word runtime was measured working (sherpa-onnx version : 2.0.4). Continuous conversation is still not implemented: the detector is armed, not listening."
+          },
+          "default_mode": "PUSH_TO_TALK"
+        },
+        "receipt_id": "53e7cb1b-366f-4b2d-aa74-ee1a3977c05f"
+      }
+    },
+    "live_on_status": {
+      "ok": true,
+      "schema": "cipher-voice-live/1",
+      "on": true,
+      "mic": "wake_ready",
+      "muted": false,
+      "state": "WAKE_READY",
+      "speaking": false,
+      "qualified": true,
+      "missing": [],
+      "runtimes": {
+        "ffmpeg_whisper": {
+          "available": false,
+          "reason": "whisper filter not found in ffmpeg build"
+        },
+        "whisper_server": {
+          "available": false,
+          "reason": "whisper-server.exe not on PATH"
+        },
+        "sherpa_onnx_kws": {
+          "available": true,
+          "reason": null,
+          "version": "sherpa-onnx version : 2.0.4",
+          "keyword_list": "E:\\CipherModels\\sherpa\\keywords-cipher.txt"
+        },
+        "silero_vad": {
+          "available": false,
+          "reason": "silero_vad.onnx not found in known model paths"
+        },
+        "sapi_tts": {
+          "available": true,
+          "reason": null
+        }
+      },
+      "ears": {
+        "mode": "PUSH_TO_TALK",
+        "hot": false,
+        "stt_available": true,
+        "stt_runnable": true,
+        "stt_probe_error": null,
+        "stt_backend": "whisper.cpp-cli",
+        "local_only": true
+      },
+      "capture": {
+        "continuous_loop": "WAKE_DETECTOR_LISTENING",
+        "audio_flowing": false,
+        "recording_active": false,
+        "recording_phase": null,
+        "wake_detector_running": true
+      },
+      "listener": {
+        "schema": "cipher-voice-wake-listener/1",
+        "running": true,
+        "suspended": false,
+        "windows": 0,
+        "detections": 0,
+        "last_detection": null,
+        "last_turn": null,
+        "errors": [],
+        "started_at": "2026-12-11T20:34:25.626Z",
+        "stopped_at": null
+      },
+      "admission": {
+        "admitted": true,
+        "reason": "PTT_STT_LOCAL",
+        "note": "PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. The wake-word runtime was measured working (sherpa-onnx version : 2.0.4). Continuous conversation is still not implemented: the detector is armed, not listening."
+      },
+      "default_mode": "PUSH_TO_TALK"
+    },
+    "listener": {
+      "schema": "cipher-voice-wake-listener/1",
+      "running": true,
+      "suspended": false,
+      "windows": 3,
+      "detections": 0,
+      "last_detection": null,
+      "last_turn": null,
+      "errors": [],
+      "started_at": "2026-12-11T20:34:25.626Z",
+      "stopped_at": null
+    },
+    "capture": {
+      "continuous_loop": "WAKE_DETECTOR_LISTENING",
+      "audio_flowing": true,
+      "recording_active": true,
+      "recording_phase": "recording",
+      "wake_detector_running": true
+    },
+    "live_off": {
+      "status": 200,
+      "json": {
+        "ok": true,
+        "name": "voice_live_set",
+        "authority": {
+          "class": 1,
+          "via": "explicit_approval"
+        },
+        "adapter": "inline",
+        "verification": "executed",
+        "timing_ms": 9,
+        "result": {
+          "ok": true,
+          "schema": "cipher-voice-live/1",
+          "on": false,
+          "mic": "muted",
+          "muted": true,
+          "state": "SLEEPING",
+          "speaking": false,
+          "qualified": true,
+          "missing": [],
+          "runtimes": {
+            "ffmpeg_whisper": {
+              "available": false,
+              "reason": "whisper filter not found in ffmpeg build"
+            },
+            "whisper_server": {
+              "available": false,
+              "reason": "whisper-server.exe not on PATH"
+            },
+            "sherpa_onnx_kws": {
+              "available": true,
+              "reason": null,
+              "version": "sherpa-onnx version : 2.0.4",
+              "keyword_list": "E:\\CipherModels\\sherpa\\keywords-cipher.txt"
+            },
+            "silero_vad": {
+              "available": false,
+              "reason": "silero_vad.onnx not found in known model paths"
+            },
+            "sapi_tts": {
+              "available": true,
+              "reason": null
+            }
+          },
+          "ears": {
+            "mode": "PUSH_TO_TALK",
+            "hot": false,
+            "stt_available": true,
+            "stt_runnable": true,
+            "stt_probe_error": null,
+            "stt_backend": "whisper.cpp-cli",
+            "local_only": true
+          },
+          "capture": {
+            "continuous_loop": "WAKE_DETECTOR_LISTENING",
+            "audio_flowing": true,
+            "recording_active": true,
+            "recording_phase": "recording",
+            "wake_detector_running": true
+          },
+          "listener": {
+            "schema": "cipher-voice-wake-listener/1",
+            "running": true,
+            "suspended": false,
+            "windows": 3,
+            "detections": 0,
+            "last_detection": null,
+            "last_turn": null,
+            "errors": [],
+            "started_at": "2026-12-11T20:34:25.626Z",
+            "stopped_at": null
+          },
+          "admission": {
+            "admitted": true,
+            "reason": "PTT_STT_LOCAL",
+            "note": "PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. The wake-word runtime was measured working (sherpa-onnx version : 2.0.4). Continuous conversation is still not implemented: the detector is armed, not listening."
+          },
+          "default_mode": "PUSH_TO_TALK"
+        },
+        "receipt_id": "919ef179-ef50-41ce-814f-692ce9e2de7d"
+      }
+    },
+    "trace_stop": {
+      "exit_code": 0,
+      "stdout": "pData\\Local\\Temp\\cipher-phase09-wake-trace-mrJmy6\\wake.cab\".\r\nFile location = C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-mrJmy6\\wake.etl\r\nTracing session was successfully stopped.\r\n\r\n"
+    }
+  },
+  "tree_before": [
+    18332,
+    25068,
+    25472
+  ],
+  "control": {
+    "pid": 23172,
+    "timed_out": false,
+    "exit_code": 0,
+    "stdout": "HTTP/1.1 200 OK\r\nDate: Fri, 11 Dec 2026 20:34:24 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Thu, 10 Dec 2026 21:00:20 GMT\r\nallow: GET, HEAD"
+  },
+  "hold_control": {
+    "pid": 18272,
+    "timed_out": false,
+    "exit_code": 0
+  },
+  "sampler": {
+    "pid": 25808,
+    "timed_out": false,
+    "exit_code": 0
+  },
+  "socket_samples_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-mrJmy6\\socket-samples.json",
+  "tree_after": [
+    18332,
+    22484,
+    24584,
+    25068,
+    25472
+  ],
+  "tree_pids": [
+    18332,
+    22484,
+    24584,
+    25068,
+    25472
+  ],
+  "tree_names": {
+    "18332": "conhost.exe",
+    "22484": "sherpa-onnx-keyword-spotter.exe",
+    "24584": "conhost.exe",
+    "25068": "node.exe",
+    "25472": "covert-engine.exe"
+  },
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
+  },
+  "etl_bytes": 11534336,
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (50e2fc59-7202-457d-a673-319ece6e547a)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-QdLdTi\n  url      : http://127.0.0.1:8766/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (179 ready)\n",
+  "finished_at": "2026-12-11T20:36:47.331Z",
+  "analysis": {
+    "exit_code": 0,
+    "stdout_tail": "fied\",\"seen\":10}]},{\"pid\":25472,\"role\":\"daemon-tree\",\"connections\":[{\"address\":\"0.0.0.0\",\"state\":\"Listen\",\"class\":\"unspecified\",\"seen\":44},{\"address\":\"127.0.0.1\",\"state\":\"Established\",\"class\":\"loopback\",\"seen\":1}]},{\"pid\":23172,\"role\":\"positive-control\",\"connections\":[{\"address\":\"2606:4700:10::6814:179a\",\"state\":\"Established\",\"class\":\"external\",\"seen\":1},{\"address\":\"2606:4700:10::6814:179a\",\"state\":\"SynSent\",\"class\":\"external\",\"seen\":1},{\"address\":\"::\",\"state\":\"Bound\",\"class\":\"unspecified\",\"seen\":2}]}],\"socket_daemon_tree_external\":[],\"socket_daemon_tree_loopback\":[\"127.0.0.1\"],\"socket_control_external\":[\"2606:4700:10::6814:179a\"],\"socket_control_detected\":true,\"verdict\":\"ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)\",\"tree_external_count\":0,\"socket_tree_external_count\":0}\r\n",
+    "stderr_tail": ""
+  }
+}

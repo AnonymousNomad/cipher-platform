@@ -1,10 +1,10 @@
 {
   "schema": "cipher-phase10-artifact-manifest/1",
-  "at": "2026-12-11T19:55:32.860Z",
+  "at": "2026-12-11T20:49:18.259Z",
   "source": "E:/pc-manager",
-  "file_count": 847,
-  "total_bytes": 18421982,
-  "tree_sha256": "c0f91bded02ba48bfa3cb3d3f887345d07a6d4d3f213cb01c4cfcc48add33431",
+  "file_count": 849,
+  "total_bytes": 18440574,
+  "tree_sha256": "33de015eb9135536bbbda79e831acf2d4a30a6feeb9a9c8be14426799750a5d8",
   "skip_dirs": [
     "node_modules",
     ".git",
@@ -2035,8 +2035,8 @@
     },
     {
       "path": "src/capabilities/audio.mjs",
-      "bytes": 23490,
-      "sha256": "278d87aff2c3da1f0973ab6d64ac90a22453b0c54195542a937509626000a7b8"
+      "bytes": 26055,
+      "sha256": "2a64aaa15c499e72fc05546fd9f5ff4e46423c0a790ebd27c38ccfc4cc6389c6"
     },
     {
       "path": "src/capabilities/browser-dev.mjs",
@@ -2890,8 +2890,8 @@
     },
     {
       "path": "src/ui/desktop/live-control.js",
-      "bytes": 4321,
-      "sha256": "bedd50144f6d4b31a4e884549e19644ed216e3ef80833b58326b0ccc895fc72c"
+      "bytes": 4653,
+      "sha256": "5344c3d798f5b814bf7bd4bd7de008613a4f79e094e8902f17e9b24bf2fce2fa"
     },
     {
       "path": "src/ui/desktop/work.js",
@@ -2920,8 +2920,8 @@
     },
     {
       "path": "src/voice/live.mjs",
-      "bytes": 4447,
-      "sha256": "904f91aa5f4398e8c5f74994eb4e06bbae654f294f713ec1d74ed26a21e83a98"
+      "bytes": 7485,
+      "sha256": "89d33a69220539f6e16c034e4e2995814180242bb8ea879bc6b1a2fd90e5a0c9"
     },
     {
       "path": "src/voice/loop.mjs",
@@ -2935,13 +2935,18 @@
     },
     {
       "path": "src/voice/turn.mjs",
-      "bytes": 5223,
-      "sha256": "dc4213313ebfd06a2082565522d8a323b54ecd95cd3004239a953b6ecafbdc3b"
+      "bytes": 6542,
+      "sha256": "56e7f5fea6d2f73df3713308e47566c7bb7d66db1a7ee7c130d4702caccc9e63"
     },
     {
       "path": "src/voice/vocabulary.mjs",
       "bytes": 3771,
       "sha256": "d35747125c17c5a0e0c2e479ce62ea539f8f3aa343da76960d09beaae41fa978"
+    },
+    {
+      "path": "src/voice/wake-listener.mjs",
+      "bytes": 5825,
+      "sha256": "ef9129022ff637a66ae17d0feffaf5b4bcd12a7ebf556a4bf22518c0460822f1"
     },
     {
       "path": "src/workshop/recipes.mjs",
@@ -4210,13 +4215,18 @@
     },
     {
       "path": "tests/voice-live-capture-projection.test.mjs",
-      "bytes": 1046,
-      "sha256": "289a0af1de37137c8e125c63bd1700ddc06ce799abbc651e83455790cd633821"
+      "bytes": 1148,
+      "sha256": "26d3931b04e92bd250ed99fabeb1cfd123c50fdf77dbb3f8bcf61a01d5370ed9"
     },
     {
       "path": "tests/voice-turn.test.mjs",
       "bytes": 4565,
       "sha256": "8f4c43dd0865f6de0459e8552915b1d6eed5ff852866b3be3504c83e2197f678"
+    },
+    {
+      "path": "tests/voice-wake-listener.test.mjs",
+      "bytes": 5411,
+      "sha256": "454ad2dfd3cf9e0ee859ae89105f8530914d2275246fbdc30308de95b3db5f5c"
     },
     {
       "path": "tests/workshop-manuals.test.mjs",

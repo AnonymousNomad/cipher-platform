@@ -1,0 +1,33 @@
+{
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-silence-probe-eFYBPI",
+  "spoken_synthesis": {
+    "exit_code": 0,
+    "bytes": 144032
+  },
+  "silence_level_db": {
+    "samples": 48000,
+    "peak_amplitude": 0,
+    "peak_db": -90.3,
+    "rms_db": -90.3,
+    "near_silence": true
+  },
+  "spoken_level_db": {
+    "samples": 71994,
+    "peak_amplitude": 32767,
+    "peak_db": 0,
+    "rms_db": -17.7,
+    "near_silence": false
+  },
+  "silence_transcript": {
+    "ok": true,
+    "transcript": "you",
+    "error": null,
+    "stt_ms": 7960
+  },
+  "spoken_transcript": {
+    "ok": true,
+    "transcript": "Hey cipher, what is the capital of Portugal?",
+    "error": null,
+    "stt_ms": 7380
+  }
+}

@@ -80,6 +80,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D73 | 2026-12-11 | The visible LIVE card ships in the LEFT rail, not the right: the right rail is 91% full and the card overflowed the footer there, while the left rail carries a ~300 px void; the move keeps 11 of the 15 accepted regions identical in rectangle and drift | agent | MEASURED |
 | D74 | 2026-12-11 | Browser instruments kill and count only their own profile's processes: `edge.kill()` kills the parent only, and `tasklist` cannot see a command line, so the earlier `edge_after` figures were invalid readings | agent | MEASURED |
 | D75 | 2026-12-11 | The client stops sending `mode` on a chat turn, because the route refuses it and the product has no talk/plan/build concept to receive it; the composer's mode buttons are left inert and the gap is the operator's call | agent | MEASURED |
+| D76 | 2026-12-11 | LIVE arms a real always-on listener: short windows, the local keyword spotter, one turn per detection, the microphone gated off while Cipher speaks, and a near-silent window refused before transcription | agent | MEASURED |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1221,6 +1222,31 @@ phase. The contract test was observed RED with exactly `mode` and is 13 of 13 gr
 has no talk/plan/build concept to receive: the operating profile is only `personal` and `developer`. Widening the
 route would accept a field nothing reads, which is a lie on the wire.
 
+## D76 — LIVE arms a real listener, and the near-silent window is refused (MEASURED)
+
+**What was decided.** LIVE now starts a real always-on listener: it captures short windows, runs the LOCAL
+keyword spotter on each one, and hands a detection to one governed turn. The listener runs only while the
+operator has LIVE on, suspends while Cipher is speaking, deletes every window after use, and refuses a
+near-silent window before transcription.
+
+**The evidence that forced it.** The goal's condition is a LIVE turn that SPEAKS with every stage timed and no
+network call. The measurement: HEY_CIPHER detected on the second window; CAPTURE · STT 2,322 ms · THINK 11,138 ms
+(governed) · TTS 1,677 ms (piper-neural); the answer “The capital of Portugal is Lisbon.” spoken; 15,141 ms
+total; **ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)** with the control detected. The real
+microphone was measured separately: 3 windows captured, 0 capture failures, 0 detections on room noise.
+
+**Five defects the measurement found, all fixed.** The listener starved the event loop (it awaited resolved
+promises only, so every timer in the daemon stalled and the daemon's own HTTP server would have hung); the
+capture device was never resolved, so every window would have failed with `audio=null`; silence became a
+confident sentence (MEASURED: three seconds of silence transcribes as “you” at −90.3 dB rms, against speech at
+−17.3 dB) and the model was asked to answer it; the wake turn had no governed handler, so THINK produced no
+answer and nothing could be spoken; and the receipt called a file capture a microphone capture.
+
+**What this decision does not claim.** It does not claim a human voice has woken the platform on this machine —
+the file run proves the detector and the turn, the microphone run proves the capture and the absence of false
+positives, and the link between them needs a person. It does not claim hot-word accuracy for human speech. There
+is no voice-activity detection, so the window after the wake word is a FIXED length and a long question can be
+clipped. And the wake-word archive's licence is still unstated by its publisher.
 **What this decision does not claim.** It does not claim the composer's TALK / PLAN / BUILD buttons now do
 something: they move a highlight and nothing else, because the product has no such concept. That is a control
 which cannot change anything, and it is the operator's call to give the modes a meaning in the turn or to take

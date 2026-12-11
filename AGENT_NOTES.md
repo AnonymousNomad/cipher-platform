@@ -566,6 +566,25 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - **The gap it leaves:** the composer's TALK / PLAN / BUILD buttons now move a highlight and nothing else. They
   are a control that cannot change anything. **That is the operator's call** — give the modes a meaning in the
   turn, or take the control off the face. The agent did not invent a meaning.
+## The always-on wake listener — measured 2026-12-11
+
+- **LIVE now arms a real listener.** `src/voice/wake-listener.mjs` captures short windows, runs the local
+  keyword spotter on each one and hands a detection to the turn. It LISTENS; it does not think: nothing in it
+  transcribes, calls a model or touches the network.
+- **The gates are not optional.** It runs only while the operator has LIVE on, it suspends while Cipher is
+  SPEAKING (`wake_suspended_for_tts`), a detection runs ONE turn, and every window is deleted after use.
+- **Measured:** HEY_CIPHER detected; STT 2,322 ms; THINK 11,138 ms (governed); TTS 1,677 ms (piper-neural); the
+  answer “The capital of Portugal is Lisbon.” spoken; ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both
+  instruments, control detected). The audio source in that run was a FILE through the measurement seam; the real
+  microphone was measured separately — 3 windows captured, 0 false detections.
+- **Still unmeasured:** a human voice waking it on this machine, and hot-word accuracy for human speech.
+- **The loop must yield to the event loop.** It once awaited resolved promises only, and starved every timer
+  in the daemon — which would have hung the daemon's own HTTP server.
+- **Near silence is not speech.** MEASURED: three seconds of silence transcribes as the confident word “you”
+  (rms −90.3 dB) while speech sits at −17.3 dB. The audio is measured first and a near-silent window is
+  refused with `NO_SPEECH_IN_AUDIO`.
+- **The card tells the truth:** CAPTURE reads `WAKE DETECTOR LISTENING` while the loop runs, and the note says
+  the microphone is open for the wake detector only.
 ## Browser-instrument teardown — the lesson (2026-12-11)
 
 - `edge.kill()` kills only the PARENT Edge process. Its children survive and keep the debug port.

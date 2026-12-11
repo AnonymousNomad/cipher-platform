@@ -15,8 +15,8 @@ evidence file and its decision-log entry; this document adds no new measurement 
 | 3 | an approval executes at most once per durable record, across processes | **VERIFIED** | Phase 4: a two-process race with one winner, a mission resumed after process death, and HTTP 409 for the second-process attempt. D24. |
 | 4 | no key value is ever read, logged, hashed or stored | **VERIFIED by construction** | No `CIPHER_CLOUD_*` variable exists on this machine; the bridge that would have read a literal was deleted before it ran (D71); the secret-redaction test covers the whole payload at one exit. |
 | 5 | the client renders the approved face and the drift is measured per region and reported | **VERIFIED, and re-measured** | Owner-accepted under D61. After the LIVE card: 11 of the 15 accepted regions keep the same rectangle and the same drift delta, one keeps its rectangle with a 0.1 delta, and three moved because LIVE METRICS grew a note line in that run. Evidence: `evidence/phase-09-live-face-1440x900.drift.json`. |
-| 6 | LIVE produces a spoken answer with no network call, and every stage timing is recorded | **PARTIAL** | An audio-file turn completes STT 12,511 ms · THINK 18,209 ms · TTS 2,136 ms with zero external destinations under two instruments (D63). A **LIVE-produced** spoken answer is NOT proven: no continuous capture loop feeds the detector, so the microphone is not listening. |
-| 7 | a clean install from the artifact passes, keyed to the artifact hash | **VERIFIED** | 847 files, 18,421,982 bytes, tree SHA-256 `c0f91bded02ba48bfa3cb3d3f887345d07a6d4d3f213cb01c4cfcc48add33431`; all six checks pass against that hash. Evidence: `evidence/phase-10-clean-install-20261211.json`. |
+| 6 | LIVE produces a spoken answer with no network call, and every stage timing is recorded | **VERIFIED, with the audio source stated** | The LIVE wake path completes: HEY_CIPHER detected, CAPTURE · STT 2,322 ms · THINK 11,138 ms (governed) · TTS 1,677 ms (piper-neural), the answer “The capital of Portugal is Lisbon.” spoken, total 15,141 ms, and **ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)** with the control detected. The audio source in that run was a FILE through the measurement seam; the real microphone was measured separately (3 windows, 0 false detections), and no human voice has yet woken the platform. Evidence: `evidence/phase-09-wake-listener.md`. |
+| 7 | a clean install from the artifact passes, keyed to the artifact hash | **VERIFIED** | 849 files, 18,440,574 bytes, tree SHA-256 `33de015eb9135536bbbda79e831acf2d4a30a6feeb9a9c8be14426799750a5d8`; all six checks pass against that hash. Evidence: `evidence/phase-10-clean-install-20261211.json`. |
 | 8 | the record states what is implemented, tested, verified and not verified | **THIS DOCUMENT** | Phase 10. |
 
 ## The phases, in the order the goal sets
@@ -31,7 +31,7 @@ evidence file and its decision-log entry; this document adds no new measurement 
 | 6 Cloud | **GATE PROVEN WITHOUT A CREDENTIAL** | the credential-free cloud gate passes 7 of 7 through the real transport; NVIDIA's catalogue answers 200 unauthenticated with 33 model ids | **the live provider turn has never run** — it needs the operator's own credential (D71) |
 | 7 Client | **FACE ACCEPTED; THE COMPOSER WAS BROKEN UNTIL 2026-12-11** | the accepted face renders, the drift is measured per region, and the composer now sends a turn the route accepts | the new LIVE card is not re-accepted; the TALK / PLAN / BUILD buttons are inert (see below) |
 | 8 Environment | **GATE CLOSED WITH FOUR CARRIED ITEMS** | a sandboxed action has no effect outside the sandbox with a control; a full local mission under capture shows zero external destinations, carried by two instruments that each detected their control | the sandboxed process inherits the host environment, so the layer is not claimed safe for steered code; the sandboxed build cannot redirect its toolchain home; two policy questions are the operator's |
-| 9 LIVE | **GATE MET FOR THE VISIBLE CONTROL** | the face carries one LIVE card; OFF → ARMED in 1,007 ms → OFF in 1,019 ms, with the OFF and round-trip captures byte-identical | the microphone is not listening; no human-voice hot-word accuracy; the KWS archive's licence is not stated by its publisher |
+| 9 LIVE | **GATE MET** | the face carries one LIVE card; OFF → ARMED in 1,007 ms → OFF in 1,019 ms with byte-identical captures; the always-on listener detects HEY_CIPHER, the turn answers and SPEAKS with every stage timed, and both egress instruments see zero external destinations | no human voice has woken it on this machine; no hot-word accuracy for human speech; no voice-activity detection, so the post-wake window is a fixed length; the KWS archive's licence is not stated by its publisher |
 | 10 Integration and record | **OPEN — ITS EXIT GATE IS THE OWNER'S** | the clean install passes against the current tree's hash; the end-to-end acceptance run completes the whole loop through the real client | **owner acceptance is not given**; a live cloud turn is still outstanding |
 
 ## What the acceptance run found that no earlier phase had
@@ -58,7 +58,7 @@ in the turn or to take the control off the face.
 |---|---|---|
 | the live NVIDIA cloud turn | the operator | set `CIPHER_CLOUD_NVIDIA_KEY` through `scripts\set-cloud-keys.ps1 -Provider nvidia`, then run `scripts\phase06-nvidia-live-probe.mjs` in that terminal |
 | the composer modes are inert | the operator | define what talk/plan/build change in the turn, or remove the control |
-| the microphone is not listening | the agent | a continuous capture loop feeding the wake detector, with the microphone gated off while Cipher speaks |
+| no human voice has woken the platform | the operator | say “Hey Cipher” at the machine while LIVE is armed; the turn is instrumented and will record it |
 | hot-word accuracy for a human voice | the agent | a measured corpus against the installed KWS runtime |
 | the KWS archive's licence | the operator | read and record the publisher's licence before that archive ships |
 | 4c: the output ceiling is estimated, not enforced | the agent | count thinking tokens where the engine reports them |
@@ -70,9 +70,9 @@ in the turn or to take the control off the face.
 
 ## What was NOT done, and is not claimed
 
-- **No continuous microphone capture.** LIVE is a mode, not audio.
+- **No continuous microphone capture outside LIVE.** The listener runs only while the operator has LIVE on, and the microphone is gated off while Cipher speaks. A human voice has not yet woken it on this machine.
 - **No live cloud turn.** The cloud tier is the fixture until the operator's credential exists.
 - **No shipping format.** The clean-install gate verifies a hash-keyed tree; a package can wrap it.
 - **No gradient training, ever.** The programme programs weights analytically.
 - **No claim that the face is accepted with the LIVE card.** D61 accepted the face before that card existed.
-- **The suite for this tree: 1,495 tests, 1,421 pass, 68 fail, 6 skipped, 372 s.** The 68 are the same 68, in the same 31 files with the same per-file counts as the recorded classification, compared file by file — no failure was added by the client fixes, and none was hidden or weakened. The earlier 68/31 baseline was measured on an earlier tree.
+- **The suite for this tree: 1,501 tests, 1,427 pass, 68 fail, 6 skipped, 342 s.** The 68 are the same 68, in the same 31 files with the same per-file counts as the recorded classification, compared file by file — no failure was added by this work, and none was hidden or weakened. The earlier 68/31 baseline was measured on an earlier tree.

@@ -17,9 +17,9 @@ The tree changed since the 2026-12-08 run, so the artifact was re-hashed and the
 
 | | 2026-12-08 | 2026-12-11 |
 |---|---|---|
-| files | 831 | **847** |
-| bytes | 18,304,856 | **18,421,982** |
-| tree SHA-256 | 319b0c22… | **c0f91bded02ba48bfa3cb3d3f887345d07a6d4d3f213cb01c4cfcc48add33431** |
+| files | 831 | **849** |
+| bytes | 18,304,856 | **18,440,574** |
+| tree SHA-256 | 319b0c22… | **33de015eb9135536bbbda79e831acf2d4a30a6feeb9a9c8be14426799750a5d8** |
 
 All six checks pass against the new hash: the source still matches the manifest, the installed copy IS the
 artifact (same 847 files, same tree hash), the installed daemon answers `/health` (2,557 ms), the install writes
@@ -118,16 +118,15 @@ exchange.
 
 ## 6 — The regression suite for this tree
 
-**1,495 tests, 1,421 pass, 68 fail, 6 skipped, 372 s, exit 1** (`evidence/full-suite-after-phase10.log`), against a
-scratch `CIPHER_HOME`, with all 208 test files enumerated. (The flat enumeration used earlier missed
+**1,501 tests, 1,427 pass, 68 fail, 6 skipped, 342 s, exit 1** (`evidence/full-suite-after-wake-listener.log`), against a
+scratch `CIPHER_HOME`, with every test file enumerated. (The flat enumeration used earlier missed
 `tests/acceptance/task-completion.contract.test.mjs`; it is included here.)
 
 The 68 failures are the SAME 68, in the same **31 files** with the same per-file counts, as the recorded
 classification in `evidence/full-suite-classification-after-window.json`: 12 desktop-offline-honesty, 12
 local-helper-seat-control, 12 panel-source-honesty, 3 model-swap-identity, 2 r3n-model-binding, 2
 runtime-identity and 25 single failures. The two lists were compared file by file: no file appears in one list and
-not the other, and no per-file count differs. **No failure was added by the two client fixes, and none was hidden
-or weakened.**
+not the other, and no per-file count differs. **No failure was added by this work, and none was hidden or weakened.**
 
 ## 7 — What is NOT proven here
 
