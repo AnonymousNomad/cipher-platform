@@ -75,6 +75,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D68 | 2026-12-10 | The Delegation mode reviewer is the CLOUD tier: NVIDIA, AMD Token Lab and the MiniMax platform key, so the local cache is never evicted | owner | ACCEPTED |
 | D69 | 2026-12-10 | The credential bridge is by NAME: the operator points MiniMax Code config.yaml at the product CIPHER_CLOUD_* names and sets those variables once, so no key value ever crosses a product boundary | agent, on the owner instruction | PROPOSED — owner executes |
 | D70 | 2026-12-10 | DELEGATION MODE has four levels (OFF, ASK, HANDOFF, PARALLEL) with separate caps for depth, spend, time, egress and write scope; the model may REQUEST delegation and never authorise it | agent | PROPOSED — owner corrects |
+| D71 | 2026-12-11 | The cloud credential reaches the product by NAME only. A bridge that read the literal out of the MiniMax Code config was written, judged non-compliant and DELETED without being run; the live proof is the operator own one command in a terminal that holds the variable | agent | ACCEPTED — the bridge is removed and stays removed |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1102,6 +1103,25 @@ D3 is not two agents writing one directory. It is both sides working on the same
 base, each inside a declared write scope, meeting at a merge point where the LOCAL side applies the cloud
 patch under the write path and the approval gate, and the local side is the author of the merged result.
 
+
+
+## D71 — the credential reaches the product by name, and the bridge that did not is gone (ACCEPTED)
+
+**What was decided.** The cloud credential reaches the product only as the NAME CIPHER_CLOUD_NVIDIA_KEY in
+the process environment, exactly as the cloud contract says. The live NVIDIA proof is the operator own one
+command in a terminal that already holds the variable: scripts/set-cloud-keys.ps1 -Provider nvidia, then
+node scripts/phase06-nvidia-live-probe.mjs.
+
+**The evidence that forced it.** A bridge was written to read the apiKey literal from the MiniMax Code
+config and inject it into a child process. It was reviewed, judged non-compliant with the goal law, and
+DELETED before it was ever run. The measurement that settles the workflow: a USER-scope variable set after
+this agent started is NOT inherited by a later process, so the sanctioned path cannot reach a probe this
+agent launches. And the probe FAILS CLOSED without the variable: CREDENTIAL_NOT_IN_ENVIRONMENT, exit 2,
+verified.
+
+**What this decision does not claim.** It does not claim a live NVIDIA mission has run: it has not. The
+credential has never been in this agent reach, by design. It does not claim the AMD and MiniMax slots are
+anything but OFF and waiting for the operator own keys.
 **What this decision does not claim.** It does not claim D3 is buildable today: the cross-process,
 cross-delegate claim on one path has NOT been measured, and the whole level depends on it. It does not claim
 a live cloud delegate exists: the route is a fixture and no credential path is configured.
