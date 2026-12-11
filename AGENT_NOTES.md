@@ -574,7 +574,10 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - **The defect it exposed:** the engine's own count for that prompt was **3,696 tokens** — it FIT — while the
   platform estimated 6,082, which is 1.65× the truth and above the rot threshold. **The checkpoint, the rot
   state and the compaction trigger all read a character-based estimate that can be nearly half again wrong.**
-  Owner: the agent; the fix is to count the prompt with the engine's own (GGUF-embedded) tokenizer.
+  Owner: the agent. **No measured token-count path has been found yet**: the engine's own count arrives AFTER
+  the call and the trigger runs BEFORE it, and a probe of the engine's routes proved nothing because it was
+  aimed at the wrong base. The available smaller path is to calibrate the estimate against the previous turn's
+  measured count, which the platform already holds.
 - **Still unmeasured:** the ARCHIVING half — a live turn that really produces a large tool output. A chat turn
   has none, so the compaction ran and correctly archived nothing (`compaction_archived: 0`).
 ## The always-on wake listener — measured 2026-12-11

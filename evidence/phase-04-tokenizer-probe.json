@@ -1,0 +1,65 @@
+{
+  "schema": "cipher-phase04-tokenizer-probe/1",
+  "at": "2026-12-11T21:38:41.499Z",
+  "daemon_port": 8769,
+  "engine_port": 8796,
+  "probes": {
+    "/v1/system": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
+    },
+    "/v1/models": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
+    },
+    "/v1/memory": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
+    },
+    "/v1/sessions": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
+    },
+    "/tokenize": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
+    },
+    "/v1/tokenize": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
+    },
+    "/count_tokens": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
+    },
+    "/v1/count_tokens": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
+    },
+    "/detokenize": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
+    },
+    "/v1/apply-template": {
+      "status": 404,
+      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
+    }
+  },
+  "engine": {
+    "phase": "READY",
+    "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+  },
+  "engine_ready": true,
+  "engine_wait_ms": 688095,
+  "engine_token_present": true,
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false
+  },
+  "covert_engine_processes": "INFO: No tasks are running which match the specified criteria.",
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (0ba720a3-6c4a-464f-9af9-dd7b4153ee89)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-tokenizer-probe-IdsAlI\n  url      : http://127.0.0.1:8769/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (182 ready)\n",
+  "verdict": "VOID: every probed route, including the platform own known routes, answered 404 no such route, so the probe was aimed at the wrong base and says NOTHING about whether a tokenize route exists",
+  "engine_endpoint_recorded": false,
+  "next_step": "capture supervisor.endpoint from /api/engine and probe that base; call the engine through the platform own client to prove the base answers first"
+}

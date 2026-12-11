@@ -39,8 +39,21 @@ measured again at 1.65× on a real turn. It matters because the compaction trigg
 state all read that estimate: **the platform acts on a number that can be wrong by nearly half again.** The turn
 survived it here, but the trigger cannot be trusted as a measurement, only as a policy.
 
-**Owner: the agent. The smallest change that clears it:** count the prompt with the engine's own tokenizer
-instead of dividing characters by three, so the checkpoint and the rot state read a measured number.
+**Owner: the agent. The smallest change that clears it:** give the platform a MEASURED prompt count, so the
+checkpoint and the rot state stop reading a character division. **That path is NOT YET FOUND.**
+
+**What was checked, and what it proves.** The engine embeds a GGUF tokenizer and reports
+`usage.prompt_tokens` after a call - but that count arrives AFTER the call, and the checkpoint and the
+compaction trigger run BEFORE it, so it cannot serve them. A probe of the engine's HTTP surface was
+attempted and **proved nothing**: every route it tried, including the platform's own known routes, answered
+404 `no such route`, which means the probe was aimed at the wrong base, not that a tokenizer route is absent.
+The honest position is **"no measured token-count path found yet"** - not "the prompt can be counted".
+The named next step: capture `supervisor.endpoint` from `/api/engine` and probe that base, and call the
+engine through the platform's own client to prove the base answers before probing.
+
+**A second, available path:** the platform already holds the engine's own count for the PREVIOUS turn
+(`lastEngine.usage.prompt_tokens`) and uses it for the first turn of a conversation. Calibrating the estimate
+against that measured count is a smaller change than a new route, and it is available today.
 
 ## The other limit
 

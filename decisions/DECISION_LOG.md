@@ -1264,9 +1264,13 @@ not claim that the prefix was unchanged in a live turn — the adapter proves th
 did not measure it. And it does not claim the estimator is a measurement: everything above it acts on a number
 that can be nearly half again wrong.
 
-**The smallest change that clears the defect:** count the prompt with the engine's own tokenizer (the GGUF
-tokenizer is embedded in the engine) instead of dividing characters by three, so the checkpoint and the rot
-state read a measured number.
+**The smallest change that clears the defect - and what is actually known.** The platform needs a MEASURED
+prompt count. The engine embeds a GGUF tokenizer and reports `usage.prompt_tokens` after a call, but that count
+arrives too late for a trigger that runs before the call, and a probe of the engine's HTTP surface proved
+nothing because it was aimed at a base where even the platform's own routes answered 404. So the honest
+position is **"no measured token-count path found yet"**, not "the prompt can be counted". The named next
+step is to capture `supervisor.endpoint` from `/api/engine` and probe that base. The available smaller path is
+to calibrate the estimate against the previous turn's measured count, which the platform already holds.
 **What this decision does not claim.** It does not claim a human voice has woken the platform on this machine —
 the file run proves the detector and the turn, the microphone run proves the capture and the absence of false
 positives, and the link between them needs a person. It does not claim hot-word accuracy for human speech. There

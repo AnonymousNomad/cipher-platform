@@ -62,7 +62,7 @@ in the turn or to take the control off the face.
 | hot-word accuracy for a human voice | the agent | a measured corpus against the installed KWS runtime |
 | the KWS archive's licence | the operator | read and record the publisher's licence before that archive ships |
 | 4c: the output ceiling is estimated, not enforced | the agent | count thinking tokens where the engine reports them |
-| the compaction trigger reads a character-based estimate, not a token count | the agent | count the prompt with the engine's own tokenizer (the GGUF tokenizer is embedded), so the checkpoint and the rot state read a measured number |
+| the compaction trigger reads a character-based estimate, not a token count | the agent | give the platform a measured prompt count: a token-count path that is **not yet found** (the engine's own count arrives after the call, and the trigger runs before it), or calibrate the estimate against the previous turn's measured count |
 | 4d: the delegation reviewer is unwired | the agent | wire the cloud reviewer to the reviewed turn points |
 | 4e: manual Compact does not reduce the model context | the agent | make the manual compact act on the resident's own context |
 | phase 8's environment inheritance leak | the agent | a method that replaces the child's environment block; two approaches failed identically |
