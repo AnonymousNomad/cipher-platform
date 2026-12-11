@@ -593,7 +593,10 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   answer “The capital of Portugal is Lisbon.” spoken; ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both
   instruments, control detected). The audio source in that run was a FILE through the measurement seam; the real
   microphone was measured separately — 3 windows captured, 0 false detections.
-- **Still unmeasured:** a human voice waking it on this machine, and hot-word accuracy for human speech.
+- **Still unmeasured:** a human voice waking it on this machine, and hot-word accuracy for human speech. Over a
+  SYNTHESISED corpus (18 utterances) the detector fired on **6 of 7** “Hey Cipher” utterances and on **0 of 10**
+  ordinary ones; the keyword list defines the wake as `HEY_CIPHER`, so a bare “Cipher” does not fire — a design
+  question, not a failure.
 - **The egress analyser attributes by PID alone.** The listener's children are spawned and reaped per window, so a
   recycled pid can take an unrelated connection with it: one microphone run showed exactly that (the attribution
   was to the short-lived `sherpa-onnx-keyword-spotter.exe`, which the socket sampler never saw). The engine's own

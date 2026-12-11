@@ -1,0 +1,217 @@
+{
+  "schema": "cipher-phase09-wake-accuracy/1",
+  "at": "2026-12-11T23:06:55.458Z",
+  "corpus": "SYNTHESISED speech from the product own voice; NOT human speech",
+  "results": [
+    {
+      "kind": "wake",
+      "text": "Hey Cipher, what is the capital of Portugal?",
+      "bytes": 144032,
+      "ms": 2385,
+      "detected": true,
+      "keyword": "HEY_CIPHER",
+      "detections": [
+        {
+          "keyword": "HEY_CIPHER",
+          "start_s": null,
+          "end_s": null
+        }
+      ]
+    },
+    {
+      "kind": "wake",
+      "text": "Hey Cipher, how much free memory is left?",
+      "bytes": 148640,
+      "ms": 2036,
+      "detected": false,
+      "keyword": null,
+      "detections": []
+    },
+    {
+      "kind": "wake",
+      "text": "Hey Cipher, open the local notes.",
+      "bytes": 122528,
+      "ms": 2074,
+      "detected": true,
+      "keyword": "HEY_CIPHER",
+      "detections": [
+        {
+          "keyword": "HEY_CIPHER",
+          "start_s": null,
+          "end_s": null
+        }
+      ]
+    },
+    {
+      "kind": "wake",
+      "text": "Hey Cipher, tell me the time.",
+      "bytes": 107680,
+      "ms": 2245,
+      "detected": true,
+      "keyword": "HEY_CIPHER",
+      "detections": [
+        {
+          "keyword": "HEY_CIPHER",
+          "start_s": null,
+          "end_s": null
+        }
+      ]
+    },
+    {
+      "kind": "wake",
+      "text": "Hey Cipher, read the mission file.",
+      "bytes": 123040,
+      "ms": 2183,
+      "detected": true,
+      "keyword": "HEY_CIPHER",
+      "detections": [
+        {
+          "keyword": "HEY_CIPHER",
+          "start_s": null,
+          "end_s": null
+        }
+      ]
+    },
+    {
+      "kind": "wake",
+      "text": "Cipher, what is the capital of Portugal?",
+      "bytes": 132768,
+      "ms": 2337,
+      "detected": false,
+      "keyword": null,
+      "detections": []
+    },
+    {
+      "kind": "wake",
+      "text": "Hey Cipher, summarise the repository.",
+      "bytes": 136864,
+      "ms": 2393,
+      "detected": true,
+      "keyword": "HEY_CIPHER",
+      "detections": [
+        {
+          "keyword": "HEY_CIPHER",
+          "start_s": null,
+          "end_s": null
+        }
+      ]
+    },
+    {
+      "kind": "wake",
+      "text": "Hey Cipher, list the available tools.",
+      "bytes": 136864,
+      "ms": 2320,
+      "detected": true,
+      "keyword": "HEY_CIPHER",
+      "detections": [
+        {
+          "keyword": "HEY_CIPHER",
+          "start_s": null,
+          "end_s": null
+        }
+      ]
+    },
+    {
+      "kind": "ordinary",
+      "text": "The capital of Portugal is Lisbon.",
+      "bytes": 124576,
+      "ms": 2230,
+      "detected": false,
+      "keyword": null,
+      "detections": []
+    },
+    {
+      "kind": "ordinary",
+      "text": "Please close the window when you are finished.",
+      "bytes": 127136,
+      "ms": 2818,
+      "detected": false,
+      "keyword": null,
+      "detections": []
+    },
+    {
+      "kind": "ordinary",
+      "text": "I would like a cup of tea.",
+      "bytes": 96416,
+      "ms": 2230,
+      "detected": false,
+      "keyword": null,
+      "detections": []
+    },
+    {
+      "kind": "ordinary",
+      "text": "The train leaves at half past six in the morning.",
+      "bytes": 153248,
+      "ms": 2235,
+      "detected": false,
+      "keyword": null,
+      "detections": []
+    },
+    {
+      "kind": "ordinary",
+      "text": "Cipher is the name of this project.",
+      "bytes": 124576,
+      "ms": 2554,
+      "detected": false,
+      "keyword": null,
+      "detections": []
+    },
+    {
+      "kind": "ordinary",
+      "text": "The memory on that machine reads twelve gigabytes.",
+      "bytes": 164000,
+      "ms": 2233,
+      "detected": false,
+      "keyword": null,
+      "detections": []
+    },
+    {
+      "kind": "ordinary",
+      "text": "Could you open the file for me, please.",
+      "bytes": 124576,
+      "ms": 2216,
+      "detected": false,
+      "keyword": null,
+      "detections": []
+    },
+    {
+      "kind": "ordinary",
+      "text": "The engine is ready and the model is loaded.",
+      "bytes": 148128,
+      "ms": 2327,
+      "detected": false,
+      "keyword": null,
+      "detections": []
+    },
+    {
+      "kind": "ordinary",
+      "text": "Turn off the lights in the kitchen.",
+      "bytes": 106656,
+      "ms": 2277,
+      "detected": false,
+      "keyword": null,
+      "detections": []
+    },
+    {
+      "kind": "ordinary",
+      "text": "What is the weather like this afternoon?",
+      "bytes": 111776,
+      "ms": 2243,
+      "detected": false,
+      "keyword": null,
+      "detections": []
+    }
+  ],
+  "summary": {
+    "wake_utterances": 8,
+    "wake_detected": 6,
+    "wake_missed": 2,
+    "ordinary_utterances": 10,
+    "ordinary_fired": 0,
+    "ordinary_silent": 10
+  },
+  "not_proven": [
+    "accuracy on a HUMAN voice: the corpus is synthesised speech",
+    "accuracy across accents, noise and distance from the microphone"
+  ]
+}
