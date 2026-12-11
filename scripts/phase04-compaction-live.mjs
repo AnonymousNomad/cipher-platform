@@ -114,6 +114,25 @@ try {
   const turnBody = after.json?.result ?? after.json ?? null;
   record.steps.receipt = turnBody?.ceiling ?? null;
   record.steps.window = turnBody?.ceiling?.window ?? null;
+
+  // THE SECOND TURN IS THE MEASUREMENT. The first turn had no measured
+  // predecessor, so its estimate stands uncalibrated. The second turn follows
+  // the engine's own count of the first, so its estimate is calibrated - and a
+  // SHORT question is used on purpose: the true prompt still fits, so a false
+  // rot crossing is visible if the calibration does not hold.
+  const shortQuestion = 'And what is its population?';
+  const turn2 = await api('/api/chat', { method: 'POST', body: { message: shortQuestion } });
+  record.steps.second_turn_status = turn2.status;
+  const body2 = turn2.json?.result ?? turn2.json ?? null;
+  record.steps.second_reply = body2?.reply ?? null;
+  record.steps.second_usage = body2?.engine?.usage ?? null;
+  const after2 = await api('/api/turn');
+  const turnBody2 = after2.json?.result ?? after2.json ?? null;
+  record.steps.second_window = turnBody2?.ceiling?.window ?? null;
+  record.steps.second_prompt_estimate = turnBody2?.ceiling?.window?.prompt_estimate ?? null;
+  try {
+    record.steps.calibration_file = JSON.parse(fs.readFileSync(path.join(home, 'state', 'prompt-estimate.json'), 'utf8'));
+  } catch { record.steps.calibration_file = null; }
 } catch (error) {
   failure = String(error && error.message ? error.message : error);
   record.error = failure;
