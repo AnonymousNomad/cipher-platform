@@ -2,31 +2,30 @@ param(
   [Parameter(Mandatory = $true)][string]$PidsFile,
   [Parameter(Mandatory = $true)][string]$StopFile,
   [Parameter(Mandatory = $true)][string]$OutFile,
-  [int]$IntervalMs = 200
+  [int]$IntervalMs = 100
 )
 $ErrorActionPreference = 'Continue'
+
 # THE SECOND INSTRUMENT FOR THE EGRESS PROOF.
 #
-# The ETW capture records a connection that performs a route or source-address
-# lookup inside the window. It cannot see a connection that already existed, or
-# a socket that is reused. This sampler reads the socket table for the watched
-# process ids on every pass and records what exists, so a pre-existing external
-# connection would be seen.
-#
-# It re-reads $PidsFile on every pass, so a control spawned after it starts is
-# picked up on the next pass. It stops when $StopFile exists.
-
+# Every pass records its timestamp and COMPLETE watched-pid set, even when no
+# watched process owns a connection. This is the coverage evidence: a child in
+# a final list was not necessarily watched while it was alive. Connection rows
+# are a separate record type so watch passes cannot be mistaken for sockets.
 $samples = New-Object System.Collections.ArrayList
 while (-not (Test-Path -LiteralPath $StopFile)) {
   $watched = @()
   try {
-    $watched = @(Get-Content -LiteralPath $PidsFile -ErrorAction SilentlyContinue | Where-Object { $_.Trim() } | ForEach-Object { [int]$_.Trim() })
+    $watched = @(Get-Content -LiteralPath $PidsFile -ErrorAction SilentlyContinue | Where-Object { $_.Trim() } | ForEach-Object { [int]$_.Trim() } | Sort-Object -Unique)
   } catch { $watched = @() }
+  $at = (Get-Date).ToUniversalTime().ToString('o')
+  [void]$samples.Add([ordered]@{ type = 'watch'; at = $at; watched_pids = @($watched) })
   if ($watched.Count -gt 0) {
     $conns = @(Get-NetTCPConnection -ErrorAction SilentlyContinue | Where-Object { $watched -contains $_.OwningProcess })
     foreach ($c in $conns) {
       [void]$samples.Add([ordered]@{
-        at = (Get-Date).ToUniversalTime().ToString('o')
+        type = 'connection'
+        at = $at
         pid = [int]$c.OwningProcess
         state = [string]$c.State
         local_address = [string]$c.LocalAddress

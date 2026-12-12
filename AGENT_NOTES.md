@@ -597,10 +597,21 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   SYNTHESISED corpus (18 utterances) the detector fired on **6 of 7** “Hey Cipher” utterances and on **0 of 10**
   ordinary ones; the keyword list defines the wake as `HEY_CIPHER`, so a bare “Cipher” does not fire — a design
   question, not a failure.
-- **The egress analyser attributes by PID alone.** The listener's children are spawned and reaped per window, so a
-  recycled pid can take an unrelated connection with it: one microphone run showed exactly that (the attribution
-  was to the short-lived `sherpa-onnx-keyword-spotter.exe`, which the socket sampler never saw). The engine's own
-  ownership record already guards it — pid AND creation time. The analyser should do the same.
+- **The old egress verdict was a FALSE POSITIVE, corrected 2026-12-12.** It counted TCPIP 1370 ROUTE LOOKUPS
+  as destinations, treated ETW context pids as owners, and missed that all 50 TCPIP 1300 connection-table events
+  in the mic trace were a 0.052 ms start-of-trace dump whose owner is in the message's `PID = N` field. The
+  corrected analyser (`cipher-phase08-mission-egress/3`) attributes an owner only from the connection table or
+  from pointer AND both endpoints; route lookups stay separate and their process ids are CONTEXT, never proven
+  requesters. Re-analysis of the saved mic trace attributed 39 owners, detected both named controls and found
+  NO external connection owned by the tree. Pid 16152 was alive at the final snapshot; only its 1.42 s
+  network-event span is measured, NOT its lifetime. PowerShell `$PID` is read-only: using `$pid` as a function
+  parameter emptied the analyser's attribution table, now renamed and guarded against an empty clean zero.
+- **Live child coverage is now measured, not inferred.** The tree watcher publishes each child immediately and
+  records GONE; the socket sampler records every watched set with a timestamp. The fresh mic run covered **4/4**
+  KWS children over 54 watch passes; the spoken wake run covered **3/3** over 60. TCPIP 1033 supplies live TCP
+  owner pids and 1169 supplies owner-tagged UDP sends, with a named UDP control detected. Every external wake
+  TCP/UDP send resolved outside the tree, but one external route lookup remains with whisper-cli as CONTEXT.
+  **NO NETWORK CALL is NOT VERIFIED for the spoken turn; phase 9 stays open on that evidence.**
 - **The loop must yield to the event loop.** It once awaited resolved promises only, and starved every timer
   in the daemon — which would have hung the daemon's own HTTP server.
 - **Near silence is not speech.** MEASURED: three seconds of silence transcribes as the confident word “you”

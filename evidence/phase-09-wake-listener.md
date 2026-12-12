@@ -1,14 +1,18 @@
 # Phase 9 — the always-on wake listener, and a LIVE turn that speaks
 
-**Date:** 2026-12-11 · **Status: IMPLEMENTED, TESTED and MEASURED. The wake word is detected, the turn
-answers, the answer is spoken, every stage is timed, and both egress instruments saw no external
-destination.** The microphone is opened only while the operator has LIVE on.
+**Date:** 2026-12-11, corrected 2026-12-12 · **Status: IMPLEMENTED, TESTED and MEASURED. The wake word
+is detected, the turn answers, the answer is spoken and every stage is timed. The earlier clean-egress
+claim is SUPERSEDED: under the corrected owner/coverage instrument, no external TCP/UDP connection is
+owned by the tree, but an external route lookup remains with a tree pid only as ETW context, so
+NO NETWORK CALL is NOT VERIFIED.** The microphone is opened only while the operator has LIVE on.
 **Measured against the tree as it stands now** (the window-directory fix and the calibrated estimate are in it);
 the numbers below come from that run.
 **Measured against the tree as it stands now** (the window-directory fix and the calibrated estimate are in it).
 **Evidence:** this file · `evidence/phase-09-wake-listener-wake.json` (the wake run) ·
 `evidence/phase-09-wake-listener-mic.json` (the real-microphone control) ·
-`evidence/phase-09-wake-listener-wake-egress.json` (the egress analysis) ·
+`evidence/phase-09-wake-listener-wake-egress.json` (the original analysis) ·
+`evidence/phase-09-wake-listener-wake-egress-v3.json` (the corrected re-analysis) ·
+`evidence/phase-09-egress-attribution-correction.md` (the instrument correction and its limits) ·
 `evidence/phase-09-live-face-1440x900.png` (the face with the listener armed) ·
 `evidence/phase-09-silence-probe.json` (the silence measurement)
 **Product, uncommitted:** `E:\pc-manager\src\voice\wake-listener.mjs` (new) · `src\voice\live.mjs` ·
@@ -48,7 +52,7 @@ carries, and the microphone control below covers the other half.
 | the answer spoken | **“The capital of Portugal is Lisbon.”** |
 | the turn total | 15,199 ms |
 | the microphone | **not opened** (`microphone_opened: false`, because the source was a file) |
-| egress | **ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both instruments)**, control detected |
+| egress | **SUPERSEDED** — the 2026-12-12 schema-3 re-analysis below is the current receipt |
 
 ## The real-microphone control
 
@@ -61,21 +65,26 @@ With the file seam absent, the listener captured from the actual microphone:
 | detections on room noise | **0** — the detector is not a false-positive factory |
 | the capture reality while it ran | `WAKE_DETECTOR LISTENING`, `recording_phase: recording` |
 
-**One external destination, attributed to a recycled process id.** The ETW instrument recorded ONE external
-destination in the daemon's tree: `2606:b740:1:20::102`, which is NOT one of this machine's own addresses
-(they are `2607:fb90::` and `fdfe::`), so it is genuinely outside. The socket sampler saw NO external
-destination in the tree. **Who carried it:** the attribution is to pid 16152, which the tree names
-`sherpa-onnx-keyword-spotter.exe` — the short-lived child the listener spawns to check each window, and which
-exits immediately afterwards. **The socket sampler never saw that pid at all**, which is what a process that
-lives for a fraction of a second looks like.
+**CORRECTED 2026-12-12 — the 'one external destination' claim is withdrawn.** Re-reading the saved ETL
+shows that `2606:b740:1:20::102` came from TCPIP event **1370**, a ROUTE LOOKUP whose message is
+`IppFindNextHopAtDpcHelper`. A route lookup is not a connection, and its process id is ETW CONTEXT, not a
+proven requester. The old analyser counted it as a destination.
 
-**The explanation, and its limit.** The ETW instrument attributes by PID ALONE, and the listener's children are
-spawned and reaped per window, so a recycled PID can take an unrelated connection with it. The platform's OWN
-engine ownership record already guards exactly this case — it verifies the pid AND the process creation time
-before it treats a process as its own. The egress analyser does not. **So the connection is most probably
-unrelated, but that is not proven**, and it did not reproduce: the earlier microphone run and both wake runs saw
-none under either instrument. It is carried with the agent as owner, and the named fix is to attribute by pid
-AND creation time, the way the engine's ownership record already does.
+The re-analysis found two further instrument defects: all **50** TCPIP 1300 connection-table events occurred
+within **0.052 ms** at trace start and carry the owner in the message's `PID = N` field, not in the ETW process
+id; and live TCPIP 1332 send events require pointer **and both endpoints** to resolve an owner, because a kernel
+pointer can be reused. The two external send events for which pid 16152 was the context resolve to a socket
+owned by pid **14396**, outside the daemon tree.
+
+With the corrected analyser (`cipher-phase08-mission-egress/3`), **39** process owners were attributed and BOTH
+named controls were detected. No external connection was owned by the daemon tree. The remaining signal is an
+external route lookup observed with a tree pid in context, which is neither a connection nor proof that the
+tree requested the route.
+
+Pid 16152 is named `sherpa-onnx-keyword-spotter.exe` in the final process table, so it was alive at the end
+snapshot. Its network-stack events span **1.42 s**; its process lifetime is **NOT MEASURED**. The earlier
+'short-lived child' explanation is withdrawn. The fresh run uses a tree watcher and records creation times,
+survival and every observed child so the socket sampler watches the per-window detectors too.
 **What that control does NOT prove:** no human voice has woken the platform on this machine. The file run
 proves the detector and the turn; the microphone run proves the capture and the absence of false positives.
 The link between them — a person saying “Hey Cipher” into the microphone — is still unmeasured, and it needs
