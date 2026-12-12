@@ -1,0 +1,450 @@
+{
+  "schema": "cipher-phase04-manual-compact-live/1",
+  "at": "2026-12-12T09:58:33.194Z",
+  "message": "Continue the cipher project in one short sentence.",
+  "resident_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+  "steps": {
+    "control_home": {
+      "durable_before": "81406590a4c66161194caa16837d6f3b95bcfd0dc1eed49171d385237e8e72ee",
+      "certification_bytes": 2837
+    },
+    "compacted_home": {
+      "durable_before": "81406590a4c66161194caa16837d6f3b95bcfd0dc1eed49171d385237e8e72ee",
+      "certification_bytes": 2837,
+      "durable_after_compact": "81406590a4c66161194caa16837d6f3b95bcfd0dc1eed49171d385237e8e72ee",
+      "durable_unchanged": true
+    },
+    "compact_process": {
+      "status": 0,
+      "stderr": "",
+      "result": {
+        "ok": true,
+        "reason": null,
+        "checkpoint": {
+          "id": "ckpt-main-1",
+          "at": "2026-12-12T09:58:33.475Z",
+          "transcript_sha256": "22a5d0835059bd0453b0598c571e59b2acc12dfb1193bc7d3354aa3b132ea74b",
+          "archived": 0,
+          "archived_bytes": 0,
+          "conversation_archived": 1,
+          "conversation_archived_bytes": 1400,
+          "compacted_through_source_id": "turn-3"
+        },
+        "prefix_unchanged": true,
+        "archived": [],
+        "schema": "cipher-harness-compaction/1",
+        "conversation_archived": [
+          {
+            "id": "ckpt-main-1",
+            "path": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-live-compacted-uC5MNh\\state\\compaction\\chat\\ckpt-main-1.json",
+            "home_relative": "state/compaction/chat/ckpt-main-1.json",
+            "bytes": 1400,
+            "rounds": 4,
+            "source_ids": [
+              "turn-0",
+              "turn-1",
+              "turn-2",
+              "turn-3"
+            ]
+          }
+        ],
+        "conversation_archived_count": 1,
+        "conversation_archived_bytes": 1400
+      }
+    },
+    "archive": {
+      "path": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-live-compacted-uC5MNh\\state\\compaction\\chat\\ckpt-main-1.json",
+      "value": {
+        "schema": "cipher-conversation-archive/1",
+        "session_id": "main",
+        "checkpoint": "ckpt-main-1",
+        "archived_at": "2026-12-12T09:58:33.475Z",
+        "rounds": [
+          {
+            "source_id": "turn-0",
+            "items": [
+              {
+                "id": "turn-0-user",
+                "source_id": "turn-0",
+                "kind": "user",
+                "text": "cipher project question 0 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-",
+                "at": "2026-12-12T08:00:00.000Z",
+                "durable": true,
+                "archived": false
+              },
+              {
+                "id": "turn-0-assistant",
+                "source_id": "turn-0",
+                "kind": "assistant",
+                "text": "cipher project answer 0 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-",
+                "at": "2026-12-12T08:00:00.000Z",
+                "durable": true,
+                "archived": false
+              }
+            ]
+          },
+          {
+            "source_id": "turn-1",
+            "items": [
+              {
+                "id": "turn-1-user",
+                "source_id": "turn-1",
+                "kind": "user",
+                "text": "cipher project question 1 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-",
+                "at": "2026-12-12T08:00:01.000Z",
+                "durable": true,
+                "archived": false
+              },
+              {
+                "id": "turn-1-assistant",
+                "source_id": "turn-1",
+                "kind": "assistant",
+                "text": "cipher project answer 1 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-",
+                "at": "2026-12-12T08:00:01.000Z",
+                "durable": true,
+                "archived": false
+              }
+            ]
+          },
+          {
+            "source_id": "turn-2",
+            "items": [
+              {
+                "id": "turn-2-user",
+                "source_id": "turn-2",
+                "kind": "user",
+                "text": "cipher project question 2 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-",
+                "at": "2026-12-12T08:00:02.000Z",
+                "durable": true,
+                "archived": false
+              },
+              {
+                "id": "turn-2-assistant",
+                "source_id": "turn-2",
+                "kind": "assistant",
+                "text": "cipher project answer 2 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-",
+                "at": "2026-12-12T08:00:02.000Z",
+                "durable": true,
+                "archived": false
+              }
+            ]
+          },
+          {
+            "source_id": "turn-3",
+            "items": [
+              {
+                "id": "turn-3-user",
+                "source_id": "turn-3",
+                "kind": "user",
+                "text": "cipher project question 3 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-",
+                "at": "2026-12-12T08:00:03.000Z",
+                "durable": true,
+                "archived": false
+              },
+              {
+                "id": "turn-3-assistant",
+                "source_id": "turn-3",
+                "kind": "assistant",
+                "text": "cipher project answer 3 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-",
+                "at": "2026-12-12T08:00:03.000Z",
+                "durable": true,
+                "archived": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "control": {
+      "port": 8764,
+      "engine_port": 8784,
+      "daemon_pid": 8888,
+      "csrf_present": false,
+      "engine": {
+        "ready": true,
+        "matches_roster": true,
+        "ctx": "8192",
+        "phase": "READY"
+      },
+      "engine_wait_ms": 64716,
+      "affordances_before": {
+        "schema": "cipher-harness-conversation-affordance/1",
+        "session_id": "main",
+        "live": false,
+        "queued": 0,
+        "steers_pending": 0,
+        "items": 12,
+        "transcript_sha256": "22a5d0835059bd0453b0598c571e59b2acc12dfb1193bc7d3354aa3b132ea74b",
+        "checkpoint": null,
+        "receipts": [],
+        "side_chats": [],
+        "forks": [],
+        "delivery_modes": [
+          "steer",
+          "queued"
+        ],
+        "default_mode_when_idle": "immediate"
+      },
+      "chat": {
+        "status": 200,
+        "reply": "I need more context or a specific task to continue the \"cipher project\"; could you clarify which project you mean?",
+        "state": "observant",
+        "failure": null,
+        "usage": {
+          "completion_tokens": 23,
+          "prompt_tokens": 4277,
+          "total_tokens": 4300
+        }
+      },
+      "turn_receipt": {
+        "outcome": "ok",
+        "reason": null,
+        "window": {
+          "maximum_tokens": 8192,
+          "default_tokens": 6144,
+          "rot_threshold_tokens": 4915,
+          "output_reserve_tokens": 1536,
+          "usable_tokens": 4608,
+          "checkpoint_at_tokens": 4377,
+          "estimated_prompt_tokens": 5947,
+          "prompt_estimate": {
+            "raw": 5947,
+            "tokens": 5947,
+            "factor": null,
+            "source": "character estimate; no measured turn yet"
+          },
+          "compaction_ran": false,
+          "compaction_archived": 0,
+          "rot_reached": true,
+          "trimmed_items": 6,
+          "trimmed_kinds": [
+            "largest_block_dropped",
+            "largest_block_dropped",
+            "largest_block_dropped",
+            "largest_block_dropped",
+            "largest_block_dropped",
+            "largest_block_dropped"
+          ]
+        }
+      },
+      "affordances_after": {
+        "schema": "cipher-harness-conversation-affordance/1",
+        "session_id": "main",
+        "live": false,
+        "queued": 0,
+        "steers_pending": 0,
+        "items": 14,
+        "transcript_sha256": "8d482de6589ec6fc7fedbbce86c8b92b4de5e7e034b6e2d122edcadba5decf63",
+        "checkpoint": null,
+        "receipts": [
+          {
+            "kind": "DELIVERED",
+            "delivery": "immediate",
+            "id": "msg-13"
+          },
+          {
+            "kind": "TURN_CLOSED",
+            "outcome": "ok",
+            "queued_delivered": 0
+          }
+        ],
+        "side_chats": [],
+        "forks": [],
+        "delivery_modes": [
+          "steer",
+          "queued"
+        ],
+        "default_mode_when_idle": "immediate"
+      },
+      "stop_command_exit": 0,
+      "stop": {
+        "daemon_exited": true,
+        "daemon_port_open": false,
+        "engine_port_open": false,
+        "owned_processes_before_final_kill": {
+          "query_error": "ConvertTo-Json : The input object cannot be bound to any parameters for the command either because the command does \r\nnot take pipeline input or the input and its properties do not match any of the parameters that take pipeline input.\r\nAt line:1 char:221\r\n+ ... sId,Name) | ConvertTo-Json -Compress C:\\Users\\Grey_\\AppData\\Local\\Tem ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidArgument: (@{ProcessId=16604; Name=node.exe}:PSOb",
+          "processes": []
+        },
+        "owned_processes_after": {
+          "query_error": "ConvertTo-Json : The input object cannot be bound to any parameters for the command either because the command does \r\nnot take pipeline input or the input and its properties do not match any of the parameters that take pipeline input.\r\nAt line:1 char:221\r\n+ ... sId,Name) | ConvertTo-Json -Compress C:\\Users\\Grey_\\AppData\\Local\\Tem ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidArgument: (@{ProcessId=16604; Name=node.exe}:PSOb",
+          "processes": []
+        }
+      },
+      "daemon_log_tail": "Cipher online.\n  identity : Cipher (ffa1e72c-723f-4f62-bbaa-add8df403314)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-live-control-JS3gj5\n  url      : http://127.0.0.1:8764/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (185 ready)\n"
+    },
+    "compacted": {
+      "port": 8765,
+      "engine_port": 8785,
+      "daemon_pid": 5256,
+      "csrf_present": false,
+      "engine": {
+        "ready": true,
+        "matches_roster": true,
+        "ctx": "8192",
+        "phase": "READY"
+      },
+      "engine_wait_ms": 8308,
+      "affordances_before": {
+        "schema": "cipher-harness-conversation-affordance/1",
+        "session_id": "main",
+        "live": false,
+        "queued": 0,
+        "steers_pending": 0,
+        "items": 5,
+        "transcript_sha256": "b323149357665190f9e5ab6c1e91b02c544ae67ca4b1752a88723e0cf234307f",
+        "checkpoint": {
+          "id": "ckpt-main-1",
+          "at": "2026-12-12T09:58:33.475Z",
+          "transcript_sha256": "22a5d0835059bd0453b0598c571e59b2acc12dfb1193bc7d3354aa3b132ea74b",
+          "archived": 0,
+          "archived_bytes": 0,
+          "conversation_archived": 1,
+          "conversation_archived_bytes": 1400,
+          "compacted_through_source_id": "turn-3"
+        },
+        "receipts": [
+          {
+            "kind": "MANUAL_COMPACT",
+            "requested_by": "operator",
+            "checkpoint": "ckpt-main-1",
+            "archived": 0,
+            "conversation_archived": 1,
+            "conversation_archived_bytes": 1400
+          }
+        ],
+        "side_chats": [],
+        "forks": [],
+        "delivery_modes": [
+          "steer",
+          "queued"
+        ],
+        "default_mode_when_idle": "immediate"
+      },
+      "chat": {
+        "status": 200,
+        "reply": "I need more context or a specific task to continue the \"cipher project\"; could you clarify which project you mean?",
+        "state": "observant",
+        "failure": null,
+        "usage": {
+          "completion_tokens": 23,
+          "prompt_tokens": 4285,
+          "total_tokens": 4308
+        }
+      },
+      "turn_receipt": {
+        "outcome": "ok",
+        "reason": null,
+        "window": {
+          "maximum_tokens": 8192,
+          "default_tokens": 6144,
+          "rot_threshold_tokens": 4915,
+          "output_reserve_tokens": 1536,
+          "usable_tokens": 4608,
+          "checkpoint_at_tokens": 4377,
+          "estimated_prompt_tokens": 5950,
+          "prompt_estimate": {
+            "raw": 5950,
+            "tokens": 5950,
+            "factor": null,
+            "source": "character estimate; no measured turn yet"
+          },
+          "compaction_ran": false,
+          "compaction_archived": 0,
+          "rot_reached": true,
+          "trimmed_items": 6,
+          "trimmed_kinds": [
+            "largest_block_dropped",
+            "largest_block_dropped",
+            "largest_block_dropped",
+            "largest_block_dropped",
+            "largest_block_dropped",
+            "largest_block_dropped"
+          ]
+        }
+      },
+      "affordances_after": {
+        "schema": "cipher-harness-conversation-affordance/1",
+        "session_id": "main",
+        "live": false,
+        "queued": 0,
+        "steers_pending": 0,
+        "items": 7,
+        "transcript_sha256": "51404a2d02494c6bd894b6b635fa1f13e0a791211e94857a1ccfdcc09489af41",
+        "checkpoint": {
+          "id": "ckpt-main-1",
+          "at": "2026-12-12T09:58:33.475Z",
+          "transcript_sha256": "22a5d0835059bd0453b0598c571e59b2acc12dfb1193bc7d3354aa3b132ea74b",
+          "archived": 0,
+          "archived_bytes": 0,
+          "conversation_archived": 1,
+          "conversation_archived_bytes": 1400,
+          "compacted_through_source_id": "turn-3"
+        },
+        "receipts": [
+          {
+            "kind": "MANUAL_COMPACT",
+            "requested_by": "operator",
+            "checkpoint": "ckpt-main-1",
+            "archived": 0,
+            "conversation_archived": 1,
+            "conversation_archived_bytes": 1400
+          },
+          {
+            "kind": "DELIVERED",
+            "delivery": "immediate",
+            "id": "msg-6"
+          },
+          {
+            "kind": "TURN_CLOSED",
+            "outcome": "ok",
+            "queued_delivered": 0
+          }
+        ],
+        "side_chats": [],
+        "forks": [],
+        "delivery_modes": [
+          "steer",
+          "queued"
+        ],
+        "default_mode_when_idle": "immediate"
+      },
+      "stop_command_exit": 0,
+      "stop": {
+        "daemon_exited": true,
+        "daemon_port_open": false,
+        "engine_port_open": false,
+        "owned_processes_before_final_kill": {
+          "query_error": "ConvertTo-Json : The input object cannot be bound to any parameters for the command either because the command does \r\nnot take pipeline input or the input and its properties do not match any of the parameters that take pipeline input.\r\nAt line:1 char:221\r\n+ ... sId,Name) | ConvertTo-Json -Compress C:\\Users\\Grey_\\AppData\\Local\\Tem ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidArgument: (@{ProcessId=16604; Name=node.exe}:PSOb",
+          "processes": []
+        },
+        "owned_processes_after": {
+          "query_error": "ConvertTo-Json : The input object cannot be bound to any parameters for the command either because the command does \r\nnot take pipeline input or the input and its properties do not match any of the parameters that take pipeline input.\r\nAt line:1 char:221\r\n+ ... sId,Name) | ConvertTo-Json -Compress C:\\Users\\Grey_\\AppData\\Local\\Tem ...\r\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidArgument: (@{ProcessId=16604; Name=node.exe}:PSOb",
+          "processes": []
+        }
+      },
+      "daemon_log_tail": "Cipher online.\n  identity : Cipher (5decc5fb-ba1c-46bc-b960-e4edc32182b7)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-live-compacted-uC5MNh\n  url      : http://127.0.0.1:8765/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (185 ready)\n"
+    }
+  },
+  "checks": {
+    "compact_ok": true,
+    "one_archive": true,
+    "four_archived_rounds": true,
+    "durable_chat_unchanged": true,
+    "cursor_archived_through_turn_3": true,
+    "checkpoint_restored_in_fresh_daemon": true,
+    "compacted_projection_restored": true,
+    "control_answered": true,
+    "compacted_answered": true,
+    "engine_prompt_tokens_present": true,
+    "compacted_prompt_is_smaller": false,
+    "control_teardown_clean": true,
+    "compacted_teardown_clean": true
+  },
+  "measurements": {
+    "control_prompt_tokens": 4277,
+    "compacted_prompt_tokens": 4285,
+    "prompt_tokens_reduced_by": -8
+  },
+  "passed": false,
+  "finished_at": "2026-12-12T10:00:48.555Z"
+}

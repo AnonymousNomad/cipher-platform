@@ -659,11 +659,24 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 
 - Side chats and forks persist in `state/conversation-affordances.json` (bounded to 32 of each,
   sanitized, atomic write). The main durable chat log remains authoritative; a restored session is never
-  LIVE. Manual Compact checkpoints also persist. **Manual Compact still does not reduce model context.**
+  LIVE. Manual Compact checkpoints also persist; resident-context reduction is measured separately in D86.
 - Fresh-process contracts: side chat, fork and Compact checkpoint restore with no live turn; interrupted
   queue/steer items are dropped and recorded (`INTERRUPTED_STATE_DROPPED`), and a 100-item fork restores
   with identical count and digest. Affordance and session contracts pass **27/27** (D85). Full suite:
   **1,517/1,443/68**, no per-file failure-set delta. Final process inventory: 0 attributable processes.
+
+## Manual Compact resident-context reduction — measured 2026-12-12
+
+- One Compact archives older durable rounds into ONE lossless JSON file, preserves a control receipt and the
+  latest two rounds, and never rewrites the visible durable chat. Synchronization uses durable UUIDs and a
+  compacted-through cursor, not timestamps or positions. Retained long replies rehydrate from the durable log.
+- Both resident routes use the compacted history; the archive receipt survives relevance filtering. Focused
+  contracts pass **37/37**. Full suite: **1,527 tests / 1,453 pass / 68 fail / 6 skipped**, with ZERO added,
+  removed or cause-changed failures against the 1,517-test baseline (D86).
+- A real first-and-only-call comparison after fresh-daemon restoration measured **4,444 → 4,420 prompt tokens**
+  (24 fewer), with zero unrelated trimming and clean process teardown. The compacted reply contained a
+  tool-shaped JSON payload instead of a clean summary: **answer quality is NOT ACCEPTED**. This is a verified
+  context reduction, not whole-feature answer-quality acceptance. Evidence: `evidence/phase-04-manual-compact.md`.
 
 ## Adaptive utterance capture — measured 2026-12-12
 

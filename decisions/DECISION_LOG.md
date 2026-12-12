@@ -90,6 +90,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D83 | 2026-12-12 | Physical-microphone adaptive capture is measured separately from the file-seam turn: the Realtek device stopped on silence after 1.0010625 s under a 2 s cap, with no human speech | agent | MEASURED — all six probe checks pass; no ffmpeg process left; human-voice wake and the adaptive run's egress remain NOT VERIFIED |
 | D84 | 2026-12-12 | The wake-word model has a publisher-backed Apache-2.0 declaration; the runtime licence and section-4 obligations are read, but training-data and en.phone provenance still block redistribution or commercial packaging | agent | RESEARCHED — primary issue, ModelScope page and runtime licence opened; local package has no licence/notice/readme files |
 | D85 | 2026-12-12 | Side chats and forks are persisted in a sanitized atomic store and restored on module load; children restore before any interrupted-state persist, the main chat log stays authoritative and no live turn is resurrected. Interrupted queues and steers are dropped and recorded, forks restore without truncation, and Compact checkpoints persist; Compact still does not reduce model context | agent | MEASURED — 27/27 affordance contracts and full suite 1,517/1,443/68 with no failure-set delta; combined interrupted+children restore and 100-item fork proofs |
+| D86 | 2026-12-12 | Manual Compact writes one lossless archive behind a restart-safe control receipt, keeps two recent rounds, synchronizes by durable UUID/cursor rather than timestamp or position, and supplies both resident routes. A real restored first-and-only-call comparison measured 24 fewer prompt tokens; compacted answer quality is NOT ACCEPTED because the reply was tool-shaped | agent | MEASURED — 37/37 focused contracts; full suite 1,527/1,453/68/6 with zero failure-set delta; clean teardown |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1319,6 +1320,29 @@ something: they move a highlight and nothing else, because the product has no su
 which cannot change anything, and it is the operator's call to give the modes a meaning in the turn or to take
 the control off the face. It does not claim a live cloud turn: the cloud route is still the fixture and the live
 NVIDIA proof still needs the operator's own credential.
+
+## D86 — manual Compact reduces resident context, but answer quality is not accepted (MEASURED)
+
+**What was decided.** Manual Compact now acts on the resident model input rather than only writing a
+checkpoint. Older durable rounds move into one lossless JSON archive behind one control receipt; the latest
+two rounds remain. The visible durable chat is not rewritten, no model generates a summary, and compaction
+itself makes no model call. Durable UUIDs and a compacted-through cursor replace timestamp/position
+synchronization. Retained rounds rehydrate from the authoritative chat log after restart, and both resident
+entry points receive the same compacted history.
+
+**The evidence that forced it.** Ten new contracts reproduced the missing identities, replay, duplicate current
+prompt, receipt filtering, non-idempotence, bounded-window loss, restart path corruption, truncated long
+replies and named-route bypass before the fixes. Focused contracts pass 37/37. The completed full suite is
+1,527 tests / 1,453 pass / 68 fail / 6 skipped, with zero added, removed or cause-changed failures against
+the 1,517-test baseline. A separate-process Compact restored into a fresh daemon reduced the real first and
+only model call from 4,444 to 4,420 prompt tokens (24 fewer), with zero unrelated trimming. Both engine
+lifecycles stopped and final owned-process inventories returned zero rows.
+
+**What this decision does not claim.** The compacted live reply contained a memory_retrieve JSON-shaped
+payload instead of the requested clean summary. **Answer quality is NOT ACCEPTED.** The 24-token reduction
+is verified; whole-feature answer quality is not. No semantic archive summary, product commit, cloud turn,
+visual acceptance or human-wake claim is made. Evidence: evidence/phase-04-manual-compact.md and
+evidence/phase-04-manual-compact-live-assessment.json.
 
 
 

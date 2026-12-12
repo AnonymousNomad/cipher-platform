@@ -1,0 +1,26 @@
+{
+  "schema": "cipher-phase04-manual-compact-live-assessment/1",
+  "source_receipt": "evidence/phase-04-manual-compact-live-isolated.json",
+  "overall": "PARTIAL — PROMPT REDUCTION VERIFIED; COMPACTED ANSWER QUALITY NOT ACCEPTED",
+  "reduction": {
+    "status": "VERIFIED",
+    "control_prompt_tokens": 4444,
+    "compacted_prompt_tokens": 4420,
+    "reduced_by": 24,
+    "basis": "The first and only model call in each identical seeded conversation; zero unrelated window trimming; lean production projection; non-maximum 8191 window."
+  },
+  "checkpoint_restart": {
+    "status": "VERIFIED",
+    "detail": "A separate process wrote one four-round archive and a compacted-through cursor; a fresh daemon restored five projection items and answered through the real resident."
+  },
+  "answer_quality": {
+    "status": "NOT ACCEPTED",
+    "clean_prose": false,
+    "tool_shaped_payload_present": true,
+    "detail": "The compacted reply contains a memory_retrieve JSON-shaped payload instead of the requested clean one-sentence summary. The receipt has one model call and state observant; this assessment does not claim a tool result or a clean answer."
+  },
+  "teardown": {
+    "status": "VERIFIED",
+    "detail": "Both daemon processes exited, both daemon and engine ports closed, and each final owned-process inventory succeeded with zero rows."
+  }
+}

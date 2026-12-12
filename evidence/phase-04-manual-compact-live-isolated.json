@@ -1,0 +1,465 @@
+{
+  "schema": "cipher-phase04-manual-compact-live/1",
+  "at": "2026-12-12T10:40:33.721Z",
+  "message": "Write one short sentence summarising our cipher project discussion.",
+  "resident_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+  "steps": {
+    "control_home": {
+      "durable_before": "81406590a4c66161194caa16837d6f3b95bcfd0dc1eed49171d385237e8e72ee",
+      "certification_bytes": 2837
+    },
+    "compacted_home": {
+      "durable_before": "81406590a4c66161194caa16837d6f3b95bcfd0dc1eed49171d385237e8e72ee",
+      "certification_bytes": 2837,
+      "durable_after_compact": "81406590a4c66161194caa16837d6f3b95bcfd0dc1eed49171d385237e8e72ee",
+      "durable_unchanged": true
+    },
+    "route": {
+      "status": 0,
+      "value": {
+        "namedCapability": null,
+        "intent": null
+      },
+      "stderr": ""
+    },
+    "compact_process": {
+      "status": 0,
+      "stderr": "",
+      "result": {
+        "ok": true,
+        "reason": null,
+        "checkpoint": {
+          "id": "ckpt-main-1",
+          "at": "2026-12-12T10:40:34.400Z",
+          "transcript_sha256": "22a5d0835059bd0453b0598c571e59b2acc12dfb1193bc7d3354aa3b132ea74b",
+          "archived": 0,
+          "archived_bytes": 0,
+          "conversation_archived": 1,
+          "conversation_archived_bytes": 1400,
+          "compacted_through_source_id": "turn-3"
+        },
+        "prefix_unchanged": true,
+        "archived": [],
+        "schema": "cipher-harness-compaction/1",
+        "conversation_archived": [
+          {
+            "id": "ckpt-main-1",
+            "path": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-live-compacted-tt2OAd\\state\\compaction\\chat\\ckpt-main-1.json",
+            "home_relative": "state/compaction/chat/ckpt-main-1.json",
+            "bytes": 1400,
+            "rounds": 4,
+            "source_ids": [
+              "turn-0",
+              "turn-1",
+              "turn-2",
+              "turn-3"
+            ]
+          }
+        ],
+        "conversation_archived_count": 1,
+        "conversation_archived_bytes": 1400
+      }
+    },
+    "archive": {
+      "path": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-live-compacted-tt2OAd\\state\\compaction\\chat\\ckpt-main-1.json",
+      "value": {
+        "schema": "cipher-conversation-archive/1",
+        "session_id": "main",
+        "checkpoint": "ckpt-main-1",
+        "archived_at": "2026-12-12T10:40:34.400Z",
+        "rounds": [
+          {
+            "source_id": "turn-0",
+            "items": [
+              {
+                "id": "turn-0-user",
+                "source_id": "turn-0",
+                "kind": "user",
+                "text": "cipher project question 0 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-",
+                "at": "2026-12-12T08:00:00.000Z",
+                "durable": true,
+                "archived": false
+              },
+              {
+                "id": "turn-0-assistant",
+                "source_id": "turn-0",
+                "kind": "assistant",
+                "text": "cipher project answer 0 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-",
+                "at": "2026-12-12T08:00:00.000Z",
+                "durable": true,
+                "archived": false
+              }
+            ]
+          },
+          {
+            "source_id": "turn-1",
+            "items": [
+              {
+                "id": "turn-1-user",
+                "source_id": "turn-1",
+                "kind": "user",
+                "text": "cipher project question 1 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-",
+                "at": "2026-12-12T08:00:01.000Z",
+                "durable": true,
+                "archived": false
+              },
+              {
+                "id": "turn-1-assistant",
+                "source_id": "turn-1",
+                "kind": "assistant",
+                "text": "cipher project answer 1 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-",
+                "at": "2026-12-12T08:00:01.000Z",
+                "durable": true,
+                "archived": false
+              }
+            ]
+          },
+          {
+            "source_id": "turn-2",
+            "items": [
+              {
+                "id": "turn-2-user",
+                "source_id": "turn-2",
+                "kind": "user",
+                "text": "cipher project question 2 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-",
+                "at": "2026-12-12T08:00:02.000Z",
+                "durable": true,
+                "archived": false
+              },
+              {
+                "id": "turn-2-assistant",
+                "source_id": "turn-2",
+                "kind": "assistant",
+                "text": "cipher project answer 2 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-",
+                "at": "2026-12-12T08:00:02.000Z",
+                "durable": true,
+                "archived": false
+              }
+            ]
+          },
+          {
+            "source_id": "turn-3",
+            "items": [
+              {
+                "id": "turn-3-user",
+                "source_id": "turn-3",
+                "kind": "user",
+                "text": "cipher project question 3 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-",
+                "at": "2026-12-12T08:00:03.000Z",
+                "durable": true,
+                "archived": false
+              },
+              {
+                "id": "turn-3-assistant",
+                "source_id": "turn-3",
+                "kind": "assistant",
+                "text": "cipher project answer 3 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-",
+                "at": "2026-12-12T08:00:03.000Z",
+                "durable": true,
+                "archived": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "control": {
+      "port": 8764,
+      "engine_port": 8784,
+      "daemon_pid": 4340,
+      "csrf_present": false,
+      "engine": {
+        "ready": true,
+        "matches_roster": true,
+        "ctx": "8192",
+        "phase": "READY"
+      },
+      "engine_wait_ms": 8391,
+      "affordances_before": {
+        "schema": "cipher-harness-conversation-affordance/1",
+        "session_id": "main",
+        "live": false,
+        "queued": 0,
+        "steers_pending": 0,
+        "items": 12,
+        "transcript_sha256": "22a5d0835059bd0453b0598c571e59b2acc12dfb1193bc7d3354aa3b132ea74b",
+        "checkpoint": null,
+        "receipts": [],
+        "side_chats": [],
+        "forks": [],
+        "delivery_modes": [
+          "steer",
+          "queued"
+        ],
+        "default_mode_when_idle": "immediate"
+      },
+      "chat": {
+        "status": 200,
+        "intent": "model",
+        "reply": "Since there is no prior discussion context provided for a \"cipher project,\" I cannot write a summary. Could you clarify which project or discussion you are referring to?",
+        "state": "observant",
+        "failure": null,
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 4444,
+          "total_tokens": 4476
+        },
+        "model_calls": [
+          {
+            "step": 0,
+            "ms": 25350,
+            "available": true,
+            "reason": null,
+            "prompt_tokens": 4444,
+            "completion_tokens": 32
+          }
+        ]
+      },
+      "turn_receipt": {
+        "outcome": "ok",
+        "reason": null,
+        "window": {
+          "maximum_tokens": 8192,
+          "default_tokens": 8191,
+          "rot_threshold_tokens": 6552,
+          "output_reserve_tokens": 2047,
+          "usable_tokens": 6144,
+          "checkpoint_at_tokens": 5836,
+          "estimated_prompt_tokens": 6139,
+          "prompt_estimate": {
+            "raw": 6139,
+            "tokens": 6139,
+            "factor": null,
+            "source": "character estimate; no measured turn yet"
+          },
+          "compaction_ran": false,
+          "compaction_archived": 0,
+          "rot_reached": false,
+          "trimmed_items": 0,
+          "trimmed_kinds": []
+        }
+      },
+      "affordances_after": {
+        "schema": "cipher-harness-conversation-affordance/1",
+        "session_id": "main",
+        "live": false,
+        "queued": 0,
+        "steers_pending": 0,
+        "items": 14,
+        "transcript_sha256": "a2dc6c9fccf14089900afa636fe089072883ee6823e3d00cf8890c811c30d9f9",
+        "checkpoint": null,
+        "receipts": [
+          {
+            "kind": "DELIVERED",
+            "delivery": "immediate",
+            "id": "msg-13"
+          },
+          {
+            "kind": "TURN_CLOSED",
+            "outcome": "ok",
+            "queued_delivered": 0
+          }
+        ],
+        "side_chats": [],
+        "forks": [],
+        "delivery_modes": [
+          "steer",
+          "queued"
+        ],
+        "default_mode_when_idle": "immediate"
+      },
+      "stop_command_exit": 0,
+      "stop": {
+        "daemon_exited": true,
+        "daemon_port_open": false,
+        "engine_port_open": false,
+        "owned_processes_before_final_kill": {
+          "processes": []
+        },
+        "owned_processes_after": {
+          "processes": []
+        }
+      },
+      "daemon_log_tail": "Cipher online.\n  identity : Cipher (8ed54810-5e2c-4e14-8a89-3c2c4f1d4faf)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-live-control-5UXtHO\n  url      : http://127.0.0.1:8764/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (185 ready)\n"
+    },
+    "compacted": {
+      "port": 8765,
+      "engine_port": 8785,
+      "daemon_pid": 12128,
+      "csrf_present": false,
+      "engine": {
+        "ready": true,
+        "matches_roster": true,
+        "ctx": "8192",
+        "phase": "READY"
+      },
+      "engine_wait_ms": 8386,
+      "affordances_before": {
+        "schema": "cipher-harness-conversation-affordance/1",
+        "session_id": "main",
+        "live": false,
+        "queued": 0,
+        "steers_pending": 0,
+        "items": 5,
+        "transcript_sha256": "b323149357665190f9e5ab6c1e91b02c544ae67ca4b1752a88723e0cf234307f",
+        "checkpoint": {
+          "id": "ckpt-main-1",
+          "at": "2026-12-12T10:40:34.400Z",
+          "transcript_sha256": "22a5d0835059bd0453b0598c571e59b2acc12dfb1193bc7d3354aa3b132ea74b",
+          "archived": 0,
+          "archived_bytes": 0,
+          "conversation_archived": 1,
+          "conversation_archived_bytes": 1400,
+          "compacted_through_source_id": "turn-3"
+        },
+        "receipts": [
+          {
+            "kind": "MANUAL_COMPACT",
+            "requested_by": "operator",
+            "checkpoint": "ckpt-main-1",
+            "archived": 0,
+            "conversation_archived": 1,
+            "conversation_archived_bytes": 1400
+          }
+        ],
+        "side_chats": [],
+        "forks": [],
+        "delivery_modes": [
+          "steer",
+          "queued"
+        ],
+        "default_mode_when_idle": "immediate"
+      },
+      "chat": {
+        "status": 200,
+        "intent": "model",
+        "reply": "I need to inspect the available evidence to summarize our project discussion, as I do not have the context of the previous turns beyond the last few inputs.\n\n{\"tool\":\"memory_retrieve\",\"args\":{\"query\":\"cipher project discussion summary\"}}",
+        "state": "observant",
+        "failure": null,
+        "usage": {
+          "completion_tokens": 47,
+          "prompt_tokens": 4420,
+          "total_tokens": 4467
+        },
+        "model_calls": [
+          {
+            "step": 0,
+            "ms": 25978,
+            "available": true,
+            "reason": null,
+            "prompt_tokens": 4420,
+            "completion_tokens": 47
+          }
+        ]
+      },
+      "turn_receipt": {
+        "outcome": "ok",
+        "reason": null,
+        "window": {
+          "maximum_tokens": 8192,
+          "default_tokens": 8191,
+          "rot_threshold_tokens": 6552,
+          "output_reserve_tokens": 2047,
+          "usable_tokens": 6144,
+          "checkpoint_at_tokens": 5836,
+          "estimated_prompt_tokens": 6092,
+          "prompt_estimate": {
+            "raw": 6092,
+            "tokens": 6092,
+            "factor": null,
+            "source": "character estimate; no measured turn yet"
+          },
+          "compaction_ran": false,
+          "compaction_archived": 0,
+          "rot_reached": false,
+          "trimmed_items": 0,
+          "trimmed_kinds": []
+        }
+      },
+      "affordances_after": {
+        "schema": "cipher-harness-conversation-affordance/1",
+        "session_id": "main",
+        "live": false,
+        "queued": 0,
+        "steers_pending": 0,
+        "items": 7,
+        "transcript_sha256": "62141b8aca0f7320b46f2224d4da9579b135e03bc37d39b46ae0ffc600018538",
+        "checkpoint": {
+          "id": "ckpt-main-1",
+          "at": "2026-12-12T10:40:34.400Z",
+          "transcript_sha256": "22a5d0835059bd0453b0598c571e59b2acc12dfb1193bc7d3354aa3b132ea74b",
+          "archived": 0,
+          "archived_bytes": 0,
+          "conversation_archived": 1,
+          "conversation_archived_bytes": 1400,
+          "compacted_through_source_id": "turn-3"
+        },
+        "receipts": [
+          {
+            "kind": "MANUAL_COMPACT",
+            "requested_by": "operator",
+            "checkpoint": "ckpt-main-1",
+            "archived": 0,
+            "conversation_archived": 1,
+            "conversation_archived_bytes": 1400
+          },
+          {
+            "kind": "DELIVERED",
+            "delivery": "immediate",
+            "id": "msg-6"
+          },
+          {
+            "kind": "TURN_CLOSED",
+            "outcome": "ok",
+            "queued_delivered": 0
+          }
+        ],
+        "side_chats": [],
+        "forks": [],
+        "delivery_modes": [
+          "steer",
+          "queued"
+        ],
+        "default_mode_when_idle": "immediate"
+      },
+      "stop_command_exit": 0,
+      "stop": {
+        "daemon_exited": true,
+        "daemon_port_open": false,
+        "engine_port_open": false,
+        "owned_processes_before_final_kill": {
+          "processes": []
+        },
+        "owned_processes_after": {
+          "processes": []
+        }
+      },
+      "daemon_log_tail": "Cipher online.\n  identity : Cipher (b3966842-bf50-4503-ae67-015e0ba6ea02)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-live-compacted-tt2OAd\n  url      : http://127.0.0.1:8765/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (185 ready)\n"
+    }
+  },
+  "checks": {
+    "route_allows_durable_history": true,
+    "one_model_call_each": true,
+    "no_unrelated_window_trimming": true,
+    "compact_ok": true,
+    "one_archive": true,
+    "four_archived_rounds": true,
+    "durable_chat_unchanged": true,
+    "cursor_archived_through_turn_3": true,
+    "checkpoint_restored_in_fresh_daemon": true,
+    "compacted_projection_restored": true,
+    "control_answered": true,
+    "compacted_answered": true,
+    "engine_prompt_tokens_present": true,
+    "compacted_prompt_is_smaller": true,
+    "control_teardown_clean": true,
+    "compacted_teardown_clean": true
+  },
+  "measurements": {
+    "control_prompt_tokens": 4444,
+    "compacted_prompt_tokens": 4420,
+    "prompt_tokens_reduced_by": 24
+  },
+  "passed": true,
+  "finished_at": "2026-12-12T10:41:56.791Z"
+}
