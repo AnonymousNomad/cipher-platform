@@ -582,6 +582,19 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   every candidate tokenize/count POST route returned 404. No exact pre-call token-count path is implemented.
 - **Still unmeasured:** the ARCHIVING half — a live turn that really produces a large tool output. A chat turn
   has none, so the compaction ran and correctly archived nothing (`compaction_archived: 0`).
+## The thinking-inclusive output ceiling — enforced live 2026-12-12
+
+- A real turn with `CIPHER_CONTEXT_WINDOW=256` and reasoning enabled refused an incomplete answer with
+  `THINKING_INCOMPLETE`. The receipt shows ceiling **64**, thinking **69** (estimated from text), output
+  **0**, used **69**, `over_ceiling: true`, `OUTPUT_CEILING_EXCEEDED`. All six live checks passed.
+- The first two runs returned HTTP 500 because `approxTokens(rThinking)` passed a STRING into a helper
+  that expects messages. A new regression reproduced the exact `(messages || []).reduce is not a function`
+  stack; the fix passes `[{ role: 'assistant', content: rThinking }]`. Focused contracts pass **16/16**.
+  The valid full suite from the product root is **1,508 tests / 1,434 pass / 68 fail / 6 skipped**,
+  with an EMPTY per-file failure-set delta against the baseline and no thinking/ceiling failure.
+- Evidence: `evidence/phase-04-output-ceiling-defect.md` and `phase-04-output-ceiling-live.json`.
+  The product fix and its test remain uncommitted.
+
 ## The always-on wake listener — measured 2026-12-11
 
 - **LIVE now arms a real listener.** `src/voice/wake-listener.mjs` captures short windows, runs the local

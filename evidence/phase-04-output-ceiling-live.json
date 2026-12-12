@@ -1,0 +1,816 @@
+{
+  "schema": "cipher-phase04-output-ceiling-live/1",
+  "at": "2026-12-12T04:13:42.870Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase04-ceiling-KPktUb",
+  "daemon_port": 8770,
+  "engine_port": 8795,
+  "requested_window": 256,
+  "expected_ceiling": 64,
+  "steps": {
+    "csrf_present": false,
+    "engine": {
+      "ready": true,
+      "phase": "READY",
+      "reason": null,
+      "restarts": 1
+    },
+    "engine_probe_failures": 1,
+    "engine_wait_ms": 104037,
+    "thinking_enable": {
+      "status": 200,
+      "json": {
+        "enabled": true,
+        "available": true
+      }
+    },
+    "message": "Give a detailed step-by-step proof of whether 131071 is prime, checking every possible factor, and only then give the final answer.",
+    "chat_status": 200,
+    "chat_body": {
+      "intent": "model",
+      "state": "concerned",
+      "reply": "Thinking ended before a complete answer was produced. You can inspect the partial execution trace or switch to Instant.",
+      "engine": null,
+      "failure": {
+        "kind": "THINKING_INCOMPLETE",
+        "observed": [
+          "The engine did not return complete reasoning and a usable final answer."
+        ],
+        "next": [
+          "Switch to Instant or retry with an appropriate output budget."
+        ]
+      },
+      "private_reasoning_observed": true,
+      "data": {
+        "projection": {
+          "generated_at": "2026-12-12T04:15:32.071Z",
+          "sections": [
+            "RUNTIME IDENTITY",
+            "IDENTITY IN FORCE (receipted and versioned; the model does not own it)",
+            "### TOOLS FOR THIS TASK (task-scoped view; the complete universe stays legal)",
+            "### CIPHER HOME (authoritative)"
+          ]
+        },
+        "tool_calls": [],
+        "guard_refusals": [],
+        "failure": {
+          "kind": "THINKING_INCOMPLETE",
+          "observed": [
+            "The engine did not return complete reasoning and a usable final answer."
+          ],
+          "next": [
+            "Switch to Instant or retry with an appropriate output budget."
+          ]
+        },
+        "claim_rejection": null,
+        "discarded_reply": null,
+        "timings": {
+          "projection_ms": 257,
+          "model_calls": [
+            {
+              "step": 0,
+              "ms": 12983,
+              "available": false,
+              "reason": "THINKING_INCOMPLETE",
+              "prompt_tokens": null,
+              "completion_tokens": null
+            }
+          ],
+          "tool_calls": [],
+          "total_ms": 13245
+        }
+      },
+      "mark": {
+        "fingerprint": "85acb3f9",
+        "summary": "turn 13.2s",
+        "model": null,
+        "build": null,
+        "run": null,
+        "usage": {
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null
+        },
+        "engine_timings": {
+          "tokens_per_sec": null,
+          "ttft_ms": null,
+          "prompt_ms": null,
+          "decode_ms": null
+        },
+        "calls": [
+          {
+            "step": 0,
+            "ms": 12983,
+            "prompt_tokens": null,
+            "completion_tokens": null,
+            "available": false,
+            "reason": "THINKING_INCOMPLETE"
+          }
+        ],
+        "tools": [],
+        "total_ms": 13245
+      },
+      "identity": {
+        "state": "NONE_RECORDED",
+        "version": null,
+        "sha256": null,
+        "by": null,
+        "at": null,
+        "reason": null,
+        "payload": null,
+        "problems": []
+      },
+      "engine_gate": {
+        "certified": true,
+        "provider": "covert-engine",
+        "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+        "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "model_tie": {
+          "tier_id": "cipher",
+          "label": "Cipher",
+          "via": "CERTIFIED_ROSTER"
+        },
+        "reason": "CERTIFIED"
+      },
+      "execution_trace": {
+        "schema": "cipher.execution-trace/1",
+        "id": "c93fd5f0-b517-4ed8-a14c-94b6103f8a5b",
+        "createdAt": "2026-12-12T04:15:30.478Z",
+        "status": "completed-with-failure",
+        "planStep": null,
+        "model": {
+          "provider": "Covert Engine",
+          "name": null,
+          "build": null
+        },
+        "reasoning": {
+          "capability": "private-reasoning-suppressed",
+          "userFacingSummary": false,
+          "privateReasoningObserved": true,
+          "disclosure": "summary-only"
+        },
+        "decisionSummary": "Evidence-based explanation: no workstation inspection or tool result was recorded for this answer. Any explanation of the workstation still needs direct verification.",
+        "droppedEventCount": 4,
+        "events": [
+          {
+            "id": "6c588d57-cad2-4d1d-8e35-d369290d59a3",
+            "at": "2026-12-12T04:15:32.079Z",
+            "kind": "progress.update",
+            "data": {
+              "message": "The certified model call is starting. No tool action has run in this step.",
+              "stage": "model-inference",
+              "status": "running"
+            }
+          },
+          {
+            "id": "7f3e7924-1828-4a37-8367-2096b588a8e8",
+            "at": "2026-12-12T04:15:32.079Z",
+            "kind": "model.call.started",
+            "data": {
+              "step": 0,
+              "streamingRequested": true
+            }
+          },
+          {
+            "id": "38b48edb-6989-4177-9066-d2456469e5c4",
+            "at": "2026-12-12T04:15:42.949Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "The u"
+            }
+          },
+          {
+            "id": "4c0e6f47-edc9-43fa-ae89-f46730b6f3cf",
+            "at": "2026-12-12T04:15:42.987Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "se"
+            }
+          },
+          {
+            "id": "4b27fe2a-c95c-4bf1-9b3e-9dacea89d564",
+            "at": "2026-12-12T04:15:43.024Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "r wants a"
+            }
+          },
+          {
+            "id": "58ac8c8d-61c9-4f52-948e-460e0ad36cb2",
+            "at": "2026-12-12T04:15:43.106Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " detai"
+            }
+          },
+          {
+            "id": "3e2e6adf-c3be-4d71-a580-2bb9a11aa0ea",
+            "at": "2026-12-12T04:15:43.143Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "l"
+            }
+          },
+          {
+            "id": "dd695dc9-cf38-4e59-aec2-177821473792",
+            "at": "2026-12-12T04:15:43.177Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "ed"
+            }
+          },
+          {
+            "id": "38967460-6c58-4ab4-a641-4cfe9a3412e1",
+            "at": "2026-12-12T04:15:43.212Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": ","
+            }
+          },
+          {
+            "id": "15535905-ca71-45c3-ae30-35f4942c6352",
+            "at": "2026-12-12T04:15:43.247Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " ste"
+            }
+          },
+          {
+            "id": "f0c3c3f1-305f-495a-a41a-544c51f92926",
+            "at": "2026-12-12T04:15:43.284Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "p-by-s"
+            }
+          },
+          {
+            "id": "e62e0c17-8f51-4ffb-93b1-541238bf55f3",
+            "at": "2026-12-12T04:15:43.318Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "tep"
+            }
+          },
+          {
+            "id": "50f058e1-6699-4486-bcc8-f646c6f2166c",
+            "at": "2026-12-12T04:15:43.353Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " proof o"
+            }
+          },
+          {
+            "id": "de3534a1-840c-4246-a4cc-8bd99e825d60",
+            "at": "2026-12-12T04:15:43.388Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "f wh"
+            }
+          },
+          {
+            "id": "30ee1541-04bd-48c8-9127-fde9ad584d43",
+            "at": "2026-12-12T04:15:43.422Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "ether t"
+            }
+          },
+          {
+            "id": "573cfb3b-1810-400e-a445-b858133b484e",
+            "at": "2026-12-12T04:15:43.458Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "h"
+            }
+          },
+          {
+            "id": "13f12371-4933-4c06-8aa8-2a34bb9a46a5",
+            "at": "2026-12-12T04:15:43.492Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "e"
+            }
+          },
+          {
+            "id": "3cd4c8c4-b1fc-4cd2-9c53-e67d5f5c3e94",
+            "at": "2026-12-12T04:15:43.562Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " n"
+            }
+          },
+          {
+            "id": "500421ed-2162-4e81-889b-093163e9a950",
+            "at": "2026-12-12T04:15:43.597Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "u"
+            }
+          },
+          {
+            "id": "91a8f668-9ebd-43d4-9f15-3dbb9810009a",
+            "at": "2026-12-12T04:15:43.635Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "m"
+            }
+          },
+          {
+            "id": "4ebd3f61-a85c-4e20-91c6-76cb07f396e1",
+            "at": "2026-12-12T04:15:43.671Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "b"
+            }
+          },
+          {
+            "id": "c7e8d3a3-08e5-4e81-81f0-da2b84f75694",
+            "at": "2026-12-12T04:15:43.708Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "er"
+            }
+          },
+          {
+            "id": "4e9326a3-13b0-4f21-aace-1e1f6268989b",
+            "at": "2026-12-12T04:15:43.745Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " 131071"
+            }
+          },
+          {
+            "id": "3447d364-f3bd-43d9-8713-77768ac3568a",
+            "at": "2026-12-12T04:15:43.815Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " i"
+            }
+          },
+          {
+            "id": "0acdb0da-2358-4870-815c-533d8835877f",
+            "at": "2026-12-12T04:15:43.853Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "s pr"
+            }
+          },
+          {
+            "id": "0b883009-3704-44c9-9e56-5ae8caf0c42f",
+            "at": "2026-12-12T04:15:43.889Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "ime.\nThis"
+            }
+          },
+          {
+            "id": "c532cfbc-863c-4be1-bb05-fcb3a5d6d748",
+            "at": "2026-12-12T04:15:43.926Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " requires"
+            }
+          },
+          {
+            "id": "b8d7c383-6d52-42b1-9ea8-bc09332ccfa9",
+            "at": "2026-12-12T04:15:43.962Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " che"
+            }
+          },
+          {
+            "id": "7c70382e-9843-4d04-87d0-1bda3265b6f9",
+            "at": "2026-12-12T04:15:43.997Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "cking all"
+            }
+          },
+          {
+            "id": "b5c239de-8817-42b1-8b7a-f3f12b1d7246",
+            "at": "2026-12-12T04:15:44.034Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " possibl"
+            }
+          },
+          {
+            "id": "56426fbd-bc14-44a5-bf9d-7285a8f42ddf",
+            "at": "2026-12-12T04:15:44.069Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "e f"
+            }
+          },
+          {
+            "id": "980188d3-e772-4050-acf6-af8fa59dd12b",
+            "at": "2026-12-12T04:15:44.105Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "act"
+            }
+          },
+          {
+            "id": "98001bb1-a187-4099-bec8-22617196d02c",
+            "at": "2026-12-12T04:15:44.140Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "ors"
+            }
+          },
+          {
+            "id": "1d980fc0-3a67-4feb-925b-2be35bc64846",
+            "at": "2026-12-12T04:15:44.176Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " up"
+            }
+          },
+          {
+            "id": "bceb3148-035a-48ac-b5a3-30da5f8f5213",
+            "at": "2026-12-12T04:15:44.211Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " t"
+            }
+          },
+          {
+            "id": "fc7fadd4-7698-4cc7-aff3-9915a009f47e",
+            "at": "2026-12-12T04:15:44.246Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "o"
+            }
+          },
+          {
+            "id": "4a6496ef-b647-4882-bb8b-de4f9dafb628",
+            "at": "2026-12-12T04:15:44.281Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " $\\"
+            }
+          },
+          {
+            "id": "f2f3d989-dd1f-4eaa-b4cc-44c6ff5c80d0",
+            "at": "2026-12-12T04:15:44.317Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "sqrt{N"
+            }
+          },
+          {
+            "id": "9459650d-6acd-4ca3-992b-8c2d9ba4e4ef",
+            "at": "2026-12-12T04:15:44.353Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "}$"
+            }
+          },
+          {
+            "id": "6b55d40d-9b87-4d75-8449-0128e1b38914",
+            "at": "2026-12-12T04:15:44.388Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": ","
+            }
+          },
+          {
+            "id": "cfd29eb8-7c85-42f5-8be5-55914e31f9d2",
+            "at": "2026-12-12T04:15:44.424Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " w"
+            }
+          },
+          {
+            "id": "40d58eb1-339d-4c57-9aef-7c4f8707994f",
+            "at": "2026-12-12T04:15:44.460Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "h"
+            }
+          },
+          {
+            "id": "957fd7cc-6328-43c9-8217-fd3a5d35d2a5",
+            "at": "2026-12-12T04:15:44.495Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "e"
+            }
+          },
+          {
+            "id": "f7720ef8-24ab-4731-8fa2-ce112cda0383",
+            "at": "2026-12-12T04:15:44.530Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "r"
+            }
+          },
+          {
+            "id": "69252b6e-a5ab-4539-a63e-f982096dbf61",
+            "at": "2026-12-12T04:15:44.567Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "e"
+            }
+          },
+          {
+            "id": "f5da98fd-e323-43ff-b942-d33cfb9d9b20",
+            "at": "2026-12-12T04:15:44.638Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " $"
+            }
+          },
+          {
+            "id": "cb803f00-c3d2-4a38-ba17-bd4c95f39b5b",
+            "at": "2026-12-12T04:15:44.673Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "N"
+            }
+          },
+          {
+            "id": "248023dd-ce73-4558-b828-42db54092799",
+            "at": "2026-12-12T04:15:44.709Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " ="
+            }
+          },
+          {
+            "id": "e01eff59-8c2a-490c-8cf7-d7d8fab8eee1",
+            "at": "2026-12-12T04:15:44.743Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " 1"
+            }
+          },
+          {
+            "id": "1e882ffa-86ef-4c98-9c4b-09d7cbeeb7e6",
+            "at": "2026-12-12T04:15:44.778Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "31"
+            }
+          },
+          {
+            "id": "1ccff197-a8fe-4900-8e5f-3f2a898952a8",
+            "at": "2026-12-12T04:15:44.815Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "071$"
+            }
+          },
+          {
+            "id": "d0c88ade-c123-48aa-96d5-f2e8ae697e1b",
+            "at": "2026-12-12T04:15:44.852Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "."
+            }
+          },
+          {
+            "id": "a077cfc3-9d22-45ad-be2b-89639e5126af",
+            "at": "2026-12-12T04:15:44.887Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "\n\n*"
+            }
+          },
+          {
+            "id": "f6bbc375-87c2-4d30-9805-8e4a57ffa871",
+            "at": "2026-12-12T04:15:44.921Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "*"
+            }
+          },
+          {
+            "id": "e484398b-4a13-40f4-a52b-748c75888d62",
+            "at": "2026-12-12T04:15:44.955Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "P"
+            }
+          },
+          {
+            "id": "f4854e94-9f07-4d36-b6d3-85a6271a5286",
+            "at": "2026-12-12T04:15:44.991Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "lan:**\n1."
+            }
+          },
+          {
+            "id": "42f373a3-2c11-466a-9d1d-79a4007e49fc",
+            "at": "2026-12-12T04:15:45.025Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": " Calc"
+            }
+          },
+          {
+            "id": "d77b066a-4e2c-4870-a727-7074a3c68d91",
+            "at": "2026-12-12T04:15:45.032Z",
+            "kind": "model.reasoning_summary.delta",
+            "data": {
+              "text": "ulate the"
+            }
+          },
+          {
+            "id": "d991ceae-84ff-4ac6-a3db-bded2461ae43",
+            "at": "2026-12-12T04:15:45.059Z",
+            "kind": "progress.update",
+            "data": {
+              "message": "The model response returned. Cipher is checking it against the observed tool and execution results.",
+              "stage": "evidence-review",
+              "status": "running"
+            }
+          },
+          {
+            "id": "62d6e859-58d8-4300-9671-9f7cff100290",
+            "at": "2026-12-12T04:15:45.060Z",
+            "kind": "model.call.completed",
+            "data": {
+              "step": 0,
+              "available": false,
+              "reason": "THINKING_INCOMPLETE",
+              "duration_ms": 12983,
+              "prompt_tokens": "<redacted>",
+              "completion_tokens": "<redacted>",
+              "answer_streamed": false,
+              "user_facing_reasoning_summary": false,
+              "reply_head": "",
+              "parsed_kind": "answer",
+              "parsed_tool": null,
+              "parsed_ok": null,
+              "parsed_reason": null
+            }
+          },
+          {
+            "id": "3362719b-0615-4f01-ba98-ab40d0cd80f7",
+            "at": "2026-12-12T04:15:45.060Z",
+            "kind": "model.reasoning_capability",
+            "data": {
+              "provider": "Covert Engine",
+              "summaryChannelDeclared": false,
+              "summaryObserved": false,
+              "privateReasoningObserved": true,
+              "disclosure": "summary-only"
+            }
+          },
+          {
+            "id": "6393a0e3-352d-4539-ac6c-428dfa8930fa",
+            "at": "2026-12-12T04:15:45.062Z",
+            "kind": "route.completed",
+            "data": {
+              "intent": "model",
+              "state": "concerned",
+              "hasFailure": true
+            }
+          },
+          {
+            "id": "518151b3-c7e9-4146-8459-1f06643f9496",
+            "at": "2026-12-12T04:15:45.062Z",
+            "kind": "decision.summary",
+            "data": {
+              "source": "observed-execution-events",
+              "text": "Evidence-based explanation: no workstation inspection or tool result was recorded for this answer. Any explanation of the workstation still needs direct verification."
+            }
+          },
+          {
+            "id": "55b4559d-a15a-423e-97d9-ab4d4cb2999b",
+            "at": "2026-12-12T04:15:45.062Z",
+            "kind": "turn.completed",
+            "data": {
+              "status": "completed-with-failure"
+            }
+          }
+        ]
+      },
+      "delivery": {
+        "queued_delivered": 0,
+        "queued": [],
+        "steers_not_seen": 0
+      },
+      "evidence": {
+        "status": "NOT_MEASURED",
+        "reason": "DOSSIER_BINARY_NOT_CONFIGURED",
+        "revision": null,
+        "matches_serving_model": false
+      }
+    },
+    "reply": "Thinking ended before a complete answer was produced. You can inspect the partial execution trace or switch to Instant.",
+    "failure": {
+      "kind": "THINKING_INCOMPLETE",
+      "observed": [
+        "The engine did not return complete reasoning and a usable final answer."
+      ],
+      "next": [
+        "Switch to Instant or retry with an appropriate output budget."
+      ]
+    },
+    "usage": null,
+    "turn_body": {
+      "live": false,
+      "phase": null,
+      "activity": null,
+      "tokens": null,
+      "tps": null,
+      "tps_source": null,
+      "ttft_ms": null,
+      "platform_ttft_ms": null,
+      "receipt_ids": [],
+      "ceiling": {
+        "schema": "cipher-harness-turn-budget/1",
+        "thinking_tokens": 69,
+        "output_tokens": 0,
+        "used_tokens": 69,
+        "ceiling_tokens": 64,
+        "headroom_tokens": -5,
+        "over_ceiling": true,
+        "reason": "OUTPUT_CEILING_EXCEEDED",
+        "thinking_tokens_source": "estimated from the thinking text; the engine reports no thinking token count",
+        "window": {
+          "maximum_tokens": 8192,
+          "default_tokens": 256,
+          "rot_threshold_tokens": 204,
+          "output_reserve_tokens": 64,
+          "usable_tokens": 192,
+          "checkpoint_at_tokens": 182,
+          "estimated_prompt_tokens": 3097,
+          "prompt_estimate": {
+            "raw": 3097,
+            "tokens": 3097,
+            "factor": null,
+            "source": "character estimate; no measured turn yet"
+          },
+          "compaction_ran": false,
+          "compaction_archived": 0,
+          "rot_reached": true,
+          "trimmed_items": 0,
+          "trimmed_kinds": []
+        }
+      },
+      "exit_code": 1,
+      "opened_at": "2026-12-12T04:15:30.480Z",
+      "closed_at": "2026-12-12T04:15:45.062Z",
+      "source": "chat",
+      "turn_id": "turn-1-mxjwj92o",
+      "outcome": "fault",
+      "reason": "THINKING_INCOMPLETE",
+      "active_turns": 0,
+      "model_calls": 0
+    },
+    "receipt": {
+      "schema": "cipher-harness-turn-budget/1",
+      "thinking_tokens": 69,
+      "output_tokens": 0,
+      "used_tokens": 69,
+      "ceiling_tokens": 64,
+      "headroom_tokens": -5,
+      "over_ceiling": true,
+      "reason": "OUTPUT_CEILING_EXCEEDED",
+      "thinking_tokens_source": "estimated from the thinking text; the engine reports no thinking token count",
+      "window": {
+        "maximum_tokens": 8192,
+        "default_tokens": 256,
+        "rot_threshold_tokens": 204,
+        "output_reserve_tokens": 64,
+        "usable_tokens": 192,
+        "checkpoint_at_tokens": 182,
+        "estimated_prompt_tokens": 3097,
+        "prompt_estimate": {
+          "raw": 3097,
+          "tokens": 3097,
+          "factor": null,
+          "source": "character estimate; no measured turn yet"
+        },
+        "compaction_ran": false,
+        "compaction_archived": 0,
+        "rot_reached": true,
+        "trimmed_items": 0,
+        "trimmed_kinds": []
+      }
+    },
+    "turn_outcome": "fault"
+  },
+  "checks": {
+    "thinking_enabled": true,
+    "ceiling_is_64": true,
+    "reasoning_volume_present": true,
+    "ceiling_marked_exceeded": true,
+    "incomplete_answer_refused": true,
+    "no_fake_success": true
+  },
+  "passed": true,
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
+  },
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (df2bf77a-e39c-4389-9707-6009935031b1)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase04-ceiling-KPktUb\n  url      : http://127.0.0.1:8770/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (181 ready)\n",
+  "finished_at": "2026-12-12T04:15:51.051Z"
+}
