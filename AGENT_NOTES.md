@@ -620,6 +620,9 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   process owner, so they cannot substitute. The proposed smallest unblocking action is one temporary
   audited LIVE run with No Auditing restored afterwards; the admin host-policy change needs his approval.
   Evidence: `evidence/phase-09-requester-audit-requirement.md` (D80).
+  The first approved preflight enabled and restored No Auditing without starting the engine, but found no
+  match because Security time filters need LOCAL time and this host's XML ProcessID is DECIMAL. Both are
+  fixed and validated against retained events (4 curl records); a second enable needs renewed approval.
 - **The loop must yield to the event loop.** It once awaited resolved promises only, and starved every timer
   in the daemon — which would have hung the daemon's own HTTP server.
 - **Near silence is not speech.** MEASURED: three seconds of silence transcribes as the confident word “you”

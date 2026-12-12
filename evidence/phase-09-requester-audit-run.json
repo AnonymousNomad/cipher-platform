@@ -1,0 +1,26 @@
+﻿{
+    "schema":  "cipher-phase09-requester-audit-run/1",
+    "mode":  "wake",
+    "started_at":  "2026-12-12T02:13:36.4664073Z",
+    "operator_approval":  "enable for one run, then restore",
+    "preflight":  {
+                      "pid":  11968,
+                      "exit_code":  0,
+                      "events_found":  0,
+                      "output_file":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-5156-preflight-20261212021336.txt",
+                      "sample_message":  null
+                  },
+    "run_exit":  1,
+    "run_output_tail":  "",
+    "restore":  {
+                    "attempted":  true,
+                    "exit_code":  0,
+                    "output":  "The command was successfully executed.",
+                    "after":  "System audit policy\r\n\r\nCategory/Subcategory                      Setting\r\nObject Access\r\n  Filtering Platform Connection           No Auditing",
+                    "no_auditing_confirmed":  true
+                },
+    "before":  "System audit policy\r\n\r\nCategory/Subcategory                      Setting\r\nObject Access\r\n  Filtering Platform Connection           No Auditing",
+    "enable":  "The command was successfully executed.",
+    "error":  "SECURITY_5156_PREFLIGHT_NOT_DETECTED",
+    "finished_at":  "2026-12-12T02:13:46.0381566Z"
+}

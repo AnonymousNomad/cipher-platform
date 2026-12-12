@@ -51,7 +51,7 @@ try {
   fs.writeFileSync(path.join(home, 'state', 'model-certifications.json'), bytes);
 } catch { /* the gate says what it could not admit */ }
 
-const record = { schema: 'cipher-phase09-wake-listener-run/2', mode, at: new Date().toISOString(), home, trace_dir: traceDir, etl, daemon_port: port, engine_port: enginePort, steps: {} };
+const record = { schema: 'cipher-phase09-wake-listener-run/2', mode, at: new Date().toISOString(), home, trace_dir: traceDir, etl, daemon_port: port, engine_port: enginePort, security_audit_requested: process.env.CIPHER_SECURITY_AUDIT === '1', steps: {} };
 let auth = null;
 
 async function api(pathname, { method = 'GET', body } = {}) {

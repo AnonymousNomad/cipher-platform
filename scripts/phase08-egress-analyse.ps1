@@ -446,6 +446,69 @@ if ($samplesFile -and (Test-Path -LiteralPath $samplesFile)) {
   }
 }
 
+# THE INDEPENDENT REQUESTER SOURCE, WHEN THE OPERATOR ENABLED IT FOR THIS RUN.
+# Security 5156 (permitted) and 5157 (blocked) name the application process and
+# the complete source/destination tuple. Unlike a TCPIP context pid, this is the
+# process that attempted the connection. Both outcomes count as an attempt.
+$securityRequested = ($run.security_audit_requested -eq $true)
+$securityRows = @()
+$securityEventsRead = 0
+$securityEventsWatched = 0
+$securityTreeExternal = @()
+$securityControlExternal = @()
+$securityTreeOther = @()
+if ($securityRequested) {
+  $start = Parse-Iso $run.at
+  $end = Parse-Iso $run.finished_at
+  if ($start -and $end) {
+    $filter = @{ LogName = 'Security'; Id = @(5156, 5157); StartTime = $start.ToLocalTime().AddSeconds(-1); EndTime = $end.ToLocalTime().AddSeconds(1) }
+    Get-WinEvent -FilterHashtable $filter -ErrorAction SilentlyContinue | ForEach-Object {
+      $securityEventsRead++
+      $sev = $_
+      $data = @{}
+      try {
+        [xml]$sx = $sev.ToXml()
+        foreach ($d in $sx.Event.EventData.Data) { $data[[string]$d.Name] = [string]$d.'#text' }
+      } catch { $data = @{} }
+      $hex = [string]$data.ProcessID
+      $owner = -1
+      if ($hex) { try { $owner = $(if ($hex -match '^0x') { [Convert]::ToInt32($hex, 16) } else { [int]$hex }) } catch { $owner = -1 } }
+      if ($owner -lt 0 -or (($tree + $controlPids) -notcontains $owner)) { return }
+      $securityEventsWatched++
+      $msg = ''
+      try { $msg = [string]$sev.Message } catch { $msg = '' }
+      $dm = [regex]::Match($msg, 'Direction:\s*(Inbound|Outbound)')
+      $direction = $(if ($dm.Success) { $dm.Groups[1].Value } else { [string]$data.Direction })
+      $dest = [string]$data.DestAddress
+      $row = [ordered]@{
+        event_id = [int]$sev.Id
+        outcome = $(if ($sev.Id -eq 5156) { 'permitted' } else { 'blocked' })
+        record_id = $sev.RecordId
+        at = $sev.TimeCreated.ToUniversalTime().ToString('o')
+        pid = $owner
+        role = (Get-Role $owner)
+        application = [string]$data.Application
+        direction = $direction
+        source = [string]$data.SourceAddress
+        source_port = [string]$data.SourcePort
+        destination = $dest
+        destination_port = [string]$data.DestPort
+        protocol = [string]$data.Protocol
+        class = (Classify $dest)
+        attribution_strength = (Get-Strength $owner $sev.TimeCreated.ToUniversalTime())
+      }
+      $securityRows += $row
+      if ($direction -eq 'Outbound' -and $row.class -eq 'external') {
+        if ($row.role -eq 'daemon-tree') { $securityTreeExternal += $row }
+        if ($row.role -eq 'positive-control') { $securityControlExternal += $row }
+      } elseif ($row.role -eq 'daemon-tree') {
+        $securityTreeOther += $row
+      }
+    }
+  }
+}
+$securityControlDetected = ($securityControlExternal.Count -gt 0)
+
 $etwControlDetected = ($controlExternalStart.Count -gt 0) -or ($controlExternalOwned.Count -gt 0) -or ($controlExternalContext.Count -gt 0) -or ($controlExternalRoutes.Count -gt 0)
 $socketControlDetected = ($socketControlExternal.Count -gt 0)
 $udpControlDetected = ($controlUdpExternal.Count -gt 0)
@@ -462,16 +525,22 @@ $verdict = if ($total -gt 0 -and $perPid.Count -eq 0) {
   'INSTRUMENT_FAILED: the ETW capture attributed no external socket activity to the NAMED control'
 } elseif (-not $udpControlDetected) {
   'INSTRUMENT_FAILED: the ETW capture did not detect the NAMED UDP control'
+} elseif ($securityRequested -and -not $securityControlDetected) {
+  'INSTRUMENT_FAILED: Security 5156/5157 did not detect an external outbound connection from a NAMED control'
+} elseif ($securityRequested -and $securityTreeExternal.Count -gt 0) {
+  'EXTERNAL_CONNECTION_ATTEMPTS_FOUND_IN_DAEMON_TREE (Security 5156/5157 requester events)'
 } elseif ($foundConnection) {
   'EXTERNAL_CONNECTIONS_FOUND_IN_DAEMON_TREE'
 } elseif ($foundContextActivity) {
   'NO_EXTERNAL_CONNECTION_OWNED_BY_THE_TREE; external socket activity WAS observed while a tree process was in context - see daemon_tree_external_socket_activity_in_context'
-} elseif ($foundRouteLookup) {
+} elseif ($foundRouteLookup -and -not $securityRequested) {
   'NO_EXTERNAL_CONNECTION_OWNED_BY_THE_TREE; an external route lookup was observed with a tree pid in context, which is neither a connection nor independently established requester ownership - see external_route_lookups_with_tree_pid_in_context'
 } elseif (-not $run.socket_coverage_gate) {
   'INSTRUMENT_LIMITED: socket-sampler coverage of short-lived children while alive was not recorded'
 } elseif (-not $run.socket_coverage_gate.passed) {
   'INSTRUMENT_FAILED: the socket sampler did not watch every observed keyword-spotter child while it was alive'
+} elseif ($securityRequested) {
+  'ZERO_EXTERNAL_CONNECTION_ATTEMPTS_OBSERVED_IN_DAEMON_TREE (Security 5156/5157 requester events, with named controls detected; socket sampler live child coverage also passed)'
 } else {
   'ZERO_EXTERNAL_TCP_OR_UDP_DESTINATIONS_OBSERVED_IN_DAEMON_TREE (TCP socket sampler with live child coverage; owner-tagged TCP connect completion and UDP sends; remaining ETW context is not ownership)'
 }
@@ -523,6 +592,15 @@ $result = [ordered]@{
   transport_scope = 'TCP and UDP only. TCP socket-table sampling has no remote-address equivalent for unconnected UDP endpoints; UDP egress is measured from owner-tagged TCPIP 1169 send events. Other protocols are NOT VERIFIED.'
   control_external_route_lookups_in_context = @($controlExternalRoutes | ForEach-Object { $_.address })
   control_detected = $etwControlDetected
+  security_audit_requested = $securityRequested
+  security_event_ids = @(5156, 5157)
+  security_events_read = $securityEventsRead
+  security_watched_events = $securityEventsWatched
+  security_control_detected = $securityControlDetected
+  security_control_external = @($securityControlExternal | ForEach-Object { $_.destination })
+  security_tree_external = @($securityTreeExternal | ForEach-Object { $_.destination })
+  security_per_pid = @($securityRows)
+  security_tree_other = @($securityTreeOther)
   socket_samples = $socketSamples
   socket_watch_passes = $socketWatchPasses
   socket_coverage_gate = $run.socket_coverage_gate
@@ -544,7 +622,7 @@ $result = [ordered]@{
   # route lookup or an unowned external socket activity stands in the tree, or
   # when live socket-sampler coverage of the short-lived children is missing.
   verdict = $verdict
-  tree_external_count = ($treeExternalStart.Count + $treeExternalOwned.Count + $socketTreeExternal.Count)
+  tree_external_count = ($treeExternalStart.Count + $treeExternalOwned.Count + $socketTreeExternal.Count + $securityTreeExternal.Count)
   socket_tree_external_count = $socketTreeExternal.Count
 }
 $result | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $OutFile -Encoding UTF8
