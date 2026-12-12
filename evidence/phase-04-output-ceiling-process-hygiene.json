@@ -1,0 +1,10 @@
+{
+  "schema": "cipher-phase04-output-ceiling-process-hygiene/1",
+  "measured_at": "2026-12-12T04:51:54.0358129Z",
+  "scope": "E:\\pc-manager, node --test, cipher-*/phase04 instruments, engines, voice tools, ffmpeg, watchers/samplers, and test-owned browsers",
+  "attributable_processes": 0,
+  "test_owned_browser_processes": 0,
+  "active_trace_session": false,
+  "stopped_by_this_check": 0,
+  "note": "No process matched the run-attribution patterns, so no process was stopped. netsh reported no trace session currently in progress."
+}
