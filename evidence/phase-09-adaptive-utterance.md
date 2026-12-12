@@ -33,10 +33,12 @@ production-shaped regression requires a function, never null. The same receipt a
 `max_duration` at 3.2545 s under an 8 s cap; source EOF is now labelled `source_end`, with a separate
 regression. Focused voice contracts now pass **23/23**.
 
-## Live verification — PASSED for adaptive capture; egress NOT clean
+## Live verification — PASSED through the FILE SEAM; physical microphone NOT VERIFIED; egress NOT clean
 
-The rerun passed all six production checks: non-null answer, governed THINK, TTS ran, spoken output,
-coherent capture-stop reporting and truthful file source. The spoken answer is “The capital of
+The rerun through the product route using a synthesised measurement FILE passed all six checks: non-null
+answer, governed THINK, TTS ran, spoken output, coherent capture-stop reporting and truthful file source.
+The receipt says `source: file` and `microphone_opened: false`. **Real-microphone adaptive capture is
+NOT VERIFIED, and no human voice has woken the platform.** The spoken answer is “The capital of
 Portugal is Lisbon.” CAPTURE reports `source_end` at 3.17325 s, not a maximum stop. STT 5,055 ms,
 THINK 11,509 ms (governed), TTS 1,986 ms (piper-neural), total 18,574 ms. Three KWS children were
 covered, and daemon and engine stopped.

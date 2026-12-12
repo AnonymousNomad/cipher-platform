@@ -653,10 +653,12 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   and source EOF is `source_end`, not `max_duration`.
 - `runWakeTurn` replaces the fixed 3-second follow-on with adaptive capture (max 8 s, 900 ms silence),
   restores the governed router handler, and falls back to the detected window with the failure named.
-- Focused voice contracts pass **23/23**. The production wake run passed all six checks: answer present,
-  governed THINK, TTS ran, spoken output, coherent CAPTURE and truthful file source. Spoken answer:
-  “The capital of Portugal is Lisbon.” Total 18,574 ms. Full suite: **1,514/1,440/68**, no per-file
-  failure-set delta. Final process inventory: 0 attributable processes, 0 test browsers, no active trace.
+- Focused voice contracts pass **23/23**. The product-route wake run using the FILE seam passed all six
+  checks: answer present, governed THINK, TTS ran, spoken output, coherent CAPTURE and truthful file
+  source. Spoken answer: “The capital of Portugal is Lisbon.” Total 18,574 ms. Full suite:
+  **1,514/1,440/68**, no per-file failure-set delta. Final process inventory: 0 attributable processes,
+  0 test browsers, no active trace. **Real-microphone adaptive capture is NOT VERIFIED**, and no human
+  voice has woken the platform.
 - **Egress is NOT clean for the adaptive run**: an external route lookup remains unresolved as ETW
   context, so no network call is NOT VERIFIED. Do not promote the adaptive feature into a clean-egress claim.
 
