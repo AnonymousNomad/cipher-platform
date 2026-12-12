@@ -1,7 +1,8 @@
 {
   "schema": "cipher-phase04-affordance-process-hygiene/1",
-  "measured_at": "2026-12-12T07:57:58.7251271Z",
+  "measured_at": "2026-12-12T08:02:18.2729971Z",
   "attributable_processes": 0,
   "test_owned_browser_processes": 0,
+  "browser_check": "msedge.exe and chrome.exe CommandLine matched cipher|phase04|pc-manager: 0",
   "stopped_by_this_check": 0
 }
