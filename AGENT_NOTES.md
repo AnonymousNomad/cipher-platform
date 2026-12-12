@@ -657,8 +657,9 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   checks: answer present, governed THINK, TTS ran, spoken output, coherent CAPTURE and truthful file
   source. Spoken answer: “The capital of Portugal is Lisbon.” Total 18,574 ms. Full suite:
   **1,514/1,440/68**, no per-file failure-set delta. Final process inventory: 0 attributable processes,
-  0 test browsers, no active trace. **Real-microphone adaptive capture is NOT VERIFIED**, and no human
-  voice has woken the platform.
+  0 test browsers, no active trace. A separate REAL-microphone adaptive probe measured `stopped_by:
+  silence` at **1.0010625 s** under a 2 s cap on the Realtek microphone, all six checks passing and no
+  ffmpeg left (D83). **No human speech or human-voice wake has been measured.**
 - **Egress is NOT clean for the adaptive run**: an external route lookup remains unresolved as ETW
   context, so no network call is NOT VERIFIED. Do not promote the adaptive feature into a clean-egress claim.
 

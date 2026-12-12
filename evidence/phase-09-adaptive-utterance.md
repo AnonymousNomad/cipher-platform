@@ -37,8 +37,10 @@ regression. Focused voice contracts now pass **23/23**.
 
 The rerun through the product route using a synthesised measurement FILE passed all six checks: non-null
 answer, governed THINK, TTS ran, spoken output, coherent capture-stop reporting and truthful file source.
-The receipt says `source: file` and `microphone_opened: false`. **Real-microphone adaptive capture is
-NOT VERIFIED, and no human voice has woken the platform.** The spoken answer is “The capital of
+The receipt says `source: file` and `microphone_opened: false`. A separate physical-microphone probe
+(`phase-09-adaptive-mic-probe.json`) then measured an adaptive **silence stop at 1.0010625 s** under a
+2 s cap on `Microphone (Realtek High Definition Audio)`, with all six checks passing and no ffmpeg
+process left. **No human speech and no human-voice wake was measured.** The spoken answer is “The capital of
 Portugal is Lisbon.” CAPTURE reports `source_end` at 3.17325 s, not a maximum stop. STT 5,055 ms,
 THINK 11,509 ms (governed), TTS 1,986 ms (piper-neural), total 18,574 ms. Three KWS children were
 covered, and daemon and engine stopped.

@@ -1,0 +1,36 @@
+{
+  "schema": "cipher-phase09-adaptive-mic-probe/1",
+  "at": "2026-12-12T06:42:39.197Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-adaptive-mic-AoWmyp",
+  "requested_max_s": 2,
+  "human_speech_measured": false,
+  "steps": {
+    "result": {
+      "ok": true,
+      "file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-utterance-mtwz7v\\utterance-1797057759609.wav",
+      "dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-utterance-mtwz7v",
+      "ms": 2616,
+      "duration_s": 1.0010625,
+      "device": "Microphone (Realtek High Definition Audio)",
+      "source": "microphone",
+      "vad": {
+        "stopped_by": "silence",
+        "silence_ms": 900,
+        "noise_db": -40,
+        "max_s": 2,
+        "speech_seen": true,
+        "initial_silence_rule": "silence_start: 0 is not end-of-speech"
+      }
+    }
+  },
+  "checks": {
+    "capture_succeeded": true,
+    "source_is_physical_microphone": true,
+    "device_named": true,
+    "maximum_bound_respected": true,
+    "stop_reason_reported": true,
+    "speech_flag_boolean": true
+  },
+  "passed": true,
+  "finished_at": "2026-12-12T06:42:42.225Z"
+}
