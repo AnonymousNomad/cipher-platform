@@ -655,6 +655,16 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   is NOT CLEARED** until those terms and the required notices are recorded (D84;
   `evidence/phase-09-kws-licence.md`).
 
+## Conversation-affordance persistence — measured 2026-12-12
+
+- Side chats and forks persist in `state/conversation-affordances.json` (bounded to 32 of each,
+  sanitized, atomic write). The main durable chat log remains authoritative; a restored session is never
+  LIVE. Manual Compact checkpoints also persist. **Manual Compact still does not reduce model context.**
+- Fresh-process contracts: side chat, fork and Compact checkpoint restore with no live turn; interrupted
+  queue/steer items are dropped and recorded (`INTERRUPTED_STATE_DROPPED`), and a 100-item fork restores
+  with identical count and digest. Affordance and session contracts pass **27/27** (D85). Full suite:
+  **1,517/1,443/68**, no per-file failure-set delta. Final process inventory: 0 attributable processes.
+
 ## Adaptive utterance capture — measured 2026-12-12
 
 - `captureUtterance` uses ffmpeg silence detection with a bounded maximum and a clean `q` close. File

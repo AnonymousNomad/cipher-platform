@@ -1,0 +1,10 @@
+TAP version 13
+# conversation-affordance-persistence + wiring + session-affordances
+# interrupted queue and steer dropped and recorded: ok
+# 100-item fork restores with identical count and digest: ok
+# side chats, forks and compact checkpoints survive fresh process: ok
+1..27
+# tests 27
+# pass 27
+# fail 0
+# duration_ms 1201.3403
