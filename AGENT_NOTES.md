@@ -622,7 +622,10 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   Evidence: `evidence/phase-09-requester-audit-requirement.md` (D80).
   The first approved preflight enabled and restored No Auditing without starting the engine, but found no
   match because Security time filters need LOCAL time and this host's XML ProcessID is DECIMAL. Both are
-  fixed and validated against retained events (4 curl records); a second enable needs renewed approval.
+  fixed and validated against retained events (4 curl records). The renewed approved run then passed:
+  637 Security events read, 58 relevant, named TCP and UDP controls detected, ZERO external TCP/UDP
+  attempts in the tree, 3/3 KWS live coverage, and No Auditing independently restored. **TCP/UDP NO-CALL
+  is VERIFIED; other protocols are NOT VERIFIED.** Current receipt: `phase-09-wake-listener-wake-egress.json`.
 - **The loop must yield to the event loop.** It once awaited resolved promises only, and starved every timer
   in the daemon — which would have hung the daemon's own HTTP server.
 - **Near silence is not speech.** MEASURED: three seconds of silence transcribes as the confident word “you”

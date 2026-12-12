@@ -1,37 +1,38 @@
 {
   "schema": "cipher-phase09-wake-listener-run/2",
   "mode": "wake",
-  "at": "2026-12-12T00:52:40.186Z",
-  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-P2EU8U",
-  "trace_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-4XeEaP",
-  "etl": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-4XeEaP\\wake.etl",
+  "at": "2026-12-12T02:33:59.310Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-vqfEkh",
+  "trace_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-xr9d60",
+  "etl": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-xr9d60\\wake.etl",
   "daemon_port": 8766,
   "engine_port": 8798,
+  "security_audit_requested": true,
   "steps": {
     "resources_before": {
-      "machine": "RAM_FREE_MIB=6162.9\r\nE_FREE_GIB=54.1\r\nGODOT_COUNT=0",
-      "gpu_mib_free_used": "5397, 635",
+      "machine": "RAM_FREE_MIB=6250.9\r\nE_FREE_GIB=54.09\r\nGODOT_COUNT=0",
+      "gpu_mib_free_used": "5422, 610",
       "gpu_probe_exit": 0
     },
     "process_table_validation": {
-      "rows": 242,
+      "rows": 236,
       "rejected": 0,
       "problems": []
     },
     "synthesis": {
       "ok": true,
       "exit_code": 0,
-      "bytes": 138400,
-      "file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-P2EU8U\\wake-question.wav"
+      "bytes": 139936,
+      "file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-vqfEkh\\wake-question.wav"
     },
     "engine": {
       "desired": "running",
       "running": true,
       "ready": true,
-      "pid": 18268,
+      "pid": 3768,
       "reason": null,
       "last_error": null,
-      "last_start": "2026-12-12T00:52:44.992Z",
+      "last_start": "2026-12-12T02:34:04.468Z",
       "restarts": 1,
       "phase": "READY",
       "busy": false,
@@ -48,17 +49,17 @@
       "tier_id": "cipher",
       "backend": "covert-engine-inprocess",
       "endpoint": "http://127.0.0.1:8798",
-      "token_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-P2EU8U\\state\\engine-token",
+      "token_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-vqfEkh\\state\\engine-token",
       "token_reason": "TOKEN_PROVISIONED",
       "token_provisioned": true,
       "wedge_since": null,
       "stop_evidence": null
     },
-    "engine_probe_failures": 0,
+    "engine_probe_failures": 1,
     "engine_probe_last_error": null,
     "trace_start": {
       "exit_code": 0,
-      "stdout": "race File:         C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-4XeEaP\\wake.etl\r\nAppend:             Off\r\nCircular:           On\r\nMax Size:           512 MB\r\nReport:             Off\r\n\r\n"
+      "stdout": "race File:         C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-xr9d60\\wake.etl\r\nAppend:             Off\r\nCircular:           On\r\nMax Size:           512 MB\r\nReport:             Off\r\n\r\n"
     },
     "live_on": {
       "status": 200,
@@ -71,7 +72,7 @@
         },
         "adapter": "inline",
         "verification": "executed",
-        "timing_ms": 3034,
+        "timing_ms": 2595,
         "result": {
           "ok": true,
           "schema": "cipher-voice-live/1",
@@ -131,7 +132,7 @@
             "last_detection": null,
             "last_turn": null,
             "errors": [],
-            "started_at": "2026-12-12T00:53:46.641Z",
+            "started_at": "2026-12-12T02:35:07.956Z",
             "stopped_at": null
           },
           "admission": {
@@ -141,7 +142,7 @@
           },
           "default_mode": "PUSH_TO_TALK"
         },
-        "receipt_id": "56662af2-5667-445b-84ad-acc089ce1746"
+        "receipt_id": "c29e7957-13cc-489e-a899-96544e882db9"
       }
     },
     "live_on_status": {
@@ -203,7 +204,7 @@
         "last_detection": null,
         "last_turn": null,
         "errors": [],
-        "started_at": "2026-12-12T00:53:46.641Z",
+        "started_at": "2026-12-12T02:35:07.956Z",
         "stopped_at": null
       },
       "admission": {
@@ -220,7 +221,7 @@
       "windows": 2,
       "detections": 1,
       "last_detection": {
-        "at": "2026-12-12T00:53:48.652Z",
+        "at": "2026-12-12T02:35:09.892Z",
         "keyword": "HEY_CIPHER",
         "start_s": null,
         "end_s": null
@@ -230,7 +231,7 @@
         "ok": true,
         "error": null,
         "detail": null,
-        "total_ms": 16516,
+        "total_ms": 16531,
         "stages": [
           {
             "stage": "CAPTURE",
@@ -242,7 +243,7 @@
           {
             "stage": "STT",
             "ran": true,
-            "ms": 3270,
+            "ms": 3216,
             "ok": true,
             "backend": "whisper.cpp-cli",
             "model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
@@ -253,7 +254,7 @@
           {
             "stage": "THINK",
             "ran": true,
-            "ms": 11443,
+            "ms": 11141,
             "ok": true,
             "error": null,
             "detail": null
@@ -261,7 +262,7 @@
           {
             "stage": "TTS",
             "ran": true,
-            "ms": 1792,
+            "ms": 2167,
             "ok": true,
             "backend": "piper-neural",
             "fallback": false,
@@ -276,7 +277,7 @@
           "op": "transcribe",
           "transcript": "Hey Cypher, what is the capital of Portugal?",
           "backend": "whisper.cpp-cli",
-          "stt_ms": 3268,
+          "stt_ms": 3214,
           "whisper_model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
           "local_only": true
         },
@@ -292,7 +293,7 @@
           "authority_requirement": "READ_ONLY",
           "mutating": false,
           "context_sources": [],
-          "observed_at": "2026-12-12T00:54:03.379Z",
+          "observed_at": "2026-12-12T02:35:24.258Z",
           "needs_clarification": true,
           "clarification_question": "I heard \"Hey Cypher, what is the capital of Portugal?\". Did you mean something else?"
         },
@@ -302,7 +303,7 @@
           "speaking": true,
           "backend": "piper-neural",
           "fallback": false,
-          "synthesis_ms": 1766
+          "synthesis_ms": 2146
         },
         "session": {
           "state": "CONVERSATION_READY",
@@ -344,7 +345,7 @@
         }
       },
       "errors": [],
-      "started_at": "2026-12-12T00:53:46.641Z",
+      "started_at": "2026-12-12T02:35:07.956Z",
       "stopped_at": null
     },
     "turn_receipt": {
@@ -352,7 +353,7 @@
       "ok": true,
       "error": null,
       "detail": null,
-      "total_ms": 16516,
+      "total_ms": 16531,
       "stages": [
         {
           "stage": "CAPTURE",
@@ -364,7 +365,7 @@
         {
           "stage": "STT",
           "ran": true,
-          "ms": 3270,
+          "ms": 3216,
           "ok": true,
           "backend": "whisper.cpp-cli",
           "model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
@@ -375,7 +376,7 @@
         {
           "stage": "THINK",
           "ran": true,
-          "ms": 11443,
+          "ms": 11141,
           "ok": true,
           "error": null,
           "detail": null
@@ -383,7 +384,7 @@
         {
           "stage": "TTS",
           "ran": true,
-          "ms": 1792,
+          "ms": 2167,
           "ok": true,
           "backend": "piper-neural",
           "fallback": false,
@@ -398,7 +399,7 @@
         "op": "transcribe",
         "transcript": "Hey Cypher, what is the capital of Portugal?",
         "backend": "whisper.cpp-cli",
-        "stt_ms": 3268,
+        "stt_ms": 3214,
         "whisper_model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
         "local_only": true
       },
@@ -414,7 +415,7 @@
         "authority_requirement": "READ_ONLY",
         "mutating": false,
         "context_sources": [],
-        "observed_at": "2026-12-12T00:54:03.379Z",
+        "observed_at": "2026-12-12T02:35:24.258Z",
         "needs_clarification": true,
         "clarification_question": "I heard \"Hey Cypher, what is the capital of Portugal?\". Did you mean something else?"
       },
@@ -424,7 +425,7 @@
         "speaking": true,
         "backend": "piper-neural",
         "fallback": false,
-        "synthesis_ms": 1766
+        "synthesis_ms": 2146
       },
       "session": {
         "state": "CONVERSATION_READY",
@@ -483,7 +484,7 @@
         },
         "adapter": "inline",
         "verification": "executed",
-        "timing_ms": 3,
+        "timing_ms": 2,
         "result": {
           "ok": true,
           "schema": "cipher-voice-live/1",
@@ -541,7 +542,7 @@
             "windows": 2,
             "detections": 1,
             "last_detection": {
-              "at": "2026-12-12T00:53:48.652Z",
+              "at": "2026-12-12T02:35:09.892Z",
               "keyword": "HEY_CIPHER",
               "start_s": null,
               "end_s": null
@@ -551,7 +552,7 @@
               "ok": true,
               "error": null,
               "detail": null,
-              "total_ms": 16516,
+              "total_ms": 16531,
               "stages": [
                 {
                   "stage": "CAPTURE",
@@ -563,7 +564,7 @@
                 {
                   "stage": "STT",
                   "ran": true,
-                  "ms": 3270,
+                  "ms": 3216,
                   "ok": true,
                   "backend": "whisper.cpp-cli",
                   "model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
@@ -574,7 +575,7 @@
                 {
                   "stage": "THINK",
                   "ran": true,
-                  "ms": 11443,
+                  "ms": 11141,
                   "ok": true,
                   "error": null,
                   "detail": null
@@ -582,7 +583,7 @@
                 {
                   "stage": "TTS",
                   "ran": true,
-                  "ms": 1792,
+                  "ms": 2167,
                   "ok": true,
                   "backend": "piper-neural",
                   "fallback": false,
@@ -597,7 +598,7 @@
                 "op": "transcribe",
                 "transcript": "Hey Cypher, what is the capital of Portugal?",
                 "backend": "whisper.cpp-cli",
-                "stt_ms": 3268,
+                "stt_ms": 3214,
                 "whisper_model": "C:\\CipherModels\\whisper\\ggml-base.en.bin",
                 "local_only": true
               },
@@ -613,7 +614,7 @@
                 "authority_requirement": "READ_ONLY",
                 "mutating": false,
                 "context_sources": [],
-                "observed_at": "2026-12-12T00:54:03.379Z",
+                "observed_at": "2026-12-12T02:35:24.258Z",
                 "needs_clarification": true,
                 "clarification_question": "I heard \"Hey Cypher, what is the capital of Portugal?\". Did you mean something else?"
               },
@@ -623,7 +624,7 @@
                 "speaking": true,
                 "backend": "piper-neural",
                 "fallback": false,
-                "synthesis_ms": 1766
+                "synthesis_ms": 2146
               },
               "session": {
                 "state": "CONVERSATION_READY",
@@ -665,7 +666,7 @@
               }
             },
             "errors": [],
-            "started_at": "2026-12-12T00:53:46.641Z",
+            "started_at": "2026-12-12T02:35:07.956Z",
             "stopped_at": null
           },
           "admission": {
@@ -675,577 +676,576 @@
           },
           "default_mode": "PUSH_TO_TALK"
         },
-        "receipt_id": "7855da2f-8925-4a16-9134-9cee6024fb7e"
+        "receipt_id": "d455175c-720b-4767-b987-06af6446abbc"
       }
     },
     "trace_stop": {
       "exit_code": 0,
-      "stdout": "pData\\Local\\Temp\\cipher-phase09-wake-trace-4XeEaP\\wake.cab\".\r\nFile location = C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-4XeEaP\\wake.etl\r\nTracing session was successfully stopped.\r\n\r\n"
+      "stdout": "pData\\Local\\Temp\\cipher-phase09-wake-trace-xr9d60\\wake.cab\".\r\nFile location = C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-xr9d60\\wake.etl\r\nTracing session was successfully stopped.\r\n\r\n"
     }
   },
   "tree_before": [
-    9300,
-    18268,
-    22136
+    3768,
+    10932,
+    11140
   ],
   "control_created": {
-    "13124": "2026-12-12T00:53:42.6568460Z",
-    "16656": "2026-12-12T00:53:42.6366040Z"
+    "20752": "2026-12-12T02:35:04.2706950Z"
   },
   "control": {
-    "pid": 2980,
+    "pid": 19216,
     "timed_out": false,
     "exit_code": 0,
-    "stdout": "HTTP/1.1 200 OK\r\nDate: Sat, 12 Dec 2026 00:53:42 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Thu, 10 Dec 2026 21:00:20 GMT\r\nallow: GET, HEAD"
+    "stdout": "HTTP/1.1 200 OK\r\nDate: Sat, 12 Dec 2026 02:35:03 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Thu, 10 Dec 2026 21:00:20 GMT\r\nallow: GET, HEAD"
   },
   "hold_control": {
-    "pid": 16656,
+    "pid": 20752,
     "timed_out": false,
     "exit_code": 0
   },
   "udp_control": {
-    "pid": 13124,
+    "pid": 4224,
     "timed_out": false,
     "exit_code": 0
   },
   "control_pids": [
-    2980,
-    16656,
-    13124
+    19216,
+    20752,
+    4224
   ],
   "tree_after": [
-    9300,
-    16232,
-    18268,
-    20432,
-    22136
+    3768,
+    7264,
+    10932,
+    11140,
+    22112
   ],
   "tree_watcher": {
-    "pid": 21184,
+    "pid": 8420,
     "timed_out": false,
     "exit_code": 0
   },
   "sampler": {
-    "pid": 20560,
+    "pid": 13872,
     "timed_out": false,
     "exit_code": 0
   },
-  "socket_samples_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-4XeEaP\\socket-samples.json",
-  "tree_sample_count": 192,
-  "tree_samples_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-4XeEaP\\tree-samples.txt",
+  "socket_samples_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-xr9d60\\socket-samples.json",
+  "tree_sample_count": 199,
+  "tree_samples_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-trace-xr9d60\\tree-samples.txt",
   "tree_created": {
-    "2788": "2026-12-12T00:54:03.3998130Z",
-    "3464": "2026-12-12T00:53:52.1690820Z",
-    "5824": "2026-12-12T00:53:46.6660410Z",
-    "7940": "2026-12-12T00:54:05.2004510Z",
-    "8268": "2026-12-12T00:53:43.6316490Z",
-    "9300": "2026-12-12T00:52:42.0206460Z",
-    "10152": "2026-12-12T00:54:05.1533110Z",
-    "10164": "2026-12-12T00:54:03.3874190Z",
-    "10224": "2026-12-12T00:54:05.1761640Z",
-    "16232": "2026-12-12T00:54:07.3664790Z",
-    "18268": "2026-12-12T00:52:44.0890150Z",
-    "18632": "2026-12-12T00:53:48.6738920Z",
-    "20108": "2026-12-12T00:53:43.8452110Z",
-    "20268": "2026-12-12T00:53:46.6555100Z",
-    "20432": "2026-12-12T00:54:07.3815340Z",
-    "20476": "2026-12-12T00:53:52.1460420Z",
-    "20980": "2026-12-12T00:53:43.8260510Z",
-    "21100": "2026-12-12T00:54:05.2140650Z",
-    "22136": "2026-12-12T00:52:42.0292100Z",
-    "22184": "2026-12-12T00:53:48.6889200Z"
+    "2320": "2026-12-12T02:35:26.4308900Z",
+    "2776": "2026-12-12T02:35:24.7036100Z",
+    "3768": "2026-12-12T02:34:03.5797080Z",
+    "4056": "2026-12-12T02:35:24.6907910Z",
+    "5704": "2026-12-12T02:35:05.5901540Z",
+    "7264": "2026-12-12T02:35:28.5816180Z",
+    "9972": "2026-12-12T02:35:13.3693380Z",
+    "10136": "2026-12-12T02:35:13.3444150Z",
+    "10736": "2026-12-12T02:35:07.9856420Z",
+    "10932": "2026-12-12T02:34:01.2258930Z",
+    "11140": "2026-12-12T02:34:01.2125310Z",
+    "12716": "2026-12-12T02:35:07.9705800Z",
+    "13128": "2026-12-12T02:35:26.4388180Z",
+    "18156": "2026-12-12T02:35:09.9255130Z",
+    "18196": "2026-12-12T02:35:26.4531650Z",
+    "19036": "2026-12-12T02:35:09.9085590Z",
+    "21660": "2026-12-12T02:35:05.5729860Z",
+    "21784": "2026-12-12T02:35:26.4112040Z",
+    "21948": "2026-12-12T02:35:05.3897260Z",
+    "22112": "2026-12-12T02:35:28.6024550Z"
   },
   "tree_alive_at_end": [
-    9300,
-    16232,
-    18268,
-    20432,
-    22136
+    3768,
+    7264,
+    10932,
+    11140,
+    22112
   ],
   "tree_reused_pids": [],
   "tree_pids": [
-    2788,
-    3464,
-    5824,
-    7940,
-    8268,
-    9300,
-    10152,
-    10164,
-    10224,
-    16232,
-    18268,
-    18632,
-    20108,
-    20268,
-    20432,
-    20476,
-    20980,
-    21100,
-    22136,
-    22184
+    2320,
+    2776,
+    3768,
+    4056,
+    5704,
+    7264,
+    9972,
+    10136,
+    10736,
+    10932,
+    11140,
+    12716,
+    13128,
+    18156,
+    18196,
+    19036,
+    21660,
+    21784,
+    21948,
+    22112
   ],
   "tree_names": {
-    "2788": "conhost.exe",
-    "3464": "conhost.exe",
-    "5824": "conhost.exe",
-    "7940": "sherpa-onnx-keyword-spotter.exe",
-    "8268": "where.exe",
-    "9300": "node.exe",
-    "10152": "powershell.exe",
-    "10164": "piper.exe",
-    "10224": "conhost.exe",
-    "16232": "whisper-cli.exe",
-    "18268": "covert-engine.exe",
-    "18632": "whisper-cli.exe",
-    "20108": "conhost.exe",
-    "20268": "sherpa-onnx-keyword-spotter.exe",
-    "20432": "conhost.exe",
-    "20476": "powershell.exe",
-    "20980": "sherpa-onnx-keyword-spotter.exe",
-    "21100": "conhost.exe",
-    "22136": "conhost.exe",
-    "22184": "conhost.exe"
+    "2320": "conhost.exe",
+    "2776": "conhost.exe",
+    "3768": "covert-engine.exe",
+    "4056": "piper.exe",
+    "5704": "conhost.exe",
+    "7264": "whisper-cli.exe",
+    "9972": "conhost.exe",
+    "10136": "powershell.exe",
+    "10736": "conhost.exe",
+    "10932": "conhost.exe",
+    "11140": "node.exe",
+    "12716": "sherpa-onnx-keyword-spotter.exe",
+    "13128": "sherpa-onnx-keyword-spotter.exe",
+    "18156": "conhost.exe",
+    "18196": "conhost.exe",
+    "19036": "whisper-cli.exe",
+    "21660": "sherpa-onnx-keyword-spotter.exe",
+    "21784": "powershell.exe",
+    "21948": "where.exe",
+    "22112": "conhost.exe"
   },
   "tree_holders": [
     {
-      "pid": 22136,
-      "ppid": 9300,
+      "pid": 10932,
+      "ppid": 11140,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:52:42.0292100Z",
-      "first_seen": "2026-12-12T00:53:43.0946809Z",
-      "last_seen": "2026-12-12T00:54:10.988Z",
+      "created": "2026-12-12T02:34:01.2258930Z",
+      "first_seen": "2026-12-12T02:35:04.8368909Z",
+      "last_seen": "2026-12-12T02:35:32.268Z",
       "creation_times": [
-        "2026-12-12T00:52:42.0292100Z"
+        "2026-12-12T02:34:01.2258930Z"
       ]
     },
     {
-      "pid": 18268,
-      "ppid": 9300,
+      "pid": 3768,
+      "ppid": 11140,
       "name": "covert-engine.exe",
-      "created": "2026-12-12T00:52:44.0890150Z",
-      "first_seen": "2026-12-12T00:53:43.1087210Z",
-      "last_seen": "2026-12-12T00:54:10.988Z",
+      "created": "2026-12-12T02:34:03.5797080Z",
+      "first_seen": "2026-12-12T02:35:04.8521551Z",
+      "last_seen": "2026-12-12T02:35:32.268Z",
       "creation_times": [
-        "2026-12-12T00:52:44.0890150Z"
+        "2026-12-12T02:34:03.5797080Z"
       ]
     },
     {
-      "pid": 8268,
-      "ppid": 9300,
+      "pid": 21948,
+      "ppid": 11140,
       "name": "where.exe",
-      "created": "2026-12-12T00:53:43.6316490Z",
-      "first_seen": "2026-12-12T00:53:43.8346732Z",
-      "last_seen": "2026-12-12T00:53:43.8346732Z",
+      "created": "2026-12-12T02:35:05.3897260Z",
+      "first_seen": "2026-12-12T02:35:05.6141533Z",
+      "last_seen": "2026-12-12T02:35:05.6141533Z",
       "creation_times": [
-        "2026-12-12T00:53:43.6316490Z"
+        "2026-12-12T02:35:05.3897260Z"
       ]
     },
     {
-      "pid": 20980,
-      "ppid": 9300,
+      "pid": 21660,
+      "ppid": 11140,
       "name": "sherpa-onnx-keyword-spotter.exe",
-      "created": "2026-12-12T00:53:43.8260510Z",
-      "first_seen": "2026-12-12T00:53:44.2927925Z",
-      "last_seen": "2026-12-12T00:53:46.4193879Z",
+      "created": "2026-12-12T02:35:05.5729860Z",
+      "first_seen": "2026-12-12T02:35:06.0434641Z",
+      "last_seen": "2026-12-12T02:35:07.5545174Z",
       "creation_times": [
-        "2026-12-12T00:53:43.8260510Z"
+        "2026-12-12T02:35:05.5729860Z"
       ]
     },
     {
-      "pid": 20108,
-      "ppid": 20980,
+      "pid": 5704,
+      "ppid": 21660,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:53:43.8452110Z",
-      "first_seen": "2026-12-12T00:53:44.5216458Z",
-      "last_seen": "2026-12-12T00:53:46.1579606Z",
+      "created": "2026-12-12T02:35:05.5901540Z",
+      "first_seen": "2026-12-12T02:35:06.2695071Z",
+      "last_seen": "2026-12-12T02:35:07.7830065Z",
       "creation_times": [
-        "2026-12-12T00:53:43.8452110Z"
+        "2026-12-12T02:35:05.5901540Z"
       ]
     },
     {
-      "pid": 20268,
-      "ppid": 9300,
+      "pid": 12716,
+      "ppid": 11140,
       "name": "sherpa-onnx-keyword-spotter.exe",
-      "created": "2026-12-12T00:53:46.6555100Z",
-      "first_seen": "2026-12-12T00:53:46.8712544Z",
-      "last_seen": "2026-12-12T00:53:48.3389859Z",
+      "created": "2026-12-12T02:35:07.9705800Z",
+      "first_seen": "2026-12-12T02:35:08.0687867Z",
+      "last_seen": "2026-12-12T02:35:09.5275871Z",
       "creation_times": [
-        "2026-12-12T00:53:46.6555100Z"
+        "2026-12-12T02:35:07.9705800Z"
       ]
     },
     {
-      "pid": 5824,
-      "ppid": 20268,
+      "pid": 10736,
+      "ppid": 12716,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:53:46.6660410Z",
-      "first_seen": "2026-12-12T00:53:47.0965831Z",
-      "last_seen": "2026-12-12T00:53:48.5693808Z",
+      "created": "2026-12-12T02:35:07.9856420Z",
+      "first_seen": "2026-12-12T02:35:08.3153900Z",
+      "last_seen": "2026-12-12T02:35:09.7420424Z",
       "creation_times": [
-        "2026-12-12T00:53:46.6660410Z"
+        "2026-12-12T02:35:07.9856420Z"
       ]
     },
     {
-      "pid": 18632,
-      "ppid": 9300,
+      "pid": 19036,
+      "ppid": 11140,
       "name": "whisper-cli.exe",
-      "created": "2026-12-12T00:53:48.6738920Z",
-      "first_seen": "2026-12-12T00:53:48.8588470Z",
-      "last_seen": "2026-12-12T00:53:51.8146108Z",
+      "created": "2026-12-12T02:35:09.9085590Z",
+      "first_seen": "2026-12-12T02:35:10.0382082Z",
+      "last_seen": "2026-12-12T02:35:12.8012354Z",
       "creation_times": [
-        "2026-12-12T00:53:48.6738920Z"
+        "2026-12-12T02:35:09.9085590Z"
       ]
     },
     {
-      "pid": 22184,
-      "ppid": 18632,
+      "pid": 18156,
+      "ppid": 19036,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:53:48.6889200Z",
-      "first_seen": "2026-12-12T00:53:49.0927106Z",
-      "last_seen": "2026-12-12T00:53:51.5025012Z",
+      "created": "2026-12-12T02:35:09.9255130Z",
+      "first_seen": "2026-12-12T02:35:10.2548212Z",
+      "last_seen": "2026-12-12T02:35:13.1097002Z",
       "creation_times": [
-        "2026-12-12T00:53:48.6889200Z"
+        "2026-12-12T02:35:09.9255130Z"
       ]
     },
     {
-      "pid": 20476,
-      "ppid": 9300,
+      "pid": 10136,
+      "ppid": 11140,
       "name": "powershell.exe",
-      "created": "2026-12-12T00:53:52.1460420Z",
-      "first_seen": "2026-12-12T00:53:52.3162065Z",
-      "last_seen": "2026-12-12T00:53:52.8474277Z",
+      "created": "2026-12-12T02:35:13.3444150Z",
+      "first_seen": "2026-12-12T02:35:13.4217570Z",
+      "last_seen": "2026-12-12T02:35:13.9512397Z",
       "creation_times": [
-        "2026-12-12T00:53:52.1460420Z"
+        "2026-12-12T02:35:13.3444150Z"
       ]
     },
     {
-      "pid": 3464,
-      "ppid": 20476,
+      "pid": 9972,
+      "ppid": 10136,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:53:52.1690820Z",
-      "first_seen": "2026-12-12T00:53:52.5681131Z",
-      "last_seen": "2026-12-12T00:53:52.5681131Z",
+      "created": "2026-12-12T02:35:13.3693380Z",
+      "first_seen": "2026-12-12T02:35:13.6879096Z",
+      "last_seen": "2026-12-12T02:35:13.6879096Z",
       "creation_times": [
-        "2026-12-12T00:53:52.1690820Z"
+        "2026-12-12T02:35:13.3693380Z"
       ]
     },
     {
-      "pid": 10164,
-      "ppid": 9300,
+      "pid": 4056,
+      "ppid": 11140,
       "name": "piper.exe",
-      "created": "2026-12-12T00:54:03.3874190Z",
-      "first_seen": "2026-12-12T00:54:03.7069097Z",
-      "last_seen": "2026-12-12T00:54:04.7321442Z",
+      "created": "2026-12-12T02:35:24.6907910Z",
+      "first_seen": "2026-12-12T02:35:24.9675484Z",
+      "last_seen": "2026-12-12T02:35:25.9528094Z",
       "creation_times": [
-        "2026-12-12T00:54:03.3874190Z"
+        "2026-12-12T02:35:24.6907910Z"
       ]
     },
     {
-      "pid": 2788,
-      "ppid": 10164,
+      "pid": 2776,
+      "ppid": 4056,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:54:03.3998130Z",
-      "first_seen": "2026-12-12T00:54:03.9375541Z",
-      "last_seen": "2026-12-12T00:54:05.0355312Z",
+      "created": "2026-12-12T02:35:24.7036100Z",
+      "first_seen": "2026-12-12T02:35:25.2063245Z",
+      "last_seen": "2026-12-12T02:35:26.2444802Z",
       "creation_times": [
-        "2026-12-12T00:54:03.3998130Z"
+        "2026-12-12T02:35:24.7036100Z"
       ]
     },
     {
-      "pid": 10152,
-      "ppid": 9300,
+      "pid": 21784,
+      "ppid": 11140,
       "name": "powershell.exe",
-      "created": "2026-12-12T00:54:05.1533110Z",
-      "first_seen": "2026-12-12T00:54:05.3923185Z",
-      "last_seen": "2026-12-12T00:54:08.2028886Z",
+      "created": "2026-12-12T02:35:26.4112040Z",
+      "first_seen": "2026-12-12T02:35:26.5612551Z",
+      "last_seen": "2026-12-12T02:35:29.9029601Z",
       "creation_times": [
-        "2026-12-12T00:54:05.1533110Z"
+        "2026-12-12T02:35:26.4112040Z"
       ]
     },
     {
-      "pid": 7940,
-      "ppid": 9300,
+      "pid": 13128,
+      "ppid": 11140,
       "name": "sherpa-onnx-keyword-spotter.exe",
-      "created": "2026-12-12T00:54:05.2004510Z",
-      "first_seen": "2026-12-12T00:54:05.3983249Z",
-      "last_seen": "2026-12-12T00:54:06.7937365Z",
+      "created": "2026-12-12T02:35:26.4388180Z",
+      "first_seen": "2026-12-12T02:35:26.5667698Z",
+      "last_seen": "2026-12-12T02:35:28.5611863Z",
       "creation_times": [
-        "2026-12-12T00:54:05.2004510Z"
+        "2026-12-12T02:35:26.4388180Z"
       ]
     },
     {
-      "pid": 10224,
-      "ppid": 10152,
+      "pid": 2320,
+      "ppid": 21784,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:54:05.1761640Z",
-      "first_seen": "2026-12-12T00:54:05.6696840Z",
-      "last_seen": "2026-12-12T00:54:08.4906414Z",
+      "created": "2026-12-12T02:35:26.4308900Z",
+      "first_seen": "2026-12-12T02:35:26.8093585Z",
+      "last_seen": "2026-12-12T02:35:30.1830148Z",
       "creation_times": [
-        "2026-12-12T00:54:05.1761640Z"
+        "2026-12-12T02:35:26.4308900Z"
       ]
     },
     {
-      "pid": 21100,
-      "ppid": 7940,
+      "pid": 18196,
+      "ppid": 13128,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:54:05.2140650Z",
-      "first_seen": "2026-12-12T00:54:05.7566171Z",
-      "last_seen": "2026-12-12T00:54:07.1022475Z",
+      "created": "2026-12-12T02:35:26.4531650Z",
+      "first_seen": "2026-12-12T02:35:26.8917925Z",
+      "last_seen": "2026-12-12T02:35:28.2145517Z",
       "creation_times": [
-        "2026-12-12T00:54:05.2140650Z"
+        "2026-12-12T02:35:26.4531650Z"
       ]
     },
     {
-      "pid": 16232,
-      "ppid": 9300,
+      "pid": 7264,
+      "ppid": 11140,
       "name": "whisper-cli.exe",
-      "created": "2026-12-12T00:54:07.3664790Z",
-      "first_seen": "2026-12-12T00:54:07.4927261Z",
-      "last_seen": "2026-12-12T00:54:10.988Z",
+      "created": "2026-12-12T02:35:28.5816180Z",
+      "first_seen": "2026-12-12T02:35:29.1538905Z",
+      "last_seen": "2026-12-12T02:35:32.268Z",
       "creation_times": [
-        "2026-12-12T00:54:07.3664790Z"
+        "2026-12-12T02:35:28.5816180Z"
       ]
     },
     {
-      "pid": 20432,
-      "ppid": 16232,
+      "pid": 22112,
+      "ppid": 7264,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:54:07.3815340Z",
-      "first_seen": "2026-12-12T00:54:07.8005601Z",
-      "last_seen": "2026-12-12T00:54:10.988Z",
+      "created": "2026-12-12T02:35:28.6024550Z",
+      "first_seen": "2026-12-12T02:35:29.5247019Z",
+      "last_seen": "2026-12-12T02:35:32.268Z",
       "creation_times": [
-        "2026-12-12T00:54:07.3815340Z"
+        "2026-12-12T02:35:28.6024550Z"
       ]
     },
     {
-      "pid": 9300,
-      "ppid": 16832,
+      "pid": 11140,
+      "ppid": 3028,
       "name": "node.exe",
-      "created": "2026-12-12T00:52:42.0206460Z",
-      "first_seen": "2026-12-12T00:52:40.186Z",
-      "last_seen": "2026-12-12T00:54:10.988Z",
+      "created": "2026-12-12T02:34:01.2125310Z",
+      "first_seen": "2026-12-12T02:33:59.310Z",
+      "last_seen": "2026-12-12T02:35:32.268Z",
       "creation_times": [
-        "2026-12-12T00:52:42.0206460Z"
+        "2026-12-12T02:34:01.2125310Z"
       ]
     }
   ],
   "short_lived_tree_pids": [
-    2788,
-    3464,
-    5824,
-    7940,
-    8268,
-    10152,
-    10164,
-    10224,
-    18632,
-    20108,
-    20268,
-    20476,
-    20980,
-    21100,
-    22184
+    2320,
+    2776,
+    4056,
+    5704,
+    9972,
+    10136,
+    10736,
+    12716,
+    13128,
+    18156,
+    18196,
+    19036,
+    21660,
+    21784,
+    21948
   ],
-  "socket_watch_passes": 60,
+  "socket_watch_passes": 57,
   "tree_socket_coverage": [
     {
-      "pid": 22136,
+      "pid": 10932,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:52:42.0292100Z",
-      "first_seen": "2026-12-12T00:53:43.0946809Z",
-      "last_seen": "2026-12-12T00:54:10.988Z",
+      "created": "2026-12-12T02:34:01.2258930Z",
+      "first_seen": "2026-12-12T02:35:04.8368909Z",
+      "last_seen": "2026-12-12T02:35:32.268Z",
       "gone_at": null,
-      "watched_at": "2026-12-12T00:53:44.2507150Z",
+      "watched_at": "2026-12-12T02:35:06.0694385Z",
       "watched_while_alive": true
     },
     {
-      "pid": 18268,
+      "pid": 3768,
       "name": "covert-engine.exe",
-      "created": "2026-12-12T00:52:44.0890150Z",
-      "first_seen": "2026-12-12T00:53:43.1087210Z",
-      "last_seen": "2026-12-12T00:54:10.988Z",
+      "created": "2026-12-12T02:34:03.5797080Z",
+      "first_seen": "2026-12-12T02:35:04.8521551Z",
+      "last_seen": "2026-12-12T02:35:32.268Z",
       "gone_at": null,
-      "watched_at": "2026-12-12T00:53:44.2507150Z",
+      "watched_at": "2026-12-12T02:35:06.0694385Z",
       "watched_while_alive": true
     },
     {
-      "pid": 8268,
+      "pid": 21948,
       "name": "where.exe",
-      "created": "2026-12-12T00:53:43.6316490Z",
-      "first_seen": "2026-12-12T00:53:43.8346732Z",
-      "last_seen": "2026-12-12T00:53:43.8346732Z",
-      "gone_at": "2026-12-12T00:53:44.6077299Z",
-      "watched_at": "2026-12-12T00:53:44.2507150Z",
+      "created": "2026-12-12T02:35:05.3897260Z",
+      "first_seen": "2026-12-12T02:35:05.6141533Z",
+      "last_seen": "2026-12-12T02:35:05.6141533Z",
+      "gone_at": "2026-12-12T02:35:06.3460601Z",
+      "watched_at": "2026-12-12T02:35:06.0694385Z",
       "watched_while_alive": true
     },
     {
-      "pid": 20980,
+      "pid": 21660,
       "name": "sherpa-onnx-keyword-spotter.exe",
-      "created": "2026-12-12T00:53:43.8260510Z",
-      "first_seen": "2026-12-12T00:53:44.2927925Z",
-      "last_seen": "2026-12-12T00:53:46.4193879Z",
-      "gone_at": "2026-12-12T00:53:47.1698916Z",
-      "watched_at": "2026-12-12T00:53:44.7388261Z",
+      "created": "2026-12-12T02:35:05.5729860Z",
+      "first_seen": "2026-12-12T02:35:06.0434641Z",
+      "last_seen": "2026-12-12T02:35:07.5545174Z",
+      "gone_at": "2026-12-12T02:35:08.3857577Z",
+      "watched_at": "2026-12-12T02:35:06.0694385Z",
       "watched_while_alive": true
     },
     {
-      "pid": 20108,
+      "pid": 5704,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:53:43.8452110Z",
-      "first_seen": "2026-12-12T00:53:44.5216458Z",
-      "last_seen": "2026-12-12T00:53:46.1579606Z",
-      "gone_at": "2026-12-12T00:53:46.6528060Z",
-      "watched_at": "2026-12-12T00:53:44.7388261Z",
+      "created": "2026-12-12T02:35:05.5901540Z",
+      "first_seen": "2026-12-12T02:35:06.2695071Z",
+      "last_seen": "2026-12-12T02:35:07.7830065Z",
+      "gone_at": "2026-12-12T02:35:08.3867607Z",
+      "watched_at": "2026-12-12T02:35:06.5861378Z",
       "watched_while_alive": true
     },
     {
-      "pid": 20268,
+      "pid": 12716,
       "name": "sherpa-onnx-keyword-spotter.exe",
-      "created": "2026-12-12T00:53:46.6555100Z",
-      "first_seen": "2026-12-12T00:53:46.8712544Z",
-      "last_seen": "2026-12-12T00:53:48.3389859Z",
-      "gone_at": "2026-12-12T00:53:49.1774727Z",
-      "watched_at": "2026-12-12T00:53:46.9669673Z",
+      "created": "2026-12-12T02:35:07.9705800Z",
+      "first_seen": "2026-12-12T02:35:08.0687867Z",
+      "last_seen": "2026-12-12T02:35:09.5275871Z",
+      "gone_at": "2026-12-12T02:35:10.3334619Z",
+      "watched_at": "2026-12-12T02:35:08.4454622Z",
       "watched_while_alive": true
     },
     {
-      "pid": 5824,
+      "pid": 10736,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:53:46.6660410Z",
-      "first_seen": "2026-12-12T00:53:47.0965831Z",
-      "last_seen": "2026-12-12T00:53:48.5693808Z",
-      "gone_at": "2026-12-12T00:53:49.1800084Z",
-      "watched_at": "2026-12-12T00:53:47.3907312Z",
+      "created": "2026-12-12T02:35:07.9856420Z",
+      "first_seen": "2026-12-12T02:35:08.3153900Z",
+      "last_seen": "2026-12-12T02:35:09.7420424Z",
+      "gone_at": "2026-12-12T02:35:10.3304485Z",
+      "watched_at": "2026-12-12T02:35:08.4454622Z",
       "watched_while_alive": true
     },
     {
-      "pid": 18632,
+      "pid": 19036,
       "name": "whisper-cli.exe",
-      "created": "2026-12-12T00:53:48.6738920Z",
-      "first_seen": "2026-12-12T00:53:48.8588470Z",
-      "last_seen": "2026-12-12T00:53:51.8146108Z",
-      "gone_at": "2026-12-12T00:53:52.6436165Z",
-      "watched_at": "2026-12-12T00:53:49.0671751Z",
+      "created": "2026-12-12T02:35:09.9085590Z",
+      "first_seen": "2026-12-12T02:35:10.0382082Z",
+      "last_seen": "2026-12-12T02:35:12.8012354Z",
+      "gone_at": "2026-12-12T02:35:13.7656074Z",
+      "watched_at": "2026-12-12T02:35:10.2673870Z",
       "watched_while_alive": true
     },
     {
-      "pid": 22184,
+      "pid": 18156,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:53:48.6889200Z",
-      "first_seen": "2026-12-12T00:53:49.0927106Z",
-      "last_seen": "2026-12-12T00:53:51.5025012Z",
-      "gone_at": "2026-12-12T00:53:52.0917261Z",
-      "watched_at": "2026-12-12T00:53:49.5361798Z",
+      "created": "2026-12-12T02:35:09.9255130Z",
+      "first_seen": "2026-12-12T02:35:10.2548212Z",
+      "last_seen": "2026-12-12T02:35:13.1097002Z",
+      "gone_at": "2026-12-12T02:35:13.7676036Z",
+      "watched_at": "2026-12-12T02:35:10.2673870Z",
       "watched_while_alive": true
     },
     {
-      "pid": 20476,
+      "pid": 10136,
       "name": "powershell.exe",
-      "created": "2026-12-12T00:53:52.1460420Z",
-      "first_seen": "2026-12-12T00:53:52.3162065Z",
-      "last_seen": "2026-12-12T00:53:52.8474277Z",
-      "gone_at": "2026-12-12T00:53:53.3925233Z",
-      "watched_at": "2026-12-12T00:53:52.6061357Z",
+      "created": "2026-12-12T02:35:13.3444150Z",
+      "first_seen": "2026-12-12T02:35:13.4217570Z",
+      "last_seen": "2026-12-12T02:35:13.9512397Z",
+      "gone_at": "2026-12-12T02:35:14.4822839Z",
+      "watched_at": "2026-12-12T02:35:13.9091686Z",
       "watched_while_alive": true
     },
     {
-      "pid": 3464,
+      "pid": 9972,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:53:52.1690820Z",
-      "first_seen": "2026-12-12T00:53:52.5681131Z",
-      "last_seen": "2026-12-12T00:53:52.5681131Z",
-      "gone_at": "2026-12-12T00:53:53.0604586Z",
-      "watched_at": "2026-12-12T00:53:52.6061357Z",
+      "created": "2026-12-12T02:35:13.3693380Z",
+      "first_seen": "2026-12-12T02:35:13.6879096Z",
+      "last_seen": "2026-12-12T02:35:13.6879096Z",
+      "gone_at": "2026-12-12T02:35:14.1663537Z",
+      "watched_at": "2026-12-12T02:35:13.9091686Z",
       "watched_while_alive": true
     },
     {
-      "pid": 10164,
+      "pid": 4056,
       "name": "piper.exe",
-      "created": "2026-12-12T00:54:03.3874190Z",
-      "first_seen": "2026-12-12T00:54:03.7069097Z",
-      "last_seen": "2026-12-12T00:54:04.7321442Z",
-      "gone_at": "2026-12-12T00:54:05.9426669Z",
-      "watched_at": "2026-12-12T00:54:03.7841293Z",
+      "created": "2026-12-12T02:35:24.6907910Z",
+      "first_seen": "2026-12-12T02:35:24.9675484Z",
+      "last_seen": "2026-12-12T02:35:25.9528094Z",
+      "gone_at": "2026-12-12T02:35:27.0403712Z",
+      "watched_at": "2026-12-12T02:35:25.4198258Z",
       "watched_while_alive": true
     },
     {
-      "pid": 2788,
+      "pid": 2776,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:54:03.3998130Z",
-      "first_seen": "2026-12-12T00:54:03.9375541Z",
-      "last_seen": "2026-12-12T00:54:05.0355312Z",
-      "gone_at": "2026-12-12T00:54:05.9406636Z",
-      "watched_at": "2026-12-12T00:54:04.2213689Z",
+      "created": "2026-12-12T02:35:24.7036100Z",
+      "first_seen": "2026-12-12T02:35:25.2063245Z",
+      "last_seen": "2026-12-12T02:35:26.2444802Z",
+      "gone_at": "2026-12-12T02:35:27.0423698Z",
+      "watched_at": "2026-12-12T02:35:25.4198258Z",
       "watched_while_alive": true
     },
     {
-      "pid": 10152,
+      "pid": 21784,
       "name": "powershell.exe",
-      "created": "2026-12-12T00:54:05.1533110Z",
-      "first_seen": "2026-12-12T00:54:05.3923185Z",
-      "last_seen": "2026-12-12T00:54:08.2028886Z",
-      "gone_at": "2026-12-12T00:54:09.4881088Z",
-      "watched_at": "2026-12-12T00:54:05.7120434Z",
+      "created": "2026-12-12T02:35:26.4112040Z",
+      "first_seen": "2026-12-12T02:35:26.5612551Z",
+      "last_seen": "2026-12-12T02:35:29.9029601Z",
+      "gone_at": "2026-12-12T02:35:31.1183787Z",
+      "watched_at": "2026-12-12T02:35:26.8752654Z",
       "watched_while_alive": true
     },
     {
-      "pid": 7940,
+      "pid": 13128,
       "name": "sherpa-onnx-keyword-spotter.exe",
-      "created": "2026-12-12T00:54:05.2004510Z",
-      "first_seen": "2026-12-12T00:54:05.3983249Z",
-      "last_seen": "2026-12-12T00:54:06.7937365Z",
-      "gone_at": "2026-12-12T00:54:07.9796151Z",
-      "watched_at": "2026-12-12T00:54:05.7120434Z",
+      "created": "2026-12-12T02:35:26.4388180Z",
+      "first_seen": "2026-12-12T02:35:26.5667698Z",
+      "last_seen": "2026-12-12T02:35:28.5611863Z",
+      "gone_at": "2026-12-12T02:35:29.6871845Z",
+      "watched_at": "2026-12-12T02:35:26.8752654Z",
       "watched_while_alive": true
     },
     {
-      "pid": 10224,
+      "pid": 2320,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:54:05.1761640Z",
-      "first_seen": "2026-12-12T00:54:05.6696840Z",
-      "last_seen": "2026-12-12T00:54:08.4906414Z",
-      "gone_at": "2026-12-12T00:54:09.4851078Z",
-      "watched_at": "2026-12-12T00:54:05.7120434Z",
+      "created": "2026-12-12T02:35:26.4308900Z",
+      "first_seen": "2026-12-12T02:35:26.8093585Z",
+      "last_seen": "2026-12-12T02:35:30.1830148Z",
+      "gone_at": "2026-12-12T02:35:31.1163838Z",
+      "watched_at": "2026-12-12T02:35:26.8752654Z",
       "watched_while_alive": true
     },
     {
-      "pid": 21100,
+      "pid": 18196,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:54:05.2140650Z",
-      "first_seen": "2026-12-12T00:54:05.7566171Z",
-      "last_seen": "2026-12-12T00:54:07.1022475Z",
-      "gone_at": "2026-12-12T00:54:07.9816139Z",
-      "watched_at": "2026-12-12T00:54:06.1944305Z",
+      "created": "2026-12-12T02:35:26.4531650Z",
+      "first_seen": "2026-12-12T02:35:26.8917925Z",
+      "last_seen": "2026-12-12T02:35:28.2145517Z",
+      "gone_at": "2026-12-12T02:35:28.9466950Z",
+      "watched_at": "2026-12-12T02:35:27.3110831Z",
       "watched_while_alive": true
     },
     {
-      "pid": 16232,
+      "pid": 7264,
       "name": "whisper-cli.exe",
-      "created": "2026-12-12T00:54:07.3664790Z",
-      "first_seen": "2026-12-12T00:54:07.4927261Z",
-      "last_seen": "2026-12-12T00:54:10.988Z",
+      "created": "2026-12-12T02:35:28.5816180Z",
+      "first_seen": "2026-12-12T02:35:29.1538905Z",
+      "last_seen": "2026-12-12T02:35:32.268Z",
       "gone_at": null,
-      "watched_at": "2026-12-12T00:54:07.5518919Z",
+      "watched_at": "2026-12-12T02:35:29.1649425Z",
       "watched_while_alive": true
     },
     {
-      "pid": 20432,
+      "pid": 22112,
       "name": "conhost.exe",
-      "created": "2026-12-12T00:54:07.3815340Z",
-      "first_seen": "2026-12-12T00:54:07.8005601Z",
-      "last_seen": "2026-12-12T00:54:10.988Z",
+      "created": "2026-12-12T02:35:28.6024550Z",
+      "first_seen": "2026-12-12T02:35:29.5247019Z",
+      "last_seen": "2026-12-12T02:35:32.268Z",
       "gone_at": null,
-      "watched_at": "2026-12-12T00:54:08.0058348Z",
+      "watched_at": "2026-12-12T02:35:29.7097482Z",
       "watched_while_alive": true
     },
     {
-      "pid": 9300,
+      "pid": 11140,
       "name": "node.exe",
-      "created": "2026-12-12T00:52:42.0206460Z",
-      "first_seen": "2026-12-12T00:52:40.186Z",
-      "last_seen": "2026-12-12T00:54:10.988Z",
+      "created": "2026-12-12T02:34:01.2125310Z",
+      "first_seen": "2026-12-12T02:33:59.310Z",
+      "last_seen": "2026-12-12T02:35:32.268Z",
       "gone_at": null,
-      "watched_at": "2026-12-12T00:53:42.8092269Z",
+      "watched_at": "2026-12-12T02:35:04.6137287Z",
       "watched_while_alive": true
     }
   ],
@@ -1261,12 +1261,12 @@
     "engine_port_open": false,
     "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
   },
-  "etl_bytes": 7340032,
-  "daemon_log_tail": "Cipher online.\n  identity : Cipher (e81bf295-60bc-47e9-a705-b6c34b08662b)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-P2EU8U\n  url      : http://127.0.0.1:8766/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (183 ready)\n",
-  "finished_at": "2026-12-12T00:56:05.062Z",
+  "etl_bytes": 8388608,
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (e8a882cb-7bf1-43e4-bfca-c6d5744964b0)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-vqfEkh\n  url      : http://127.0.0.1:8766/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (183 ready)\n",
+  "finished_at": "2026-12-12T02:37:30.654Z",
   "analysis": {
     "exit_code": 0,
-    "stdout_tail": "6Z\"},{\"remote\":\"2600:1404:a00:16::17dd:18d1\",\"at\":\"2026-12-12T00:53:42.5635937Z\"},{\"remote\":\"2600:1404:a00:16::17dd:18d1\",\"at\":\"2026-12-12T00:53:42.5636100Z\"},{\"remote\":\"2600:1404:a00:16::17dd:18cf\",\"at\":\"2026-12-12T00:53:42.5636262Z\"},{\"remote\":\"2600:1404:a00:16::17dd:18cd\",\"at\":\"2026-12-12T00:53:42.5636281Z\"},{\"remote\":\"121.41.77.126\",\"at\":\"2026-12-12T00:53:42.5636323Z\"},{\"remote\":\"23.61.255.168\",\"at\":\"2026-12-12T00:53:42.5636381Z\"},{\"remote\":\"104.18.10.66\",\"at\":\"2026-12-12T00:53:42.5636107Z\"},{\"remote\":\"2606:4700::6812:a42\",\"at\":\"2026-12-12T00:53:42.5636114Z\"},{\"remote\":\"2a0b:e46:1:100::12\",\"at\":\"2026-12-12T00:53:42.5636388Z\"},{\"remote\":\"2a0b:e46:1:101::135\",\"at\":\"2026-12-12T00:53:42.5636431Z\"},{\"remote\":\"172.64.149.246\",\"at\":\"2026-12-12T00:53:42.5636005Z\"},{\"remote\":\"52.179.73.57\",\"at\":\"2026-12-12T00:53:42.5636126Z\"},{\"remote\":\"99.83.136.103\",\"at\":\"2026-12-12T00:53:42.5636353Z\"},{\"remote\":\"52.188.247.149\",\"at\":\"2026-12-12T00:53:42.5636370Z\"}],\"verdict\":\"NO_EXTERNAL_CONNECTION_OWNED_BY_THE_TREE; external socket activity WAS observed while a tree process was in context - see daemon_tree_external_socket_activity_in_context\",\"tree_external_count\":0,\"socket_tree_external_count\":0}\r\n",
+    "stdout_tail": "02:35:04.1971312Z\"},{\"remote\":\"2600:1404:a00:16::17dd:18cd\",\"at\":\"2026-12-12T02:35:04.1971647Z\"},{\"remote\":\"121.41.77.126\",\"at\":\"2026-12-12T02:35:04.1971710Z\"},{\"remote\":\"2600:1404:a00:16::17dd:18cf\",\"at\":\"2026-12-12T02:35:04.1972212Z\"},{\"remote\":\"2600:1404:a00:16::17dd:18cf\",\"at\":\"2026-12-12T02:35:04.1972304Z\"},{\"remote\":\"23.61.255.168\",\"at\":\"2026-12-12T02:35:04.1972222Z\"},{\"remote\":\"2606:4700::6812:a42\",\"at\":\"2026-12-12T02:35:04.1971746Z\"},{\"remote\":\"104.18.10.66\",\"at\":\"2026-12-12T02:35:04.1971786Z\"},{\"remote\":\"99.83.136.103\",\"at\":\"2026-12-12T02:35:04.1972037Z\"},{\"remote\":\"172.178.160.17\",\"at\":\"2026-12-12T02:35:04.1971375Z\"},{\"remote\":\"52.179.73.39\",\"at\":\"2026-12-12T02:35:04.1972252Z\"},{\"remote\":\"52.179.73.39\",\"at\":\"2026-12-12T02:35:04.1971871Z\"},{\"remote\":\"104.18.38.10\",\"at\":\"2026-12-12T02:35:04.1971405Z\"},{\"remote\":\"2606:4700:10::6814:179a\",\"at\":\"2026-12-12T02:35:04.1971825Z\"},{\"remote\":\"75.2.113.119\",\"at\":\"2026-12-12T02:35:04.1972086Z\"}],\"verdict\":\"ZERO_EXTERNAL_CONNECTION_ATTEMPTS_OBSERVED_IN_DAEMON_TREE (Security 5156/5157 requester events, with named controls detected; socket sampler live child coverage also passed)\",\"tree_external_count\":0,\"socket_tree_external_count\":0}\r\n",
     "stderr_tail": ""
   }
 }

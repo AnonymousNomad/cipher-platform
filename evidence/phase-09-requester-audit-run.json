@@ -1,17 +1,17 @@
 ﻿{
     "schema":  "cipher-phase09-requester-audit-run/1",
     "mode":  "wake",
-    "started_at":  "2026-12-12T02:13:36.4664073Z",
+    "started_at":  "2026-12-12T02:33:54.8426500Z",
     "operator_approval":  "enable for one run, then restore",
     "preflight":  {
-                      "pid":  11968,
+                      "pid":  18472,
                       "exit_code":  0,
-                      "events_found":  0,
-                      "output_file":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-5156-preflight-20261212021336.txt",
-                      "sample_message":  null
+                      "events_found":  4,
+                      "output_file":  "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-5156-preflight-20261212023354.txt",
+                      "sample_message":  "The Windows Filtering Platform has permitted a connection.\r\n\r\nApplication Information:\r\n\tProcess ID:\t\t18472\r\n\tApplication Name:\t\\device\\harddiskvolume4\\windows\\system32\\curl.exe\r\n\r\nNetwork Information:\r\n\tDirection:\t\tOutbound\r\n\tSource Address:\t\t192.168.12.135\r\n\tSource Port:\t\t58519\r\n\tDestination Address:\t104.20.23.154\r\n\tDestination Port:\t\t443\r\n\tProtocol:\t\t6\r\n\tInterface Index:\t\t12\r\n\r\nFilter Information:\r\n\tFilter Origin:\t\tUnknown\r\n\tFilter Run-Time ID:\t66970\r\n\tLayer Name:\t\tConnect\r\n\tLayer Run-Time ID:\t48\r\n\tRemote User ID:\t\tS-1-0-0\r\n\tRemote Machine ID:\tS-1-0-0"
                   },
-    "run_exit":  1,
-    "run_output_tail":  "",
+    "run_exit":  0,
+    "run_output_tail":  ": \"CONVERSATION_READY\",\r\n    \"mode\": \"CONVERSATION\",\r\n    \"conversation_turns\": 1,\r\n    \"listening\": true,\r\n    \"muted\": false,\r\n    \"stt_available\": false,\r\n    \"kws_available\": true,\r\n    \"runtime_reason\": \"whisper STT runtime not available\",\r\n    \"last_intent\": \"unknown\",\r\n    \"last_confidence\": 0.44\r\n   }\r\n  }\r\n },\r\n \"capture\": {\r\n  \"continuous_loop\": \"WAKE_DETECTOR_LISTENING\",\r\n  \"audio_flowing\": false,\r\n  \"recording_active\": false,\r\n  \"recording_phase\": null,\r\n  \"wake_detector_running\": true\r\n },\r\n \"tree_pids\": [\r\n  2320,\r\n  2776,\r\n  3768,\r\n  4056,\r\n  5704,\r\n  7264,\r\n  9972,\r\n  10136,\r\n  10736,\r\n  10932,\r\n  11140,\r\n  12716,\r\n  13128,\r\n  18156,\r\n  18196,\r\n  19036,\r\n  21660,\r\n  21784,\r\n  21948,\r\n  22112\r\n ],\r\n \"short_lived_tree_pids\": [\r\n  2320,\r\n  2776,\r\n  4056,\r\n  5704,\r\n  9972,\r\n  10136,\r\n  10736,\r\n  12716,\r\n  13128,\r\n  18156,\r\n  18196,\r\n  19036,\r\n  21660,\r\n  21784,\r\n  21948\r\n ],\r\n \"stop\": {\r\n  \"exit_code\": 0,\r\n  \"daemon_port_open\": false,\r\n  \"engine_port_open\": false,\r\n  \"covert_engine_processes\": \"INFO: No tasks are running which match the specified criteria.\"\r\n },\r\n \"analysis\": {\r\n  \"exit_code\": 0,\r\n  \"stdout_tail\": \"02:35:04.1971312Z\\\"},{\\\"remote\\\":\\\"2600:1404:a00:16::17dd:18cd\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1971647Z\\\"},{\\\"remote\\\":\\\"121.41.77.126\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1971710Z\\\"},{\\\"remote\\\":\\\"2600:1404:a00:16::17dd:18cf\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1972212Z\\\"},{\\\"remote\\\":\\\"2600:1404:a00:16::17dd:18cf\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1972304Z\\\"},{\\\"remote\\\":\\\"23.61.255.168\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1972222Z\\\"},{\\\"remote\\\":\\\"2606:4700::6812:a42\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1971746Z\\\"},{\\\"remote\\\":\\\"104.18.10.66\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1971786Z\\\"},{\\\"remote\\\":\\\"99.83.136.103\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1972037Z\\\"},{\\\"remote\\\":\\\"172.178.160.17\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1971375Z\\\"},{\\\"remote\\\":\\\"52.179.73.39\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1972252Z\\\"},{\\\"remote\\\":\\\"52.179.73.39\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1971871Z\\\"},{\\\"remote\\\":\\\"104.18.38.10\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1971405Z\\\"},{\\\"remote\\\":\\\"2606:4700:10::6814:179a\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1971825Z\\\"},{\\\"remote\\\":\\\"75.2.113.119\\\",\\\"at\\\":\\\"2026-12-12T02:35:04.1972086Z\\\"}],\\\"verdict\\\":\\\"ZERO_EXTERNAL_CONNECTION_ATTEMPTS_OBSERVED_IN_DAEMON_TREE (Security 5156/5157 requester events, with named controls detected; socket sampler live child coverage also passed)\\\",\\\"tree_external_count\\\":0,\\\"socket_tree_external_count\\\":0}\\r\\n\",\r\n  \"stderr_tail\": \"\"\r\n }\r\n}\r\n",
     "restore":  {
                     "attempted":  true,
                     "exit_code":  0,
@@ -21,6 +21,5 @@
                 },
     "before":  "System audit policy\r\n\r\nCategory/Subcategory                      Setting\r\nObject Access\r\n  Filtering Platform Connection           No Auditing",
     "enable":  "The command was successfully executed.",
-    "error":  "SECURITY_5156_PREFLIGHT_NOT_DETECTED",
-    "finished_at":  "2026-12-12T02:13:46.0381566Z"
+    "finished_at":  "2026-12-12T02:38:53.6305105Z"
 }

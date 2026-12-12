@@ -47,30 +47,26 @@ Run `phase-09-wake-listener-mic.json`, started `2026-12-12T00:29:34.756Z`:
 This run preceded the UDP control, so **no network call is NOT VERIFIED for this mic receipt**. Its
 zero is TCP evidence, not an all-transport claim.
 
-## Spoken LIVE turn — MEASURED; NO NETWORK CALL NOT VERIFIED
+## Spoken LIVE turn — MEASURED; TCP/UDP NO-CALL VERIFIED, OTHER PROTOCOLS NOT VERIFIED
 
-Run `phase-09-wake-listener-wake.json`, started `2026-12-12T00:52:40.186Z`:
+Final audited run `phase-09-wake-listener-wake.json`, started `2026-12-12T02:33:59.310Z`:
 
-- HEY_CIPHER detected on the second window. The source was a synthesised FILE; the microphone was not
-  opened for the turn.
-- STT 3,270 ms (whisper.cpp-cli), THINK 11,443 ms (governed), TTS 1,792 ms (piper-neural); total
-  16,516 ms. The spoken answer was “The capital of Portugal is Lisbon.”
-- 3 keyword-spotter children observed and 3 covered while alive; 60 watch passes; no pid reuse observed.
-- The named TCP socket control, ETW control and UDP control were all detected. UDP 1169 recorded the
-  control's send to `1.1.1.1` with owner pid 13124.
-- The first analysis reported external send activity with whisper-cli pid 16232 in context. Reading the
-  ETL found TCPIP 1033 `connect completed. PID = 15292` for `23.61.255.164`; pid 15292 is outside the
-  tree. Adding 1033 resolved that observed TCP connection and its parsed sends to the outside owner.
-- `2600:1404:a00:16::17dd:18cd` has a start-of-trace connection owned by pid 14396 (`MiniMax Code.exe`),
-  outside the tree. The 1370 route lookup has the same destination and constrained source, but that is
-  NOT ownership evidence: a source IP is host-wide and another process can use it. The route event has
-  no pointer or local port and no owner-bearing chain, so it remains UNRESOLVED. The interim v4 clean
-  verdict was rejected and is not evidence.
+- HEY_CIPHER detected from a synthesised FILE; the turn's microphone was not opened.
+- STT 3,216 ms, THINK 11,141 ms (governed), TTS 2,167 ms (piper-neural); total 16,531 ms. The answer
+  spoken was “The capital of Portugal is Lisbon.”
+- The Security preflight produced 4 requester-bearing 5156 events for the named curl control.
+- The analyser read 637 Security 5156/5157 events in the run window and kept 58 for the tree and named
+  controls. Named controls were detected for TCP and UDP, including `1.1.1.1:53` (protocol 17).
+- `security_tree_external` is EMPTY. The other 55 relevant tree events are loopback or inbound; the
+  socket sampler also found no external tree destination, and there is no unresolved external route
+  lookup in this run.
+- 3 keyword-spotter children observed and 3 covered while alive; no pid reuse observed.
+- Daemon and engine stopped, their ports closed, no covert-engine process remained.
+- Filtering Platform Connection auditing was restored to **No Auditing** and independently re-queried.
 
-Current receipt: `phase-09-wake-listener-wake-egress-strict.json`. No parsed external TCP/UDP send was
-attributed to the tree; the observed external TCP connection resolved to an outside owner. The external
-route lookup still has whisper-cli only as ETW context. **NO NETWORK
-CALL is NOT VERIFIED.** The daemon and engine stopped and no covert-engine process remained.
+Current receipt: `phase-09-wake-listener-wake-egress.json`. Verdict: **ZERO EXTERNAL TCP OR UDP
+CONNECTION ATTEMPTS OBSERVED IN DAEMON TREE**. This is a bounded TCP/UDP verification, not an
+unqualified all-protocol claim. Earlier strict/v4 receipts are historical, not the current result.
 
 ## Evidence-file correction
 

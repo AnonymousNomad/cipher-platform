@@ -540,7 +540,7 @@ $verdict = if ($total -gt 0 -and $perPid.Count -eq 0) {
 } elseif (-not $run.socket_coverage_gate.passed) {
   'INSTRUMENT_FAILED: the socket sampler did not watch every observed keyword-spotter child while it was alive'
 } elseif ($securityRequested) {
-  'ZERO_EXTERNAL_CONNECTION_ATTEMPTS_OBSERVED_IN_DAEMON_TREE (Security 5156/5157 requester events, with named controls detected; socket sampler live child coverage also passed)'
+  'ZERO_EXTERNAL_TCP_OR_UDP_CONNECTION_ATTEMPTS_OBSERVED_IN_DAEMON_TREE (Security 5156/5157 requester events, with named TCP and UDP controls detected; socket sampler live child coverage also passed; other protocols NOT VERIFIED)'
 } else {
   'ZERO_EXTERNAL_TCP_OR_UDP_DESTINATIONS_OBSERVED_IN_DAEMON_TREE (TCP socket sampler with live child coverage; owner-tagged TCP connect completion and UDP sends; remaining ETW context is not ownership)'
 }
