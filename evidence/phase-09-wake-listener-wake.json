@@ -1264,6 +1264,12 @@
   "etl_bytes": 8388608,
   "daemon_log_tail": "Cipher online.\n  identity : Cipher (e8a882cb-7bf1-43e4-bfca-c6d5744964b0)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase09-wake-vqfEkh\n  url      : http://127.0.0.1:8766/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (183 ready)\n",
   "finished_at": "2026-12-12T02:37:30.654Z",
+  "analysis_reanalysis": {
+    "superseded_by": "phase-09-wake-listener-wake-egress.json",
+    "reanalysed_at": "2026-12-12T02:44:53.7454455Z",
+    "current_verdict": "ZERO_EXTERNAL_TCP_OR_UDP_CONNECTION_ATTEMPTS_OBSERVED_IN_DAEMON_TREE (Security 5156/5157 requester events, with named TCP and UDP controls detected; socket sampler live child coverage also passed; other protocols NOT VERIFIED)",
+    "note": "analysis.stdout_tail is preserved as the original unbounded pre-narrowing output. The current receipt is authoritative and is bounded to TCP/UDP."
+  },
   "analysis": {
     "exit_code": 0,
     "stdout_tail": "02:35:04.1971312Z\"},{\"remote\":\"2600:1404:a00:16::17dd:18cd\",\"at\":\"2026-12-12T02:35:04.1971647Z\"},{\"remote\":\"121.41.77.126\",\"at\":\"2026-12-12T02:35:04.1971710Z\"},{\"remote\":\"2600:1404:a00:16::17dd:18cf\",\"at\":\"2026-12-12T02:35:04.1972212Z\"},{\"remote\":\"2600:1404:a00:16::17dd:18cf\",\"at\":\"2026-12-12T02:35:04.1972304Z\"},{\"remote\":\"23.61.255.168\",\"at\":\"2026-12-12T02:35:04.1972222Z\"},{\"remote\":\"2606:4700::6812:a42\",\"at\":\"2026-12-12T02:35:04.1971746Z\"},{\"remote\":\"104.18.10.66\",\"at\":\"2026-12-12T02:35:04.1971786Z\"},{\"remote\":\"99.83.136.103\",\"at\":\"2026-12-12T02:35:04.1972037Z\"},{\"remote\":\"172.178.160.17\",\"at\":\"2026-12-12T02:35:04.1971375Z\"},{\"remote\":\"52.179.73.39\",\"at\":\"2026-12-12T02:35:04.1972252Z\"},{\"remote\":\"52.179.73.39\",\"at\":\"2026-12-12T02:35:04.1971871Z\"},{\"remote\":\"104.18.38.10\",\"at\":\"2026-12-12T02:35:04.1971405Z\"},{\"remote\":\"2606:4700:10::6814:179a\",\"at\":\"2026-12-12T02:35:04.1971825Z\"},{\"remote\":\"75.2.113.119\",\"at\":\"2026-12-12T02:35:04.1972086Z\"}],\"verdict\":\"ZERO_EXTERNAL_CONNECTION_ATTEMPTS_OBSERVED_IN_DAEMON_TREE (Security 5156/5157 requester events, with named controls detected; socket sampler live child coverage also passed)\",\"tree_external_count\":0,\"socket_tree_external_count\":0}\r\n",
