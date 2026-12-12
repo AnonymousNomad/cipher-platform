@@ -1,56 +1,60 @@
 {
   "schema": "cipher-phase04-tokenizer-probe/1",
-  "at": "2026-12-11T21:38:41.499Z",
+  "at": "2026-12-12T03:08:56.641Z",
   "daemon_port": 8769,
   "engine_port": 8796,
   "probes": {
-    "/v1/system": {
+    "GET /v1/system": {
+      "status": 200,
+      "body": "{\"api\":\"v1\",\"auth\":\"bearer install token\",\"bind\":\"127.0.0.1:8796\",\"capabilities\":{\"reasoning_summary\":true,\"reasoning_summary_channel\":\"choices[0].delta.reasoning_summary\",\"stream_chunk_object\":\"chat.completion.chunk\",\"stream_done_sentinel\":\"[DONE]\",\"stream_endpoint\":\"/v1/chat\",\"stream_parameter\":\"stream\",\"stream_parity\":\"streamed_assembly_equals_buffered_answer\",\"stream_protocol\":\"text/event-stream\",\"streaming\":true,\"thinking\":true,\"thinking_parameter\":\"thinking\",\"thinking_streaming\":true,\"unkn"
+    },
+    "GET /v1/models": {
+      "status": 200,
+      "body": "{\"data\":[{\"arch_family\":\"gemma4\",\"id\":\"gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf\",\"object\":\"model\",\"owned_by\":\"covert-engine\",\"quantization\":\"Q4_K - Medium\",\"sha256\":\"f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc\",\"supported\":true}],\"loaded\":{\"arch_family\":\"gemma4\",\"artifact_sha256\":\"f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc\",\"ctx_len\":8192,\"file_name\":\"gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf\",\"model_sha256\":\"f9dbbe3bdf396f65aec4e80"
+    },
+    "GET /v1/memory": {
+      "status": 200,
+      "body": "{\"backend_revision\":\"llama.cpp b11946-8ca4060b7 (in-process library)\",\"ctx_len\":8192,\"device\":{\"backend\":\"llama.cpp b11946-8ca4060b7 (in-process library)\",\"backend_policy\":\"covert-engine-inprocess\",\"backend_revision\":\"llama.cpp b11946-8ca4060b7 (in-process library)\",\"canonicality\":\"GPU_VULKAN\",\"device_name\":\"NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)\",\"fallback_status\":\"NONE\",\"n_gpu_layers\":99,\"requested_device\":\"vulkan\",\"selected_device\":\"vulkan\"},\"engine\":\"covert-engine\",\"model_b"
+    },
+    "GET /v1/sessions": {
+      "status": 200,
+      "body": "{\"count\":1,\"sessions\":[{\"id\":\"engine-session-0\",\"model\":\"gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf\",\"note\":\"one Engine-owned session; requests are serialized\",\"phase\":\"READY\",\"state\":\"idle\"}]}"
+    },
+    "POST /tokenize": {
       "status": 404,
       "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
     },
-    "/v1/models": {
+    "POST /v1/tokenize": {
       "status": 404,
       "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
     },
-    "/v1/memory": {
+    "POST /count_tokens": {
       "status": 404,
       "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
     },
-    "/v1/sessions": {
+    "POST /v1/count_tokens": {
       "status": 404,
       "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
     },
-    "/tokenize": {
+    "POST /detokenize": {
       "status": 404,
       "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
     },
-    "/v1/tokenize": {
-      "status": 404,
-      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
-    },
-    "/count_tokens": {
-      "status": 404,
-      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
-    },
-    "/v1/count_tokens": {
-      "status": 404,
-      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
-    },
-    "/detokenize": {
-      "status": 404,
-      "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
-    },
-    "/v1/apply-template": {
+    "POST /v1/apply-template": {
       "status": 404,
       "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"no such route\"}}"
     }
   },
+  "verdict": "MEASURED: all four GET controls answered 200 on the supervisor endpoint; every candidate tokenize/count POST route answered 404. No exposed exact pre-call token-count route was found in the probed route set.",
+  "next_step": "Calibration is per model/home, not per conversation. Only a cold model/home first turn needs an uncalibrated estimate; no tokenizer dependency was added.",
   "engine": {
     "phase": "READY",
     "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
   },
+  "engine_endpoint_recorded": true,
+  "engine_endpoint": "http://127.0.0.1:8796",
   "engine_ready": true,
-  "engine_wait_ms": 688095,
+  "engine_wait_ms": 68557,
   "engine_token_present": true,
   "stop": {
     "exit_code": 0,
@@ -58,8 +62,5 @@
     "engine_port_open": false
   },
   "covert_engine_processes": "INFO: No tasks are running which match the specified criteria.",
-  "daemon_log_tail": "Cipher online.\n  identity : Cipher (0ba720a3-6c4a-464f-9af9-dd7b4153ee89)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-tokenizer-probe-IdsAlI\n  url      : http://127.0.0.1:8769/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (182 ready)\n",
-  "verdict": "VOID: every probed route, including the platform own known routes, answered 404 no such route, so the probe was aimed at the wrong base and says NOTHING about whether a tokenize route exists",
-  "engine_endpoint_recorded": false,
-  "next_step": "capture supervisor.endpoint from /api/engine and probe that base; call the engine through the platform own client to prove the base answers first"
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (c3fa62df-d8c8-495e-af7d-64441adb1487)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-tokenizer-probe-a30dMj\n  url      : http://127.0.0.1:8769/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (180 ready)\n"
 }

@@ -82,7 +82,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D75 | 2026-12-11 | The client stops sending `mode` on a chat turn, because the route refuses it and the product has no talk/plan/build concept to receive it; the composer's mode buttons are left inert and the gap is the operator's call | agent | MEASURED |
 | D76 | 2026-12-11 | LIVE arms a real always-on listener: short windows, the local keyword spotter, one turn per detection, the microphone gated off while Cipher speaks, and a near-silent window refused before transcription | agent | MEASURED |
 | D77 | 2026-12-11 | The loss-aware compaction fires in a live turn, and its trigger is recorded as an estimate that over-stated by 1.65x in the very run that proved it fires | agent | MEASURED |
-| D78 | 2026-12-11 | The prompt estimate is calibrated against the engine's own count of a previous turn: the false rot crossing is gone, and the first turn of a conversation still estimates and says so | agent | MEASURED |
+| D78 | 2026-12-11, scope corrected 2026-12-12 | The prompt estimate is calibrated per model/home against the engine's own count of a previous turn: the false rot crossing is gone, and only a cold model/home first turn with no measured pair still estimates and says so | agent | MEASURED — fresh-process persistence test 6/6; valid GET controls 200, candidate tokenize routes 404 |
 | D79 | 2026-12-12 | Egress evidence is owner- and coverage-gated: route lookups are context, source+destination IPs never establish ownership because a source IP is host-wide, TCP live ownership needs pointer+endpoint or an owner-bearing 1033 event, identity is pid+creation time, every KWS child needs a live sampler watch pass, and UDP sends need a named control; the old mic external-destination claim is withdrawn | agent | MEASURED — mic 4/4 and wake 3/3 KWS coverage; no network call NOT VERIFIED because the route lookup has no owner-bearing chain |
 | D80 | 2026-12-12 | Security 5156/5157 is the requester-bearing connection source; local policy is No Auditing and WFP ETW flow events have no process owner. A temporary audited LIVE run was approved, executed and restored, with local-time and decimal-pid parsing validated | agent, owner approval | MEASURED — named TCP/UDP controls detected, zero external tree attempts, 3/3 KWS coverage, No Auditing restored; other protocols NOT VERIFIED |
 
@@ -1287,20 +1287,21 @@ turns, against the real daemon and the real resident model:
 | the error | 1.65x over | 5.3% under |
 | compaction_ran / rot_reached | true / true | **false / false** |
 
-**What this decision does not claim.** The FIRST turn of a conversation still has no measured predecessor, so it
-still estimates and its receipt says so - the trigger can still fire falsely there. The calibration is per model
-and per store, and the engine names the model by file name while the supervisor names it by path, so the
-comparison accepts either form for one model and discards the calibration for two different paths. And a
-token-count route - which would remove the first-turn dependency entirely - has **not been found**: the engine's
-own count arrives after the call, and a probe of its HTTP surface proved nothing because it was aimed at a base
-where even the platform's own routes answered 404.
+**Scope correction, 2026-12-12.** Calibration is per MODEL/HOME, not per conversation: a fresh conversation
+with no in-memory predecessor reuses the stored measured pair for the same model. A fresh-process contract test
+passes 6/6 and rejects a different model. Only a COLD model/home first turn with no prior pair still estimates
+and its receipt says so - the trigger can still fire falsely there. The engine names the model by file name
+while the supervisor names it by path, so the comparison accepts either form for one model and discards the
+calibration for two different paths. The corrected tokenizer probe captured the supervisor endpoint and used
+valid GET controls: all four returned 200; every candidate tokenize/count POST route returned 404. No exact
+pre-call token-count path is implemented, and no tokenizer dependency was installed.
 **The smallest change that clears the defect - and what is actually known.** The platform needs a MEASURED
 prompt count. The engine embeds a GGUF tokenizer and reports `usage.prompt_tokens` after a call, but that count
-arrives too late for a trigger that runs before the call, and a probe of the engine's HTTP surface proved
-nothing because it was aimed at a base where even the platform's own routes answered 404. So the honest
-position is **"no measured token-count path found yet"**, not "the prompt can be counted". The named next
-step is to capture `supervisor.endpoint` from `/api/engine` and probe that base. The available smaller path is
-to calibrate the estimate against the previous turn's measured count, which the platform already holds.
+arrives too late for a trigger that runs before the call. The corrected probe measured the authoritative
+supervisor endpoint: GET `/v1/system`, `/v1/models`, `/v1/memory` and `/v1/sessions` all answered 200,
+while the candidate tokenize/count routes answered 404. So the honest position is **"no exposed exact
+pre-call token-count path found in the probed route set"**, not "the prompt can be counted". The available
+smaller path is the model/home calibration the platform already holds; only a cold model/home lacks it.
 **What this decision does not claim.** It does not claim a human voice has woken the platform on this machine —
 the file run proves the detector and the turn, the microphone run proves the capture and the absence of false
 positives, and the link between them needs a person. It does not claim hot-word accuracy for human speech. There

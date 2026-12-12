@@ -576,10 +576,10 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   state and the compaction trigger all read a character-based estimate that can be nearly half again wrong.**
   **FIXED 2026-12-11: the estimate is now CALIBRATED** against the engine's own count of the previous turn
   (`src/harness/prompt-estimate.mjs`): the factor went from 1.65x over-stated to 5.3% under, and the false rot
-  crossing is gone. **The first turn of a conversation still has no measured predecessor**, so it still
-  estimates - and says so. A token-count route would remove that dependency; **no such route has been found**
-  (the engine's count arrives after the call, and a probe of its routes proved nothing - it was aimed at the
-  wrong base).
+  crossing is gone. **Only a COLD first turn with no prior measured pair for that model/home is
+  uncalibrated**: the store persists across conversations, proved by a fresh-process contract test (6/6).
+  The corrected probe used the supervisor endpoint and valid GET controls: all four returned 200, while
+  every candidate tokenize/count POST route returned 404. No exact pre-call token-count path is implemented.
 - **Still unmeasured:** the ARCHIVING half — a live turn that really produces a large tool output. A chat turn
   has none, so the compaction ran and correctly archived nothing (`compaction_archived: 0`).
 ## The always-on wake listener — measured 2026-12-11

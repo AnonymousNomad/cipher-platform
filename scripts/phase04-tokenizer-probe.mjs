@@ -17,7 +17,7 @@ const outFile = process.argv[2] || 'E:/cipher-platform/evidence/phase-04-tokeniz
 const port = Number(process.argv[3] || 8769);
 const enginePort = Number(process.argv[4] || 8796);
 const base = 'http://127.0.0.1:' + port;
-const engineBase = 'http://127.0.0.1:' + enginePort;
+let engineBase = 'http://127.0.0.1:' + enginePort;
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-tokenizer-probe-'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -61,7 +61,14 @@ try {
     try {
       const res = await fetch(base + '/api/engine', { headers: auth ? { Authorization: 'Bearer ' + auth } : {}, signal: AbortSignal.timeout(20000) });
       const body = await res.json();
-      if (body && body.supervisor && body.supervisor.ready === true) { ready = true; record.engine = { phase: body.supervisor.phase, model: body.supervisor.model }; break; }
+      if (body && body.supervisor && body.supervisor.ready === true) {
+        ready = true;
+        engineBase = body.supervisor.endpoint || engineBase;
+        record.engine = { phase: body.supervisor.phase, model: body.supervisor.model };
+        record.engine_endpoint_recorded = Boolean(body.supervisor.endpoint);
+        record.engine_endpoint = engineBase;
+        break;
+      }
     } catch { /* the daemon drops a connection while the engine loads */ }
     await sleep(2000);
   }
@@ -85,9 +92,20 @@ try {
     }
   };
   const sample = 'The capital of Portugal is Lisbon.';
-  for (const route of ['/v1/system', '/v1/models', '/v1/memory', '/v1/sessions', '/tokenize', '/v1/tokenize', '/count_tokens', '/v1/count_tokens', '/detokenize', '/v1/apply-template']) {
-    record.probes[route] = await call(route, { content: sample });
+  // THE CONTROLS ARE GET ROUTES. The first probe POSTed them and read the
+  // resulting 404s as a wrong base; that was a METHOD defect in the probe.
+  for (const route of ['/v1/system', '/v1/models', '/v1/memory', '/v1/sessions']) {
+    record.probes['GET ' + route] = await call(route, null);
   }
+  for (const route of ['/tokenize', '/v1/tokenize', '/count_tokens', '/v1/count_tokens', '/detokenize', '/v1/apply-template']) {
+    record.probes['POST ' + route] = await call(route, { content: sample });
+  }
+  const controls = Object.entries(record.probes).filter(([name]) => name.startsWith('GET '));
+  const candidates = Object.entries(record.probes).filter(([name]) => name.startsWith('POST '));
+  record.verdict = controls.every(([, r]) => r.status === 200) && candidates.every(([, r]) => r.status === 404)
+    ? 'MEASURED: all four GET controls answered 200 on the supervisor endpoint; every candidate tokenize/count POST route answered 404. No exposed exact pre-call token-count route was found in the probed route set.'
+    : 'MEASURED WITH EXCEPTIONS: inspect the individual route receipts; this is not a clean route-absence result.';
+  record.next_step = 'Calibration is per model/home, not per conversation. Only a cold model/home first turn needs an uncalibrated estimate; no tokenizer dependency is added by this probe.';
 } catch (error) {
   failure = String(error && error.message ? error.message : error);
   record.error = failure;

@@ -1,0 +1,19 @@
+TAP version 13
+# Subtest: the character estimate is what it says it is
+ok 1 - the character estimate is what it says it is
+# Subtest: a measured pair calibrates the estimate and nothing else does
+ok 2 - a measured pair calibrates the estimate and nothing else does
+# Subtest: the calibrated estimate says where its number came from
+ok 3 - the calibrated estimate says where its number came from
+# Subtest: the same model is recognised whatever form the name takes
+ok 4 - the same model is recognised whatever form the name takes
+# Subtest: the measured pair survives a round trip through the store
+ok 5 - the measured pair survives a round trip through the store
+# Subtest: a cold conversation in the same model and home reuses the stored calibration
+ok 6 - a cold conversation in the same model and home reuses the stored calibration
+1..6
+# tests 6
+# pass 6
+# fail 0
+# duration_ms 517.2106
+# fresh-process assertion: same model factor 0.608; different model rejected
