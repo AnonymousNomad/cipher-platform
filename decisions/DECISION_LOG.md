@@ -84,6 +84,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D77 | 2026-12-11 | The loss-aware compaction fires in a live turn, and its trigger is recorded as an estimate that over-stated by 1.65x in the very run that proved it fires | agent | MEASURED |
 | D78 | 2026-12-11 | The prompt estimate is calibrated against the engine's own count of a previous turn: the false rot crossing is gone, and the first turn of a conversation still estimates and says so | agent | MEASURED |
 | D79 | 2026-12-12 | Egress evidence is owner- and coverage-gated: route lookups are context, source+destination IPs never establish ownership because a source IP is host-wide, TCP live ownership needs pointer+endpoint or an owner-bearing 1033 event, identity is pid+creation time, every KWS child needs a live sampler watch pass, and UDP sends need a named control; the old mic external-destination claim is withdrawn | agent | MEASURED — mic 4/4 and wake 3/3 KWS coverage; no network call NOT VERIFIED because the route lookup has no owner-bearing chain |
+| D80 | 2026-12-12 | Security 5156 is the requester-bearing connection source; local policy is No Auditing and WFP ETW flow events have no process owner. The smallest reliable proof is one temporary audited LIVE run with No Auditing restored afterwards; changing host audit policy needs the operator's approval | agent | PROPOSED — owner approval required; no configuration changed |
 
 ## D04 — the orphan is stopped (EXECUTED)
 

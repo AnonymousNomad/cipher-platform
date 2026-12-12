@@ -614,6 +614,12 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   owner 15292. The external route lookup has no owner-bearing chain.
   Matching destination and constrained source is NOT enough: a source IP is host-wide, not a unique socket
   identity. The interim clean verdict was rejected. **NO NETWORK CALL is NOT VERIFIED; phase 9 stays open.**
+- **The remaining proof needs requester-bearing events.** Microsoft Security 5156 carries ProcessID,
+  application, direction, source/destination addresses and ports. This host has Filtering Platform
+  Connection auditing OFF and zero 5156 events. WFP ETW flow events 1039/1040 have endpoints but no
+  process owner, so they cannot substitute. The proposed smallest unblocking action is one temporary
+  audited LIVE run with No Auditing restored afterwards; the admin host-policy change needs his approval.
+  Evidence: `evidence/phase-09-requester-audit-requirement.md` (D80).
 - **The loop must yield to the event loop.** It once awaited resolved promises only, and starved every timer
   in the daemon — which would have hung the daemon's own HTTP server.
 - **Near silence is not speech.** MEASURED: three seconds of silence transcribes as the confident word “you”
