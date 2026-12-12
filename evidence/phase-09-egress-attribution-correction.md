@@ -60,14 +60,17 @@ Run `phase-09-wake-listener-wake.json`, started `2026-12-12T00:52:40.186Z`:
   control's send to `1.1.1.1` with owner pid 13124.
 - The first analysis reported external send activity with whisper-cli pid 16232 in context. Reading the
   ETL found TCPIP 1033 `connect completed. PID = 15292` for `23.61.255.164`; pid 15292 is outside the
-  tree. Adding 1033 resolved every external TCP send to that outside owner.
-- `2600:1404:a00:16::17dd:18cd` has a start-of-trace connection owned by pid 14396, also outside the
-  tree. Seven route/source-address events still name that address with whisper-cli pid 16232 as ETW
-  context. The route requester is not independently established.
+  tree. Adding 1033 resolved that observed TCP connection and its parsed sends to the outside owner.
+- `2600:1404:a00:16::17dd:18cd` has a start-of-trace connection owned by pid 14396 (`MiniMax Code.exe`),
+  outside the tree. The 1370 route lookup has the same destination and constrained source, but that is
+  NOT ownership evidence: a source IP is host-wide and another process can use it. The route event has
+  no pointer or local port and no owner-bearing chain, so it remains UNRESOLVED. The interim v4 clean
+  verdict was rejected and is not evidence.
 
-Final receipt: `phase-09-wake-listener-wake-egress-v3.json`. Its verdict is **NO EXTERNAL CONNECTION
-OWNED BY THE TREE**, with an external route lookup observed with a tree pid in context. It is NOT a
-clean zero. The daemon and engine stopped and no covert-engine process remained.
+Current receipt: `phase-09-wake-listener-wake-egress-strict.json`. No parsed external TCP/UDP send was
+attributed to the tree; the observed external TCP connection resolved to an outside owner. The external
+route lookup still has whisper-cli only as ETW context. **NO NETWORK
+CALL is NOT VERIFIED.** The daemon and engine stopped and no covert-engine process remained.
 
 ## Evidence-file correction
 

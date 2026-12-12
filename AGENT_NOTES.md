@@ -589,10 +589,10 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   transcribes, calls a model or touches the network.
 - **The gates are not optional.** It runs only while the operator has LIVE on, it suspends while Cipher is
   SPEAKING (`wake_suspended_for_tts`), a detection runs ONE turn, and every window is deleted after use.
-- **Measured:** HEY_CIPHER detected; STT 2,322 ms; THINK 11,138 ms (governed); TTS 1,677 ms (piper-neural); the
-  answer “The capital of Portugal is Lisbon.” spoken; ZERO_EXTERNAL_DESTINATIONS_IN_DAEMON_TREE (both
-  instruments, control detected). The audio source in that run was a FILE through the measurement seam; the real
-  microphone was measured separately — 3 windows captured, 0 false detections.
+- **Measured:** HEY_CIPHER detected and “The capital of Portugal is Lisbon.” spoken through a FILE capture
+  seam. The latest run (2026-12-12) timed STT 3,270 ms, THINK 11,443 ms (governed), TTS 1,792 ms, total
+  16,516 ms. The earlier schema-2 ZERO_EXTERNAL_DESTINATIONS verdict is SUPERSEDED; use the schema-3
+  re-analysis and its stated limits. The real microphone was measured separately — 3 windows, 0 detections.
 - **Still unmeasured:** a human voice waking it on this machine, and hot-word accuracy for human speech. Over a
   SYNTHESISED corpus (18 utterances) the detector fired on **6 of 7** “Hey Cipher” utterances and on **0 of 10**
   ordinary ones; the keyword list defines the wake as `HEY_CIPHER`, so a bare “Cipher” does not fire — a design
@@ -609,9 +609,11 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - **Live child coverage is now measured, not inferred.** The tree watcher publishes each child immediately and
   records GONE; the socket sampler records every watched set with a timestamp. The fresh mic run covered **4/4**
   KWS children over 54 watch passes; the spoken wake run covered **3/3** over 60. TCPIP 1033 supplies live TCP
-  owner pids and 1169 supplies owner-tagged UDP sends, with a named UDP control detected. Every external wake
-  TCP/UDP send resolved outside the tree, but one external route lookup remains with whisper-cli as CONTEXT.
-  **NO NETWORK CALL is NOT VERIFIED for the spoken turn; phase 9 stays open on that evidence.**
+  owner pids and 1169 supplies owner-tagged UDP sends, with a named UDP control detected. No parsed external
+  wake TCP/UDP send was attributed to the tree; the observed `23.61.255.164` connection resolved to outside
+  owner 15292. The external route lookup has no owner-bearing chain.
+  Matching destination and constrained source is NOT enough: a source IP is host-wide, not a unique socket
+  identity. The interim clean verdict was rejected. **NO NETWORK CALL is NOT VERIFIED; phase 9 stays open.**
 - **The loop must yield to the event loop.** It once awaited resolved promises only, and starved every timer
   in the daemon — which would have hung the daemon's own HTTP server.
 - **Near silence is not speech.** MEASURED: three seconds of silence transcribes as the confident word “you”

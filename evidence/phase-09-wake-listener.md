@@ -2,16 +2,18 @@
 
 **Date:** 2026-12-11, corrected 2026-12-12 · **Status: IMPLEMENTED, TESTED and MEASURED. The wake word
 is detected, the turn answers, the answer is spoken and every stage is timed. The earlier clean-egress
-claim is SUPERSEDED: under the corrected owner/coverage instrument, no external TCP/UDP connection is
-owned by the tree, but an external route lookup remains with a tree pid only as ETW context, so
-NO NETWORK CALL is NOT VERIFIED.** The microphone is opened only while the operator has LIVE on.
+claim is SUPERSEDED: no parsed external TCP/UDP send was attributed to the tree, and the observed
+external TCP connection resolved to an outside owner. The external route lookup has no owner-bearing chain. Matching source and destination IPs is insufficient because a source
+IP is host-wide. **NO NETWORK CALL is NOT VERIFIED.** The microphone is opened only while the operator
+has LIVE on.
 **Measured against the tree as it stands now** (the window-directory fix and the calibrated estimate are in it);
 the numbers below come from that run.
 **Measured against the tree as it stands now** (the window-directory fix and the calibrated estimate are in it).
 **Evidence:** this file · `evidence/phase-09-wake-listener-wake.json` (the wake run) ·
 `evidence/phase-09-wake-listener-mic.json` (the real-microphone control) ·
 `evidence/phase-09-wake-listener-wake-egress.json` (the original analysis) ·
-`evidence/phase-09-wake-listener-wake-egress-v3.json` (the corrected re-analysis) ·
+`evidence/phase-09-wake-listener-wake-egress-v3.json` (the intermediate re-analysis) ·
+`evidence/phase-09-wake-listener-wake-egress-strict.json` (the strict current receipt) ·
 `evidence/phase-09-egress-attribution-correction.md` (the instrument correction and its limits) ·
 `evidence/phase-09-live-face-1440x900.png` (the face with the listener armed) ·
 `evidence/phase-09-silence-probe.json` (the silence measurement)

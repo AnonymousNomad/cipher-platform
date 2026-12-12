@@ -131,6 +131,7 @@ $pointerOwner = @{}
 $connections = New-Object System.Collections.ArrayList
 $activities = New-Object System.Collections.ArrayList
 $routeLookups = @{}
+$routeEvents = New-Object System.Collections.ArrayList
 $total = 0
 $unrendered = 0
 $notAttributable = 0
@@ -254,6 +255,19 @@ Get-WinEvent -Path $etl -Oldest -ErrorAction SilentlyContinue | ForEach-Object {
     foreach ($m in [regex]::Matches($msg, 'DstAddr:\s*([0-9a-fA-F:.]+)')) { $found += $m.Groups[1].Value.TrimEnd('.') }
     foreach ($m in [regex]::Matches($msg, 'for Destination\s+([0-9a-fA-F:.]+)')) { $found += $m.Groups[1].Value.TrimEnd('.') }
     if ($found.Count -eq 0) { return }
+    if ($id -eq 1370) {
+      $dm = [regex]::Match($msg, 'DstAddr:\s*([0-9a-fA-F:.]+)')
+      $sm = [regex]::Match($msg, 'ConstrainSrcAddr:\s*([0-9a-fA-F:.]+)')
+      if ($dm.Success) {
+        [void]$routeEvents.Add([ordered]@{
+          context_pid = [int]$ev.ProcessId
+          address = $dm.Groups[1].Value.TrimEnd('.')
+          constrained_source = $(if ($sm.Success) { $sm.Groups[1].Value.TrimEnd('.') } else { $null })
+          at = $at
+          at_iso = $at.ToString('o')
+        })
+      }
+    }
     $p = [int]$ev.ProcessId
     if (-not $routeLookups.ContainsKey($p)) { $routeLookups[$p] = [ordered]@{ addresses = @{}; events = 0; event_ids = @{} } }
     $entry = $routeLookups[$p]
@@ -270,6 +284,37 @@ Get-WinEvent -Path $etl -Oldest -ErrorAction SilentlyContinue | ForEach-Object {
   # TIMERS, DATA INDICATIONS AND THE OTHER STACK INTERNALS CARRY NO
   # OWNERSHIP. They are counted and dropped, never counted against a process.
   $notAttributable++
+}
+
+# ROUTE LOOKUPS HAVE NO OWNER-BEARING CHAIN. A DPC route lookup carries the
+# process that happened to be in context, not the requester. Destination and
+# constrained source are recorded as diagnostic candidates ONLY: a source IP is
+# host-wide and is not a unique socket identity. Without a pointer or local port
+# tied to an owner-bearing 1002/1031/1033 or UDP 1169 chain, it stays UNRESOLVED.
+$ownedEndpoints = @(@($connections) + @($activities) | Where-Object { $_.owner -ge 0 })
+$routeAttributions = @()
+foreach ($r in $routeEvents) {
+  $src = [string]$r.constrained_source
+  $unspecified = (-not $src) -or $src -eq '0.0.0.0' -or $src -eq '::'
+  $candidates = @()
+  if (-not $unspecified) {
+    $candidates = @($ownedEndpoints | Where-Object { $_.remote -eq $r.address -and $_.local -eq $src })
+  }
+  $ownerIds = @($candidates | ForEach-Object { [int]$_.owner } | Sort-Object -Unique)
+  # NEVER RESOLVE FROM SOURCE+DESTINATION ALONE. The candidate list is kept
+  # for diagnosis, but it cannot establish the requester or socket owner.
+  $owner = -1
+  $routeAttributions += [ordered]@{
+    context_pid = [int]$r.context_pid
+    context_role = (Get-Role ([int]$r.context_pid))
+    address = [string]$r.address
+    constrained_source = $src
+    at = $r.at_iso
+    owner = $owner
+    owner_role = $null
+    candidate_owner_ids = $ownerIds
+    status = 'unresolved-no-owner-bearing-chain-with-pointer-or-local-port'
+  }
 }
 
 # ASSEMBLE. A CONNECTION IS OWNED. AN ACTIVITY IS OWNED WHEN THE POINTER
@@ -406,7 +451,8 @@ $socketControlDetected = ($socketControlExternal.Count -gt 0)
 $udpControlDetected = ($controlUdpExternal.Count -gt 0)
 $foundConnection = ($treeExternalStart.Count -gt 0) -or ($treeExternalOwned.Count -gt 0) -or ($socketTreeExternal.Count -gt 0)
 $foundContextActivity = ($treeExternalContext.Count -gt 0)
-$foundRouteLookup = ($treeExternalRoutes.Count -gt 0)
+$unresolvedTreeRoutes = @($routeAttributions | Where-Object { $_.context_role -eq 'daemon-tree' -and $_.owner -lt 0 -and (Classify $_.address) -eq 'external' })
+$foundRouteLookup = ($unresolvedTreeRoutes.Count -gt 0)
 
 $verdict = if ($total -gt 0 -and $perPid.Count -eq 0) {
   'INSTRUMENT_FAILED: no process could be attributed, so nothing was measured'
@@ -466,7 +512,9 @@ $result = [ordered]@{
   daemon_tree_external_connections_owned = @($treeExternalOwned | ForEach-Object { $_.remote })
   daemon_tree_external_socket_activity_in_context = @($treeExternalContext | ForEach-Object { $_.remote })
   external_route_lookups_with_tree_pid_in_context = @($treeExternalRoutes | ForEach-Object { $_.address })
-  route_lookup_context_note = 'these route lookups carried a tree process id as ETW CONTEXT. That does not prove the tree process requested the route or owned a socket, and a route lookup is never counted as an external destination.'
+  unresolved_external_route_lookups_with_tree_pid_in_context = @($unresolvedTreeRoutes | ForEach-Object { $_.address })
+  route_lookup_attributions = $routeAttributions
+  route_lookup_context_note = 'route lookups carry a process id as ETW CONTEXT, not a proven requester. Destination and constrained source are diagnostic candidates only because a source IP is host-wide, not a unique socket identity. Without an owner-bearing chain carrying pointer or local port, the lookup stays unresolved and blocks a clean zero.'
   daemon_tree_loopback_connections = @($treeStartConns | Where-Object { $_.class -eq 'loopback' } | ForEach-Object { $_.remote })
   control_external_connections = @($controlExternalStart | ForEach-Object { $_.remote })
   control_external_socket_activity = @(@($controlExternalOwned) + @($controlExternalContext) | ForEach-Object { $_.remote })
