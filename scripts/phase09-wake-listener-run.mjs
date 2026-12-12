@@ -351,6 +351,23 @@ try {
   record.steps.turn_receipt = status?.listener?.last_turn ?? null;
   record.steps.capture = status?.capture ?? null;
 
+  if (mode === 'wake') {
+    const turn = record.steps.turn_receipt;
+    const think = turn?.stages?.find((s) => s.stage === 'THINK');
+    const tts = turn?.stages?.find((s) => s.stage === 'TTS');
+    const capture = turn?.stages?.find((s) => s.stage === 'CAPTURE');
+    const vad = capture?.vad ?? null;
+    record.live_turn_checks = {
+      answer_present: typeof turn?.answer === 'string' && turn.answer.trim().length > 0,
+      think_governed: turn?.pipeline === 'governed' && think?.ran === true && Number(think?.ms) > 0,
+      tts_ran: tts?.ran === true && Number(tts?.ms) > 0,
+      spoken_output: turn?.spoken?.ok === true && turn?.spoken?.speaking === true && Boolean(turn?.spoken?.backend),
+      capture_stop_coherent: Boolean(vad) && (vad.stopped_by !== 'max_duration' || Number(capture.duration_s) >= Number(vad.max_s) - 0.05),
+      file_source_truthful: turn?.input_source === 'audio_file' && turn?.microphone_opened === false,
+    };
+    record.live_turn_passed = Object.values(record.live_turn_checks).every(Boolean);
+  }
+
   record.steps.live_off = await api('/api/voice/live', { method: 'POST', body: { on: false } });
   // LIVE OFF lets the current capture finish and its detector child exit. The
   // final table is taken afterwards, so absence is a measured absence.
@@ -441,6 +458,6 @@ try {
     record.analysis = { exit_code: analysis.status, stdout_tail: String(analysis.stdout || '').slice(-1200), stderr_tail: String(analysis.stderr || '').slice(-800) };
     fs.writeFileSync(outFile, JSON.stringify(record, null, 2) + '\n', 'utf8');
   }
-  console.log(JSON.stringify({ error: failure, listener: record.steps.listener ?? null, turn_receipt: record.steps.turn_receipt ?? null, capture: record.steps.capture ?? null, tree_pids: record.tree_pids ?? null, short_lived_tree_pids: record.short_lived_tree_pids ?? null, stop: record.stop, analysis: record.analysis ?? null }, null, 1));
+  console.log(JSON.stringify({ error: failure, live_turn_checks: record.live_turn_checks ?? null, live_turn_passed: record.live_turn_passed ?? null, listener: record.steps.listener ?? null, turn_receipt: record.steps.turn_receipt ?? null, capture: record.steps.capture ?? null, tree_pids: record.tree_pids ?? null, short_lived_tree_pids: record.short_lived_tree_pids ?? null, stop: record.stop, analysis: record.analysis ?? null }, null, 1));
 }
-process.exit(failure ? 1 : 0);
+process.exit(failure || (mode === 'wake' && record.live_turn_passed !== true) ? 1 : 0);

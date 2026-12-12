@@ -86,6 +86,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D79 | 2026-12-12 | Egress evidence is owner- and coverage-gated: route lookups are context, source+destination IPs never establish ownership because a source IP is host-wide, TCP live ownership needs pointer+endpoint or an owner-bearing 1033 event, identity is pid+creation time, every KWS child needs a live sampler watch pass, and UDP sends need a named control; the old mic external-destination claim is withdrawn | agent | MEASURED — mic 4/4 and wake 3/3 KWS coverage; no network call NOT VERIFIED because the route lookup has no owner-bearing chain |
 | D80 | 2026-12-12 | Security 5156/5157 is the requester-bearing connection source; local policy is No Auditing and WFP ETW flow events have no process owner. A temporary audited LIVE run was approved, executed and restored, with local-time and decimal-pid parsing validated | agent, owner approval | MEASURED — named TCP/UDP controls detected, zero external tree attempts, 3/3 KWS coverage, No Auditing restored; other protocols NOT VERIFIED |
 | D81 | 2026-12-12 | The thinking-inclusive output ceiling is enforced in production, and the thinking-text estimation crash is fixed by passing a message object rather than a string | agent | MEASURED — live 64-token refusal and receipt pass all six checks; focused contracts 16/16; full suite 1,508/1,434/68 with no per-file failure-set delta |
+| D82 | 2026-12-12 | The fixed follow-on voice window is replaced by bounded silence-aware capture, with governed handler restored and EOF labelled source_end; the adaptive feature is accepted but its run's route-context egress remains unresolved | agent | MEASURED — 23/23 voice contracts and all six live checks pass; full suite 1,514/1,440/68 with no failure-set delta; no network call NOT VERIFIED for this run |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1306,8 +1307,9 @@ smaller path is the model/home calibration the platform already holds; only a co
 **What this decision does not claim.** It does not claim a human voice has woken the platform on this machine —
 the file run proves the detector and the turn, the microphone run proves the capture and the absence of false
 positives, and the link between them needs a person. It does not claim hot-word accuracy for human speech. There
-is no voice-activity detection, so the window after the wake word is a FIXED length and a long question can be
-clipped. And the wake-word archive's licence is still unstated by its publisher.
+voice-activity detection is now bounded and silence-aware (D82): the production adaptive turn passes
+all six checks, although its own route-context egress is unresolved. The wake-word archive's licence
+is still unstated by its publisher.
 **What this decision does not claim.** It does not claim the composer's TALK / PLAN / BUILD buttons now do
 something: they move a highlight and nothing else, because the product has no such concept. That is a control
 which cannot change anything, and it is the operator's call to give the modes a meaning in the turn or to take
