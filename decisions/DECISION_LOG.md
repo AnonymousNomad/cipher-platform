@@ -88,6 +88,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D81 | 2026-12-12 | The thinking-inclusive output ceiling is enforced in production, and the thinking-text estimation crash is fixed by passing a message object rather than a string | agent | MEASURED — live 64-token refusal and receipt pass all six checks; focused contracts 16/16; full suite 1,508/1,434/68 with no per-file failure-set delta |
 | D82 | 2026-12-12 | The fixed follow-on voice window is replaced by bounded silence-aware capture, with governed handler restored and EOF labelled source_end; the adaptive feature is accepted through the file seam but its run's route-context egress remains unresolved | agent | MEASURED — 23/23 voice contracts and all six file-seam live checks pass; full suite 1,514/1,440/68 with no failure-set delta; real-microphone adaptive capture and no network call NOT VERIFIED for this run |
 | D83 | 2026-12-12 | Physical-microphone adaptive capture is measured separately from the file-seam turn: the Realtek device stopped on silence after 1.0010625 s under a 2 s cap, with no human speech | agent | MEASURED — all six probe checks pass; no ffmpeg process left; human-voice wake and the adaptive run's egress remain NOT VERIFIED |
+| D84 | 2026-12-12 | The wake-word model has a publisher-backed Apache-2.0 declaration; the runtime licence and section-4 obligations are read, but training-data and en.phone provenance still block redistribution or commercial packaging | agent | RESEARCHED — primary issue, ModelScope page and runtime licence opened; local package has no licence/notice/readme files |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1310,8 +1311,8 @@ the file run proves the detector and the turn, the microphone run proves the cap
 positives, and the link between them needs a person. It does not claim hot-word accuracy for human speech. There
 voice-activity detection is now bounded and silence-aware (D82): the product-route adaptive turn using
 the file seam passes all six checks, although its own route-context egress is unresolved. Real-microphone
-adaptive capture remains NOT VERIFIED. The wake-word archive's licence
-is still unstated by its publisher.
+adaptive stopping is separately measured (D83). The wake-word model has a publisher-backed Apache-2.0 declaration
+(D84), but training-data and `en.phone` provenance still limit redistribution.
 **What this decision does not claim.** It does not claim the composer's TALK / PLAN / BUILD buttons now do
 something: they move a highlight and nothing else, because the product has no such concept. That is a control
 which cannot change anything, and it is the operator's call to give the modes a meaning in the turn or to take

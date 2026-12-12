@@ -646,6 +646,15 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   refused with `NO_SPEECH_IN_AUDIO`.
 - **The card tells the truth:** CAPTURE reads `WAKE DETECTOR LISTENING` while the loop runs, and the note says
   the microphone is open for the wake detector only.
+## Wake-word licence — RESEARCHED 2026-12-12
+
+- `pkufool` states in the publisher issue that the model licence is **Apache-2.0**. The runtime licence
+  and section-4 redistribution obligations are read. The local package has no licence/notice/readme
+  files, and the ModelScope reader extracted no licence text, so the declaration is cited to the issue.
+- Training-data and `en.phone` provenance is not established. **Commercial packaging or redistribution
+  is NOT CLEARED** until those terms and the required notices are recorded (D84;
+  `evidence/phase-09-kws-licence.md`).
+
 ## Adaptive utterance capture — measured 2026-12-12
 
 - `captureUtterance` uses ffmpeg silence detection with a bounded maximum and a clean `q` close. File
