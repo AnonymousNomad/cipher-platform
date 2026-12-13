@@ -1,0 +1,31 @@
+{
+  "schema": "cipher-phase04-compacted-answer-assessment/1",
+  "source_receipt": "evidence/phase-04-compacted-answer-live-v3.json",
+  "overall": "PARTIAL — INLINE TOOL RECOVERY IMPLEMENTED; SEMANTIC SUMMARIZATION NOT ACCEPTED; D86 RECEIPT RESTORED",
+  "clean_governed_answer": {
+    "status": "HISTORICAL INDEX VARIANT ONLY — NOT CURRENT CODE",
+    "reply": "The core discussion revolves around establishing and reinforcing the principle of keeping the \"cipher project\" work local, observable, and reversible, with evidence required for every decision.",
+    "model_calls": 2,
+    "tool": "fs_read",
+    "tool_target": "the exact compacted archive JSON path",
+    "clean_prose": true,
+    "clarification_instead_of_answer": false,
+    "last_call_trimmed_items": 0,
+    "teardown_clean": true
+  },
+  "semantic_quality": {
+    "status": "NOT ACCEPTED",
+    "substantive_summary_check": false,
+    "reason": "The summary captures the repeated elaboration but misses the required distinct project topics."
+  },
+  "scope": {
+    "live_window": 8191,
+    "default_6144_coverage": "phase-04-default-and-index-focused.log",
+    "correction_reason": "INLINE_TOOL_INTENT is proven by the deterministic contract, not inferred from live call count.",
+    "first_call_trimming": "NOT CAPTURED by this live instrument",
+    "reduction_after_index": "FAILED: -41, -38, -1 and -2 tokens in successive variants; all variants rejected",
+    "current_receipt": "D86 absolute path, no index, no guidance; parser and archive-control fit protection retained",
+    "restored_reduction_measurement": "NOT VERIFIED: 4,418 to 4,448; multi-call and last-call controls also failed",
+    "current_reduction_status": "NOT VERIFIED — D86's earlier 24-token reduction was not reproduced"
+  }
+}

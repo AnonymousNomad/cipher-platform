@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: each durable chat turn has a unique identity for checkpoint synchronization
+ok 1 - each durable chat turn has a unique identity for checkpoint synchronization
+  ---
+  duration_ms: 16.032
+  type: 'test'
+  ...
+# Subtest: manual Compact uses one lossless archive receipt and leaves the durable chat byte-identical
+ok 2 - manual Compact uses one lossless archive receipt and leaves the durable chat byte-identical
+  ---
+  duration_ms: 19.8779
+  type: 'test'
+  ...
+# Subtest: the exact resident request keeps the receipt and latest two rounds while reducing history bytes
+not ok 3 - the exact resident request keeps the receipt and latest two rounds while reducing history bytes
+  ---
+  duration_ms: 50.9084
+  type: 'test'
+  location: 'E:\\pc-manager\\tests\\manual-compact-resident-context.test.mjs:112:1'
+  failureType: 'testCodeFailure'
+  error: 'the receipt names the latest archived round'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'conversation archived: C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-model-request-Vpj9MO\\state\\compaction\\chat\\ckpt-main-1.json (4 rounds, 1400 bytes). Call fs_read with this exact path to inspect the archived user/assistant rounds when earlier detail is needed.'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/pc-manager/tests/manual-compact-resident-context.test.mjs:123:10)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the current delivered prompt is not duplicated as earlier model history after Compact
+ok 4 - the current delivered prompt is not duplicated as earlier model history after Compact
+  ---
+  duration_ms: 37.934
+  type: 'test'
+  ...
+# Subtest: new durable turns at the checkpoint timestamp append once by identity, not timestamp
+ok 5 - new durable turns at the checkpoint timestamp append once by identity, not timestamp
+  ---
+  duration_ms: 17.7368
+  type: 'test'
+  ...
+# Subtest: a second Compact with no new rounds leaves the resident projection and archive unchanged
+ok 6 - a second Compact with no new rounds leaves the resident projection and archive unchanged
+  ---
+  duration_ms: 18.0814
+  type: 'test'
+  ...
+# Subtest: a later Compact never overwrites an earlier conversation archive
+ok 7 - a later Compact never overwrites an earlier conversation archive
+  ---
+  duration_ms: 25.0726
+  type: 'test'
+  ...
+# Subtest: the compacted resident projection survives a fresh process with subsequent turns intact
+ok 8 - the compacted resident projection survives a fresh process with subsequent turns intact
+  ---
+  duration_ms: 390.5332
+  type: 'test'
+  ...
+# Subtest: restart rehydrates full-length retained rounds from the durable chat, not the truncated mirror
+ok 9 - restart rehydrates full-length retained rounds from the durable chat, not the truncated mirror
+  ---
+  duration_ms: 421.9559
+  type: 'test'
+  ...
+# Subtest: a prompt naming a legal capability still uses the compacted durable history
+ok 10 - a prompt naming a legal capability still uses the compacted durable history
+  ---
+  duration_ms: 51.0344
+  type: 'test'
+  ...
+# Subtest: an uncommitted inline tool payload becomes a protocol error, not a published answer
+ok 11 - an uncommitted inline tool payload becomes a protocol error, not a published answer
+  ---
+  duration_ms: 2.7577
+  type: 'test'
+  ...
+# Subtest: the compacted turn recovers through a standalone call and ends in clean prose
+ok 12 - the compacted turn recovers through a standalone call and ends in clean prose
+  ---
+  duration_ms: 35.1182
+  type: 'test'
+  ...
+# Subtest: an explicit refusal with an embedded tool payload never executes the capability
+ok 13 - an explicit refusal with an embedded tool payload never executes the capability
+  ---
+  duration_ms: 0.402
+  type: 'test'
+  ...
+# Subtest: a tool call suggested to the operator never executes from inline prose
+ok 14 - a tool call suggested to the operator never executes from inline prose
+  ---
+  duration_ms: 0.9558
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 13
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2387.8297

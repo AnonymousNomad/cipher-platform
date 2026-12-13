@@ -91,6 +91,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D84 | 2026-12-12 | The wake-word model has a publisher-backed Apache-2.0 declaration; the runtime licence and section-4 obligations are read, but training-data and en.phone provenance still block redistribution or commercial packaging | agent | RESEARCHED — primary issue, ModelScope page and runtime licence opened; local package has no licence/notice/readme files |
 | D85 | 2026-12-12 | Side chats and forks are persisted in a sanitized atomic store and restored on module load; children restore before any interrupted-state persist, the main chat log stays authoritative and no live turn is resurrected. Interrupted queues and steers are dropped and recorded, forks restore without truncation, and Compact checkpoints persist; Compact still does not reduce model context | agent | MEASURED — 27/27 affordance contracts and full suite 1,517/1,443/68 with no failure-set delta; combined interrupted+children restore and 100-item fork proofs |
 | D86 | 2026-12-12 | Manual Compact writes one lossless archive behind a restart-safe control receipt, keeps two recent rounds, synchronizes by durable UUID/cursor rather than timestamp or position, and supplies both resident routes. A real restored first-and-only-call comparison measured 24 fewer prompt tokens; compacted answer quality is NOT ACCEPTED because the reply was tool-shaped | agent | MEASURED — 37/37 focused contracts; full suite 1,527/1,453/68/6 with zero failure-set delta; clean teardown |
+| D87 | 2026-12-12 | Uncommitted legal inline tool payloads return INLINE_TOOL_INTENT for governed standalone correction, refusals/operator suggestions never execute, and archive-control messages survive fitting. Semantic index variants are rejected; D86 is restored, but current reduction and semantic summarization are NOT VERIFIED | agent | IMPLEMENTED and TESTED — 42/42 focused, 126/127 affected, full suite 1,532/1,458/68/6 with zero failure-set delta; clean teardown |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1343,6 +1344,32 @@ payload instead of the requested clean summary. **Answer quality is NOT ACCEPTED
 is verified; whole-feature answer quality is not. No semantic archive summary, product commit, cloud turn,
 visual acceptance or human-wake claim is made. Evidence: evidence/phase-04-manual-compact.md and
 evidence/phase-04-manual-compact-live-assessment.json.
+
+## D87 — governed inline-tool correction; semantic compaction remains unaccepted (MEASURED)
+
+**What was decided.** An uncommitted legal tool payload after prose now returns INLINE_TOOL_INTENT instead of
+being published as a raw answer. The resident asks for a standalone call or plain prose through its bounded
+correction loop. Explicit refusals and operator suggestions remain non-executing answers. Archive-control
+messages are protected in the window fitter. The semantic archive-index variants are rejected; the D86
+absolute-path receipt without index or guidance is restored, with these parser and fit protections retained.
+
+**The evidence that forced it.** Two red regressions reproduced the raw-payload defect and the missing recovery;
+the explicit-refusal control stayed green. The deterministic path is protocol correction, standalone governed
+memory_retrieve, then clean prose. A live variant called fs_read on the exact archive and returned a clean
+generic summary, but missed required topic coverage. Fixed and adaptive index variants then measured -41,
+-38, -1 and -2 tokens instead of reduction. The restored D86 comparison also failed to reproduce the earlier
+reduction: 4,418 to 4,448, with multi-call/last-call controls false. All tuning stopped.
+
+The final focused suite passes 42/42; affected tests are 126/127 with only the pre-existing missing-circuit
+fixture. The completed full suite is 1,532 tests / 1,458 pass / 68 fail / 6 skipped, with zero added, removed
+or cause-changed failures against the 1,527-test baseline. Final owned-process and listener inventories are
+empty.
+
+**What this decision does not claim.** Semantic summarization is NOT ACCEPTED and current reduction is NOT
+VERIFIED. D86 is historical evidence, not a current robust margin. No semantic-index implementation, product
+commit, cloud turn, visual acceptance or human-wake claim is made. Evidence:
+evidence/phase-04-inline-tool-recovery.md, phase-04-compacted-answer-assessment.json and
+full-suite-delta-after-inline-tool.json.
 
 
 

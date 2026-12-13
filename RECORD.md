@@ -134,9 +134,10 @@ format, which stays an open decision.**
   on 2026-12-10) and for the conversation affordances (4e — Steer versus Queue, Side Chat, manual Compact
   and Fork are wired and measured live on 2026-12-11); the Advisor (4d) is still a verified unit that
   nothing calls, and no reviewer model is chosen;
-- manual Compact now reduces resident model context (D86: 24 fewer first-call prompt tokens after a fresh-daemon
-  restoration, 37/37 focused contracts, zero full-suite failure-set delta), but its compacted live reply was
-  tool-shaped and clean answer quality is NOT accepted; Side Chat and Fork persist (D85);
+- D86 measured a 24-token resident-context reduction historically; D87 did not reproduce it (4,418 → 4,448).
+  INLINE_TOOL_INTENT and archive-control fit protection are implemented and tested (42/42 focused; full suite
+  1,532/1,458/68/6, zero failure-set delta), but current reduction and semantic summarization are NOT VERIFIED;
+  Side Chat and Fork persist (D85);
 - the advisor has no reviewer chosen;
 - the full suite's failures are now classified, 71 of 71: two classes were real defects and both are fixed, and the two UI honesty tests fail on their own preconditions while the shipped client is clean (evidence/phase-04-suite-classification.md);
 - prefix reuse at depth is not established.

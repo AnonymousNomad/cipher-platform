@@ -1,0 +1,262 @@
+TAP version 13
+# Subtest: an interrupted queue and steer are dropped and recorded, never inherited
+ok 1 - an interrupted queue and steer are dropped and recorded, never inherited
+  ---
+  duration_ms: 501.2413
+  type: 'test'
+  ...
+# Subtest: a 100-item fork restores with identical count and digest, without truncation
+ok 2 - a 100-item fork restores with identical count and digest, without truncation
+  ---
+  duration_ms: 697.9004
+  type: 'test'
+  ...
+# Subtest: with no turn live a message is delivered immediately
+ok 3 - with no turn live a message is delivered immediately
+  ---
+  duration_ms: 16.5632
+  type: 'test'
+  ...
+# Subtest: while a turn is live the delivery mode is REQUIRED, and the platform does not guess
+ok 4 - while a turn is live the delivery mode is REQUIRED, and the platform does not guess
+  ---
+  duration_ms: 19.2488
+  type: 'test'
+  ...
+# Subtest: a queued message is NOT delivered before the turn closes, and is delivered after it
+ok 5 - a queued message is NOT delivered before the turn closes, and is delivered after it
+  ---
+  duration_ms: 20.9219
+  type: 'test'
+  ...
+# Subtest: a steer is taken by the running turn, and it is delivered exactly once
+ok 6 - a steer is taken by the running turn, and it is delivered exactly once
+  ---
+  duration_ms: 20.1973
+  type: 'test'
+  ...
+# Subtest: a steer that the turn never read is reported as NOT SEEN, not as delivered
+ok 7 - a steer that the turn never read is reported as NOT SEEN, not as delivered
+  ---
+  duration_ms: 17.337
+  type: 'test'
+  ...
+# Subtest: a side chat does not touch the main transcript
+ok 8 - a side chat does not touch the main transcript
+  ---
+  duration_ms: 8.4013
+  type: 'test'
+  ...
+# Subtest: a fork leaves the parent byte-identical and gives the child its own items
+ok 9 - a fork leaves the parent byte-identical and gives the child its own items
+  ---
+  duration_ms: 11.0589
+  type: 'test'
+  ...
+# Subtest: side chats and forks survive a fresh process with no live turn resurrected
+ok 10 - side chats and forks survive a fresh process with no live turn resurrected
+  ---
+  duration_ms: 456.7408
+  type: 'test'
+  ...
+# Subtest: a manual compact is REFUSED while a turn is live
+ok 11 - a manual compact is REFUSED while a turn is live
+  ---
+  duration_ms: 16.1076
+  type: 'test'
+  ...
+# Subtest: a manual compact with no turn live writes a checkpoint and does not move the prefix
+ok 12 - a manual compact with no turn live writes a checkpoint and does not move the prefix
+  ---
+  duration_ms: 14.4311
+  type: 'test'
+  ...
+# Subtest: the affordance state reports what the operator can act on
+ok 13 - the affordance state reports what the operator can act on
+  ---
+  duration_ms: 11.0948
+  type: 'test'
+  ...
+# Subtest: the resident reads the pending steers between its model calls
+ok 14 - the resident reads the pending steers between its model calls
+  ---
+  duration_ms: 3.4911
+  type: 'test'
+  ...
+# Subtest: a queued message is ANSWERED after the turn, not only delivered
+ok 15 - a queued message is ANSWERED after the turn, not only delivered
+  ---
+  duration_ms: 2.1382
+  type: 'test'
+  ...
+# Subtest: the server refuses an undelivered message while a turn is live, and routes the three acts
+ok 16 - the server refuses an undelivered message while a turn is live, and routes the three acts
+  ---
+  duration_ms: 2.0023
+  type: 'test'
+  ...
+# Subtest: the four capabilities are registered on the bus, and the three that act are class 1
+ok 17 - the four capabilities are registered on the bus, and the three that act are class 1
+  ---
+  duration_ms: 1.8359
+  type: 'test'
+  ...
+# Subtest: each durable chat turn has a unique identity for checkpoint synchronization
+ok 18 - each durable chat turn has a unique identity for checkpoint synchronization
+  ---
+  duration_ms: 17.7219
+  type: 'test'
+  ...
+# Subtest: manual Compact uses one lossless archive receipt and leaves the durable chat byte-identical
+ok 19 - manual Compact uses one lossless archive receipt and leaves the durable chat byte-identical
+  ---
+  duration_ms: 26.0772
+  type: 'test'
+  ...
+# Subtest: the exact resident request keeps the receipt and latest two rounds while reducing history bytes
+ok 20 - the exact resident request keeps the receipt and latest two rounds while reducing history bytes
+  ---
+  duration_ms: 66.9041
+  type: 'test'
+  ...
+# Subtest: the shipped 6144 default window preserves archive control and both recent rounds
+ok 21 - the shipped 6144 default window preserves archive control and both recent rounds
+  ---
+  duration_ms: 31.9983
+  type: 'test'
+  ...
+# Subtest: the current delivered prompt is not duplicated as earlier model history after Compact
+ok 22 - the current delivered prompt is not duplicated as earlier model history after Compact
+  ---
+  duration_ms: 44.6099
+  type: 'test'
+  ...
+# Subtest: new durable turns at the checkpoint timestamp append once by identity, not timestamp
+ok 23 - new durable turns at the checkpoint timestamp append once by identity, not timestamp
+  ---
+  duration_ms: 19.9632
+  type: 'test'
+  ...
+# Subtest: a second Compact with no new rounds leaves the resident projection and archive unchanged
+ok 24 - a second Compact with no new rounds leaves the resident projection and archive unchanged
+  ---
+  duration_ms: 24.7744
+  type: 'test'
+  ...
+# Subtest: a later Compact never overwrites an earlier conversation archive
+ok 25 - a later Compact never overwrites an earlier conversation archive
+  ---
+  duration_ms: 37.675
+  type: 'test'
+  ...
+# Subtest: the compacted resident projection survives a fresh process with subsequent turns intact
+ok 26 - the compacted resident projection survives a fresh process with subsequent turns intact
+  ---
+  duration_ms: 622.0458
+  type: 'test'
+  ...
+# Subtest: restart rehydrates full-length retained rounds from the durable chat, not the truncated mirror
+ok 27 - restart rehydrates full-length retained rounds from the durable chat, not the truncated mirror
+  ---
+  duration_ms: 385.0849
+  type: 'test'
+  ...
+# Subtest: a prompt naming a legal capability still uses the compacted durable history
+ok 28 - a prompt naming a legal capability still uses the compacted durable history
+  ---
+  duration_ms: 35.2111
+  type: 'test'
+  ...
+# Subtest: an uncommitted inline tool payload becomes a protocol error, not a published answer
+ok 29 - an uncommitted inline tool payload becomes a protocol error, not a published answer
+  ---
+  duration_ms: 2.4304
+  type: 'test'
+  ...
+# Subtest: the compacted turn recovers through a standalone call and ends in clean prose
+ok 30 - the compacted turn recovers through a standalone call and ends in clean prose
+  ---
+  duration_ms: 27.1298
+  type: 'test'
+  ...
+# Subtest: an explicit refusal with an embedded tool payload never executes the capability
+ok 31 - an explicit refusal with an embedded tool payload never executes the capability
+  ---
+  duration_ms: 0.5683
+  type: 'test'
+  ...
+# Subtest: a tool call suggested to the operator never executes from inline prose
+ok 32 - a tool call suggested to the operator never executes from inline prose
+  ---
+  duration_ms: 0.9743
+  type: 'test'
+  ...
+# Subtest: a message while idle is delivered immediately
+ok 33 - a message while idle is delivered immediately
+  ---
+  duration_ms: 2.6679
+  type: 'test'
+  ...
+# Subtest: while a turn is live the delivery mode must be chosen, not defaulted
+ok 34 - while a turn is live the delivery mode must be chosen, not defaulted
+  ---
+  duration_ms: 1.7057
+  type: 'test'
+  ...
+# Subtest: a steer reaches the running turn and is never dropped
+ok 35 - a steer reaches the running turn and is never dropped
+  ---
+  duration_ms: 0.6046
+  type: 'test'
+  ...
+# Subtest: a queued message waits, and is delivered only after the turn closes
+ok 36 - a queued message waits, and is delivered only after the turn closes
+  ---
+  duration_ms: 0.8162
+  type: 'test'
+  ...
+# Subtest: queued messages keep their order
+ok 37 - queued messages keep their order
+  ---
+  duration_ms: 2.0197
+  type: 'test'
+  ...
+# Subtest: a side chat does not move the main transcript
+ok 38 - a side chat does not move the main transcript
+  ---
+  duration_ms: 1.6478
+  type: 'test'
+  ...
+# Subtest: manual compact is refused while a turn is live
+ok 39 - manual compact is refused while a turn is live
+  ---
+  duration_ms: 1.3708
+  type: 'test'
+  ...
+# Subtest: manual compact records a checkpoint and a receipt
+ok 40 - manual compact records a checkpoint and a receipt
+  ---
+  duration_ms: 8.7237
+  type: 'test'
+  ...
+# Subtest: a fork starts from the parent and leaves the parent byte-identical
+ok 41 - a fork starts from the parent and leaves the parent byte-identical
+  ---
+  duration_ms: 1.0308
+  type: 'test'
+  ...
+# Subtest: a session refuses to exist without an identity
+ok 42 - a session refuses to exist without an identity
+  ---
+  duration_ms: 1.1974
+  type: 'test'
+  ...
+1..42
+# tests 42
+# suites 0
+# pass 42
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2064.7255

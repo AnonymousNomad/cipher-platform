@@ -678,6 +678,18 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   tool-shaped JSON payload instead of a clean summary: **answer quality is NOT ACCEPTED**. This is a verified
   context reduction, not whole-feature answer-quality acceptance. Evidence: `evidence/phase-04-manual-compact.md`.
 
+## Inline-tool recovery and semantic Compact — follow-up 2026-12-12
+
+- Uncommitted legal inline tool payloads now return `INLINE_TOOL_INTENT` instead of being published; the
+  resident requests a standalone call or plain prose. Explicit refusals and operator suggestions never execute.
+  Archive-control messages also survive the window fitter. Focused contracts: **42/42**. Affected: **126/127**
+  with only the pre-existing missing-circuit fixture. Full suite: **1,532 / 1,458 / 68 / 6**, zero failure-set delta.
+- Extractive archive-index variants were rejected after live first-call reductions of -41, -38, -1 and -2
+  tokens. The D86 absolute-path receipt was restored, but its earlier 24-token reduction was NOT reproduced:
+  the restored comparison was 4,418 → 4,448 with multi-call/last-call controls false. **Current reduction is
+  NOT VERIFIED and semantic summarization is NOT ACCEPTED.** No more receipt variants were attempted.
+  Evidence: `evidence/phase-04-inline-tool-recovery.md`; final process inventory found no test/live process or listener.
+
 ## Adaptive utterance capture — measured 2026-12-12
 
 - `captureUtterance` uses ffmpeg silence detection with a bounded maximum and a clean `q` close. File

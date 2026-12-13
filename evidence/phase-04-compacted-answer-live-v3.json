@@ -1,0 +1,382 @@
+{
+  "schema": "cipher-phase04-compacted-answer-live/1",
+  "at": "2026-12-12T23:38:09.901Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-compacted-answer-kruX6O",
+  "message": "Write one short sentence summarising our cipher project discussion.",
+  "reduction_evidence": "evidence/phase-04-manual-compact-live-isolated.json",
+  "coverage_limits": {
+    "correction": "INLINE_TOOL_INTENT is proved by the deterministic contract, not inferred from this live call count.",
+    "window": "The /api/turn window receipt covers the LAST model call only; first-call trimming is not captured.",
+    "reduction_reproven": false,
+    "window_scope": "This live clean-answer result is 8191-only; the shipped 6144 default is covered separately by contract."
+  },
+  "steps": {
+    "durable_before": "21775b71e577de03cc1b9255b281c00f08a50ccc5baaa858e8810fa15584ecba",
+    "compact": {
+      "status": 0,
+      "stderr": "",
+      "result": {
+        "ok": true,
+        "reason": null,
+        "checkpoint": {
+          "id": "ckpt-main-1",
+          "at": "2026-12-12T23:38:10.278Z",
+          "transcript_sha256": "a0f4124c29faa34d9389afd1fbd5d6a5070b5bafec3952e5880a246168086fa3",
+          "archived": 0,
+          "archived_bytes": 0,
+          "conversation_archived": 1,
+          "conversation_archived_bytes": 4455,
+          "compacted_through_source_id": "turn-3"
+        },
+        "prefix_unchanged": true,
+        "archived": [],
+        "schema": "cipher-harness-compaction/1",
+        "conversation_archived": [
+          {
+            "id": "ckpt-main-1",
+            "path": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-compacted-answer-kruX6O\\state\\compaction\\chat\\ckpt-main-1.json",
+            "home_relative": "state/compaction/chat/ckpt-main-1.json",
+            "bytes": 4455,
+            "rounds": 4,
+            "source_ids": [
+              "turn-0",
+              "turn-1",
+              "turn-2",
+              "turn-3"
+            ]
+          }
+        ],
+        "conversation_archived_count": 1,
+        "conversation_archived_bytes": 4455
+      }
+    },
+    "durable_after": "21775b71e577de03cc1b9255b281c00f08a50ccc5baaa858e8810fa15584ecba",
+    "archive": {
+      "path": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-compacted-answer-kruX6O\\state\\compaction\\chat\\ckpt-main-1.json",
+      "rounds": 4,
+      "source_ids": [
+        "turn-0",
+        "turn-1",
+        "turn-2",
+        "turn-3"
+      ]
+    },
+    "daemon_pid": 9676,
+    "csrf_present": false,
+    "engine": {
+      "ready": true,
+      "matches_roster": true,
+      "ctx": "8192"
+    },
+    "affordances_before": {
+      "schema": "cipher-harness-conversation-affordance/1",
+      "session_id": "main",
+      "live": false,
+      "queued": 0,
+      "steers_pending": 0,
+      "items": 5,
+      "transcript_sha256": "f3cdfc945929c2750b22cc31a69b15f32205a36819a206c8ef44f19c6e824218",
+      "checkpoint": {
+        "id": "ckpt-main-1",
+        "at": "2026-12-12T23:38:10.278Z",
+        "transcript_sha256": "a0f4124c29faa34d9389afd1fbd5d6a5070b5bafec3952e5880a246168086fa3",
+        "archived": 0,
+        "archived_bytes": 0,
+        "conversation_archived": 1,
+        "conversation_archived_bytes": 4455,
+        "compacted_through_source_id": "turn-3"
+      },
+      "receipts": [
+        {
+          "kind": "MANUAL_COMPACT",
+          "requested_by": "operator",
+          "checkpoint": "ckpt-main-1",
+          "archived": 0,
+          "conversation_archived": 1,
+          "conversation_archived_bytes": 4455
+        }
+      ],
+      "side_chats": [],
+      "forks": [],
+      "delivery_modes": [
+        "steer",
+        "queued"
+      ],
+      "default_mode_when_idle": "immediate"
+    },
+    "chat": {
+      "status": 200,
+      "intent": "model",
+      "reply": "The core discussion revolves around establishing and reinforcing the principle of keeping the \"cipher project\" work local, observable, and reversible, with evidence required for every decision.",
+      "state": "working",
+      "failure": null,
+      "data_failure": null,
+      "model_calls": [
+        {
+          "step": 0,
+          "ms": 25974,
+          "available": true,
+          "reason": null,
+          "prompt_tokens": 4399,
+          "completion_tokens": 51
+        },
+        {
+          "step": 1,
+          "ms": 35300,
+          "available": true,
+          "reason": null,
+          "prompt_tokens": 5731,
+          "completion_tokens": 32
+        }
+      ],
+      "tool_calls": [
+        {
+          "tool": "fs_read",
+          "args": {
+            "path": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-compacted-answer-kruX6O\\state\\compaction\\chat\\ckpt-main-1.json",
+            "roots": [
+              "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-compacted-answer-kruX6O",
+              "C:/CipherMissions"
+            ]
+          },
+          "ok": true,
+          "error": null,
+          "authority": {
+            "class": 0,
+            "via": "read"
+          },
+          "assignment": null,
+          "child_id": null,
+          "session_id": null,
+          "receipt_id": null,
+          "timing_ms": 3
+        }
+      ],
+      "discarded_reply": null,
+      "claim_rejection": null
+    },
+    "turn_receipt": {
+      "outcome": "ok",
+      "reason": null,
+      "window": {
+        "maximum_tokens": 8192,
+        "default_tokens": 8191,
+        "rot_threshold_tokens": 6552,
+        "output_reserve_tokens": 2047,
+        "usable_tokens": 6144,
+        "checkpoint_at_tokens": 5836,
+        "estimated_prompt_tokens": 5538,
+        "prompt_estimate": {
+          "raw": 7691,
+          "tokens": 5538,
+          "factor": 0.72,
+          "source": "calibrated against the engine measured prompt count of a previous turn"
+        },
+        "compaction_ran": false,
+        "compaction_archived": 0,
+        "rot_reached": false,
+        "trimmed_items": 0,
+        "trimmed_kinds": []
+      }
+    },
+    "last_trace": [
+      {
+        "kind": "turn.started",
+        "stage": null,
+        "status": "accepted",
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "progress.update",
+        "stage": "request-routing",
+        "status": "running",
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "progress.update",
+        "stage": "request-routing",
+        "status": "running",
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "progress.update",
+        "stage": "model-admission",
+        "status": "running",
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "progress.update",
+        "stage": "context-fit",
+        "status": "completed",
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "progress.update",
+        "stage": "model-inference",
+        "status": "running",
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "model.call.started",
+        "stage": null,
+        "status": null,
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "progress.update",
+        "stage": "evidence-review",
+        "status": "running",
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "model.call.completed",
+        "stage": null,
+        "status": null,
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "model.reasoning_capability",
+        "stage": null,
+        "status": null,
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "progress.update",
+        "stage": "tool-execution",
+        "status": "running",
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "tool.execution.started",
+        "stage": null,
+        "status": "awaiting-authority-and-execution",
+        "reason": null,
+        "tool": "fs_read"
+      },
+      {
+        "kind": "progress.update",
+        "stage": "tool-execution",
+        "status": "completed",
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "tool.execution.completed",
+        "stage": null,
+        "status": null,
+        "reason": null,
+        "tool": "fs_read"
+      },
+      {
+        "kind": "progress.update",
+        "stage": "model-inference",
+        "status": "running",
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "model.call.started",
+        "stage": null,
+        "status": null,
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "progress.update",
+        "stage": "evidence-review",
+        "status": "running",
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "model.call.completed",
+        "stage": null,
+        "status": null,
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "model.reasoning_capability",
+        "stage": null,
+        "status": null,
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "route.completed",
+        "stage": null,
+        "status": null,
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "decision.summary",
+        "stage": null,
+        "status": null,
+        "reason": null,
+        "tool": null
+      },
+      {
+        "kind": "turn.completed",
+        "stage": null,
+        "status": "completed",
+        "reason": null,
+        "tool": null
+      }
+    ],
+    "stop_command_exit": 0,
+    "stop": {
+      "daemon_exited": true,
+      "daemon_port_open": false,
+      "engine_port_open": false,
+      "owned_processes_before_final_kill": {
+        "processes": []
+      },
+      "owned_processes_after": {
+        "processes": []
+      }
+    },
+    "daemon_log_tail": "Cipher online.\n  identity : Cipher (c4d8e1ec-1758-4559-ba45-db685e6f329c)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-compacted-answer-kruX6O\n  url      : http://127.0.0.1:8766/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (179 ready)\n"
+  },
+  "checks": {
+    "compact_ok": true,
+    "one_archive": true,
+    "four_archived_rounds": true,
+    "durable_chat_unchanged": true,
+    "checkpoint_restored": true,
+    "turn_completed": true,
+    "clean_prose": true,
+    "no_clarification_instead_of_answer": true,
+    "substantive_summary": false,
+    "bounded_governed_turn": true,
+    "every_tool_call_governed": true,
+    "last_call_window_not_trimmed": true,
+    "teardown_clean": true
+  },
+  "measurements": {
+    "model_call_count": 2,
+    "governed_tool_calls": [
+      {
+        "tool": "fs_read",
+        "ok": true
+      }
+    ],
+    "clean_prose": true,
+    "topic_matches": 0,
+    "first_call_window_trimming": "NOT CAPTURED",
+    "reduction_reproven": false
+  },
+  "passed": false,
+  "finished_at": "2026-12-12T23:41:18.196Z"
+}
