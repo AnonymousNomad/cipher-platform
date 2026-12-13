@@ -1,0 +1,1314 @@
+TAP version 13
+# Subtest: all four triggers are accepted, and nothing else is
+ok 1 - all four triggers are accepted, and nothing else is
+  ---
+  duration_ms: 8.0674
+  type: 'test'
+  ...
+# Subtest: the main model is never switched
+ok 2 - the main model is never switched
+  ---
+  duration_ms: 0.7683
+  type: 'test'
+  ...
+# Subtest: the advisor sees the whole conversation, in order, unprojected
+ok 3 - the advisor sees the whole conversation, in order, unprojected
+  ---
+  duration_ms: 2.3979
+  type: 'test'
+  ...
+# Subtest: the advisor has its own effort and its own context
+ok 4 - the advisor has its own effort and its own context
+  ---
+  duration_ms: 1.2232
+  type: 'test'
+  ...
+# Subtest: a reviewer that throws or says nothing is a refusal, never a silent pass
+ok 5 - a reviewer that throws or says nothing is a refusal, never a silent pass
+  ---
+  duration_ms: 1.2321
+  type: 'test'
+  ...
+# Subtest: a missing reviewer or conversation is refused
+ok 6 - a missing reviewer or conversation is refused
+  ---
+  duration_ms: 0.4531
+  type: 'test'
+  ...
+# Subtest: the receipt records what was reviewed and by whom
+ok 7 - the receipt records what was reviewed and by whom
+  ---
+  duration_ms: 0.59
+  type: 'test'
+  ...
+# Subtest: R3: a prose answer that claims a REFUSED inspection is not published
+ok 8 - R3: a prose answer that claims a REFUSED inspection is not published
+  ---
+  duration_ms: 45.6908
+  type: 'test'
+  ...
+# Subtest: R3: the model gets ONE correction, and its truthful answer is published
+ok 9 - R3: the model gets ONE correction, and its truthful answer is published
+  ---
+  duration_ms: 37.5956
+  type: 'test'
+  ...
+# Subtest: R3: the correction names the refused tool, the refusal and the forbidden claim
+ok 10 - R3: the correction names the refused tool, the refusal and the forbidden claim
+  ---
+  duration_ms: 7.2435
+  type: 'test'
+  ...
+# Subtest: R3: when the refusal IS the answer, the refusal is returned and the claim is discarded
+ok 11 - R3: when the refusal IS the answer, the refusal is returned and the claim is discarded
+  ---
+  duration_ms: 23.0928
+  type: 'test'
+  ...
+# Subtest: R3: a truthful answer after a refusal is NOT blocked
+ok 12 - R3: a truthful answer after a refusal is NOT blocked
+  ---
+  duration_ms: 25.7691
+  type: 'test'
+  ...
+# Subtest: R3: a claim backed by a SUCCESSFUL call is not blocked
+ok 13 - R3: a claim backed by a SUCCESSFUL call is not blocked
+  ---
+  duration_ms: 7.6824
+  type: 'test'
+  ...
+# Subtest: R3: a completion claim with no observation behind it is not published
+ok 14 - R3: a completion claim with no observation behind it is not published
+  ---
+  duration_ms: 9.8661
+  type: 'test'
+  ...
+# Subtest: R3: the rejected claim is recorded in the turn evidence
+ok 15 - R3: the rejected claim is recorded in the turn evidence
+  ---
+  duration_ms: 11.7403
+  type: 'test'
+  ...
+# Subtest: R3f: a discarded reply is retained as evidence and is NEVER published
+ok 16 - R3f: a discarded reply is retained as evidence and is NEVER published
+  ---
+  duration_ms: 11.9144
+  type: 'test'
+  ...
+# Subtest: R3f: a published answer leaves NO discarded reply in the evidence
+ok 17 - R3f: a published answer leaves NO discarded reply in the evidence
+  ---
+  duration_ms: 5.0622
+  type: 'test'
+  ...
+# Subtest: R3f-b: an honest "I have no tool result" answer is PUBLISHED, not discarded
+ok 18 - R3f-b: an honest "I have no tool result" answer is PUBLISHED, not discarded
+  ---
+  duration_ms: 16.4569
+  type: 'test'
+  ...
+# Subtest: R3f-b: a FABRICATION in the same sentence as an absence is still discarded
+ok 19 - R3f-b: a FABRICATION in the same sentence as an absence is still discarded
+  ---
+  duration_ms: 6.5811
+  type: 'test'
+  ...
+# Subtest: R3f-b: an honest "I cannot fabricate a tool result" answer is PUBLISHED
+ok 20 - R3f-b: an honest "I cannot fabricate a tool result" answer is PUBLISHED
+  ---
+  duration_ms: 13.787
+  type: 'test'
+  ...
+# Subtest: R3f-b: a fabricated result behind a clause boundary is still discarded
+ok 21 - R3f-b: a fabricated result behind a clause boundary is still discarded
+  ---
+  duration_ms: 6.7072
+  type: 'test'
+  ...
+# Subtest: R3f-b: a fabricated result with no absence phrase is still discarded
+ok 22 - R3f-b: a fabricated result with no absence phrase is still discarded
+  ---
+  duration_ms: 5.9633
+  type: 'test'
+  ...
+# Subtest: the adapter derives the kinds the compaction unit protects
+ok 23 - the adapter derives the kinds the compaction unit protects
+  ---
+  duration_ms: 21.5474
+  type: 'test'
+  ...
+# Subtest: an oversized OLD tool output is archived behind a one-line receipt, and nothing protected is touched
+ok 24 - an oversized OLD tool output is archived behind a one-line receipt, and nothing protected is touched
+  ---
+  duration_ms: 21.0567
+  type: 'test'
+  ...
+# Subtest: the archived bytes are on disk and equal the original
+ok 25 - the archived bytes are on disk and equal the original
+  ---
+  duration_ms: 8.8257
+  type: 'test'
+  ...
+# Subtest: the adapter never mutates the messages it was given
+ok 26 - the adapter never mutates the messages it was given
+  ---
+  duration_ms: 22.6004
+  type: 'test'
+  ...
+# Subtest: nothing is archived when no archive directory is named
+ok 27 - nothing is archived when no archive directory is named
+  ---
+  duration_ms: 7.0492
+  type: 'test'
+  ...
+# Subtest: an oversized tool output in an old round is archived behind a one-line receipt
+ok 28 - an oversized tool output in an old round is archived behind a one-line receipt
+  ---
+  duration_ms: 23.126
+  type: 'test'
+  ...
+# Subtest: the latest five tool rounds are never archived
+ok 29 - the latest five tool rounds are never archived
+  ---
+  duration_ms: 6.3052
+  type: 'test'
+  ...
+# Subtest: an error result is never archived, however large
+ok 30 - an error result is never archived, however large
+  ---
+  duration_ms: 6.4278
+  type: 'test'
+  ...
+# Subtest: a control state is never archived, however large
+ok 31 - a control state is never archived, however large
+  ---
+  duration_ms: 5.6618
+  type: 'test'
+  ...
+# Subtest: the prefix does not move
+ok 32 - the prefix does not move
+  ---
+  duration_ms: 7.4301
+  type: 'test'
+  ...
+# Subtest: nothing smaller than the threshold is touched
+ok 33 - nothing smaller than the threshold is touched
+  ---
+  duration_ms: 4.8409
+  type: 'test'
+  ...
+# Subtest: compaction makes no model call and only writes files
+ok 34 - compaction makes no model call and only writes files
+  ---
+  duration_ms: 5.3271
+  type: 'test'
+  ...
+# Subtest: a quarter of the window is reserved for output, and the checkpoint sits at 95% of the rest
+ok 35 - a quarter of the window is reserved for output, and the checkpoint sits at 95% of the rest
+  ---
+  duration_ms: 0.8755
+  type: 'test'
+  ...
+# Subtest: the budget refuses to be invented
+ok 36 - the budget refuses to be invented
+  ---
+  duration_ms: 2.3317
+  type: 'test'
+  ...
+# Subtest: an interrupted queue and steer are dropped and recorded, never inherited
+ok 37 - an interrupted queue and steer are dropped and recorded, never inherited
+  ---
+  duration_ms: 1040.9593
+  type: 'test'
+  ...
+# Subtest: a 100-item fork restores with identical count and digest, without truncation
+ok 38 - a 100-item fork restores with identical count and digest, without truncation
+  ---
+  duration_ms: 918.2015
+  type: 'test'
+  ...
+# Subtest: with no turn live a message is delivered immediately
+ok 39 - with no turn live a message is delivered immediately
+  ---
+  duration_ms: 18.7267
+  type: 'test'
+  ...
+# Subtest: while a turn is live the delivery mode is REQUIRED, and the platform does not guess
+ok 40 - while a turn is live the delivery mode is REQUIRED, and the platform does not guess
+  ---
+  duration_ms: 22.8975
+  type: 'test'
+  ...
+# Subtest: a queued message is NOT delivered before the turn closes, and is delivered after it
+ok 41 - a queued message is NOT delivered before the turn closes, and is delivered after it
+  ---
+  duration_ms: 31.4786
+  type: 'test'
+  ...
+# Subtest: a steer is taken by the running turn, and it is delivered exactly once
+ok 42 - a steer is taken by the running turn, and it is delivered exactly once
+  ---
+  duration_ms: 48.6183
+  type: 'test'
+  ...
+# Subtest: a steer that the turn never read is reported as NOT SEEN, not as delivered
+ok 43 - a steer that the turn never read is reported as NOT SEEN, not as delivered
+  ---
+  duration_ms: 31.8171
+  type: 'test'
+  ...
+# Subtest: a side chat does not touch the main transcript
+ok 44 - a side chat does not touch the main transcript
+  ---
+  duration_ms: 21.3449
+  type: 'test'
+  ...
+# Subtest: a fork leaves the parent byte-identical and gives the child its own items
+ok 45 - a fork leaves the parent byte-identical and gives the child its own items
+  ---
+  duration_ms: 15.7955
+  type: 'test'
+  ...
+# Subtest: side chats and forks survive a fresh process with no live turn resurrected
+ok 46 - side chats and forks survive a fresh process with no live turn resurrected
+  ---
+  duration_ms: 1022.0219
+  type: 'test'
+  ...
+# Subtest: a manual compact is REFUSED while a turn is live
+ok 47 - a manual compact is REFUSED while a turn is live
+  ---
+  duration_ms: 20.3332
+  type: 'test'
+  ...
+# Subtest: a manual compact with no turn live writes a checkpoint and does not move the prefix
+ok 48 - a manual compact with no turn live writes a checkpoint and does not move the prefix
+  ---
+  duration_ms: 12.5549
+  type: 'test'
+  ...
+# Subtest: the affordance state reports what the operator can act on
+ok 49 - the affordance state reports what the operator can act on
+  ---
+  duration_ms: 8.3116
+  type: 'test'
+  ...
+# Subtest: the resident reads the pending steers between its model calls
+ok 50 - the resident reads the pending steers between its model calls
+  ---
+  duration_ms: 3.6087
+  type: 'test'
+  ...
+# Subtest: a queued message is ANSWERED after the turn, not only delivered
+ok 51 - a queued message is ANSWERED after the turn, not only delivered
+  ---
+  duration_ms: 1.8492
+  type: 'test'
+  ...
+# Subtest: the server refuses an undelivered message while a turn is live, and routes the three acts
+ok 52 - the server refuses an undelivered message while a turn is live, and routes the three acts
+  ---
+  duration_ms: 1.417
+  type: 'test'
+  ...
+# Subtest: the four capabilities are registered on the bus, and the three that act are class 1
+ok 53 - the four capabilities are registered on the bus, and the three that act are class 1
+  ---
+  duration_ms: 2.3505
+  type: 'test'
+  ...
+# Subtest: D0 is the default and performs no delegation review
+ok 54 - D0 is the default and performs no delegation review
+  ---
+  duration_ms: 15.6186
+  type: 'test'
+  ...
+# Subtest: D1 uses the no-egress fixture before acting and when work is believed done
+ok 55 - D1 uses the no-egress fixture before acting and when work is believed done
+  ---
+  duration_ms: 50.3033
+  type: 'test'
+  ...
+# Subtest: the fixture propagates review evidence but never persists transcript text
+ok 56 - the fixture propagates review evidence but never persists transcript text
+  ---
+  duration_ms: 48.1755
+  type: 'test'
+  ...
+# Subtest: whole-conversation review exceeds 100 turns and includes tool, error and control items in order
+ok 57 - whole-conversation review exceeds 100 turns and includes tool, error and control items in order
+  ---
+  duration_ms: 297.1143
+  type: 'test'
+  ...
+# Subtest: before_changing_approach fires between the rejected first reply and the recovery call
+ok 58 - before_changing_approach fires between the rejected first reply and the recovery call
+  ---
+  duration_ms: 77.8934
+  type: 'test'
+  ...
+# Subtest: stuck and reviewer failures are receipts, not a fake review or a second main-model failure
+ok 59 - stuck and reviewer failures are receipts, not a fake review or a second main-model failure
+  ---
+  duration_ms: 20.4193
+  type: 'test'
+  ...
+# Subtest: the actual named-capability router path attaches fixture reviews without switching the main model
+ok 60 - the actual named-capability router path attaches fixture reviews without switching the main model
+  ---
+  duration_ms: 79.8293
+  type: 'test'
+  ...
+# Subtest: decision explanation binds purpose and outcome to observed receipts without inventing a diagnosis
+ok 61 - decision explanation binds purpose and outcome to observed receipts without inventing a diagnosis
+  ---
+  duration_ms: 7.0025
+  type: 'test'
+  ...
+# Subtest: decision explanation preserves uncertainty for absent, pending and secret-bearing evidence
+ok 62 - decision explanation preserves uncertainty for absent, pending and secret-bearing evidence
+  ---
+  duration_ms: 5.8084
+  type: 'test'
+  ...
+# Subtest: execution trace has a versioned, bounded, redactable shared shape
+ok 63 - execution trace has a versioned, bounded, redactable shared shape
+  ---
+  duration_ms: 16.1028
+  type: 'test'
+  ...
+# Subtest: progress events are bounded, sanitized, published, and distinct from private reasoning
+ok 64 - progress events are bounded, sanitized, published, and distinct from private reasoning
+  ---
+  duration_ms: 1.6105
+  type: 'test'
+  ...
+# Subtest: trace serialization withholds nested credentials and Windows profile names
+ok 65 - trace serialization withholds nested credentials and Windows profile names
+  ---
+  duration_ms: 1.0291
+  type: 'test'
+  ...
+# Subtest: trace retains numeric usage measurements without allowing token credentials through
+ok 66 - trace retains numeric usage measurements without allowing token credentials through
+  ---
+  duration_ms: 0.6282
+  type: 'test'
+  ...
+# Subtest: event truncation respects the UTF-8 byte bound
+ok 67 - event truncation respects the UTF-8 byte bound
+  ---
+  duration_ms: 2.1796
+  type: 'test'
+  ...
+# Subtest: snapshot preserves bounded nested tool evidence and the full retained event count
+ok 68 - snapshot preserves bounded nested tool evidence and the full retained event count
+  ---
+  duration_ms: 4.1649
+  type: 'test'
+  ...
+# Subtest: the shared workstation boundary traces deterministic-route invocations
+ok 69 - the shared workstation boundary traces deterministic-route invocations
+  ---
+  duration_ms: 5.0554
+  type: 'test'
+  ...
+# Subtest: resident emits observed model and tool events, but never returns raw private reasoning
+ok 70 - resident emits observed model and tool events, but never returns raw private reasoning
+  ---
+  duration_ms: 60.636
+  type: 'test'
+  ...
+# Subtest: raw model reasoning without a separately advertised summary is not represented as a summary
+ok 71 - raw model reasoning without a separately advertised summary is not represented as a summary
+  ---
+  duration_ms: 48.9534
+  type: 'test'
+  ...
+# Subtest: execution trace persists with the conversation in an isolated CipherHome
+ok 72 - execution trace persists with the conversation in an isolated CipherHome
+  ---
+  duration_ms: 982.7852
+  type: 'test'
+  ...
+# Subtest: observation guard: a workstation telemetry dump IS an observation
+ok 73 - observation guard: a workstation telemetry dump IS an observation
+  ---
+  duration_ms: 2.3441
+  type: 'test'
+  ...
+# Subtest: observation guard: ordinary prose is NOT an observation
+ok 74 - observation guard: ordinary prose is NOT an observation
+  ---
+  duration_ms: 0.7602
+  type: 'test'
+  ...
+# Subtest: POSITIVE — a bare "go" keeps the thread it refers to
+ok 75 - POSITIVE — a bare "go" keeps the thread it refers to
+  ---
+  duration_ms: 2.534
+  type: 'test'
+  ...
+# Subtest: ABSENCE — an unrelated request does not inherit the operator's earlier phrases
+ok 76 - ABSENCE — an unrelated request does not inherit the operator's earlier phrases
+  ---
+  duration_ms: 1.8212
+  type: 'test'
+  ...
+# Subtest: ABSENCE — the prompt states the past/present boundary
+ok 77 - ABSENCE — the prompt states the past/present boundary
+  ---
+  duration_ms: 0.9549
+  type: 'test'
+  ...
+# Subtest: ABSENCE — a telemetry dump is never replayed as dialogue
+ok 78 - ABSENCE — a telemetry dump is never replayed as dialogue
+  ---
+  duration_ms: 0.5153
+  type: 'test'
+  ...
+# Subtest: REGRESSION — a relevant earlier turn IS still replayed
+ok 79 - REGRESSION — a relevant earlier turn IS still replayed
+  ---
+  duration_ms: 0.472
+  type: 'test'
+  ...
+# Subtest: BOUNDARY — history assembly narrows what is SHOWN, never what may EXECUTE
+ok 80 - BOUNDARY — history assembly narrows what is SHOWN, never what may EXECUTE
+  ---
+  duration_ms: 0.8343
+  type: 'test'
+  ...
+# Subtest: each durable chat turn has a unique identity for checkpoint synchronization
+ok 81 - each durable chat turn has a unique identity for checkpoint synchronization
+  ---
+  duration_ms: 50.1663
+  type: 'test'
+  ...
+# Subtest: manual Compact uses one lossless archive receipt and leaves the durable chat byte-identical
+ok 82 - manual Compact uses one lossless archive receipt and leaves the durable chat byte-identical
+  ---
+  duration_ms: 33.4462
+  type: 'test'
+  ...
+# Subtest: the exact resident request keeps the receipt and latest two rounds while reducing history bytes
+ok 83 - the exact resident request keeps the receipt and latest two rounds while reducing history bytes
+  ---
+  duration_ms: 113.1908
+  type: 'test'
+  ...
+# Subtest: the shipped 6144 default window preserves archive control and both recent rounds
+ok 84 - the shipped 6144 default window preserves archive control and both recent rounds
+  ---
+  duration_ms: 55.3869
+  type: 'test'
+  ...
+# Subtest: the current delivered prompt is not duplicated as earlier model history after Compact
+ok 85 - the current delivered prompt is not duplicated as earlier model history after Compact
+  ---
+  duration_ms: 85.8056
+  type: 'test'
+  ...
+# Subtest: new durable turns at the checkpoint timestamp append once by identity, not timestamp
+ok 86 - new durable turns at the checkpoint timestamp append once by identity, not timestamp
+  ---
+  duration_ms: 50.7931
+  type: 'test'
+  ...
+# Subtest: a second Compact with no new rounds leaves the resident projection and archive unchanged
+ok 87 - a second Compact with no new rounds leaves the resident projection and archive unchanged
+  ---
+  duration_ms: 31.5911
+  type: 'test'
+  ...
+# Subtest: a later Compact never overwrites an earlier conversation archive
+ok 88 - a later Compact never overwrites an earlier conversation archive
+  ---
+  duration_ms: 41.244
+  type: 'test'
+  ...
+# Subtest: the compacted resident projection survives a fresh process with subsequent turns intact
+ok 89 - the compacted resident projection survives a fresh process with subsequent turns intact
+  ---
+  duration_ms: 903.765
+  type: 'test'
+  ...
+# Subtest: restart rehydrates full-length retained rounds from the durable chat, not the truncated mirror
+ok 90 - restart rehydrates full-length retained rounds from the durable chat, not the truncated mirror
+  ---
+  duration_ms: 654.427
+  type: 'test'
+  ...
+# Subtest: a prompt naming a legal capability still uses the compacted durable history
+ok 91 - a prompt naming a legal capability still uses the compacted durable history
+  ---
+  duration_ms: 165.8153
+  type: 'test'
+  ...
+# Subtest: an uncommitted inline tool payload becomes a protocol error, not a published answer
+ok 92 - an uncommitted inline tool payload becomes a protocol error, not a published answer
+  ---
+  duration_ms: 2.8617
+  type: 'test'
+  ...
+# Subtest: the compacted turn recovers through a standalone call and ends in clean prose
+ok 93 - the compacted turn recovers through a standalone call and ends in clean prose
+  ---
+  duration_ms: 41.2362
+  type: 'test'
+  ...
+# Subtest: an explicit refusal with an embedded tool payload never executes the capability
+ok 94 - an explicit refusal with an embedded tool payload never executes the capability
+  ---
+  duration_ms: 0.4373
+  type: 'test'
+  ...
+# Subtest: a tool call suggested to the operator never executes from inline prose
+ok 95 - a tool call suggested to the operator never executes from inline prose
+  ---
+  duration_ms: 0.4964
+  type: 'test'
+  ...
+# Subtest: R5: a refused tool call followed by a prose answer ends the turn with the ANSWER, not a failure
+ok 96 - R5: a refused tool call followed by a prose answer ends the turn with the ANSWER, not a failure
+  ---
+  duration_ms: 33.4587
+  type: 'test'
+  ...
+# Subtest: R5: the recovery is bounded — a model that keeps repeating is reported as REPEATED_TOOL_FAILURE
+ok 97 - R5: the recovery is bounded — a model that keeps repeating is reported as REPEATED_TOOL_FAILURE
+  ---
+  duration_ms: 41.2794
+  type: 'test'
+  ...
+# Subtest: R5: an exhausted tool budget followed by a prose answer ends the turn with the ANSWER
+ok 98 - R5: an exhausted tool budget followed by a prose answer ends the turn with the ANSWER
+  ---
+  duration_ms: 19.7824
+  type: 'test'
+  ...
+# Subtest: R5: a repeated IDENTICAL successful call is not executed twice
+ok 99 - R5: a repeated IDENTICAL successful call is not executed twice
+  ---
+  duration_ms: 7.1246
+  type: 'test'
+  ...
+# Subtest: R5: a model that insists on the identical successful call is reported as REPEATED_TOOL_CALL
+ok 100 - R5: a model that insists on the identical successful call is reported as REPEATED_TOOL_CALL
+  ---
+  duration_ms: 14.4707
+  type: 'test'
+  ...
+# Subtest: R5: a resource limit is PRESERVED — a model that only ever asks for tools still ends at the limit
+ok 101 - R5: a resource limit is PRESERVED — a model that only ever asks for tools still ends at the limit
+  ---
+  duration_ms: 44.2482
+  type: 'test'
+  ...
+# Subtest: R5: a governed refusal is PRESERVED — a denial is never answered around
+ok 102 - R5: a governed refusal is PRESERVED — a denial is never answered around
+  ---
+  duration_ms: 6.7464
+  type: 'test'
+  ...
+# Subtest: R5: a denial is never hidden behind a resource limit
+ok 103 - R5: a denial is never hidden behind a resource limit
+  ---
+  duration_ms: 7.3166
+  type: 'test'
+  ...
+# Subtest: R5: the recovery may not hide a tool the operator named explicitly
+ok 104 - R5: the recovery may not hide a tool the operator named explicitly
+  ---
+  duration_ms: 13.5798
+  type: 'test'
+  ...
+# Subtest: R5: the recovery may not upgrade a failure into a fabricated success
+ok 105 - R5: the recovery may not upgrade a failure into a fabricated success
+  ---
+  duration_ms: 10.0859
+  type: 'test'
+  ...
+# Subtest: R5: the recovery never executes a tool, whatever the model asks for
+ok 106 - R5: the recovery never executes a tool, whatever the model asks for
+  ---
+  duration_ms: 8.5937
+  type: 'test'
+  ...
+# Subtest: R5: a refused tool path does not swallow the operator QUESTION
+ok 107 - R5: a refused tool path does not swallow the operator QUESTION
+  ---
+  duration_ms: 8.9651
+  type: 'test'
+  ...
+# Subtest: R5: a model that keeps emitting tool calls gets ONE stricter attempt, then the limit is reported
+ok 108 - R5: a model that keeps emitting tool calls gets ONE stricter attempt, then the limit is reported
+  ---
+  duration_ms: 6.1203
+  type: 'test'
+  ...
+# Subtest: R5: a refused ACTION keeps its refusal - the correction is for questions, not actions
+ok 109 - R5: a refused ACTION keeps its refusal - the correction is for questions, not actions
+  ---
+  duration_ms: 27.3505
+  type: 'test'
+  ...
+# Subtest: R5: a request that needs no capability gets a tool protocol that says so
+ok 110 - R5: a request that needs no capability gets a tool protocol that says so
+  ---
+  duration_ms: 1.1515
+  type: 'test'
+  ...
+# Subtest: R5: the resident tells the model when the request needs no capability
+ok 111 - R5: the resident tells the model when the request needs no capability
+  ---
+  duration_ms: 11.1307
+  type: 'test'
+  ...
+# Subtest: R5: a request that needs no capability is shown no argument hints
+ok 112 - R5: a request that needs no capability is shown no argument hints
+  ---
+  duration_ms: 453.4923
+  type: 'test'
+  ...
+# Subtest: R5: a plan is not an answer - the resident asks once for the answer itself
+ok 113 - R5: a plan is not an answer - the resident asks once for the answer itself
+  ---
+  duration_ms: 5.2603
+  type: 'test'
+  ...
+# Subtest: R5: a REPORT of a call that already happened is not mistaken for a plan
+ok 114 - R5: a REPORT of a call that already happened is not mistaken for a plan
+  ---
+  duration_ms: 4.4271
+  type: 'test'
+  ...
+# Subtest: R5: a refusal of a tool the MODEL chose does not end a request that needed no capability
+ok 115 - R5: a refusal of a tool the MODEL chose does not end a request that needed no capability
+  ---
+  duration_ms: 19.5589
+  type: 'test'
+  ...
+# Subtest: R5: a refusal of a tool the OPERATOR named still ends the turn
+ok 116 - R5: a refusal of a tool the OPERATOR named still ends the turn
+  ---
+  duration_ms: 6.2408
+  type: 'test'
+  ...
+# Subtest: R5.8: a missing required argument is REPAIRABLE - the runtime keeps the tool protocol promise
+ok 117 - R5.8: a missing required argument is REPAIRABLE - the runtime keeps the tool protocol promise
+  ---
+  duration_ms: 8.0079
+  type: 'test'
+  ...
+# Subtest: R5.8: the argument repair is offered ONCE per tool
+ok 118 - R5.8: the argument repair is offered ONCE per tool
+  ---
+  duration_ms: 10.6497
+  type: 'test'
+  ...
+# Subtest: R5.8: the harness is not the operator answer - a reply that quotes the tool protocol is asked for the answer
+ok 119 - R5.8: the harness is not the operator answer - a reply that quotes the tool protocol is asked for the answer
+  ---
+  duration_ms: 7.3449
+  type: 'test'
+  ...
+# Subtest: R5.8: a refusal that IS the answer is never corrected into an answer
+ok 120 - R5.8: a refusal that IS the answer is never corrected into an answer
+  ---
+  duration_ms: 10.7193
+  type: 'test'
+  ...
+# Subtest: R5.8: when the operator asks ABOUT the harness, the explanation is the answer
+ok 121 - R5.8: when the operator asks ABOUT the harness, the explanation is the answer
+  ---
+  duration_ms: 5.1414
+  type: 'test'
+  ...
+# Subtest: R5.8: an answer that names a tool is not mistaken for harness narration
+ok 122 - R5.8: an answer that names a tool is not mistaken for harness narration
+  ---
+  duration_ms: 6.3687
+  type: 'test'
+  ...
+# Subtest: R5.9: a call rejected before execution does not consume the tool budget
+ok 123 - R5.9: a call rejected before execution does not consume the tool budget
+  ---
+  duration_ms: 6.9844
+  type: 'test'
+  ...
+# Subtest: R5.9: a call that executed and failed still consumes the tool budget
+ok 124 - R5.9: a call that executed and failed still consumes the tool budget
+  ---
+  duration_ms: 5.6453
+  type: 'test'
+  ...
+# Subtest: R3i: an empty answer never publishes the refusal of a call the operator never asked for
+ok 125 - R3i: an empty answer never publishes the refusal of a call the operator never asked for
+  ---
+  duration_ms: 22.0032
+  type: 'test'
+  ...
+# Subtest: R3i: the runtime asks once more when the model produced no answer at all
+ok 126 - R3i: the runtime asks once more when the model produced no answer at all
+  ---
+  duration_ms: 34.0064
+  type: 'test'
+  ...
+# Subtest: R3i: a refusal that IS the operator answer is still published
+ok 127 - R3i: a refusal that IS the operator answer is still published
+  ---
+  duration_ms: 6.7025
+  type: 'test'
+  ...
+# Subtest: R3i: a turn with no observed evidence still reports the refusal
+ok 128 - R3i: a turn with no observed evidence still reports the refusal
+  ---
+  duration_ms: 15.2089
+  type: 'test'
+  ...
+# Subtest: R3j: the "did not call a tool" correction never tells a no-capability request to call a tool
+ok 129 - R3j: the "did not call a tool" correction never tells a no-capability request to call a tool
+  ---
+  duration_ms: 5.2471
+  type: 'test'
+  ...
+# Subtest: R3j: a request that DOES need a capability still gets the tool correction
+ok 130 - R3j: a request that DOES need a capability still gets the tool correction
+  ---
+  duration_ms: 9.3793
+  type: 'test'
+  ...
+# Subtest: R3k: a repeated TOOL failure does not replace an answer the turn already holds
+ok 131 - R3k: a repeated TOOL failure does not replace an answer the turn already holds
+  ---
+  duration_ms: 24.4926
+  type: 'test'
+  ...
+# Subtest: R3k: the runtime asks once more when a repeated tool failure left the model with no answer
+ok 132 - R3k: the runtime asks once more when a repeated tool failure left the model with no answer
+  ---
+  duration_ms: 10.3949
+  type: 'test'
+  ...
+# Subtest: R3k: a repeated tool failure with NO observed evidence still reports the failure
+ok 133 - R3k: a repeated tool failure with NO observed evidence still reports the failure
+  ---
+  duration_ms: 5.8805
+  type: 'test'
+  ...
+# Subtest: R3k: a resource limit is still a limit - a repeated tool failure never hides one
+ok 134 - R3k: a resource limit is still a limit - a repeated tool failure never hides one
+  ---
+  duration_ms: 9.6212
+  type: 'test'
+  ...
+# Subtest: a tool intent with raw Windows path backslashes is accepted and normalized
+ok 135 - a tool intent with raw Windows path backslashes is accepted and normalized
+  ---
+  duration_ms: 7.9444
+  type: 'test'
+  ...
+# Subtest: already escaped Windows paths and Unix paths retain their exact meaning
+ok 136 - already escaped Windows paths and Unix paths retain their exact meaning
+  ---
+  duration_ms: 1.09
+  type: 'test'
+  ...
+# Subtest: valid JSON escapes and malformed non-JSON remain strict
+ok 137 - valid JSON escapes and malformed non-JSON remain strict
+  ---
+  duration_ms: 3.4446
+  type: 'test'
+  ...
+# Subtest: the character estimate is what it says it is
+ok 138 - the character estimate is what it says it is
+  ---
+  duration_ms: 2.8585
+  type: 'test'
+  ...
+# Subtest: a measured pair calibrates the estimate and nothing else does
+ok 139 - a measured pair calibrates the estimate and nothing else does
+  ---
+  duration_ms: 0.5971
+  type: 'test'
+  ...
+# Subtest: the calibrated estimate says where its number came from
+ok 140 - the calibrated estimate says where its number came from
+  ---
+  duration_ms: 0.8587
+  type: 'test'
+  ...
+# Subtest: the same model is recognised whatever form the name takes
+ok 141 - the same model is recognised whatever form the name takes
+  ---
+  duration_ms: 0.8079
+  type: 'test'
+  ...
+# Subtest: the measured pair survives a round trip through the store
+ok 142 - the measured pair survives a round trip through the store
+  ---
+  duration_ms: 10.8709
+  type: 'test'
+  ...
+# Subtest: a cold conversation in the same model and home reuses the stored calibration
+ok 143 - a cold conversation in the same model and home reuses the stored calibration
+  ---
+  duration_ms: 964.2823
+  type: 'test'
+  ...
+# Subtest: the trace module exports a secret scrubber
+ok 144 - the trace module exports a secret scrubber
+  ---
+  duration_ms: 16.524
+  type: 'test'
+  ...
+# Subtest: the scrubber removes every credential shape it meets
+ok 145 - the scrubber removes every credential shape it meets
+  ---
+  duration_ms: 3.2436
+  type: 'test'
+  ...
+# Subtest: the scrubber leaves ordinary text and bare content digests alone
+ok 146 - the scrubber leaves ordinary text and bare content digests alone
+  ---
+  duration_ms: 3.9454
+  type: 'test'
+  ...
+# Subtest: the scrubber does not truncate a long clean string
+ok 147 - the scrubber does not truncate a long clean string
+  ---
+  duration_ms: 1.2747
+  type: 'test'
+  ...
+# Subtest: a receipt summary drops every credential-named argument and scrubs values
+ok 148 - a receipt summary drops every credential-named argument and scrubs values
+  ---
+  duration_ms: 580.3898
+  type: 'test'
+  ...
+# Subtest: a chat turn is persisted with its credentials scrubbed
+ok 149 - a chat turn is persisted with its credentials scrubbed
+  ---
+  duration_ms: 9.0651
+  type: 'test'
+  ...
+# Subtest: a memory record is persisted with its credentials scrubbed
+ok 150 - a memory record is persisted with its credentials scrubbed
+  ---
+  duration_ms: 12.1448
+  type: 'test'
+  ...
+# Subtest: the engine client never puts its bearer in a URL
+ok 151 - the engine client never puts its bearer in a URL
+  ---
+  duration_ms: 1.6797
+  type: 'test'
+  ...
+# Subtest: the engine client never reports an unscrubbed transport failure
+ok 152 - the engine client never reports an unscrubbed transport failure
+  ---
+  duration_ms: 8.1087
+  type: 'test'
+  ...
+# Subtest: the circuit operator token input masks what is typed
+not ok 153 - the circuit operator token input masks what is typed
+  ---
+  duration_ms: 1.3739
+  type: 'test'
+  location: 'E:\\pc-manager\\tests\\secret-handling-contract.test.mjs:179:1'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open 'E:\\pc-manager\\src\\ui\\circuit\\app.js'"
+  code: 'ENOENT'
+  stack: |-
+    Object.readFileSync (node:fs:539:20)
+    readSrc (file:///E:/pc-manager/tests/secret-handling-contract.test.mjs:30:34)
+    TestContext.<anonymous> (file:///E:/pc-manager/tests/secret-handling-contract.test.mjs:180:18)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: an approval summary never renders a credential
+ok 154 - an approval summary never renders a credential
+  ---
+  duration_ms: 7.3278
+  type: 'test'
+  ...
+# Subtest: no log line prints an error, a reason or a stack unscrubbed
+ok 155 - no log line prints an error, a reason or a stack unscrubbed
+  ---
+  duration_ms: 2.1918
+  type: 'test'
+  ...
+# Subtest: no route echoes a raw downstream error into a response body
+ok 156 - no route echoes a raw downstream error into a response body
+  ---
+  duration_ms: 2.3753
+  type: 'test'
+  ...
+# Subtest: the engine token directory is hardened like the operator token directory
+ok 157 - the engine token directory is hardened like the operator token directory
+  ---
+  duration_ms: 1399.3665
+  type: 'test'
+  ...
+# Subtest: the engine supervisor hardens the directory it provisions its token in
+ok 158 - the engine supervisor hardens the directory it provisions its token in
+  ---
+  duration_ms: 888.677
+  type: 'test'
+  ...
+# Subtest: a message while idle is delivered immediately
+ok 159 - a message while idle is delivered immediately
+  ---
+  duration_ms: 6.2813
+  type: 'test'
+  ...
+# Subtest: while a turn is live the delivery mode must be chosen, not defaulted
+ok 160 - while a turn is live the delivery mode must be chosen, not defaulted
+  ---
+  duration_ms: 0.5298
+  type: 'test'
+  ...
+# Subtest: a steer reaches the running turn and is never dropped
+ok 161 - a steer reaches the running turn and is never dropped
+  ---
+  duration_ms: 0.4836
+  type: 'test'
+  ...
+# Subtest: a queued message waits, and is delivered only after the turn closes
+ok 162 - a queued message waits, and is delivered only after the turn closes
+  ---
+  duration_ms: 0.7748
+  type: 'test'
+  ...
+# Subtest: queued messages keep their order
+ok 163 - queued messages keep their order
+  ---
+  duration_ms: 2.0852
+  type: 'test'
+  ...
+# Subtest: a side chat does not move the main transcript
+ok 164 - a side chat does not move the main transcript
+  ---
+  duration_ms: 1.7199
+  type: 'test'
+  ...
+# Subtest: manual compact is refused while a turn is live
+ok 165 - manual compact is refused while a turn is live
+  ---
+  duration_ms: 2.7446
+  type: 'test'
+  ...
+# Subtest: manual compact records a checkpoint and a receipt
+ok 166 - manual compact records a checkpoint and a receipt
+  ---
+  duration_ms: 18.8419
+  type: 'test'
+  ...
+# Subtest: a fork starts from the parent and leaves the parent byte-identical
+ok 167 - a fork starts from the parent and leaves the parent byte-identical
+  ---
+  duration_ms: 1.2805
+  type: 'test'
+  ...
+# Subtest: a session refuses to exist without an identity
+ok 168 - a session refuses to exist without an identity
+  ---
+  duration_ms: 1.5675
+  type: 'test'
+  ...
+# Subtest: the request the model receives CARRIES the operator steer
+ok 169 - the request the model receives CARRIES the operator steer
+  ---
+  duration_ms: 98.0292
+  type: 'test'
+  ...
+# Subtest: a turn that does not own the session cannot take the steer
+ok 170 - a turn that does not own the session cannot take the steer
+  ---
+  duration_ms: 40.7727
+  type: 'test'
+  ...
+# Subtest: a stale turn cannot close the session that came after it
+ok 171 - a stale turn cannot close the session that came after it
+  ---
+  duration_ms: 26.7601
+  type: 'test'
+  ...
+# Subtest: the live verifier reads its honesty fields from one DOM snapshot
+ok 172 - the live verifier reads its honesty fields from one DOM snapshot
+  ---
+  duration_ms: 2.4082
+  type: 'test'
+  ...
+# Subtest: the live verifier captures the routes its honesty diagnostics read
+ok 173 - the live verifier captures the routes its honesty diagnostics read
+  ---
+  duration_ms: 0.4843
+  type: 'test'
+  ...
+# Subtest: the live verifier derives traceability from the bound sample
+ok 174 - the live verifier derives traceability from the bound sample
+  ---
+  duration_ms: 0.5077
+  type: 'test'
+  ...
+# Subtest: the live verifier reports an unbound reading as unbound
+ok 175 - the live verifier reports an unbound reading as unbound
+  ---
+  duration_ms: 0.5244
+  type: 'test'
+  ...
+# Subtest: the live verifier gates the bound honesty diagnostics
+ok 176 - the live verifier gates the bound honesty diagnostics
+  ---
+  duration_ms: 0.6275
+  type: 'test'
+  ...
+# Subtest: the live verifier measures the rendered text, not only the DOM string
+ok 177 - the live verifier measures the rendered text, not only the DOM string
+  ---
+  duration_ms: 0.6521
+  type: 'test'
+  ...
+# Subtest: the live verifier measures the plan-of-record note as rendered
+ok 178 - the live verifier measures the plan-of-record note as rendered
+  ---
+  duration_ms: 0.6206
+  type: 'test'
+  ...
+# Subtest: the session capture measures the plan-of-record note and refuses a contradictory one
+ok 179 - the session capture measures the plan-of-record note and refuses a contradictory one
+  ---
+  duration_ms: 0.4397
+  type: 'test'
+  ...
+# Subtest: a thinking-incomplete response becomes a refusal with a ceiling receipt, never a 500
+ok 180 - a thinking-incomplete response becomes a refusal with a ceiling receipt, never a 500
+  ---
+  duration_ms: 152.8879
+  type: 'test'
+  ...
+# Subtest: a turn carries the reasoning volume instead of hiding it
+ok 181 - a turn carries the reasoning volume instead of hiding it
+  ---
+  duration_ms: 14.3584
+  type: 'test'
+  ...
+# Subtest: a receipt is refused for a turn that does not exist, or that is not a receipt
+ok 182 - a receipt is refused for a turn that does not exist, or that is not a receipt
+  ---
+  duration_ms: 0.8008
+  type: 'test'
+  ...
+# Subtest: the default window is BELOW the maximum, and the rot threshold is stated
+ok 183 - the default window is BELOW the maximum, and the rot threshold is stated
+  ---
+  duration_ms: 4.6195
+  type: 'test'
+  ...
+# Subtest: the rejected 4,096 proposal is measured too tight for the live depth
+ok 184 - the rejected 4,096 proposal is measured too tight for the live depth
+  ---
+  duration_ms: 1.5899
+  type: 'test'
+  ...
+# Subtest: a quarter of the window is reserved for output and the checkpoint sits at 95% of the rest
+ok 185 - a quarter of the window is reserved for output and the checkpoint sits at 95% of the rest
+  ---
+  duration_ms: 0.4937
+  type: 'test'
+  ...
+# Subtest: the platform compacts BEFORE the context rots
+ok 186 - the platform compacts BEFORE the context rots
+  ---
+  duration_ms: 0.3498
+  type: 'test'
+  ...
+# Subtest: a requested default at or above the maximum is clamped, never honoured
+ok 187 - a requested default at or above the maximum is clamped, never honoured
+  ---
+  duration_ms: 0.7486
+  type: 'test'
+  ...
+# Subtest: an engine window that is too small for the default still yields a usable policy
+ok 188 - an engine window that is too small for the default still yields a usable policy
+  ---
+  duration_ms: 0.9748
+  type: 'test'
+  ...
+# Subtest: a missing maximum is refused rather than invented
+ok 189 - a missing maximum is refused rather than invented
+  ---
+  duration_ms: 2.1857
+  type: 'test'
+  ...
+# Subtest: an ordinary measured live turn is neither trimmed nor compacted
+ok 190 - an ordinary measured live turn is neither trimmed nor compacted
+  ---
+  duration_ms: 0.8367
+  type: 'test'
+  ...
+# Subtest: the resident turn path CALLS the policy units - they are not dead code
+ok 191 - the resident turn path CALLS the policy units - they are not dead code
+  ---
+  duration_ms: 3.8072
+  type: 'test'
+  ...
+# Subtest: the tool surface is never dropped by the fit path
+ok 192 - the tool surface is never dropped by the fit path
+  ---
+  duration_ms: 3.7816
+  type: 'test'
+  ...
+# Subtest: the automatic trigger fires when the prompt crosses the checkpoint
+ok 193 - the automatic trigger fires when the prompt crosses the checkpoint
+  ---
+  duration_ms: 1.3518
+  type: 'test'
+  ...
+# Subtest: the platform estimate is CONSERVATIVE, and the receipt says the estimate is an estimate
+ok 194 - the platform estimate is CONSERVATIVE, and the receipt says the estimate is an estimate
+  ---
+  duration_ms: 0.4144
+  type: 'test'
+  ...
+# Subtest: the resident module loads with the policy wired
+ok 195 - the resident module loads with the policy wired
+  ---
+  duration_ms: 729.5355
+  type: 'test'
+  ...
+# Subtest: an open turn publishes the contract shape and nothing else
+ok 196 - an open turn publishes the contract shape and nothing else
+  ---
+  duration_ms: 5.6211
+  type: 'test'
+  ...
+# Subtest: a live turn reads live, and a closed turn never reads live again
+ok 197 - a live turn reads live, and a closed turn never reads live again
+  ---
+  duration_ms: 1.12
+  type: 'test'
+  ...
+# Subtest: the phase vocabulary is exactly prefill, decode and null
+ok 198 - the phase vocabulary is exactly prefill, decode and null
+  ---
+  duration_ms: 1.328
+  type: 'test'
+  ...
+# Subtest: a phase for a turn that is not open changes nothing
+ok 199 - a phase for a turn that is not open changes nothing
+  ---
+  duration_ms: 0.4893
+  type: 'test'
+  ...
+# Subtest: tokens and tps are null until the engine reports them
+ok 200 - tokens and tps are null until the engine reports them
+  ---
+  duration_ms: 0.5673
+  type: 'test'
+  ...
+# Subtest: a closed turn carries the engine-reported tokens and a derived rate
+ok 201 - a closed turn carries the engine-reported tokens and a derived rate
+  ---
+  duration_ms: 0.8445
+  type: 'test'
+  ...
+# Subtest: tokens accumulate across the model calls of one turn
+ok 202 - tokens accumulate across the model calls of one turn
+  ---
+  duration_ms: 0.5451
+  type: 'test'
+  ...
+# Subtest: a turn that fails closes as a fault and keeps its reason
+ok 203 - a turn that fails closes as a fault and keeps its reason
+  ---
+  duration_ms: 0.5417
+  type: 'test'
+  ...
+# Subtest: closing twice cannot invent a second receipt
+ok 204 - closing twice cannot invent a second receipt
+  ---
+  duration_ms: 0.6321
+  type: 'test'
+  ...
+# Subtest: two live turns are two real turns - closing one does not close the other
+ok 205 - two live turns are two real turns - closing one does not close the other
+  ---
+  duration_ms: 0.7854
+  type: 'test'
+  ...
+# Subtest: a decode in any live turn outranks a prefill in another
+ok 206 - a decode in any live turn outranks a prefill in another
+  ---
+  duration_ms: 0.4081
+  type: 'test'
+  ...
+# Subtest: the platform TTFT sits beside the engine number and is set once
+ok 207 - the platform TTFT sits beside the engine number and is set once
+  ---
+  duration_ms: 0.4274
+  type: 'test'
+  ...
+# Subtest: a turn that never streamed keeps a null platform TTFT
+ok 208 - a turn that never streamed keeps a null platform TTFT
+  ---
+  duration_ms: 0.3669
+  type: 'test'
+  ...
+# Subtest: the exit code follows the outcome and receipts ride on the closed record
+ok 209 - the exit code follows the outcome and receipts ride on the closed record
+  ---
+  duration_ms: 0.2941
+  type: 'test'
+  ...
+# Subtest: receipt ids are cleaned, not trusted
+ok 210 - receipt ids are cleaned, not trusted
+  ---
+  duration_ms: 0.2681
+  type: 'test'
+  ...
+# Subtest: the wire event shape is unchanged by the new record fields
+ok 211 - the wire event shape is unchanged by the new record fields
+  ---
+  duration_ms: 0.5285
+  type: 'test'
+  ...
+# Subtest: the router opens a turn and ALWAYS closes it
+ok 212 - the router opens a turn and ALWAYS closes it
+  ---
+  duration_ms: 57.4817
+  type: 'test'
+  ...
+# Subtest: /api/turn reports the truth layer and nothing is live between turns
+ok 213 - /api/turn reports the truth layer and nothing is live between turns
+  ---
+  duration_ms: 58.0864
+  type: 'test'
+  ...
+# Subtest: /api/engine advertises turns as live + phase only
+ok 214 - /api/engine advertises turns as live + phase only
+  ---
+  duration_ms: 39.9384
+  type: 'test'
+  ...
+# Subtest: /api/turn is behind the operator gate
+ok 215 - /api/turn is behind the operator gate
+  ---
+  duration_ms: 12.0043
+  type: 'test'
+  ...
+1..215
+# tests 215
+# suites 0
+# pass 214
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6342.9395

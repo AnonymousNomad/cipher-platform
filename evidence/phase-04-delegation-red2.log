@@ -1,0 +1,40 @@
+TAP version 13
+# node:internal/modules/esm/resolve:272
+#     throw new ERR_MODULE_NOT_FOUND(
+#           ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\pc-manager\\src\\harness\\delegation-turn.mjs' imported from E:\\pc-manager\\tests\\delegation-turn.test.mjs
+#     at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+#     at moduleResolve (node:internal/modules/esm/resolve:879:10)
+#     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+#     at \#resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+#     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+#     at \#resolve (node:internal/modules/esm/loader:686:17)
+#     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+#     at node:internal/modules/esm/loader:635:32
+#     at TracingChannel.tracePromise (node:diagnostics_channel:539:22) {
+#   code: 'ERR_MODULE_NOT_FOUND',
+#   url: 'file:///E:/pc-manager/src/harness/delegation-turn.mjs'
+# }
+# Node.js v26.4.0
+# Subtest: tests\\delegation-turn.test.mjs
+not ok 1 - tests\\delegation-turn.test.mjs
+  ---
+  duration_ms: 2084.3619
+  type: 'test'
+  location: 'E:\\pc-manager\\tests\\delegation-turn.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2096.6596

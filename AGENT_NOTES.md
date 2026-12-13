@@ -690,6 +690,19 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   NOT VERIFIED and semantic summarization is NOT ACCEPTED.** No more receipt variants were attempted.
   Evidence: `evidence/phase-04-inline-tool-recovery.md`; final process inventory found no test/live process or listener.
 
+## Fixture delegation review — wired and live-verified 2026-12-12
+
+- D0 remains OFF by default. D1/ASK wraps both resident routes with `runWithDelegation`; the reviewer is the
+  declared no-egress `fixture/cloud-tier`, never a hosted model. Before acting, stuck, every approach-change
+  correction, and work-believed-done are wired. Full durable conversation uses `allChatTurns()`, with tool,
+  error and control items. Mission objectives and review receipts do not persist transcript text.
+- Contracts: **14/14** delegation/advisor, **214/215** affected with only the known missing-circuit fixture.
+- Real resident D1: before_acting and work_believed_done reviews passed, main model unchanged, fixture
+  provenance `NOT_RUN / NOT_A_MODEL_RESULT / NONE`, prompt-free review receipts and clean teardown
+  (`evidence/phase-04-delegation-live.json`). Full suite: **1,539 / 1,465 / 68 / 6**, with ZERO added,
+  removed or cause-changed failures against the 1,532-test baseline; final process and listener inventories
+  are empty. No hosted-cloud or packet-level no-network claim is made.
+
 ## Adaptive utterance capture — measured 2026-12-12
 
 - `captureUtterance` uses ffmpeg silence detection with a bounded maximum and a clean `q` close. File

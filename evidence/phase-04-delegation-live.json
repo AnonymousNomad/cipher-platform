@@ -1,0 +1,840 @@
+{
+  "schema": "cipher-phase04-delegation-live/1",
+  "at": "2026-12-13T02:26:45.859Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-delegation-live-5OlEoo",
+  "message": "Answer with exactly one short sentence about local evidence.",
+  "scope": {
+    "reviewer": "fixture/cloud-tier only; no hosted model and no credential",
+    "no_network_call": "NOT VERIFIED for the resident turn; fixture receipts declare NONE and are not a packet-level proof",
+    "real_cloud_model_result": false
+  },
+  "steps": {
+    "daemon_pid": 17184,
+    "csrf_present": false,
+    "engine": {
+      "ready": true,
+      "sha256_observed": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "ctx": "8192"
+    },
+    "chat": {
+      "status": 200,
+      "intent": "model",
+      "reply": "The current local evidence is defined by the provided prompt context, including the runtime identity, tool protocols, and the established Cipher home directory.",
+      "state": "observant",
+      "failure": null,
+      "data_failure": null,
+      "delegation": {
+        "schema": "cipher-delegation-turn/1",
+        "mode": "ASK",
+        "main_model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "main_model_unchanged": true,
+        "reviews": [
+          {
+            "schema": "cipher-harness-advisor/1",
+            "ok": true,
+            "reason": null,
+            "trigger": "before_acting",
+            "verdict": "FIXTURE_VERDICT",
+            "notes": {
+              "run_id": "harness-run-a82d7ee9-6ef6-46e5-a356-79046cd08729",
+              "fixture": true
+            },
+            "main_model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+            "reviewer": {
+              "effort": null,
+              "context": null
+            },
+            "conversation_items": 5,
+            "delegation": {
+              "ok": true,
+              "error": null,
+              "run": {
+                "schema": "cipher-harness-evidence/1",
+                "run_id": "harness-run-a82d7ee9-6ef6-46e5-a356-79046cd08729",
+                "mission_id": "mission-4575d42d-079a-445e-bfd9-d623dbee2cbc",
+                "model_id": "fixture/cloud-tier",
+                "requested_model_id": "fixture/cloud-tier",
+                "role": "instrument",
+                "provider": "FIXTURE",
+                "execution": "remote",
+                "model_result": "NOT_A_MODEL_RESULT",
+                "code_sha256": "7b27b151ca41d737e27fbbc5f156e077ba7eae0579996c5b7efd90268c8f01d8",
+                "started_at": "2026-12-13T02:27:51.005Z",
+                "finished_at": "2026-12-13T02:27:51.006Z",
+                "calls": [
+                  {
+                    "seq": 1,
+                    "tool_id": "context_observe",
+                    "capability_class": "read",
+                    "execution": "local",
+                    "args": {},
+                    "ok": true,
+                    "result": {
+                      "schema": "cipher-harness-context/1",
+                      "sources": [
+                        {
+                          "id": "session",
+                          "kind": "session",
+                          "granted": true,
+                          "error": null
+                        }
+                      ],
+                      "omitted": []
+                    },
+                    "error": null,
+                    "receipt_id": null,
+                    "policy_decision": "ALLOW",
+                    "policy_reason": "DEFAULT_POLICY_ALLOW",
+                    "policy_overridden": false,
+                    "overridden_by": null,
+                    "approval_by": null,
+                    "approval_scope": null,
+                    "approval_pending_id": null,
+                    "approval_request_id": null,
+                    "approval_record_error": null,
+                    "refusal_detail": null,
+                    "at": "2026-12-13T02:27:51.006Z",
+                    "result_sha256": "6bf77004be76a4da0baa86eedf2118f558e1a1109ab917735d8fa6c12a5a15c9"
+                  },
+                  {
+                    "seq": 2,
+                    "tool_id": "mission_manifest",
+                    "capability_class": "read",
+                    "execution": "local",
+                    "args": {},
+                    "ok": true,
+                    "result": {
+                      "objective": "Review the whole conversation and return the declared fixture verdict.",
+                      "acceptance_criteria": [
+                        "Preserve conversation order without persisting transcript text."
+                      ],
+                      "model": "fixture/cloud-tier",
+                      "tier": "cloud",
+                      "execution": "remote"
+                    },
+                    "error": null,
+                    "receipt_id": null,
+                    "policy_decision": "ALLOW",
+                    "policy_reason": "DEFAULT_POLICY_ALLOW",
+                    "policy_overridden": false,
+                    "overridden_by": null,
+                    "approval_by": null,
+                    "approval_scope": null,
+                    "approval_pending_id": null,
+                    "approval_request_id": null,
+                    "approval_record_error": null,
+                    "refusal_detail": null,
+                    "at": "2026-12-13T02:27:51.006Z",
+                    "result_sha256": "5b38fa8cadb67ad25fe2fab43de1d6360c57f7d877ec13f34f49c267bcd325bf"
+                  },
+                  {
+                    "seq": 3,
+                    "tool_id": "registry_snapshot",
+                    "capability_class": "read",
+                    "execution": "local",
+                    "args": {},
+                    "ok": true,
+                    "result": {
+                      "registered": 37,
+                      "cloud": 2,
+                      "local": 35,
+                      "cloud_ids": [
+                        "minimax-m3.1-flash",
+                        "kimi-k3.1-pro"
+                      ],
+                      "hosted": [
+                        {
+                          "id": "minimax-m3.1-flash",
+                          "hosted_api_id": "UNVERIFIED",
+                          "qualification_scope": "CLOUD_TIER_NOT_RUN"
+                        },
+                        {
+                          "id": "kimi-k3.1-pro",
+                          "hosted_api_id": "UNVERIFIED",
+                          "qualification_scope": "CLOUD_TIER_NOT_RUN"
+                        }
+                      ]
+                    },
+                    "error": null,
+                    "receipt_id": null,
+                    "policy_decision": "ALLOW",
+                    "policy_reason": "DEFAULT_POLICY_ALLOW",
+                    "policy_overridden": false,
+                    "overridden_by": null,
+                    "approval_by": null,
+                    "approval_scope": null,
+                    "approval_pending_id": null,
+                    "approval_request_id": null,
+                    "approval_record_error": null,
+                    "refusal_detail": null,
+                    "at": "2026-12-13T02:27:51.006Z",
+                    "result_sha256": "aebd2d3cd58c6bc52789702810581029682f19059c18a82dc7203172096924cb"
+                  }
+                ],
+                "summary": {
+                  "calls": 3,
+                  "ok": 3,
+                  "failed": 0
+                },
+                "ok": true,
+                "steps": 4,
+                "text": "FIXTURE_VERDICT",
+                "egress": {
+                  "schema": "cipher-harness-egress-guard/1",
+                  "attempts": null,
+                  "attempts_count": null,
+                  "blocked_count": null,
+                  "scope": "NOT_OBSERVED",
+                  "allow_loopback": false,
+                  "nested_depth": 0
+                }
+              },
+              "receipts": [],
+              "mission": {
+                "state": "COMPLETE",
+                "error": null,
+                "objective": "Review the whole conversation and return the declared fixture verdict.",
+                "acceptance_criteria": [
+                  "Preserve conversation order without persisting transcript text."
+                ],
+                "model": "fixture/cloud-tier",
+                "requested_model": "fixture/cloud-tier",
+                "tier": "cloud",
+                "execution": "remote",
+                "provider": "FIXTURE",
+                "result": "harness-run-a82d7ee9-6ef6-46e5-a356-79046cd08729 / 3 CALL(S) / 0 FAILED",
+                "at": "2026-12-13T02:27:51.007Z"
+              },
+              "honesty": {
+                "provider": "FIXTURE",
+                "model_result": "NOT_A_MODEL_RESULT",
+                "real_model_gate": "NOT_RUN",
+                "network_egress": "NONE",
+                "egress_host": null,
+                "credits_spent": 0,
+                "cost_state": "MEASURED",
+                "cost_unit": "NONE",
+                "cost_reason": null,
+                "usage": null,
+                "provider_refusal": null,
+                "provider_identity": null,
+                "hosted_api_ids": "UNVERIFIED",
+                "requested_model": "fixture/cloud-tier",
+                "executing_identity": "fixture/cloud-tier"
+              }
+            },
+            "receipt": {
+              "kind": "ADVISOR_REVIEW",
+              "at": "2026-12-13T02:27:51.007Z",
+              "trigger": "before_acting",
+              "main_model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+              "reviewer_effort": null,
+              "reviewer_context": null,
+              "verdict": "FIXTURE_VERDICT",
+              "conversation_items": 5,
+              "delegation": {
+                "ok": true,
+                "error": null,
+                "run": {
+                  "schema": "cipher-harness-evidence/1",
+                  "run_id": "harness-run-a82d7ee9-6ef6-46e5-a356-79046cd08729",
+                  "mission_id": "mission-4575d42d-079a-445e-bfd9-d623dbee2cbc",
+                  "model_id": "fixture/cloud-tier",
+                  "requested_model_id": "fixture/cloud-tier",
+                  "role": "instrument",
+                  "provider": "FIXTURE",
+                  "execution": "remote",
+                  "model_result": "NOT_A_MODEL_RESULT",
+                  "code_sha256": "7b27b151ca41d737e27fbbc5f156e077ba7eae0579996c5b7efd90268c8f01d8",
+                  "started_at": "2026-12-13T02:27:51.005Z",
+                  "finished_at": "2026-12-13T02:27:51.006Z",
+                  "calls": [
+                    {
+                      "seq": 1,
+                      "tool_id": "context_observe",
+                      "capability_class": "read",
+                      "execution": "local",
+                      "args": {},
+                      "ok": true,
+                      "result": {
+                        "schema": "cipher-harness-context/1",
+                        "sources": [
+                          {
+                            "id": "session",
+                            "kind": "session",
+                            "granted": true,
+                            "error": null
+                          }
+                        ],
+                        "omitted": []
+                      },
+                      "error": null,
+                      "receipt_id": null,
+                      "policy_decision": "ALLOW",
+                      "policy_reason": "DEFAULT_POLICY_ALLOW",
+                      "policy_overridden": false,
+                      "overridden_by": null,
+                      "approval_by": null,
+                      "approval_scope": null,
+                      "approval_pending_id": null,
+                      "approval_request_id": null,
+                      "approval_record_error": null,
+                      "refusal_detail": null,
+                      "at": "2026-12-13T02:27:51.006Z",
+                      "result_sha256": "6bf77004be76a4da0baa86eedf2118f558e1a1109ab917735d8fa6c12a5a15c9"
+                    },
+                    {
+                      "seq": 2,
+                      "tool_id": "mission_manifest",
+                      "capability_class": "read",
+                      "execution": "local",
+                      "args": {},
+                      "ok": true,
+                      "result": {
+                        "objective": "Review the whole conversation and return the declared fixture verdict.",
+                        "acceptance_criteria": [
+                          "Preserve conversation order without persisting transcript text."
+                        ],
+                        "model": "fixture/cloud-tier",
+                        "tier": "cloud",
+                        "execution": "remote"
+                      },
+                      "error": null,
+                      "receipt_id": null,
+                      "policy_decision": "ALLOW",
+                      "policy_reason": "DEFAULT_POLICY_ALLOW",
+                      "policy_overridden": false,
+                      "overridden_by": null,
+                      "approval_by": null,
+                      "approval_scope": null,
+                      "approval_pending_id": null,
+                      "approval_request_id": null,
+                      "approval_record_error": null,
+                      "refusal_detail": null,
+                      "at": "2026-12-13T02:27:51.006Z",
+                      "result_sha256": "5b38fa8cadb67ad25fe2fab43de1d6360c57f7d877ec13f34f49c267bcd325bf"
+                    },
+                    {
+                      "seq": 3,
+                      "tool_id": "registry_snapshot",
+                      "capability_class": "read",
+                      "execution": "local",
+                      "args": {},
+                      "ok": true,
+                      "result": {
+                        "registered": 37,
+                        "cloud": 2,
+                        "local": 35,
+                        "cloud_ids": [
+                          "minimax-m3.1-flash",
+                          "kimi-k3.1-pro"
+                        ],
+                        "hosted": [
+                          {
+                            "id": "minimax-m3.1-flash",
+                            "hosted_api_id": "UNVERIFIED",
+                            "qualification_scope": "CLOUD_TIER_NOT_RUN"
+                          },
+                          {
+                            "id": "kimi-k3.1-pro",
+                            "hosted_api_id": "UNVERIFIED",
+                            "qualification_scope": "CLOUD_TIER_NOT_RUN"
+                          }
+                        ]
+                      },
+                      "error": null,
+                      "receipt_id": null,
+                      "policy_decision": "ALLOW",
+                      "policy_reason": "DEFAULT_POLICY_ALLOW",
+                      "policy_overridden": false,
+                      "overridden_by": null,
+                      "approval_by": null,
+                      "approval_scope": null,
+                      "approval_pending_id": null,
+                      "approval_request_id": null,
+                      "approval_record_error": null,
+                      "refusal_detail": null,
+                      "at": "2026-12-13T02:27:51.006Z",
+                      "result_sha256": "aebd2d3cd58c6bc52789702810581029682f19059c18a82dc7203172096924cb"
+                    }
+                  ],
+                  "summary": {
+                    "calls": 3,
+                    "ok": 3,
+                    "failed": 0
+                  },
+                  "ok": true,
+                  "steps": 4,
+                  "text": "FIXTURE_VERDICT",
+                  "egress": {
+                    "schema": "cipher-harness-egress-guard/1",
+                    "attempts": null,
+                    "attempts_count": null,
+                    "blocked_count": null,
+                    "scope": "NOT_OBSERVED",
+                    "allow_loopback": false,
+                    "nested_depth": 0
+                  }
+                },
+                "receipts": [],
+                "mission": {
+                  "state": "COMPLETE",
+                  "error": null,
+                  "objective": "Review the whole conversation and return the declared fixture verdict.",
+                  "acceptance_criteria": [
+                    "Preserve conversation order without persisting transcript text."
+                  ],
+                  "model": "fixture/cloud-tier",
+                  "requested_model": "fixture/cloud-tier",
+                  "tier": "cloud",
+                  "execution": "remote",
+                  "provider": "FIXTURE",
+                  "result": "harness-run-a82d7ee9-6ef6-46e5-a356-79046cd08729 / 3 CALL(S) / 0 FAILED",
+                  "at": "2026-12-13T02:27:51.007Z"
+                },
+                "honesty": {
+                  "provider": "FIXTURE",
+                  "model_result": "NOT_A_MODEL_RESULT",
+                  "real_model_gate": "NOT_RUN",
+                  "network_egress": "NONE",
+                  "egress_host": null,
+                  "credits_spent": 0,
+                  "cost_state": "MEASURED",
+                  "cost_unit": "NONE",
+                  "cost_reason": null,
+                  "usage": null,
+                  "provider_refusal": null,
+                  "provider_identity": null,
+                  "hosted_api_ids": "UNVERIFIED",
+                  "requested_model": "fixture/cloud-tier",
+                  "executing_identity": "fixture/cloud-tier"
+                }
+              }
+            }
+          },
+          {
+            "schema": "cipher-harness-advisor/1",
+            "ok": true,
+            "reason": null,
+            "trigger": "work_believed_done",
+            "verdict": "FIXTURE_VERDICT",
+            "notes": {
+              "run_id": "harness-run-fa39fe8f-261a-43f8-8b78-f2ee523f5c29",
+              "fixture": true
+            },
+            "main_model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+            "reviewer": {
+              "effort": null,
+              "context": null
+            },
+            "conversation_items": 11,
+            "delegation": {
+              "ok": true,
+              "error": null,
+              "run": {
+                "schema": "cipher-harness-evidence/1",
+                "run_id": "harness-run-fa39fe8f-261a-43f8-8b78-f2ee523f5c29",
+                "mission_id": "mission-66efdadc-ec73-4263-85e2-7037435d8ae2",
+                "model_id": "fixture/cloud-tier",
+                "requested_model_id": "fixture/cloud-tier",
+                "role": "instrument",
+                "provider": "FIXTURE",
+                "execution": "remote",
+                "model_result": "NOT_A_MODEL_RESULT",
+                "code_sha256": "7b27b151ca41d737e27fbbc5f156e077ba7eae0579996c5b7efd90268c8f01d8",
+                "started_at": "2026-12-13T02:28:01.735Z",
+                "finished_at": "2026-12-13T02:28:01.735Z",
+                "calls": [
+                  {
+                    "seq": 1,
+                    "tool_id": "context_observe",
+                    "capability_class": "read",
+                    "execution": "local",
+                    "args": {},
+                    "ok": true,
+                    "result": {
+                      "schema": "cipher-harness-context/1",
+                      "sources": [
+                        {
+                          "id": "session",
+                          "kind": "session",
+                          "granted": true,
+                          "error": null
+                        }
+                      ],
+                      "omitted": []
+                    },
+                    "error": null,
+                    "receipt_id": null,
+                    "policy_decision": "ALLOW",
+                    "policy_reason": "DEFAULT_POLICY_ALLOW",
+                    "policy_overridden": false,
+                    "overridden_by": null,
+                    "approval_by": null,
+                    "approval_scope": null,
+                    "approval_pending_id": null,
+                    "approval_request_id": null,
+                    "approval_record_error": null,
+                    "refusal_detail": null,
+                    "at": "2026-12-13T02:28:01.735Z",
+                    "result_sha256": "6bf77004be76a4da0baa86eedf2118f558e1a1109ab917735d8fa6c12a5a15c9"
+                  },
+                  {
+                    "seq": 2,
+                    "tool_id": "mission_manifest",
+                    "capability_class": "read",
+                    "execution": "local",
+                    "args": {},
+                    "ok": true,
+                    "result": {
+                      "objective": "Review the whole conversation and return the declared fixture verdict.",
+                      "acceptance_criteria": [
+                        "Preserve conversation order without persisting transcript text."
+                      ],
+                      "model": "fixture/cloud-tier",
+                      "tier": "cloud",
+                      "execution": "remote"
+                    },
+                    "error": null,
+                    "receipt_id": null,
+                    "policy_decision": "ALLOW",
+                    "policy_reason": "DEFAULT_POLICY_ALLOW",
+                    "policy_overridden": false,
+                    "overridden_by": null,
+                    "approval_by": null,
+                    "approval_scope": null,
+                    "approval_pending_id": null,
+                    "approval_request_id": null,
+                    "approval_record_error": null,
+                    "refusal_detail": null,
+                    "at": "2026-12-13T02:28:01.735Z",
+                    "result_sha256": "5b38fa8cadb67ad25fe2fab43de1d6360c57f7d877ec13f34f49c267bcd325bf"
+                  },
+                  {
+                    "seq": 3,
+                    "tool_id": "registry_snapshot",
+                    "capability_class": "read",
+                    "execution": "local",
+                    "args": {},
+                    "ok": true,
+                    "result": {
+                      "registered": 37,
+                      "cloud": 2,
+                      "local": 35,
+                      "cloud_ids": [
+                        "minimax-m3.1-flash",
+                        "kimi-k3.1-pro"
+                      ],
+                      "hosted": [
+                        {
+                          "id": "minimax-m3.1-flash",
+                          "hosted_api_id": "UNVERIFIED",
+                          "qualification_scope": "CLOUD_TIER_NOT_RUN"
+                        },
+                        {
+                          "id": "kimi-k3.1-pro",
+                          "hosted_api_id": "UNVERIFIED",
+                          "qualification_scope": "CLOUD_TIER_NOT_RUN"
+                        }
+                      ]
+                    },
+                    "error": null,
+                    "receipt_id": null,
+                    "policy_decision": "ALLOW",
+                    "policy_reason": "DEFAULT_POLICY_ALLOW",
+                    "policy_overridden": false,
+                    "overridden_by": null,
+                    "approval_by": null,
+                    "approval_scope": null,
+                    "approval_pending_id": null,
+                    "approval_request_id": null,
+                    "approval_record_error": null,
+                    "refusal_detail": null,
+                    "at": "2026-12-13T02:28:01.735Z",
+                    "result_sha256": "aebd2d3cd58c6bc52789702810581029682f19059c18a82dc7203172096924cb"
+                  }
+                ],
+                "summary": {
+                  "calls": 3,
+                  "ok": 3,
+                  "failed": 0
+                },
+                "ok": true,
+                "steps": 4,
+                "text": "FIXTURE_VERDICT",
+                "egress": {
+                  "schema": "cipher-harness-egress-guard/1",
+                  "attempts": null,
+                  "attempts_count": null,
+                  "blocked_count": null,
+                  "scope": "NOT_OBSERVED",
+                  "allow_loopback": false,
+                  "nested_depth": 0
+                }
+              },
+              "receipts": [],
+              "mission": {
+                "state": "COMPLETE",
+                "error": null,
+                "objective": "Review the whole conversation and return the declared fixture verdict.",
+                "acceptance_criteria": [
+                  "Preserve conversation order without persisting transcript text."
+                ],
+                "model": "fixture/cloud-tier",
+                "requested_model": "fixture/cloud-tier",
+                "tier": "cloud",
+                "execution": "remote",
+                "provider": "FIXTURE",
+                "result": "harness-run-fa39fe8f-261a-43f8-8b78-f2ee523f5c29 / 3 CALL(S) / 0 FAILED",
+                "at": "2026-12-13T02:28:01.735Z"
+              },
+              "honesty": {
+                "provider": "FIXTURE",
+                "model_result": "NOT_A_MODEL_RESULT",
+                "real_model_gate": "NOT_RUN",
+                "network_egress": "NONE",
+                "egress_host": null,
+                "credits_spent": 0,
+                "cost_state": "MEASURED",
+                "cost_unit": "NONE",
+                "cost_reason": null,
+                "usage": null,
+                "provider_refusal": null,
+                "provider_identity": null,
+                "hosted_api_ids": "UNVERIFIED",
+                "requested_model": "fixture/cloud-tier",
+                "executing_identity": "fixture/cloud-tier"
+              }
+            },
+            "receipt": {
+              "kind": "ADVISOR_REVIEW",
+              "at": "2026-12-13T02:28:01.736Z",
+              "trigger": "work_believed_done",
+              "main_model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+              "reviewer_effort": null,
+              "reviewer_context": null,
+              "verdict": "FIXTURE_VERDICT",
+              "conversation_items": 11,
+              "delegation": {
+                "ok": true,
+                "error": null,
+                "run": {
+                  "schema": "cipher-harness-evidence/1",
+                  "run_id": "harness-run-fa39fe8f-261a-43f8-8b78-f2ee523f5c29",
+                  "mission_id": "mission-66efdadc-ec73-4263-85e2-7037435d8ae2",
+                  "model_id": "fixture/cloud-tier",
+                  "requested_model_id": "fixture/cloud-tier",
+                  "role": "instrument",
+                  "provider": "FIXTURE",
+                  "execution": "remote",
+                  "model_result": "NOT_A_MODEL_RESULT",
+                  "code_sha256": "7b27b151ca41d737e27fbbc5f156e077ba7eae0579996c5b7efd90268c8f01d8",
+                  "started_at": "2026-12-13T02:28:01.735Z",
+                  "finished_at": "2026-12-13T02:28:01.735Z",
+                  "calls": [
+                    {
+                      "seq": 1,
+                      "tool_id": "context_observe",
+                      "capability_class": "read",
+                      "execution": "local",
+                      "args": {},
+                      "ok": true,
+                      "result": {
+                        "schema": "cipher-harness-context/1",
+                        "sources": [
+                          {
+                            "id": "session",
+                            "kind": "session",
+                            "granted": true,
+                            "error": null
+                          }
+                        ],
+                        "omitted": []
+                      },
+                      "error": null,
+                      "receipt_id": null,
+                      "policy_decision": "ALLOW",
+                      "policy_reason": "DEFAULT_POLICY_ALLOW",
+                      "policy_overridden": false,
+                      "overridden_by": null,
+                      "approval_by": null,
+                      "approval_scope": null,
+                      "approval_pending_id": null,
+                      "approval_request_id": null,
+                      "approval_record_error": null,
+                      "refusal_detail": null,
+                      "at": "2026-12-13T02:28:01.735Z",
+                      "result_sha256": "6bf77004be76a4da0baa86eedf2118f558e1a1109ab917735d8fa6c12a5a15c9"
+                    },
+                    {
+                      "seq": 2,
+                      "tool_id": "mission_manifest",
+                      "capability_class": "read",
+                      "execution": "local",
+                      "args": {},
+                      "ok": true,
+                      "result": {
+                        "objective": "Review the whole conversation and return the declared fixture verdict.",
+                        "acceptance_criteria": [
+                          "Preserve conversation order without persisting transcript text."
+                        ],
+                        "model": "fixture/cloud-tier",
+                        "tier": "cloud",
+                        "execution": "remote"
+                      },
+                      "error": null,
+                      "receipt_id": null,
+                      "policy_decision": "ALLOW",
+                      "policy_reason": "DEFAULT_POLICY_ALLOW",
+                      "policy_overridden": false,
+                      "overridden_by": null,
+                      "approval_by": null,
+                      "approval_scope": null,
+                      "approval_pending_id": null,
+                      "approval_request_id": null,
+                      "approval_record_error": null,
+                      "refusal_detail": null,
+                      "at": "2026-12-13T02:28:01.735Z",
+                      "result_sha256": "5b38fa8cadb67ad25fe2fab43de1d6360c57f7d877ec13f34f49c267bcd325bf"
+                    },
+                    {
+                      "seq": 3,
+                      "tool_id": "registry_snapshot",
+                      "capability_class": "read",
+                      "execution": "local",
+                      "args": {},
+                      "ok": true,
+                      "result": {
+                        "registered": 37,
+                        "cloud": 2,
+                        "local": 35,
+                        "cloud_ids": [
+                          "minimax-m3.1-flash",
+                          "kimi-k3.1-pro"
+                        ],
+                        "hosted": [
+                          {
+                            "id": "minimax-m3.1-flash",
+                            "hosted_api_id": "UNVERIFIED",
+                            "qualification_scope": "CLOUD_TIER_NOT_RUN"
+                          },
+                          {
+                            "id": "kimi-k3.1-pro",
+                            "hosted_api_id": "UNVERIFIED",
+                            "qualification_scope": "CLOUD_TIER_NOT_RUN"
+                          }
+                        ]
+                      },
+                      "error": null,
+                      "receipt_id": null,
+                      "policy_decision": "ALLOW",
+                      "policy_reason": "DEFAULT_POLICY_ALLOW",
+                      "policy_overridden": false,
+                      "overridden_by": null,
+                      "approval_by": null,
+                      "approval_scope": null,
+                      "approval_pending_id": null,
+                      "approval_request_id": null,
+                      "approval_record_error": null,
+                      "refusal_detail": null,
+                      "at": "2026-12-13T02:28:01.735Z",
+                      "result_sha256": "aebd2d3cd58c6bc52789702810581029682f19059c18a82dc7203172096924cb"
+                    }
+                  ],
+                  "summary": {
+                    "calls": 3,
+                    "ok": 3,
+                    "failed": 0
+                  },
+                  "ok": true,
+                  "steps": 4,
+                  "text": "FIXTURE_VERDICT",
+                  "egress": {
+                    "schema": "cipher-harness-egress-guard/1",
+                    "attempts": null,
+                    "attempts_count": null,
+                    "blocked_count": null,
+                    "scope": "NOT_OBSERVED",
+                    "allow_loopback": false,
+                    "nested_depth": 0
+                  }
+                },
+                "receipts": [],
+                "mission": {
+                  "state": "COMPLETE",
+                  "error": null,
+                  "objective": "Review the whole conversation and return the declared fixture verdict.",
+                  "acceptance_criteria": [
+                    "Preserve conversation order without persisting transcript text."
+                  ],
+                  "model": "fixture/cloud-tier",
+                  "requested_model": "fixture/cloud-tier",
+                  "tier": "cloud",
+                  "execution": "remote",
+                  "provider": "FIXTURE",
+                  "result": "harness-run-fa39fe8f-261a-43f8-8b78-f2ee523f5c29 / 3 CALL(S) / 0 FAILED",
+                  "at": "2026-12-13T02:28:01.735Z"
+                },
+                "honesty": {
+                  "provider": "FIXTURE",
+                  "model_result": "NOT_A_MODEL_RESULT",
+                  "real_model_gate": "NOT_RUN",
+                  "network_egress": "NONE",
+                  "egress_host": null,
+                  "credits_spent": 0,
+                  "cost_state": "MEASURED",
+                  "cost_unit": "NONE",
+                  "cost_reason": null,
+                  "usage": null,
+                  "provider_refusal": null,
+                  "provider_identity": null,
+                  "hosted_api_ids": "UNVERIFIED",
+                  "requested_model": "fixture/cloud-tier",
+                  "executing_identity": "fixture/cloud-tier"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "model_calls": [
+        {
+          "step": 0,
+          "ms": 10598,
+          "available": true,
+          "reason": null,
+          "prompt_tokens": 2043,
+          "completion_tokens": 27
+        }
+      ]
+    },
+    "engine_after": {
+      "sha256_observed": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+    },
+    "stop_command_exit": 0,
+    "stop": {
+      "daemon_exited": true,
+      "daemon_port_open": false,
+      "engine_port_open": false,
+      "owned_processes_before_final_kill": {
+        "processes": []
+      },
+      "owned_processes_after": {
+        "processes": []
+      }
+    },
+    "daemon_log_tail": "Cipher online.\n  identity : Cipher (d70c3c98-bbde-4b4c-9f1a-0ea4982cb7d0)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-delegation-live-5OlEoo\n  url      : http://127.0.0.1:8767/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (185 ready)\n"
+  },
+  "checks": {
+    "turn_answered": true,
+    "ask_mode": true,
+    "exact_outer_triggers": true,
+    "reviews_succeeded": true,
+    "main_model_unchanged": true,
+    "fixture_provenance": true,
+    "receipts_have_no_prompt_text": true,
+    "teardown_clean": true
+  },
+  "passed": true,
+  "finished_at": "2026-12-13T02:28:05.831Z"
+}

@@ -92,6 +92,7 @@ A decision with no evidence is a guess and is labelled as one.
 | D85 | 2026-12-12 | Side chats and forks are persisted in a sanitized atomic store and restored on module load; children restore before any interrupted-state persist, the main chat log stays authoritative and no live turn is resurrected. Interrupted queues and steers are dropped and recorded, forks restore without truncation, and Compact checkpoints persist; Compact still does not reduce model context | agent | MEASURED — 27/27 affordance contracts and full suite 1,517/1,443/68 with no failure-set delta; combined interrupted+children restore and 100-item fork proofs |
 | D86 | 2026-12-12 | Manual Compact writes one lossless archive behind a restart-safe control receipt, keeps two recent rounds, synchronizes by durable UUID/cursor rather than timestamp or position, and supplies both resident routes. A real restored first-and-only-call comparison measured 24 fewer prompt tokens; compacted answer quality is NOT ACCEPTED because the reply was tool-shaped | agent | MEASURED — 37/37 focused contracts; full suite 1,527/1,453/68/6 with zero failure-set delta; clean teardown |
 | D87 | 2026-12-12 | Uncommitted legal inline tool payloads return INLINE_TOOL_INTENT for governed standalone correction, refusals/operator suggestions never execute, and archive-control messages survive fitting. Semantic index variants are rejected; D86 is restored, but current reduction and semantic summarization are NOT VERIFIED | agent | IMPLEMENTED and TESTED — 42/42 focused, 126/127 affected, full suite 1,532/1,458/68/6 with zero failure-set delta; clean teardown |
+| D88 | 2026-12-12 | D1/ASK wires fixture-only delegation review into both resident routes with D0 OFF by default: full conversation, exact correction-time triggers, unchanged main model and transcript-free receipts. Hosted review remains unproven | agent | IMPLEMENTED, TESTED and LIVE-VERIFIED — 14/14 focused, 214/215 affected, real D1 receipt passed, full suite 1,539/1,465/68/6 with zero failure-set delta |
 
 ## D04 — the orphan is stopped (EXECUTED)
 
@@ -1370,6 +1371,30 @@ VERIFIED. D86 is historical evidence, not a current robust margin. No semantic-i
 commit, cloud turn, visual acceptance or human-wake claim is made. Evidence:
 evidence/phase-04-inline-tool-recovery.md, phase-04-compacted-answer-assessment.json and
 full-suite-delta-after-inline-tool.json.
+
+## D88 — fixture-only delegation review wired into resident turns (LIVE-VERIFIED)
+
+**What was decided.** D0 remains OFF by default. D1/ASK wraps both resident routes with runWithDelegation.
+The reviewer is the declared fixture/cloud-tier through the existing harness mission seam, never a hosted
+model and never a credential. Before acting, stuck, every approach-change correction, and work-believed-done
+are wired. Full durable conversation uses allChatTurns(), with tool, error and control items. Mission
+objectives and review receipts carry generic text and counts, not transcript text.
+
+**The evidence that forced it.** The integration module was absent in the first red run. The first green run
+exposed a timing defect: a direct correction called the next model before review. Moving the trigger to every
+correction increment produced the exact order before_acting, main call 1, before_changing_approach, main call
+2, work_believed_done. Final contracts are 14/14; affected tests are 214/215 with only the known missing
+circuit fixture. A real certified local D1 turn answered, both outer reviews ran with 5 and 11 items, main
+model identity stayed unchanged, fixture provenance was NOT_RUN / NOT_A_MODEL_RESULT / NONE /
+fixture-cloud-tier, and review receipts excluded the prompt. The daemon and engine stopped and final owned
+inventories were empty.
+
+The completed full suite is 1,539 tests / 1,465 pass / 68 fail / 6 skipped, with zero added, removed or
+cause-changed failures against the 1,532-test baseline.
+
+**What this decision does not claim.** No hosted model was called, no credential was read, and no packet-level
+no-network claim is made. This is a real local turn with fixture review, not a hosted-cloud proof. Evidence:
+evidence/phase-04-delegation.md, phase-04-delegation-live.json and full-suite-delta-after-delegation.json.
 
 
 

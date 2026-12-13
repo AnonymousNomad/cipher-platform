@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: all four triggers are accepted, and nothing else is
+ok 1 - all four triggers are accepted, and nothing else is
+  ---
+  duration_ms: 8.3514
+  type: 'test'
+  ...
+# Subtest: the main model is never switched
+ok 2 - the main model is never switched
+  ---
+  duration_ms: 0.4372
+  type: 'test'
+  ...
+# Subtest: the advisor sees the whole conversation, in order, unprojected
+ok 3 - the advisor sees the whole conversation, in order, unprojected
+  ---
+  duration_ms: 1.5599
+  type: 'test'
+  ...
+# Subtest: the advisor has its own effort and its own context
+ok 4 - the advisor has its own effort and its own context
+  ---
+  duration_ms: 0.389
+  type: 'test'
+  ...
+# Subtest: a reviewer that throws or says nothing is a refusal, never a silent pass
+ok 5 - a reviewer that throws or says nothing is a refusal, never a silent pass
+  ---
+  duration_ms: 0.6647
+  type: 'test'
+  ...
+# Subtest: a missing reviewer or conversation is refused
+ok 6 - a missing reviewer or conversation is refused
+  ---
+  duration_ms: 0.418
+  type: 'test'
+  ...
+# Subtest: the receipt records what was reviewed and by whom
+ok 7 - the receipt records what was reviewed and by whom
+  ---
+  duration_ms: 0.8402
+  type: 'test'
+  ...
+# Subtest: D0 is the default and performs no delegation review
+ok 8 - D0 is the default and performs no delegation review
+  ---
+  duration_ms: 8.0142
+  type: 'test'
+  ...
+# Subtest: D1 uses the no-egress fixture before acting and when work is believed done
+ok 9 - D1 uses the no-egress fixture before acting and when work is believed done
+  ---
+  duration_ms: 30.4883
+  type: 'test'
+  ...
+# Subtest: the fixture propagates review evidence but never persists transcript text
+ok 10 - the fixture propagates review evidence but never persists transcript text
+  ---
+  duration_ms: 20.0974
+  type: 'test'
+  ...
+# Subtest: whole-conversation review exceeds 100 turns and includes tool, error and control items in order
+ok 11 - whole-conversation review exceeds 100 turns and includes tool, error and control items in order
+  ---
+  duration_ms: 123.1283
+  type: 'test'
+  ...
+# Subtest: before_changing_approach fires between the rejected first reply and the recovery call
+ok 12 - before_changing_approach fires between the rejected first reply and the recovery call
+  ---
+  duration_ms: 40.1017
+  type: 'test'
+  ...
+# Subtest: stuck and reviewer failures are receipts, not a fake review or a second main-model failure
+ok 13 - stuck and reviewer failures are receipts, not a fake review or a second main-model failure
+  ---
+  duration_ms: 6.4648
+  type: 'test'
+  ...
+# Subtest: the actual named-capability router path attaches fixture reviews without switching the main model
+ok 14 - the actual named-capability router path attaches fixture reviews without switching the main model
+  ---
+  duration_ms: 32.9867
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1435.3989
