@@ -1,0 +1,10 @@
+warning: unused import: `env_key`
+ --> crates\covert-dossier\src\builder.rs:9:39
+  |
+9 | use crate::ids::{artifact_profile_id, env_key};
+  |                                       ^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `covert-dossier` (lib) generated 1 warning (run `cargo fix --lib -p covert-dossier` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.73s

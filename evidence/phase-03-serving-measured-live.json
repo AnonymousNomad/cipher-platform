@@ -1,0 +1,274 @@
+{
+  "schema": "cipher-phase03-serving-measured-live/1",
+  "at": "2026-12-13T22:42:41.215Z",
+  "checks": {
+    "ports_free": true,
+    "engine_ready": true,
+    "engine_dossier_measured": true,
+    "receipt_authority_nomad": true,
+    "chat_http_200": true,
+    "chat_evidence_measured": true
+  },
+  "engine": {
+    "provider": "covert-engine",
+    "reachable": true,
+    "probe_timeout": false,
+    "system": {
+      "api": "v1",
+      "auth": "bearer install token",
+      "bind": "127.0.0.1:8793",
+      "capabilities": {
+        "reasoning_summary": true,
+        "reasoning_summary_channel": "choices[0].delta.reasoning_summary",
+        "stream_chunk_object": "chat.completion.chunk",
+        "stream_done_sentinel": "[DONE]",
+        "stream_endpoint": "/v1/chat",
+        "stream_parameter": "stream",
+        "stream_parity": "streamed_assembly_equals_buffered_answer",
+        "stream_protocol": "text/event-stream",
+        "streaming": true,
+        "thinking": true,
+        "thinking_parameter": "thinking",
+        "thinking_streaming": true,
+        "unknown_parameters": "refused"
+      },
+      "config": {
+        "ctx_len": 8192,
+        "external_server": false,
+        "inference_owner": "covert-engine",
+        "model_path": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "n_gpu_layers": 99,
+        "threads": 8
+      },
+      "daemon_version": "0.1.0",
+      "engine": {
+        "arch_family": "gemma4",
+        "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+        "ctx_len": 8192,
+        "lifecycle": "READY",
+        "load_error": null,
+        "load_error_code": null,
+        "load_ms": 61857,
+        "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "model_loaded": true,
+        "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "session_phase": "READY",
+        "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+        "template_source": "model-api",
+        "tokenizer_sha256": null,
+        "certified": true,
+        "gate_reason": "CERTIFIED"
+      },
+      "engine_crate": "covert-engine-runtime",
+      "execution": {
+        "allow_cpu_fallback": false,
+        "device": {
+          "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+          "backend_policy": "covert-engine-inprocess",
+          "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+          "canonicality": "GPU_VULKAN",
+          "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+          "fallback_status": "NONE",
+          "n_gpu_layers": 99,
+          "requested_device": "vulkan",
+          "selected_device": "vulkan"
+        },
+        "requested_device": "vulkan",
+        "requested_policy": "covert-engine-inprocess"
+      },
+      "loopback_only": true,
+      "memory": {
+        "model_bytes": 5335289696,
+        "state_bytes_measured": null,
+        "state_bytes_measured_at_tokens": null
+      },
+      "mode": "loopback in-process inference; Engine-owned model lifecycle; no standalone llama-server",
+      "service": "covert-engine",
+      "started_ms": 1797201828308,
+      "supported_families": [
+        "lfm3",
+        "lfm2",
+        "qwen2",
+        "qwen35",
+        "gemma4"
+      ],
+      "uptime_ms": 2911
+    },
+    "provider_authorized": "covert-engine",
+    "identity_source": "engine /v1/system",
+    "service_observed": "covert-engine",
+    "inference_owner": "covert-engine",
+    "build_id_observed": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+    "build_id_expected": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+    "identity_mismatch": false,
+    "ready": true,
+    "evaluated": true,
+    "busy": false,
+    "stale": false,
+    "stale_age_ms": null,
+    "certified": true,
+    "reason": null,
+    "device": {
+      "selected_device": "vulkan",
+      "canonicality": "GPU_VULKAN",
+      "fallback_status": "NONE",
+      "allow_cpu_fallback": null,
+      "n_gpu_layers": 99,
+      "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+      "gpu_requested": true,
+      "refused": false,
+      "evidence": "claimed by the engine, not measured by the platform"
+    },
+    "runtime_label": "Covert Engine · in-process runtime",
+    "model_identity": {
+      "status": "REPORTED_BY_ENGINE",
+      "label": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "source": "engine /v1/system engine.model",
+      "sha256_observed": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "sha256_expected": null
+    },
+    "runtime_architecture": {
+      "resident": "Cipher Resident (projection, tool loop, authority/admission)",
+      "runtime_adapter": "certified Covert Engine gate + supervisor",
+      "inference_backend": "Covert Engine in-process inference with its linked llama.cpp compute library; model identity is reported separately; no llama-server or external inference server",
+      "custom_runtime": {
+        "name": "Covert Engine",
+        "active_for_this_model": true,
+        "reason": "Covert Engine owns model load, context, sampling, lifecycle and the API; llama.cpp is an in-process compute library dependency"
+      },
+      "model_owner": "Covert Engine process owns model load, token generation, context and KV cache",
+      "orchestration_owner": "Cipher Resident owns tool calls, Resident scheduling and request cancellation; the Engine owns inference scheduling",
+      "authority_owner": "Cipher Authority/Admission and the capability registry"
+    },
+    "dossier": {
+      "status": "MEASURED",
+      "reason": null,
+      "revision": {
+        "seq": 1,
+        "dossier_revision_id": "0ff07297c949d74185e03b5a978e00eaa92eb7d933079bf5539d70e265cb9d6d",
+        "parent_revision_id": null,
+        "artifact_profile_id": "797fed830f2cab30de28a4bf36b3d98b7590ead0b8b0651506e9b7bc17928d78",
+        "env_key": "95d64c7dc3ff9c80245af3cceea7a608f87355ac2eb3699e674ae1bf266147a7",
+        "role_qualification_count": 0,
+        "receipt_authority": "nomad",
+        "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+      },
+      "matches_serving_model": true
+    },
+    "supervisor": {
+      "desired": "running",
+      "running": true,
+      "ready": true,
+      "pid": 15572,
+      "reason": null,
+      "last_error": null,
+      "last_start": "2026-12-13T22:42:44.074Z",
+      "restarts": 1,
+      "phase": "READY",
+      "busy": false,
+      "busy_since": null,
+      "ownership": "owned",
+      "adopted": false,
+      "artifact": "E:\\covert-engine-r7\\covert-engine.exe",
+      "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "ctx": "8192",
+      "n_gpu_layers": 99,
+      "cpu_tensor": "per_layer_token_embd.weight",
+      "swa_full": false,
+      "llama_dll": "E:\\covert-engine-r7\\llama.dll",
+      "tier_id": "cipher",
+      "backend": "covert-engine-inprocess",
+      "endpoint": "http://127.0.0.1:8793",
+      "token_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-serving-measured-VqOrpD\\state\\engine-token",
+      "token_reason": "TOKEN_PROVISIONED",
+      "token_provisioned": true,
+      "wedge_since": null,
+      "stop_evidence": null
+    },
+    "turns": {
+      "live": false,
+      "phase": null
+    }
+  },
+  "chat": {
+    "status": 200,
+    "reply": "The capital of Portugal is Lisbon.",
+    "evidence": {
+      "status": "MEASURED",
+      "reason": null,
+      "revision": {
+        "seq": 1,
+        "dossier_revision_id": "0ff07297c949d74185e03b5a978e00eaa92eb7d933079bf5539d70e265cb9d6d",
+        "parent_revision_id": null,
+        "artifact_profile_id": "797fed830f2cab30de28a4bf36b3d98b7590ead0b8b0651506e9b7bc17928d78",
+        "env_key": "95d64c7dc3ff9c80245af3cceea7a608f87355ac2eb3699e674ae1bf266147a7",
+        "role_qualification_count": 0,
+        "receipt_authority": "nomad",
+        "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+      },
+      "matches_serving_model": true
+    }
+  },
+  "passed": true,
+  "engine_hold": {
+    "status": 200,
+    "json": {
+      "ok": true,
+      "held": true,
+      "note": "the brain is parked. The platform stays up and the engine will not be restarted until it is released.",
+      "provider": "covert-engine",
+      "supervisor": {
+        "desired": "running",
+        "running": false,
+        "ready": false,
+        "pid": null,
+        "reason": "STOPPED",
+        "last_error": null,
+        "last_start": "2026-12-13T22:42:44.074Z",
+        "restarts": 1,
+        "phase": "READY",
+        "busy": false,
+        "busy_since": null,
+        "ownership": "none",
+        "adopted": false,
+        "artifact": "E:\\covert-engine-r7\\covert-engine.exe",
+        "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "ctx": "8192",
+        "n_gpu_layers": 99,
+        "cpu_tensor": "per_layer_token_embd.weight",
+        "swa_full": false,
+        "llama_dll": "E:\\covert-engine-r7\\llama.dll",
+        "tier_id": "cipher",
+        "backend": "covert-engine-inprocess",
+        "endpoint": "http://127.0.0.1:8793",
+        "token_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-serving-measured-VqOrpD\\state\\engine-token",
+        "token_reason": "TOKEN_PROVISIONED",
+        "token_provisioned": true,
+        "wedge_since": null,
+        "stop_evidence": {
+          "started_at": "2026-12-13T22:44:02.245Z",
+          "elapsed_ms": 956,
+          "owned_pid_at_stop": 15572,
+          "port_owner_at_stop": 15572,
+          "stopped": [
+            15572
+          ],
+          "failed": [],
+          "refused": []
+        }
+      }
+    }
+  },
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
+  },
+  "finished_at": "2026-12-13T22:44:05.199Z",
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (326d2f51-7aa9-4ed1-a2e8-fe0f43a9160e)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-serving-measured-VqOrpD\n  url      : http://127.0.0.1:8772/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (183 ready)\n",
+  "not_claimed": [
+    "production daemon restart: not performed by this instrument",
+    "role qualification: none accepted by this evidence revision"
+  ]
+}

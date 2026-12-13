@@ -27,9 +27,12 @@ Status vocabulary: IMPLEMENTED · TESTED · VERIFIED · MEASURED · NOT VERIFIED
   exist; the serving point states whether the model actually serving is described by measured evidence, and every
   chat turn carries the same verdict beside its answer (evidence/phase-03-serving-evidence.md,
   evidence/phase-03-unknown-model-gate.md).
-- **Served from measured evidence: NOT MET on this machine.** No dossier store exists here, so every turn's
-  verdict today is NOT_MEASURED — visible, and correct. The gate enforces KNOWN, not MEASURED: an unmeasured
-  model may still start and is labelled. Whether to block instead of label is an operator policy question.
+- **Served from measured evidence: VERIFIED for the exact resident artifact (D91).** Nomad accepted revision
+  `0ff07297c949d74185e03b5a978e00eaa92eb7d933079bf5539d70e265cb9d6d`, and a real daemon now reports
+  MEASURED / matches_serving_model true on both `/api/engine` and `/api/chat`. The launcher binds the accepted
+  dossier paths and takes effect on the next ordinary lifecycle; no production restart was performed. Full suite
+  **1,548 / 1,474 / 68 / 6**, zero failure-set delta. Unmeasured
+  models remain legal and labelled, never silent. Whether to block instead of label is an operator policy question.
 
 ### 1.3 An approval executes at most once per durable record, across processes — VERIFIED
 

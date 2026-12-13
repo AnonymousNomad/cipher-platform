@@ -1418,6 +1418,18 @@ The first full suite found five added failures in three scripted-fixture files: 
 
 **What this decision does not claim.** Acceptance runs the source tree; clean install separately boots the copied artifact. A model turn from the installed artifact is NOT PROVEN. Owner acceptance and Phase-10 closure are not claimed, and the master goal remains active. No live cloud turn, hosted reviewer, human wake or semantic-Compact acceptance is claimed. Evidence: evidence/phase-10-revalidation-20261213.md, phase-10-revalidation-assessment-20261213.json, phase-10-clean-install-20261213-v2.json and phase-10-acceptance-run-20261213-v2.json.
 
+## D91 — owner-accepted resident dossier and live measured evidence (LIVE-VERIFIED)
+
+**What was decided.** Nomad explicitly accepted the real staged resident revision with authority label nomad. The accepted evidence is for the exact serving artifact, not a fixture or a role qualification. The production launcher now binds the dossier binary and store by path; no credential value is involved and no production restart was performed by the proof instrument.
+
+**The evidence that forced it.** The GGUF inspector supplied the real embedded-token digest instead of a guessed convention. The live engine supplied real timings, tokens and peak RSS, while KV bytes were unavailable. `builder.rs` previously coerced missing numbers into zero-valued MEASURED rows; it now preserves null as NOT_MEASURED without changing present-value rounding or checkpoint keys. The focused contract failed first on zero and now passes; the full crate passes 50/50 twice and the debug CLI was rebuilt. Product dossier contracts pass 14/14, and the new launcher contract brings the combined related set to 15/15.
+
+The real staged build reported accepted false, no unresolved evidence, and serving NOT_MEASURED pending the owner ceremony. Nomad authorised revision 0ff07297c949d74185e03b5a978e00eaa92eb7d933079bf5539d70e265cb9d6d in questionnaire ask_fda47462c1bb5545b2caa6d0. Acceptance then returned accepted true, verify-promotion fully resolvable since genesis with five accepted refs, and receipt authority nomad with zero role qualifications. A subsequent real daemon proof returned MEASURED / matches_serving_model true on both /api/engine and /api/chat, all six live checks passing and clean teardown.
+
+The cipher-platform notes workspace is registered in JSON and SQLite to minimax, and live mutation admission is ACTIVE_ASSIGNMENT_MATCH. The earlier NOT_FOUND was a metadata omission, not an operator refusal.
+
+**What this decision does not claim.** No role was promoted, KV bytes remain NOT_MEASURED, the inspector’s compatibility flags are not R7 certification, and production was not restarted by the proof instrument. Launcher configuration takes effect on the next ordinary daemon lifecycle. The completed full suite is **1,548 tests / 1,474 pass / 68 fail / 6 skipped**, with ZERO added, removed or cause-changed failures against the 1,547-test cold-count baseline. Final owned-process and listener inventories are empty; product and engine repositories remain uncommitted. Evidence: evidence/phase-03-serving-measured.md, phase-03-serving-measured-live.json, phase-03-resident-staged-dossier.md and the owner acceptance receipt.
+
 
 
 

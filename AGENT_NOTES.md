@@ -743,3 +743,10 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - Real source-tree browser acceptance answered “The capital of Portugal is Lisbon.” through `/api/chat` 200, with one exchange and persistence across reload and daemon restart. Engine pulse settled from REPLYING to IDLE in **4,792 ms**, proving polling lag rather than a persistent stuck state. Assessment **13/13**, engine hold 200, owned Edge 0, no engine/daemon/listener left.
 - Clean install boots the copied artifact; acceptance uses the source tree. **A model turn from the installed artifact is NOT PROVEN.** Owner acceptance, live cloud, hosted review, human wake and Phase-10 closure are not claimed. Evidence: `evidence/phase-10-revalidation-20261213.md`.
 
+## Owner-accepted measured resident evidence — measured 2026-12-13
+
+- Nomad accepted revision `0ff07297c949d74185e03b5a978e00eaa92eb7d933079bf5539d70e265cb9d6d` with authority `nomad`. `verify-promotion` is fully resolvable with five refs and zero role qualifications.
+- Real `/api/engine` and `/api/chat` both emit **MEASURED / matches_serving_model: true** for the exact resident artifact. Live proof **6/6**, engine hold 200, no engine/daemon/listener left. Production launcher binds the accepted dossier paths and takes effect on the next ordinary lifecycle; no production restart was performed.
+- Builder now preserves missing measurements as `null / NOT_MEASURED`, never a fabricated zero; real zero stays measured. Crate **50/50 twice**, product dossier **14/14**, launcher-related **15/15**. KV exposure remains a named gap; template identities remain distinct.
+- Worker Mesh `cipher-platform` is registered in JSON and SQLite; live mutation admission is ALLOWED. Full suite: **1,548 / 1,474 / 68 / 6**, ZERO failure-set delta against the 1,547-test baseline. Product and engine trees remain uncommitted. Evidence: `evidence/phase-03-serving-measured.md` and `phase-03-serving-measured-live.json`.
+

@@ -1,0 +1,31 @@
+warning: unused import: `env_key`
+ --> crates\covert-dossier\src\builder.rs:9:39
+  |
+9 | use crate::ids::{artifact_profile_id, env_key};
+  |                                       ^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `covert-dossier` (lib) generated 1 warning (run `cargo fix --lib -p covert-dossier` to apply 1 suggestion)
+warning: `covert-dossier` (lib test) generated 1 warning (1 duplicate)
+warning: unused variable: `ev_file`
+   --> crates\covert-dossier\tests\d1_contracts.rs:272:9
+    |
+272 |     let ev_file = write_file(&dir, "evidence.md", "evidence body");
+    |         ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_ev_file`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `covert-dossier` (test "d1_contracts") generated 1 warning (run `cargo fix --test "d1_contracts" -p covert-dossier` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.84s
+     Running unittests src\lib.rs (target\debug\deps\covert_dossier-d7bae5d41ce373f8.exe)
+     Running unittests src\bin\covert-dossier.rs (target\debug\deps\covert_dossier-22b8d326c78045cb.exe)
+     Running tests\d1_contracts.rs (target\debug\deps\d1_contracts-3de21e4beea9a8fb.exe)
+     Running tests\d2_qualification.rs (target\debug\deps\d2_qualification-57764cc1e24eae7c.exe)
+     Running tests\d3_durability.rs (target\debug\deps\d3_durability-aa2f449f4ba76cad.exe)
+     Running tests\d3_producer.rs (target\debug\deps\d3_producer-1f36eacb44fd2b54.exe)
+     Running tests\d3_reanchor.rs (target\debug\deps\d3_reanchor-d0d8e8db7188ee0a.exe)
+     Running tests\d4_identity.rs (target\debug\deps\d4_identity-ddef41d341186adf.exe)
+     Running tests\d5_missing_measurements.rs (target\debug\deps\d5_missing_measurements-457fd8d0cae46354.exe)
+     Running tests\role_scorers.rs (target\debug\deps\role_scorers-d7d02c718e74d9e2.exe)
+   Doc-tests covert_dossier
