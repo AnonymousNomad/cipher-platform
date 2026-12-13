@@ -737,3 +737,9 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - Focused **19/19**, affected **59/59**. First full suite exposed five displaced scripted fixtures; those fixtures now model the count explicitly without changing the production gate. Final full suite: **1,547 / 1,473 / 68 / 6**, ZERO failure-set delta against the 1,539-test baseline. Final process/listener inventories are empty.
 - The corrected 70,000-character control returned `CONTEXT_EXCEEDED` with no usage, so this is not a universal tokenizer route and the fallback remains required. Extra generation is receipted. Semantic Compact, current reduction, hosted cloud and human wake are not claimed. Evidence: `evidence/phase-04-cold-count.md` and `full-suite-delta-after-cold-count-v3.json`.
 
+## Phase 10 revalidation — measured 2026-12-13
+
+- Current artifact: **859 files / 18,529,909 bytes**, tree SHA-256 `e5f19a3d04b1bf55b858101c07c7b88d67136012b53d91bbbf977c8825f2dd8e`. Corrected clean install passes **6/6**; the first 60-second LIVE-instrument timeout is preserved. LIVE status is qualified with no missing runtime.
+- Real source-tree browser acceptance answered “The capital of Portugal is Lisbon.” through `/api/chat` 200, with one exchange and persistence across reload and daemon restart. Engine pulse settled from REPLYING to IDLE in **4,792 ms**, proving polling lag rather than a persistent stuck state. Assessment **13/13**, engine hold 200, owned Edge 0, no engine/daemon/listener left.
+- Clean install boots the copied artifact; acceptance uses the source tree. **A model turn from the installed artifact is NOT PROVEN.** Owner acceptance, live cloud, hosted review, human wake and Phase-10 closure are not claimed. Evidence: `evidence/phase-10-revalidation-20261213.md`.
+

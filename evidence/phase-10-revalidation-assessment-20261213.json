@@ -1,0 +1,53 @@
+{
+  "schema": "cipher-phase10-revalidation-assessment/1",
+  "at": "2026-12-13T17:02:25.210Z",
+  "artifact": {
+    "file_count": 859,
+    "total_bytes": 18529909,
+    "tree_sha256": "e5f19a3d04b1bf55b858101c07c7b88d67136012b53d91bbbf977c8825f2dd8e",
+    "manifest": "evidence/phase-10-artifact-manifest-20261213.json",
+    "clean_install": "evidence/phase-10-clean-install-20261213-v2.json"
+  },
+  "acceptance": {
+    "receipt": "evidence/phase-10-acceptance-run-20261213-v2.json",
+    "screenshot": "evidence/phase-10-acceptance-client-20261213-v2.png",
+    "answer": "The capital of Portugal is Lisbon.",
+    "prompt_tokens": 2047,
+    "completion_tokens": 7,
+    "turn_wait_ms": 25368,
+    "pulse_initial": {
+      "word": "REPLYING",
+      "line": "The engine is answering a turn."
+    },
+    "pulse_settled": {
+      "word": "IDLE",
+      "line": "The engine is ready."
+    },
+    "pulse_settle_ms": 4792,
+    "cold_count_attempted": false
+  },
+  "checks": {
+    "artifact_source_matches": true,
+    "installed_copy_matches": true,
+    "clean_install_all_six_checks": true,
+    "acceptance_has_no_error": true,
+    "chat_http_200": true,
+    "expected_answer": true,
+    "one_client_exchange": true,
+    "answer_survives_client_reload": true,
+    "answer_survives_daemon_restart": true,
+    "pulse_settles_ready": true,
+    "engine_hold_succeeded": true,
+    "owned_edge_gone": true,
+    "ports_and_engine_gone": true
+  },
+  "passed": true,
+  "scope": {
+    "model_turn_from_installed_artifact": "NOT_PROVEN — acceptance runs the source tree; clean install separately boots the copied tree",
+    "owner_acceptance": "NOT_GIVEN",
+    "product_source_changed_in_this_lane": false,
+    "initial_clean_install_timeout": "evidence/phase-10-clean-install-20261213.json",
+    "initial_pulse_capture": "evidence/phase-10-acceptance-client-20261213.png",
+    "final_full_suite_baseline": "1,547 / 1,473 / 68 known fail / 6 skipped, zero delta (D89)"
+  }
+}

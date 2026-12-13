@@ -261,6 +261,30 @@ try {
     mark: chatBody.mark ? { fingerprint: chatBody.mark.fingerprint ?? null, summary: chatBody.mark.summary ?? null, model: chatBody.mark.model ?? null } : null,
   } : null;
 
+  // THE PULSE POLLS /api/turn EVERY 5 s. Measure its natural settle instead
+  // of capturing REPLYING after DONE and calling that a persistent state.
+  const readPulse = async () => {
+    const result = await send('Runtime.evaluate', {
+      expression: "JSON.stringify({ word: document.getElementById('cc-act-word')?.textContent || null, line: document.getElementById('cc-status-line')?.textContent || null })",
+      returnByValue: true,
+    }, sid);
+    return JSON.parse(result.result.value);
+  };
+  const pulseInitial = await readPulse();
+  const pulseStart = Date.now();
+  let pulseSettled = pulseInitial;
+  while (Date.now() - pulseStart < 10000) {
+    if (pulseSettled.word === 'IDLE' && pulseSettled.line === 'The engine is ready.') break;
+    await sleep(250);
+    pulseSettled = await readPulse();
+  }
+  record.engine_pulse = {
+    initial: pulseInitial,
+    settled: pulseSettled,
+    settle_ms: Date.now() - pulseStart,
+    settled_ready: pulseSettled.word === 'IDLE' && pulseSettled.line === 'The engine is ready.',
+  };
+
   const shot = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 1440, height: 900, scale: 1 } }, sid);
   fs.writeFileSync(out, Buffer.from(shot.data, 'base64'));
   record.png_bytes = fs.statSync(out).size;

@@ -87,11 +87,11 @@ classified client-test issues are not hidden by that acceptance.
 
 ### 1.7 A clean install from the artifact passes, keyed to the artifact hash — MEASURED for a hash-keyed tree
 
-831 files, 18,304,856 bytes, tree SHA-256
-319b0c227da061f204c8d0b985f197ee13b5e57457c6c0c39ad72f68ed0929ee. The source was re-hashed against the manifest,
+859 files, 18,529,909 bytes, tree SHA-256
+e5f19a3d04b1bf55b858101c07c7b88d67136012b53d91bbbf977c8825f2dd8e. The source was re-hashed against the manifest,
 the installed copy was re-hashed against the artifact, the whole user environment was redirected to a temporary
 directory, and the daemon booted from the copy, wrote its own operator token, served the senses route and
-reported LIVE honestly (evidence/phase-10-clean-install.md).
+reported LIVE honestly (evidence/phase-10-revalidation-20261213.md). D90 also repeats the real source-tree browser acceptance: the answer survives client reload and daemon restart, and engine pulse settles naturally to IDLE in 4,792 ms.
 **NOT PROVEN: a model turn — the models are separate artifacts and are not part of this tree — and the shipping
 format, which stays an open decision.**
 

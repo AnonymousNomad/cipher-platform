@@ -138,3 +138,9 @@ not the other, and no per-file count differs. **No failure was added by this wor
 - **`/api/evidence` does not carry chat turns.** It serves mission and action receipts; a chat turn writes its own
   record, which the `/api/chat` body carries. The run measured 0 receipts on that route and says so.
 - **The face is not re-accepted.** The new LIVE card and the composer's chat path are owner decisions.
+
+## 8 — 2026-12-13 revalidation (D90)
+
+The D89-era tree was re-hashed and revalidated: **859 files / 18,529,909 bytes**, tree SHA-256 `e5f19a3d04b1bf55b858101c07c7b88d67136012b53d91bbbf977c8825f2dd8e`. Clean install passes 6/6 after correcting the instrument's 60-second LIVE timeout to cover two sequential 60-second runtime probes. The initial failed receipt is preserved.
+
+The real source-tree browser acceptance again returns “The capital of Portugal is Lisbon.”, with persistence across reload and daemon restart. Engine pulse initially reads REPLYING and naturally settles to IDLE in 4,792 ms; the settled PNG is the accepted evidence of the completed state, not a claim that a stuck state exists. Assessment 13/13. Clean install still boots the copied artifact while acceptance uses the source tree, so a model turn from the installed artifact is NOT PROVEN. See `phase-10-revalidation-20261213.md` and `phase-10-revalidation-assessment-20261213.json`.

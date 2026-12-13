@@ -79,7 +79,9 @@ function portOpen(p) {
 const base = 'http://127.0.0.1:' + port;
 let auth = null;
 async function api(pathname) {
-  const res = await fetch(base + pathname, { headers: auth ? { Authorization: 'Bearer ' + auth } : {}, signal: AbortSignal.timeout(60000) });
+  // LIVE status runs KWS and STT probes sequentially, each with its own 60 s
+  // ceiling. A 60 s HTTP budget aborts before both real measurements can finish.
+  const res = await fetch(base + pathname, { headers: auth ? { Authorization: 'Bearer ' + auth } : {}, signal: AbortSignal.timeout(180000) });
   const text = await res.text();
   let json;
   try { json = JSON.parse(text); } catch { json = { unparsed: text.slice(0, 400) }; }

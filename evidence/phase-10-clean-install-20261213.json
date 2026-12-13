@@ -1,0 +1,63 @@
+{
+  "schema": "cipher-phase10-clean-install/1",
+  "at": "2026-12-13T16:09:58.791Z",
+  "artifact_tree_sha256": "e5f19a3d04b1bf55b858101c07c7b88d67136012b53d91bbbf977c8825f2dd8e",
+  "manifest_file": "E:\\cipher-platform\\evidence\\phase-10-artifact-manifest-20261213.json",
+  "source": "E:\\pc-manager",
+  "checks": [
+    {
+      "name": "source matches the manifest hash",
+      "ok": true,
+      "detail": {
+        "manifest": "e5f19a3d04b1bf55b858101c07c7b88d67136012b53d91bbbf977c8825f2dd8e",
+        "now": "e5f19a3d04b1bf55b858101c07c7b88d67136012b53d91bbbf977c8825f2dd8e",
+        "file_count": 859
+      }
+    },
+    {
+      "name": "the installed copy is the artifact",
+      "ok": true,
+      "detail": {
+        "install_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-install-6AdVzb",
+        "tree_sha256": "e5f19a3d04b1bf55b858101c07c7b88d67136012b53d91bbbf977c8825f2dd8e",
+        "file_count": 859,
+        "bytes": 18529909
+      }
+    },
+    {
+      "name": "the installed daemon answers /health",
+      "ok": true,
+      "detail": {
+        "waited_ms": 2757
+      }
+    },
+    {
+      "name": "the install writes its own operator token into the temporary home",
+      "ok": true,
+      "detail": {
+        "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-44ArZD"
+      }
+    },
+    {
+      "name": "the install serves the senses route",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    }
+  ],
+  "error": "The operation was aborted due to timeout",
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false
+  },
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (93d4e5af-2a1f-47e5-8959-9216384be304)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-44ArZD\n  url      : http://127.0.0.1:8762/\n  engine   : starting (NO_TOKEN)\n",
+  "ok": false,
+  "not_proven": [
+    "a model turn: the models are separate artifacts and are not part of this tree",
+    "the shipping format: this gate verifies a hash-keyed tree, and a package can wrap it",
+    "the operator home: nothing here touched it, by construction"
+  ],
+  "finished_at": "2026-12-13T16:11:19.447Z"
+}

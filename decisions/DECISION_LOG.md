@@ -1410,6 +1410,14 @@ The first full suite found five added failures in three scripted-fixture files: 
 
 **What this decision does not claim.** The count route is not universal: over-window input can refuse before usage exists. Extra generation is receipted and is not answer text. Semantic Compact remains unaccepted and current compaction reduction remains unverified. No hosted-cloud turn, human wake, visual re-acceptance or product commit is claimed. Evidence: evidence/phase-04-cold-count.md, phase-04-cold-count-live.json, phase-04-cold-count-assessment.json and full-suite-delta-after-cold-count-v3.json.
 
+## D90 — Phase 10 revalidated against the D89-era artifact (MEASURED)
+
+**What was decided.** Revalidate the changed product tree rather than cite the 2026-12-11 artifact. The current manifest is 859 files and 18,529,909 bytes, tree SHA-256 e5f19a3d04b1bf55b858101c07c7b88d67136012b53d91bbbf977c8825f2dd8e. The clean-install instrument allows 180 seconds for LIVE status because KWS and STT probes can each take 60 seconds sequentially. The acceptance instrument measures natural engine-pulse settlement instead of mislabeling the 5-second polling window as a persistent stuck state.
+
+**The evidence that forced it.** The first clean install passed manifest/copy/health/token/senses but timed out on LIVE at 60 seconds; that failed receipt is preserved. The corrected run passes all six checks, with LIVE qualified true and missing empty. The real source-tree browser turn returned “The capital of Portugal is Lisbon.” through /api/chat 200, with one clean exchange and persistence across reload and daemon restart. The first PNG showed REPLYING after DONE; the second measured natural settlement to IDLE / The engine is ready in 4,792 ms and captured the settled state. The revalidation assessment passes 13/13. Engine hold returned 200, owned Edge is zero, and final engine/daemon/listener inventories are empty.
+
+**What this decision does not claim.** Acceptance runs the source tree; clean install separately boots the copied artifact. A model turn from the installed artifact is NOT PROVEN. Owner acceptance and Phase-10 closure are not claimed, and the master goal remains active. No live cloud turn, hosted reviewer, human wake or semantic-Compact acceptance is claimed. Evidence: evidence/phase-10-revalidation-20261213.md, phase-10-revalidation-assessment-20261213.json, phase-10-clean-install-20261213-v2.json and phase-10-acceptance-run-20261213-v2.json.
+
 
 
 
