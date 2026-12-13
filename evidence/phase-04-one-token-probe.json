@@ -1,0 +1,183 @@
+{
+  "schema": "cipher-phase04-one-token-probe/1",
+  "at": "2026-12-13T04:13:20.403Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-zero-token-jdRf57",
+  "probes": {
+    "count": {
+      "status": 200,
+      "body": {
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "message": {
+              "content": "That",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1797135258,
+        "engine": {
+          "api": "v1",
+          "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+          "model": {
+            "arch_family": "gemma4",
+            "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+            "ctx_len": 8192,
+            "file_name": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+            "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+            "quantization": "Q4_K - Medium",
+            "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+            "tokenizer_identity": "GGUF-embedded tokenizer (llama.cpp library)",
+            "tokenizer_sha256": null
+          },
+          "provider": "covert-engine",
+          "runtime": {
+            "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+            "backend_policy": "covert-engine-inprocess",
+            "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+            "canonicality": "GPU_VULKAN",
+            "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+            "fallback_status": "NONE",
+            "n_gpu_layers": 99,
+            "requested_device": "vulkan",
+            "selected_device": "vulkan"
+          },
+          "service": "covert-engine",
+          "state": {
+            "cache_mode": null,
+            "detail": null,
+            "enabled": false,
+            "lookup": "COLD_PATH",
+            "namespace": "chat",
+            "path": "COLD_PATH",
+            "reused_tokens": 0,
+            "save": "SKIPPED_DISABLED",
+            "state_bytes": null,
+            "state_digest": null
+          }
+        },
+        "id": "chat-gemma4-1797135258183",
+        "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "object": "covert.chat",
+        "run_id": "run-gemma4-1797135258183",
+        "timings": {
+          "decode_ms": 214.8365,
+          "prompt_ms": 20.0173,
+          "tokens_per_sec": 4.65,
+          "ttft_ms": 225.38400000000001
+        },
+        "usage": {
+          "completion_tokens": 1,
+          "prompt_tokens": 16,
+          "total_tokens": 17
+        }
+      }
+    },
+    "control": {
+      "status": 200,
+      "body": {
+        "choices": [
+          {
+            "finish_reason": "length",
+            "index": 0,
+            "message": {
+              "content": "That",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1797135258,
+        "engine": {
+          "api": "v1",
+          "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+          "model": {
+            "arch_family": "gemma4",
+            "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+            "ctx_len": 8192,
+            "file_name": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+            "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+            "quantization": "Q4_K - Medium",
+            "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+            "tokenizer_identity": "GGUF-embedded tokenizer (llama.cpp library)",
+            "tokenizer_sha256": null
+          },
+          "provider": "covert-engine",
+          "runtime": {
+            "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+            "backend_policy": "covert-engine-inprocess",
+            "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+            "canonicality": "GPU_VULKAN",
+            "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+            "fallback_status": "NONE",
+            "n_gpu_layers": 99,
+            "requested_device": "vulkan",
+            "selected_device": "vulkan"
+          },
+          "service": "covert-engine",
+          "state": {
+            "cache_mode": null,
+            "detail": null,
+            "enabled": false,
+            "lookup": "COLD_PATH",
+            "namespace": "chat",
+            "path": "COLD_PATH",
+            "reused_tokens": 0,
+            "save": "SKIPPED_DISABLED",
+            "state_bytes": null,
+            "state_digest": null
+          }
+        },
+        "id": "chat-gemma4-1797135258578",
+        "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "object": "covert.chat",
+        "run_id": "run-gemma4-1797135258578",
+        "timings": {
+          "decode_ms": 230.9065,
+          "prompt_ms": 11.6184,
+          "tokens_per_sec": 4.33,
+          "ttft_ms": 233.00390000000002
+        },
+        "usage": {
+          "completion_tokens": 1,
+          "prompt_tokens": 16,
+          "total_tokens": 17
+        }
+      }
+    }
+  },
+  "scope": {
+    "public_route_only": true,
+    "tokenizer_packages_installed": 0,
+    "hidden_generation": false,
+    "generation": "one visible token per count call"
+  },
+  "engine": {
+    "phase": "READY",
+    "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+    "endpoint_recorded": true
+  },
+  "engine_ready": true,
+  "engine_wait_ms": 54420,
+  "count_assessment": {
+    "status": 200,
+    "prompt_tokens": 16,
+    "completion_tokens": 1,
+    "reply_present": true
+  },
+  "control_assessment": {
+    "status": 200,
+    "prompt_tokens": 16,
+    "completion_tokens": 1
+  },
+  "control_matches": true,
+  "passed": true,
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
+  },
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (f4ade615-2e58-429d-a24b-e93e925ff4a0)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-zero-token-jdRf57\n  url      : http://127.0.0.1:8768/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (182 ready)\n",
+  "finished_at": "2026-12-13T04:14:21.280Z"
+}

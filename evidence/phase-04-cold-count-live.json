@@ -1,0 +1,162 @@
+{
+  "schema": "cipher-phase04-compaction-live/1",
+  "at": "2026-12-13T13:01:48.147Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase04-compaction-AHUrMx",
+  "daemon_port": 8768,
+  "engine_port": 8798,
+  "steps": {
+    "csrf_present": false,
+    "engine": {
+      "ready": true,
+      "phase": "READY",
+      "reason": null,
+      "restarts": 1
+    },
+    "engine_probe_failures": 1,
+    "engine_last_state": {
+      "ready": true,
+      "phase": "READY",
+      "reason": null,
+      "restarts": 1
+    },
+    "engine_wait_ms": 55192,
+    "message_chars": 9000,
+    "chat_status": 200,
+    "reply": "Cipher maintains a strict separation between the record of the process (receipt), the supporting data (evidence), and the final conclusion (verdict), ensuring nothing is presented as complete until fully verified.",
+    "usage": {
+      "completion_tokens": 38,
+      "prompt_tokens": 3695,
+      "total_tokens": 3733
+    },
+    "mark": {
+      "fingerprint": "391d773f",
+      "summary": "17.8 tok/s · 3695→38 tok · ttft 19.39s · turn 40.5s"
+    },
+    "receipt": {
+      "schema": "cipher-harness-turn-budget/1",
+      "thinking_tokens": 0,
+      "output_tokens": 38,
+      "used_tokens": 38,
+      "ceiling_tokens": 1024,
+      "headroom_tokens": 986,
+      "over_ceiling": false,
+      "reason": null,
+      "thinking_tokens_source": "estimated from the thinking text; the engine reports no thinking token count",
+      "window": {
+        "maximum_tokens": 8192,
+        "default_tokens": 6144,
+        "rot_threshold_tokens": 4915,
+        "output_reserve_tokens": 1536,
+        "usable_tokens": 4608,
+        "checkpoint_at_tokens": 4377,
+        "estimated_prompt_tokens": 3695,
+        "prompt_estimate": {
+          "raw": 6082,
+          "tokens": 3695,
+          "factor": 0.608,
+          "source": "same-turn one-token engine count"
+        },
+        "cold_prompt_count": {
+          "attempted": true,
+          "measured": true,
+          "prompt_tokens": 3695,
+          "completion_tokens": 1,
+          "latency_ms": 19373,
+          "status": null,
+          "reason": null
+        },
+        "compaction_ran": false,
+        "compaction_archived": 0,
+        "rot_reached": false,
+        "trimmed_items": 0,
+        "trimmed_kinds": []
+      }
+    },
+    "window": {
+      "maximum_tokens": 8192,
+      "default_tokens": 6144,
+      "rot_threshold_tokens": 4915,
+      "output_reserve_tokens": 1536,
+      "usable_tokens": 4608,
+      "checkpoint_at_tokens": 4377,
+      "estimated_prompt_tokens": 3695,
+      "prompt_estimate": {
+        "raw": 6082,
+        "tokens": 3695,
+        "factor": 0.608,
+        "source": "same-turn one-token engine count"
+      },
+      "cold_prompt_count": {
+        "attempted": true,
+        "measured": true,
+        "prompt_tokens": 3695,
+        "completion_tokens": 1,
+        "latency_ms": 19373,
+        "status": null,
+        "reason": null
+      },
+      "compaction_ran": false,
+      "compaction_archived": 0,
+      "rot_reached": false,
+      "trimmed_items": 0,
+      "trimmed_kinds": []
+    },
+    "second_turn_status": 200,
+    "second_reply": "I do not know the population; the note provided only describes Cipher's process for handling receipts, evidence, and verdicts.",
+    "second_usage": {
+      "completion_tokens": 25,
+      "prompt_tokens": 2526,
+      "total_tokens": 2551
+    },
+    "second_window": {
+      "maximum_tokens": 8192,
+      "default_tokens": 6144,
+      "rot_threshold_tokens": 4915,
+      "output_reserve_tokens": 1536,
+      "usable_tokens": 4608,
+      "checkpoint_at_tokens": 4377,
+      "estimated_prompt_tokens": 2393,
+      "prompt_estimate": {
+        "raw": 3936,
+        "tokens": 2393,
+        "factor": 0.608,
+        "source": "calibrated against the engine measured prompt count of a previous turn"
+      },
+      "cold_prompt_count": {
+        "attempted": false,
+        "measured": false,
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "latency_ms": 0,
+        "status": null,
+        "reason": null
+      },
+      "compaction_ran": false,
+      "compaction_archived": 0,
+      "rot_reached": false,
+      "trimmed_items": 0,
+      "trimmed_kinds": []
+    },
+    "second_prompt_estimate": {
+      "raw": 3936,
+      "tokens": 2393,
+      "factor": 0.608,
+      "source": "calibrated against the engine measured prompt count of a previous turn"
+    },
+    "calibration_file": {
+      "schema": "cipher-prompt-estimate/1",
+      "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "estimate": 3936,
+      "actual": 2526,
+      "at": "2026-12-13T13:03:44.723Z"
+    }
+  },
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
+  },
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (907a421f-5f57-4f39-8673-7f91904433df)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase04-compaction-AHUrMx\n  url      : http://127.0.0.1:8768/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (183 ready)\n",
+  "finished_at": "2026-12-13T13:03:47.480Z"
+}

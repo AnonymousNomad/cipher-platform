@@ -1,0 +1,74 @@
+{
+  "schema": "cipher-full-suite-failure-set-delta/1",
+  "baseline": {
+    "file": "E:\\cipher-platform\\evidence\\full-suite-classification-after-delegation.json",
+    "summary": {
+      "tests": 1539,
+      "pass": 1465,
+      "fail": 68,
+      "skipped": 6,
+      "todo": 0,
+      "duration_ms": 385186.7615
+    }
+  },
+  "current": {
+    "file": "E:\\cipher-platform\\evidence\\full-suite-classification-after-cold-count.json",
+    "summary": {
+      "tests": 1546,
+      "pass": 1467,
+      "fail": 73,
+      "skipped": 6,
+      "todo": 0,
+      "duration_ms": 368859.6873
+    }
+  },
+  "added_failures": [
+    {
+      "file": "task-completion.contract.test.mjs",
+      "name": "ACCEPTANCE CONTRACT: every SCRIPTED case is measured OFFLINE and its own check passes",
+      "cause": "ERR_ASSERTION",
+      "location": "E:\\\\pc-manager\\\\tests\\\\acceptance\\\\task-completion.contract.test.mjs:71:1"
+    },
+    {
+      "file": "manual-compact-resident-context.test.mjs",
+      "name": "the compacted turn recovers through a standalone call and ends in clean prose",
+      "cause": "Expected values to be strictly deep-equal: | + actual - expected",
+      "location": "E:\\\\pc-manager\\\\tests\\\\manual-compact-resident-context.test.mjs:287:1"
+    },
+    {
+      "file": "plan-execution.test.mjs",
+      "name": "two approved steps execute in order with real files, traces, and receipts",
+      "cause": "step budget reached (N) | + actual - expected",
+      "location": "E:\\\\pc-manager\\\\tests\\\\plan-execution.test.mjs:66:1"
+    },
+    {
+      "file": "plan-execution.test.mjs",
+      "name": "a failed step retries that step and never borrows later-step evidence",
+      "cause": "step budget reached (N) | + actual - expected",
+      "location": "E:\\\\pc-manager\\\\tests\\\\plan-execution.test.mjs:109:1"
+    },
+    {
+      "file": "plan-execution.test.mjs",
+      "name": "an out-of-plan tool is refused before invocation",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\plan-execution.test.mjs:131:1"
+    }
+  ],
+  "removed_failures": [],
+  "cause_changed": [],
+  "by_file_delta": [
+    {
+      "file": "task-completion.contract.test.mjs",
+      "delta": 1
+    },
+    {
+      "file": "manual-compact-resident-context.test.mjs",
+      "delta": 1
+    },
+    {
+      "file": "plan-execution.test.mjs",
+      "delta": 3
+    }
+  ],
+  "no_failure_set_delta": false
+}

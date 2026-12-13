@@ -1,0 +1,18 @@
+{
+  "schema": "cipher-full-suite-classification/2",
+  "at": "2026-12-13T14:43:25.834Z",
+  "tap_file": "E:\\cipher-platform\\evidence\\phase-04-cold-count-affected.log",
+  "complete": true,
+  "summary": {
+    "tests": 59,
+    "pass": 59,
+    "fail": 0,
+    "skipped": 0,
+    "todo": 0,
+    "duration_ms": 10078.7142
+  },
+  "failures_counted": 0,
+  "by_file": [],
+  "by_cause": [],
+  "failures": []
+}

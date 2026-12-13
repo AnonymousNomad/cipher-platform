@@ -730,3 +730,10 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   path, and the render receipt carries `edge_after_owned`. Before any browser run, check the profile-matched
   processes and the instrument ports: a stale browser on the same port makes the next run attach to the wrong one.
 
+## Gated cold prompt counting — implemented and live-verified 2026-12-13
+
+- A cold model/home attempts at most one `maxTokens: 1` count per operator turn, and only when the raw estimate crosses the compaction checkpoint. Ordinary cold and warm calibrated turns do not pay for it. The exact value is scoped to its own model-call step, never reused for a later tool round. Refusal preserves the old estimate/fitting path; thinking-incomplete responses retain usage. The shared calibration guard rejects extreme extrapolation ratios without discarding the exact count for an unchanged prompt.
+- The historical 9,000-character case measured raw 6,082 against exact/real **3,695** (factor 0.608): compaction **false**, rot **false**, no trimming. The count cost **19,373 ms**. The warm turn made no count: raw 3,936, calibrated 2,393, actual 2,526. Calibration persists raw characters versus actual tokens, not exact-versus-exact.
+- Focused **19/19**, affected **59/59**. First full suite exposed five displaced scripted fixtures; those fixtures now model the count explicitly without changing the production gate. Final full suite: **1,547 / 1,473 / 68 / 6**, ZERO failure-set delta against the 1,539-test baseline. Final process/listener inventories are empty.
+- The corrected 70,000-character control returned `CONTEXT_EXCEEDED` with no usage, so this is not a universal tokenizer route and the fallback remains required. Extra generation is receipted. Semantic Compact, current reduction, hosted cloud and human wake are not claimed. Evidence: `evidence/phase-04-cold-count.md` and `full-suite-delta-after-cold-count-v3.json`.
+

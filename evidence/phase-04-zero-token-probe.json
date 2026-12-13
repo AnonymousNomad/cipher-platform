@@ -1,0 +1,45 @@
+{
+  "schema": "cipher-phase04-zero-token-probe/1",
+  "at": "2026-12-13T03:21:38.975Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-zero-token-XzdxVA",
+  "probes": {
+    "zero": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "INVALID_MAX_TOKENS",
+          "message": "max_tokens must be an integer in 1..=2048"
+        }
+      }
+    }
+  },
+  "scope": {
+    "public_route_only": true,
+    "tokenizer_packages_installed": 0,
+    "hidden_generation": false
+  },
+  "engine": {
+    "phase": "READY",
+    "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+    "endpoint_recorded": true
+  },
+  "engine_ready": true,
+  "engine_wait_ms": 57481,
+  "zero_assessment": {
+    "status": 400,
+    "prompt_tokens": null,
+    "completion_tokens": null,
+    "reply_present": false
+  },
+  "zero_is_exact_count": false,
+  "passed": false,
+  "next_step": "The zero-completion route did not produce an exact count. Keep calibrated estimation; do not retry the same route or add a package.",
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
+  },
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (5a6c7e13-bfba-4860-9aaf-5a6292f1b916)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-zero-token-XzdxVA\n  url      : http://127.0.0.1:8768/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (185 ready)\n",
+  "finished_at": "2026-12-13T03:22:41.516Z"
+}

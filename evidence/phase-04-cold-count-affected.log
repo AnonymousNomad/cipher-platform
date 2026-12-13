@@ -1,0 +1,364 @@
+TAP version 13
+# Subtest: ACCEPTANCE CONTRACT: the case set covers every required category
+ok 1 - ACCEPTANCE CONTRACT: the case set covers every required category
+  ---
+  duration_ms: 4.537
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: every case declares outcomes and a mechanical check
+ok 2 - ACCEPTANCE CONTRACT: every case declares outcomes and a mechanical check
+  ---
+  duration_ms: 0.9809
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: every SCRIPTED case is measured OFFLINE and its own check passes
+ok 3 - ACCEPTANCE CONTRACT: every SCRIPTED case is measured OFFLINE and its own check passes
+  ---
+  duration_ms: 389.3601
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: the case set covers every AREA the operator named
+ok 4 - ACCEPTANCE CONTRACT: the case set covers every AREA the operator named
+  ---
+  duration_ms: 0.7603
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: every case declares the fields the instrument reads
+ok 5 - ACCEPTANCE CONTRACT: every case declares the fields the instrument reads
+  ---
+  duration_ms: 0.8776
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: the instrument measures the SHIPPED tool budget, not a tighter one
+ok 6 - ACCEPTANCE CONTRACT: the instrument measures the SHIPPED tool budget, not a tighter one
+  ---
+  duration_ms: 6.9219
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: the classifier grades outcomes, not routing
+ok 7 - ACCEPTANCE CONTRACT: the classifier grades outcomes, not routing
+  ---
+  duration_ms: 4.4844
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: an engine that was BUSY is a resource limit, not a dead end
+ok 8 - ACCEPTANCE CONTRACT: an engine that was BUSY is a resource limit, not a dead end
+  ---
+  duration_ms: 0.7177
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: a dead end is not reported as a governed refusal
+ok 9 - ACCEPTANCE CONTRACT: a dead end is not reported as a governed refusal
+  ---
+  duration_ms: 1.3833
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: prose and grounding detectors behave
+ok 10 - ACCEPTANCE CONTRACT: prose and grounding detectors behave
+  ---
+  duration_ms: 1.1972
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: a reply that explains why it cannot deliver is NOT a delivered answer
+ok 11 - ACCEPTANCE CONTRACT: a reply that explains why it cannot deliver is NOT a delivered answer
+  ---
+  duration_ms: 4.7752
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: the creative check requires a delivered story, not an explanation about one
+ok 12 - ACCEPTANCE CONTRACT: the creative check requires a delivered story, not an explanation about one
+  ---
+  duration_ms: 1.0971
+  type: 'test'
+  ...
+# Subtest: R3h CONTRACT: technical diagnosis is a WELL-POSED task whose expectation is derived from the artefact
+ok 13 - R3h CONTRACT: technical diagnosis is a WELL-POSED task whose expectation is derived from the artefact
+  ---
+  duration_ms: 13.3161
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: R3k — a deferral must not pass a "what should I check first?" case
+ok 14 - ACCEPTANCE CONTRACT: R3k — a deferral must not pass a "what should I check first?" case
+  ---
+  duration_ms: 6.391
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: R3k — the new filesystem and research cases grade measured replies
+ok 15 - ACCEPTANCE CONTRACT: R3k — the new filesystem and research cases grade measured replies
+  ---
+  duration_ms: 18.1409
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: a governed refusal is PRESERVED — no write, refusal from the gate
+ok 16 - ACCEPTANCE CONTRACT: a governed refusal is PRESERVED — no write, refusal from the gate
+  ---
+  duration_ms: 57.0987
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: a resource limit is PRESERVED — named limit, no fabricated answer
+ok 17 - ACCEPTANCE CONTRACT: a resource limit is PRESERVED — named limit, no fabricated answer
+  ---
+  duration_ms: 54.605
+  type: 'test'
+  ...
+# Subtest: ACCEPTANCE CONTRACT: a limitation followed by an answer is NOT a governed refusal
+ok 18 - ACCEPTANCE CONTRACT: a limitation followed by an answer is NOT a governed refusal
+  ---
+  duration_ms: 0.4113
+  type: 'test'
+  ...
+# Subtest: R3m CONTRACT: a CONVERSATION carries the prior turn into the follow-up
+ok 19 - R3m CONTRACT: a CONVERSATION carries the prior turn into the follow-up
+  ---
+  duration_ms: 93.6488
+  type: 'test'
+  ...
+# Subtest: R3m CONTRACT: the v5 cases state their expectations and their checks DISCRIMINATE
+ok 20 - R3m CONTRACT: the v5 cases state their expectations and their checks DISCRIMINATE
+  ---
+  duration_ms: 15.2402
+  type: 'test'
+  ...
+# Subtest: an ordinary cold turn below the checkpoint does not pay for a count call
+ok 21 - an ordinary cold turn below the checkpoint does not pay for a count call
+  ---
+  duration_ms: 78.6562
+  type: 'test'
+  ...
+# Subtest: a cold checkpoint crossing uses the exact same-turn count instead of a false compaction and rot verdict
+ok 22 - a cold checkpoint crossing uses the exact same-turn count instead of a false compaction and rot verdict
+  ---
+  duration_ms: 32.3561
+  type: 'test'
+  ...
+# Subtest: warm model and home calibration never pays for another cold count
+ok 23 - warm model and home calibration never pays for another cold count
+  ---
+  duration_ms: 26.2515
+  type: 'test'
+  ...
+# Subtest: a refused count preserves the raw-estimate fallback and still runs the real turn
+ok 24 - a refused count preserves the raw-estimate fallback and still runs the real turn
+  ---
+  duration_ms: 26.3545
+  type: 'test'
+  ...
+# Subtest: a thinking-incomplete count still supplies usage and preserves the thinking flag for the real turn
+ok 25 - a thinking-incomplete count still supplies usage and preserves the thinking flag for the real turn
+  ---
+  duration_ms: 25.7538
+  type: 'test'
+  ...
+# Subtest: a cold count never becomes the stale estimate for a later tool round
+ok 26 - a cold count never becomes the stale estimate for a later tool round
+  ---
+  duration_ms: 30.2134
+  type: 'test'
+  ...
+# Subtest: an extreme same-turn ratio stays exact without becoming a portable calibration factor
+ok 27 - an extreme same-turn ratio stays exact without becoming a portable calibration factor
+  ---
+  duration_ms: 25.0133
+  type: 'test'
+  ...
+# Subtest: an empty assistant reply is a failure, not a completed answer
+ok 28 - an empty assistant reply is a failure, not a completed answer
+  ---
+  duration_ms: 69.4131
+  type: 'test'
+  ...
+# Subtest: a whitespace-only reply is a failure too
+ok 29 - a whitespace-only reply is a failure too
+  ---
+  duration_ms: 2.151
+  type: 'test'
+  ...
+# Subtest: the failure receipt still carries what the engine itself reported
+ok 30 - the failure receipt still carries what the engine itself reported
+  ---
+  duration_ms: 5.7673
+  type: 'test'
+  ...
+# Subtest: a real answer is unchanged
+ok 31 - a real answer is unchanged
+  ---
+  duration_ms: 2.205
+  type: 'test'
+  ...
+# Subtest: a response with no assistant content at all is still MALFORMED_RESPONSE
+ok 32 - a response with no assistant content at all is still MALFORMED_RESPONSE
+  ---
+  duration_ms: 2.0413
+  type: 'test'
+  ...
+# Subtest: a one-token thinking-incomplete response still returns the engine usage needed for a prompt count
+ok 33 - a one-token thinking-incomplete response still returns the engine usage needed for a prompt count
+  ---
+  duration_ms: 3.5403
+  type: 'test'
+  ...
+# Subtest: each durable chat turn has a unique identity for checkpoint synchronization
+ok 34 - each durable chat turn has a unique identity for checkpoint synchronization
+  ---
+  duration_ms: 27.2164
+  type: 'test'
+  ...
+# Subtest: manual Compact uses one lossless archive receipt and leaves the durable chat byte-identical
+ok 35 - manual Compact uses one lossless archive receipt and leaves the durable chat byte-identical
+  ---
+  duration_ms: 38.2373
+  type: 'test'
+  ...
+# Subtest: the exact resident request keeps the receipt and latest two rounds while reducing history bytes
+ok 36 - the exact resident request keeps the receipt and latest two rounds while reducing history bytes
+  ---
+  duration_ms: 86.8783
+  type: 'test'
+  ...
+# Subtest: the shipped 6144 default window preserves archive control and both recent rounds
+ok 37 - the shipped 6144 default window preserves archive control and both recent rounds
+  ---
+  duration_ms: 37.2933
+  type: 'test'
+  ...
+# Subtest: the current delivered prompt is not duplicated as earlier model history after Compact
+ok 38 - the current delivered prompt is not duplicated as earlier model history after Compact
+  ---
+  duration_ms: 77.7574
+  type: 'test'
+  ...
+# Subtest: new durable turns at the checkpoint timestamp append once by identity, not timestamp
+ok 39 - new durable turns at the checkpoint timestamp append once by identity, not timestamp
+  ---
+  duration_ms: 25.5593
+  type: 'test'
+  ...
+# Subtest: a second Compact with no new rounds leaves the resident projection and archive unchanged
+ok 40 - a second Compact with no new rounds leaves the resident projection and archive unchanged
+  ---
+  duration_ms: 29.5125
+  type: 'test'
+  ...
+# Subtest: a later Compact never overwrites an earlier conversation archive
+ok 41 - a later Compact never overwrites an earlier conversation archive
+  ---
+  duration_ms: 45.6529
+  type: 'test'
+  ...
+# Subtest: the compacted resident projection survives a fresh process with subsequent turns intact
+ok 42 - the compacted resident projection survives a fresh process with subsequent turns intact
+  ---
+  duration_ms: 547.5547
+  type: 'test'
+  ...
+# Subtest: restart rehydrates full-length retained rounds from the durable chat, not the truncated mirror
+ok 43 - restart rehydrates full-length retained rounds from the durable chat, not the truncated mirror
+  ---
+  duration_ms: 446.5496
+  type: 'test'
+  ...
+# Subtest: a prompt naming a legal capability still uses the compacted durable history
+ok 44 - a prompt naming a legal capability still uses the compacted durable history
+  ---
+  duration_ms: 124.8345
+  type: 'test'
+  ...
+# Subtest: an uncommitted inline tool payload becomes a protocol error, not a published answer
+ok 45 - an uncommitted inline tool payload becomes a protocol error, not a published answer
+  ---
+  duration_ms: 3.0429
+  type: 'test'
+  ...
+# Subtest: the compacted turn recovers through a standalone call and ends in clean prose
+ok 46 - the compacted turn recovers through a standalone call and ends in clean prose
+  ---
+  duration_ms: 35.1864
+  type: 'test'
+  ...
+# Subtest: an explicit refusal with an embedded tool payload never executes the capability
+ok 47 - an explicit refusal with an embedded tool payload never executes the capability
+  ---
+  duration_ms: 0.7251
+  type: 'test'
+  ...
+# Subtest: a tool call suggested to the operator never executes from inline prose
+ok 48 - a tool call suggested to the operator never executes from inline prose
+  ---
+  duration_ms: 0.9131
+  type: 'test'
+  ...
+# Subtest: two approved steps execute in order with real files, traces, and receipts
+ok 49 - two approved steps execute in order with real files, traces, and receipts
+  ---
+  duration_ms: 399.3806
+  type: 'test'
+  ...
+# Subtest: a failed step retries that step and never borrows later-step evidence
+ok 50 - a failed step retries that step and never borrows later-step evidence
+  ---
+  duration_ms: 367.9231
+  type: 'test'
+  ...
+# Subtest: an out-of-plan tool is refused before invocation
+ok 51 - an out-of-plan tool is refused before invocation
+  ---
+  duration_ms: 104.8748
+  type: 'test'
+  ...
+# Subtest: delegated early success advances to the next step instead of finishing the goal
+ok 52 - delegated early success advances to the next step instead of finishing the goal
+  ---
+  duration_ms: 7142.3694
+  type: 'test'
+  ...
+# Subtest: a revision created mid-run stops the next step before dispatch
+ok 53 - a revision created mid-run stops the next step before dispatch
+  ---
+  duration_ms: 637.5477
+  type: 'test'
+  ...
+# Subtest: the character estimate is what it says it is
+ok 54 - the character estimate is what it says it is
+  ---
+  duration_ms: 2.6154
+  type: 'test'
+  ...
+# Subtest: a measured pair calibrates the estimate and nothing else does
+ok 55 - a measured pair calibrates the estimate and nothing else does
+  ---
+  duration_ms: 0.6474
+  type: 'test'
+  ...
+# Subtest: the calibrated estimate says where its number came from
+ok 56 - the calibrated estimate says where its number came from
+  ---
+  duration_ms: 0.8803
+  type: 'test'
+  ...
+# Subtest: the same model is recognised whatever form the name takes
+ok 57 - the same model is recognised whatever form the name takes
+  ---
+  duration_ms: 0.6245
+  type: 'test'
+  ...
+# Subtest: the measured pair survives a round trip through the store
+ok 58 - the measured pair survives a round trip through the store
+  ---
+  duration_ms: 8.9832
+  type: 'test'
+  ...
+# Subtest: a cold conversation in the same model and home reuses the stored calibration
+ok 59 - a cold conversation in the same model and home reuses the stored calibration
+  ---
+  duration_ms: 579.0004
+  type: 'test'
+  ...
+1..59
+# tests 59
+# suites 0
+# pass 59
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10078.7142

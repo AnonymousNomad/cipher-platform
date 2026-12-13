@@ -1,0 +1,28 @@
+{
+  "schema": "cipher-phase04-cold-count-affected/1",
+  "at": "2026-12-13T13:40:08.147Z",
+  "result": {
+    "tests": 59,
+    "pass": 59,
+    "fail": 0,
+    "skipped": 0
+  },
+  "files": [
+    "tests/acceptance/task-completion.contract.test.mjs",
+    "tests/cold-prompt-count.test.mjs",
+    "tests/engine-empty-reply.test.mjs",
+    "tests/manual-compact-resident-context.test.mjs",
+    "tests/plan-execution.test.mjs",
+    "tests/prompt-estimate.test.mjs"
+  ],
+  "first_full_suite": {
+    "classification": "evidence/full-suite-classification-after-cold-count.json",
+    "delta": "evidence/full-suite-delta-after-cold-count.json",
+    "added_failures": 5,
+    "root_cause": "Existing scripted chat fixtures consumed their first real reply as the new bounded count response",
+    "production_gate_changed_to_accommodate_fixtures": false
+  },
+  "fixture_repairs": "Each affected stub returns a distinct maxTokens=1 usage result without consuming the real script",
+  "zero_delta_suite_before_shared_guard": "1,546 tests / 1,472 pass / 68 fail / 6 skipped",
+  "final_full_suite": "1,547 tests / 1,473 pass / 68 fail / 6 skipped; zero added, removed or cause-changed failures"
+}

@@ -1,0 +1,44 @@
+{
+  "schema": "cipher-phase04-cold-count-assessment/1",
+  "at": "2026-12-13T13:15:21.343Z",
+  "source_receipt": "evidence/phase-04-cold-count-live.json",
+  "checks": {
+    "first_count_matches_real_usage": true,
+    "first_estimate_is_exact": true,
+    "one_extra_completion_is_accounted": true,
+    "false_compaction_cleared": true,
+    "false_rot_cleared": true,
+    "no_trimming": true,
+    "warm_turn_has_no_count": true,
+    "warm_turn_uses_previous_calibration": true,
+    "raw_pair_persisted": true,
+    "both_replies_present": true,
+    "daemon_and_engine_stopped": true
+  },
+  "passed": true,
+  "measurements": {
+    "historical_case": "9000-character cold prompt",
+    "raw_estimate": 6082,
+    "exact_count": 3695,
+    "real_turn_prompt_tokens": 3695,
+    "calibration_factor": 0.608,
+    "cold_count_latency_ms": 19373,
+    "first_turn_total_ms_observed_from_mark": "17.8 tok/s · 3695→38 tok · ttft 19.39s · turn 40.5s",
+    "warm_raw_estimate": 3936,
+    "warm_calibrated_estimate": 2393,
+    "warm_actual_prompt_tokens": 2526,
+    "persisted_pair": {
+      "schema": "cipher-prompt-estimate/1",
+      "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "estimate": 3936,
+      "actual": 2526,
+      "at": "2026-12-13T13:03:44.723Z"
+    }
+  },
+  "scope": {
+    "answer_semantic_quality": "NOT_EVALUATED_IN_THIS_INCREMENT",
+    "over_context_behavior": "A separate 70,000-character count refused CONTEXT_EXCEEDED; fallback remains required",
+    "full_suite": "1,547 tests / 1,473 pass / 68 fail / 6 skipped; zero failure-set delta against the 1,539-test baseline",
+    "product_commit": "NOT_AUTHORIZED_AND_NOT_MADE"
+  }
+}

@@ -1396,6 +1396,20 @@ cause-changed failures against the 1,532-test baseline.
 no-network claim is made. This is a real local turn with fixture review, not a hosted-cloud proof. Evidence:
 evidence/phase-04-delegation.md, phase-04-delegation-live.json and full-suite-delta-after-delegation.json.
 
+## D89 — checkpoint-gated exact cold prompt counting (LIVE-VERIFIED)
+
+**What was decided.** A cold model/home pays for at most one bounded `maxTokens: 1` count call per operator turn, and only when its raw estimate crosses the compaction checkpoint. Ordinary cold turns and warm calibrated turns do not pay for a count. A successful count is exact only for the model-call step that measured it; later tool rounds use their own calibrated estimate. Compaction or trimming after the count uses the raw/token ratio. Refusal preserves the original estimate and fitting path. The engine client preserves usage on `THINKING_INCOMPLETE`, and the receipt accounts for the extra completion separately.
+
+The calibration store now writes raw characters versus the engine actual, never exact-versus-exact or calibrated-versus-actual. This prevents a false factor near 1 on the next turn. The shared `calibrationFactor` guard also rejects extreme extrapolation ratios; an unchanged prompt still uses its exact count while the portable factor is null.
+
+**The evidence that forced it.** Zero-completion was refused with `INVALID_MAX_TOKENS`. Two simple one-token calls returned 16 prompt tokens and one completion each. Exact-resident-body controls matched in two runs: 2,045/2,045 and 2,044/2,044 non-thinking, 2,197/2,197 and 2,196/2,196 thinking. Count latency was 9.585–10.507 seconds. A 40,000-character input initially mislabeled over-context actually measured 6,555 tokens; the corrected 70,000-character control returned HTTP 400 `CONTEXT_EXCEEDED` in 188 ms with no usage, so fallback is mandatory.
+
+The production historical 9,000-character case then measured raw 6,082 against exact/real 3,695, factor 0.608, with compaction false, rot false and zero trimming. The cold count took 19,373 ms. The warm turn made no count call: raw 3,936, calibrated 2,393, actual 2,526, and the persisted pair was raw 3,936 / actual 2,526. The live assessment passes 11/11; focused contracts pass 19/19 and the affected set passes 59/59.
+
+The first full suite found five added failures in three scripted-fixture files: each consumed its first real reply as the new count response. The fixtures were corrected to return a distinct one-token usage result without consuming the real script; the production gate was not changed. The completed final suite is **1,547 tests / 1,473 pass / 68 fail / 6 skipped**, with ZERO added, removed or cause-changed failures against the 1,539-test delegation baseline. Final owned-process and listener inventories are empty.
+
+**What this decision does not claim.** The count route is not universal: over-window input can refuse before usage exists. Extra generation is receipted and is not answer text. Semantic Compact remains unaccepted and current compaction reduction remains unverified. No hosted-cloud turn, human wake, visual re-acceptance or product commit is claimed. Evidence: evidence/phase-04-cold-count.md, phase-04-cold-count-live.json, phase-04-cold-count-assessment.json and full-suite-delta-after-cold-count-v3.json.
+
 
 
 

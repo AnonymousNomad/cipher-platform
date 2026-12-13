@@ -139,6 +139,7 @@ format, which stays an open decision.**
   1,532/1,458/68/6, zero failure-set delta), but current reduction and semantic summarization are NOT VERIFIED;
   Side Chat and Fork persist (D85);
 - the fixture reviewer is chosen and verified (D88); the hosted reviewer has not run;
+- D89 gates exact cold prompt counting to a cold model/home that crosses the compaction checkpoint: the historical raw 6,082 estimate became exact/real 3,695, with compaction and rot both false. Warm turns do not count; over-window refusals keep the estimator/fitting fallback. Focused 19/19, affected 59/59, final suite 1,547/1,473/68/6 with zero failure-set delta;
 - the full suite's failures are now classified, 71 of 71: two classes were real defects and both are fixed, and the two UI honesty tests fail on their own preconditions while the shipped client is clean (evidence/phase-04-suite-classification.md);
 - prefix reuse at depth is not established.
 

@@ -1,0 +1,195 @@
+{
+  "schema": "cipher-phase04-production-count-live/1",
+  "at": "2026-12-13T04:53:00.331Z",
+  "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-production-count-n1t1BB",
+  "daemon_port": 8771,
+  "engine_port": 8791,
+  "scope": {
+    "production_source_changed": false,
+    "transcript_text_recorded": false,
+    "authorization_values_recorded": false,
+    "extra_generation": "one max_tokens=1 call before each intercepted real model call; not shown to the operator",
+    "exactness_claim": "VERIFIED_FOR_THE_MEASURED_RESIDENT_CALLS_ONLY",
+    "cold_prefit_solution": "COUNT_AVAILABLE_FOR_THE_MEASURED_OVER_CONTEXT_INPUT; PRE-FIT INTEGRATION STILL NOT IMPLEMENTED"
+  },
+  "steps": {
+    "preflight": {
+      "daemon_port_open": false,
+      "engine_port_open": false
+    },
+    "engine": {
+      "phase": "READY",
+      "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "thinking_capability": true
+    },
+    "engine_ready": true,
+    "engine_wait_ms": 58927,
+    "cold_calibration_file_present": false,
+    "thinking_off_status": 200,
+    "cold_turn": {
+      "api_status": 200,
+      "reply_present": true,
+      "failure_kind": null,
+      "model_call_count": 1,
+      "interceptor_event_count": 1,
+      "comparisons": [
+        {
+          "index": 0,
+          "count_status": 200,
+          "count_prompt_tokens": 2045,
+          "count_completion_tokens": 1,
+          "count_latency_ms": 9585,
+          "count_finish_reason": "length",
+          "count_content_chars": 3,
+          "count_reasoning_chars": null,
+          "real_engine_status": 200,
+          "actual_prompt_tokens": 2045,
+          "exact_match": true,
+          "thinking": false,
+          "message_count": 2,
+          "prompt_sha256_present": true
+        }
+      ],
+      "exact_match": true
+    },
+    "cold_window": {
+      "maximum_tokens": 8192,
+      "default_tokens": 6144,
+      "rot_threshold_tokens": 4915,
+      "output_reserve_tokens": 1536,
+      "usable_tokens": 4608,
+      "checkpoint_at_tokens": 4377,
+      "estimated_prompt_tokens": 3100,
+      "prompt_estimate": {
+        "raw": 3100,
+        "tokens": 3100,
+        "factor": null,
+        "source": "character estimate; no measured turn yet"
+      },
+      "compaction_ran": false,
+      "compaction_archived": 0,
+      "rot_reached": false,
+      "trimmed_items": 0,
+      "trimmed_kinds": []
+    },
+    "thinking_on": {
+      "status": 200,
+      "enabled": true,
+      "available": true
+    },
+    "thinking_turn": {
+      "api_status": 200,
+      "reply_present": true,
+      "failure_kind": null,
+      "model_call_count": 1,
+      "interceptor_event_count": 1,
+      "comparisons": [
+        {
+          "index": 0,
+          "count_status": 200,
+          "count_prompt_tokens": 2197,
+          "count_completion_tokens": 1,
+          "count_latency_ms": 10507,
+          "count_finish_reason": "length",
+          "count_content_chars": 10,
+          "count_reasoning_chars": null,
+          "real_engine_status": 200,
+          "actual_prompt_tokens": 2197,
+          "exact_match": true,
+          "thinking": true,
+          "message_count": 4,
+          "prompt_sha256_present": true
+        }
+      ],
+      "exact_match": true
+    },
+    "over_context_count": {
+      "content_chars": 40000,
+      "status": 200,
+      "latency_ms": 40681,
+      "error_code": null,
+      "prompt_tokens": 6555,
+      "completion_tokens": 1,
+      "exact_count_available": true
+    },
+    "daemon_exit_observed": 0
+  },
+  "passed": true,
+  "interceptor_events": [
+    {
+      "schema": "cipher-phase04-one-token-interceptor/1",
+      "at": "2026-12-13T04:54:03.178Z",
+      "pid": 5260,
+      "message_count": 2,
+      "message_roles": [
+        "system",
+        "user"
+      ],
+      "message_content_chars": [
+        9218,
+        55
+      ],
+      "thinking": false,
+      "prompt_sha256": "1158feeeda99ee43cbe0a2990e50bf88a0e231357669576a2ad3ec3cfcb6215e",
+      "extra_generation": {
+        "max_tokens": 1,
+        "stream": false,
+        "shown_to_operator": false
+      },
+      "count": {
+        "status": 200,
+        "prompt_tokens": 2045,
+        "completion_tokens": 1,
+        "error_code": null,
+        "latency_ms": 9585,
+        "finish_reason": "length",
+        "content_chars": 3,
+        "reasoning_chars": null
+      },
+      "real_status": 200
+    },
+    {
+      "schema": "cipher-phase04-one-token-interceptor/1",
+      "at": "2026-12-13T04:54:22.648Z",
+      "pid": 5260,
+      "message_count": 4,
+      "message_roles": [
+        "system",
+        "user",
+        "assistant",
+        "user"
+      ],
+      "message_content_chars": [
+        9772,
+        55,
+        34,
+        61
+      ],
+      "thinking": true,
+      "prompt_sha256": "20ebfc99c518af91a83555f681ee964d7bbd286d3ab8a849e3b227123c148c76",
+      "extra_generation": {
+        "max_tokens": 1,
+        "stream": false,
+        "shown_to_operator": false
+      },
+      "count": {
+        "status": 200,
+        "prompt_tokens": 2197,
+        "completion_tokens": 1,
+        "error_code": null,
+        "latency_ms": 10507,
+        "finish_reason": "length",
+        "content_chars": 10,
+        "reasoning_chars": null
+      },
+      "real_status": 200
+    }
+  ],
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
+  },
+  "finished_at": "2026-12-13T04:55:36.388Z"
+}

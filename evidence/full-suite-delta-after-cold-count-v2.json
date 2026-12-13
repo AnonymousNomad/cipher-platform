@@ -1,0 +1,30 @@
+{
+  "schema": "cipher-full-suite-failure-set-delta/1",
+  "baseline": {
+    "file": "E:\\cipher-platform\\evidence\\full-suite-classification-after-delegation.json",
+    "summary": {
+      "tests": 1539,
+      "pass": 1465,
+      "fail": 68,
+      "skipped": 6,
+      "todo": 0,
+      "duration_ms": 385186.7615
+    }
+  },
+  "current": {
+    "file": "E:\\cipher-platform\\evidence\\full-suite-classification-after-cold-count-v2.json",
+    "summary": {
+      "tests": 1546,
+      "pass": 1472,
+      "fail": 68,
+      "skipped": 6,
+      "todo": 0,
+      "duration_ms": 491081.3584
+    }
+  },
+  "added_failures": [],
+  "removed_failures": [],
+  "cause_changed": [],
+  "by_file_delta": [],
+  "no_failure_set_delta": true
+}
