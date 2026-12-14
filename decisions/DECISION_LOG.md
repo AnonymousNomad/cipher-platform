@@ -1446,6 +1446,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** The copied dossier verify-promotion succeeds with 5 source refs / 0 archive refs, so self-contained evidence is NOT PROVEN. Model/runtime/dossier-binary artifacts are external to the tree; this is not a packaged-installer proof. The screenshot was agent-inspected, not newly owner-accepted. No product source or full-suite result changed, and no live cloud, hosted review, human wake or adaptive-egress closure is claimed. Evidence: evidence/phase-10-installed-artifact-20261214.md and phase-10-installed-assessment-20261214.json.
 
+## D94 — immutable Security evidence restored and the master gates reassessed (VERIFIED)
+
+**What was decided.** Restore D80's original Security run and bounded analysis under Security-specific filenames rather than leave its wrapper pointing at the later adaptive receipts. Update only the wrapper pointers and authoritative current-receipt reference; do not rewrite the adaptive evidence or rerun the privileged measurement.
+
+**The evidence that forced it.** Planning commit 70306f3 contains the original pair. The restored run and analysis match Git blobs 96b144fe236f917d61e024dcc65237739dae4d8b and ab0a2844bd6bd76da59f8399f4a19c6da0957303 exactly. The large analysis first failed the blob comparison through text output and was restored through raw Git output instead. The wrapper now names both immutable files. The evidence contract fails red before restoration and passes 1/1 after it: security_audit_requested true, 637 events read, 58 relevant, named TCP/UDP controls, zero external tree attempts, 3/3 KWS coverage and No Auditing restored. The adaptive pair retains its different ETL and unresolved route.
+
+**What this decision does not claim.** No new audit-policy change, network trace, engine or microphone run occurred. TCP/UDP evidence remains bounded to the Security file-seam run; other protocols and adaptive-run egress remain NOT VERIFIED. The master-gate matrix records live cloud, LIVE-card/mode acceptance and human wake as open; it is not goal completion. Evidence: evidence/phase-09-security-evidence-restoration-20261214.md and phase-10-master-gate-reassessment-20261214.md.
+
 
 
 

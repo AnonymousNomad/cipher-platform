@@ -638,7 +638,7 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   fixed and validated against retained events (4 curl records). The renewed approved run then passed:
   637 Security events read, 58 relevant, named TCP and UDP controls detected, ZERO external TCP/UDP
   attempts in the tree, 3/3 KWS live coverage, and No Auditing independently restored. **TCP/UDP NO-CALL
-  is VERIFIED; other protocols are NOT VERIFIED.** Current receipt: `phase-09-wake-listener-wake-egress.json`.
+  is VERIFIED; other protocols are NOT VERIFIED.** Current receipt: `phase-09-requester-audit-egress.json` (immutable Security-specific restoration, D94).
 - **The loop must yield to the event loop.** It once awaited resolved promises only, and starved every timer
   in the daemon — which would have hung the daemon's own HTTP server.
 - **Near silence is not speech.** MEASURED: three seconds of silence transcribes as the confident word “you”
@@ -761,4 +761,10 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - D93 supersedes D90's remaining model-turn gap for the named artifact. Current tree: **881 files / 18,892,805 bytes**, SHA-256 `37990e945b50e454082380a3bddee48bb42df9d9b129182049194f3485f7cb75`. Clean install **6/6**; source and installed copy still match after the run.
 - A real browser/model turn ran from the installed copy, not `E:\pc-manager`. `/api/chat` 200 answered “The capital of Portugal is Lisbon.” One exchange survived reload and daemon restart. Evidence is **MEASURED / matches_serving_model: true** for the accepted revision; assessment **20/20**. Usage **2,047 → 7**, TTFT **9,456.0767 ms**, one completed model call, zero dropped events.
 - Engine hold 200, owned Edge 0, ports closed and engine gone. The screenshot was agent-inspected, not newly owner-accepted. Copied dossier verification resolves but has **5 source refs / 0 archive refs**, so a self-contained evidence bundle is NOT PROVEN. External model/runtime artifacts and packaged-installer shape remain outside this claim. Evidence: `evidence/phase-10-installed-artifact-20261214.md`.
+
+## Security evidence provenance restored — D94 (2026-12-14)
+
+- D80's original Security run and bounded analysis are restored under `phase-09-requester-audit-wake.json` and `phase-09-requester-audit-egress.json`; both match their Git blobs from `70306f3` exactly. The wrapper now points to those immutable files. The later adaptive receipts are unchanged.
+- Security evidence contract **1/1**: 637 events read, 58 relevant, TCP/UDP controls detected, zero external tree attempts, 3/3 KWS coverage, No Auditing restored. Other protocols and the adaptive run remain NOT VERIFIED; no new audit, engine, microphone or trace ran.
+- Whole-goal reassessment: `evidence/phase-10-master-gate-reassessment-20261214.md`. Live cloud, LIVE-card/mode owner decisions, human wake and adaptive/all-protocol coverage remain open. Evidence: `evidence/phase-09-security-evidence-restoration-20261214.md`.
 

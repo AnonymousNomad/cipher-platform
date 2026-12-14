@@ -12,7 +12,8 @@
                   },
     "run_exit":  0,
     "run_output_superseded_by":  {
-      "receipt":  "phase-09-wake-listener-wake-egress.json",
+      "receipt":  "phase-09-requester-audit-egress.json",
+      "run_record":  "phase-09-requester-audit-wake.json",
       "reanalysed_at":  "2026-12-12T02:44:53.7454455Z",
       "current_verdict":  "ZERO_EXTERNAL_TCP_OR_UDP_CONNECTION_ATTEMPTS_OBSERVED_IN_DAEMON_TREE (Security 5156/5157 requester events, with named TCP and UDP controls detected; socket sampler live child coverage also passed; other protocols NOT VERIFIED)",
       "note":  "run_output_tail is preserved as the original unbounded pre-narrowing output. The current receipt is authoritative and is bounded to TCP/UDP."
