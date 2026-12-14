@@ -768,3 +768,9 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - Security evidence contract **1/1**: 637 events read, 58 relevant, TCP/UDP controls detected, zero external tree attempts, 3/3 KWS coverage, No Auditing restored. Other protocols and the adaptive run remain NOT VERIFIED; no new audit, engine, microphone or trace ran.
 - Whole-goal reassessment: `evidence/phase-10-master-gate-reassessment-20261214.md`. Live cloud, LIVE-card/mode owner decisions, human wake and adaptive/all-protocol coverage remain open. Evidence: `evidence/phase-09-security-evidence-restoration-20261214.md`.
 
+## Engine Pulse TPS projection — D95 verified 2026-12-14
+
+- Root cause: `/api/turn` publishes `tps` / `tps_source`; the client read internal-only `engine_tps`. One binding now reads `turn.tps`. Regression red actual NOT MEASURED, then focused **6/6** and related **37/37**.
+- Real source browser shows **7.6 tok/s**, measured serving evidence and clean persistence. Full suite **1,549 / 1,475 / 68 known fail / 6 skipped**, zero failure-set delta against 1,548. Product files remain uncommitted pending explicit approval.
+- Post-change artifact **881 files / 18,893,309 bytes**, SHA-256 `ef4950151c7a1ff06bdcd449392336a4a7725b3827f7dfdacd54fa302af081ff`: clean install **6/6**, installed real turn **7.5 tok/s**, assessment **20/20**. Generic assessment scope claims are now NOT_EVALUATED where the instrument cannot judge; instrument contracts **2/2**. Evidence: `evidence/phase-07-tps-projection.md`.
+

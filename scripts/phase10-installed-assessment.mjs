@@ -79,12 +79,11 @@ const record = {
   passed,
   scope: {
     model_turn_from_installed_artifact: passed ? 'VERIFIED for this exact tree hash and external model/runtime artifacts' : 'NOT PROVEN',
-    visual_review: 'Agent inspected the 1440x900 capture: expected exchange, READY/IDLE engine and no visible error. Owner visual acceptance NOT GIVEN.',
-    evidence_self_containment: 'NOT PROVEN: verify-promotion reports 5 source refs and 0 archive refs.',
+    visual_review: 'NOT_EVALUATED by this script. Inspect the named PNG separately; owner visual acceptance is not inferred.',
+    evidence_self_containment: 'NOT PROVEN: verify-promotion reports ' + sourceRefs + ' source refs and ' + archiveRefs + ' archive refs.',
     shipping_format: 'A hash-keyed directory tree, not a packaged installer.',
-    product_source_changed_in_this_lane: false,
-    full_suite: 'Not rerun: this lane changes planning instrumentation only. D91 baseline remains 1,548 / 1,474 / 68 known fail / 6 skipped.',
-    live_cloud_human_wake_and_adaptive_egress: 'NOT VERIFIED in this lane',
+    full_suite: 'NOT_EVALUATED by this script. See the lane full-suite classification.',
+    live_cloud_human_wake_and_adaptive_egress: 'NOT_EVALUATED by this script.',
   },
 };
 fs.writeFileSync(outFile, JSON.stringify(record, null, 2) + '\n', 'utf8');

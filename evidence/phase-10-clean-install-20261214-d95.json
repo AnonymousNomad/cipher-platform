@@ -1,0 +1,72 @@
+{
+  "schema": "cipher-phase10-clean-install/1",
+  "at": "2026-12-14T04:18:44.872Z",
+  "artifact_tree_sha256": "ef4950151c7a1ff06bdcd449392336a4a7725b3827f7dfdacd54fa302af081ff",
+  "manifest_file": "E:\\cipher-platform\\evidence\\phase-10-artifact-manifest-20261214-d95.json",
+  "source": "E:\\pc-manager",
+  "checks": [
+    {
+      "name": "source matches the manifest hash",
+      "ok": true,
+      "detail": {
+        "manifest": "ef4950151c7a1ff06bdcd449392336a4a7725b3827f7dfdacd54fa302af081ff",
+        "now": "ef4950151c7a1ff06bdcd449392336a4a7725b3827f7dfdacd54fa302af081ff",
+        "file_count": 881
+      }
+    },
+    {
+      "name": "the installed copy is the artifact",
+      "ok": true,
+      "detail": {
+        "install_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-install-x78mwY",
+        "tree_sha256": "ef4950151c7a1ff06bdcd449392336a4a7725b3827f7dfdacd54fa302af081ff",
+        "file_count": 881,
+        "bytes": 18893309
+      }
+    },
+    {
+      "name": "the installed daemon answers /health",
+      "ok": true,
+      "detail": {
+        "waited_ms": 2936
+      }
+    },
+    {
+      "name": "the install writes its own operator token into the temporary home",
+      "ok": true,
+      "detail": {
+        "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-bY2fnG"
+      }
+    },
+    {
+      "name": "the install serves the senses route",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "the install serves the LIVE status and reports the runtime honestly",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "on": false,
+        "qualified": true,
+        "missing": []
+      }
+    }
+  ],
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false
+  },
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (a351c42a-1a8c-48d3-9821-6feeebe0b38b)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-bY2fnG\n  url      : http://127.0.0.1:8762/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (185 ready)\n",
+  "ok": true,
+  "not_proven": [
+    "a model turn: the models are separate artifacts and are not part of this tree",
+    "the shipping format: this gate verifies a hash-keyed tree, and a package can wrap it",
+    "the operator home: nothing here touched it, by construction"
+  ],
+  "finished_at": "2026-12-14T04:19:44.708Z"
+}

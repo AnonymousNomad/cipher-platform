@@ -1454,6 +1454,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** No new audit-policy change, network trace, engine or microphone run occurred. TCP/UDP evidence remains bounded to the Security file-seam run; other protocols and adaptive-run egress remain NOT VERIFIED. The master-gate matrix records live cloud, LIVE-card/mode acceptance and human wake as open; it is not goal completion. Evidence: evidence/phase-09-security-evidence-restoration-20261214.md and phase-10-master-gate-reassessment-20261214.md.
 
+## D95 — Engine Pulse reads the published closed-turn TPS (LIVE-VERIFIED)
+
+**What was decided.** Fix the client binding, not the measurement: /api/turn publishes tps and tps_source, while command-centre.js read the internal-only engine_tps name. The pulse now reads turn.tps. No fallback estimate or new product concept was introduced.
+
+**The evidence that forced it.** The D93 installed screenshot showed NOT MEASURED while its route held 7.3 tok/s. A real shipped-module regression failed red with NOT MEASURED against expected 7.3 and passed after the one-field fix; related contracts pass 37/37. A real source browser turn visibly renders 7.6 with tps_source engine and preserves one exchange across restart. The full suite is 1,549 / 1,475 / 68 known fail / 6 skipped with zero failure-set delta against 1,548. Because the product tree changed, a new 881-file / 18,893,309-byte artifact was hashed as ef4950151c7a1ff06bdcd449392336a4a7725b3827f7dfdacd54fa302af081ff and revalidated: clean install 6/6, installed real turn visibly 7.5, assessment 20/20. The generic assessment no longer emits lane-specific visual/full-suite claims; its two instrument contracts pass.
+
+**What this decision does not claim.** The two product files remain uncommitted pending explicit owner approval. Agent image inspection is not new owner visual acceptance. External artifacts, source-linked dossier evidence, packaged installation, live cloud, human wake and adaptive/all-protocol egress remain outside the claim. No Auditing stayed unchanged and final owned-process/listener counts are zero. Evidence: evidence/phase-07-tps-projection.md and full-suite-delta-after-tps-projection.json.
+
 
 
 
