@@ -1490,6 +1490,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** This is not an open-source licence, CI, packaged installer, storage reclamation or goal completion. Monday evaluation: supervised local use on this laptop is useful now; the named tree clean-installs and completes a measured real model turn. A general installer/public release remains blocked by external dependency/evidence portability, licence/provenance, LIVE-card/mode acceptance, human wake, adaptive/all-protocol egress, live cloud, compaction, sandbox containment and 68 known failures. C: candidates remain untouched. Evidence: evidence/github-publication-verified-20261214.md and evidence/phase-10-monday-evaluation-20261214.md.
 
+## D100 — model qualification remains a lineup, not one resident (OWNER CORRECTION)
+
+**What was decided.** Nomad explicitly warned that the models he wanted qualified are a list, not just one. The current resident install manifest is bounded to one resident configuration and must never be presented as the whole model programme. A durable inventory now separates current roster certification, owner-approved candidates, proposed candidates and unresolved research.
+
+**The evidence that forced it.** The live certification roster names three tiers: cipher E4B, cipher-forge Qwen3.5-4B and cipher-omni LFM3-Omni-2B, each with a 4/4 battery. D91 accepts measured serving only for E4B and explicitly has zero role qualifications. The 2026-12-07 session separately approves DeepSeek-Coder-V2-Lite, the ambiguous “the G” (gpt-oss / Gemma unresolved), and Gemma4-12B HauhauCS uncensored. Slot A/C, LFM2.5-8B-A1B, Google QAT and vision/audio candidates were not owner-approved. North Mini Code, GLM, MiniMax, newer DeepSeek, conditional Qwen and the wide re-sweep remain open.
+
+**What this decision does not claim.** No additional model is qualified, downloaded, served, role-promoted or licence-cleared by this record. No engine test or architecture change was started. The resident install manifest has 19 validated dependencies and passing focused contracts, but no orchestrated install run has been claimed. Evidence: evidence/model-qualification-inventory-20261214.md.
+
 
 
 

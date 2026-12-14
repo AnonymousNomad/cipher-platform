@@ -786,3 +786,9 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - Monday verdict: **local operator preview usable now; general public installer NOT READY**. D95 tree proves clean install 6/6, installed real turn 20/20 and measured serving, but external dependencies, evidence portability, licence/provenance, LIVE-card/mode acceptance, human wake, adaptive/all-protocol egress, live cloud, current compaction reduction, sandbox containment and 68 known failures remain explicit gates.
 - Evidence: `evidence/github-publication-verified-20261214.md` and `evidence/phase-10-monday-evaluation-20261214.md`. C: candidates remain untouched; no goal completion is claimed.
 
+## Model lineup is not one resident — D100 (2026-12-14)
+
+- Nomad corrected the install lane: the model programme is a LINEUP, not only the current Gemma E4B. Current certification roster has THREE tiers: `cipher` E4B, `cipher-forge` Qwen3.5-4B and `cipher-omni` LFM3-Omni-2B, each with a 4/4 certification battery. D91 measured-serving acceptance covers only E4B and carries role_qualification_count 0; these evidence classes must not be conflated.
+- Owner-approved 2026-12-07 directives remain: DeepSeek-Coder-V2-Lite, the ambiguous “the G” (gpt-oss / Gemma unresolved), and Gemma4-12B HauhauCS uncensored. Proposed-not-approved Slot A/C, LFM2.5-8B-A1B, Google QAT 12B and vision/audio candidates are not silently promoted. North Mini Code, GLM, MiniMax variants, newer DeepSeek, conditional Qwen and the wide re-sweep remain open.
+- Inventory: `evidence/model-qualification-inventory-20261214.md`. Current resident install manifest validates 19 dependencies and contracts 2/2 + 2/2, but no orchestrated install run is claimed and it is NOT the whole model programme. No new download, engine test or architecture change was started.
+
