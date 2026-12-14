@@ -1498,6 +1498,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** No additional model is qualified, downloaded, served, role-promoted or licence-cleared by this record. No engine test or architecture change was started. The resident install manifest has 19 validated dependencies and passing focused contracts, but no orchestrated install run has been claimed. Evidence: evidence/model-qualification-inventory-20261214.md.
 
+## D101 — full audit replaces the incomplete Monday evaluation (AUDIT / IMPLEMENTATION PAUSED)
+
+**What was decided.** Stop implementation and reconcile the entire goal, all phase evidence, the complete canonical model registry, repository state, remaining measurements and owner decisions before asking Nomad for permission to continue. The earlier Monday evaluation and first D100 inventory are marked superseded entry points, not deleted.
+
+**The evidence that forced it.** Nomad identified the model-lineup omission directly. Fresh registry enumeration found 37 entries: 7 present size-match, 2 mismatch, 20 missing and 8 unnamed/research/hosted. cipher-forge is historically certified but absent. HauhauCS is marked TRUNCATED_NEVER_USE despite the later 7,381,381,760-byte completion record. lfm25-recovery also mismatches. The audit additionally records the second transport, missing probe batteries, archiving, identity receipt, skill authoring, D2/D3, Overseer, Rewind/approval/private-reasoning, sandbox, LIVE, cloud, install-evidence, machine-measurement, licence and known-failure gates. Current install WIP and engine dirty work are preserved without reset.
+
+**What this decision does not claim.** No model was loaded, downloaded, swapped or promoted; no engine test, implementation or release was authorized by the audit. The independent verifier review is pending and implementation remains stopped. Evidence: evidence/FULL_PROJECT_AUDIT_20261214.md and evidence/model-registry-audit-20261214.json.
+
 
 
 

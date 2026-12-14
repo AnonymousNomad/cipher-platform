@@ -1,6 +1,6 @@
 # Model qualification inventory — not one resident
 
-Date: 2026-12-14. Status: **RECONCILED / QUALIFICATION WORK REMAINS.**
+Date: 2026-12-14. Status: **FIRST CORRECTION / QUALIFICATION WORK REMAINS. See `FULL_PROJECT_AUDIT_20261214.md` for the complete 37-entry registry reconciliation that supersedes the narrower inventory below.**
 
 ## Why this record exists
 

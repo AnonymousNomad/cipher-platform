@@ -1,6 +1,6 @@
 # Cipher Platform — Monday morning evaluation
 
-Date: 2026-12-14. Status: **LOCAL OPERATOR PREVIEW USABLE NOW / GENERAL INSTALLER NOT READY.**
+Date: 2026-12-14. Status: **SUPERSEDED AS INCOMPLETE by `FULL_PROJECT_AUDIT_20261214.md`. The local-preview/install distinctions below remain useful, but this is not the complete audit Nomad required.**
 
 ## Executive verdict
 

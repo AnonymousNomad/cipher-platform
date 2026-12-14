@@ -792,3 +792,10 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - Owner-approved 2026-12-07 directives remain: DeepSeek-Coder-V2-Lite, the ambiguous “the G” (gpt-oss / Gemma unresolved), and Gemma4-12B HauhauCS uncensored. Proposed-not-approved Slot A/C, LFM2.5-8B-A1B, Google QAT 12B and vision/audio candidates are not silently promoted. North Mini Code, GLM, MiniMax variants, newer DeepSeek, conditional Qwen and the wide re-sweep remain open.
 - Inventory: `evidence/model-qualification-inventory-20261214.md`. Current resident install manifest validates 19 dependencies and contracts 2/2 + 2/2, but no orchestrated install run is claimed and it is NOT the whole model programme. No new download, engine test or architecture change was started.
 
+## Full top-to-bottom audit — D101 (2026-12-14)
+
+- Nomad rejected the initial Monday audit as incomplete and stopped implementation. Corrected audit: `evidence/FULL_PROJECT_AUDIT_20261214.md`; earlier Monday evaluation and the first D100 inventory are marked superseded entry points.
+- Canonical registry enumeration: **37 entries — 7 present size-match, 2 size-mismatch, 20 missing, 8 unnamed/research/hosted**. `cipher-forge` is historically certified but absent; HauhauCS remains marked TRUNCATED_NEVER_USE despite later 7,381,381,760-byte completion evidence; lfm25-recovery also mismatches. Do not load or silently rewrite these records.
+- Remaining explicit gates include actual role/probe batteries and CPU-pin removal, second approval transport, real >256 KiB archiving, identity-writer receipt, skill authoring, D2/D3 delegation, Overseer, Rewind/cumulative approval proof, private-reasoning disclosure, sandbox inheritance, human wake, adaptive/all-protocol egress, live cloud, self-contained install evidence, i-quant/prefix-reuse/workstation-RAM/CUDA-cuDNN measurements, licence/provenance and the 68 known failures. WIP is preserved; no orchestrated install run is claimed.
+- Independent verifier review is required before Nomad is asked for permission to continue. Evidence: `evidence/model-registry-audit-20261214.json` and `evidence/FULL_PROJECT_AUDIT_20261214.md`.
+
