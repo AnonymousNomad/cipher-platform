@@ -1482,6 +1482,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** No branch was uploaded and no push success, CI, storage reclamation, public licence or goal completion is claimed. C: candidates remain untouched, and no product/test evidence changed. Evidence: evidence/github-publication-auth-20261214.md.
 
+## D99 — clean public backup verified and Monday readiness assessed (VERIFIED / PREVIEW)
+
+**What was decided.** Use the existing GitHub SSH credential for the exact permitted pushes after CLI/GCM authentication failed. Publish only the clean product snapshot as main and planning history as planning. Record the Monday readiness verdict without turning source backup into a release claim.
+
+**The evidence that forced it.** SSH authenticated as AnonymousNomad. Product push created main at 54ccc2042246d9a87c157b6ca1138d334c873c50, exactly the one-commit clean snapshot. Planning push created planning at 5fd164171578986f3206d4beca6efcedee2459e1, exactly the then-current planning master. App and ls-remote readback match both refs, list only main/planning, report public visibility and show zero tags. Product remains clean at c79b5f1; no product/test content changed during publication.
+
+**What this decision does not claim.** This is not an open-source licence, CI, packaged installer, storage reclamation or goal completion. Monday evaluation: supervised local use on this laptop is useful now; the named tree clean-installs and completes a measured real model turn. A general installer/public release remains blocked by external dependency/evidence portability, licence/provenance, LIVE-card/mode acceptance, human wake, adaptive/all-protocol egress, live cloud, compaction, sandbox containment and 68 known failures. C: candidates remain untouched. Evidence: evidence/github-publication-verified-20261214.md and evidence/phase-10-monday-evaluation-20261214.md.
+
 
 
 

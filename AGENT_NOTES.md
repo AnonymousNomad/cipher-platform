@@ -780,3 +780,9 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - Target is one public `cipher-platform` repo with `main` = current product snapshot and `planning` = planning history. No open-source licence is selected. No models, runtime binaries, operator-home state or MiniMax config are included. Secret values were never emitted; no current file exceeds 50 MB. D98 records public repo creation; push awaits interactive GitHub authentication.
 - Covert Coder is the NEXT companion IDE project after Cipher Platform; it and Cipher program research remain untouched. C: cleanup candidates measured at **86 directories / 1,812,134,612 bytes**, untouched. Evidence: `evidence/github-publication-preflight-20261214.md`.
 
+## Public backup and Monday readiness evaluation — D99 (2026-12-14)
+
+- SSH authentication succeeded as `AnonymousNomad`. Public repo: https://github.com/AnonymousNomad/cipher-platform. Verified `main` = clean one-commit `54ccc2042246d9a87c157b6ca1138d334c873c50`; `planning` initially = `5fd164171578986f3206d4beca6efcedee2459e1`, then carries D99. Only those two branches are present; zero tags. Product remains clean at `c79b5f1`; legacy branches/tags stay local.
+- Monday verdict: **local operator preview usable now; general public installer NOT READY**. D95 tree proves clean install 6/6, installed real turn 20/20 and measured serving, but external dependencies, evidence portability, licence/provenance, LIVE-card/mode acceptance, human wake, adaptive/all-protocol egress, live cloud, current compaction reduction, sandbox containment and 68 known failures remain explicit gates.
+- Evidence: `evidence/github-publication-verified-20261214.md` and `evidence/phase-10-monday-evaluation-20261214.md`. C: candidates remain untouched; no goal completion is claimed.
+
