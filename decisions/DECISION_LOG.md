@@ -1430,6 +1430,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** No role was promoted, KV bytes remain NOT_MEASURED, the inspector’s compatibility flags are not R7 certification, and production was not restarted by the proof instrument. Launcher configuration takes effect on the next ordinary daemon lifecycle. The completed full suite is **1,548 tests / 1,474 pass / 68 fail / 6 skipped**, with ZERO added, removed or cause-changed failures against the 1,547-test cold-count baseline. Final owned-process and listener inventories are empty; product and engine repositories remain uncommitted. Evidence: evidence/phase-03-serving-measured.md, phase-03-serving-measured-live.json, phase-03-resident-staged-dossier.md and the owner acceptance receipt.
 
+## D92 — adaptive requester-audit renewal declined; artifact routing hardened (OWNER DECISION / TESTED)
+
+**What was decided.** Nomad selected **Leave No Auditing unchanged** in questionnaire ask_06359de75d6359881b289910. No new host-wide audit-policy change or adaptive Security run was authorized or started. The requester wrapper now accepts RunRecord and ReceiptPath, passes the explicit run path to the real runner, and records the derived analysis path; existing defaults remain unchanged.
+
+**The evidence that forced it.** The adaptive run at 05:57 UTC is later than the approved Security run at 02:33 UTC and has security_audit_requested false. Its route lookup therefore remains unresolved, and the earlier run cannot supply retroactive requester evidence. Adaptive focused contracts pass 11/11. The routing contract failed red on the missing RunRecord binding and then passed 1/1 with host operations mocked. The first unguarded red wrote a mock default receipt; the clean historical receipt was restored exactly and guarded red plus green runs confirmed its SHA-256 unchanged.
+
+**What this decision does not claim.** No new requester-bearing adaptive measurement exists. Adaptive NO NETWORK CALL remains NOT VERIFIED; the previous Security proof is bounded to its own TCP/UDP run and other protocols remain unverified. No human wake, production code change, engine run or new trace is claimed. Final host inspection reported No Auditing, zero instrument listeners and voice/engine processes, and no active trace. Evidence: evidence/phase-09-adaptive-egress-readiness.md.
+
 
 
 

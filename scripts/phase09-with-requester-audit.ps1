@@ -1,8 +1,13 @@
-param([string]$Mode = 'wake')
+param(
+  [string]$Mode = 'wake',
+  [string]$RunRecord = 'E:\cipher-platform\evidence\phase-09-wake-listener-wake.json',
+  [string]$ReceiptPath = 'E:\cipher-platform\evidence\phase-09-requester-audit-run.json'
+)
 $ErrorActionPreference = 'Stop'
-$receiptFile = 'E:\cipher-platform\evidence\phase-09-requester-audit-run.json'
+$receiptFile = $ReceiptPath
 $runFile = 'E:\cipher-platform\scripts\phase09-wake-listener-run.mjs'
-$receipt = [ordered]@{ schema = 'cipher-phase09-requester-audit-run/1'; mode = $Mode; started_at = (Get-Date).ToUniversalTime().ToString('o'); operator_approval = 'enable for one run, then restore'; preflight = $null; run_exit = $null; run_output_tail = $null; restore = $null }
+$analysisFile = $RunRecord -replace '\.json$', '-egress.json'
+$receipt = [ordered]@{ schema = 'cipher-phase09-requester-audit-run/1'; mode = $Mode; run_record = $RunRecord; analysis_file = $analysisFile; started_at = (Get-Date).ToUniversalTime().ToString('o'); operator_approval = 'enable for one run, then restore'; preflight = $null; run_exit = $null; run_output_tail = $null; restore = $null }
 $before = (& auditpol /get /subcategory:"Filtering Platform Connection" | Out-String)
 $receipt.before = $before.Trim()
 if ($before -notmatch 'No Auditing') { throw 'The current policy is not No Auditing; refusing to replace an unknown policy.' }
@@ -42,7 +47,7 @@ try {
   $receipt.preflight = [ordered]@{ pid = $probePid; exit_code = $probe.ExitCode; events_found = $found.Count; output_file = $probeOut; sample_message = $(if ($found.Count) { [string]$found[0].Message } else { $null }) }
   if ($found.Count -eq 0) { throw 'SECURITY_5156_PREFLIGHT_NOT_DETECTED' }
 
-  $runOutput = @(& node $runFile $Mode 2>&1)
+  $runOutput = @(& node $runFile $Mode $RunRecord 2>&1)
   $runExit = $LASTEXITCODE
 } catch {
   $receipt.error = $_.Exception.Message

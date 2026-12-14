@@ -750,3 +750,9 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - Builder now preserves missing measurements as `null / NOT_MEASURED`, never a fabricated zero; real zero stays measured. Crate **50/50 twice**, product dossier **14/14**, launcher-related **15/15**. KV exposure remains a named gap; template identities remain distinct.
 - Worker Mesh `cipher-platform` is registered in JSON and SQLite; live mutation admission is ALLOWED. Full suite: **1,548 / 1,474 / 68 / 6**, ZERO failure-set delta against the 1,547-test baseline. Product and engine trees remain uncommitted. Evidence: `evidence/phase-03-serving-measured.md` and `phase-03-serving-measured-live.json`.
 
+## Adaptive-egress audit renewal — owner declined (2026-12-13)
+
+- The 05:57 adaptive run and the earlier 02:33 Security run are distinct; the earlier TCP/UDP proof does not close the adaptive route-context gap. Nomad selected **Leave No Auditing unchanged** in `ask_06359de75d6359881b289910`; no new privileged run was started.
+- The requester wrapper now accepts explicit run and receipt paths and records the derived analysis path. Isolated routing contract **1/1**, adaptive focused contracts **11/11**. The accidental mock overwrite of the old receipt was restored exactly and subsequent runs proved its hash unchanged. No Auditing remains active, with zero instrument listeners, voice/engine processes or active trace.
+- **Adaptive NO NETWORK CALL remains NOT VERIFIED.** Evidence: `evidence/phase-09-adaptive-egress-readiness.md` and D92.
+
