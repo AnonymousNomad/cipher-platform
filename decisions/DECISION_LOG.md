@@ -1462,6 +1462,10 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** The two product files remain uncommitted pending explicit owner approval. Agent image inspection is not new owner visual acceptance. External artifacts, source-linked dossier evidence, packaged installation, live cloud, human wake and adaptive/all-protocol egress remain outside the claim. No Auditing stayed unchanged and final owned-process/listener counts are zero. Evidence: evidence/phase-07-tps-projection.md and full-suite-delta-after-tps-projection.json.
 
+## D96 — D95 product commit explicitly declined (OWNER DECISION)
+
+**What was decided.** Nomad selected **Leave product files uncommitted** in questionnaire ask_b7526cbcb38d25a0504936ff. The verified D95 working tree remains in place; no product staging, commit or push occurred. Planning commit 22a87a5 contains evidence and instruments only. This decision is not re-asked.
+
 
 
 

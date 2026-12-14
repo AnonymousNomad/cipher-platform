@@ -55,7 +55,8 @@ product contract pass **2/2**.
 ## Boundaries
 
 - Product changes are `src/ui/desktop/command-centre.js` and `tests/run-engine-state-law.test.mjs`;
-  they are deliberately **uncommitted** pending Nomad's explicit product-commit decision.
+  they are deliberately **uncommitted**. Nomad explicitly selected **Leave product files uncommitted**
+  in questionnaire `ask_b7526cbcb38d25a0504936ff`; no product staging, commit or push occurred.
 - External model/runtime artifacts and original dossier source refs remain outside the tree. A
   self-contained evidence bundle and packaged installer are not proven.
 - No live cloud, hosted review, human wake or adaptive-egress closure is claimed. No Security audit was

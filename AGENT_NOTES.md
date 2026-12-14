@@ -771,6 +771,6 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 ## Engine Pulse TPS projection — D95 verified 2026-12-14
 
 - Root cause: `/api/turn` publishes `tps` / `tps_source`; the client read internal-only `engine_tps`. One binding now reads `turn.tps`. Regression red actual NOT MEASURED, then focused **6/6** and related **37/37**.
-- Real source browser shows **7.6 tok/s**, measured serving evidence and clean persistence. Full suite **1,549 / 1,475 / 68 known fail / 6 skipped**, zero failure-set delta against 1,548. Product files remain uncommitted pending explicit approval.
+- Real source browser shows **7.6 tok/s**, measured serving evidence and clean persistence. Full suite **1,549 / 1,475 / 68 known fail / 6 skipped**, zero failure-set delta against 1,548. Product files remain uncommitted by explicit owner decision in `ask_b7526cbcb38d25a0504936ff`; no staging, commit or push occurred.
 - Post-change artifact **881 files / 18,893,309 bytes**, SHA-256 `ef4950151c7a1ff06bdcd449392336a4a7725b3827f7dfdacd54fa302af081ff`: clean install **6/6**, installed real turn **7.5 tok/s**, assessment **20/20**. Generic assessment scope claims are now NOT_EVALUATED where the instrument cannot judge; instrument contracts **2/2**. Evidence: `evidence/phase-07-tps-projection.md`.
 
