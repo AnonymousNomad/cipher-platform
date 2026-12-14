@@ -40,3 +40,36 @@ test('registry IDs are unique and every record cites evidence', () => {
     assert.ok(Array.isArray(record.evidence_refs) && record.evidence_refs.length > 0, `${record.id} has no evidence`);
   }
 });
+
+test('HauhauCS supersedes stale truncation with measured identity, not qualification', () => {
+  const model = registryEntry('gemma4-12b-hauhaucs');
+  assert.equal(model.bytes, 7381381760);
+  assert.equal(model.sha256, '59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134');
+  assert.equal(model.role, 'deep_uncensored_candidate');
+  assert.equal(model.qualification_scope, 'PRESENT_UNVERIFIED');
+  assert.equal(model.artifact_status, 'OBSERVED_IDENTITY_MEASURED');
+  assert.equal(model.superseded_record.bytes, 4441902742);
+  assert.equal(model.superseded_record.qualification_scope, 'TRUNCATED_NEVER_USE');
+  assert.ok(model.evidence_refs.includes('E:/cipher-platform/evidence/model-artifact-reconciliation-20261214.json'));
+});
+
+test('lfm25 recovery preserves its certified pin and marks the current conflicting bytes unusable', () => {
+  const model = registryEntry('lfm25-recovery');
+  assert.equal(model.bytes, 1246253888);
+  assert.equal(model.sha256, 'f6b981dcb86917fa463f78a362320bd5e2dc45445df147287eedb85e5a30d26a');
+  assert.equal(model.qualification_scope, 'HISTORICAL_QUALIFIED');
+  assert.equal(model.observed_bytes, 453693440);
+  assert.equal(model.observed_sha256, 'b2dbaec379234366a605e2efb4813e16594ea55f01b6e712843f4ee2beae6c03');
+  assert.equal(model.artifact_status, 'OBSERVED_IDENTITY_CONFLICT_DO_NOT_USE');
+  assert.match(model.runtime_scope, /DO_NOT_USE/);
+  assert.ok(model.evidence_refs.includes('E:/cipher-platform/evidence/model-artifact-reconciliation-20261214.json'));
+});
+
+test('cipher-forge historical certification stays distinct from its missing declared artifact', () => {
+  const model = registryEntry('cipher-forge');
+  assert.equal(model.sha256, '13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983');
+  assert.equal(model.qualification_scope, 'MODEL_LEVEL_HISTORICAL_ENGINE');
+  assert.equal(model.artifact_status, 'DECLARED_ARTIFACT_MISSING_DO_NOT_SERVE');
+  assert.match(model.runtime_scope, /DO_NOT_SERVE/);
+  assert.ok(model.evidence_refs.includes('E:/cipher-platform/evidence/model-artifact-reconciliation-20261214.json'));
+});
