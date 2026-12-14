@@ -21,6 +21,7 @@
 // carry the seam's own surface marker is refused by name.
 
 import { sha256Json } from './evidence.mjs';
+import { idempotencyKey } from './idempotency.mjs';
 
 export const SEAM_APPROVAL_SCHEMA = 'cipher-harness-seam-approval/1';
 export const SEAM_APPROVAL_SURFACE = 'harness-seam';
@@ -45,7 +46,7 @@ function summarise(toolId, args) {
   return parts.join(' | ');
 }
 
-export function createSeamApprovalBridge({ openPending, getPending, recordResult } = {}) {
+export function createSeamApprovalBridge({ openPending, getPending, recordResult, idempotency = null } = {}) {
   if (typeof openPending !== 'function') throw new Error('SEAM_APPROVAL_OPEN_REQUIRED');
   if (typeof getPending !== 'function') throw new Error('SEAM_APPROVAL_GET_REQUIRED');
   if (typeof recordResult !== 'function') throw new Error('SEAM_APPROVAL_RESULT_REQUIRED');
@@ -130,13 +131,40 @@ export function createSeamApprovalBridge({ openPending, getPending, recordResult
     const args_sha256 = sha256Json(rec.args);
     if (rec.args_sha256 && rec.args_sha256 !== args_sha256) return { ok: false, status: 409, error: 'PENDING_ARGS_CHANGED' };
     const approval = approvalFor(rec, args_sha256);
+
+    // THE DURABLE CLAIM. The in-process set above cannot see another process;
+    // the ledger can. A claim refused here means this record already ran
+    // somewhere else, and the refusal says so rather than running it twice.
+    const claimKey = idempotencyKey({ pendingId: rec.id, toolId: rec.capability, argsSha256: args_sha256 });
+    let claimed = false;
+    if (idempotency) {
+      const claim = idempotency.claim(claimKey, { recordId: rec.id });
+      if (!claim.ok) {
+        return {
+          ok: false,
+          status: 409,
+          error: 'PENDING_ALREADY_CLAIMED',
+          claim_key: claimKey,
+          claimed_by: claim.claimed_by ?? null,
+          approval,
+        };
+      }
+      claimed = true;
+    }
+
     inFlight.add(rec.id);
     let res;
     try {
       res = await invokeTool(rec.capability, rec.args, { approval });
+    } catch (err) {
+      // The action never ran, so the claim is a failed preparation, not a
+      // result: release it or a retry would be refused forever.
+      if (claimed) idempotency.release(claimKey);
+      throw err;
     } finally {
       inFlight.delete(rec.id);
     }
+    if (claimed) idempotency.complete(claimKey, { resultDigest: sha256Json(res ?? null) });
     let recorded = null;
     let recordError = null;
     try {

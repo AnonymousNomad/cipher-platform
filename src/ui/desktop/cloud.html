@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cipher Field Unit - 02 CLOUD</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design-instrument.css">
+<link rel="stylesheet" href="design-cloud-ui.css">
+</head>
+<body>
+<div class="app">
+  <header class="top ps-head">
+    <div class="brand"><span class="orb" aria-hidden="true"></span><span class="word">CIPHER</span><span class="unit">FIELD UNIT</span></div>
+    <nav class="tabs" aria-label="surfaces">
+      <a class="tab" href="/desktop/index.html"><i>01</i>LOCAL</a>
+      <a class="tab on" href="/desktop/cloud.html" aria-current="page"><i>02</i>CLOUD</a>
+    </nav>
+    <div class="top-right"><span class="live"><span class="d"></span><span>CLOUD TIER</span></span><span class="pill">OPERATOR</span></div>
+  </header>
+  <main class="inner">
+    <section class="card edge-cyan" id="card-providers">
+      <h2><span>PROVIDERS</span><code>/api/cloud/state</code></h2>
+      <ul class="cloud-list" id="providers-list"><li class="empty">projection not read</li></ul>
+      <p class="note" id="providers-note"></p>
+      <div class="acts">
+        <label class="field">SLOT <input id="provider-slot" type="text" autocomplete="off"></label>
+        <label class="field">CEILING TOKENS <input id="provider-ceiling" type="text" inputmode="numeric" autocomplete="off"></label>
+        <button type="button" class="btn" id="act-enable">ENABLE</button>
+        <button type="button" class="btn" id="act-disable">DISABLE</button>
+        <button type="button" class="btn" id="act-discover">DISCOVER</button>
+      </div>
+      <p class="note" id="act-result"></p>
+    </section>
+    <section class="card edge-violet" id="card-honesty">
+      <h2><span>HONESTY</span><code>derived from the receipts</code></h2>
+      <dl class="kv" id="honesty-kv"></dl>
+      <p class="note" id="honesty-note"></p>
+    </section>
+    <section class="card edge-violet" id="card-mission">
+      <h2><span>MISSION</span><code>/api/cloud/mission</code></h2>
+      <label class="field">PROVIDER <select id="provider-select"><option value="">choose a slot</option></select></label>
+      <label class="field">MODEL <input id="mission-model" type="text" autocomplete="off"></label>
+      <label class="field">OBJECTIVE <input id="mission-objective" type="text" autocomplete="off"></label>
+      <label class="field">ACCEPTANCE (comma separated) <input id="mission-acceptance" type="text" autocomplete="off"></label>
+      <p class="note" id="run-warn"></p>
+      <div class="acts"><button type="button" class="btn send" id="mission-run">RUN</button></div>
+      <pre class="result" id="mission-result"></pre>
+    </section>
+    <section class="card edge-cyan" id="card-receipts">
+      <h2><span>RECEIPTS</span><code>/api/cloud/state</code></h2>
+      <ul class="cloud-list" id="receipts-list"><li class="empty">projection not read</li></ul>
+    </section>
+    <section class="card edge-cyan" id="card-discovery">
+      <h2><span>DISCOVERY</span><code>/api/cloud/state</code></h2>
+      <ul class="cloud-list" id="discovery-list"><li class="empty">projection not read</li></ul>
+    </section>
+    <section class="card edge-copper" id="card-limits">
+      <h2><span>TYPED LIMITS</span><code>rate limit, usage limit, balance</code></h2>
+      <ul class="cloud-list" id="limits-list"><li class="empty">no typed limit recorded</li></ul>
+    </section>
+  </main>
+</div>
+<script type="module" src="cloud.js"></script>
+</body>
+</html>

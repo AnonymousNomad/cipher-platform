@@ -1,0 +1,40 @@
+{
+  "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+  "arch_family": "gemma4",
+  "quantization": "Q4_K",
+  "tokenizer_sha256": "a5a6b2886a2d1ccb33ba3c5ba62b32066be33c29c1d67fea478891721883e808",
+  "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+  "model_ir_version": "0.1.0-p0",
+  "exec_ir_version": "1",
+  "backend_abi_version": "1",
+  "engine_version": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+  "backend_policy": "covert-engine-inprocess",
+  "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+  "runtime_kind": "own-runtime",
+  "backend": "vulkan",
+  "placement": "HYBRID_CPU_GPU",
+  "cache_mode": "disabled",
+  "ttft_ms": 228.8494,
+  "prefill_ms": 29.548000000000002,
+  "decode_ms": 440.457,
+  "decode_tokens": 7,
+  "prefill_tokens": 20,
+  "reused_tokens": 0,
+  "rss_peak_bytes": 6155247616,
+  "kv_bytes": null,
+  "inspector": {
+    "status": "accepted",
+    "architecture_supported": false,
+    "tokenizer_supported": false,
+    "model_ir_valid": true,
+    "raw_gguf_chat_template_sha256": "781d10940fbc44be40064b5d43a056fc486c84ceaa55538226368b57314132bf",
+    "runtime_template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+    "identities_are_distinct": true
+  },
+  "evidence_paths": {
+    "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+    "model_ir": "E:/cipher-platform/evidence/phase-03-resident-model-ir-20261213.json",
+    "r7_certification": "E:/covert-engine-r7/CERTIFICATION.json",
+    "acceptance": "E:/cipher-platform/evidence/phase-10-acceptance-run-20261213-v2.json"
+  }
+}

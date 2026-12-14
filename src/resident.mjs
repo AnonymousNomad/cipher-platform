@@ -2,7 +2,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { listCapabilities, invoke } from './workstation/index.mjs';
 import { scrubSecretText, currentExecutionTrace, executeTracedTool } from './execution-trace.mjs';
-import { buildResidentProjection, normalizeToolIntent } from './resident-projection.mjs';
+import { buildResidentProjection, normalizeToolIntent, renderIdentitySection, IDENTITY_SECTION_TITLE } from './resident-projection.mjs';
 import {
   firstBalancedObject,
   recoverEmbeddedIntent,
@@ -17,6 +17,11 @@ import {
   parseJsonWithWindowsPaths,
 } from './resident-intent.mjs';
 import { buildTaskPlan, projectionSectionsFor, classifyToolNeed } from './task-context.mjs';
+import { accountTurn, shouldCompact } from './harness/turn-budget.mjs';
+import { calibrationFactor, estimatePrompt, readPromptCalibration, writePromptCalibration } from './harness/prompt-estimate.mjs';
+import { shouldCheckpoint } from './harness/compaction.mjs';
+import { effectiveWindowPolicy } from './harness/window-policy.mjs';
+import { takePendingSteers } from './harness/conversation-affordances.mjs';
 import { deviceState } from './workstation/caps/device-state.mjs';
 import { meshState } from './workstation/v0/mesh.mjs';
 import { registeredProjects, cachedProjectMetadata } from './workstation/v0/awareness.mjs';
@@ -35,8 +40,11 @@ import * as memory from './memory.mjs';
 import { openPending } from './pending.mjs';
 import * as tasks from './tasks.mjs';
 import { loadIdentity, personalityPrompt } from './identity.mjs';
+import { createIdentityChain, projectIdentity } from './harness/identity-chain.mjs';
+import { homePath } from './home.mjs';
 import { operatingProfilePrompt } from './operating-profile.mjs';
 import { thinkingEnabled } from './thinking.mjs';
+import { compactResidentMessages } from './harness/compaction-adapter.mjs';
 import { bus } from './events.mjs';
 import { escalationInstruction } from './models/escalation.mjs';
 import { buildMarkFacts } from './mark.mjs';
@@ -724,6 +732,13 @@ export function boundedHistory(turns, raw = '', maxTurns = 3) {
   const kept = [];
   for (let i = 0; i < list.length; i += 1) {
     const t = list[i];
+    // A manual-Compact receipt is CONTROL CONTEXT, not topical prose. The
+    // relevance guard must not silently delete the only pointer to the
+    // lossless archive. The producer bounds it to one receipt plus two rounds.
+    if (t?.archived === true && t?.kind === 'archive_receipt') {
+      kept.push(t);
+      continue;
+    }
     // Observation guard: a turn whose answer is a workstation dump is not
     // conversational context and is never replayed.
     if (observationShaped(t.assistant)) continue;
@@ -751,6 +766,12 @@ export function boundedHistory(turns, raw = '', maxTurns = 3) {
 // was answered by offering the operator's own earlier phrases ("Lord take me
 // down town", "some touch") back as the options. The model had no way to tell
 // an earlier request from the current one.
+function isArchiveControlMessage(message) {
+  const content = String(message?.content ?? '');
+  return content === 'Earlier conversation context was archived.'
+    || content.startsWith('conversation archived: ');
+}
+
 export function historyBoundaryNote() {
   return [
     '### CONVERSATION CONTEXT (earlier turns)',
@@ -767,6 +788,34 @@ function rememberTurn(user, assistant, mark = null) {
     mark: mark || null,
   });
   while (conversationTurns.length > 4) conversationTurns.shift();
+}
+
+// ---- identity -------------------------------------------------------------
+
+// ONE CONTINUOUS IDENTITY. The chain is READ here and never written: a turn
+// cannot change the identity it runs under.
+function identityInForce() {
+  return projectIdentity(createIdentityChain({ file: homePath('state', 'identity', 'chain.jsonl') }));
+}
+
+// A caller-supplied projection is not exempt from the identity law. The CHAIN
+// is the authority: a placeholder section is replaced and a missing one is
+// added, so no caller can hand a turn an identity the chain does not hold.
+function withIdentity(projection, identity) {
+  if (!projection || typeof projection.text !== 'string') return projection;
+  const section = renderIdentitySection(identity);
+  let text = projection.text;
+  const start = text.indexOf(IDENTITY_SECTION_TITLE);
+  if (start >= 0) {
+    const end = text.indexOf('\n### ', start + IDENTITY_SECTION_TITLE.length);
+    text = text.slice(0, start) + section + (end >= 0 ? text.slice(end) : '');
+  } else {
+    const marker = '\n### TRUTH PRECEDENCE';
+    text = text.includes(marker)
+      ? text.replace(marker, `\n${section}${marker}`)
+      : `${text}\n${section}`;
+  }
+  return { ...projection, text, sections: { ...(projection.sections || {}), [IDENTITY_SECTION_TITLE]: section } };
 }
 
 // ---- projection -----------------------------------------------------------
@@ -987,6 +1036,7 @@ export async function buildProjection(message, overrides = {}) {
       model: path.basename(supervisor.model || 'UNKNOWN'),
       engine_build: CERTIFIED_BUILD_ID,
     },
+    identityState: overrides.identityState ?? identityInForce(),
     machineState: device
       ? {
           hostname: device.host,
@@ -1582,7 +1632,17 @@ export function isEngineBusy(result) {
 
 // ---- the turn --------------------------------------------------------------
 
+// THE IDENTITY A TURN RAN UNDER. It is read ONCE, before the turn runs, and
+// reported on the turn's own result: a run that cannot name the identity version
+// it ran under proves nothing about identity, so the transcript refuses it.
 export async function residentTurn(message, opts = {}) {
+  const identity = opts.identityState ?? identityInForce();
+  const out = await residentTurnInner(message, { ...opts, identityState: identity });
+  if (out && typeof out === 'object') out.identity = identity;
+  return out;
+}
+
+async function residentTurnInner(message, opts = {}) {
   const raw = String(message || '').trim();
   if (!raw) return { intent: 'model', state: 'idle', reply: '' };
 
@@ -1613,16 +1673,18 @@ export async function residentTurn(message, opts = {}) {
   const turns = Array.isArray(opts.turns) ? opts.turns : conversationTurns;
   const history = Array.isArray(opts.history) ? opts.history.slice(-8) : boundedHistory(turns, raw);
   const missionWorkspace = (raw.match(/[A-Za-z]:[^ ,;]+/g) || []).map((t) => t.replace(/[),;'".]+$/, '')).find((t) => path.win32.isAbsolute(t)) || null;
+  const identity = opts.identityState ?? identityInForce();
   let ctx;
   try {
     ctx = opts.projection
-      ? { projection: opts.projection, legalTools: opts.legalTools || listCapabilities(), actor: opts.actor || actorWorker() }
-      : await buildProjection(raw, { ...(opts.projectionOverrides || {}), missionMode });
+      ? { projection: withIdentity(opts.projection, identity), legalTools: opts.legalTools || listCapabilities(), actor: opts.actor || actorWorker() }
+      : await buildProjection(raw, { ...(opts.projectionOverrides || {}), missionMode, identityState: identity });
   } catch (e) {
     // A projection failure must not become invented state. Keep the turn
     // honest: the model gets UNKNOWN blocks and a deterministic note.
     const projection = buildResidentProjection({
       compact: true,
+      identityState: identity,
       runtimeIdentity: {
         name: 'Cipher',
         actor: opts.actor || actorWorker(),
@@ -1679,6 +1741,18 @@ export async function residentTurn(message, opts = {}) {
   let corrections = 0;
   const maxCorrections = 3;
   let lastEngine = null;
+  // At most one exact cold-count attempt per operator turn. The extra
+  // completion is accounted here, never hidden in the answer's token total.
+  let coldPromptCountEvaluated = false;
+  const coldPromptCount = {
+    attempted: false,
+    measured: false,
+    prompt_tokens: null,
+    completion_tokens: null,
+    latency_ms: 0,
+    status: null,
+    reason: null,
+  };
 
   // ---- the answer-now recovery ---------------------------------------------
   //
@@ -1942,16 +2016,26 @@ export async function residentTurn(message, opts = {}) {
 
   // Enter the one bounded answer-only turn. The pending failure is kept so the
   // ORIGINAL class is reported unchanged if the model still will not answer.
-  const enterRecovery = (failure, reason, assistantText) => {
+  const enterRecovery = async (failure, reason, assistantText) => {
     pendingFailure = failure;
     answerOnly = true;
     answerOnlyAttempts = 1;
     corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
     messages.push({ role: 'assistant', content: String(assistantText || '') });
     messages.push({ role: 'user', content: `${reason}\n\n${answerNowInstruction(raw)}` });
   };
 
   for (let step = 0; step <= maxSteps; step++) {
+    // A STEER REACHES THE RUNNING TURN. The operator's message is put into the
+    // conversation here, between model calls, so the model reads it in the turn
+    // it was already running. A steer that arrives after the turn's last model
+    // call is never read by the model, and it is reported as NOT SEEN rather
+    // than counted as delivered.
+    for (const steer of takePendingSteers(opts?.turnToken ?? null)) {
+      messages.push({ role: 'user', content: 'OPERATOR STEER: ' + String(steer.text) });
+      trace('progress.update', { message: 'The operator steered the running turn.', stage: 'steer', status: 'completed' });
+    }
     const remaining = deadline - Date.now();
     if (remaining < 3000) {
       const failure = {
@@ -1976,7 +2060,7 @@ export async function residentTurn(message, opts = {}) {
         failure,
       });
     }
-    const timeoutMs = Math.min(perCallMs, remaining);
+    let timeoutMs = Math.min(perCallMs, remaining);
     const callStarted = Date.now();
     if (missionMode) {
       // Bound the mission transcript: the newest tool results stay intact,
@@ -1991,10 +2075,27 @@ export async function residentTurn(message, opts = {}) {
         if (text.length > 700) messages[idx] = { ...messages[idx], content: text.slice(0, 700) + ' ...[compacted ' + (text.length - 700) + ' chars]' };
       }
     }
+    // THE WINDOW THE PLATFORM RUNS AT. The engine's maximum stays the hard
+    // cap, but the platform's DEFAULT is below it and the rot threshold is
+    // stated: a default equal to the maximum is not a default, it is an
+    // absence of one. (Goal 4b. The numbers come from the verified units in
+    // src/harness/turn-budget.mjs and src/harness/compaction.mjs.)
     const ctxLimit = Number(providerSupervisorState().ctx) || 8192;
+    const windowPolicy = effectiveWindowPolicy({
+      maximumTokens: ctxLimit,
+      defaultTokens: Number(process.env.CIPHER_CONTEXT_WINDOW) || undefined,
+    });
     const prevPrompt = Number(lastEngine?.usage?.prompt_tokens) || 0;
     const prevCompletion = Number(lastEngine?.usage?.completion_tokens) || 0;
-    const approxTokens = (msgs) => msgs.reduce((n, m) => n + Math.ceil(String(m?.content || '').length / 3) + 4, 0);
+    // THE PROMPT IS CALIBRATED, NOT DIVIDED. MEASURED 2026-12-11: the character
+    // estimate over-stated a live prompt by 1.65x, so the platform compacted and
+    // declared the context rotten on a prompt that FITTED. The engine counts every
+    // turn it answers, so the next turn's estimate is calibrated against a
+    // measured number. A NEW conversation in the same model/home reuses that
+    // stored pair; only a COLD model/home with no measured pair stays estimated.
+    let promptCalibration = readPromptCalibration(undefined, providerSupervisorState().model || null);
+    const rawApproxTokens = (msgs) => msgs.reduce((n, m) => n + Math.ceil(String(m?.content || '').length / 3) + 4, 0);
+    const approxTokens = (msgs) => estimatePrompt(msgs, promptCalibration).tokens;
     // CONTEXT FITTING (2026-11-17). The estimate used to come from the
     // PREVIOUS turn's usage, so the FIRST turn of a conversation - the one
     // that injects a project's whole memory - had NO estimate and therefore
@@ -2009,10 +2110,115 @@ export async function residentTurn(message, opts = {}) {
     // platform trims tool results and then the oldest turns - and records
     // what it dropped, because a silent trim is a lie about what the model
     // was shown.
+    // LOSS-AWARE COMPACTION, OFF BY DEFAULT. The resident already trims and drops
+    // context to fit the window; this is the loss-aware replacement, and it changes
+    // nothing unless CIPHER_COMPACTION=1. A failure here must never break a turn, so
+    // it is caught and the existing fitting continues.
+    // TWO-STAGE LOSS-AWARE COMPACTION, TRIGGERED BY THE WINDOW POLICY.
+    // Stage 1 archives old oversized tool outputs behind a one-line path
+    // receipt, protecting the latest five rounds, every error result and the
+    // control states; it makes no model call and does not move the prefix.
+    // It runs when the prompt crosses the checkpoint point, which is BELOW the
+    // rot threshold - so the context is refreshed before it rots. It can be
+    // forced on with CIPHER_COMPACTION=1 and turned off with =0.
+    const compactionMode = String(process.env.CIPHER_COMPACTION || 'auto').toLowerCase();
+    let preCompactionEstimate = approxTokens(messages);
+    // This exact value belongs ONLY to the messages in this loop iteration.
+    // A later tool round has a different prompt and must estimate that prompt.
+    let stepColdPromptTokens = null;
+    // THE COLD COUNT IS A GATE, NOT A TURN TAX. Only a cold model/home whose
+    // raw estimate crosses the compaction checkpoint pays for the measured
+    // one-token call established by the live phase-4 probe. Below the gate the
+    // ordinary estimate stays cheap; with a warm calibration there is no call.
+    // CONTEXT_EXCEEDED or any other refusal leaves the original estimate and
+    // fitting path in force, because an over-window count has no usage report.
+    if (!coldPromptCountEvaluated && !promptCalibration?.factor
+      && shouldCheckpoint({ usedTokens: preCompactionEstimate, budget: windowPolicy })) {
+      coldPromptCountEvaluated = true;
+      if (remaining < 15000) {
+        coldPromptCount.reason = 'INSUFFICIENT_TURN_BUDGET_FOR_COLD_COUNT';
+      } else {
+        coldPromptCount.attempted = true;
+        const countStarted = Date.now();
+        let countResult = null;
+        try {
+          countResult = await chat({
+            messages,
+            maxTokens: 1,
+            timeoutMs: Math.min(perCallMs, Math.max(1000, deadline - Date.now())),
+            stream: false,
+            thinking: requestThinking,
+          });
+        } catch {
+          coldPromptCount.reason = 'COLD_COUNT_CALL_ERROR';
+        }
+        const countedPrompt = countResult?.usage?.prompt_tokens;
+        const countedCompletion = countResult?.usage?.completion_tokens;
+        coldPromptCount.latency_ms = Date.now() - countStarted;
+        coldPromptCount.status = countResult?.status ?? null;
+        coldPromptCount.reason = countResult?.reason ?? coldPromptCount.reason;
+        coldPromptCount.prompt_tokens = Number.isFinite(countedPrompt) ? countedPrompt : null;
+        coldPromptCount.completion_tokens = Number.isFinite(countedCompletion) ? countedCompletion : null;
+        coldPromptCount.measured = Number.isFinite(countedPrompt) && countedPrompt > 0
+          && Number.isFinite(countedCompletion) && countedCompletion >= 0 && countedCompletion <= 1;
+        if (coldPromptCount.measured) {
+          const raw = rawApproxTokens(messages);
+          const factor = calibrationFactor({ estimate: raw, actual: countedPrompt });
+          promptCalibration = {
+            model: providerSupervisorState().model || null,
+            estimate: raw,
+            actual: countedPrompt,
+            factor,
+            source: 'same-turn one-token engine count',
+          };
+          stepColdPromptTokens = countedPrompt;
+          preCompactionEstimate = stepColdPromptTokens;
+        }
+      }
+      const afterCountRemaining = deadline - Date.now();
+      if (afterCountRemaining < 3000) {
+        const failure = {
+          kind: 'TURN_DEADLINE_EXCEEDED',
+          cause: [`turn deadline of ${turnBudgetMs} ms exhausted by the cold prompt count`],
+          observed: [`step ${step + 1} of ${maxSteps + 1}`, `${Date.now() - turnStarted} ms elapsed`],
+          next: ['retry with a larger turn budget or a narrower prompt'],
+        };
+        return finish({
+          state: 'concerned',
+          reply: failureReply('TURN_DEADLINE_EXCEEDED', 'I did not finish that turn: the cold prompt count exhausted the turn deadline.', failure),
+          engine: lastEngine,
+          failure,
+        });
+      }
+      timeoutMs = Math.min(perCallMs, afterCountRemaining);
+    }
+    const compactionWanted = compactionMode === '1' || compactionMode === 'always'
+      || (compactionMode !== '0' && compactionMode !== 'never'
+        && shouldCheckpoint({ usedTokens: preCompactionEstimate, budget: windowPolicy }));
+    let compaction = null;
+    if (compactionWanted && CIPHER_HOME) {
+      try {
+        const compacted = compactResidentMessages({ messages, archiveDir: path.join(CIPHER_HOME, 'state', 'compaction') });
+        compaction = { ran: true, archived: compacted.archived.length, changed: Boolean(compacted.changed) };
+        if (compacted.changed) {
+          for (let i = 0; i < messages.length; i += 1) messages[i] = compacted.messages[i];
+          trace('progress.update', { message: 'Compaction archived ' + compacted.archived.length + ' tool output(s) behind a path receipt.', stage: 'compaction', status: 'completed' });
+        }
+      } catch (error) {
+        compaction = { ran: false, archived: 0, changed: false, error: String(error && error.message ? error.message : error) };
+        trace('progress.update', { message: 'Compaction skipped: ' + String(error && error.message ? error.message : error), stage: 'compaction', status: 'completed' });
+      }
+    }
     const trimmed = [];
-    const RESERVE = 512;
-    const FIT_TARGET = Math.floor(ctxLimit * 0.85);
-    let promptEstimate = approxTokens(messages);
+    // THE FIT TARGET IS THE POLICY'S USABLE PROMPT BUDGET: the window minus
+    // the quarter reserved for output. The engine's maximum remains the hard
+    // cap, so a prompt that is still too large is not refused by the platform -
+    // it is simply given a smaller reply allowance.
+    const RESERVE = 0;
+    const FIT_TARGET = windowPolicy.usableTokens;
+    let promptEstimate = stepColdPromptTokens !== null && !compaction?.changed
+      ? stepColdPromptTokens
+      : approxTokens(messages);
     const toolIndexes = () => messages
       .map((m, idx) => (m.role === 'user' && String(m.content).startsWith('TOOL RESULT (') ? idx : -1))
       .filter((idx) => idx >= 0);
@@ -2041,15 +2247,32 @@ export async function residentTurn(message, opts = {}) {
         // reach the model intact. Prefer an injected block (the projection
         // lives in the system message and in memory sections), and only fall
         // back to the largest middle message if there is nothing else.
+        // THE TOOL SURFACE IS NEVER DROPPED. A turn that loses its CAPABILITIES
+        // block cannot call a tool, and a turn that cannot call a tool is not a
+        // shorter turn - it is a broken one. (Measured 2026-12-10: the fit path
+        // was live on an ORDINARY turn, so this is a real path, not a theory.)
         const injected = messages
-          .map((m, i) => (i > 0 && i < messages.length - 1 && /PROJECT STATE|MEMORY|CAPABILITIES|LIVE STATE|WORKSPACE|MACHINE/.test(String(m.content)) ? i : -1))
+          .map((m, i) => (i > 0 && i < messages.length - 1
+            && /PROJECT STATE|MEMORY|CAPABILITIES|LIVE STATE|WORKSPACE|MACHINE/.test(String(m.content))
+            && !/CAPABILITIES/.test(String(m.content))
+            && !isArchiveControlMessage(m) ? i : -1))
           .filter((i) => i >= 0);
         let worst = injected.length ? injected[0] : -1;
         if (worst !== -1) {
           for (const i of injected) if (String(messages[i].content).length > String(messages[worst].content).length) worst = i;
         } else {
-          worst = 1;
-          for (let i = 2; i < messages.length - 1; i++) if (String(messages[i].content).length > String(messages[worst].content).length) worst = i;
+          // The fallback drops the largest middle message that is NOT the tool
+          // surface. If everything that is left IS the tool surface, nothing is
+          // dropped: a short turn beats a turn that cannot act.
+          worst = -1;
+          for (let i = 1; i < messages.length - 1; i++) {
+            if (/CAPABILITIES/.test(String(messages[i].content))) continue;
+            // A manual-Compact receipt is CONTROL STATE. Dropping it leaves
+            // a stale receipt heading with no archive path or extractive index.
+            if (isArchiveControlMessage(messages[i])) continue;
+            if (worst === -1 || String(messages[i].content).length > String(messages[worst].content).length) worst = i;
+          }
+          if (worst === -1) break;
         }
         const dropped = String(messages[worst].content).length;
         messages.splice(worst, 1);
@@ -2066,7 +2289,9 @@ export async function residentTurn(message, opts = {}) {
     }
     const estimatedPrompt = promptEstimate || (prevPrompt ? prevPrompt + prevCompletion + 400 : 0);
     const available = ctxLimit - estimatedPrompt - 64;
-    const callMaxTokens = Math.max(64, Math.min(maxTokens, available));
+    // THE OUTPUT CEILING IS THE POLICY'S RESERVE. A quarter of the window is
+    // for the answer, and what is left of the engine's window bounds it too.
+    const callMaxTokens = Math.max(64, Math.min(maxTokens, available, windowPolicy.outputReserveTokens));
     // R3s: ask the Engine to stream, and publish what arrives.
     //
     // The Engine answers a streamed request with the same bytes as a
@@ -2139,6 +2364,9 @@ export async function residentTurn(message, opts = {}) {
       turnState.addTiming(turnId, {
         tps: eng && Number.isFinite(eng.tokens_per_sec) ? eng.tokens_per_sec : null,
         ttftMs: eng && Number.isFinite(eng.ttft_ms) ? eng.ttft_ms : null,
+        // The platform's own clock: request start to the first chunk that
+        // actually arrived. Null when nothing ever streamed, never zero.
+        platformTtftMs: firstDeltaAt ? firstDeltaAt - callStarted : null,
         decodeMs: eng && Number.isFinite(eng.decode_ms) ? eng.decode_ms : null,
         wallMs: Date.now() - callStarted,
       });
@@ -2148,6 +2376,55 @@ export async function residentTurn(message, opts = {}) {
       stage: 'evidence-review', status: 'running',
     });
     const rThinking = typeof r?.thinking === 'string' ? r.thinking : extractThinking(r?.reply ?? '');
+    // THE REASONING-VOLUME RECEIPT. Every turn says how much of its allowance
+    // went to thinking and how much to the answer. The engine reports thinking as
+    // TEXT, so the thinking count is an estimate and says so - a number that
+    // looks measured when it is not is worse than no number.
+    if (turnId) {
+      const receipt = accountTurn({
+        thinkingTokens: rThinking ? approxTokens([{ role: 'assistant', content: rThinking }]) : 0,
+        outputTokens: Number(r?.usage?.completion_tokens) || 0,
+        ceilingTokens: callMaxTokens,
+      });
+      receipt.thinking_tokens_source = 'estimated from the thinking text; the engine reports no thinking token count';
+      // THE WINDOW POLICY IS STATED ON THE TURN. The operator can see the
+      // default the platform runs at, the point at which context starts to
+      // rot, and what the platform actually did about it.
+      receipt.window = {
+        maximum_tokens: windowPolicy.maximumTokens,
+        default_tokens: windowPolicy.defaultTokens,
+        rot_threshold_tokens: windowPolicy.rotThresholdTokens,
+        output_reserve_tokens: windowPolicy.outputReserveTokens,
+        usable_tokens: windowPolicy.usableTokens,
+        checkpoint_at_tokens: windowPolicy.checkpointAtTokens,
+        estimated_prompt_tokens: estimatedPrompt,
+        // WHERE THE NUMBER CAME FROM. A calibrated estimate is a measurement
+        // carried forward; an uncalibrated one is a division, and it says so.
+        prompt_estimate: {
+          raw: rawApproxTokens(messages),
+          tokens: estimatedPrompt,
+          factor: promptCalibration?.factor ?? null,
+          source: stepColdPromptTokens !== null && !compaction?.changed && trimmed.length === 0
+            ? 'same-turn one-token engine count'
+            : stepColdPromptTokens !== null && promptCalibration?.source === 'same-turn one-token engine count' && promptCalibration?.factor
+              ? 'same-turn one-token engine count; calibrated after context change'
+              : promptCalibration?.factor
+                ? 'calibrated against the engine measured prompt count of a previous turn'
+                : coldPromptCount.measured
+                  ? 'character estimate after the context changed; the same-turn count was not extrapolated'
+                  : 'character estimate; no measured turn yet',
+        },
+        cold_prompt_count: coldPromptCount,
+        compaction_ran: Boolean(compaction && compaction.ran),
+        compaction_archived: compaction ? compaction.archived : 0,
+        rot_reached: shouldCompact({ usedTokens: estimatedPrompt, policy: windowPolicy }),
+        trimmed_items: trimmed.length,
+        // WHAT WAS DROPPED, by kind. A count alone does not say whether the
+        // turn kept its tool surface.
+        trimmed_kinds: trimmed.map((t) => t.kind),
+      };
+      turnState.setCeiling(turnId, receipt);
+    }
     if (rThinking) privateReasoningObserved = true;
     const reasoningSummary = typeof r?.reasoning_summary === 'string' ? r.reasoning_summary : null;
     executionTrace?.setModel({
@@ -2248,6 +2525,18 @@ export async function residentTurn(message, opts = {}) {
         failure,
       });
     }
+    // THE MEASURED PAIR, for the next turn's estimate. The engine's own count
+    // is the only prompt size that is not a division.
+    try {
+      writePromptCalibration({
+        model: r?.engine?.model?.file_name ?? null,
+        // Calibration is ALWAYS raw characters versus the engine's count.
+        // Storing an exact or already-calibrated estimate here would teach a
+        // false factor of 1 and discard the tokenizer ratio on the next turn.
+        estimate: rawApproxTokens(messages),
+        actual: Number(r?.usage?.prompt_tokens) || 0,
+      });
+    } catch { /* the calibration is an improvement, never a dependency */ }
     lastEngine = {
       run_id: r.run_id ?? null,
       build_id: r.engine?.build_id ?? null,
@@ -2410,6 +2699,7 @@ export async function residentTurn(message, opts = {}) {
         if (!said && (refusalIsDetour || toolFailureIsDetour) && !pushedR3iAnswer && corrections < maxCorrections) {
           pushedR3iAnswer = true;
           corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({ role: 'user', content: answerFromObservedInstruction(raw, observed) });
           continue;
@@ -2522,6 +2812,7 @@ export async function residentTurn(message, opts = {}) {
         if (corrections < maxCorrections && !pushedClaimCorrection) {
           pushedClaimCorrection = true;
           corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({
             role: 'user',
@@ -2612,6 +2903,7 @@ export async function residentTurn(message, opts = {}) {
         && !pushedQuestionCorrection) {
         pushedQuestionCorrection = true;
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -2640,6 +2932,7 @@ export async function residentTurn(message, opts = {}) {
       if (metaSignals.length >= META_ANSWER_MIN_SIGNALS && corrections < maxCorrections && !pushedMetaCorrection) {
         pushedMetaCorrection = true;
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -2671,6 +2964,7 @@ export async function residentTurn(message, opts = {}) {
         && !pushedHarnessCorrection) {
         pushedHarnessCorrection = true;
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -2686,6 +2980,7 @@ export async function residentTurn(message, opts = {}) {
 
       if (corrections < maxCorrections && budgetConsumed < maxTools && missingTools.length) {
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -2697,6 +2992,7 @@ export async function residentTurn(message, opts = {}) {
       }
       if (corrections < maxCorrections && budgetConsumed === 0 && (claimsCheck || bareRefusal || fabricatedToolShape || claimsToolResult || fabricatedToolOutcome)) {
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         // R3j: this correction must never instruct a non-answer, and it must
         // never tell a request that needs no capability to call one.
@@ -2729,6 +3025,7 @@ export async function residentTurn(message, opts = {}) {
       if (missionMode && !missionUnderstood) {
         if (corrections < maxCorrections && budgetConsumed < maxTools) {
           corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({
             role: 'user',
@@ -2758,6 +3055,7 @@ export async function residentTurn(message, opts = {}) {
       if (missionMode && missionUnderstood && !missionDispatched) {
         if (corrections < maxCorrections && budgetConsumed < maxTools) {
           corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({
             role: 'user',
@@ -2810,6 +3108,7 @@ export async function residentTurn(message, opts = {}) {
         if (needsTool || needsText) {
           if (corrections < maxCorrections && (!needsTool || budgetConsumed < maxTools)) {
             corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
             messages.push({ role: 'assistant', content: r.reply });
             messages.push({
               role: 'user',
@@ -2904,6 +3203,7 @@ export async function residentTurn(message, opts = {}) {
       if (promisedNext) {
         pushedPromiseCorrection = true;
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         const promisedPaths = mentionedPaths(cleanReply);
         const nextPath = promisedPaths[promisedPaths.length - 1] || null;
         const looksLikeFile = /\.[A-Za-z0-9]{1,8}$/.test(nextPath || '');
@@ -2975,6 +3275,7 @@ export async function residentTurn(message, opts = {}) {
       if (existence && !claimWasMeasured && !pushedExistenceCorrection && corrections < maxCorrections && budgetConsumed < maxTools) {
         pushedExistenceCorrection = true;
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -3011,6 +3312,7 @@ export async function residentTurn(message, opts = {}) {
         && budgetConsumed < maxTools) {
         pushedSizeCorrection = true;
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -3068,6 +3370,7 @@ export async function residentTurn(message, opts = {}) {
         && budgetConsumed < maxTools) {
         contentCorrections.set(contentKey, contentCorrectionCount + 1);
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -3166,6 +3469,7 @@ export async function residentTurn(message, opts = {}) {
         && budgetConsumed < maxTools) {
         pushedUnfinishedCorrection = true;
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -3209,6 +3513,7 @@ export async function residentTurn(message, opts = {}) {
         && budgetConsumed < maxTools) {
         pushedInlineContentCorrection = true;
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -3246,6 +3551,7 @@ export async function residentTurn(message, opts = {}) {
         && budgetConsumed < maxTools) {
         pushedCapabilityCorrection = true;
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -3308,6 +3614,7 @@ export async function residentTurn(message, opts = {}) {
         if (inScope) {
           pushedScopeCorrection = true;
           corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({
             role: 'user',
@@ -3381,6 +3688,7 @@ export async function residentTurn(message, opts = {}) {
         if (known.length) {
           pushedConfirmCorrection = true;
           corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({
             role: 'user',
@@ -3404,6 +3712,7 @@ export async function residentTurn(message, opts = {}) {
       if (answerOnlyAttempts < 2 && corrections < maxCorrections) {
         answerOnlyAttempts += 1;
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({ role: 'user', content: answerNowStrict(raw) });
         continue;
@@ -3426,6 +3735,7 @@ export async function residentTurn(message, opts = {}) {
     if (!parsed.normalized?.ok) {
       if (corrections < maxCorrections) {
         corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -3541,7 +3851,7 @@ export async function residentTurn(message, opts = {}) {
         // The budget is spent, but the turn has not answered yet. Give the model
         // one bounded chance to answer with what it already observed instead of
         // converting a recoverable turn into a dead end.
-        enterRecovery(
+        await enterRecovery(
           failure,
           `TOOL BUDGET SPENT: ${budgetConsumed} of ${maxTools} budgeted tool call(s) already executed (${toolCalls.map((c) => c.tool).join(', ') || 'none'}). You may not call another tool in this turn.`,
           r.reply,
@@ -3648,7 +3958,7 @@ export async function residentTurn(message, opts = {}) {
         next: ['grant the operator authority for that capability, or ask for a class-0 alternative'],
       };
       if (recoveryAllowed()) {
-        enterRecovery(
+        await enterRecovery(
           failure,
           `TOOL RESULT (${tool}): ${JSON.stringify({ ok: false, error: 'AUTHORITY_REQUIRED', detail: tool + ' was refused and may not be called again in this turn.' })}`,
           r.reply,
@@ -3683,6 +3993,7 @@ export async function residentTurn(message, opts = {}) {
         if (sawArtifact && ranTest) {
           if (corrections < maxCorrections) {
             corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
             messages.push({ role: 'assistant', content: r.reply });
             messages.push({ role: 'user', content: 'EVIDENCE COMPLETE: the child result, an artifact read and a successful local test are already observed. Do not call another tool. Answer now with the child id, session id, files, exact test invocation, exit code, any refused verification tool, and specialist attribution.' });
             continue;
@@ -3723,7 +4034,7 @@ export async function residentTurn(message, opts = {}) {
         next: ['use the result you already observed, or ask for one specific different check'],
       };
       if (recoveryAllowed()) {
-        enterRecovery(
+        await enterRecovery(
           failure,
           `TOOL RESULT (${tool}): ${JSON.stringify({ ok: false, error: 'ALREADY_DONE', detail: 'That call already succeeded in this turn with these exact arguments; its result is already in the transcript.' })}`,
           r.reply,
@@ -3751,7 +4062,7 @@ export async function residentTurn(message, opts = {}) {
         // The model is stuck on a call that cannot succeed. That is a dead end
         // for the TOOL, not for the TURN: give it one bounded chance to answer
         // the operator with what it has already observed.
-        enterRecovery(
+        await enterRecovery(
           failure,
           `TOOL RESULT (${tool}): ${JSON.stringify({ ok: false, error: 'REPEATED_TOOL_FAILURE', detail: tool + ' already failed with these exact arguments (' + (priorFailure.error || 'error') + '); repeating the same call cannot succeed.' })}`,
           r.reply,
@@ -3921,6 +4232,7 @@ export async function residentTurn(message, opts = {}) {
       && budgetConsumed < maxTools) {
       argRepairsOffered.add(tool);
       corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
       const shape = ARG_HINTS[tool];
       toolResultText += '\nREQUIRED ARGUMENT MISSING: ' + tool + ' needs its "' + missingField + '" argument'
         + (shape ? '; its known call shape is args ' + shape : '')

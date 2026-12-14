@@ -37,6 +37,9 @@ import { exec as runProcess } from './workstation/v0/proc.mjs';
 import { execPreflight } from './workstation/v0/storage.mjs';
 import { dispatchDevelopmentMission } from './delegation/mission-dispatch.mjs';
 import { buildResidentProjection } from './resident-projection.mjs';
+// goals.mjs already exports its own projectIdentity(workspace), so the chain's
+// projection is imported under a name that cannot collide with it.
+import { createIdentityChain, projectIdentity as projectIdentityInForce } from './harness/identity-chain.mjs';
 import { CERTIFIED_BUILD_ID } from './engine/certified-identity.mjs';
 import { assertApprovedForGoal as assertApprovedPlanRevision, getPlan as getPlanRevision, recordPlanStatus } from './plan/store.mjs';
 
@@ -964,6 +967,7 @@ export async function runGoal(goalId, { onProgress = null, chat = undefined, inv
         // exactly is still legal (the truth-precedence rule says so).
         projection: buildResidentProjection({
           minimal: true,
+          identityState: projectIdentityInForce(createIdentityChain({ file: homePath('state', 'identity', 'chain.jsonl') })),
           runtimeIdentity: {
             name: 'Cipher',
             actor: 'cipher-resident',

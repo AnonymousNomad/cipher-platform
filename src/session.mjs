@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { appendJsonl, readJsonl } from './store.mjs';
 import { homePath } from './home.mjs';
 import { sanitizeTraceValue, scrubSecretText } from './execution-trace.mjs';
@@ -13,6 +14,9 @@ export function appendChatTurn({ operator, reply, intent = null, state = null, m
   const rp = scrubSecretText(reply || '').trim();
   if (!op || !rp) return null;
   const rec = {
+    // A durable cursor, unlike a timestamp or a position in a bounded read.
+    // Older records without an id remain readable through the legacy fallback.
+    id: randomUUID(),
     ts: new Date().toISOString(),
     operator: op.slice(0, 2000),
     reply: rp.slice(0, 4000),
@@ -34,6 +38,12 @@ export function appendChatTurn({ operator, reply, intent = null, state = null, m
 export function recentChatTurns(limit = 20) {
   const n = Math.max(1, Math.min(100, Number(limit) || 20));
   return readJsonl(FILE(), n);
+}
+
+// The delegation reviewer needs the WHOLE durable thread, not a prompt-sized
+// slice and not the latest-100 window. This is read-only continuity.
+export function allChatTurns() {
+  return readJsonl(FILE(), 0);
 }
 
 // Use the same thread the operator sees, including deterministic tool replies.

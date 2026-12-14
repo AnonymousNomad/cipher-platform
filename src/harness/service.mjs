@@ -41,6 +41,8 @@ import { buildOwnComputerContract, buildOwnComputerFetchers } from './own-comput
 import { REVIEW_MANDATE_TOOL, CHALLENGE_MANDATE_TOOL, buildReviewMandate, buildChallengeMandate } from './mandates.mjs';
 import { createFileWriteBinding } from './write-binding.mjs';
 import { createSeamApprovalBridge } from './pending-approval.mjs';
+import { createMissionJournal } from './mission-journal.mjs';
+import { createIdentityChain } from './identity-chain.mjs';
 
 export const HARNESS_SERVICE_SCHEMA = 'cipher-harness-service/1';
 export const DELEGATION_RECEIPT_SCHEMA = 'cipher-delegation-receipt/1';
@@ -251,6 +253,9 @@ export function createHarnessService(options = {}) {
       openPending: pendingApi.openPending,
       getPending: pendingApi.getPending,
       recordResult: pendingApi.recordResult,
+      // The DURABLE claim, when one is supplied. Without it the bridge keeps its
+      // in-process guarantee and says nothing it cannot prove.
+      idempotency: options.idempotency && typeof options.idempotency.claim === 'function' ? options.idempotency : null,
     })
     : null;
   const onApprovalRequired = (payload) => (bridge ? bridge.openForAsk(payload) : { error: 'NO_PENDING_LEDGER_BOUND' });
@@ -594,6 +599,12 @@ export function createHarnessService(options = {}) {
         execution: model.execution,
         provider_id: provider.id,
         // NO MISSION-LEVEL APPROVAL. The matrix asks and the seam opens the record.
+        // THE JOURNAL IS BOUND ONLY FOR A RESUME. Binding it unconditionally would
+        // make a fresh run skip steps an earlier run already receipted, which is
+        // not what the operator asked for.
+        journal: input.resume === true && options.missionJournalDir
+          ? createMissionJournal({ dir: options.missionJournalDir, missionId })
+          : null,
       });
     } finally {
       IN_FLIGHT_TIERS.delete(missionId);
@@ -652,6 +663,11 @@ export function createHarnessService(options = {}) {
       cost_unit: reading.cost_unit,
       cost_reason: reading.cost_reason,
       usage: reading.usage,
+      // THE PROVIDER'S OWN ANSWER, AND THE IDENTITY IT ANSWERED UNDER. Both
+      // tiers carry both fields, so a rate limit is visible as a typed state
+      // and never has to be inferred from a failed mission.
+      provider_refusal: refusal,
+      provider_identity: provider.identity ?? null,
       status: mission.state,
       error: refusal ? refusal.error : null,
       evidence: run,
@@ -676,6 +692,8 @@ export function createHarnessService(options = {}) {
         cost_unit: reading.cost_unit,
         cost_reason: reading.cost_reason,
         usage: reading.usage,
+        provider_refusal: refusal,
+        provider_identity: provider.identity ?? null,
         hosted_api_ids: requested.hosted_api_id || 'NOT_APPLICABLE',
         requested_model: requested.id,
         executing_identity: executingId,
@@ -684,6 +702,18 @@ export function createHarnessService(options = {}) {
   }
 
   service.runMission = runMission;
+  // THE IDENTITY CHAIN. One continuous identity, versioned and receipted, held by
+  // the seam so a run can say which version it ran under. Unbound, the service
+  // reports no identity rather than inventing one.
+  const identityChain = options.identityChain && typeof options.identityChain.read === 'function'
+    ? options.identityChain
+    : null;
+  service.identityChain = identityChain;
+  service.identityVersion = () => {
+    if (!identityChain) return null;
+    const current = identityChain.current();
+    return current ? current.version : null;
+  };
   service.delegate = delegate;
   // THE APPROVAL KERNEL. It runs ONE approved record through the same matrix and
   // the same bindings, with the bound approval the record carries. It has no

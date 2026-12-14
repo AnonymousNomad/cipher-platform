@@ -233,6 +233,65 @@ test('a decode in any live turn outranks a prefill in another', () => {
   assert.equal(ts.snapshot().phase, 'decode');
 });
 
+test('the platform TTFT sits beside the engine number and is set once', () => {
+  const c = collector();
+  const ts = createTurnState({ publish: c.publish });
+  const id = ts.open({});
+  ts.addTiming(id, { ttftMs: 220, platformTtftMs: 273, wallMs: 350 });
+  // A second model call in the same turn must not overwrite the first chunk.
+  ts.addTiming(id, { ttftMs: 999, platformTtftMs: 999, wallMs: 10 });
+  const closed = ts.close(id, { outcome: 'ok' });
+  assert.equal(closed.ttft_ms, 220);
+  assert.equal(closed.platform_ttft_ms, 273);
+});
+
+test('a turn that never streamed keeps a null platform TTFT', () => {
+  const c = collector();
+  const ts = createTurnState({ publish: c.publish });
+  const id = ts.open({});
+  ts.addTiming(id, { ttftMs: 220, wallMs: 350 });
+  const closed = ts.close(id, { outcome: 'ok' });
+  assert.equal(closed.platform_ttft_ms, null, 'an unmeasured figure is null, never zero');
+  assert.equal(ts.snapshot().platform_ttft_ms, null);
+});
+
+test('the exit code follows the outcome and receipts ride on the closed record', () => {
+  const c = collector();
+  const ts = createTurnState({ publish: c.publish });
+  const ok = ts.open({});
+  const closed = ts.close(ok, { outcome: 'ok', receiptIds: ['receipt-1', 'receipt-2'] });
+  assert.equal(closed.exit_code, 0);
+  assert.deepEqual(closed.receipt_ids, ['receipt-1', 'receipt-2']);
+  const snap = ts.snapshot();
+  assert.equal(snap.exit_code, 0);
+  assert.deepEqual(snap.receipt_ids, ['receipt-1', 'receipt-2']);
+
+  const bad = ts.open({});
+  const fault = ts.close(bad, { outcome: 'fault', reason: 'ENGINE_UNAVAILABLE' });
+  assert.equal(fault.exit_code, 1);
+  assert.deepEqual(fault.receipt_ids, [], 'a turn with no governed action has no receipts');
+});
+
+test('receipt ids are cleaned, not trusted', () => {
+  const c = collector();
+  const ts = createTurnState({ publish: c.publish });
+  const id = ts.open({});
+  const closed = ts.close(id, { outcome: 'ok', receiptIds: ['good', null, 42, '', 'also-good'] });
+  assert.deepEqual(closed.receipt_ids, ['good', 'also-good']);
+});
+
+test('the wire event shape is unchanged by the new record fields', () => {
+  const c = collector();
+  const ts = createTurnState({ publish: c.publish });
+  const id = ts.open({});
+  ts.addTiming(id, { ttftMs: 220, platformTtftMs: 273, wallMs: 350 });
+  ts.close(id, { outcome: 'ok', receiptIds: ['receipt-1'] });
+  const open = c.events[0];
+  const closed = c.events[c.events.length - 1];
+  assert.deepEqual(Object.keys(open).sort(), EVENT_KEYS);
+  assert.deepEqual(Object.keys(closed).sort(), EVENT_KEYS);
+});
+
 // --------------------------------------------------------------- router
 
 test('the router opens a turn and ALWAYS closes it', async () => {

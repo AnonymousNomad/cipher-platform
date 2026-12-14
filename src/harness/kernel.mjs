@@ -3,6 +3,7 @@ import { buildRunEvidence, harnessCodeFingerprint, sha256Json } from './evidence
 import { enforceStructuralPatches } from './model-adapters.mjs';
 import { EGRESS_GUARD_SCHEMA, withEgressGuard } from './egress-guard.mjs';
 import { DEFAULT_POLICY_BY_CLASS } from './schema.mjs';
+import { MISSION_JOURNAL_SCHEMA } from './mission-journal.mjs';
 
 function newRunId() { return 'harness-run-' + crypto.randomUUID(); }
 
@@ -168,7 +169,7 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
   }
 
   // THE MISSION BODY, UNCHANGED. Only WHERE it runs is decided in runMission.
-  async function executeMission(missionId, mission, { provider, model, requested_model, role, maxSteps, context, execution, provider_id, approval }) {
+  async function executeMission(missionId, mission, { provider, model, requested_model, role, maxSteps, context, execution, provider_id, approval, journal = null }) {
     let step = 0;
     let done = false;
     let text = null;
@@ -179,6 +180,17 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
       // real model would loop blind: it could ask for the same tool for every
       // remaining step and its final text would be grounded in nothing.
       const last = calls.length ? calls[calls.length - 1] : null;
+      // A RECEIPTED STEP IS SKIPPED, NEVER REPLAYED. Replaying it would run its
+      // side effect a second time; asking the model again would repeat work it
+      // already did. The recorded call still enters the run's evidence, so a
+      // resumed run reads as one continuous mission.
+      const stepKey = journal ? `${missionId}:${step}` : null;
+      const receipted = journal ? journal.find(stepKey) : null;
+      if (receipted && receipted.call) {
+        calls.push(receipted.call);
+        step += 1;
+        continue;
+      }
       const decision = await provider.next({ projection, round: 0, step, mission, model, last });
       step += 1;
       if (!decision || decision.done) { done = true; text = decision && decision.text ? decision.text : null; break; }
@@ -206,6 +218,19 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
       // enforces it for every provider, so the property does not depend on a
       // provider behaving well. src/doctrine/developer-way.mjs: "No self-approval."
       await invokeTool(toolId, args, { approval });
+      // The receipt is written AFTER the step acted, and it is what a later
+      // process reads to know the step is done.
+      if (journal) {
+        const recorded = calls.length ? calls[calls.length - 1] : null;
+        journal.append({
+          schema: MISSION_JOURNAL_SCHEMA,
+          mission: missionId,
+          step: stepKey,
+          at: now(),
+          result: recorded ? recorded.result_sha256 ?? null : null,
+          call: recorded,
+        });
+      }
     }
     const run = evidence({
       runId,
@@ -224,10 +249,10 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
     return run;
   }
 
-  async function runMission(missionId, { provider, model = null, requested_model = null, role = null, maxSteps = 12, context = null, execution = 'local', provider_id = null, approval = null } = {}) {
+  async function runMission(missionId, { provider, model = null, requested_model = null, role = null, maxSteps = 12, context = null, execution = 'local', provider_id = null, approval = null, journal = null } = {}) {
     const mission = registries.get('mission', missionId);
     if (!mission) return { ok: false, error: 'UNKNOWN_MISSION', mission_id: missionId };
-    const options = { provider, model, requested_model, role, maxSteps, context, execution, provider_id, approval };
+    const options = { provider, model, requested_model, role, maxSteps, context, execution, provider_id, approval, journal };
     // THE SOVEREIGNTY CLAIM IS MEASURED, NOT ASSERTED. A LOCAL mission runs
     // inside the guard with loopback permitted - the certified engine on
     // 127.0.0.1 is this machine, not egress - so every outbound attempt is

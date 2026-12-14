@@ -29,6 +29,7 @@
 
 import path from 'node:path';
 import { registryEntry } from '../models/registry.mjs';
+import { buildModelIdentity } from './model-identity.mjs';
 
 export const LOCAL_MODEL_PROVIDER_SCHEMA = 'cipher-local-model-provider/1';
 export const LOCAL_PROVIDER_ID = 'local:covert-engine';
@@ -239,7 +240,7 @@ export function createLocalModelProvider({
   let unreported = 0;
   let prompt = 0;
   let completion = 0;
-  const state = { refusal: null };
+  const state = { refusal: null, identity: null };
 
   let chatImpl = chat;
   let gateImpl = gate;
@@ -304,6 +305,16 @@ export function createLocalModelProvider({
     }
     const tie = modelTie(model, verdict);
     if (!tie.ok) return refuse(tie.error, tie.detail);
+    // THE IDENTITY THIS RUN ANSWERS UNDER: the model that was asked for and the
+    // digest the certified gate observed for the artifact that is loaded, on the
+    // day it ran. A verdict with no digest yields NO identity rather than one
+    // with a hole in it.
+    const built = buildModelIdentity({
+      kind: 'local',
+      parts: { model: model || tie.observed, artifact_sha256: verdict.model_sha256_observed ?? null },
+      at: now(),
+    });
+    state.identity = built.ok ? built.identity : null;
 
     // THE TOOL RESULT THE MODEL ASKED FOR. Without this the next round would be
     // blind and the final text ungrounded. It is carried as a USER message
@@ -370,7 +381,10 @@ export function createLocalModelProvider({
       state: 'MEASURED',
       unit: 'NONE',
       reason: 'LOCAL_INFERENCE_NO_METERED_PROVIDER',
-      tokens: { prompt, completion, total: prompt + completion, state: tokenState },
+      // The cache keys exist on both tiers so one receipt schema serves both.
+      // A loopback engine has no billed prefix cache, so this is NOT_APPLICABLE
+      // - which is a fact, not a zero standing in for an absent reading.
+      tokens: { prompt, completion, total: prompt + completion, state: tokenState, cached: 0, cached_state: 'NOT_APPLICABLE' },
       calls,
     };
   }
@@ -388,6 +402,7 @@ export function createLocalModelProvider({
     // The requested model is the executing identity BECAUSE a mismatch is
     // refused before any prompt is sent.
     executing_identity: (requested) => model || (requested && requested.id) || null,
+    get identity() { return state.identity; },
     spend,
     get refusal() { return state.refusal; },
     next,

@@ -13,7 +13,7 @@ export const CAPABILITY_CLASSES = [
 ];
 
 export const EXECUTION_MODES = ['local', 'remote'];
-export const CONTEXT_SOURCE_KINDS = ['workspace', 'git', 'process', 'resource', 'terminal', 'session'];
+export const CONTEXT_SOURCE_KINDS = ['workspace', 'git', 'process', 'resource', 'terminal', 'session', 'memory-working', 'memory-session', 'memory-episodic', 'memory-semantic'];
 export const POLICY_DECISIONS = ['ALLOW', 'DENY', 'ASK'];
 
 // THE DEFAULT MATRIX. A registry entry is the grant for a read; anything that

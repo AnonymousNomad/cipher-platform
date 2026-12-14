@@ -108,6 +108,63 @@ export const TRUTH_PRECEDENCE_SCOPED_RULE =
   + 'Never estimate measured values. A request for a story, a poem, an opinion or an explanation is not a state '
   + 'question: answer it from your own knowledge.';
 
+// ---- identity ---------------------------------------------------------------
+
+export const IDENTITY_SECTION_TITLE = '### IDENTITY IN FORCE (receipted and versioned; the model does not own it)';
+
+// The payload is operator-authored, so it is bounded like every other section.
+// When it is clipped the withheld character count is NAMED: a clipped identity
+// that does not say it was clipped reads as the whole identity.
+export const IDENTITY_PAYLOAD_BUDGET = 3200;
+
+const IDENTITY_RULE =
+  'This identity belongs to the product, not to the model that answers, and it does not change when the model changes. '
+  + 'Where another part of this prompt describes a different name, role or voice, this section governs. '
+  + 'You cannot change it: a change is a new version with a receipt, made by the operator.';
+
+/**
+ * Render the identity section from projectIdentity()'s state.
+ * Absent, unbound and unverified all render a NAMED state; none of them
+ * invents an identity, and none of them omits the section.
+ */
+export function renderIdentitySection(state) {
+  const s = state && typeof state === 'object' ? state : null;
+  const kind = typeof s?.state === 'string' ? s.state : 'UNKNOWN';
+  if (kind === 'RECORDED') {
+    const json = JSON.stringify(s.payload ?? null);
+    const clipped = json.length > IDENTITY_PAYLOAD_BUDGET;
+    const shown = clipped ? json.slice(0, IDENTITY_PAYLOAD_BUDGET) : json;
+    return [
+      IDENTITY_SECTION_TITLE,
+      `state: RECORDED · version ${s.version} · sha256 ${String(s.sha256).slice(0, 16)}… · by ${s.by} · at ${s.at}`,
+      `reason: ${s.reason}`,
+      `identity: ${shown}${clipped ? `…[${json.length - IDENTITY_PAYLOAD_BUDGET} characters withheld; the full version is in the identity chain]` : ''}`,
+      IDENTITY_RULE,
+    ].join('\n');
+  }
+  if (kind === 'NONE_RECORDED') {
+    return [
+      IDENTITY_SECTION_TITLE,
+      'state: NONE_RECORDED — no identity version has been recorded on this machine, so no receipted identity is in force for this turn.',
+      'The persona contract elsewhere in this prompt is what the product currently holds, and it carries no version receipt.',
+    ].join('\n');
+  }
+  if (kind === 'UNVERIFIED') {
+    const problems = Array.isArray(s?.problems) && s.problems.length
+      ? s.problems.slice(0, 3).map((p) => p?.reason ?? String(p)).join(', ')
+      : 'UNKNOWN';
+    return [
+      IDENTITY_SECTION_TITLE,
+      `state: UNVERIFIED — the identity chain on this machine does not verify, so NO receipted identity is in force for this turn. problems: ${problems}`,
+      'Do not treat any name, role or voice in this prompt as a receipted identity while this state stands.',
+    ].join('\n');
+  }
+  return [
+    IDENTITY_SECTION_TITLE,
+    `state: ${kind} — no identity chain was provided to this projection.`,
+  ].join('\n');
+}
+
 /**
  * Build the canonical resident projection.
  * deps: { deviceState, listCapabilities, authorityState, meshState,
@@ -136,6 +193,12 @@ export function buildResidentProjection(deps = {}) {
       generated_at: nowIso(),
     })
   );
+
+  // ONE CONTINUOUS IDENTITY, rendered on EVERY turn including a minimal one.
+  // "Who are you" is exactly the request that needs no capability, so the R3g
+  // rule that a capability-free request gets no live machine state must not
+  // take the identity with it - and identity is not machine state anyway.
+  sections.push(renderIdentitySection(deps.identityState));
 
   // The live-state sections. A request that needs no capability does not get
   // them - but the ASSISTANT's own identity above is not live state about the

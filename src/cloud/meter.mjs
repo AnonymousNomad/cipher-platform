@@ -39,6 +39,8 @@ export function createMeter({ model = null, unit = null, ceiling = {}, rates = {
   let unreported = 0;
   let prompt = 0;
   let completion = 0;
+  let cached = 0;
+  let cachedReported = 0;
 
   function tokenState() {
     if (calls === 0) return 'MEASURED';
@@ -58,6 +60,18 @@ export function createMeter({ model = null, unit = null, ceiling = {}, rates = {
     const source = usage && typeof usage === 'object' ? usage : null;
     const p = source ? usable(source.prompt_tokens) : null;
     const c = source ? usable(source.completion_tokens) : null;
+    // CACHE READS ARE A READING OF THEIR OWN. An OpenAI-compatible surface
+    // reports them under usage.prompt_tokens_details.cached_tokens; a provider
+    // that reports nothing leaves them NOT_REPORTED, never zero. The cost below
+    // prices every prompt token at the input rate, because the operator's rate
+    // table carries no cache-read rate - so a cached run's cost is not reduced
+    // by this meter and says so in the evidence file.
+    const details = source && typeof source.prompt_tokens_details === 'object' && source.prompt_tokens_details ? source.prompt_tokens_details : null;
+    const cachedRead = details ? usable(details.cached_tokens) : (source ? usable(source.cached_tokens) : null);
+    if (cachedRead !== null) {
+      cachedReported += 1;
+      cached += cachedRead;
+    }
     if (p === null && c === null) {
       unreported += 1;
       return state();
@@ -68,12 +82,18 @@ export function createMeter({ model = null, unit = null, ceiling = {}, rates = {
     return state();
   }
 
+  function cachedState() {
+    if (calls === 0) return 'MEASURED';
+    if (cachedReported === 0) return 'NOT_REPORTED';
+    return cachedReported === calls ? 'MEASURED' : 'PARTIAL';
+  }
+
   function state() {
     return {
       model,
       unit,
       calls,
-      tokens: { prompt, completion, total: prompt + completion, state: tokenState() },
+      tokens: { prompt, completion, total: prompt + completion, state: tokenState(), cached, cached_state: cachedState() },
       cost: costState(),
       ceiling: { tokens: limit.tokens, cost: limit.cost },
     };

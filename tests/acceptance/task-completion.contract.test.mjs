@@ -91,7 +91,10 @@ test('ACCEPTANCE CONTRACT: every SCRIPTED case is measured OFFLINE and its own c
     let index = 0;
     const out = await residentTurn(c.prompt, {
       invoke: exec,
-      chat: async () => ({ available: true, reply: c.script[Math.min(index++, c.script.length - 1)], run_id: 'contract' }),
+      chat: async (request) => {
+        if (request?.maxTokens === 1) return { available: true, reply: 'X', run_id: 'cold-count', usage: { prompt_tokens: 20, completion_tokens: 1 } };
+        return { available: true, reply: c.script[Math.min(index++, c.script.length - 1)], run_id: 'contract' };
+      },
       maxTools: c.maxTools ?? 4,
       maxTokens: 180,
       timeoutMs: 60000,

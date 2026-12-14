@@ -9,6 +9,7 @@ import { health } from './covert-client.mjs';
 import { privateDirectory } from '../http-credential.mjs';
 import { scrubSecretText } from '../execution-trace.mjs';
 import { CERTIFIED_BUILD_ID, CERTIFIED_BINARY_SHA256 } from './certified-identity.mjs';
+import { MODEL_REGISTRY } from '../models/registry.mjs';
 
 // Engine supervisor.
 //
@@ -22,8 +23,8 @@ import { CERTIFIED_BUILD_ID, CERTIFIED_BINARY_SHA256 } from './certified-identit
 //   - it never starts a second engine if one is already healthy;
 //   - it never fabricates readiness: `ready` is only true after /v1/system
 //     answered and the identity gate passed;
-//   - the model load on this machine takes ~20 s, so readiness is polled with
-//     a generous window, not a tight one.
+//   - readiness is polled until the engine reports READY, with no timeout:
+//     a cold load on this box measured 139-244 s (interim contract 1.1).
 //
 // OWNERSHIP (release blocker, fixed 2026-10-30):
 //   A process OCCUPYING PORT 8788 IS NOT AUTOMATICALLY OURS. The engine is
@@ -176,12 +177,41 @@ export function applyBinding(patch = {}) {
       continue;
     }
     const v = String(patch[key]).trim();
+    // AN EXPLICIT EMPTY cpu_tensor CLEARS THE PIN. A tier whose placement pins
+    // no tensor must not inherit the previous model's pin: a swap that cannot
+    // say "no tensor on the host" runs a placement the roster never stated, and
+    // the engine is then started with a tensor name that belongs to another
+    // model. An ABSENT or null value still means "keep what is there".
+    if (key === 'cpu_tensor' && v === '') { binding[key] = ''; continue; }
     if (v) binding[key] = v;
+  }
+  // THE STATE REPORTS THE BINDING TOO, AND A SWAP MUST NOT LEAVE IT NAMING THE
+  // MODEL THAT WAS REPLACED.
+  //
+  // MEASURED 2026-12-08, live: after a real swap to cipher-omni the engine served
+  // the omni (its own digest 9f8d30e9…, a new pid, READY) while /api/engine still
+  // reported supervisor.model as the Gemma-4 E4B at the E4B's placement and tier.
+  // A face that names the wrong model is the silent serving this platform exists
+  // to prevent, so the binding-derived fields are re-synced on every change.
+  if (state) {
+    state = {
+      ...state,
+      artifact: binding.exe,
+      model: binding.model,
+      ctx: String(binding.ctx),
+      n_gpu_layers: binding.n_gpu_layers,
+      cpu_tensor: binding.cpu_tensor,
+      swa_full: binding.swa_full,
+      llama_dll: binding.llama_dll,
+      tier_id: binding.tier_id,
+      tier_label: binding.tier_label,
+    };
   }
   return { before, after: { ...binding } };
 }
 
-const READY_TIMEOUT_MS = 120_000;
+// No readiness timeout exists. Readiness is polled until the engine reports READY, so a slow
+// cold load cannot be mistaken for a failed start. This constant was declared and never read.
 const POLL_INTERVAL_MS = 4000;
 const RESTART_BACKOFF_MS = 15_000;
 // A start that dies quickly did not start. Repeating it on the same short
@@ -611,9 +641,39 @@ async function probeEngine() {
   return { ready: false, reachable: true, reason: `session_phase=${phase}`, phase, busy, fatal, system: body };
 }
 
+/**
+ * Does the roster name this artifact? This is the whole rule the start gate
+ * applies, kept separate so it can be checked without starting anything.
+ */
+export function rosterKnowsModel(modelPath) {
+  if (typeof modelPath !== 'string' || !modelPath.trim()) return false;
+  const target = path.resolve(modelPath);
+  const named = MODEL_REGISTRY.some((r) => r.file && path.resolve(r.file) === target);
+  if (!named) return false;
+  // MEASURED 2026-12-08: the roster names 19 artifacts that are NOT on disk and
+  // 2 whose size does not match the claim. A roster entry is therefore not
+  // evidence that a file exists - the file itself is. Naming a model that is not
+  // there would pass this gate and fail at load, which is the silent failure this
+  // gate exists to prevent.
+  return fs.existsSync(target);
+}
+
 function startEngine() {
   if (!artifactPresent()) {
     state = { ...state, reason: 'CERTIFIED_ARTIFACT_MISSING', last_error: `not found: ${binding.exe}` };
+    return;
+  }
+  // AN UNKNOWN MODEL IS NEVER STARTED.
+  //
+  // The roster is the platform's own record of which artifacts it knows. A file
+  // it does not name has no identity here, and starting it would serve a model
+  // nothing in the platform can describe - which is what "never served
+  // silently" means at the one place a model begins to serve.
+  //
+  // This is a refusal, not a degradation: the engine does not start, and the
+  // reason is reported rather than hidden behind a retry.
+  if (!rosterKnowsModel(binding.model)) {
+    state = { ...state, reason: 'MODEL_UNKNOWN_TO_ROSTER', last_error: `not named by the roster: ${binding.model}` };
     return;
   }
   // The engine will not start without a bearer token, and Cipher owns that

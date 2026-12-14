@@ -89,6 +89,18 @@ export function createTurnState({ publish = () => {} } = {}) {
       tokens: null,
       engine_tps: null,
       ttft_ms: null,
+      // The PLATFORM's own time-to-first-chunk, measured from before the
+      // request to the first delta that arrives. It answers a different
+      // question from the engine's ttft_ms, which is measured inside the
+      // inference loop, so both are kept and neither is derived from the
+      // other.
+      platform_ttft_ms: null,
+      // The receipts this turn produced. A turn that ran no governed action
+      // has an empty list, which is a measurement and not a zero.
+      receipt_ids: [],
+      // The reasoning/output/ceiling accounting for this turn. Null until the
+      // turn reports it; never a zero standing in for an unmeasured turn.
+      ceiling: null,
       decode_ms: 0,
       wall_ms: 0,
       calls: 0,
@@ -193,13 +205,29 @@ export function createTurnState({ publish = () => {} } = {}) {
   // The engine's OWN measurements for that model call: its decode window, its
   // token rate and its time-to-first-token. They are recorded separately from
   // the wall clock so a rate can always say where it came from.
-  function addTiming(turnId, { tps = null, ttftMs = null, decodeMs = null, wallMs = null } = {}) {
+  function addTiming(turnId, { tps = null, ttftMs = null, platformTtftMs = null, decodeMs = null, wallMs = null } = {}) {
     const record = active.get(turnId);
     if (!record) return false;
     if (Number.isFinite(tps) && tps > 0) record.engine_tps = tps;
     if (Number.isFinite(ttftMs) && ttftMs >= 0 && record.ttft_ms === null) record.ttft_ms = ttftMs;
+    // The platform figure is set once, from the FIRST chunk of the turn, and
+    // stays null when no chunk ever arrived - never zero, never a guess.
+    if (Number.isFinite(platformTtftMs) && platformTtftMs >= 0 && record.platform_ttft_ms === null) {
+      record.platform_ttft_ms = platformTtftMs;
+    }
     if (Number.isFinite(decodeMs) && decodeMs > 0) record.decode_ms += decodeMs;
     if (Number.isFinite(wallMs) && wallMs > 0) record.wall_ms += wallMs;
+    return true;
+  }
+
+  // THE REASONING-VOLUME RECEIPT. The turn says how much of its allowance went
+  // to thinking and how much to the answer, so the reasoning is never folded
+  // away behind a collapsed pill.
+  function setCeiling(turnId, receipt) {
+    const record = active.get(turnId);
+    if (!record) return false;
+    if (!receipt || typeof receipt !== 'object') return false;
+    record.ceiling = { ...receipt };
     return true;
   }
 
@@ -215,10 +243,22 @@ export function createTurnState({ publish = () => {} } = {}) {
   // CLOSE a turn. Idempotent: closing a turn that is not open changes
   // nothing and returns null, so a double close cannot invent a second
   // receipt.
-  function close(turnId, { outcome = 'ok', reason = null } = {}) {
+  function close(turnId, { outcome = 'ok', reason = null, receiptIds = null } = {}) {
     const record = active.get(turnId);
     if (!record) return null;
     active.delete(turnId);
+
+    // The receipts this turn produced, if the caller collected them. An empty
+    // list means the turn ran no governed action; it is never a missing value.
+    if (Array.isArray(receiptIds)) {
+      record.receipt_ids = receiptIds
+        .filter((id) => typeof id === 'string' && id.length > 0)
+        .slice(0, 64);
+    }
+    const resolvedOutcome = outcome ?? 'ok';
+    // The turn's terminal code: 0 answered, 1 faulted. `outcome` stays the
+    // authoritative string; this is the numeric form a log reader expects.
+    const exitCode = resolvedOutcome === 'ok' ? 0 : 1;
 
     // WHERE THE RATE CAME FROM. The operator can always tell.
     let tps = null;
@@ -237,8 +277,9 @@ export function createTurnState({ publish = () => {} } = {}) {
     const closed = {
       ...record,
       closed_at: isoNow(),
-      outcome: outcome ?? 'ok',
+      outcome: resolvedOutcome,
       reason: reason ?? null,
+      exit_code: exitCode,
       tps,
       tps_source: tpsSource,
     };
@@ -276,6 +317,10 @@ export function createTurnState({ publish = () => {} } = {}) {
         tps: null,
         tps_source: null,
         ttft_ms: primary?.ttft_ms ?? null,
+        platform_ttft_ms: primary?.platform_ttft_ms ?? null,
+        receipt_ids: primary?.receipt_ids ?? [],
+        ceiling: primary?.ceiling ?? null,
+        exit_code: null,
         opened_at: primary?.opened_at ?? null,
         closed_at: null,
         source: primary?.source ?? null,
@@ -295,6 +340,10 @@ export function createTurnState({ publish = () => {} } = {}) {
       tps: last?.tps ?? null,
       tps_source: last?.tps_source ?? null,
       ttft_ms: last?.ttft_ms ?? null,
+      platform_ttft_ms: last?.platform_ttft_ms ?? null,
+      receipt_ids: last?.receipt_ids ?? [],
+      ceiling: last?.ceiling ?? null,
+      exit_code: last?.exit_code ?? null,
       opened_at: last?.opened_at ?? null,
       closed_at: last?.closed_at ?? null,
       source: last?.source ?? null,
@@ -312,6 +361,7 @@ export function createTurnState({ publish = () => {} } = {}) {
     markActivity,
     addTokens,
     addTiming,
+    setCeiling,
     addDecodeMs,
     close,
     snapshot,

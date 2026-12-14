@@ -69,7 +69,8 @@ test('two approved steps execute in order with real files, traces, and receipts'
     writeStep('S2', 'second.txt', 'CIPHER_PLAN_S2'),
   ], ['file exists: first.txt', 'file exists: second.txt']);
   let calls = 0;
-  const chat = async () => {
+  const chat = async (request) => {
+    if (request?.maxTokens === 1) return { available: true, reply: 'X', usage: { prompt_tokens: 10, completion_tokens: 1 } };
     calls += 1;
     if (calls === 1) return toolReply(path.join(root, 'first.txt'), 'CIPHER_PLAN_S1');
     if (calls === 2) return { available: true, reply: 'The first file is written.' };
@@ -112,7 +113,8 @@ test('a failed step retries that step and never borrows later-step evidence', as
     writeStep('S2', 'second.txt', 'CIPHER_PLAN_S2'),
   ], ['file exists: first.txt', 'file exists: second.txt'], { budget: { max_steps: 3, max_defers: 0 } });
   let calls = 0;
-  const chat = async () => {
+  const chat = async (request) => {
+    if (request?.maxTokens === 1) return { available: true, reply: 'X', usage: { prompt_tokens: 10, completion_tokens: 1 } };
     calls += 1;
     if (calls === 1) return { available: true, reply: 'I have not written the file yet.' };
     if (calls === 2) return toolReply(path.join(root, 'first.txt'), 'CIPHER_PLAN_S1');
@@ -133,7 +135,8 @@ test('an out-of-plan tool is refused before invocation', async () => {
   let invocations = 0;
   let calls = 0;
   const result = await goals.runGoal(goal.id, {
-    chat: async () => {
+    chat: async (request) => {
+      if (request?.maxTokens === 1) return { available: true, reply: 'X', usage: { prompt_tokens: 10, completion_tokens: 1 } };
       calls += 1;
       if (calls === 1) return { available: true, reply: JSON.stringify({ tool: 'fs_read', args: { path: path.join(root, 'first.txt') } }) };
       return { available: true, reply: 'The requested tool is outside the approved step.' };

@@ -42,7 +42,7 @@ export async function providerChat(opts = {}) {
 let lastObserved = null;
 
 export async function providerHealth(options = {}) {
-  const h = await covertClient.health();
+  const h = await covertClient.health({ endpoint: options.endpoint });
   const turnLive = options.turnLive === true;
   // A probe that aborts on a live turn is a BUSY engine, not an absent one.
   const busy = turnLive && h.reachable !== true && h.probe_timeout === true;
@@ -59,6 +59,24 @@ export async function providerHealth(options = {}) {
   const runtimeDescription = describeEngineRuntime(system);
   const loaded = engine.model_loaded === true;
   const phase = engine.session_phase || null;
+
+  // THE DEVICE, LOUDLY. The platform asks for the GPU; if the engine resolved
+  // to CPU anyway, that is a refusal and not a slower machine.
+  //
+  // The interim contract is explicit that `device_name` is a hard-coded label:
+  // the engine CLAIMS its device and the platform does not measure placement.
+  // So this projection says `claimed`, never `measured`.
+  const selectedDevice = typeof device.selected_device === 'string' ? device.selected_device : null;
+  const canonicality = typeof device.canonicality === 'string' ? device.canonicality : null;
+  const deviceKnown = selectedDevice !== null || canonicality !== null;
+  const cpuResolved = selectedDevice === 'cpu' || (canonicality !== null && /^CPU/i.test(canonicality));
+  // What the platform asked for. A running supervisor's own binding wins when
+  // it reports one; before it starts, the product's default request is the GPU.
+  const requestedLayers = Number(covertSupervisorState()?.n_gpu_layers);
+  const gpuRequested = Number.isFinite(requestedLayers) ? requestedLayers > 0 : true;
+  // Absence is never read as a CPU resolution: with no device block there is
+  // nothing to refuse.
+  const deviceRefused = Boolean(h.reachable === true && loaded && gpuRequested && deviceKnown && cpuResolved);
   // CIPHER-03: the provider label is DERIVED from the live engine's own
   // /v1/system, never hardcoded. If the process answering /v1/system is not
   // the certified Covert Engine build, that is reported as a mismatch, not
@@ -68,7 +86,7 @@ export async function providerHealth(options = {}) {
   const buildIdObserved = engine.build_id || null;
   const providerObserved = serviceObserved || inferenceOwner || 'covert-engine';
   const identityMismatch = Boolean(buildIdObserved) && buildIdObserved !== CERTIFIED_BUILD_ID;
-  const ready = Boolean(h.reachable && loaded && (phase === 'READY' || phase === 'ACTIVE'));
+  const ready = Boolean(h.reachable && loaded && (phase === 'READY' || phase === 'ACTIVE') && !deviceRefused);
   // A busy probe evaluates NOTHING, so it outranks every verdict - including a
   // mismatch read from the stale observation. Reporting a verdict that was
   // never evaluated is exactly the failure this projection exists to prevent.
@@ -80,9 +98,11 @@ export async function providerHealth(options = {}) {
       ? h.reason || 'UNREACHABLE'
     : !loaded
       ? 'MODEL_NOT_LOADED'
-      : phase && phase !== 'READY' && phase !== 'ACTIVE'
-        ? `session_phase=${phase}`
-        : null;
+      : deviceRefused
+        ? 'DEVICE_CPU_WHILE_GPU_REQUESTED'
+        : phase && phase !== 'READY' && phase !== 'ACTIVE'
+          ? `session_phase=${phase}`
+          : null;
   return {
     ...h,
     provider: providerObserved,
@@ -103,6 +123,20 @@ export async function providerHealth(options = {}) {
     stale_age_ms: staleAgeMs,
     certified: ready && !identityMismatch,
     reason,
+    // The device the engine says it resolved to, beside what the platform
+    // asked for. `evidence` is the honest label: the engine reports a
+    // hard-coded device name and the platform measures no placement.
+    device: {
+      selected_device: selectedDevice,
+      canonicality,
+      fallback_status: device.fallback_status ?? null,
+      allow_cpu_fallback: device.allow_cpu_fallback ?? null,
+      n_gpu_layers: device.n_gpu_layers ?? null,
+      device_name: device.device_name ?? null,
+      gpu_requested: gpuRequested,
+      refused: deviceRefused,
+      evidence: 'claimed by the engine, not measured by the platform',
+    },
     // Backend/build lineage is not the model identity. Never label this as
     // LFM3 merely because the qualified executable descends from that lane.
     runtime_label: runtimeDescription.label,

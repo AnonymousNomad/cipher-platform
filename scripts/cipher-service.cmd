@@ -87,6 +87,12 @@ rem Keep the legal tool universe and critical argument hints inside the 8192
 rem context; optional project/assessment prose is retrieved on demand.
 set CIPHER_LEAN_PROJECTION=1
 
+rem Owner-accepted resident dossier (nomad, 2026-12-13): measured evidence for
+rem the exact certified artifact, not a fixture or a role qualification. This
+rem binds paths only; no credential value is read, logged or stored.
+set CIPHER_DOSSIER_BIN=E:\covert-engine\target\debug\covert-dossier.exe
+set CIPHER_DOSSIER_STORE=E:\pc-manager\artifacts\dossier-resident-20261213\store
+
 rem ---- 1. already healthy? -------------------------------------------------
 powershell -NoProfile -NonInteractive -Command "try { $r = Invoke-WebRequest -UseBasicParsing -TimeoutSec 3 -Uri '%API%'; $b = $r.Content | ConvertFrom-Json; if ($r.StatusCode -eq 200 -and $b.service -eq 'cipher' -and $b.auth -eq 'session-v1') { exit 0 } else { exit 1 } } catch { exit 1 }"
 if %errorlevel%==0 (

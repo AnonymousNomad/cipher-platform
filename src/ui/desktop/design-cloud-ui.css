@@ -1,0 +1,17 @@
+.app{min-height:100vh;display:flex;flex-direction:column}
+.app .inner{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;align-content:start}
+.cloud-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+.cloud-list li{border:1px solid var(--linesoft);border-radius:3px;padding:7px 9px;background:#141a1f}
+.cloud-list li b{display:block;font-weight:600;font-size:12px}
+.cloud-list li span{display:block;font-family:var(--mono);font-size:10px;color:var(--mute);margin-top:3px}
+.cloud-list .empty{border-style:dashed;color:var(--mute);font-family:var(--mono);font-size:11px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:10px;letter-spacing:.2em;color:var(--mute);margin-top:8px}
+.field input,.field select{background:#0f1317;border:1px solid var(--line);border-radius:3px;color:var(--ink);font:12px/1.4 var(--mono);padding:7px 9px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:end;margin-top:8px}
+.result{margin:10px 0 0;padding:8px 10px;background:#0f1317;border:1px solid var(--linesoft);border-radius:3px;font-family:var(--mono);font-size:11px;white-space:pre-wrap;max-height:200px;overflow:auto}
+.live{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:3px;padding:5px 10px;font-size:10px;letter-spacing:.24em;color:var(--mute)}
+.live .d{width:8px;height:8px;border-radius:50%;background:var(--cyan)}
+/* The shell pulses its status dot forever. A readout that moves on its own is a
+   decoration pretending to be an instrument, so the cloud surface stops it and
+   adds no motion of its own. */
+.ps-head .live .d{animation:none}

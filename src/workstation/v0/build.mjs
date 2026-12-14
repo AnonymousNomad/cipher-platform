@@ -1,6 +1,7 @@
 import { exec } from './proc.mjs';
 import { detectProject } from './git.mjs';
 import { execPreflight } from './storage.mjs';
+import { runInAppContainerAsync } from '../../sandbox/appcontainer.mjs';
 
 // Storage-admission preflight — the SHARED boundary for build_execute and
 // test_execute. Runs before any spawn; a RESTRICTED verdict prevents
@@ -40,6 +41,48 @@ const TEST_CMDS = {
   python: { file: 'python', args: ['-m', 'pytest'] },
 };
 
+// ONE PLACE DECIDES WHICH LAYER RUNS A BUILD OR A TEST. The host path is
+// unchanged; the sandbox is opt-in and runs the SAME argv vector inside the
+// AppContainer. A sandboxed build has no network, so one that fetches
+// dependencies will fail — that is the boundary, and the caller opted into it.
+// The repository is read-granted by default; a write directory must be named,
+// because a build that cannot write its outputs is not a build.
+async function runCommand({ file, args, repo, timeoutMs, sandbox }) {
+  if (!sandbox) {
+    const r = await exec(file, args, { timeoutMs, cwd: repo });
+    return { ...r, layer: 'host' };
+  }
+  const options = sandbox === true ? {} : (sandbox || {});
+  const started = Date.now();
+  const run = await runInAppContainerAsync({
+    argv: [file, ...args],
+    readDir: options.read || repo || undefined,
+    workDir: options.write || undefined,
+    cwd: repo || undefined,
+    env: options.env || null,
+    timeoutMs,
+  });
+  return {
+    code: typeof run.exit_code === 'number' ? run.exit_code : -1,
+    stdout: String(run.stdout || ''),
+    stderr: String(run.stderr || ''),
+    timedOut: run.timed_out === true,
+    error: run.ok === true ? null : (run.reason || 'SANDBOX_RUN_FAILED'),
+    ms: Date.now() - started,
+    layer: 'appcontainer',
+    sandbox: {
+      sid: run.sid ?? null,
+      capability_count: run.capability_count ?? null,
+      granted_read: run.granted_read ?? [],
+      granted_write: run.granted_write ?? [],
+      revoked: run.revoked ?? [],
+      revoke_failed: run.revoke_failed ?? [],
+      cwd: run.cwd ?? null,
+      launcher_stdout_before_json: run.launcher_stdout_before_json ?? '',
+    },
+  };
+}
+
 function parseCargo(text) {
   const m = text.match(/test result: (\w+)\.\s+(\d+) passed;\s+(\d+) failed;\s+(\d+) ignored/);
   if (!m) return null;
@@ -55,7 +98,7 @@ function parseGeneric(text) {
   return { passed: pass ? Number(pass[1]) : 0, failed: fail ? Number(fail[1]) : 0, ignored: 0 };
 }
 
-export async function build({ repo, system = null, target = null, package: pkg = null, args: argsOverride = null, timeoutMs = 900000, approval = null } = {}) {
+export async function build({ repo, system = null, target = null, package: pkg = null, args: argsOverride = null, timeoutMs = 900000, approval = null, sandbox = null } = {}) {
   if (!repo) return { ok: false, error: 'REPO_REQUIRED' };
   const pre = await storageGate(repo, 'BUILD_HEAVY', approval);
   if (!pre.allowed) return pre; // STORAGE_RESTRICTED — spawn prevented
@@ -70,7 +113,7 @@ export async function build({ repo, system = null, target = null, package: pkg =
   else if (pkg && sys === 'cargo') args = [...spec.args, '-p', pkg];
   else if (target) args = [...spec.args, '-p', target];
   else args = spec.args;
-  const r = await exec(spec.file, args, { timeoutMs, cwd: repo });
+  const r = await runCommand({ file: spec.file, args, repo, timeoutMs, sandbox });
   return {
     ok: r.code === 0,
     system: sys,
@@ -81,10 +124,12 @@ export async function build({ repo, system = null, target = null, package: pkg =
     ms: r.ms,
     tail: tail(r.stderr || r.stdout),
     storage_preflight: { ...pre, spawned: true },
+    layer: r.layer,
+    ...(r.sandbox ? { sandbox: r.sandbox } : {}),
   };
 }
 
-export async function test({ repo, system = null, target = null, package: pkg = null, args: argsOverride = null, timeoutMs = 900000, approval = null } = {}) {
+export async function test({ repo, system = null, target = null, package: pkg = null, args: argsOverride = null, timeoutMs = 900000, approval = null, sandbox = null } = {}) {
   if (!repo) return { ok: false, error: 'REPO_REQUIRED' };
   const pre = await storageGate(repo, 'VERIFY_HEAVY', approval);
   if (!pre.allowed) return pre; // STORAGE_RESTRICTED — spawn prevented
@@ -98,7 +143,7 @@ export async function test({ repo, system = null, target = null, package: pkg = 
     const p = pkg || target;
     args = p ? [...spec.args, '-p', p] : spec.args;
   } else args = spec.args;
-  const r = await exec(spec.file, args, { timeoutMs, cwd: repo });
+  const r = await runCommand({ file: spec.file, args, repo, timeoutMs, sandbox });
   const all = `${r.stdout}\n${r.stderr}`;
   const parsed = sys === 'cargo' ? parseCargo(all) : parseGeneric(all);
   return {
@@ -114,6 +159,8 @@ export async function test({ repo, system = null, target = null, package: pkg = 
     failed: parsed ? parsed.failed : null,
     tail: tail(r.stdout || r.stderr),
     storage_preflight: { ...pre, spawned: true },
+    layer: r.layer,
+    ...(r.sandbox ? { sandbox: r.sandbox } : {}),
   };
 }
 

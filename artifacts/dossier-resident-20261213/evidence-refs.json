@@ -1,0 +1,29 @@
+{
+  "refs": [
+    {
+      "ref_id": "live-engine-report",
+      "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+      "kind": "run_report"
+    },
+    {
+      "ref_id": "resident-model-ir",
+      "path": "E:/cipher-platform/evidence/phase-03-resident-model-ir-20261213.json",
+      "kind": "run_report"
+    },
+    {
+      "ref_id": "r7-certification",
+      "path": "E:/covert-engine-r7/CERTIFICATION.json",
+      "kind": "certification_record"
+    },
+    {
+      "ref_id": "model-certifications",
+      "path": "E:/CipherHome/state/model-certifications.json",
+      "kind": "certification_record"
+    },
+    {
+      "ref_id": "source-tree-acceptance",
+      "path": "E:/cipher-platform/evidence/phase-10-acceptance-run-20261213-v2.json",
+      "kind": "run_report"
+    }
+  ]
+}

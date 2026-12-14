@@ -25,6 +25,7 @@ import { exec } from '../workstation/v0/proc.mjs';
 import { createSession, transition, canAcceptInput, conversationActive, recordTurn, isExitPhrase, summary } from './session.mjs';
 import { resolveTranscript, VOCABULARY } from './vocabulary.mjs';
 import { resolveIntent, THRESHOLDS } from './confidence.mjs';
+import { probeKws } from './kws-runtime.mjs';
 
 // ---- runtime detection (honest, at init) -----------------------------------
 
@@ -55,11 +56,18 @@ async function detectRuntimes() {
   } catch (e) {
     out.whisper_server.reason = `probe failed: ${e.message}`;
   }
-  // sherpa-onnx KWS (native addon or WASM)
+  // sherpa-onnx KWS. The runtime is a standalone binary with a model and a
+  // keyword list under the model store, the same shape as whisper.cpp and
+  // Piper, and it is probed by RUNNING it: the probe loads the real model on
+  // a silent waveform and fails closed if the engine fires on silence. The old
+  // probe required an npm module this platform does not have and does not
+  // want, so it could never succeed here.
   try {
-    const r = await exec('node.exe', ['-e', 'try { require("sherpa-onnx-node"); console.log("ok"); } catch { process.exit(1); }'], { timeoutMs: 10000 });
-    out.sherpa_onnx_kws.available = r.stdout.includes('ok');
-    if (!out.sherpa_onnx_kws.available) out.sherpa_onnx_kws.reason = 'sherpa-onnx-node not resolvable';
+    const probe = await probeKws();
+    out.sherpa_onnx_kws.available = probe.available === true;
+    out.sherpa_onnx_kws.reason = probe.reason ?? null;
+    out.sherpa_onnx_kws.version = probe.version ?? null;
+    out.sherpa_onnx_kws.keyword_list = probe.keyword_list ?? null;
   } catch (e) {
     out.sherpa_onnx_kws.reason = `probe failed: ${e.message}`;
   }
@@ -134,6 +142,36 @@ export function mute() {
 export function unmute() {
   const s = getSession();
   s.muted = false;
+  return summary(s);
+}
+
+// AN EXPLICIT OPERATOR ACTION IS THE WAKE EVENT.
+//
+// The wake word exists so a hands-free session can start without one. Push-to-talk
+// is the DEFAULT mode, so it must not depend on the wake-word runtime: the
+// operator pressing the button is the wake event. Before this, the only way out
+// of SLEEPING was enableAlwaysReady(), which LIVE refuses while the KWS runtime
+// is missing - so push-to-talk captured audio and then refused to answer.
+//
+// THIS OPENS NO MICROPHONE. Only listen_once() does that, and nothing here
+// calls it. It does not enable the always-ready mode either.
+export function operatorWake() {
+  const s = getSession();
+  if (s.state === 'SLEEPING') transition(s, 'WAKE_READY');
+  return summary(s);
+}
+
+// The turn is over: a session that is not in the always-ready mode goes back to
+// sleep, so no state is left open behind a turn that has finished.
+export function operatorRelease() {
+  const s = getSession();
+  if (s.mode === 'CONVERSATION') return summary(s);
+  if (s.state === 'WAKE_READY' || s.state === 'CONVERSATION_READY') transition(s, 'SLEEPING');
+  // THE MICROPHONE IS NOT OPEN WHEN THE SESSION SLEEPS. submitText leaves
+  // listening true behind a completed turn, and droidVoiceState would then
+  // report a listening microphone that does not exist. Measured 2026-12-08: a
+  // completed text turn reported mic "listening" while the state was SLEEPING.
+  if (s.state === 'SLEEPING') s.listening = false;
   return summary(s);
 }
 

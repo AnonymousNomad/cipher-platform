@@ -113,3 +113,32 @@ test('a response with no assistant content at all is still MALFORMED_RESPONSE', 
     stub.restore();
   }
 });
+
+
+test('a one-token thinking-incomplete response still returns the engine usage needed for a prompt count', async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (String(url).endsWith('/v1/system')) {
+      return new Response(JSON.stringify({ capabilities: { thinking: true } }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }
+    return new Response(JSON.stringify({
+      choices: [{ index: 0, message: { role: 'assistant', content: '', reasoning_content: 'x' }, finish_reason: 'length' }],
+      thinking_complete: false,
+      usage: { prompt_tokens: 40, completion_tokens: 1 },
+      timings: { ttft_ms: 12 },
+      engine: { service: 'covert-engine', build_id: 'test-build' },
+    }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  try {
+    const result = await chatB5({ messages: MESSAGES, maxTokens: 1, thinking: true });
+    assert.equal(result.available, false);
+    assert.equal(result.reason, 'THINKING_INCOMPLETE');
+    assert.deepEqual(result.usage, { prompt_tokens: 40, completion_tokens: 1 });
+    assert.equal(result.status, 200);
+  } finally {
+    globalThis.fetch = real;
+  }
+});

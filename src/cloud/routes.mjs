@@ -12,9 +12,11 @@
 
 import path from 'node:path';
 import { CLOUD_ROUTES, matchCloudRoute } from './contract.mjs';
-import { projectCloudState } from './projection.mjs';
+import { projectCloudState, projectCloudStateWithDossier } from './projection.mjs';
 import * as specialist from '../delegation/specialist-adapter.mjs';
 import { createHarnessService, SERVICE_TOOLS } from '../harness/service.mjs';
+import { createIdempotencyLedger } from '../harness/idempotency.mjs';
+import { createIdentityChain } from '../harness/identity-chain.mjs';
 import { EvidenceWriter } from '../harness/evidence.mjs';
 import { modelRegistryView } from '../harness/model-adapters.mjs';
 import { CIPHER_HOME } from '../config.mjs';
@@ -63,6 +65,13 @@ export const cloudService = createHarnessService({
   // THE SAME OPERATOR DECIDES A CLOUD MISSION'S WRITE. The record names the cloud
   // tier, so the execute route runs THIS seam and not the local one.
   pending,
+  // THE DURABLE CLAIM, as on the local seam: at most once per durable record,
+  // across processes.
+  idempotency: createIdempotencyLedger({ dir: path.join(CIPHER_HOME, 'state', 'idempotency') }),
+  // Where a mission's journal lives. It is bound only when a run asks to resume.
+  missionJournalDir: path.join(CIPHER_HOME, 'state', 'missions'),
+  // The same one continuous identity, versioned and receipted.
+  identityChain: createIdentityChain({ file: path.join(CIPHER_HOME, 'state', 'identity', 'chain.jsonl') }),
   // A CLOUD MISSION MAY HAND A BOUNDED SUBTASK TO THE LOCAL TIER, and that
   // subtask runs the local provider on the certified engine. The factory
   // refuses every other tier; the seam then keeps the fixture lane only for a
@@ -96,11 +105,14 @@ function gateSlot(slotId) {
 }
 
 export const cloudRouteHandlers = {
-  'cloud-state': async () => projectCloudState({
+  // The roles on this surface come from the dossier when one is configured.
+  // A refused store empties them; nothing is served around a refusal.
+  'cloud-state': async () => projectCloudStateWithDossier({
     routes: await ownedRoutes(),
     receipts: cloudService.receipts.read(),
     mission: cloudService.lastMission,
     stateFile: providerStatePath,
+    taskClass: process.env.CIPHER_DOSSIER_TASK_CLASS || null,
   }),
 
   // THE OPERATOR'S OWN HAND. This route is OPERATOR-authenticated by the

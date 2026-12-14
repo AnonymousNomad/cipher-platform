@@ -8,7 +8,9 @@ import { bus } from './events.mjs';
 import { handleMessage } from './router.mjs';
 import { listCapabilities, invoke, invokeOperatorApproved } from './workstation/index.mjs';
 import { gamesCatalog, gamesAdapter } from './games/catalog.mjs';
-import { loadIdentity, updateIdentity } from './identity.mjs';
+import { loadIdentity, updateIdentity, personality } from './identity.mjs';
+import { projectIdentity } from './harness/identity-chain.mjs';
+import * as conversationAffordances from './harness/conversation-affordances.mjs';
 import * as memory from './memory.mjs';
 import * as pending from './pending.mjs';
 import * as goals from './goals.mjs';
@@ -54,6 +56,9 @@ import { thinkingEnabled, setThinking } from './thinking.mjs';
 import { health as thinkingEngineHealth } from './engine/covert-client.mjs';
 import { turnState } from './engine/turn-state.mjs';
 import { createAuthenticatedServer } from './http-server.mjs';
+import { describeServingModel, noteServingDigest, lastServingDigest } from './harness/dossier.mjs';
+import { createPermissionStore } from './harness/onboarding.mjs';
+import { homePath } from './home.mjs';
 import { resolveInScope, SCOPES } from './containment.mjs';
 import { ExecutionTrace } from './execution-trace.mjs';
 import * as planStore from './plan/store.mjs';
@@ -114,6 +119,12 @@ async function opBody(req, extra = {}) {
 }
 
 const readBody = readJsonBody;
+
+// The remembered probe permissions. The onboarding gate refuses to probe
+// without one; this file is where the operator's decisions live.
+function dossierPermissionStore() {
+  return createPermissionStore({ file: homePath('state', 'dossier-permissions.json') });
+}
 
 function serveStatic(res, file) {
   // The shared policy decides containment. The old bare prefix test would have
@@ -495,7 +506,44 @@ async function api(req, res, url, dependencies = {}) {
   if (p === '/api/identity') {
     if (req.method === 'GET') return sendJson(res, 200, loadIdentity());
     if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return sendJson(res, 405, { error: 'METHOD_NOT_ALLOWED' }); }
+    // CARRIED, NOT CHANGED: this writer updates identity/identity.json in place
+    // and writes NO receipt and no version. It is left exactly as it is because
+    // an unknown client may call it; closing it is an operator decision. The
+    // receipted path is /api/identity/append below.
     return sendJson(res, 200, updateIdentity(await readBody(req)));
+  }
+
+  // ONE CONTINUOUS IDENTITY — the operator's hand, receipted. A change is a new
+  // version in one linear history; it is never a silent rewrite. The author is
+  // the AUTHENTICATED principal, never a field in the body, so no caller can
+  // record a change as though a model had made it.
+  if (p === '/api/identity/chain' && req.method === 'GET') {
+    requireOperator(req);
+    const chain = localService.identityChain;
+    if (!chain) return sendJson(res, 503, { ok: false, error: 'IDENTITY_CHAIN_UNBOUND' });
+    return sendJson(res, 200, { ok: true, identity: projectIdentity(chain), verify: chain.verify() });
+  }
+  if (p === '/api/identity/append' && req.method === 'POST') {
+    const body = await opBody(req);
+    const chain = localService.identityChain;
+    if (!chain) return sendJson(res, 503, { ok: false, error: 'IDENTITY_CHAIN_UNBOUND' });
+    const reason = String(body?.reason || '').trim();
+    if (!reason) throw new HttpError(400, 'IDENTITY_REASON_REQUIRED');
+    const seed = body?.seed_from_persona === true;
+    const supplied = body?.payload !== undefined && body?.payload !== null;
+    if (seed === supplied) {
+      throw new HttpError(400, 'IDENTITY_PAYLOAD_REQUIRED: send exactly one of payload or seed_from_persona');
+    }
+    // seeding reads the product's own approved persona contract and records the
+    // file it came from, so version 1 says exactly what the product already holds.
+    const payload = seed ? { source: 'identity/personality.json', profile: personality() } : body.payload;
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      throw new HttpError(400, 'IDENTITY_PAYLOAD_INVALID');
+    }
+    if (JSON.stringify(payload).length > 4096) throw new HttpError(400, 'IDENTITY_PAYLOAD_TOO_LARGE');
+    const result = chain.append({ payload, by: 'operator', reason });
+    if (!result.ok) return sendJson(res, 409, { ok: false, error: result.reason, version: result.version ?? null });
+    return sendJson(res, 200, { ok: true, entry: result.entry });
   }
 
   if (p === '/api/pending' && req.method === 'GET') {
@@ -958,11 +1006,20 @@ async function api(req, res, url, dependencies = {}) {
 
   if (p === '/api/engine' && req.method === 'GET') {
     const turn = turnState.snapshot();
+    // A probe that aborts while this turn is live is a BUSY engine, not an
+    // absent one. The projection cannot know that without being told.
+    const health = await providerHealth({ turnLive: turn.live === true });
+    // Remember what the engine says it loaded, so a turn can state whether that
+    // model has evidence without probing the engine mid-inference.
+    noteServingDigest(health?.model_identity?.sha256_observed ?? null);
     return sendJson(res, 200, {
       provider: providerName(),
-      // A probe that aborts while this turn is live is a BUSY engine, not an
-      // absent one. The projection cannot know that without being told.
-      ...(await providerHealth({ turnLive: turn.live === true })),
+      ...health,
+      // Whether the model that is actually serving is described by measured
+      // evidence. Unmeasured is a legal state; it is never a silent one.
+      dossier: await describeServingModel({
+        observedModelSha256: health?.model_identity?.sha256_observed ?? null,
+      }),
       supervisor: providerSupervisorState(),
       // `live` + `phase` only. The face needs to know whether the brain is
       // working and how far in it is; it does not need the token receipt here.
@@ -1178,6 +1235,19 @@ async function api(req, res, url, dependencies = {}) {
   if (p === '/api/voice/stop' && req.method === 'POST') {
     return sendJson(res, 200, await invoke('voice_stop'));
   }
+  if (p === '/api/voice/live') {
+    if (req.method === 'GET') {
+      requireOperator(req);
+      return sendJson(res, 200, await invoke('voice_live_status'));
+    }
+    if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return sendJson(res, 405, { error: 'METHOD_NOT_ALLOWED' }); }
+    const body = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('voice_live_set', { on: body?.on === true }));
+  }
+  if (p === '/api/voice/turn' && req.method === 'POST') {
+    const body = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('voice_spoken_turn', body || {}));
+  }
 
   if (p === '/api/audio/status' && req.method === 'GET') {
     return sendJson(res, 200, await invoke('audio_status'));
@@ -1307,6 +1377,38 @@ async function api(req, res, url, dependencies = {}) {
       }));
     return sendJson(res, 200, { receipts });
   }
+  // PROBE PERMISSION - the operator's hand. A permission is keyed on the
+  // artifact, the environment and the battery digest, so it is re-asked when
+  // any of them changes and never because a new session started. Nothing here
+  // may grant on the model's behalf: every route is operator-authenticated.
+  if (p === '/api/dossier/permissions' && req.method === 'GET') {
+    requireOperator(req);
+    return sendJson(res, 200, { permissions: dossierPermissionStore().read().entries });
+  }
+  if (p === '/api/dossier/permission' && req.method === 'POST') {
+    const body = await opBody(req);
+    const hex64 = /^[a-f0-9]{64}$/;
+    if (!hex64.test(String(body.artifact_profile_id || '')) || !hex64.test(String(body.env_key || ''))) {
+      throw new HttpError(400, 'PERMISSION_KEY_INVALID: artifact_profile_id and env_key must be 64-hex');
+    }
+    if (body.battery_digest !== undefined && body.battery_digest !== null && !hex64.test(String(body.battery_digest))) {
+      throw new HttpError(400, 'PERMISSION_BATTERY_DIGEST_INVALID');
+    }
+    const entry = dossierPermissionStore().grant({
+      artifactProfileId: body.artifact_profile_id,
+      envKey: body.env_key,
+      batteryDigest: body.battery_digest ?? null,
+      scope: typeof body.scope === 'string' ? body.scope : 'probe',
+      ttlMs: Number.isFinite(Number(body.ttl_ms)) && Number(body.ttl_ms) > 0 ? Number(body.ttl_ms) : null,
+      authority: 'operator',
+    });
+    return sendJson(res, 200, { ok: true, entry });
+  }
+  if (p === '/api/dossier/permission/revoke' && req.method === 'POST') {
+    const body = await opBody(req);
+    const removed = dossierPermissionStore().revoke(String(body.key || ''));
+    return sendJson(res, 200, { ok: removed, key: body.key ?? null });
+  }
   if (p === '/api/authority/grant' && req.method === 'POST') {
     const body = await readBody(req);
     const capability = listCapabilities().find(c => c.name === body.name);
@@ -1394,7 +1496,31 @@ async function api(req, res, url, dependencies = {}) {
   }
 
   if (p === '/api/chat' && req.method === 'POST') {
-    const { message } = await readBody(req);
+    const { message, delivery } = await readBody(req);
+    // STEER VERSUS QUEUE. While a turn is live, an incoming message must say
+    // which it is. The platform does not choose for the operator: a message
+    // that reached the wrong place is worse than a message that waited.
+    const deliveryResult = conversationAffordances.deliverForTurn({ text: message, mode: delivery || null });
+    if (!deliveryResult.ok) {
+      return sendJson(res, 409, {
+        error: deliveryResult.reason || 'DELIVERY_MODE_REQUIRED_WHILE_A_TURN_IS_LIVE',
+        delivery_modes: [conversationAffordances.DELIVERY.STEER, conversationAffordances.DELIVERY.QUEUED],
+        detail: 'A message that arrives while a turn is live must either steer that turn or wait for it.',
+      });
+    }
+    if (deliveryResult.delivery === conversationAffordances.DELIVERY.STEER
+      || deliveryResult.delivery === conversationAffordances.DELIVERY.QUEUED) {
+      // The message did NOT start a turn. It reached the running turn or it is
+      // waiting for it, and it says which.
+      return sendJson(res, 202, {
+        ok: true,
+        delivery: deliveryResult.delivery,
+        id: deliveryResult.id ?? null,
+        detail: deliveryResult.delivery === conversationAffordances.DELIVERY.STEER
+          ? 'The message steers the running turn.'
+          : 'The message is queued and will be delivered when the running turn closes.',
+      });
+    }
     bus.state('thinking');
     setDroidPresence('thinking', 'working on it');
     const trace = new ExecutionTrace({ publish: (event) => bus.publish(event) });
@@ -1402,10 +1528,75 @@ async function api(req, res, url, dependencies = {}) {
     trace.progress('Cipher accepted the request and is handing it to the router.', {
       stage: 'request-routing', status: 'running',
     });
-    const out = await handleMessage(message, { executionTrace: trace });
+    const turnToken = conversationAffordances.beginTurn().token;
+    let out;
+    let closed = null;
+    try {
+      out = await handleMessage(message, { executionTrace: trace, turnToken });
+    } finally {
+      // The turn is over. Anything queued is delivered now - after the turn,
+      // never during it - and a steer the model never read is reported.
+      closed = conversationAffordances.endTurn({ outcome: out && out.failure ? 'fault' : 'ok', token: turnToken });
+      if (out && typeof out === 'object') {
+        out.delivery = {
+          queued_delivered: closed.delivered.length,
+          queued: closed.delivered.map((d) => ({ id: d.id, delivered_after_turn: true })),
+          steers_not_seen: conversationAffordances.pendingSteers().length,
+        };
+      }
+    }
+    // A QUEUED MESSAGE IS DELIVERED, AND THEN IT IS ANSWERED. The queue is not
+    // a graveyard: the message waited for the turn to close, and now it runs
+    // as its own turn. Each queued turn is announced and closed like any other.
+    const queuedTurns = [];
+    for (const queued of (closed && closed.delivered ? closed.delivered : [])) {
+      const queuedTrace = new ExecutionTrace({ publish: (event) => bus.publish(event) });
+      queuedTrace.add('turn.started', { status: 'accepted', delivery: 'queued', id: queued.id });
+      const queuedToken = conversationAffordances.beginTurn().token;
+      let queuedOut = null;
+      try {
+        queuedOut = await handleMessage(queued.text, { executionTrace: queuedTrace, turnToken: queuedToken });
+      } finally {
+        conversationAffordances.endTurn({ outcome: queuedOut && queuedOut.failure ? 'fault' : 'ok', token: queuedToken });
+      }
+      queuedTurns.push({
+        id: queued.id,
+        message: queued.text,
+        reply: queuedOut && typeof queuedOut === 'object' ? (queuedOut.reply ?? null) : null,
+        state: queuedOut && typeof queuedOut === 'object' ? (queuedOut.state ?? null) : null,
+        failure: queuedOut && typeof queuedOut === 'object' ? (queuedOut.failure ?? null) : null,
+      });
+    }
+    if (out && typeof out === 'object' && queuedTurns.length) {
+      out.delivery.queued_turns = queuedTurns;
+    }
     bus.state(out.state || 'idle');
     setDroidPresence(out.state || 'idle', out.state === 'concerned' ? 'blocked' : null);
+    // The turn says whether the model that answered has measured evidence. An
+    // unmeasured model is allowed to answer; it is never allowed to answer
+    // silently.
+    if (out && typeof out === 'object') {
+      out.evidence = await describeServingModel({ observedModelSha256: lastServingDigest() });
+    }
     return sendJson(res, 200, out);
+  }
+
+  // THE CONVERSATION AFFORDANCES. A side chat, a manual compact and a fork
+  // are operator acts on the conversation, so each one is approved.
+  if (p === '/api/session/affordances' && req.method === 'GET') {
+    return sendJson(res, 200, await invoke('conversation_affordances'));
+  }
+  if (p === '/api/session/side-chat' && req.method === 'POST') {
+    const body = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('conversation_side_chat', { text: body?.text ?? '' }));
+  }
+  if (p === '/api/session/compact' && req.method === 'POST') {
+    const body = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('conversation_compact', { requestedBy: body?.requestedBy ?? 'operator' }));
+  }
+  if (p === '/api/session/fork' && req.method === 'POST') {
+    const body = await opBody(req);
+    return sendJson(res, 200, await invokeOperatorApproved('conversation_fork', { at: body?.at ?? null, id: body?.id ?? null }));
   }
 
   if (p === '/api/events') {

@@ -142,6 +142,12 @@ export const TASK_PROFILES = {
       'audio_status', 'audio_devices', 'voice_stop', 'audio_cancel', 'senses',
       'voice_speak', 'voice_profile', 'audio_mode', 'audio_set_device', 'audio_listen_once',
       'audio_conversation_start', 'audio_conversation_stop',
+      // The LIVE control and the spoken-turn receipt. They follow the same law
+      // as audio_mode and audio_listen_once: the model may name them, the
+      // status is a read, and the two that act are class 1 and need the
+      // operator's approval on every call. Leaving them out of every profile
+      // made them unreachable, which the projection contract forbids.
+      'voice_live_status', 'voice_live_set', 'voice_spoken_turn',
     ],
     context: ['device'],
     projection: [],
@@ -213,6 +219,13 @@ export const TASK_PROFILES = {
       // the catch-all profile, LAST, so a request that routes to a specific
       // profile is shown exactly one home reader: the governed one.
       'workspace_list', 'workspace_read',
+      // THE CONVERSATION AFFORDANCES. They live HERE, in the catch-all profile,
+      // because they are conversation mechanics and every profile may need them.
+      // The R1 WIRING contract requires every capability to be reachable from
+      // SOME profile; a capability no profile surfaces can never be shown to the
+      // model at all. The read is class 0 and the three that act are class 1,
+      // so naming one still needs the operator's approval on that call.
+      'conversation_affordances', 'conversation_side_chat', 'conversation_compact', 'conversation_fork',
     ],
     context: ['device', 'workspace'],
     projection: ['registry', 'assessment', 'model_profile'],

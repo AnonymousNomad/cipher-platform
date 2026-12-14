@@ -482,7 +482,16 @@ export async function chatB5({
       ? (j?.reasoning_summary ?? j?.choices?.[0]?.message?.reasoning_summary)
       : null;
     if (thinking && (typeof thought !== 'string' || j?.thinking_complete !== true || typeof reply !== 'string' || !reply.trim())) {
-      return { available: false, reason: 'THINKING_INCOMPLETE', thinking: typeof thought === 'string' ? thought : null, status };
+      return {
+        available: false,
+        reason: 'THINKING_INCOMPLETE',
+        thinking: typeof thought === 'string' ? thought : null,
+        status,
+        // A one-token thinking probe can be incomplete as an ANSWER while its
+        // prompt usage is still the engine's exact measurement.
+        usage: j?.usage ?? null,
+        timings: j?.timings ?? null,
+      };
     }
     if (typeof reply !== 'string') {
       return {

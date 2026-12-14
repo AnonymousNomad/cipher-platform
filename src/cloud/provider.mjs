@@ -14,6 +14,8 @@
 // Every refusal stops the mission and names itself, because a provider that
 // quietly returned "done" would turn a ceiling breach into a success.
 
+import { cloudModelIdentity } from './identity.mjs';
+
 export const CLOUD_MODEL_PROVIDER_SCHEMA = 'cipher-cloud-model-provider/1';
 
 // A CAPABILITY THAT DECLARES ITS OWN ARGUMENTS IS OFFERED WITH THEM. A
@@ -62,6 +64,10 @@ export function createCloudModelProvider({ slot, model, transport, meter, tools 
   const schemas = toolSchemas(tools);
   const transcript = [];
   let pending = null;
+  // HOW MANY TIMES A MODEL ACTUALLY ANSWERED. A mission refused by a rate limit
+  // or a ceiling reached no model at all, and the receipt must say NOT_RUN
+  // rather than record a model result that never happened.
+  let answered = 0;
   const state = { refusal: null };
 
   const system = [
@@ -83,8 +89,8 @@ export function createCloudModelProvider({ slot, model, transport, meter, tools 
     };
   }
 
-  function refuse(error, detail = null) {
-    state.refusal = { error, detail, at: now() };
+  function refuse(error, detail = null, extra = {}) {
+    state.refusal = { error, detail, at: now(), ...extra };
     return { done: true, text: null };
   }
 
@@ -110,20 +116,42 @@ export function createCloudModelProvider({ slot, model, transport, meter, tools 
       pending = null;
     }
 
-    const user = JSON.stringify({
+    // CACHE-AWARE PREFIX. Prompt caching keys on the longest common prefix, so
+    // what does not change between rounds goes FIRST and what does goes LAST.
+    // Before this the step number and the context summary sat inside the first
+    // user message, so every round re-sent a different second message and only
+    // the system prompt could ever be cached.
+    const stable = JSON.stringify({
       objective: mission && mission.goal ? mission.goal : null,
       acceptance_criteria: mission && Array.isArray(mission.acceptance) ? mission.acceptance : [],
-      step,
-      context: contextSummary(projection),
     });
+    const volatile = JSON.stringify({ step, context: contextSummary(projection) });
 
     const result = await transport.chat({
       model,
-      messages: [{ role: 'system', content: system }, { role: 'user', content: user }, ...transcript],
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: stable },
+        ...transcript,
+        { role: 'user', content: volatile },
+      ],
       tools: schemas,
     });
-    if (!result.ok) return refuse(result.error, result.detail || null);
+    if (!result.ok) {
+      // THE TYPED ANSWER TRAVELS WITH THE REFUSAL. A rate limit, a usage limit
+      // and an empty balance are different answers with different remedies, and
+      // none of them is the model failing.
+      return refuse(result.error, result.detail || null, {
+        state: result.state ?? null,
+        retryable: result.retryable ?? null,
+        retry_after_s: result.retry_after_s ?? null,
+        retry_at: result.retry_at ?? null,
+        provider_code: result.provider_code ?? null,
+        status: result.status ?? null,
+      });
+    }
     meter.record(result.usage);
+    answered += 1;
 
     if (result.tool_calls && result.tool_calls.length) {
       const call = result.tool_calls[0];
@@ -135,13 +163,23 @@ export function createCloudModelProvider({ slot, model, transport, meter, tools 
     return { done: true, text: result.text };
   }
 
+  // THE IDENTITY THIS PROVIDER RUNS UNDER: provider + model + the endpoint the
+  // transport resolved + the date. It is recorded on the receipt by the seam.
+  const identity = cloudModelIdentity({
+    provider: slot.id,
+    model,
+    endpoint: typeof transport.base_url === 'function' ? transport.base_url() : null,
+    at: now(),
+  });
+
   return {
     schema: CLOUD_MODEL_PROVIDER_SCHEMA,
     id: 'cloud:' + slot.id,
-    real_model: true,
-    model_result: 'REAL_MODEL_RESULT',
+    get real_model() { return answered > 0; },
+    get model_result() { return answered > 0 ? 'REAL_MODEL_RESULT' : 'NOT_A_MODEL_RESULT'; },
     egress: transport.egress(),
     executing_identity: () => model,
+    identity: identity.ok ? identity.identity : null,
     spend,
     get refusal() { return state.refusal; },
     next,

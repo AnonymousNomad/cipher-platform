@@ -23,6 +23,8 @@
 import path from 'node:path';
 import * as specialist from '../delegation/specialist-adapter.mjs';
 import { createHarnessService, SERVICE_TOOLS } from './service.mjs';
+import { createIdempotencyLedger } from './idempotency.mjs';
+import { createIdentityChain } from './identity-chain.mjs';
 import { EvidenceWriter } from './evidence.mjs';
 import { modelRegistryView } from './model-adapters.mjs';
 import { createLocalModelProvider } from './local-provider.mjs';
@@ -70,6 +72,14 @@ export const localService = createHarnessService({
   // operator decides; without this the seam refuses by name instead of queueing
   // something nobody could ever execute.
   pending,
+  // THE DURABLE CLAIM. An approval executes at most once per durable record
+  // across processes; without this the seam keeps only its in-process guarantee.
+  idempotency: createIdempotencyLedger({ dir: path.join(CIPHER_HOME, 'state', 'idempotency') }),
+  // Where a mission's journal lives. It is bound only when a run asks to resume.
+  missionJournalDir: path.join(CIPHER_HOME, 'state', 'missions'),
+  // ONE CONTINUOUS IDENTITY, versioned and receipted. Nothing is written until a
+  // change is appended, so binding it does not touch the operator's home.
+  identityChain: createIdentityChain({ file: path.join(CIPHER_HOME, 'state', 'identity', 'chain.jsonl') }),
   // THE PRODUCTION OWN COMPUTER. Null when no project is configured, and the
   // seam is then exactly what it was. It is deliberately NOT bound on the cloud
   // seam: the seam refuses any non-local execution once an own computer is

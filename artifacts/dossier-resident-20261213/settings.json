@@ -1,0 +1,15 @@
+{
+  "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+  "ctx": 8192,
+  "threads": 8,
+  "batch": 256,
+  "ubatch": 128,
+  "device": "vulkan",
+  "n_gpu_layers": 99,
+  "cpu_tensor": "per_layer_token_embd.weight",
+  "swa_full": false,
+  "request": {
+    "max_tokens": 8,
+    "stream": false
+  }
+}

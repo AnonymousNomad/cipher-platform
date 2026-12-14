@@ -187,8 +187,15 @@ let operatorTurnsActive = 0;
       requireOperator(req);
       if (url.pathname === '/api/chat' && req.method === 'POST') {
         const body = await readJsonBody(req);
-        if (Object.keys(body).some(k => k !== 'message') || typeof body.message !== 'string' ||
+        // THE DELIVERY MODE IS PART OF THE OPERATOR'S MESSAGE. While a turn is
+        // live the operator says whether the message steers that turn or waits
+        // for it; the platform refuses to guess. The GUEST path above stays
+        // message-only, because a guest cannot steer the operator's turn.
+        if (Object.keys(body).some(k => k !== 'message' && k !== 'delivery') || typeof body.message !== 'string' ||
             !body.message.trim() || body.message.length > 32000) throw new HttpError(400, 'INVALID_MESSAGE');
+        if (body.delivery !== undefined && body.delivery !== null && body.delivery !== 'steer' && body.delivery !== 'queued') {
+          throw new HttpError(400, 'INVALID_DELIVERY_MODE');
+        }
         if (operatorTurnsActive >= OPERATOR_TURN_CAPACITY) {
           res.setHeader('Retry-After', '2');
           throw new HttpError(429, 'TURN_CAPACITY');

@@ -1,0 +1,10 @@
+{
+  "capture_method": "acceptance-pin",
+  "captured_at_unix_ms": 1797199587305,
+  "format": "covert-evidence-archive/1",
+  "provenance_digest": "1ead45824be64d6a3c14f05d9d01c9dbd34a7aa9d015875c363528f325f1a39c",
+  "ref_id": "live-engine-report",
+  "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa",
+  "source_path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+  "source_provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json"
+}

@@ -25,7 +25,7 @@ const SLOTS = [
     billing_unit: 'M_PLAN',
     metered: true,
     default_enabled: false,
-    terms: 'M Plan usage rules and off-peak pricing; the key is an M Plan API key',
+    terms: 'M Plan key: individual interactive developer use, pay-as-you-go is recommended for production; 200 RPM and 10,000,000 TPM for M4, M3.1-Flash and M3; 5-hour and weekly usage windows with no carry-over; a rate limit is not a usage limit',
   },
   {
     id: 'nvidia',
@@ -39,7 +39,7 @@ const SLOTS = [
     billing_unit: 'NVIDIA_TRIAL',
     metered: true,
     default_enabled: false,
-    terms: 'free for prototyping, trial and evaluation only; about 40 requests per minute',
+    terms: 'free to prototype with; up to 40 requests per minute for most models with no per-token billing; the account rate limit is shown in the dashboard',
   },
   {
     id: 'amd-token-plan',
@@ -53,7 +53,7 @@ const SLOTS = [
     billing_unit: 'AMD_POINTS',
     metered: true,
     default_enabled: false,
-    terms: 'points-metered; eligible AI Developer Program members receive 5 complimentary points with 30 day validity',
+    terms: 'points-metered; eligible AI Developer Program members receive 5 complimentary points with 30 day validity; the per-model usage rate is shown on the platform',
   },
   {
     id: 'amd-token-plan2',
@@ -67,7 +67,7 @@ const SLOTS = [
     billing_unit: 'AMD_POINTS',
     metered: true,
     default_enabled: false,
-    terms: 'points-metered; eligible AI Developer Program members receive 5 complimentary points with 30 day validity',
+    terms: 'points-metered; eligible AI Developer Program members receive 5 complimentary points with 30 day validity; the per-model usage rate is shown on the platform',
   },
 ];
 

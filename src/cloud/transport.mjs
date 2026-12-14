@@ -16,10 +16,136 @@ import { resolveBaseUrl, egressFor } from './providers.mjs';
 
 export const CLOUD_TRANSPORT_SCHEMA = 'cipher-cloud-transport/1';
 
+// ---- typed limit states -----------------------------------------------------
+//
+// A 429 IS AN ANSWER, NOT A MODEL FAILURE, and it is not always the same
+// answer. The provider's own code or message decides which one it is, because
+// the remedies differ: a rate limit clears by waiting, a usage limit clears
+// when a window resets, and an empty balance does not clear by waiting at all.
+// Reading them all as "the model failed" would mark a working model unqualified.
+//
+// The numeric codes are MiniMax's own error table (OPENED 2026-12-08,
+// platform.minimax.io/docs/api-reference/errorcode.md). A provider that sends
+// no numeric code is classified from its message text.
+const PROVIDER_LIMIT_CODES = new Map([
+  [1002, 'RATE_LIMITED'],
+  [1045, 'RATE_LIMITED'],
+  [2045, 'RATE_LIMITED'],
+  [2062, 'RATE_LIMITED'],
+  [2056, 'USAGE_LIMIT_REACHED'],
+  [2067, 'USAGE_LIMIT_REACHED'],
+  [1008, 'INSUFFICIENT_BALANCE'],
+  [2053, 'INSUFFICIENT_BALANCE'],
+  [2022, 'MODEL_UNAVAILABLE'],
+  [2061, 'MODEL_UNAVAILABLE'],
+  [2068, 'MODEL_UNAVAILABLE'],
+  [2069, 'MODEL_UNAVAILABLE'],
+]);
+
+const LIMIT_STATES = {
+  RATE_LIMITED: { error: 'PROVIDER_RATE_LIMITED', retryable: true },
+  USAGE_LIMIT_REACHED: { error: 'PROVIDER_USAGE_LIMIT_REACHED', retryable: false },
+  INSUFFICIENT_BALANCE: { error: 'PROVIDER_INSUFFICIENT_BALANCE', retryable: false },
+  MODEL_UNAVAILABLE: { error: 'PROVIDER_MODEL_UNAVAILABLE', retryable: false },
+};
+
+// Retry-After is either a number of seconds or an HTTP date. Anything else is
+// not a retry-after, and absence is null - never a zero that reads as "now".
+function retryAfterSeconds(headerValue, nowMs) {
+  if (headerValue === null || headerValue === undefined) return null;
+  const raw = String(headerValue).trim();
+  if (!raw) return null;
+  if (/^\d+$/.test(raw)) {
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : null;
+  }
+  const at = Date.parse(raw);
+  if (!Number.isFinite(at)) return null;
+  const delta = Math.ceil((at - nowMs) / 1000);
+  return delta >= 0 ? delta : null;
+}
+
+// A provider can answer 200 with an error inside the body. That is an answer
+// too, and it must never be read as an empty successful turn.
+function providerErrorEnvelope(json) {
+  if (!json || typeof json !== 'object') return null;
+  const base = json.base_resp && typeof json.base_resp === 'object' ? json.base_resp : null;
+  const baseCode = base && base.status_code !== undefined && base.status_code !== null ? Number(base.status_code) : null;
+  if (baseCode !== null && Number.isFinite(baseCode) && baseCode !== 0) {
+    return { code: baseCode, message: String(base.status_msg || base.message || ''), retry_after: base.retry_after ?? null };
+  }
+  const err = json.error && typeof json.error === 'object'
+    ? json.error
+    : (typeof json.error === 'string' ? { message: json.error } : null);
+  if (err) {
+    return { code: err.code ?? err.type ?? null, message: String(err.message || ''), retry_after: err.retry_after ?? json.retry_after ?? null };
+  }
+  return null;
+}
+
+function classifyLimit({ code, message, status, allowText = true }) {
+  const numeric = code !== null && code !== undefined && /^\d+$/.test(String(code)) ? Number(code) : null;
+  if (numeric !== null && PROVIDER_LIMIT_CODES.has(numeric)) return PROVIDER_LIMIT_CODES.get(numeric);
+  // A provider that names its own numeric code is authoritative. Reading free
+  // text is only allowed where the status itself says what kind of answer this
+  // is, so a 500 whose body happens to contain the words "rate limit" is not
+  // relabelled as a rate limit.
+  if (!allowText) return null;
+  const text = String(message || '').toLowerCase();
+  if (/usage limit|quota exceeded|weekly limit|5-hour|window resets/.test(text)) return 'USAGE_LIMIT_REACHED';
+  if (/insufficient (balance|credit)|no credit|balance is not enough/.test(text)) return 'INSUFFICIENT_BALANCE';
+  if (/rate limit|too many requests|slow down|retry later/.test(text)) return 'RATE_LIMITED';
+  if (/model .*(not exist|no longer available|not support)|does not support this model/.test(text)) return 'MODEL_UNAVAILABLE';
+  if (status === 402) return 'INSUFFICIENT_BALANCE';
+  if (status === 429) return 'RATE_LIMITED';
+  return null;
+}
+
+function limitRefusal({ stateName, status, text, key, headerValue, envelope }) {
+  const spec = LIMIT_STATES[stateName];
+  const nowMs = Date.now();
+  const fromHeader = retryAfterSeconds(headerValue, nowMs);
+  const fromBody = envelope && envelope.retry_after !== null && envelope.retry_after !== undefined && Number.isFinite(Number(envelope.retry_after))
+    ? Number(envelope.retry_after)
+    : null;
+  const retryAfter = fromHeader !== null ? fromHeader : (fromBody !== null && fromBody >= 0 ? fromBody : null);
+  return {
+    ok: false,
+    error: spec.error,
+    state: stateName,
+    retryable: spec.retryable,
+    status,
+    retry_after_s: retryAfter,
+    retry_at: retryAfter !== null ? new Date(nowMs + retryAfter * 1000).toISOString() : null,
+    provider_code: envelope ? envelope.code : null,
+    detail: redact(String(text || '').slice(0, 400), key),
+  };
+}
+
 function redact(text, secret) {
   let out = String(text === null || text === undefined ? '' : text);
   if (secret) out = out.split(secret).join('<redacted>');
   return out.replace(/Bearer\s+[A-Za-z0-9._-]{8,}/gi, 'Bearer <redacted>');
+}
+
+// THE WHOLE BODY, NOT THE FIELDS SOMEONE REMEMBERED. A provider can echo the
+// key anywhere: in a model id, a response id, a tool-call id, a finish reason,
+// a usage field, or a field nobody has written a reader for yet. Redacting at
+// the one exit covers every one of them, including the ones added tomorrow.
+//
+// MEASURED 2026-12-08: the key test failed on the discovery model list. The
+// field-by-field redaction this replaces covered the reply text and the tool
+// arguments and missed the rest.
+function redactDeep(value, secret, depth = 0) {
+  if (typeof value === 'string') return redact(value, secret);
+  if (depth >= 12) return redact(JSON.stringify(value), secret);
+  if (Array.isArray(value)) return value.map((item) => redactDeep(item, secret, depth + 1));
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [name, item] of Object.entries(value)) out[name] = redactDeep(item, secret, depth + 1);
+    return out;
+  }
+  return value;
 }
 
 export function createCloudTransport({
@@ -80,15 +206,42 @@ export function createCloudTransport({
       return { ok: false, error: 'PROVIDER_RESPONSE_UNREADABLE', status, detail: redact(error && error.message ? error.message : error, key) };
     }
     if (status === 401 || status === 403) return { ok: false, error: 'PROVIDER_UNAUTHORIZED', status, detail: redact(text.slice(0, 400), key) };
-    if (status === 429) return { ok: false, error: 'PROVIDER_RATE_LIMITED', status, detail: redact(text.slice(0, 400), key) };
-    if (!(status >= 200 && status <= 299)) return { ok: false, error: 'PROVIDER_HTTP_ERROR', status, detail: redact(text.slice(0, 400), key) };
-    let json;
+    const headerValue = response && response.headers && typeof response.headers.get === 'function'
+      ? response.headers.get('retry-after')
+      : null;
+    // A refusal body is read for the provider's own code and message when it is
+    // JSON. The excerpt stays redacted either way.
+    let parsedBody = null;
     try {
-      json = JSON.parse(text);
+      parsedBody = text ? JSON.parse(text) : null;
     } catch {
+      parsedBody = null;
+    }
+    const envelope = providerErrorEnvelope(parsedBody);
+    const stateName = classifyLimit({
+      code: envelope ? envelope.code : null,
+      message: envelope ? envelope.message : text,
+      status,
+      allowText: status === 429 || status === 402,
+    });
+    if (stateName) {
+      return limitRefusal({ stateName, status, text, key, headerValue, envelope });
+    }
+    if (!(status >= 200 && status <= 299)) {
+      return { ok: false, error: 'PROVIDER_HTTP_ERROR', status, provider_code: envelope ? envelope.code : null, detail: redact(text.slice(0, 400), key) };
+    }
+    if (!parsedBody) {
       return { ok: false, error: 'PROVIDER_RESPONSE_NOT_JSON', status, detail: redact(text.slice(0, 200), key) };
     }
-    return { ok: true, status, json, key };
+    // A 200 that carries an error envelope is a refusal, not an empty answer.
+    if (envelope) {
+      const envelopeState = classifyLimit({ code: envelope.code, message: envelope.message, status: 200 });
+      if (envelopeState) return limitRefusal({ stateName: envelopeState, status, text, key, headerValue, envelope });
+      // An error the platform cannot classify is named as itself. It is never
+      // filed under a state whose remedy would be wrong.
+      return { ok: false, error: 'PROVIDER_ERROR_ENVELOPE', status, provider_code: envelope.code ?? null, detail: redact(text.slice(0, 400), key) };
+    }
+    return { ok: true, status, json: redactDeep(parsedBody, key), key };
   }
 
   // LIVE DISCOVERY. The catalogue is read from the provider at call time: a
@@ -123,6 +276,16 @@ export function createCloudTransport({
     if (!result.ok) return result;
     const key = result.key;
     const choices = result.json && Array.isArray(result.json.choices) ? result.json.choices : [];
+    // NO CHOICES IS NOT AN EMPTY ANSWER. A 200 with nothing in it used to be
+    // recorded as a successful turn with empty text.
+    if (choices.length === 0) {
+      return {
+        ok: false,
+        error: 'PROVIDER_NO_CHOICES',
+        status: result.status,
+        detail: redact(JSON.stringify(result.json).slice(0, 400), key),
+      };
+    }
     const choice = choices[0] || {};
     const message = choice.message && typeof choice.message === 'object' ? choice.message : {};
     const rawCalls = Array.isArray(message.tool_calls) ? message.tool_calls : [];
@@ -165,6 +328,9 @@ export function createCloudTransport({
     schema: CLOUD_TRANSPORT_SCHEMA,
     slot: { ...slot },
     egress,
+    // The RESOLVED base URL, so a caller names the endpoint the call actually
+    // went to rather than re-resolving the slot's default.
+    base_url: baseUrl,
     discover,
     chat,
   };

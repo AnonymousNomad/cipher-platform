@@ -12,7 +12,9 @@ import { groundedAnswer } from './discovery/commission.mjs';
 import { assessmentStatus, assessmentBriefing } from './assessment/assessment.mjs';
 import { modelProfileStatus, modelProfileBriefing } from './models/profile.mjs';
 import { status as cyberSopStatus } from './integrations/cyber-sop.mjs';
-import { appendChatTurn, recentChatTurns, residentSessionTurns } from './session.mjs';
+import { appendChatTurn, recentChatTurns } from './session.mjs';
+import { affordanceHistory } from './harness/conversation-affordances.mjs';
+import { runWithDelegation } from './harness/delegation-turn.mjs';
 import { buildMarkFacts } from './mark.mjs';
 import {
   extractApplicationQuery, extractCliDiagnosticRequest, formatApplicationDiagnosis,
@@ -23,6 +25,17 @@ import { currentExecutionTrace, observedDecisionSummary, withExecutionTraceConte
 // Deterministic intent routing. This is what lets Cipher be useful with NO
 // model loaded. When a model adapter exists, free-form text falls through to it.
 const NL = String.fromCharCode(10);
+
+async function residentWithDelegation(raw, ctx) {
+  return runWithDelegation({
+    raw,
+    ctx,
+    run: (runCtx) => residentTurn(raw, {
+      ...runCtx,
+      turns: Array.isArray(runCtx.turns) ? runCtx.turns : affordanceHistory(4),
+    }),
+  });
+}
 
 // Truthful renderers for the deterministic read-only inspections.
 //
@@ -1061,7 +1074,7 @@ async function handleMessageInner(message, ctx = {}) {
     currentExecutionTrace()?.progress(`The request names the ${namedCapability} capability, so it goes to the resident model rather than a keyword workflow.`, {
       stage: 'workflow-selection', status: 'completed',
     });
-    return residentTurn(raw, ctx);
+    return residentWithDelegation(raw, ctx);
   }
 
   for (const intent of INTENTS) {
@@ -1156,17 +1169,18 @@ async function handleMessageInner(message, ctx = {}) {
   // The UI session is the canonical conversational thread. The Resident's
   // model-only in-memory history omits deterministic inspections and disappears
   // on restart. Keep its relevance/observation guards, with no grant restoration.
-  const out = await residentTurn(raw, {
-    ...ctx,
-    turns: Array.isArray(ctx.turns) ? ctx.turns : residentSessionTurns(4),
-  });
+  const out = await residentWithDelegation(raw, ctx);
   return {
     ...out,
     engine_gate: {
       certified: true,
       provider: gate.provider ?? 'covert-engine',
       build_id: gate.build_id_observed ?? gate.build_id ?? gate.runtime ?? null,
-      model_sha256: gate.model_sha256 ?? null,
+      // WHICH BRAIN ANSWERED IS PART OF THE RECEIPT. The gate verdict carries the
+      // observed digest and the tier it ties to; the turn dropped both, so a
+      // receipt taken after a model swap could not say which model answered.
+      model_sha256: gate.model_sha256_observed ?? gate.model_sha256 ?? null,
+      model_tie: gate.model_tie ?? null,
       reason: gate.reason,
     },
   };
@@ -1187,11 +1201,22 @@ export async function handleMessage(message, ctx = {}) {
   // exists to kill. Both the normal path and the throwing path close it.
   const turnId = turnState.open({ source: ctx.source || 'chat' });
   const turnCtx = { ...ctx, turnId };
+  // The receipts this turn produced. A governed action writes one into the
+  // evidence ledger; a turn that ran none has an empty list, which is a
+  // measurement and not a zero.
+  const turnReceiptIds = () => (executionTrace?.events || [])
+    .filter((e) => e?.kind === 'tool.execution.completed')
+    .map((e) => e?.data?.receipt_id)
+    .filter(Boolean);
   let out;
   try {
     out = await withExecutionTraceContext(executionTrace, () => handleMessageInner(message, turnCtx));
   } catch (err) {
-    turnState.close(turnId, { outcome: 'fault', reason: String(err?.message ?? err).slice(0, 200) });
+    turnState.close(turnId, {
+      outcome: 'fault',
+      reason: String(err?.message ?? err).slice(0, 200),
+      receiptIds: turnReceiptIds(),
+    });
     throw err;
   }
   // A turn that answered with a failure is a FAULT turn, not a quiet one.
@@ -1201,6 +1226,7 @@ export async function handleMessage(message, ctx = {}) {
   turnState.close(turnId, {
     outcome: turnFailed ? 'fault' : 'ok',
     reason: out?.failure?.kind ?? (out?.state === 'concerned' ? 'CONCERNED' : null),
+    receiptIds: turnReceiptIds(),
   });
   // Every turn that produces an answer leaves a mark, including the ones the
   // router answered itself and the ones the engine refused. A turn with no

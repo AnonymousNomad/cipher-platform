@@ -1,0 +1,10 @@
+{
+  "capture_method": "acceptance-pin",
+  "captured_at_unix_ms": 1797199587391,
+  "format": "covert-evidence-archive/1",
+  "provenance_digest": "f7b5fd363c9e20a464cc1c1d3f7c414cfc7270e18dd42e5993fadddc2f134d25",
+  "ref_id": "r7-certification",
+  "sha256": "cf1c796c907a866ed92e5f8f0620f179f7e588e9c251fb966ae85ff48dfcdb9c",
+  "source_path": "E:/covert-engine-r7/CERTIFICATION.json",
+  "source_provenance": "file:E:/covert-engine-r7/CERTIFICATION.json"
+}

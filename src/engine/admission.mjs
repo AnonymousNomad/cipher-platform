@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { COVERT_VISION_EXE } from '../config.mjs';
 import { CERTIFIED_ENGINE_MODEL } from './supervisor.mjs';
+import { kwsLastKnown } from '../voice/kws-runtime.mjs';
 
 // Model admission. Cipher is ONE persistent system; the models are replaceable
 // organs (brain / eyes / ears+voice). This laptop cannot hold them all at once
@@ -28,6 +29,19 @@ const VISION_MODEL = 'L:\\models\\internvl3-2b\\InternVL3-2B-Instruct-Q4_K_M.ggu
 const VISION_MMPROJ = 'L:\\models\\internvl3-2b\\mmproj-InternVL3-2B-Instruct-Q8_0.gguf';
 
 export const ORGANS = ['brain', 'vision', 'audio'];
+
+// What the last wake-word measurement said, in words. Nothing here asserts a
+// capability that was not measured.
+function wakeWordClaim() {
+  const last = kwsLastKnown();
+  if (!last) return 'The wake-word runtime has not been measured yet.';
+  if (last.available === true) {
+    return 'The wake-word runtime was measured working'
+      + (last.version ? ' (' + last.version + ')' : '')
+      + '. Continuous conversation is still not implemented: the detector is armed, not listening.';
+  }
+  return 'The wake-word runtime is not qualified: ' + String(last.reason || 'unknown reason');
+}
 
 // Local STT whisper ggml candidates (mirrors capabilities/audio.mjs discovery
 // order; admission only checks existence, never loads).
@@ -81,8 +95,12 @@ export function organs() {
       admitted: whisperAdmitted,
       model: whisperAdmitted ? 'whisper-base.en (local)' : null,
       reason: whisperAdmitted ? 'PTT_STT_LOCAL' : 'VOICE_INPUT_BLOCKED',
+      // THE WAKE-WORD CLAIM IS DERIVED, NEVER HARDCODED. The runtime is
+      // probed by RUNNING it, and this note reports what the last measurement
+      // said. A note that says the wake word is unqualified while the measured
+      // runtime says otherwise is a lie the operator would have to debug.
       note: whisperAdmitted
-        ? 'PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. KWS wake-word and continuous conversation are not qualified.'
+        ? 'PTT local STT model present; EARS reports the exact local backend at use and refuses honestly if none is runnable. ' + wakeWordClaim()
         : 'VOICE_INPUT_BLOCKED — typed input + local SAPI speech output available; microphone STT/KWS/VAD not yet qualified',
       output: tts(),
       powershell: audioRuntime,

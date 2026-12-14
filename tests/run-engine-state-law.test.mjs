@@ -128,6 +128,8 @@ function readSurface(world) {
     lamp: get('cc-act-word'),
     line: get('cc-status-line'),
     model: get('cc-model-name'),
+    tps: get('cc-tps'),
+    ttft: get('cc-ttft'),
   };
 }
 
@@ -289,6 +291,14 @@ test('a busy engine is never called a fault even when the turn route reads idle'
   assertRendered(surface, world);
   assert.equal(surface.lamp, 'BUSY');
   assert.equal(surface.line, 'The engine is busy answering a turn.');
+});
+
+test('a closed turn renders the measured tps published by the turn route', async () => {
+  const measured = { ...TURN_IDLE, outcome: 'ok', tps: 7.27, tps_source: 'engine', ttft_ms: 9456.0767 };
+  const { world, surface } = await bootRun('measured-closed-tps', READY, measured);
+  assertRendered(surface, world);
+  assert.equal(surface.tps, '7.3');
+  assert.equal(surface.ttft, '9456 ms');
 });
 
 test('the RUN surface asks only for same-origin api routes', async () => {

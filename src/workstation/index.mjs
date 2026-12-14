@@ -27,6 +27,9 @@ import * as assignmentGate from './v0/assignment.mjs';
 // V0 Workstation tool bus — OS-level awareness + execution (the "physical laptop").
 import * as v0env from './v0/env.mjs';
 import * as v0term from './v0/terminal.mjs';
+import * as live from '../voice/live.mjs';
+import * as voiceTurn from '../voice/turn.mjs';
+import * as conversationAffordances from '../harness/conversation-affordances.mjs';
 import * as v0fs from './v0/fs.mjs';
 import * as v0fsops from './v0/fs-ops.mjs';
 import * as v0patch from './v0/patch.mjs';
@@ -180,6 +183,26 @@ const REGISTRY = {
 
   voice_speak: { fn: (a) => voice.speak(a?.text, a || {}), desc: 'Speak text aloud with the local voice', class: 1 },
   voice_stop: { fn: () => voice.stop(), desc: 'Interrupt / stop speaking', class: 0 },
+  voice_live_status: { fn: () => live.liveStatus(), desc: 'LIVE status: on or off, microphone state, and the measured runtime qualification', class: 0 },
+  voice_live_set: { fn: (a) => live.setLive(a?.on === true), desc: 'Turn LIVE (always-ready voice) on or off; refuses while the wake-word runtime is missing', class: 1 },
+  voice_spoken_turn: {
+    fn: async (a) => {
+      // THE TURN MUST REACH THE GOVERNED PIPELINE. Without a handler the THINK
+      // stage resolved vocabulary and intent and produced no answer, so the
+      // receipt could never carry a spoken reply. router.mjs imports this bus,
+      // so the handler is imported at call time: a static import would be a cycle.
+      const { handleMessage } = await import('../router.mjs');
+      return voiceTurn.spokenTurn({ ...(a || {}), handleMessage });
+    },
+    desc: 'Run one voice turn and return a receipt with every stage timed',
+    class: 1,
+  },
+  // THE CONVERSATION AFFORDANCES. A read is class 0; the three that act on the
+  // conversation are class 1, so the operator approves each one.
+  conversation_affordances: { fn: () => conversationAffordances.affordanceState(), desc: 'Read the conversation affordance state: live turn, queued messages, pending steers, checkpoint', class: 0 },
+  conversation_side_chat: { fn: (a) => conversationAffordances.sideChatFor({ text: a?.text }), desc: 'Start a side chat beside the main conversation; the main transcript does not move', class: 1 },
+  conversation_compact: { fn: (a) => conversationAffordances.compactFor({ requestedBy: a?.requestedBy }), desc: 'Compact the conversation on request; refused while a turn is live', class: 1 },
+  conversation_fork: { fn: (a) => conversationAffordances.forkFor({ at: a?.at, id: a?.id }), desc: 'Fork the conversation into a child session; the parent does not change', class: 1 },
   voice_profile: { fn: (a) => (a && Object.keys(a).length ? voice.setProfile(a) : voice.profile()), desc: 'Get/set voice profile', class: 1 },
 
   audio_status: { fn: () => audio.status(), desc: 'Microphone / EARS status (real local STT backend truth)', class: 0 },

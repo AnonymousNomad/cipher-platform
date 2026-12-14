@@ -1,0 +1,112 @@
+{
+  "status": "CERTIFIED",
+  "token": "COVERT_ENGINE_INPROCESS_RUNTIME_R7_FROZEN",
+  "supersedes": {
+    "build_id": "covert-engine-inprocess-b11946-gemma4-swa-r6-20261117",
+    "binary_sha256": "c18eecff3d55c87a046d290db362f3b8ec2a2522820c519f14aaf30419db1d80",
+    "artifact": "E:\\covert-engine-r6-swa\\covert-engine-lfm3.exe",
+    "reason": "R6 is sound and remains the recovery artifact, but its binary carried the name of a MODEL FAMILY it does not serve (covert-engine-lfm3) while serving gemma4. R7 is the same runtime lineage under the name the operator ordered, with three defects fixed and the placement that actually loads on this card wired into the product."
+  },
+  "source_head": "de73796",
+  "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+  "binary_sha256": "171dc6b4cebbfc14ff79a54e2d2ccfe65e10b809e6bff29099cb85291a6c61fa",
+  "binary_size": 747008,
+  "artifact": "E:\\covert-engine-r7\\covert-engine.exe",
+  "crate": "covert-engine-runtime",
+  "package_note": "The package could NOT be named covert-engine: the workspace already contains a library crate called covert-engine (crates/covert-engine). The binary is covert-engine.exe; the package is covert-engine-runtime.",
+  "model": {
+    "name": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+    "sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+    "ctx": 8192,
+    "family": "gemma4",
+    "layers": 42
+  },
+  "llama_runtime": {
+    "library": "E:\\covert-engine-r7\\llama.dll",
+    "build": "b11946-8ca4060b7",
+    "note": "byte-identical to the R6 runtime library; only the engine binary changed"
+  },
+  "launch_args": [
+    "serve",
+    "--bind", "127.0.0.1",
+    "--port", "8788",
+    "--model", "E:\\models\\gemma4-e4b\\gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+    "--ctx", "8192",
+    "--threads", "8",
+    "--batch", "256",
+    "--ubatch", "128",
+    "--device", "vulkan",
+    "--n-gpu-layers", "99",
+    "--cpu-tensor", "per_layer_token_embd.weight",
+    "--llama-dll", "E:\\covert-engine-r7\\llama.dll",
+    "--token-file", "%LOCALAPPDATA%\\covert-engine\\token",
+    "--no-swa-full"
+  ],
+  "placement": {
+    "mode": "HYBRID_CPU_GPU",
+    "cpu_tensors": ["per_layer_token_embd.weight"],
+    "swa_full": false,
+    "n_batch": 256,
+    "n_ubatch": 128,
+    "measured_host_resident_bytes": 2312110080,
+    "measured_gpu_bytes": 3023179616,
+    "rationale": "Gemma 4 E4B carries a 262144-row per-layer embedding table of 2205 MiB beside only 2290 MiB of transformer layers, so the embedding is pinned to the host and the 42 transformer layers live in VRAM. The batch pair is the change that made this placement load at all on this card."
+  },
+  "measured": {
+    "measured_at": "2026-11-17T21:15:00Z",
+    "engine_tests": "52 passed, 0 failed, 1 ignored",
+    "cold_load_at_4_982_mb_free": {
+      "result": "READY",
+      "load_ms": 4127,
+      "free_ram_at_start_bytes": 4982000000,
+      "note": "R6 FAILED every cold load below 6.4 GB free with the watchdog killing the engine at 21 MB available. R7 loads in 4.1 s at 4.98 GB free with the same model, ctx and flags, plus --batch 256 --ubatch 128."
+    },
+    "steady_state_decode": {
+      "prompt_tokens": 60,
+      "completion_tokens": 200,
+      "tokens_per_sec": 15.39,
+      "decode_ms": 12995,
+      "prompt_ms": 3451,
+      "ttft_ms": 3742,
+      "note": "Warm engine, second and later requests. The R6 receipt's 22.39 tok/s figure was an END-TO-END number over a 38-token prompt, so it amortised prefill across a very short prompt; 15.39 tok/s is the honest steady-state DECODE figure for this box. Both are real, they measure different things."
+    },
+    "long_prompt": {
+      "prompt_tokens": 3702,
+      "prompt_ms": 55650,
+      "result": "answered correctly",
+      "note": "PROVES THE PREFILL CHUNKING. R7 sends the prefill in chunks of n_batch, so a prompt far larger than the batch is accepted. Without chunking llama.cpp rejects the batch outright ('input is too large')."
+    },
+    "correctness_spotcheck": {
+      "prompt": "Godot 4.7 GDScript enemy spawner with a Timer, a typed array, removal on death and a wave budget",
+      "resident_answer_quality": "correct idiomatic GDScript: extends Node, @onready var timer: Timer = $Timer, Array[Node], timer.timeout.connect",
+      "contrast_12b_q3_answer_quality": "WRONG: invented 'extends Node1' (not a Godot class), 'var timer = Timer' never instantiated, undefined Enemy type, max_enemies never enforced, truncated mid-sentence",
+      "note": "The SAME prompt, two placements of the same engine. The resident placement is both faster and correct."
+    }
+  },
+  "defects_fixed_in_r7": [
+    "FALSE TTFT. The engine started its time-to-first-token clock AFTER the prefill, so it timed the sampling of a token whose logits already existed. It reported ttft_ms = 0.3168 for a request whose first token took 110.5 SECONDS. TTFT is now measured from the start of the request and includes the prefill. A wrong TTFT is worse than no TTFT: it makes a slow model look instant.",
+    "LONG PROMPTS REJECTED. The engine sent the entire prompt in one batch. llama.cpp rejects a batch larger than n_batch, so the small batch that keeps the compute buffer inside this card's VRAM would have broken every long prompt. The prefill is now chunked to n_batch.",
+    "A NO-OP FLAG. --chunk was parsed and discarded by the engine (main.rs:137), while the launcher passed it as though it were a tuning knob. It is no longer passed.",
+    "supported_families DID NOT LIST gemma4. The engine admits and serves gemma4, but /v1/system and /v1/models advertised only [lfm3, lfm2, qwen2, qwen35]. gemma4 is now listed."
+  ],
+  "additions_in_r7": [
+    "MODEL DIGEST CACHE. Hashing the 5.3 GB resident costs minutes on this machine's storage and was paid on every start. The digest is now cached by (path, length, modified time), so a changed file invalidates its entry. A missing or corrupt cache is never fatal.",
+    "LOAD-TIME WARM-UP. The first request after load was paying a one-time Vulkan compute-graph build: the first request took 110.5 s for a 19-token prompt while a later request prefilled 3,702 tokens in 55.6 s. The graph is now built before READY, so READY means ready for the first request."
+  ],
+  "release_acceptance": [
+    "52/52 crate tests pass (1 ignored), the certified baseline",
+    "the binary reports the Covert Engine identity, not a model family",
+    "cold load reaches READY at 4.98 GB free where R6 failed",
+    "a 3,702-token prompt is accepted and answered",
+    "TTFT is measured from the request start and is truthful"
+  ],
+  "known_limits": [
+    "The daemon chat path (POST /api/chat) has NOT been exercised against this build. Only the engine's own /v1/chat has. Treating that as proven would be a false receipt.",
+    "The first start after a cold page cache pays the full model hash; the digest cache removes that cost from every later start, but the very first one is still slow on this storage.",
+    "The all-on-GPU placement (embedding left in VRAM) was attempted and did not reach READY within the observation window at ctx 4096. It is not certified and is not used.",
+    "GLM-4 and DeepSeek are NOT admitted: they need byte-exact template renderers of their own, because llama_chat_apply_template does not evaluate Jinja. The architecture gate opens only when the renderer exists and is pinned by a test.",
+    "A CUDA backend was attempted and deferred: this box has a portable CUDA 12.6 toolkit and an sm_61 ggml-cuda.dll, but the source-built llama.dll is API-incompatible with the engine (missing symbol llama_version). The recipe is to build from tag b11946."
+  ],
+  "notes": "R7. This record binds build_id to binary_sha256; the certified gate re-hashes the LIVE listener and refuses any engine whose bytes do not match.",
+  "certified_at": "2026-11-17T21:15:00Z"
+}

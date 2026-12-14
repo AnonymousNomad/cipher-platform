@@ -15,6 +15,7 @@
 
 import path from 'node:path';
 import { modelRegistryView, MODEL_ROLE_TABLE } from '../harness/model-adapters.mjs';
+import { roleAssignments, dossierConfig } from '../harness/dossier.mjs';
 import { DEFAULT_POLICY_BY_CLASS, HARNESS_SCHEMA } from '../harness/schema.mjs';
 import { CIPHER_HOME } from '../config.mjs';
 import { CLOUD_ROUTES } from './contract.mjs';
@@ -95,6 +96,27 @@ export function projectDiscovery(receipts = []) {
 }
 
 // THE HONESTY BLOCK, DERIVED FROM WHAT WAS RECORDED.
+// THE LAST TYPED LIMIT PER PROVIDER. A rate limit is an answer the operator
+// can act on - when to retry, or that retrying will not help - so it is
+// surfaced from the receipts rather than left inside a failed mission.
+export function projectRateLimit(receipts = []) {
+  const latest = new Map();
+  for (const receipt of Array.isArray(receipts) ? receipts : []) {
+    const refusal = receipt && receipt.provider_refusal;
+    if (!refusal || !refusal.state) continue;
+    latest.set(receipt.provider || 'UNKNOWN', {
+      provider: receipt.provider || 'UNKNOWN',
+      state: refusal.state,
+      retryable: refusal.retryable ?? null,
+      retry_after_s: refusal.retry_after_s ?? null,
+      retry_at: refusal.retry_at ?? null,
+      provider_code: refusal.provider_code ?? null,
+      at: refusal.at || receipt.at || null,
+    });
+  }
+  return [...latest.values()];
+}
+
 export function deriveHonesty(receipts = []) {
   const missions = (Array.isArray(receipts) ? receipts : []).filter((record) => record && record.kind === 'mission');
   const last = missions.length ? missions[missions.length - 1] : null;
@@ -120,7 +142,7 @@ export function deriveHonesty(receipts = []) {
   };
 }
 
-export function projectCloudState({ routes = [], receipts = [], mission = null, stateFile = DEFAULT_STATE_FILE, env = process.env, now = () => new Date().toISOString() } = {}) {
+export function projectCloudState({ routes = [], receipts = [], mission = null, stateFile = DEFAULT_STATE_FILE, env = process.env, now = () => new Date().toISOString(), roles = null, roleSource = 'static-hypothesis' } = {}) {
   const models = modelRegistryView();
   const cloudModels = models.filter((m) => m.tier === 'cloud');
   const localModels = models.filter((m) => m.tier === 'local');
@@ -131,6 +153,7 @@ export function projectCloudState({ routes = [], receipts = [], mission = null, 
     honesty: deriveHonesty(receipts),
     providers: projectProviders(stateFile, env),
     discovery: projectDiscovery(receipts),
+    rate_limit: projectRateLimit(receipts),
     models: models.map((m) => ({
       id: m.id,
       tier: m.tier,
@@ -143,12 +166,40 @@ export function projectCloudState({ routes = [], receipts = [], mission = null, 
     })),
     cloud_tier: { registered: cloudModels.length, ids: cloudModels.map((m) => m.id) },
     local_tier: { registered: localModels.length },
-    roles: MODEL_ROLE_TABLE.map((role) => ({ ...role })),
+    // The roles are whatever the caller resolved. With no dossier configured
+    // that is the static hypothesis table, and every row says so.
+    roles: Array.isArray(roles) ? roles.map((role) => ({ ...role })) : MODEL_ROLE_TABLE.map((role) => ({ ...role })),
+    role_source: roleSource,
     policy: { ...DEFAULT_POLICY_BY_CLASS },
     mission_route: missionRouteState(),
     mission: mission || { state: 'NONE', reason: 'NO_MISSION_RECORDED' },
     delegation: { routes: Array.isArray(routes) ? routes : [], route_count: Array.isArray(routes) ? routes.length : 0 },
     receipts: projectReceipts(receipts),
     receipt_state: Array.isArray(receipts) && receipts.length ? receipts.length + ' RECORDED' : 'NONE',
+  };
+}
+
+/**
+ * The projection with its roles resolved from the dossier.
+ *
+ * With no dossier configured this is identical to projectCloudState: the roles
+ * stay the static hypotheses and say so. With one, a refused store EMPTIES the
+ * role surface instead of being served around, and a measured role replaces its
+ * hypothesis.
+ */
+export async function projectCloudStateWithDossier(options = {}) {
+  const { dossierBinary = null, dossierStore = null, taskClass = null, ...rest } = options;
+  const cfg = dossierConfig();
+  const binary = dossierBinary ?? cfg.binary;
+  const store = dossierStore ?? cfg.store;
+  const assignments = await roleAssignments({ binary, store, taskClass });
+  const state = projectCloudState({ ...rest, roles: assignments.roles, roleSource: assignments.source });
+  return {
+    ...state,
+    dossier: {
+      status: assignments.dossier.status,
+      reason: assignments.dossier.reason,
+      revision: assignments.dossier.revision,
+    },
   };
 }

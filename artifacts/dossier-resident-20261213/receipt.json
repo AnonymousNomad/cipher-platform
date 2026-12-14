@@ -1,0 +1,306 @@
+{
+  "schema": "cipher-phase03-resident-staged-dossier/1",
+  "at": "2026-12-13T21:33:52.210Z",
+  "acceptance": "NOT_REQUESTED_AND_NOT_PERFORMED",
+  "store": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\store",
+  "checks": {
+    "preflight_ports_free": true,
+    "engine_ready": true,
+    "staged_revision_durable": true,
+    "build_not_accepted": true,
+    "all_evidence_resolved": true,
+    "pending_owner_acceptance": true,
+    "template_identities_preserved": true,
+    "kv_absence_is_not_zero": true,
+    "real_zero_stays_measured": true
+  },
+  "engine_route": {
+    "phase": "READY",
+    "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+  },
+  "engine_wait_ms": 86395,
+  "live": {
+    "system": {
+      "api": "v1",
+      "auth": "bearer install token",
+      "bind": "127.0.0.1:8793",
+      "capabilities": {
+        "reasoning_summary": true,
+        "reasoning_summary_channel": "choices[0].delta.reasoning_summary",
+        "stream_chunk_object": "chat.completion.chunk",
+        "stream_done_sentinel": "[DONE]",
+        "stream_endpoint": "/v1/chat",
+        "stream_parameter": "stream",
+        "stream_parity": "streamed_assembly_equals_buffered_answer",
+        "stream_protocol": "text/event-stream",
+        "streaming": true,
+        "thinking": true,
+        "thinking_parameter": "thinking",
+        "thinking_streaming": true,
+        "unknown_parameters": "refused"
+      },
+      "config": {
+        "ctx_len": 8192,
+        "external_server": false,
+        "inference_owner": "covert-engine",
+        "model_path": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "n_gpu_layers": 99,
+        "threads": 8
+      },
+      "daemon_version": "0.1.0",
+      "engine": {
+        "arch_family": "gemma4",
+        "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+        "ctx_len": 8192,
+        "lifecycle": "READY",
+        "load_error": null,
+        "load_error_code": null,
+        "load_ms": 83277,
+        "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "model_loaded": true,
+        "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "session_phase": "READY",
+        "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+        "template_source": "model-api",
+        "tokenizer_sha256": null
+      },
+      "engine_crate": "covert-engine-runtime",
+      "execution": {
+        "allow_cpu_fallback": false,
+        "device": {
+          "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+          "backend_policy": "covert-engine-inprocess",
+          "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+          "canonicality": "GPU_VULKAN",
+          "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+          "fallback_status": "NONE",
+          "n_gpu_layers": 99,
+          "requested_device": "vulkan",
+          "selected_device": "vulkan"
+        },
+        "requested_device": "vulkan",
+        "requested_policy": "covert-engine-inprocess"
+      },
+      "loopback_only": true,
+      "memory": {
+        "model_bytes": 5335289696,
+        "state_bytes_measured": null,
+        "state_bytes_measured_at_tokens": null
+      },
+      "mode": "loopback in-process inference; Engine-owned model lifecycle; no standalone llama-server",
+      "service": "covert-engine",
+      "started_ms": 1797197725895,
+      "supported_families": [
+        "lfm3",
+        "lfm2",
+        "qwen2",
+        "qwen35",
+        "gemma4"
+      ],
+      "uptime_ms": 1816
+    },
+    "chat": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "message": {
+            "content": "The capital of Portugal is Lisbon.",
+            "role": "assistant"
+          }
+        }
+      ],
+      "created": 1797197728,
+      "engine": {
+        "api": "v1",
+        "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+        "model": {
+          "arch_family": "gemma4",
+          "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+          "ctx_len": 8192,
+          "file_name": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+          "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+          "quantization": "Q4_K - Medium",
+          "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+          "tokenizer_identity": "GGUF-embedded tokenizer (llama.cpp library)",
+          "tokenizer_sha256": null
+        },
+        "provider": "covert-engine",
+        "runtime": {
+          "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+          "backend_policy": "covert-engine-inprocess",
+          "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+          "canonicality": "GPU_VULKAN",
+          "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+          "fallback_status": "NONE",
+          "n_gpu_layers": 99,
+          "requested_device": "vulkan",
+          "selected_device": "vulkan"
+        },
+        "service": "covert-engine",
+        "state": {
+          "cache_mode": null,
+          "detail": null,
+          "enabled": false,
+          "lookup": "COLD_PATH",
+          "namespace": "chat",
+          "path": "COLD_PATH",
+          "reused_tokens": 0,
+          "save": "SKIPPED_DISABLED",
+          "state_bytes": null,
+          "state_digest": null
+        }
+      },
+      "id": "chat-gemma4-1797197728291",
+      "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "object": "covert.chat",
+      "run_id": "run-gemma4-1797197728291",
+      "timings": {
+        "decode_ms": 440.457,
+        "prompt_ms": 29.548000000000002,
+        "tokens_per_sec": 15.89,
+        "ttft_ms": 228.8494
+      },
+      "usage": {
+        "completion_tokens": 7,
+        "prompt_tokens": 20,
+        "total_tokens": 27
+      }
+    },
+    "memory": {
+      "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+      "ctx_len": 8192,
+      "device": {
+        "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+        "backend_policy": "covert-engine-inprocess",
+        "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+        "canonicality": "GPU_VULKAN",
+        "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+        "fallback_status": "NONE",
+        "n_gpu_layers": 99,
+        "requested_device": "vulkan",
+        "selected_device": "vulkan"
+      },
+      "engine": "covert-engine",
+      "model_bytes": 5335289696,
+      "n_gpu_layers": 99,
+      "rss_bytes": 1538789376
+    },
+    "process": {
+      "process_id": 11672,
+      "working_set_bytes": 1538781184,
+      "peak_working_set_bytes": 6155247616
+    }
+  },
+  "kv_measurement": {
+    "value": null,
+    "class": "NOT_MEASURED",
+    "reason": "engine /v1/memory exposes model_bytes and rss_bytes, not KV bytes; state_bytes_measured is null"
+  },
+  "build": {
+    "accepted": false,
+    "artifact_profile_id": "797fed830f2cab30de28a4bf36b3d98b7590ead0b8b0651506e9b7bc17928d78",
+    "checkpoint_ref": null,
+    "dossier_revision_id": "0ff07297c949d74185e03b5a978e00eaa92eb7d933079bf5539d70e265cb9d6d",
+    "env_key": "95d64c7dc3ff9c80245af3cceea7a608f87355ac2eb3699e674ae1bf266147a7",
+    "evidence_resolved": 5,
+    "evidence_unresolved": [],
+    "mode": "build",
+    "parent_revision_id": null,
+    "report_ref": {
+      "kind": "run_report",
+      "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+      "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+      "ref_id": "engine-report",
+      "resolved": true,
+      "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+    },
+    "seq": 1,
+    "staging_path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\store\\staging\\stage-1-0ff07297c949.json"
+  },
+  "serving": {
+    "status": "NOT_MEASURED",
+    "reason": "DOSSIER_STORE_HAS_NO_ACCEPTED_REVISION",
+    "revision": null,
+    "matches_serving_model": false
+  },
+  "kv_row": {
+    "class": "NOT_MEASURED",
+    "evidence": [
+      {
+        "kind": "run_report",
+        "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+        "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+        "ref_id": "engine-report",
+        "resolved": true,
+        "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+      }
+    ],
+    "key": "kv_bytes",
+    "value": null
+  },
+  "passed": true,
+  "engine_hold": {
+    "status": 200,
+    "json": {
+      "ok": true,
+      "held": true,
+      "note": "the brain is parked. The platform stays up and the engine will not be restarted until it is released.",
+      "provider": "covert-engine",
+      "supervisor": {
+        "desired": "running",
+        "running": false,
+        "ready": false,
+        "pid": null,
+        "reason": "STOPPED",
+        "last_error": null,
+        "last_start": "2026-12-13T21:34:01.202Z",
+        "restarts": 1,
+        "phase": "READY",
+        "busy": false,
+        "busy_since": null,
+        "ownership": "none",
+        "adopted": false,
+        "artifact": "E:\\covert-engine-r7\\covert-engine.exe",
+        "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "ctx": "8192",
+        "n_gpu_layers": 99,
+        "cpu_tensor": "per_layer_token_embd.weight",
+        "swa_full": false,
+        "llama_dll": "E:\\covert-engine-r7\\llama.dll",
+        "tier_id": "cipher",
+        "backend": "covert-engine-inprocess",
+        "endpoint": "http://127.0.0.1:8793",
+        "token_file": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-resident-dossier-9Nsdv8\\state\\engine-token",
+        "token_reason": "TOKEN_PROVISIONED",
+        "token_provisioned": true,
+        "wedge_since": null,
+        "stop_evidence": {
+          "started_at": "2026-12-13T21:35:36.449Z",
+          "elapsed_ms": 2822,
+          "owned_pid_at_stop": 11672,
+          "port_owner_at_stop": 11672,
+          "stopped": [
+            11672
+          ],
+          "failed": [],
+          "refused": []
+        }
+      }
+    }
+  },
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "covert_engine_processes": "INFO: No tasks are running which match the specified criteria."
+  },
+  "finished_at": "2026-12-13T21:35:41.853Z",
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (eecd8816-e20d-4faa-b9e4-d1b2f9b71d58)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-resident-dossier-9Nsdv8\n  url      : http://127.0.0.1:8772/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (183 ready)\n",
+  "not_claimed": [
+    "owner acceptance: not requested or performed by this instrument",
+    "MEASURED serving status: still false until the owner accepts the staged revision",
+    "inspector runtime compatibility: architecture_supported and tokenizer_supported are false; R7 certification is separate",
+    "model turn from an installed artifact: not measured here"
+  ]
+}
