@@ -1466,6 +1466,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What was decided.** Nomad selected **Leave product files uncommitted** in questionnaire ask_b7526cbcb38d25a0504936ff. The verified D95 working tree remains in place; no product staging, commit or push occurred. Planning commit 22a87a5 contains evidence and instruments only. This decision is not re-asked.
 
+## D97 — clean snapshot publication prepared; legacy secret history stays local (PREPARED)
+
+**What was decided.** Nomad later explicitly authorized repository creation, necessary commits and pushing the Cipher work, superseding D96. The product is committed locally as c79b5f14ff6f1cef2031858e1677f6895bca2346. A single private cipher-platform repository is prepared with main as the no-parent 54ccc2042246d9a87c157b6ca1138d334c873c50 snapshot of that exact tree and planning as the planning history. Covert Coder is next only after Cipher Platform and remains separate.
+
+**The evidence that forced it.** Current/all-history path-only scans and masked context review found deliberate secret-rejection fixtures, but also actual channelToken values in two deleted historical artifacts. Old branches and tags therefore stay local; main has one commit and no channelToken. No current file exceeds 50 MB. The product has no licence file and zero npm dependencies; external FFmpeg is not bundled and its full GPLv3 text was read. Models, runtime binaries, operator state and MiniMax config are excluded. Eighty-six C: temp directories total 1,812,134,612 bytes and are untouched.
+
+**What this decision does not claim.** No repository creation, successful push, public licence, CI, storage reclamation or goal completion is claimed yet. Full-suite and installed-artifact results remain those of D95. Evidence: evidence/github-publication-preflight-20261214.md.
+
 
 
 

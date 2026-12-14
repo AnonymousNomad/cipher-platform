@@ -774,3 +774,9 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - Real source browser shows **7.6 tok/s**, measured serving evidence and clean persistence. Full suite **1,549 / 1,475 / 68 known fail / 6 skipped**, zero failure-set delta against 1,548. Product files remain uncommitted by explicit owner decision in `ask_b7526cbcb38d25a0504936ff`; no staging, commit or push occurred.
 - Post-change artifact **881 files / 18,893,309 bytes**, SHA-256 `ef4950151c7a1ff06bdcd449392336a4a7725b3827f7dfdacd54fa302af081ff`: clean install **6/6**, installed real turn **7.5 tok/s**, assessment **20/20**. Generic assessment scope claims are now NOT_EVALUATED where the instrument cannot judge; instrument contracts **2/2**. Evidence: `evidence/phase-07-tps-projection.md`.
 
+## GitHub backup — prepared locally 2026-12-14 (D97)
+
+- Nomad explicitly authorized repo creation, necessary commits and push. Product backup commit `c79b5f14ff6f1cef2031858e1677f6895bca2346` is clean. Publication branch `github-main` is no-parent snapshot `54ccc2042246d9a87c157b6ca1138d334c873c50` of the exact tested tree; legacy branches/tags are excluded because deleted historical artifacts contain real channelToken values.
+- Target is one private `cipher-platform` repo with `main` = current product snapshot and `planning` = planning history. No open-source licence is selected. No models, runtime binaries, operator-home state or MiniMax config are included. Secret values were never emitted; no current file exceeds 50 MB. Repository creation/push is NOT yet claimed.
+- Covert Coder is the NEXT companion IDE project after Cipher Platform; it and Cipher program research remain untouched. C: cleanup candidates measured at **86 directories / 1,812,134,612 bytes**, untouched. Evidence: `evidence/github-publication-preflight-20261214.md`.
+
