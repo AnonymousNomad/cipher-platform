@@ -1,0 +1,1490 @@
+[
+  {
+    "Path": "E:\\aide-covert-dogfood-v1",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-covert-legacy-migration-hold",
+    "Volume": "E",
+    "LastWrite": "2026-09-26",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-covert-operator-control",
+    "Volume": "E",
+    "LastWrite": "2026-09-24",
+    "Git": true,
+    "Branch": "feat/covert-operator-control-surface",
+    "Dirty": 16
+  },
+  {
+    "Path": "E:\\aide-desktop-control-v1",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-edge-probe",
+    "Volume": "E",
+    "LastWrite": "2026-08-14",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-hardening-onboarding-build-1K263q",
+    "Volume": "E",
+    "LastWrite": "2026-09-21",
+    "Git": true,
+    "Branch": "HEAD",
+    "Dirty": 5
+  },
+  {
+    "Path": "E:\\aide-hardening-onboarding-build-zs360Z",
+    "Volume": "E",
+    "LastWrite": "2026-09-21",
+    "Git": true,
+    "Branch": "HEAD",
+    "Dirty": 5
+  },
+  {
+    "Path": "E:\\aide-hardening-product-walk-20260921",
+    "Volume": "E",
+    "LastWrite": "2026-09-21",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-harness-h3-parent-check",
+    "Volume": "E",
+    "LastWrite": "2026-09-23",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-model-bootstrap-final-20260921",
+    "Volume": "E",
+    "LastWrite": "2026-09-21",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-model-bootstrap-owner-20260921",
+    "Volume": "E",
+    "LastWrite": "2026-09-21",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-model-bootstrap-owner2-20260921",
+    "Volume": "E",
+    "LastWrite": "2026-09-21",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-model-bootstrap-owner3-20260921",
+    "Volume": "E",
+    "LastWrite": "2026-09-21",
+    "Git": true,
+    "Branch": "HEAD",
+    "Dirty": 1
+  },
+  {
+    "Path": "E:\\aide-model-bootstrap-owner4-20260921",
+    "Volume": "E",
+    "LastWrite": "2026-09-21",
+    "Git": true,
+    "Branch": "HEAD",
+    "Dirty": 1
+  },
+  {
+    "Path": "E:\\aide-model-bootstrap-owner5-20260921",
+    "Volume": "E",
+    "LastWrite": "2026-09-21",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-model-bootstrap-owner6-20260921",
+    "Volume": "E",
+    "LastWrite": "2026-09-21",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-model-bootstrap-scratch-20260921",
+    "Volume": "E",
+    "LastWrite": "2026-09-21",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-model-manager",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-openapi-head-1188a52",
+    "Volume": "E",
+    "LastWrite": "2026-09-17",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-pr31-verify-ac0eb0a",
+    "Volume": "E",
+    "LastWrite": "2026-09-27",
+    "Git": true,
+    "Branch": "HEAD",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\aide-source-release-assembly",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-soven-workbench",
+    "Volume": "E",
+    "LastWrite": "2026-09-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-sovereign-workbench",
+    "Volume": "E",
+    "LastWrite": "2026-11-18",
+    "Git": true,
+    "Branch": "resident/marathon-h1",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\aide-sovereign-workbench AIDE_ARCH_PORT=4778 ",
+    "Volume": "E",
+    "LastWrite": "2026-11-18",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-sovereign-workbench AIDE_DAEMON_PORT=4779 AIDE_LEGACY_PORT=4779 ",
+    "Volume": "E",
+    "LastWrite": "2026-11-18",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-sovereign-workbench-ci",
+    "Volume": "E",
+    "LastWrite": "2026-09-16",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-sovereign-workbench-model-acquisition",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-sovereign-workbench-model-bootstrap",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-sovereign-workbench-runtime-lab",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-sovereign-workbench-ui-fidelity",
+    "Volume": "E",
+    "LastWrite": "2026-09-20",
+    "Git": true,
+    "Branch": "HEAD",
+    "Dirty": 1395
+  },
+  {
+    "Path": "E:\\aide-sovern-workbench",
+    "Volume": "E",
+    "LastWrite": "2026-09-06",
+    "Git": true,
+    "Branch": "resident/marathon-h1",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\aide-three-model-floor-llama-20260921",
+    "Volume": "E",
+    "LastWrite": "2026-09-21",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-three-model-floor-qwen-20260921",
+    "Volume": "E",
+    "LastWrite": "2026-09-21",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-v1-mission-cancellation",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\aide-v1-public-ops",
+    "Volume": "E",
+    "LastWrite": "2026-09-24",
+    "Git": true,
+    "Branch": "feat/v1-public-ops",
+    "Dirty": 8
+  },
+  {
+    "Path": "E:\\aide-v1-resource-admission",
+    "Volume": "E",
+    "LastWrite": "2026-09-26",
+    "Git": true,
+    "Branch": "fix/v1-resource-admission-gate",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\aide-v1-themes",
+    "Volume": "E",
+    "LastWrite": "2026-09-26",
+    "Git": true,
+    "Branch": "feat/v1-theme-system",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\aide-worktrees",
+    "Volume": "E",
+    "LastWrite": "2026-09-04",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\Cipher",
+    "Volume": "E",
+    "LastWrite": "2026-11-10",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\cipher-android-companion-20261105",
+    "Volume": "E",
+    "LastWrite": "2026-11-05",
+    "Git": true,
+    "Branch": "feat/cipher-android-companion-20261105",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\cipher-cleanuser-verify",
+    "Volume": "E",
+    "LastWrite": "2026-11-01",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\Cipher-Colony-pilot-inspect-20261107",
+    "Volume": "E",
+    "LastWrite": "2026-11-07",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\cipher-release-trace-20261105",
+    "Volume": "E",
+    "LastWrite": "2026-11-04",
+    "Git": true,
+    "Branch": "release/barry-trace-20261105",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\CipherBackups",
+    "Volume": "E",
+    "LastWrite": "2026-11-26",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\CipherCodyPrivateBeta",
+    "Volume": "E",
+    "LastWrite": "2026-11-15",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\CipherHome",
+    "Volume": "E",
+    "LastWrite": "2026-11-17",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\CipherScratch",
+    "Volume": "E",
+    "LastWrite": "2026-11-27",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\CipherSystemPathRelease-20261105",
+    "Volume": "E",
+    "LastWrite": "2026-11-05",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\CipherThinkingBuild-20261103",
+    "Volume": "E",
+    "LastWrite": "2026-11-03",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\CipherThinkingQualification-20261103",
+    "Volume": "E",
+    "LastWrite": "2026-11-03",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\CipherV1-LunaCodex",
+    "Volume": "E",
+    "LastWrite": "2026-11-10",
+    "Git": true,
+    "Branch": "work/cipher-v1-luna-codex-20261110",
+    "Dirty": 46
+  },
+  {
+    "Path": "E:\\covert roadmap",
+    "Volume": "E",
+    "LastWrite": "2026-10-13",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert theme",
+    "Volume": "E",
+    "LastWrite": "2026-09-24",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\COVERT UI",
+    "Volume": "E",
+    "LastWrite": "2026-09-15",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\COVERT_OWNER_UI_REFERENCES_2026-10-01",
+    "Volume": "E",
+    "LastWrite": "2026-10-01",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-cipher-creative-ops-v1-20261009",
+    "Volume": "E",
+    "LastWrite": "2026-10-09",
+    "Git": true,
+    "Branch": "luna/cipher-creative-ops-v1-20261009",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-cipher-creative-ops-v1-integration-20261009",
+    "Volume": "E",
+    "LastWrite": "2026-10-09",
+    "Git": true,
+    "Branch": "luna/cipher-creative-ops-v1-integration-20261009",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-cipher-model-root-bootstrap-20261009",
+    "Volume": "E",
+    "LastWrite": "2026-10-09",
+    "Git": true,
+    "Branch": "codex/cipher-model-root-bootstrap-20261009",
+    "Dirty": 3
+  },
+  {
+    "Path": "E:\\covert-compat-live-workspace",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-creation-studio",
+    "Volume": "E",
+    "LastWrite": "2026-10-09",
+    "Git": true,
+    "Branch": "main",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-creative-runtime-lr1-20261009",
+    "Volume": "E",
+    "LastWrite": "2026-10-09",
+    "Git": true,
+    "Branch": "codex/creative-runtime-eligibility-lr1-20261009",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-creative-runtime-lr2-20261009",
+    "Volume": "E",
+    "LastWrite": "2026-10-09",
+    "Git": true,
+    "Branch": "codex/creative-runtime-comfyui-lr2-20261009",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-creative-runtime-lr3-20261009",
+    "Volume": "E",
+    "LastWrite": "2026-10-09",
+    "Git": true,
+    "Branch": "codex/creative-render-preparation-lr4a-cont-20261009",
+    "Dirty": 3
+  },
+  {
+    "Path": "E:\\covert-creative-runtime-lr4a-20261009",
+    "Volume": "E",
+    "LastWrite": "2026-10-09",
+    "Git": true,
+    "Branch": "codex/creative-render-preparation-lr4a-20261009",
+    "Dirty": 2132
+  },
+  {
+    "Path": "E:\\covert-deepseek-weekend-20261009",
+    "Volume": "E",
+    "LastWrite": "2026-10-09",
+    "Git": true,
+    "Branch": "deepseek/weekend-native-platform-20261009",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-demo-recording-20261010",
+    "Volume": "E",
+    "LastWrite": "2026-10-09",
+    "Git": true,
+    "Branch": "luna/demo-recording-20261010",
+    "Dirty": 3
+  },
+  {
+    "Path": "E:\\covert-desktop-dogfood-20261006",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": true,
+    "Branch": "codex/desktop-dogfood-integrated-20261006",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-dogfood-1-workspace",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-dogfood-20261004",
+    "Volume": "E",
+    "LastWrite": "2026-10-05",
+    "Git": true,
+    "Branch": "codex/desktop-dogfood-20261006",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-ecosystem-expansion-luna2",
+    "Volume": "E",
+    "LastWrite": "2026-10-05",
+    "Git": true,
+    "Branch": "codex/covert-ecosystem-expansion-luna2",
+    "Dirty": 36
+  },
+  {
+    "Path": "E:\\covert-engine",
+    "Volume": "E",
+    "LastWrite": "2026-11-17",
+    "Git": true,
+    "Branch": "r0-android-jni",
+    "Dirty": 11
+  },
+  {
+    "Path": "E:\\covert-engine-b5-build",
+    "Volume": "E",
+    "LastWrite": "2026-10-21",
+    "Git": true,
+    "Branch": "b5-acceptance-build",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-engine-b5-contract",
+    "Volume": "E",
+    "LastWrite": "2026-10-20",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-engine-b5-impl",
+    "Volume": "E",
+    "LastWrite": "2026-11-15",
+    "Git": true,
+    "Branch": "b5-governed-inference",
+    "Dirty": 3
+  },
+  {
+    "Path": "E:\\covert-engine-b5-lane",
+    "Volume": "E",
+    "LastWrite": "2026-10-20",
+    "Git": true,
+    "Branch": "arch-b5-contract",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-engine-b6-resident-runtime",
+    "Volume": "E",
+    "LastWrite": "2026-11-15",
+    "Git": true,
+    "Branch": "b6-resident-runtime",
+    "Dirty": 5
+  },
+  {
+    "Path": "E:\\covert-engine-build",
+    "Volume": "E",
+    "LastWrite": "2026-10-31",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-engine-cuda-test",
+    "Volume": "E",
+    "LastWrite": "2026-11-17",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-engine-first-inference",
+    "Volume": "E",
+    "LastWrite": "2026-11-15",
+    "Git": true,
+    "Branch": "post-b5-first-inference",
+    "Dirty": 22
+  },
+  {
+    "Path": "E:\\covert-engine-gemma4-runtime",
+    "Volume": "E",
+    "LastWrite": "2026-11-17",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-engine-lfm3-convergence",
+    "Volume": "E",
+    "LastWrite": "2026-10-28",
+    "Git": true,
+    "Branch": "feature/sse-streaming-20261101",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-engine-lfm3-runtime",
+    "Volume": "E",
+    "LastWrite": "2026-10-28",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-engine-north-mini-code",
+    "Volume": "E",
+    "LastWrite": "2026-11-15",
+    "Git": true,
+    "Branch": "research/north-mini-code-native-20261115",
+    "Dirty": 10
+  },
+  {
+    "Path": "E:\\covert-engine-north-target",
+    "Volume": "E",
+    "LastWrite": "2026-11-15",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-engine-post-b5",
+    "Volume": "E",
+    "LastWrite": "2026-11-15",
+    "Git": true,
+    "Branch": "post-b5-lifecycle",
+    "Dirty": 12
+  },
+  {
+    "Path": "E:\\covert-engine-qwen35-candidate",
+    "Volume": "E",
+    "LastWrite": "2026-11-15",
+    "Git": true,
+    "Branch": "qwen35-candidate-b6",
+    "Dirty": 1
+  },
+  {
+    "Path": "E:\\covert-engine-qwen35-runtime",
+    "Volume": "E",
+    "LastWrite": "2026-11-16",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-engine-r1-vision",
+    "Volume": "E",
+    "LastWrite": "2026-11-15",
+    "Git": true,
+    "Branch": "r1-multimodal",
+    "Dirty": 1
+  },
+  {
+    "Path": "E:\\covert-engine-r6-swa",
+    "Volume": "E",
+    "LastWrite": "2026-11-17",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-engine-r7",
+    "Volume": "E",
+    "LastWrite": "2026-11-17",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-engine-runtime-reliability",
+    "Volume": "E",
+    "LastWrite": "2026-11-15",
+    "Git": true,
+    "Branch": "engine-runtime-reliability",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-engine-s1-verify",
+    "Volume": "E",
+    "LastWrite": "2026-11-15",
+    "Git": true,
+    "Branch": "post-s1-runtime",
+    "Dirty": 141
+  },
+  {
+    "Path": "E:\\covert-engine-thinking-20261103",
+    "Volume": "E",
+    "LastWrite": "2026-11-20",
+    "Git": true,
+    "Branch": "feature/qwen-thinking-20261103",
+    "Dirty": 6
+  },
+  {
+    "Path": "E:\\covert-envoy-partner-protocol-luna-20261008",
+    "Volume": "E",
+    "LastWrite": "2026-10-08",
+    "Git": true,
+    "Branch": "feat/envoy-partner-protocol-luna-20261008",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-external-qualification-lab-validation",
+    "Volume": "E",
+    "LastWrite": "2026-10-23",
+    "Git": true,
+    "Branch": "main",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-gfx900-compat",
+    "Volume": "E",
+    "LastWrite": "2026-10-03",
+    "Git": true,
+    "Branch": "feat/runtime-gfx900-compat",
+    "Dirty": 1
+  },
+  {
+    "Path": "E:\\covert-governed-execution-spine-luna-20261008",
+    "Volume": "E",
+    "LastWrite": "2026-10-08",
+    "Git": true,
+    "Branch": "feat/governed-execution-spine-luna-20261008",
+    "Dirty": 2126
+  },
+  {
+    "Path": "E:\\covert-governed-execution-spine-luna-20261008-impl",
+    "Volume": "E",
+    "LastWrite": "2026-10-08",
+    "Git": true,
+    "Branch": "feat/governed-execution-spine-luna-20261008-impl",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-local-model-demo-proof-20261007",
+    "Volume": "E",
+    "LastWrite": "2026-10-07",
+    "Git": true,
+    "Branch": "feat/local-model-demo-proof-20261007",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-marketing-ops-wave-0-20261005",
+    "Volume": "E",
+    "LastWrite": "2026-10-05",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-model-access-wip-20260928",
+    "Volume": "E",
+    "LastWrite": "2026-09-28",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-model-demo-runtime-20261008",
+    "Volume": "E",
+    "LastWrite": "2026-10-08",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-model-demo-runtime-luna-20261008",
+    "Volume": "E",
+    "LastWrite": "2026-10-08",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-model-demo-runtime-luna-guarddiag-20261008",
+    "Volume": "E",
+    "LastWrite": "2026-10-08",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-model-demo-runtime-luna-tty-20261008",
+    "Volume": "E",
+    "LastWrite": "2026-10-08",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-model-intelligence-mi1",
+    "Volume": "E",
+    "LastWrite": "2026-10-05",
+    "Git": true,
+    "Branch": "feat/model-intelligence-mi1-20261005",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-model-intelligence-mi1b",
+    "Volume": "E",
+    "LastWrite": "2026-10-07",
+    "Git": true,
+    "Branch": "feat/model-intelligence-mi1b-reliability-20261005",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-nexus-api",
+    "Volume": "E",
+    "LastWrite": "2026-10-19",
+    "Git": true,
+    "Branch": "master",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-nexus-outbox",
+    "Volume": "E",
+    "LastWrite": "2026-10-18",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-nightshift-integration",
+    "Volume": "E",
+    "LastWrite": "2026-12-01",
+    "Git": true,
+    "Branch": "feat/cloudflare-workers-ai-glm-20261106",
+    "Dirty": 63
+  },
+  {
+    "Path": "E:\\covert-nightshift-workspace-trust",
+    "Volume": "E",
+    "LastWrite": "2026-09-26",
+    "Git": true,
+    "Branch": "nightshift/workspace-trust-c4-01",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-phase1-acceptance-20261129",
+    "Volume": "E",
+    "LastWrite": "2026-11-29",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-platform-app-foundation-saul-20261008",
+    "Volume": "E",
+    "LastWrite": "2026-10-07",
+    "Git": true,
+    "Branch": "feat/covert-platform-app-foundation-20261007",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-product-fidelity",
+    "Volume": "E",
+    "LastWrite": "2026-10-01",
+    "Git": true,
+    "Branch": "audit/product-fidelity-20261001",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-provider-research-docs",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": true,
+    "Branch": "docs/provider-ecosystem-research-20261006",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-public-demo-readiness-20261008",
+    "Volume": "E",
+    "LastWrite": "2026-10-09",
+    "Git": true,
+    "Branch": "feat/cipher-creation-studio-20261009",
+    "Dirty": 10
+  },
+  {
+    "Path": "E:\\covert-remote-operations",
+    "Volume": "E",
+    "LastWrite": "2026-10-04",
+    "Git": true,
+    "Branch": "feat/covert-remote-operations",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-runtime-portability-intake-20261008",
+    "Volume": "E",
+    "LastWrite": "2026-10-08",
+    "Git": true,
+    "Branch": "audit/runtime-portability-intake-20261008",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-sol61-product-closure",
+    "Volume": "E",
+    "LastWrite": "2026-10-01",
+    "Git": true,
+    "Branch": "audit/sol61-product-closure-20261001",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-sovereign-workstation-shell",
+    "Volume": "E",
+    "LastWrite": "2026-10-07",
+    "Git": true,
+    "Branch": "feat/covert-sovereign-workstation-shell",
+    "Dirty": 103
+  },
+  {
+    "Path": "E:\\covert-tooling",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-transfer-audit-20261030.git",
+    "Volume": "E",
+    "LastWrite": "2026-10-30",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\covert-v1-release-spine-20261008",
+    "Volume": "E",
+    "LastWrite": "2026-10-09",
+    "Git": true,
+    "Branch": "codex/v1-release-spine-20261008",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-workstation-integration-saul-20261006",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": true,
+    "Branch": "feat/workstation-integration-saul-20261006",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\covert-workstation-ui-v2-20261004",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": true,
+    "Branch": "codex/workstation-ui-v2-20261004",
+    "Dirty": 126
+  },
+  {
+    "Path": "E:\\covert-wsl-cold-readiness-20261007",
+    "Volume": "E",
+    "LastWrite": "2026-10-07",
+    "Git": true,
+    "Branch": "fix/wsl-cold-readiness-20261007",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\CovertData",
+    "Volume": "E",
+    "LastWrite": "2026-10-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\CovertDemoProject",
+    "Volume": "E",
+    "LastWrite": "2026-10-09",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\CovertDesktopPhaseA_baseline_20261018_1622",
+    "Volume": "E",
+    "LastWrite": "2026-10-18",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\CovertDesktopPhaseA_baseline_20261018_162250",
+    "Volume": "E",
+    "LastWrite": "2026-10-18",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\CovertDesktopPhaseA_WIP_20261018_162625",
+    "Volume": "E",
+    "LastWrite": "2026-10-18",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\CovertEngineOptimizationLab-20261107",
+    "Volume": "E",
+    "LastWrite": "2026-11-07",
+    "Git": true,
+    "Branch": "exp/qwen35-engine-opt-20261107",
+    "Dirty": 2
+  },
+  {
+    "Path": "E:\\CovertEvidence",
+    "Volume": "E",
+    "LastWrite": "2026-10-20",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\CovertInstalled",
+    "Volume": "E",
+    "LastWrite": "2026-10-20",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\dc-aidebot",
+    "Volume": "E",
+    "LastWrite": "2026-09-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\pc-manager",
+    "Volume": "E",
+    "LastWrite": "2026-12-04",
+    "Git": true,
+    "Branch": "feature/plum-circuit-r5-hands",
+    "Dirty": 340
+  },
+  {
+    "Path": "E:\\pc-manager-continuity-candidate-20261106",
+    "Volume": "E",
+    "LastWrite": "2026-11-06",
+    "Git": true,
+    "Branch": "feature/cipher-continuity-stage1-20261106",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\pc-manager-continuity-evidence-20261106",
+    "Volume": "E",
+    "LastWrite": "2026-11-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\pc-manager-dailyops-candidate-20261106",
+    "Volume": "E",
+    "LastWrite": "2026-11-06",
+    "Git": true,
+    "Branch": "feature/cipher-daily-operations-20261106",
+    "Dirty": 24
+  },
+  {
+    "Path": "E:\\pc-manager-sandbox-gate-20261105",
+    "Volume": "E",
+    "LastWrite": "2026-11-05",
+    "Git": true,
+    "Branch": "research/cipher-tool-sandbox-gate-20261105",
+    "Dirty": 0
+  },
+  {
+    "Path": "E:\\pc-manager-security-paired-deck-20261108",
+    "Volume": "E",
+    "LastWrite": "2026-11-08",
+    "Git": true,
+    "Branch": "security/paired-deck-session-20261108",
+    "Dirty": 9
+  },
+  {
+    "Path": "E:\\pc-manager-thinking-review-20261106",
+    "Volume": "E",
+    "LastWrite": "2026-11-10",
+    "Git": true,
+    "Branch": "fix/thinking-evidence-review-20261106",
+    "Dirty": 139
+  },
+  {
+    "Path": "E:\\sovereign_coder",
+    "Volume": "E",
+    "LastWrite": "2026-07-08",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "E:\\sovereign-engineer",
+    "Volume": "E",
+    "LastWrite": "2026-06-18",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "L:\\CipherCandidateBuild",
+    "Volume": "L",
+    "LastWrite": "2026-11-05",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "L:\\CipherScratch",
+    "Volume": "L",
+    "LastWrite": "2026-12-05",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CipherAutonomy",
+    "Volume": "C",
+    "LastWrite": "2026-10-29",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CipherBackup",
+    "Volume": "C",
+    "LastWrite": "2026-10-31",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CipherBackupdrill-1793036225929",
+    "Volume": "C",
+    "LastWrite": "2026-10-26",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CipherBuild",
+    "Volume": "C",
+    "LastWrite": "2026-10-29",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CipherCheckpoint-20261124",
+    "Volume": "C",
+    "LastWrite": "2026-11-25",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CipherMigrations",
+    "Volume": "C",
+    "LastWrite": "2026-10-29",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CipherMissions",
+    "Volume": "C",
+    "LastWrite": "2026-12-05",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CipherModels",
+    "Volume": "C",
+    "LastWrite": "2026-11-19",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CipherProtect",
+    "Volume": "C",
+    "LastWrite": "2026-11-21",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertBuild",
+    "Volume": "C",
+    "LastWrite": "2026-10-30",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertCloudPrep",
+    "Volume": "C",
+    "LastWrite": "2026-10-25",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertCreativeRuntimeBackup-20261010",
+    "Volume": "C",
+    "LastWrite": "2026-10-09",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertEvidence",
+    "Volume": "C",
+    "LastWrite": "2026-10-21",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertLab",
+    "Volume": "C",
+    "LastWrite": "2026-10-09",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertModelAccessEvidence-20261009",
+    "Volume": "C",
+    "LastWrite": "2026-10-09",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertModelQualificationEvidence-20261010",
+    "Volume": "C",
+    "LastWrite": "2026-10-09",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertModels",
+    "Volume": "C",
+    "LastWrite": "2026-10-23",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertRecordings",
+    "Volume": "C",
+    "LastWrite": "2026-10-09",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertRuntime",
+    "Volume": "C",
+    "LastWrite": "2026-10-11",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertSource",
+    "Volume": "C",
+    "LastWrite": "2026-10-14",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertTools",
+    "Volume": "C",
+    "LastWrite": "2026-10-15",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertTransfer",
+    "Volume": "C",
+    "LastWrite": "2026-10-30",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertWorkspaces",
+    "Volume": "C",
+    "LastWrite": "2026-10-17",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\CovertWorktrees",
+    "Volume": "C",
+    "LastWrite": "2026-10-29",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\NomadicLabs\\_scratch_cipher",
+    "Volume": "C",
+    "LastWrite": "2026-11-15",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\NomadicLabs\\cipher-edge-headless",
+    "Volume": "C",
+    "LastWrite": "2026-10-26",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\NomadicLabs\\Cipher-MiniMax-ControlTransfer-20261112",
+    "Volume": "C",
+    "LastWrite": "2026-11-12",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\NomadicLabs\\Cipher-MiniMax-Engine-Custody-20261112",
+    "Volume": "C",
+    "LastWrite": "2026-11-12",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\NomadicLabs\\Cipher-UI-Freestyle-Lab-20261113",
+    "Volume": "C",
+    "LastWrite": "2026-11-13",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\NomadicLabs\\Cipher-UI-GLM-20261112",
+    "Volume": "C",
+    "LastWrite": "2026-11-12",
+    "Git": true,
+    "Branch": "glm/cipher-ui-desktop-20261112",
+    "Dirty": 0
+  },
+  {
+    "Path": "C:\\NomadicLabs\\Cipher-UI-Lab-20261112",
+    "Volume": "C",
+    "LastWrite": "2026-11-12",
+    "Git": true,
+    "Branch": "ui-lab/cipher-lorein-20261112",
+    "Dirty": 0
+  },
+  {
+    "Path": "C:\\NomadicLabs\\cipher-verify-20261205",
+    "Volume": "C",
+    "LastWrite": "2026-12-05",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\NomadicLabs\\CipherBrowserFetch-20261106",
+    "Volume": "C",
+    "LastWrite": "2026-11-05",
+    "Git": true,
+    "Branch": "feat/cipher-browser-fetch-hardening-20261106",
+    "Dirty": 0
+  },
+  {
+    "Path": "C:\\NomadicLabs\\CipherBrowserFetchEvidence-20261106",
+    "Volume": "C",
+    "LastWrite": "2026-11-06",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\NomadicLabs\\CipherCodyReleaseLab",
+    "Volume": "C",
+    "LastWrite": "2026-11-15",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\NomadicLabs\\CipherCompanionPrototype",
+    "Volume": "C",
+    "LastWrite": "2026-11-18",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  },
+  {
+    "Path": "C:\\NomadicLabs\\CipherContinuityInspector-20261106",
+    "Volume": "C",
+    "LastWrite": "2026-11-05",
+    "Git": true,
+    "Branch": "research/cipher-mission-continuity-inspector-20261106",
+    "Dirty": 4
+  },
+  {
+    "Path": "C:\\NomadicLabs\\CipherDiscordBridge",
+    "Volume": "C",
+    "LastWrite": "2026-11-20",
+    "Git": true,
+    "Branch": "main",
+    "Dirty": 51
+  },
+  {
+    "Path": "C:\\NomadicLabs\\CipherProgrammedIntelligence",
+    "Volume": "C",
+    "LastWrite": "2026-11-13",
+    "Git": true,
+    "Branch": "research/cipher-programmed-intelligence-20261112",
+    "Dirty": 0
+  },
+  {
+    "Path": "C:\\NomadicLabs\\CovertCloudHandoff",
+    "Volume": "C",
+    "LastWrite": "2026-10-25",
+    "Git": false,
+    "Branch": "",
+    "Dirty": -1
+  }
+]

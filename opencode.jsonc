@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "worker-mesh": {
+      "type": "local",
+      "command": [
+        "E:\\nodejs\\node-v26.4.0-win-x64\\node.exe",
+        "C:\\NomadicLabs\\WorkerHarness\\worker-mesh\\server.mjs",
+        "--worker",
+        "deepseek"
+      ],
+      "enabled": true
+    }
+  }
+}

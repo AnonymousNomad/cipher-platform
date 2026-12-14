@@ -1,0 +1,268 @@
+{
+  "at": "2026-11-16T17:03:41.122Z",
+  "host": "NEURO-MIRROR",
+  "baseUrl": "http://127.0.0.1:8742",
+  "before": {
+    "ramFreeGiB": 1.83,
+    "engineWsMiB": 119.88,
+    "vram": "4762, 1270"
+  },
+  "deterministic_tool_path": {
+    "n": 10,
+    "all_200": true,
+    "intent": "desktop_apps",
+    "tool": "desktop_apps",
+    "latency_ms": {
+      "p50": 723,
+      "p95": 936,
+      "max": 936,
+      "mean": 696
+    },
+    "reported_timing_ms": null
+  },
+  "discord_tool_path": {
+    "n": 3,
+    "all_200": true,
+    "tool": "discord_guild_status",
+    "latency_ms": {
+      "p50": 1638,
+      "max": 2104,
+      "mean": 1757
+    }
+  },
+  "model_path": {
+    "n": 3,
+    "all_200": true,
+    "intent": "model",
+    "latency_ms": {
+      "p50": 9982,
+      "max": 15788,
+      "mean": 11753
+    },
+    "mark": {
+      "fingerprint": "f1c7394e",
+      "summary": "12.1 tok/s · 2119→17 tok · ttft 0.56s · turn 9.5s",
+      "model": "Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "build": "covert-engine-inprocess-b11946-qwen35-thinking-candidate-r3-20261103",
+      "run": "run-qwen35-1794848669619",
+      "usage": {
+        "prompt_tokens": 2119,
+        "completion_tokens": 17,
+        "total_tokens": 2136
+      },
+      "engine_timings": {
+        "tokens_per_sec": 12.06,
+        "ttft_ms": 560.1768000000001,
+        "prompt_ms": 7596.0402,
+        "decode_ms": 1409.125
+      },
+      "calls": [
+        {
+          "step": 0,
+          "ms": 9324,
+          "prompt_tokens": 2119,
+          "completion_tokens": 17,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "tools": [],
+      "total_ms": 9470
+    },
+    "engine_timings": {
+      "decode_ms": 1409.125,
+      "prompt_ms": 7596.0402,
+      "tokens_per_sec": 12.06,
+      "ttft_ms": 560.1768000000001
+    },
+    "usage": {
+      "prompt_tokens": 2119,
+      "completion_tokens": 17,
+      "total_tokens": 2136
+    },
+    "tokens_per_sec": 12.06,
+    "ttft_ms": 560.1768000000001
+  },
+  "sustained_session": {
+    "turns": 30,
+    "all_200": true,
+    "latency_ms": {
+      "p50": 640,
+      "max": 977
+    },
+    "memory_samples": [
+      {
+        "ramFreeGiB": 1.38,
+        "engineWsMiB": 169.66,
+        "vram": "4764, 1268"
+      },
+      {
+        "ramFreeGiB": 1.51,
+        "engineWsMiB": 169.66,
+        "vram": "4764, 1268"
+      },
+      {
+        "ramFreeGiB": 1.31,
+        "engineWsMiB": 169.66,
+        "vram": "4764, 1268"
+      },
+      {
+        "ramFreeGiB": 1.52,
+        "engineWsMiB": 169.66,
+        "vram": "4764, 1268"
+      },
+      {
+        "ramFreeGiB": 1.27,
+        "engineWsMiB": 169.67,
+        "vram": "4764, 1268"
+      }
+    ]
+  },
+  "after": {
+    "ramFreeGiB": 1.31,
+    "engineWsMiB": 169.67,
+    "vram": "4764, 1268"
+  },
+  "memory_growth": {
+    "ram_free_before": 1.83,
+    "ram_free_after": 1.31,
+    "engine_ws_before_mib": 119.88,
+    "engine_ws_after_mib": 169.67
+  },
+  "engine_route": {
+    "provider": "covert-engine",
+    "reachable": true,
+    "system": {
+      "api": "v1",
+      "auth": "bearer install token",
+      "bind": "127.0.0.1:8788",
+      "capabilities": {
+        "stream_chunk_object": "chat.completion.chunk",
+        "stream_done_sentinel": "[DONE]",
+        "stream_endpoint": "/v1/chat",
+        "stream_parameter": "stream",
+        "stream_parity": "streamed_assembly_equals_buffered_answer",
+        "stream_protocol": "text/event-stream",
+        "streaming": true,
+        "thinking": true,
+        "thinking_parameter": "thinking",
+        "thinking_streaming": false,
+        "unknown_parameters": "refused"
+      },
+      "config": {
+        "ctx_len": 8192,
+        "external_server": false,
+        "inference_owner": "covert-engine",
+        "model_path": "E:/models/qwen3.5-4b/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+        "n_gpu_layers": 99,
+        "threads": 8
+      },
+      "daemon_version": "0.1.0",
+      "engine": {
+        "arch_family": "qwen35",
+        "build_id": "covert-engine-inprocess-b11946-qwen35-thinking-candidate-r3-20261103",
+        "ctx_len": 8192,
+        "lifecycle": "READY",
+        "load_error": null,
+        "load_error_code": null,
+        "load_ms": 16371012,
+        "model": "Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+        "model_loaded": true,
+        "model_sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983",
+        "session_phase": "READY",
+        "template_identity": "904673c6368b09b3a76396ef628f1fef0199686f78787d23aff529b3ff0c8ddd",
+        "template_source": "model-api",
+        "tokenizer_sha256": null,
+        "certified": true,
+        "gate_reason": "CERTIFIED"
+      },
+      "engine_crate": "covert-engine-lfm3",
+      "execution": {
+        "allow_cpu_fallback": false,
+        "device": {
+          "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+          "backend_policy": "covert-engine-lfm3-inprocess",
+          "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+          "canonicality": "GPU_VULKAN",
+          "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+          "fallback_status": "NONE",
+          "n_gpu_layers": 99,
+          "requested_device": "vulkan",
+          "selected_device": "vulkan"
+        },
+        "requested_device": "vulkan",
+        "requested_policy": "covert-engine-lfm3-inprocess"
+      },
+      "loopback_only": true,
+      "memory": {
+        "model_bytes": 3013027808,
+        "state_bytes_measured": 122735482,
+        "state_bytes_measured_at_tokens": 17
+      },
+      "mode": "loopback in-process inference; Engine-owned model lifecycle; no standalone llama-server",
+      "service": "covert-engine",
+      "started_ms": 1794820456080,
+      "supported_families": [
+        "lfm3",
+        "lfm2",
+        "qwen2",
+        "qwen35"
+      ],
+      "uptime_ms": 28236422
+    },
+    "provider_authorized": "covert-engine",
+    "identity_source": "engine /v1/system",
+    "service_observed": "covert-engine",
+    "inference_owner": "covert-engine",
+    "build_id_observed": "covert-engine-inprocess-b11946-qwen35-thinking-candidate-r3-20261103",
+    "build_id_expected": "covert-engine-inprocess-b11946-qwen35-thinking-candidate-r3-20261103",
+    "identity_mismatch": false,
+    "ready": true,
+    "certified": true,
+    "reason": null,
+    "runtime_label": "Covert Engine · in-process runtime",
+    "model_identity": {
+      "status": "REPORTED_BY_ENGINE",
+      "label": "Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "source": "engine /v1/system engine.model"
+    },
+    "runtime_architecture": {
+      "resident": "Cipher Resident (projection, tool loop, authority/admission)",
+      "runtime_adapter": "certified Covert Engine gate + supervisor",
+      "inference_backend": "Covert Engine in-process inference with its linked llama.cpp compute library; model identity is reported separately; no llama-server or external inference server",
+      "custom_runtime": {
+        "name": "Covert Engine",
+        "active_for_this_model": true,
+        "reason": "Covert Engine owns model load, context, sampling, lifecycle and the API; llama.cpp is an in-process compute library dependency"
+      },
+      "model_owner": "Covert Engine process owns model load, token generation, context and KV cache",
+      "orchestration_owner": "Cipher Resident owns tool calls, Resident scheduling and request cancellation; the Engine owns inference scheduling",
+      "authority_owner": "Cipher Authority/Admission and the capability registry"
+    },
+    "supervisor": {
+      "desired": "running",
+      "running": true,
+      "ready": true,
+      "pid": 18932,
+      "reason": null,
+      "last_error": null,
+      "last_start": null,
+      "restarts": 0,
+      "phase": "READY",
+      "busy": false,
+      "busy_since": null,
+      "ownership": "not_owned",
+      "adopted": true,
+      "artifact": "E:\\covert-engine-qwen35-runtime\\covert-engine-lfm3.exe",
+      "model": "E:/models/qwen3.5-4b/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "ctx": "8192",
+      "backend": "covert-engine-lfm3-inprocess",
+      "endpoint": "http://127.0.0.1:8788",
+      "token_file": "C:\\Users\\Grey_\\AppData\\Local\\covert-engine\\token",
+      "token_reason": null,
+      "token_provisioned": false,
+      "wedge_since": null,
+      "stop_evidence": null
+    }
+  }
+}

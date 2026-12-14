@@ -1,0 +1,10 @@
+node_modules/
+*.log
+*.tmp
+.DS_Store
+
+# Desktop build outputs and staged installer payloads
+desktop/CipherDesktop/bin/
+desktop/CipherDesktop/obj/
+desktop/package/
+desktop/dist/

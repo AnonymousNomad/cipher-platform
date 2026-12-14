@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cipher Field Unit - 01 LOCAL</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="design-instrument.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="orb" aria-hidden="true"></span><span class="word">CIPHER</span><span class="unit">FIELD UNIT</span></div>
+  <nav class="tabs" aria-label="surfaces">
+    <a class="tab on" href="/desktop/index.html" aria-current="page"><i>01</i>LOCAL</a>
+    <a class="tab" href="/desktop/cloud.html"><i>02</i>CLOUD</a>
+  </nav>
+  <div class="top-right">
+    <span class="chip" id="eng"><span class="chip-k">ENGINE</span><span class="chip-v" id="eng-text">NOT READ</span></span>
+    <span class="pill">OPERATOR</span>
+  </div>
+</header>
+<div class="sub">
+  <span class="crumb">CIPHER FIELD UNIT / LOCAL / <span id="cc-workspace">workspace not read</span></span>
+  <span class="sub-right"><span id="cc-captured">captured not read</span><span class="sep">REFRESH 5 S</span><span class="sep">LOOPBACK ONLY</span></span>
+</div>
+<main class="cols">
+  <aside class="col left" aria-label="mission, current, activity, authority and the live voice mode">
+    <section class="card edge-violet">
+      <h2><span>MISSION</span><code>/api/goals</code></h2>
+      <ul class="list" id="cc-goals"><li class="empty">goals not read</li></ul>
+      <p class="note" id="cc-goals-note"></p>
+    </section>
+    <section class="card edge-cyan">
+      <h2><span>CURRENT</span><code>/api/plan/current</code></h2>
+      <dl class="kv">
+        <dt>STEP</dt><dd id="cc-step">NOT MEASURED</dd>
+        <dt>ELAPSED</dt><dd id="cc-elapsed">NOT MEASURED</dd>
+        <dt>STOPS</dt><dd id="cc-stops">NOT MEASURED</dd>
+      </dl>
+      <p class="note" id="cc-current-note"></p>
+    </section>
+    <section class="card edge-cyan">
+      <h2><span>ACTIVITY</span><code>/api/evidence</code></h2>
+      <dl class="kv">
+        <dt>FILTERS</dt><dd id="cc-filters">ALL - TOOLS - GATES</dd>
+        <dt>EVENTS</dt><dd id="cc-events">NOT MEASURED</dd>
+      </dl>
+      <p class="note" id="cc-activity-note"></p>
+    </section>
+    <section class="card edge-violet">
+      <h2><span>AUTHORITY</span><code>/api/pending</code></h2>
+      <dl class="kv">
+        <dt>WAITING</dt><dd id="cc-waiting">NOT MEASURED</dd>
+        <dt>ASKED</dt><dd id="cc-asked">NOT MEASURED</dd>
+      </dl>
+      <p class="note" id="cc-authority-note"></p>
+    </section>
+
+    <section class="card edge-violet" id="live-control">
+      <h2><span>LIVE</span><code>/api/voice/live</code></h2>
+      <dl class="kv">
+        <dt>MODE</dt><dd id="live-state">NOT READ</dd>
+        <dt>CAPTURE</dt><dd id="live-capture">NOT REPORTED</dd>
+      </dl>
+      <p class="note" id="live-note">LIVE status has not been read.</p>
+      <div class="actions"><button type="button" class="btn live-toggle" id="live-toggle" disabled>TURN LIVE ON</button></div>
+    </section>
+  </aside>
+  <section class="col centre" aria-label="objective, steps and the terminal transcript">
+    <section class="card objective edge-violet">
+      <p class="kicker" id="cc-objective-kicker">OBJECTIVE - NOT MEASURED</p>
+      <h1 class="title" id="cc-objective-title">No goal has been read from this machine yet.</h1>
+      <p class="meta" id="cc-objective-meta">PROJECT NOT MEASURED - ROUTE NOT MEASURED - WORKSPACE NOT MEASURED - EGRESS NOT MEASURED</p>
+      <p class="note" id="cc-objective-note"></p>
+      <div class="actions">
+        <span class="btn-group"><button type="button" class="btn" id="cc-pause">PAUSE</button><button type="button" class="btn" id="cc-stop">STOP</button></span>
+        <span class="btn-group"><span class="tag" id="cc-budget">BUDGET NOT MEASURED</span><span class="tag" id="cc-step-of">STEP NOT MEASURED</span></span>
+      </div>
+    </section>
+    <section class="card steps" aria-label="plan steps">
+      <ol class="steps-row" id="cc-steps"><li class="empty">no plan read</li></ol>
+    </section>
+    <section class="card transcript" id="chat" aria-label="terminal transcript">
+      <h2><span>THINKING AND EXECUTION</span><code>/api/events - /api/chat/history</code></h2>
+      <div class="rail" aria-label="turn state">
+        <span class="lx" id="st-idle">IDLE</span><span class="lx" id="st-work">WORKING</span><span class="lx" id="st-think">THINKING</span><span class="lx" id="st-done">DONE</span><span class="lx" id="st-error">ERROR</span>
+        <span class="presence" id="presence-tag"><span id="presence-word"></span></span>
+        <span class="lamp" id="cc-act-word">NOT READ</span>
+      </div>
+      <div class="log" id="chat-log" aria-live="polite"><p class="note">transcript not read</p></div>
+      <form class="composer" id="chat-form">
+        <span class="prompt" aria-hidden="true">&#x2514;&#x2500;&#x2500;&#x257C; $</span>
+        <input class="input" id="chat-input" type="text" autocomplete="off" aria-label="message" placeholder="Talk to Cipher. Enter sends.">
+        <span class="modes" role="group" aria-label="composer mode">
+          <button type="button" class="mode on" id="mode-talk">TALK</button>
+          <button type="button" class="mode" id="mode-plan">PLAN</button>
+          <button type="button" class="mode" id="mode-build">BUILD</button>
+        </span>
+        <button type="submit" class="btn send" id="chat-send">SEND</button>
+      </form>
+    </section>
+  </section>
+  <aside class="col right" aria-label="engine pulse, model identity, live metrics, approval, memory">
+    <section class="card pulse edge-violet">
+      <h2><span>ENGINE PULSE</span><code>/api/engine</code></h2>
+      <div class="pulse-row">
+        <div class="pulse-main"><span class="pulse-big" id="cc-pulse-big">NOT READ</span><span class="pulse-label" id="cc-pulse-label">ENGINE VERDICT</span></div>
+        <div class="pulse-side"><span class="num" id="cc-tps">NOT MEASURED</span><span class="lbl">TOKENS PER SECOND</span></div>
+        <div class="pulse-side"><span class="num" id="cc-ttft">NOT MEASURED</span><span class="lbl">FIRST TOKEN</span></div>
+      </div>
+      <svg class="ecg" viewBox="0 0 300 60" aria-hidden="true"><polyline id="cc-ecg" points="0,34 300,34"/></svg>
+      <p class="note" id="cc-status-line">The engine has not been read.</p>
+    </section>
+    <section class="card edge-cyan" id="engine-card" data-answered="false">
+      <h2><span>MODEL IDENTITY</span><code>/api/engine</code></h2>
+      <p class="ec-model"><span class="dot" id="ec-dot"></span><span id="ec-model">engine not answered</span></p>
+      <p class="ec-detail" id="ec-detail">engine not answered</p>
+    </section>
+    <section class="card edge-cyan">
+      <h2><span>LIVE METRICS</span><code>/api/workshop/telemetry</code></h2>
+      <dl class="kv">
+        <dt>CPU LOAD</dt><dd id="res-cpu">NOT MEASURED</dd>
+        <dt>MEMORY USED</dt><dd id="res-mem">NOT MEASURED</dd>
+        <dt>DISK USED</dt><dd id="res-disk">NOT MEASURED</dd>
+        <dt>NETWORK</dt><dd id="res-net">NOT MEASURED</dd>
+        <dt>PLACEMENT</dt><dd id="res-place">NOT MEASURED</dd>
+      </dl>
+      <p class="note" id="res-note"></p>
+    </section>
+    <section class="card approval edge-copper" id="cc-approval">
+      <h2><span>APPROVAL</span><code>/api/pending</code></h2>
+      <p class="ap-title" id="cc-approval-title">No decision is waiting.</p>
+      <p class="ap-path" id="cc-approval-path"></p>
+      <p class="note" id="cc-approval-note"></p>
+      <div class="actions"><span class="btn-group"><button type="button" class="btn" id="cc-approve">APPROVE</button><button type="button" class="btn" id="cc-deny">DENY</button></span></div>
+    </section>
+    <section class="card edge-violet">
+      <h2><span>MEMORY SUBSTRATE</span><code>/api/memory</code></h2>
+      <p class="mem"><span class="num" id="cc-memory-count">NOT MEASURED</span><span class="lbl">RECORDS</span></p>
+      <p class="note" id="cc-memory-note"></p>
+    </section>
+  </aside>
+</main>
+<footer class="foot">
+  <span class="foot-left">CIPHER FIELD UNIT - LOCAL-FIRST DEVELOPMENT CONSOLE - THIS MACHINE</span>
+  <span class="foot-right"><span id="cc-foot-engine">ENGINE NOT READ</span><span id="cc-foot-model">MODEL NOT READ</span><span id="cc-foot-goal">GOAL NOT READ</span><span id="cc-foot-approval">APPROVAL NOT READ</span><span id="cc-foot-egress">EGRESS NOT READ</span></span>
+</footer>
+<script type="module" src="command-centre.js"></script>
+<script type="module" src="work.js"></script>
+<script type="module" src="app.js"></script>
+<script type="module" src="live-control.js"></script>
+</body>
+</html>

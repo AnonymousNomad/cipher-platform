@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-20",
+  "test": "chat-live contract E2E vs live daemon",
+  "steps": [
+    {
+      "step": "mint",
+      "status": 200,
+      "role": "operator",
+      "csrf": true
+    },
+    {
+      "step": "session",
+      "status": 200,
+      "authenticated": true
+    },
+    {
+      "step": "chat",
+      "status": 200,
+      "wall_ms": 37802,
+      "reply_head": "To calculate 19x21...",
+      "state": "observant",
+      "trace_events": 64,
+      "reasoning_summary": "present (completed event)",
+      "mark": "29.9 tok/s | 2529->692 tok | ttft 11.66s | turn 34.8s",
+      "engine_gate": {
+        "certified": true,
+        "build": "covert-engine-inprocess-b11946-gemma4-r7-20261117"
+      }
+    }
+  ],
+  "verdict": "PASS - chat-live.html/js contract verified end to end"
+}

@@ -1,0 +1,205 @@
+// THE SEAM'S APPROVAL BRIDGE - the record an ASK opens, and the one path that
+// executes an approved record.
+//
+// WHY THIS FILE EXISTS
+// --------------------
+// MEASURED 2026-12-05: the harness matrix answered ASK for a write-file call and
+// the seam did nothing with it. No record was opened, so the operator had nothing
+// to decide, and an approved write could never run. The product already owns the
+// approval surface - src/pending.mjs - and its central law is the one the seam was
+// missing: the arguments are stored BYTE-EXACT and come from the RECORD, never from
+// the operator's approval request.
+//
+// D0: this is that surface. No second ledger, no second vocabulary.
+// D3: the seam never constructs an approval in memory - it builds one from a record.
+// D4 (revised): the seam OPENS the record and names it; the operator's existing
+//   surface decides it and this module's execute path runs it. The mission does not
+//   suspend and does not hang.
+//
+// WHAT THIS MODULE DOES NOT DO. It does not decide anything, it does not widen who
+// may write, and it never runs a workstation capability: a record that does not
+// carry the seam's own surface marker is refused by name.
+
+import { sha256Json } from './evidence.mjs';
+import { idempotencyKey } from './idempotency.mjs';
+
+export const SEAM_APPROVAL_SCHEMA = 'cipher-harness-seam-approval/1';
+export const SEAM_APPROVAL_SURFACE = 'harness-seam';
+
+// THE ARGUMENTS ARE STORED AS JSON, SO THE HASH THE OPERATOR APPROVES IS THE HASH
+// OF WHAT THE LEDGER HOLDS. An in-memory object may carry undefined values that
+// JSON drops; hashing the normalised copy means the record and the approval can
+// never disagree about what was approved.
+function jsonNormalise(value) {
+  return value === undefined ? null : JSON.parse(JSON.stringify(value));
+}
+
+// THE SUMMARY IS WHAT THE OPERATOR READS. It names the file and the argument keys;
+// it never carries the text, which is the thing the record withholds.
+function summarise(toolId, args) {
+  const parts = [String(toolId)];
+  const a = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
+  const named = Array.isArray(a.paths) ? a.paths : (Array.isArray(a.files) ? a.files : (a.path ? [a.path] : []));
+  if (named.length) parts.push('file: ' + String(named[0]));
+  const keys = Object.keys(a).sort();
+  if (keys.length) parts.push('keys: ' + keys.join(','));
+  return parts.join(' | ');
+}
+
+export function createSeamApprovalBridge({ openPending, getPending, recordResult, idempotency = null } = {}) {
+  if (typeof openPending !== 'function') throw new Error('SEAM_APPROVAL_OPEN_REQUIRED');
+  if (typeof getPending !== 'function') throw new Error('SEAM_APPROVAL_GET_REQUIRED');
+  if (typeof recordResult !== 'function') throw new Error('SEAM_APPROVAL_RESULT_REQUIRED');
+
+  // A REPEATED IDENTICAL ASK INSIDE ONE RUN REUSES THE RECORD THAT IS STILL OPEN.
+  // A mission that asks for the same call on every remaining step would otherwise
+  // fill the operator's queue with copies of one decision. A record that has been
+  // decided is NOT reused: the operator may answer differently the second time.
+  const openByRun = new Map();
+  const OPEN_INDEX_CAP = 512;
+
+  // EXACTLY ONCE IS ENFORCED AGAINST THE RECORD AND AGAINST THIS PROCESS. The ledger
+  // answers for anything already executed; this set answers for two requests that
+  // arrive while the first is still running. It is process-level, not cross-process.
+  const inFlight = new Set();
+
+  function openForAsk({ tool_id, args, capability_class = null, mission_id = null, run_id = null, tier = null, execution = null, policy_reason = 'APPROVAL_REQUIRED' } = {}) {
+    const stored = jsonNormalise(args === undefined ? {} : args);
+    const args_sha256 = sha256Json(stored);
+    const key = [run_id || '', tool_id || '', args_sha256].join('|');
+    const known = openByRun.get(key);
+    if (known) {
+      const current = getPending(known);
+      if (current && current.status === 'open') return { id: known, reused: true };
+      openByRun.delete(key);
+    }
+    if (openByRun.size >= OPEN_INDEX_CAP) {
+      const oldest = openByRun.keys().next();
+      if (!oldest.done) openByRun.delete(oldest.value);
+    }
+    const rec = openPending({
+      kind: 'approval',
+      capability: tool_id,
+      // BYTE-EXACT. The approved action must run exactly what was proposed.
+      args: stored,
+      args_sha256,
+      args_summary: summarise(tool_id, stored),
+      run_id: run_id || null,
+      reason: policy_reason,
+      context: {
+        surface: SEAM_APPROVAL_SURFACE,
+        mission_id: mission_id || null,
+        tool_id: tool_id || null,
+        capability_class: capability_class || null,
+        // THE TIER THAT ASKED. The execute route runs the seam that owns the mission,
+        // and only the record can say which seam that is.
+        tier: tier || null,
+        execution: execution || null,
+      },
+    });
+    const id = rec && typeof rec.id === 'string' && rec.id ? rec.id : null;
+    if (!id) return { error: 'PENDING_OPEN_RETURNED_NO_ID' };
+    openByRun.set(key, id);
+    return { id, reused: false };
+  }
+
+  function approvalFor(rec, args_sha256) {
+    const context = rec && rec.context && typeof rec.context === 'object' ? rec.context : {};
+    return {
+      by: rec.decided_by || 'operator',
+      pending_id: rec.id,
+      tool_id: rec.capability,
+      args_sha256,
+      mission_id: context.mission_id || null,
+      issued_at: rec.decided_at || null,
+    };
+  }
+
+  async function executeApproved({ id, invokeTool } = {}) {
+    if (typeof invokeTool !== 'function') return { ok: false, status: 500, error: 'SEAM_APPROVAL_INVOKE_REQUIRED' };
+    const rec = getPending(id);
+    if (!rec) return { ok: false, status: 404, error: 'PENDING_NOT_FOUND' };
+    if (rec.kind !== 'approval' || !rec.capability) return { ok: false, status: 400, error: 'NOT_AN_APPROVAL' };
+    const context = rec.context && typeof rec.context === 'object' ? rec.context : {};
+    if (context.surface !== SEAM_APPROVAL_SURFACE) return { ok: false, status: 400, error: 'NOT_A_HARNESS_APPROVAL' };
+    if (rec.status !== 'approved') return { ok: false, status: 409, error: 'NOT_APPROVED' };
+    if (rec.result_at) return { ok: false, status: 409, error: 'PENDING_ALREADY_EXECUTED' };
+    if (inFlight.has(rec.id)) return { ok: false, status: 409, error: 'PENDING_EXECUTION_IN_FLIGHT' };
+    if (rec.args === null || rec.args === undefined) return { ok: false, status: 400, error: 'PENDING_ARGS_ABSENT' };
+    // THE RECORD'S OWN HASH IS THE WITNESS. If the arguments in the ledger no longer
+    // hash to what was proposed, the record was rewritten and nothing may run.
+    const args_sha256 = sha256Json(rec.args);
+    if (rec.args_sha256 && rec.args_sha256 !== args_sha256) return { ok: false, status: 409, error: 'PENDING_ARGS_CHANGED' };
+    const approval = approvalFor(rec, args_sha256);
+
+    // THE DURABLE CLAIM. The in-process set above cannot see another process;
+    // the ledger can. A claim refused here means this record already ran
+    // somewhere else, and the refusal says so rather than running it twice.
+    const claimKey = idempotencyKey({ pendingId: rec.id, toolId: rec.capability, argsSha256: args_sha256 });
+    let claimed = false;
+    if (idempotency) {
+      const claim = idempotency.claim(claimKey, { recordId: rec.id });
+      if (!claim.ok) {
+        return {
+          ok: false,
+          status: 409,
+          error: 'PENDING_ALREADY_CLAIMED',
+          claim_key: claimKey,
+          claimed_by: claim.claimed_by ?? null,
+          approval,
+        };
+      }
+      claimed = true;
+    }
+
+    inFlight.add(rec.id);
+    let res;
+    try {
+      res = await invokeTool(rec.capability, rec.args, { approval });
+    } catch (err) {
+      // The action never ran, so the claim is a failed preparation, not a
+      // result: release it or a retry would be refused forever.
+      if (claimed) idempotency.release(claimKey);
+      throw err;
+    } finally {
+      inFlight.delete(rec.id);
+    }
+    if (claimed) idempotency.complete(claimKey, { resultDigest: sha256Json(res ?? null) });
+    let recorded = null;
+    let recordError = null;
+    try {
+      recorded = recordResult(rec.id, res);
+    } catch (err) {
+      // THE ACTION ALREADY RAN. A ledger that cannot record the outcome must say so
+      // rather than turn a real execution into a reported failure.
+      recordError = String(err && err.code ? err.code : (err && err.message ? err.message : err));
+    }
+    return { ok: !!(res && res.ok === true), status: 200, result: res, pending: recorded, approval, record_error: recordError };
+  }
+
+  return { openForAsk, executeApproved, approvalFor, schema: SEAM_APPROVAL_SCHEMA };
+}
+
+// WHAT THE OPERATOR'S SURFACE IS ALLOWED TO SEE. The record's arguments never
+// travel to a browser - not in the pending projection, and not in the result of an
+// execution. The gate verdict IS included: a refusal that hides which gate refused
+// is the flattening this whole surface exists to remove.
+export function projectExecution(res) {
+  const call = res && typeof res.call === 'object' && res.call ? res.call : {};
+  const detail = call.refusal_detail && typeof call.refusal_detail === 'object' ? call.refusal_detail : {};
+  return {
+    ok: !!(res && res.ok === true),
+    tool_id: res && res.tool_id ? res.tool_id : (call.tool_id || null),
+    error: res && res.error ? res.error : null,
+    policy_decision: call.policy_decision || null,
+    policy_reason: call.policy_reason || null,
+    policy_overridden: !!(res && res.policy_overridden === true),
+    overridden_by: call.overridden_by || null,
+    approval_by: call.approval_by || null,
+    approval_pending_id: call.approval_pending_id || null,
+    approval_scope: call.approval_scope || null,
+    result_sha256: call.result_sha256 || null,
+    gate: detail.gate || null,
+    result: res && res.result !== undefined ? res.result : null,
+  };
+}

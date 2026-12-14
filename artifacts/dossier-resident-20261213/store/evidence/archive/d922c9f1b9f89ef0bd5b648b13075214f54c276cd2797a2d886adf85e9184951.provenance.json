@@ -1,0 +1,10 @@
+{
+  "capture_method": "acceptance-pin",
+  "captured_at_unix_ms": 1797199587406,
+  "format": "covert-evidence-archive/1",
+  "provenance_digest": "3191505761d2b83ccda3fa34d8d0eff60d9ffedead3ceae61c0fe66588051458",
+  "ref_id": "model-certifications",
+  "sha256": "d922c9f1b9f89ef0bd5b648b13075214f54c276cd2797a2d886adf85e9184951",
+  "source_path": "E:/CipherHome/state/model-certifications.json",
+  "source_provenance": "file:E:/CipherHome/state/model-certifications.json"
+}

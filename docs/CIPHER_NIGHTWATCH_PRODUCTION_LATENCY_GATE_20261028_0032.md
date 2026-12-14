@@ -1,0 +1,20 @@
+﻿# Night Watch — Cipher production tool-turn acceptance gate
+Observed 2026-10-28 00:32 CDT. Repo-native handoff; NOT proof of delivery to or acknowledgement by DeepSeek.
+
+## Verified starting state
+- Worker Mesh: pc-manager owner deepseek / ACTIVE. Worktree E:\pc-manager, branch main, HEAD fc7a0a7 (not a claim of accepted integration commit). Multiple modified/untracked Resident files and evidence remain; preserve them.
+- Production app 127.0.0.1:8741 /api/status returned HTTP 200 with existing Cipher identity. Certified engine PID 1856 was observed on port 8788 using Qwen2.5-Coder-3B; /v1/models returned 401 without auth, not a health failure. Do not expose credentials or infer model identity from a 401 alone.
+- docs/CIPHER_RESIDENT_INTEGRATION_2026-10-27.md reports resident-projection 15/15, stage4-grounding 12/12, stage3-assignment 35/35, resident-loop 61/61 and s3-regression 72/72. Qwen and LFM3 each passed the six-task isolated battery, but full production model-driven process_inspect hit ENGINE_TIMEOUT at about 125 seconds under CPU contention.
+- LFM3-1.7B was the isolated performance winner. It is NOT production-certified on the existing Covert Engine. Do not alter other workers' engine worktrees or promote an uncertified runtime.
+- No new production tool-turn PASS evidence was found as of this watch. Current docs still list specialist delegation as unimplemented.
+
+## Next bounded directive — when DeepSeek resumes
+1. Refresh live Worker Mesh assignment, Git/dirty state, current docs, service identity, engine model hash/health through authenticated supported control-plane paths, and latest test artifacts before acting. Reconcile any work newer than this handoff.
+2. Reproduce the production model-driven tool-turn timeout under controlled, resource-admitted conditions, separating engine inference latency from projection/tool dispatch, contention and internal event budget. Capture timestamped trace, engine phase, prompt/context tokens, CPU/RAM/paging, and model/run identity. Do not call a deterministic fast route proof of the model-driven loop.
+3. Within assigned pc-manager code, apply only reversible, measured improvements to context/projection, timeout behavior, admission, and error reporting. Do not bypass Authority, remove resource reserve, change frozen certified binary, or relax correctness to obtain PASS. Re-run the relevant deterministic suites and several actual model-driven tool turns, including successful tool call, denied action, unknown tool, and multi-turn evidence, with response-time limits stated explicitly. Preserve LFM2.5 rollback.
+4. If production remains too slow on the certified CPU engine, report NOT ACCEPTED with the measured limit, preserve the best known working configuration, and propose the separate LFM3 certification lane for its rightful owner. Do not claim production Resident tool-use acceptance based solely on isolated six-task tests.
+5. Only after production integration is ACCEPTED: start the operator-authorized existing game-adapter acceptance slice. Inspect src/games/catalog.mjs, src/games/manifests, scripts/games-tests.mjs, /api/games/catalog and /api/games/adapter. Catalog presence is not gameplay. Verify discovery, permissioned launch/exit, actual observation, permitted input, bounded in-game action, failure handling, and save preservation with a local free/open-source or non-destructive test. No purchases, multiplayer automation, unapproved external access, or overwrite of operator saves.
+6. Do not start a broad latent-capability experiment, fine-tuning, Covert Coder changes or other unrelated scope in this lane.
+
+## Acceptance and reporting
+Report verdict (VERIFIED / NOT TESTED / BLOCKED), exact branch/HEAD and any commit, runtime/model hashes, relevant logs and tests with totals, actual production tool-turn latency distribution, RAM/CPU/resource headroom, Authority denial evidence, rollback proof, remaining debt, and next bounded action. Do not mark this handoff acknowledged until the actual worker confirms it.

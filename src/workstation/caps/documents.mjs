@@ -1,0 +1,122 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { homePath } from '../../home.mjs';
+import { CIPHER_HOME } from '../../config.mjs';
+import { writeJsonAtomic } from '../../store.mjs';
+import { resolveInScope, SCOPES, documentRoots, refusalCode } from '../../containment.mjs';
+
+// Document capability: find / read / create. Bounded, read-mostly.
+// Creation is confined to Cipher's own documents dir (safe, reversible).
+
+const TEXT_EXT = new Set([
+  '.txt', '.md', '.markdown', '.json', '.jsonc', '.yaml', '.yml', '.csv', '.tsv',
+  '.log', '.ini', '.toml', '.xml', '.html', '.htm', '.css', '.js', '.mjs', '.cjs',
+  '.ts', '.tsx', '.jsx', '.py', '.rs', '.go', '.java', '.c', '.h', '.cpp', '.cs',
+  '.sh', '.ps1', '.sql', '.env', '.gitignore',
+]);
+
+function walk(root, { maxDepth = 4, maxFiles = 4000 }, out, depth = 0) {
+  if (depth > maxDepth || out.length >= maxFiles) return;
+  let entries;
+  try {
+    entries = fs.readdirSync(root, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const e of entries) {
+    if (out.length >= maxFiles) return;
+    const full = path.join(root, e.name);
+    if (e.isDirectory()) {
+      if (e.name === 'node_modules' || e.name === '.git' || e.name.startsWith('.')) continue;
+      walk(full, { maxDepth, maxFiles }, out, depth + 1);
+    } else if (e.isFile()) {
+      if (e.name.startsWith('.')) continue; // skip sidecars/version metadata
+      out.push(full);
+    }
+  }
+}
+
+export async function find({ query = '', limit = 25 } = {}) {
+  const q = String(query).toLowerCase().trim();
+  if (!q) throw new Error('find requires a query');
+  const files = [];
+  for (const root of documentRoots()) walk(root, {}, files);
+  const matches = files
+    .filter((f) => path.basename(f).toLowerCase().includes(q))
+    .slice(0, limit)
+    .map((f) => {
+      let size = null;
+      try {
+        size = fs.statSync(f).size;
+      } catch {
+        /* ignore */
+      }
+      return { path: f, name: path.basename(f), size };
+    });
+  return { query, roots: documentRoots(), matches };
+}
+
+export async function read({ file, path: pathArg, maxBytes = 200000 } = {}) {
+  // The ADVERTISED call shape (ARG_HINTS in src/resident.mjs) is
+  // {"path":"..."}, so `path` is the primary argument name and `file` is kept
+  // as an alias for the existing callers.
+  //
+  // MEASURED (R3o, live Qwen3.5-4B, frozen v5 suite): the advertised shape was
+  // `path` while this function destructured `file`, so a model that called the
+  // tool EXACTLY as advertised was answered "read requires a file path" - and
+  // the bounded repair turn had no error code to fire on, so the turn died on
+  // a file that was sitting in the operator's own home.
+  const target = file ?? pathArg;
+  if (!target) throw new Error('FILE_REQUIRED');
+  // A RELATIVE path is resolved against the CIPHER HOME, not against the
+  // daemon's working directory. The operator says "inside your Cipher home
+  // directory" and produces "identity/identity.json"; that is a home-relative
+  // path, and resolving it against the cwd refused a file that was there.
+  let resolved = path.resolve(CIPHER_HOME, String(target));
+  // The shared policy decides containment: it also refuses a junction escape
+  // and the HTTP credential state, which the private prefix test never did.
+  try {
+    resolved = resolveInScope(SCOPES.DOCUMENTS, resolved);
+  } catch (error) {
+    return { ok: false, error: refusalCode(error), path: resolved };
+  }
+  const st = fs.statSync(resolved);
+  if (!st.isFile()) throw new Error('not a file');
+  const ext = path.extname(resolved).toLowerCase();
+  if (!TEXT_EXT.has(ext)) {
+    return { ok: false, error: 'BINARY_OR_UNSUPPORTED', path: resolved, ext, size: st.size };
+  }
+  const fd = fs.openSync(resolved, 'r');
+  const buf = Buffer.alloc(Math.min(maxBytes, st.size));
+  fs.readSync(fd, buf, 0, buf.length, 0);
+  fs.closeSync(fd);
+  return {
+    ok: true,
+    path: resolved,
+    name: path.basename(resolved),
+    size: st.size,
+    truncated: st.size > buf.length,
+    text: buf.toString('utf8'),
+  };
+}
+
+export async function create({ name, content = '', subdir = '' } = {}) {
+  if (!name) throw new Error('create requires a name');
+  const safeName = String(name).replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_');
+  const dir = path.resolve(homePath('documents'), String(subdir || ''));
+  // The shared policy decides containment. The old startsWith prefix test
+  // accepted a sibling directory whose name merely extended this one.
+  const file = resolveInScope(SCOPES.DOCUMENTS_WRITE, path.join(dir, safeName));
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (fs.existsSync(file)) {
+    return { ok: false, error: 'EXISTS', path: file };
+  }
+  fs.writeFileSync(file, String(content));
+  writeJsonAtomic(path.join(dir, `.${safeName}.meta.json`), {
+    name: safeName,
+    created: new Date().toISOString(),
+    bytes: Buffer.byteLength(String(content)),
+  });
+  return { ok: true, path: file, name: safeName, bytes: Buffer.byteLength(String(content)) };
+}

@@ -1,0 +1,227 @@
+// THE DOSSIER READ PATH.
+//
+// The harness must never serve a model from evidence it has not verified, and
+// it must never serve an unmeasured model silently. The dossier substrate owns
+// verification: it recomputes the revision id from the canonical payload,
+// checks the parent chain and the acceptance receipt, and refuses on any
+// mismatch. This module does NOT re-implement that check - re-implementing it
+// in JavaScript would be a second, drifting copy of the one rule that decides
+// whether evidence may be trusted. It asks the substrate, and treats any
+// failure as a refusal.
+//
+// Three answers, and only three:
+//
+//   NOT_MEASURED  no substrate, no store, or no accepted revision. Nothing was
+//                 ever measured here. The caller may fall back to a hypothesis,
+//                 and must label it as one.
+//   REFUSED       the substrate refused the store. The caller must NOT fall
+//                 back from here: a tampered dossier is not a missing dossier.
+//   MEASURED      the substrate verified the current revision and answered.
+
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
+import { MODEL_ROLE_TABLE } from './model-adapters.mjs';
+
+const execFileP = promisify(execFile);
+
+export const DOSSIER_STATUS = Object.freeze({
+  NOT_MEASURED: 'NOT_MEASURED',
+  REFUSED: 'REFUSED',
+  MEASURED: 'MEASURED',
+});
+
+/** Where the substrate and the store live, from the environment. */
+export function dossierConfig(env = process.env) {
+  const binary = env.CIPHER_DOSSIER_BIN || null;
+  const store = env.CIPHER_DOSSIER_STORE || null;
+  return { binary, store, configured: Boolean(binary && store) };
+}
+
+function substrateError(err) {
+  const stderr = typeof err?.stderr === 'string' ? err.stderr.trim() : '';
+  const first = stderr.split(/\r?\n/).find((l) => l.trim().length > 0) || '';
+  return (first || String(err?.message ?? err)).slice(0, 300);
+}
+
+async function runDossier(binary, args, timeoutMs) {
+  const { stdout } = await execFileP(binary, args, {
+    timeout: timeoutMs,
+    windowsHide: true,
+    maxBuffer: 8 * 1024 * 1024,
+  });
+  return JSON.parse(stdout);
+}
+
+/**
+ * Ask the substrate what it knows about this artifact in this environment.
+ *
+ * `artifact`, `env` and `taskClass` are optional: without them this reads and
+ * verifies the current revision only. With them it also asks which roles the
+ * substrate considers eligible.
+ */
+export async function readDossier({
+  binary,
+  store,
+  artifact = null,
+  env = null,
+  taskClass = null,
+  timeoutMs = 15000,
+} = {}) {
+  if (!binary) {
+    return { status: DOSSIER_STATUS.NOT_MEASURED, reason: 'DOSSIER_BINARY_NOT_CONFIGURED', revision: null, eligible_roles: null };
+  }
+  if (!store) {
+    return { status: DOSSIER_STATUS.NOT_MEASURED, reason: 'DOSSIER_STORE_NOT_CONFIGURED', revision: null, eligible_roles: null };
+  }
+  // The store's own pointer file is the discriminator between "nothing was ever
+  // accepted here" and "something is there and must be verified". Reading it is
+  // not verification - the substrate still does that.
+  if (!existsSync(path.join(store, 'current.json'))) {
+    return { status: DOSSIER_STATUS.NOT_MEASURED, reason: 'DOSSIER_STORE_HAS_NO_ACCEPTED_REVISION', revision: null, eligible_roles: null };
+  }
+
+  let show;
+  try {
+    show = await runDossier(binary, ['show', '--store', store], timeoutMs);
+  } catch (err) {
+    return { status: DOSSIER_STATUS.REFUSED, reason: substrateError(err), revision: null, eligible_roles: null };
+  }
+
+  const revision = {
+    seq: show.seq ?? null,
+    dossier_revision_id: show.dossier_revision_id ?? null,
+    parent_revision_id: show.parent_revision_id ?? null,
+    artifact_profile_id: show.artifact_profile_id ?? null,
+    env_key: show.env_key ?? null,
+    role_qualification_count: show.role_qualification ?? 0,
+    receipt_authority: show.receipt_authority ?? null,
+    // The artifact this revision describes, so a caller can ask whether the
+    // model that is ACTUALLY serving is the one the evidence is about.
+    artifact_sha256: show.identity?.artifact_sha256 ?? null,
+  };
+
+  // A caller may name only the task class: the query then runs against the
+  // identity this verified revision already carries, so a role question can
+  // never be asked about an artifact the dossier does not describe.
+  const useArtifact = artifact ?? revision.artifact_profile_id;
+  const useEnv = env ?? revision.env_key;
+  let eligible = null;
+  if (taskClass && useArtifact && useEnv) {
+    try {
+      const q = await runDossier(binary, [
+        'qualification', 'show',
+        '--store', store,
+        '--artifact', useArtifact,
+        '--env', useEnv,
+        '--task-class', taskClass,
+      ], timeoutMs);
+      eligible = q.eligible_roles ?? null;
+    } catch (err) {
+      // A query the substrate will not answer is a refusal, not an absence.
+      return { status: DOSSIER_STATUS.REFUSED, reason: substrateError(err), revision, eligible_roles: null };
+    }
+  }
+
+  return { status: DOSSIER_STATUS.MEASURED, reason: null, revision, eligible_roles: eligible };
+}
+
+const SERVING_CACHE = new Map();
+const SERVING_TTL_MS = 5000;
+
+// The digest of the model the engine last reported it had loaded. The engine
+// route observes it; a turn reuses it rather than probing the engine again,
+// which would compete with the turn's own inference.
+let lastObservedServingDigest = null;
+
+export function noteServingDigest(sha256) {
+  lastObservedServingDigest = typeof sha256 === 'string' && sha256 ? sha256 : null;
+  return lastObservedServingDigest;
+}
+
+export function lastServingDigest() {
+  return lastObservedServingDigest;
+}
+
+/**
+ * Is the model that is ACTUALLY serving described by the dossier?
+ *
+ * This compares the verified revision's artifact digest with the digest the
+ * engine reports for the model it loaded. It computes no identity of its own:
+ * the substrate owns that, and a wrong artifact id here would silently make a
+ * measured model look unmeasured.
+ *
+ * A short cache keeps a polling face from spawning the substrate on every read.
+ */
+export async function describeServingModel({
+  binary,
+  store,
+  observedModelSha256 = null,
+  timeoutMs = 15000,
+  now = Date.now(),
+} = {}) {
+  const cfg = dossierConfig();
+  const b = binary ?? cfg.binary;
+  const s = store ?? cfg.store;
+  const cacheKey = [b || '', s || '', observedModelSha256 || ''].join('|');
+  const hit = SERVING_CACHE.get(cacheKey);
+  if (hit && now - hit.at < SERVING_TTL_MS) return hit.value;
+
+  const d = await readDossier({ binary: b, store: s, timeoutMs });
+  let out;
+  if (d.status !== DOSSIER_STATUS.MEASURED) {
+    out = { status: d.status, reason: d.reason, revision: d.revision, matches_serving_model: false };
+  } else {
+    const artifactSha = d.revision?.artifact_sha256 ?? null;
+    const matches = Boolean(observedModelSha256 && artifactSha && observedModelSha256 === artifactSha);
+    out = {
+      status: d.status,
+      reason: matches
+        ? null
+        : observedModelSha256
+          ? 'DOSSIER_DESCRIBES_A_DIFFERENT_ARTIFACT'
+          : 'SERVING_MODEL_DIGEST_NOT_OBSERVED',
+      revision: d.revision,
+      matches_serving_model: matches,
+    };
+  }
+  SERVING_CACHE.set(cacheKey, { at: now, value: out });
+  return out;
+}
+
+/**
+ * The role assignments the harness may actually serve.
+ *
+ * MEASURED  -> the dossier's answer, source 'dossier'.
+ * REFUSED   -> nothing is served. There is no fallback past a refusal.
+ * NOT_MEASURED -> the static table, source 'static-hypothesis', every row still
+ *              carrying HYPOTHESIS_NOT_SCORED. A hypothesis is never promoted
+ *              by being the only thing available.
+ */
+export async function roleAssignments(options = {}) {
+  const dossier = await readDossier(options);
+  if (dossier.status === DOSSIER_STATUS.MEASURED && Array.isArray(dossier.eligible_roles)) {
+    return { source: 'dossier', served: true, dossier, roles: dossier.eligible_roles };
+  }
+  if (dossier.status === DOSSIER_STATUS.MEASURED) {
+    // The revision verified, but nobody asked which roles are eligible. The
+    // identity is measured; the roles are still hypotheses, and they say so.
+    return { source: 'static-hypothesis', served: true, dossier, roles: MODEL_ROLE_TABLE.map((row) => ({ ...row })) };
+  }
+  if (dossier.status === DOSSIER_STATUS.REFUSED) {
+    return {
+      source: 'refused',
+      served: false,
+      dossier,
+      roles: [],
+    };
+  }
+  return {
+    source: 'static-hypothesis',
+    served: true,
+    dossier,
+    roles: MODEL_ROLE_TABLE.map((row) => ({ ...row })),
+  };
+}

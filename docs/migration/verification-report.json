@@ -1,0 +1,99 @@
+{
+  "schema": "cipher-migration-verification/1",
+  "ts": "2026-10-29T23:19:48.276Z",
+  "snapshot": "C:\\CipherMigrations\\cipher-migration-v1-20261029",
+  "fixture": "C:\\CipherMigrations\\cipher-migration-v1-20261029\\verification\\run-1793315984328\\cipherhome",
+  "bundle": "C:\\CipherMigrations\\cipher-migration-v1-20261029\\verification\\run-1793315984328\\covert-bundle",
+  "passed": 10,
+  "total": 10,
+  "results": [
+    {
+      "name": "manifest schema and identity are stable",
+      "pass": true,
+      "detail": "97288b21-a1d6-420a-8388-db097cba1846"
+    },
+    {
+      "name": "every manifest file exists and hashes match",
+      "pass": true,
+      "detail": "22 files"
+    },
+    {
+      "name": "identity and personality hashes survive copy",
+      "pass": true,
+      "detail": {
+        "identity": "302c80646bff69057ca68919da4d54ffe88151447fd974cdad0f72d64286bf1e",
+        "personality": "67ed686108af180b62fb2430cfc2b77b887fc84a8a6b44133e4b458721a55264"
+      }
+    },
+    {
+      "name": "memory namespaces and counts are intact",
+      "pass": true,
+      "detail": {
+        "self": 148,
+        "working": 97,
+        "operator": 2,
+        "helix": 247
+      }
+    },
+    {
+      "name": "conversation history is recoverable",
+      "pass": true,
+      "detail": {
+        "turns": 149,
+        "last_ts": "2026-10-29T22:45:54.911Z"
+      }
+    },
+    {
+      "name": "project/context state is readable",
+      "pass": true,
+      "detail": {
+        "projects": 30,
+        "initiative_keys": [
+          "schema",
+          "generated_at",
+          "registry_generated_at",
+          "summary",
+          "suggestions",
+          "methodology"
+        ]
+      }
+    },
+    {
+      "name": "canonical Covert migration bundle preserves identity, memories and conversations",
+      "pass": true,
+      "detail": {
+        "schema": "cipher-covert-migration-bundle/1",
+        "identity_id": "97288b21-a1d6-420a-8388-db097cba1846",
+        "identity_sha256": "302c80646bff69057ca68919da4d54ffe88151447fd974cdad0f72d64286bf1e",
+        "personality_sha256": "67ed686108af180b62fb2430cfc2b77b887fc84a8a6b44133e4b458721a55264",
+        "counts": {
+          "memories": 247,
+          "helix_events": 247,
+          "conversations": 149,
+          "journals": 255
+        },
+        "source_snapshot": "C:\\CipherMigrations\\cipher-migration-v1-20261029"
+      }
+    },
+    {
+      "name": "rollback restores the exact snapshot tree",
+      "pass": true,
+      "detail": "22 files"
+    },
+    {
+      "name": "unauthorized execution remains refused in isolated fixture",
+      "pass": true,
+      "detail": "PATH_OUTSIDE_ASSIGNED_SCOPE"
+    },
+    {
+      "name": "certified LFM3 runtime identity is verifiable",
+      "pass": true,
+      "detail": {
+        "build_id": "covert-engine-lfm3-inprocess-b11946-20261028",
+        "binary_sha256": "512740adb47320b7b99eb3d23d580309f4ecf240de40672fdffa624dfab12594",
+        "model_sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
+        "ctx_len": 8192
+      }
+    }
+  ]
+}

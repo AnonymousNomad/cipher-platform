@@ -1,0 +1,10 @@
+{
+  "capture_method": "acceptance-pin",
+  "captured_at_unix_ms": 1797199587422,
+  "format": "covert-evidence-archive/1",
+  "provenance_digest": "15d64b6d881506905c37df1e40ae8155ae60844f7ea8d04668f9e6c80de64017",
+  "ref_id": "source-tree-acceptance",
+  "sha256": "33669db6e206e9d1381aebbe416e0619467791554e553a122104208a9d176146",
+  "source_path": "E:/cipher-platform/evidence/phase-10-acceptance-run-20261213-v2.json",
+  "source_provenance": "file:E:/cipher-platform/evidence/phase-10-acceptance-run-20261213-v2.json"
+}
