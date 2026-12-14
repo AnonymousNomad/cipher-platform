@@ -777,6 +777,6 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 ## GitHub backup — prepared locally 2026-12-14 (D97)
 
 - Nomad explicitly authorized repo creation, necessary commits and push. Product backup commit `c79b5f14ff6f1cef2031858e1677f6895bca2346` is clean. Publication branch `github-main` is no-parent snapshot `54ccc2042246d9a87c157b6ca1138d334c873c50` of the exact tested tree; legacy branches/tags are excluded because deleted historical artifacts contain real channelToken values.
-- Target is one private `cipher-platform` repo with `main` = current product snapshot and `planning` = planning history. No open-source licence is selected. No models, runtime binaries, operator-home state or MiniMax config are included. Secret values were never emitted; no current file exceeds 50 MB. Repository creation/push is NOT yet claimed.
+- Target is one public `cipher-platform` repo with `main` = current product snapshot and `planning` = planning history. No open-source licence is selected. No models, runtime binaries, operator-home state or MiniMax config are included. Secret values were never emitted; no current file exceeds 50 MB. D98 records public repo creation; push awaits interactive GitHub authentication.
 - Covert Coder is the NEXT companion IDE project after Cipher Platform; it and Cipher program research remain untouched. C: cleanup candidates measured at **86 directories / 1,812,134,612 bytes**, untouched. Evidence: `evidence/github-publication-preflight-20261214.md`.
 

@@ -1468,11 +1468,19 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 ## D97 — clean snapshot publication prepared; legacy secret history stays local (PREPARED)
 
-**What was decided.** Nomad later explicitly authorized repository creation, necessary commits and pushing the Cipher work, superseding D96. The product is committed locally as c79b5f14ff6f1cef2031858e1677f6895bca2346. A single private cipher-platform repository is prepared with main as the no-parent 54ccc2042246d9a87c157b6ca1138d334c873c50 snapshot of that exact tree and planning as the planning history. Covert Coder is next only after Cipher Platform and remains separate.
+**What was decided.** Nomad later explicitly authorized repository creation, necessary commits and pushing the Cipher work, superseding D96. The product is committed locally as c79b5f14ff6f1cef2031858e1677f6895bca2346. A single public cipher-platform repository is prepared with main as the no-parent 54ccc2042246d9a87c157b6ca1138d334c873c50 snapshot of that exact tree and planning as the planning history. Covert Coder is next only after Cipher Platform and remains separate.
 
 **The evidence that forced it.** Current/all-history path-only scans and masked context review found deliberate secret-rejection fixtures, but also actual channelToken values in two deleted historical artifacts. Old branches and tags therefore stay local; main has one commit and no channelToken. No current file exceeds 50 MB. The product has no licence file and zero npm dependencies; external FFmpeg is not bundled and its full GPLv3 text was read. Models, runtime binaries, operator state and MiniMax config are excluded. Eighty-six C: temp directories total 1,812,134,612 bytes and are untouched.
 
 **What this decision does not claim.** No repository creation, successful push, public licence, CI, storage reclamation or goal completion is claimed yet. Full-suite and installed-artifact results remain those of D95. Evidence: evidence/github-publication-preflight-20261214.md.
+
+## D98 — public repository created; push awaits interactive GitHub sign-in (BLOCKED ON AUTH)
+
+**What was decided.** Create AnonymousNomad/cipher-platform as a public, uninitialized repository, as Nomad explicitly permitted. Only the clean no-parent product snapshot may become main; planning history may become planning. Legacy branches/tags remain excluded. No open-source licence is added.
+
+**The evidence that forced it.** The connected App created repository 1496389183 and read back public visibility, default branch main and an empty branch list. Product is clean at c79b5f1 and github-main is the one-commit 54ccc204 snapshot of the same tree. gh auth status reports its stored token invalid, and the non-interactive Git Credential Manager push failed with exit 128 before creating any ref. The App credential is not available to Git and was not extracted. An interactive user sign-in and gh auth setup-git are required before the two permitted pushes and SHA readback.
+
+**What this decision does not claim.** No branch was uploaded and no push success, CI, storage reclamation, public licence or goal completion is claimed. C: candidates remain untouched, and no product/test evidence changed. Evidence: evidence/github-publication-auth-20261214.md.
 
 
 

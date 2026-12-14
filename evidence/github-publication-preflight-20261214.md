@@ -11,9 +11,8 @@ its repository and code are untouched now. Cipher program research is untouched.
 
 ## Publication shape
 
-- Target: one **private** GitHub repository named `cipher-platform`. Nomad permitted public visibility,
-  but private is the engineering default while no product licence has been chosen and evidence contains
-  machine-specific paths. This is not an open-source release.
+- Target: one **public** GitHub repository named `cipher-platform`, as Nomad explicitly permitted.
+  No open-source licence is selected by this backup. D98 records its actual creation and auth boundary.
 - Product `main`: no-parent snapshot `54ccc2042246d9a87c157b6ca1138d334c873c50`, exactly the tree of
   tested product commit `c79b5f14ff6f1cef2031858e1677f6895bca2346`.
 - Planning `planning`: the planning repository's ordinary master history, including this preflight record.
