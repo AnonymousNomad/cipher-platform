@@ -1,6 +1,6 @@
 # Cipher Platform — full top-to-bottom audit
 
-Date: 2026-12-14. Status: **CORRECTED AUDIT / IMPLEMENTATION PAUSED.**
+Date: 2026-12-14. Status: **INDEPENDENT REVIEW PASS / IMPLEMENTATION PAUSED FOR NOMAD AUTHORIZATION.**
 
 ## 1. Why this audit replaces the earlier Monday evaluation
 
@@ -137,6 +137,13 @@ throughput at real platform depth, and loud device reporting.
 **Proven:** dossier identity/read path, tamper refusal, adapter change on dossier change, onboarding
 permission units, unknown-file start gate, serving labels, and D91 measured E4B evidence.
 
+**D91 limits that travel with the acceptance:** KV bytes remain `null / NOT_MEASURED` because `/v1/memory`
+exposes model bytes and RSS, not KV bytes. The GGUF inspector reports `architecture_supported: false` and
+`tokenizer_supported: false`; its parsing `status: accepted` is not R7 runtime certification. Runtime template
+identity `0804bd22…` and raw GGUF template identity `781d1094…` remain distinct evidence identities, not
+interchangeable digests. The owner accepted the exact resident dossier revision, not these missing measurements
+or a role promotion.
+
 **Still open:**
 - **No actual probe battery or L3 longitudinal scorer exists.** A permission can authorize a probe, but no
   executable battery was produced by that work.
@@ -163,6 +170,10 @@ affordances and persistence, inline-tool correction, and fixture-only delegation
   completed real-world action.
 - A live tool output larger than 256 KiB has not been produced to prove actual archiving. A chat run that
   archived zero does not close this half.
+- The separate `phase-04-compacted-answer-live.json` final call recorded `estimated_prompt_tokens: 6,429`, raw
+  estimate `6,435`, `trimmed_items: 400` / `tool_result_trimmed`, and `last_call_window_not_trimmed: false`.
+  **This fit-loop event remains NOT INVESTIGATED.** A later zero-trim receipt does not explain it, and neither
+  compaction firing nor archive-control fit protection proves that the last model-call window is preserved.
 - Semantic Compact is not accepted and current reduction is not verified. D86's 24-token result is
   historical; restored comparison was 4,418 → 4,448. Four extractive-index variants are rejected.
 - D1 fixture review is not a hosted reviewer. D2 HANDOFF and D3 PARALLEL are unbuilt, including the
@@ -260,6 +271,25 @@ public source backup.
   licence or redistribution clearance.
 - The **86 C: temp directories / 1,812,134,612 bytes** remain cleanup candidates; nothing was deleted.
 
+### Workstation authority bus — D28 capability-by-capability status
+
+D28 remains **PROPOSED — owner corrects**. The source registry is implemented, but the audit did not evaluate
+physical acceptance for every capability. The generic class-1 test proves only that forged model approval cannot
+authorize `task_add` and the trusted operator entry can; it is not evidence for any physical sensor or device.
+
+| capability | source-declared authority boundary | acceptance status in this audit |
+|---|---|---|
+| Camera | `camera_enable` and `camera_snapshot` are class 1; status/disable are class 0 | **NOT_EVALUATED.** No physical camera, privacy-indicator, snapshot-effect or per-capability approval acceptance was reviewed. |
+| Screen / vision capture | `vision_mode`, `vision_capture_screen`, `vision_capture_window`, `vision_remember_observation` and `desktop_capture` are class 1; inspection is class 0 | **NOT_EVALUATED.** No current physical capture, transient-file lifecycle or class-1 approval proof was reviewed. Browser-instrument screenshots are not this bus path. |
+| Desktop mutation | `desktop_invoke` and `desktop_set_value` are class 1; raw input is documented as class 2; reads are class 0 | **NOT_EVALUATED.** No real UIA mutation, denial receipt or approved-effect proof was reviewed. |
+| ADB / tablet | screenshot, install, uninstall, pull, push, open-activity and reboot are class 1; status/device/package reads are class 0 | **NOT_EVALUATED.** No physical tablet mutation or per-operation approval acceptance was reviewed. |
+| Godot | `godot_run` and `godot_export` are class 1; version/preset reads are class 0 | **PARTIAL SOURCE TESTS ONLY.** The class-0 preset wrapper has containment/refusal tests in the passing suite. Class-1 run/export authority and real engine effects are **NOT_EVALUATED** here. |
+| Browser | `browser_show`, `browser_search`, `browser_open`, `browser_click`, `browser_type`, `browser_keys`, `browser_eval`, `browser_screenshot` and `browser_close` are class 1; snapshot/evidence reads are class 0 | **NOT_EVALUATED.** Instrument-owned Edge acceptance does not prove these registry calls. The legacy `browser-egress-contract` fails on an absent old module, so current bus-path behaviour remains unexecuted. |
+| Voice / microphone | `voice_speak`, `voice_live_set`, `voice_spoken_turn`, `audio_mode`, `audio_set_device` and `audio_listen_once` are class 1; status/cancel/stop are class 0 | **BOUNDED EVIDENCE ONLY.** LIVE file-seam speech, adaptive physical stopping and one Security TCP/UDP run are verified; human wake, adaptive/all-protocol egress and every audio-mode authority path remain open. `audio_conversation_start` still returns a truthful not-implemented refusal. |
+
+No camera, screen, desktop, ADB, Godot or browser capability is promoted from “declared in the registry” to
+“physically accepted” by this table. Each needs its own denial, trusted-approval, effect and receipt evidence.
+
 ## 5. Machine measurements still owed
 
 | measurement | state |
@@ -281,17 +311,49 @@ public source backup.
 ## 6. The 68 failures are not one class
 
 The latest suite has **31 files with 68 failures**, and no added, removed or cause-changed failures against
-the previous baseline. That is regression evidence, not production readiness.
+the previous baseline. That is regression evidence, not production readiness. The taxonomy below accounts for
+every current file, including the single failures the older ledger left unclassified. Counts come from
+`full-suite-classification-after-tps-projection.json`; exact errors were checked in its TAP log.
 
-- **Model/artifact reality:** `model-swap-identity` (3) and `r3n-model-binding` (2) include the missing
-  Qwen3.5 artifact and candidate metadata. These must not be dismissed as retired UI noise.
-- **Live-environment dependencies:** `runtime-identity` (2) fails with ECONNREFUSED; the L3 live-goal case
-  waited through its defer budget because no engine was available. They are not proof of a broken live
-  engine, but they are also not green acceptance evidence.
-- **Retired surfaces and old contracts:** the three groups of 12 plus many single failures reference absent
-  UI files or superseded surfaces. They remain classified, not deleted or weakened to make the suite green.
-- **Other model/runtime assertions:** these require their own reading; the aggregate count must never hide
-  a model or identity defect.
+| file | count | classification and required disposition |
+|---|---:|---|
+| `panel-source-honesty-contract` | 12 | **HARNESS LOADER FAILURE / BEHAVIOUR NOT EXECUTED.** Every case throws `Unexpected token 'export'` from the loader. Do not count these as retired-UI noise or as product behaviour failures. Repair the loader, then run the assertions. |
+| `desktop-offline-honesty-contract` | 12 | **MIXED: 11 EXTRACTION-DEPENDENT FAILURES + 1 EXECUTED SHIPPED-MARKUP FAILURE.** The MAP assertion fails with `the contract must run the real MAP` and ten downstream cases report `S is not defined`; those eleven behaviours did not execute. Independently, `the shipped markup really does ship the placeholders` executed and failed with `the rail placeholder is the one the operator sees` / `'' !== 'CONNECTING'`. Repair extraction and rerun those eleven, but classify the markup assertion as an executed product-contract failure requiring its own correction. |
+| `local-helper-seat-control` | 12 | **UNIMPLEMENTED SEAT/JOB ROUTING.** Ten checks cannot import `src/ui/local-helper-routing.js`; two integration checks cannot read `src/ui/deck.js`. Seat/job selection, disabled states, escaping and projection are not implemented as this contract requires. This is separate from stale loaders and must not disappear inside “retired UI.” |
+| `model-swap-identity` | 3 | **MODEL/ARTIFACT REALITY.** Qwen digest, cached-only admission and post-reset selection assertions fail while the declared Qwen artifact is absent. Recover/correct the artifact record and rerun; never dismiss as UI noise. |
+| `r3n-model-binding` | 2 | **MODEL/CANDIDATE CONTRACT FAILURE.** Retained Qwen3.5 asset/licence/role and architecture-gate assertions fail. Candidate metadata and current artifact reality remain unresolved. |
+| `runtime-identity` | 2 | **LIVE ENVIRONMENT UNAVAILABLE.** Both fail with `ECONNREFUSED`. They are not green live-engine acceptance and do not prove the engine itself broken. |
+| `l3-goal-recovery` | 1 | **LIVE ENVIRONMENT UNAVAILABLE.** The engine stayed unavailable after 13 waits; the longitudinal live-goal assertion did not execute to its intended outcome. |
+| `cloud-surface-contract` | 1 | **SUPERSEDED NAVIGATION ASSERTION.** It requires a third tab labelled CLOUD, while the accepted face has two tabs. D37 records the supersession; update the contract deliberately, not by hiding the failure. |
+| `app-pane-honesty-contract` | 1 | **LEGACY SURFACE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/app.js`. |
+| `browser-egress-contract` | 1 | **LEGACY MODULE ABSENT / SAFETY BEHAVIOUR NOT EXECUTED:** `src/ui/desktop/covert-panel.mjs`. Port/prove egress behaviour on the current browser path before treating the old check as obsolete. |
+| `circuit-route-honesty-contract` | 1 | **LEGACY SURFACE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/circuit/app.js`. |
+| `constellation-pending-approval-contract` | 1 | **LEGACY SURFACE ABSENT / APPROVAL BEHAVIOUR NOT EXECUTED:** `src/ui/constellation/cipher-pending.js`. |
+| `constellation-shell-api` | 1 | **LEGACY SURFACE ABSENT / BEHAVIOUR NOT EXECUTED:** current TAP names `src/ui/constellation/cipher-shell.js`. |
+| `covert-work-ui` | 1 | **LEGACY MODULE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/desktop/covert-panel.mjs`. |
+| `daily-operations` | 1 | **LEGACY MODULE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/daily-operations.js`. |
+| `deck-boot-session-honesty-contract` | 1 | **LEGACY MODULE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/daily-operations.js`. |
+| `deck-home-honesty-contract` | 1 | **LEGACY MODULE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/daily-operations.js`. |
+| `deck-pane-honesty-contract` | 1 | **LEGACY MODULE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/daily-operations.js`. |
+| `deck-section-honesty-contract` | 1 | **LEGACY SURFACE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/app.js`. |
+| `desktop-work-honesty-contract` | 1 | **LEGACY SURFACE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/desktop/work.html`. |
+| `model-identity-deadline-contract` | 1 | **LEGACY SURFACE ABSENT / MODEL-IDENTITY BEHAVIOUR NOT EXECUTED:** `src/ui/app.js`. Port the deadline assertion to the current face before dropping it. |
+| `plan-work-contract` | 1 | **LEGACY MODULE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/desktop/plan-ui.mjs`. |
+| `secret-handling-contract` | 1 | **LEGACY SURFACE ABSENT / SECRET-MASKING CHECK NOT EXECUTED:** `src/ui/circuit/app.js`. This does not establish a secret leak, but it also does not prove current masking. |
+| `silent-failure-honesty-contract` | 1 | **LEGACY SURFACE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/app.js`. |
+| `slash-commands` | 1 | **LEGACY MODULE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/slash-commands.js`. |
+| `stream-loss-honesty-contract` | 1 | **LEGACY SURFACE ABSENT / STREAM-LOSS BEHAVIOUR NOT EXECUTED:** `src/ui/circuit/app.js`. |
+| `surface-b-composition-contract` | 1 | **LEGACY SURFACE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/desktop/work.html`. |
+| `surface-route-honesty-contract` | 1 | **LEGACY SURFACE ABSENT / BEHAVIOUR NOT EXECUTED:** `src/ui/app.js`. |
+| `ui-pairing-state-visible` | 1 | **LEGACY PAIRING SURFACE ABSENT:** `src/ui/nextgen/pair.html`. Same-device silent authentication is required; do not invent pairing UI merely to satisfy this test. |
+| `ui-icon-declared` | 1 | **STALE PAGE-INVENTORY ASSERTION.** “Expected several shipped UI pages, found 2”; it does not establish an icon defect in the accepted face. |
+| `ui-inline-script-csp` | 1 | **STALE PAGE-INVENTORY ASSERTION.** The same “found 2” breadth failure means the intended CSP sweep did not cover the expected old pages; current-page CSP still needs a valid contract. |
+
+**Cross-check:** 23 loader/extraction-dependent + 1 executed shipped-markup + 12 seat/job routing
++ 5 model/candidate + 3 live-environment + 1 superseded navigation + 21 absent legacy-surface
++ 2 stale page-inventory = **68**. “Legacy surface absent”
+means the old assertion could not run; it does **not** mean its safety or honesty behaviour is accepted elsewhere.
+No failing test was deleted, skipped or weakened by this audit.
 
 ## 7. Licence, credential and product boundaries
 
@@ -324,6 +386,13 @@ the previous baseline. That is regression evidence, not production readiness.
 
 ## 9. Records that must be read with their superseding evidence
 
+- `PHASE-10-HONEST-RECORD.md` is a **historical record, not a current-status entry point**. Its broad LIVE /
+  ZERO_EXTERNAL_DESTINATIONS claim is superseded by D79/D80/D94's bounded Security TCP/UDP proof and D92's
+  unresolved adaptive run; its fixed-follow-on/no-VAD statement is superseded by D82/D83 adaptive capture and
+  physical stopping; its “KWS licence not stated” line is superseded only in part by D84's publisher-backed
+  Apache-2.0 declaration while training-data/`en.phone` remain open; and its carried “output ceiling estimated,
+  not enforced” item is superseded by the later live thinking-inclusive ceiling evidence. Its older clean-install,
+  suite and phase labels likewise require D93–D95 and this audit. Do not cite its headlines without those records.
 - D90's “installed model turn NOT PROVEN” is superseded by D93 and D95's installed-turn evidence.
 - D72/D76-era “microphone not listening” is superseded by the real always-on listener and adaptive capture;
   human wake is still unproven.
@@ -356,7 +425,9 @@ the previous baseline. That is regression evidence, not production readiness.
 
 4. Carry approval binding across a second transport and prove a real tool action, not just UNKNOWN_TOOL.
 5. Implement the actual probe ladder and L3 longitudinal evidence; reconstruct the missing battery source.
-6. Prove a real >256 KiB archive turn. Preserve current compaction fixes; do not repeat rejected variants.
+6. Prove a real >256 KiB archive turn and investigate the original final-call `trimmed_items: 400` /
+   `tool_result_trimmed` event with a reproducible fit-loop receipt. Preserve current compaction fixes; do not
+   repeat rejected variants or claim last-call-window protection from a different zero-trim run.
 7. Make evidence portable: resolve/archive the five original dossier source refs, then complete the paused
    operator-install orchestration and fresh-home installed acceptance.
 
@@ -378,7 +449,29 @@ the previous baseline. That is regression evidence, not production readiness.
 15. Measure the remaining machine items in section 5, classify the 68 failures honestly, and reclaim C:
     space only with an exact named target and verified backup.
 
+### E. Close the authority and test debts exposed by independent review
+
+16. Repair the two stale harness loaders, then run their behaviours. Implement or explicitly re-scope seat/job
+    routing through an owner-facing decision; port still-required safety/honesty assertions to the current face
+    instead of deleting old red tests.
+17. Evaluate every D28 workstation capability with denial, trusted approval, real effect and receipt evidence.
+    The generic `task_add` authority test is not physical camera/screen/UIA/ADB/Godot/browser acceptance.
+18. Resolve D14, D16, D17 and D29 with Nomad before implementing their unsettled session, test-double, MCP and
+    plugin-architecture directions.
+
 ## 11. Decisions that belong to Nomad before those steps proceed
+
+### Proposed decisions that remain unsettled
+
+| decision | current implementation/evidence position | owner-facing status |
+|---|---|---|
+| **D14 — voice is its own session and model/reasoning pair** | Current voice turns use the resident route. No separate voice-session pair or per-turn reasoning override is proven. | **PROPOSED — owner corrects.** Accept, amend or reject the session rule before implementation. |
+| **D16 — daemon-shaped fake server speaking the real client protocol** | Current desktop contracts use DOM/`fetch` stubs; a separate Covert workbench test has a real HTTP stub, but that is not the accepted Cipher desktop daemon protocol. Real-daemon installed acceptance does not supply the reusable fake server. | **PROPOSED — owner corrects.** The accepted-face full-protocol fake remains unbuilt/unproven. |
+| **D17 — mount Cipher's first-party read-only workspace MCP first** | No first server is selected or mounted as this decision specifies; Godot-first is not settled. | **PROPOSED — owner corrects.** Select and gate the server before third-party MCP integration. |
+| **D28 — workstation bus is the sensor/device authority system** | Source class declarations and a generic class-1 gate test exist; physical per-capability acceptance is mostly NOT_EVALUATED in section 4. | **PROPOSED — owner corrects.** Confirm the authority policy and the required physical acceptance matrix. |
+| **D29 — do not adopt Cordis; copy its plugin pattern** | A local plugin manager exists, but this audit did not establish it as the accepted D29 implementation or obtain owner acceptance of that architecture. | **PROPOSED — owner corrects.** No Cordis adoption is authorized by this audit; plugin-pattern/provenance direction remains unsettled. |
+
+### Other owner decisions
 
 - Final model lineup and resolution of “the G”; correction of stale roster records; permission to take a warm
   slot for comparable model/probe measurements.
@@ -399,8 +492,22 @@ the previous baseline. That is regression evidence, not production readiness.
 
 ## 13. Independent review and permission gate
 
-An independent `verifier` subagent was assigned the full evidence set and asked to find omissions,
-contradictions and unsupported claims. The runtime advisor also reviewed this work. Their findings are
-integrated below before the owner is asked for permission to continue.
+An independent `verifier` subagent reviewed the first full draft and returned **FAIL**. Its six findings were:
+(1) incomplete failure taxonomy, including the stale loaders, unimplemented seat/job routing and unclassified
+single failures; (2) the omitted D28 workstation authority bus; (3) the unexplained 400-item final-call trim;
+(4) missing supersession warning for `PHASE-10-HONEST-RECORD.md`; (5) omitted D91 KV/inspector/template limits;
+and (6) unreconciled D14, D16, D17 and D29 proposals.
 
-**Review status: PENDING at the time this draft was written. Implementation remains paused.**
+The first corrections were written in sections 4, 6, 9, 10 and 11. A second independent verifier confirmed
+five areas and the failure arithmetic but returned **FAIL** on one remaining taxonomy error: the offline
+shipped-markup assertion had executed independently and could not be grouped with extraction-dependent cases.
+Section 6 now separates the 23 extraction-dependent failures from that one executed product-contract failure.
+The runtime advisor's separate “no concerns” note does not override either evidence-backed FAIL.
+
+The third independent review (`bg_21fb01d5-67fc-4d27-803e-a14e4395fe19`) returned **VERDICT: PASS**.
+It independently compared all 31 file rows and 68 failures with zero per-file discrepancies and found no new
+material contradiction. The complete review chain and its limits are preserved in
+`evidence/FULL_PROJECT_AUDIT_INDEPENDENT_REVIEW_20261214.md`.
+
+**Review status: INDEPENDENT PASS FOR THE CORRECTED AUDIT ONLY. Implementation remains paused until Nomad
+explicitly authorizes it; this PASS is not platform-readiness or release acceptance.**

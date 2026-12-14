@@ -1504,7 +1504,15 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **The evidence that forced it.** Nomad identified the model-lineup omission directly. Fresh registry enumeration found 37 entries: 7 present size-match, 2 mismatch, 20 missing and 8 unnamed/research/hosted. cipher-forge is historically certified but absent. HauhauCS is marked TRUNCATED_NEVER_USE despite the later 7,381,381,760-byte completion record. lfm25-recovery also mismatches. The audit additionally records the second transport, missing probe batteries, archiving, identity receipt, skill authoring, D2/D3, Overseer, Rewind/approval/private-reasoning, sandbox, LIVE, cloud, install-evidence, machine-measurement, licence and known-failure gates. Current install WIP and engine dirty work are preserved without reset.
 
-**What this decision does not claim.** No model was loaded, downloaded, swapped or promoted; no engine test, implementation or release was authorized by the audit. The independent verifier review is pending and implementation remains stopped. Evidence: evidence/FULL_PROJECT_AUDIT_20261214.md and evidence/model-registry-audit-20261214.json.
+**What this decision does not claim.** No model was loaded, downloaded, swapped or promoted; no engine test, implementation or release was authorized by the audit. D102 records the completed independent review; implementation remains stopped pending Nomad's authorization. Evidence: evidence/FULL_PROJECT_AUDIT_20261214.md and evidence/model-registry-audit-20261214.json.
+
+## D102 — corrected full audit earns independent PASS; owner permission remains (REVIEWED / IMPLEMENTATION PAUSED)
+
+**What was decided.** Correct every evidence-backed audit omission before asking Nomad for permission to resume. The corrected audit now carries a capability-by-capability D28 authority matrix, an explicit NOT-INVESTIGATED 400-item trim gate, the stale honest-record warning, D91's KV/inspector/template limits, and D14/D16/D17/D29 as owner-facing proposals.
+
+**The evidence that forced it.** The first independent verifier returned FAIL with six findings. The second confirmed the other corrections but returned FAIL because one shipped-markup assertion had executed independently and could not be grouped with extraction failures. The final taxonomy separates 23 extraction-dependent failures + 1 executed markup + 12 seat/job routing + 5 model/candidate + 3 live-environment + 1 superseded navigation + 21 absent legacy-surface + 2 stale page-inventory = 68. The third independent review returned PASS, finding 31 file rows, 68 failures and zero per-file discrepancies.
+
+**What this decision does not claim.** Independent PASS accepts the audit only. It does not make the product ready, qualify any model, turn the suite green, authorize implementation or approve release. No product code, model, engine, credential or host audit policy changed. Nomad's explicit permission is still required. Evidence: evidence/FULL_PROJECT_AUDIT_20261214.md and evidence/FULL_PROJECT_AUDIT_INDEPENDENT_REVIEW_20261214.md.
 
 
 

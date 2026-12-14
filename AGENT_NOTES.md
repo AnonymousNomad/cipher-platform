@@ -797,5 +797,11 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - Nomad rejected the initial Monday audit as incomplete and stopped implementation. Corrected audit: `evidence/FULL_PROJECT_AUDIT_20261214.md`; earlier Monday evaluation and the first D100 inventory are marked superseded entry points.
 - Canonical registry enumeration: **37 entries — 7 present size-match, 2 size-mismatch, 20 missing, 8 unnamed/research/hosted**. `cipher-forge` is historically certified but absent; HauhauCS remains marked TRUNCATED_NEVER_USE despite later 7,381,381,760-byte completion evidence; lfm25-recovery also mismatches. Do not load or silently rewrite these records.
 - Remaining explicit gates include actual role/probe batteries and CPU-pin removal, second approval transport, real >256 KiB archiving, identity-writer receipt, skill authoring, D2/D3 delegation, Overseer, Rewind/cumulative approval proof, private-reasoning disclosure, sandbox inheritance, human wake, adaptive/all-protocol egress, live cloud, self-contained install evidence, i-quant/prefix-reuse/workstation-RAM/CUDA-cuDNN measurements, licence/provenance and the 68 known failures. WIP is preserved; no orchestrated install run is claimed.
-- Independent verifier review is required before Nomad is asked for permission to continue. Evidence: `evidence/model-registry-audit-20261214.json` and `evidence/FULL_PROJECT_AUDIT_20261214.md`.
+- D102 completes the required independent review; see below. Evidence: `evidence/model-registry-audit-20261214.json` and `evidence/FULL_PROJECT_AUDIT_20261214.md`.
+
+## Full audit independently accepted — D102 (2026-12-14)
+
+- First independent review returned FAIL with six findings; the second returned FAIL on one executed-markup taxonomy error. Those omissions are corrected, including the D28 workstation authority matrix, the 400-item trim gate, stale honest-record warning, D91 limits and D14/D16/D17/D29 owner decisions.
+- Final taxonomy: **23 extraction-dependent + 1 executed markup + 12 seat/job + 5 model/candidate + 3 live-environment + 1 navigation + 21 legacy-surface + 2 page-inventory = 68**, across 31 files. Third independent review returned **PASS**, with zero per-file count discrepancies and no new material contradiction.
+- Review record: `evidence/FULL_PROJECT_AUDIT_INDEPENDENT_REVIEW_20261214.md`. **PASS accepts the audit only; implementation remains paused until Nomad explicitly authorizes it.** No product source, model, engine, credential or host policy changed.
 
