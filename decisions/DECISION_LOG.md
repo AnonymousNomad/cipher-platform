@@ -1514,6 +1514,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** Independent PASS accepts the audit only. It does not make the product ready, qualify any model, turn the suite green, authorize implementation or approve release. No product code, model, engine, credential or host audit policy changed. Nomad's explicit permission is still required. Evidence: evidence/FULL_PROJECT_AUDIT_20261214.md and evidence/FULL_PROJECT_AUDIT_INDEPENDENT_REVIEW_20261214.md.
 
+## D103 — model artifact identities reconciled without promotion (IMPLEMENTED / VERIFIED)
+
+**What was decided.** After Nomad explicitly resumed implementation, correct the first audit item by measuring current artifact identity and separating it from historical certification. No admission policy changed. HauhauCS becomes an identity-measured PRESENT_UNVERIFIED candidate; lfm25 keeps its historical certified pin and marks current bytes DO_NOT_USE; cipher-forge keeps historical certification and marks the absent artifact DO_NOT_SERVE.
+
+**The evidence that forced it.** Sequential full-file reads measured HauhauCS at 7,381,381,760 B / SHA-256 59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134 and lfm25 at 453,693,440 B / b2dbaec379234366a605e2efb4813e16594ea55f01b6e712843f4ee2beae6c03, conflicting with its certified 1,246,253,888 B / f6b981dc… receipt. cipher-forge's declared path was absent. Three regressions failed first, related contracts passed 49/49, and the full suite measured 1,552 / 1,478 / 68 / 6 with zero failure-set delta against both direct and canonical baselines. Independent verifier bg_bf78f1a2-ab73-4bdb-b7f7-b62019947bdc returned PASS and independently ran 7/7 registry contracts.
+
+**What this decision does not claim.** No publisher hash, licence, serving, runtime compatibility, role qualification or dossier acceptance is claimed. No model was loaded, swapped, downloaded or served. Product commit 9e421978aac5173b411c0a5a782b309c725e50a7 and public no-parent snapshot 9ce42a192b6808b90321d6e77d6a5e86c5aab866 preserve the tested tree; legacy secret-bearing branches/tags stay local. Final lineup and qualification work remain open. Evidence: evidence/phase-03-model-artifact-reconciliation.md and evidence/model-artifact-reconciliation-20261214.json.
+
 
 
 

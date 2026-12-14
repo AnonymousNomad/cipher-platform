@@ -805,3 +805,10 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - Final taxonomy: **23 extraction-dependent + 1 executed markup + 12 seat/job + 5 model/candidate + 3 live-environment + 1 navigation + 21 legacy-surface + 2 page-inventory = 68**, across 31 files. Third independent review returned **PASS**, with zero per-file count discrepancies and no new material contradiction.
 - Review record: `evidence/FULL_PROJECT_AUDIT_INDEPENDENT_REVIEW_20261214.md`. **PASS accepts the audit only; implementation remains paused until Nomad explicitly authorizes it.** No product source, model, engine, credential or host policy changed.
 
+## Model artifact identity reconciliation — D103 (2026-12-14)
+
+- Nomad explicitly resumed implementation. The first audit item corrected registry identity only; no model was loaded, swapped, downloaded, served or role-qualified.
+- HauhauCS full-file identity: **7,381,381,760 B / SHA-256 59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134**. The interrupted record is preserved as superseded; current scope is PRESENT_UNVERIFIED. lfm25 preserves its certified 1,246,253,888 B / f6b981dc… pin and marks current 453,693,440 B / b2dbaec3… DO_NOT_USE. cipher-forge remains historically certified but DECLARED_ARTIFACT_MISSING_DO_NOT_SERVE.
+- TDD: 3 intended RED failures, related **49/49 GREEN**, known Qwen set unchanged **16/5**. Full suite **1,552 / 1,478 / 68 / 6**, zero failure-set delta against both direct and canonical baselines. Independent verifier `bg_bf78f1a2-ab73-4bdb-b7f7-b62019947bdc` returned PASS and independently ran registry contracts **7/7**.
+- Product commit **9e421978aac5173b411c0a5a782b309c725e50a7**; public no-parent main snapshot **9ce42a192b6808b90321d6e77d6a5e86c5aab866** matches its tree. Legacy branches/tags stay local. Evidence: `evidence/phase-03-model-artifact-reconciliation.md` and `model-artifact-reconciliation-20261214.json`.
+

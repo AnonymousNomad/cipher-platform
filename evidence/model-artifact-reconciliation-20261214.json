@@ -1,0 +1,69 @@
+{
+  "schema": "cipher-model-artifact-reconciliation/1",
+  "measured_at": "2026-12-14T21:56:35.8567790Z",
+  "scope": "Full-file identity and current-record reconciliation only; no model load, swap, download, serving, role qualification, or dossier acceptance",
+  "machine_baseline_before_hashing": {
+    "ram_free_bytes": 6159945728,
+    "ram_total_bytes": 17099075584,
+    "gpu_free_mib": 5258,
+    "gpu_total_mib": 6144,
+    "c_free_bytes": 2473463808,
+    "e_free_bytes": 45711941632,
+    "godot_process_count": 0
+  },
+  "method": "Sequential full-file Get-FileHash SHA-256 reads; no parallel hashing or engine process",
+  "artifacts": {
+    "gemma4-12b-hauhaucs": {
+      "path": "E:/models/gemma4-12b/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+      "prior_registry": {
+        "bytes": 4441902742,
+        "sha256": null,
+        "qualification_scope": "TRUNCATED_NEVER_USE"
+      },
+      "observed": {
+        "bytes": 7381381760,
+        "sha256": "59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134",
+        "last_write_utc": "2026-12-07T03:17:26.2609046Z",
+        "hash_duration_ms": 87348
+      },
+      "historical_size_evidence": [
+        "E:/cipher-platform/research/SESSION_RECORD_2026-12-07.md",
+        "E:/cipher-platform/research/lineup-verify-2026-12-07.json"
+      ],
+      "publisher_sha256_verified": false,
+      "disposition": "Supersede stale truncation record with measured current identity; qualification remains PRESENT_UNVERIFIED and role/placement/dossier evidence remains required"
+    },
+    "lfm25-recovery": {
+      "path": "E:/models/lfm2.5-1.2b-instruct/LFM2.5-1.2B-Instruct-Q8_0.gguf",
+      "certified_identity": {
+        "bytes": 1246253888,
+        "sha256": "f6b981dcb86917fa463f78a362320bd5e2dc45445df147287eedb85e5a30d26a",
+        "receipt": "E:/models/lfm2.5-1.2b-instruct/.LFM2.5-1.2B-Instruct-Q8_0.gguf.covert-verify.json"
+      },
+      "observed": {
+        "bytes": 453693440,
+        "sha256": "b2dbaec379234366a605e2efb4813e16594ea55f01b6e712843f4ee2beae6c03",
+        "last_write_utc": "2026-11-18T01:35:29.8803046Z",
+        "hash_duration_ms": 6804
+      },
+      "size_matches_certified": false,
+      "sha256_matches_certified": false,
+      "disposition": "Preserve historical certified pin; record current artifact as OBSERVED_IDENTITY_CONFLICT_DO_NOT_USE"
+    },
+    "cipher-forge": {
+      "path": "E:/models/qwen3.5-4b/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "checked_at": "2026-12-14T22:08:06.5045273Z",
+      "exists": false,
+      "declared_identity": {
+        "bytes": 3013027808,
+        "sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983"
+      },
+      "historical_certification": "4/4 battery recorded in E:/CipherHome/state/model-certifications.json; historical certification does not make the absent artifact servable",
+      "disposition": "Preserve historical certification identity; mark DECLARED_ARTIFACT_MISSING_DO_NOT_SERVE pending lawful artifact recovery and renewed identity evidence"
+    }
+  },
+  "notes": [
+    "A local full-file hash establishes the measured bytes, not publisher provenance, runtime compatibility, licence clearance, or role qualification.",
+    "The lfm25 recovery route already computes SIZE_MISMATCH from the preserved certified byte count and cannot activate that mismatched file."
+  ]
+}

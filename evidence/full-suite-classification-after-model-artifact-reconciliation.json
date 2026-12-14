@@ -1,0 +1,625 @@
+{
+  "schema": "cipher-full-suite-classification/2",
+  "at": "2026-12-14T22:43:03.369Z",
+  "tap_file": "E:\\cipher-platform\\evidence\\full-suite-after-model-artifact-reconciliation.log",
+  "complete": true,
+  "summary": {
+    "tests": 1552,
+    "pass": 1478,
+    "fail": 68,
+    "skipped": 6,
+    "todo": 0,
+    "duration_ms": 370783.1493
+  },
+  "failures_counted": 68,
+  "by_file": [
+    {
+      "file": "desktop-offline-honesty-contract.test.mjs",
+      "count": 12
+    },
+    {
+      "file": "local-helper-seat-control.test.mjs",
+      "count": 12
+    },
+    {
+      "file": "panel-source-honesty-contract.test.mjs",
+      "count": 12
+    },
+    {
+      "file": "model-swap-identity.test.mjs",
+      "count": 3
+    },
+    {
+      "file": "r3n-model-binding.test.mjs",
+      "count": 2
+    },
+    {
+      "file": "runtime-identity.test.mjs",
+      "count": 2
+    },
+    {
+      "file": "app-pane-honesty-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "browser-egress-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "circuit-route-honesty-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "cloud-surface-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "constellation-pending-approval-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "constellation-shell-api.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "covert-work-ui.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "daily-operations.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "deck-boot-session-honesty-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "deck-home-honesty-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "deck-pane-honesty-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "deck-section-honesty-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "desktop-work-honesty-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "l3-goal-recovery.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "model-identity-deadline-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "plan-work-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "secret-handling-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "silent-failure-honesty-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "slash-commands.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "stream-loss-honesty-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "surface-b-composition-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "surface-route-honesty-contract.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "ui-icon-declared.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "ui-inline-script-csp.test.mjs",
+      "count": 1
+    },
+    {
+      "file": "ui-pairing-state-visible.test.mjs",
+      "count": 1
+    }
+  ],
+  "by_cause": [
+    {
+      "cause": "ERR_TEST_FAILURE",
+      "count": 24
+    },
+    {
+      "cause": "ERR_MODULE_NOT_FOUND",
+      "count": 10
+    },
+    {
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\app.js'",
+      "count": 5
+    },
+    {
+      "cause": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\\\pc-manager\\\\src\\\\ui\\\\daily-operations.js' imported from E:\\\\pc-manager\\\\tests\\\\daily-operations.test.mjs",
+      "count": 4
+    },
+    {
+      "cause": "ERR_ASSERTION",
+      "count": 4
+    },
+    {
+      "cause": "ENOENT",
+      "count": 3
+    },
+    {
+      "cause": "Expected values to be strictly equal: | + actual - expected",
+      "count": 3
+    },
+    {
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\circuit\\\\app.js'",
+      "count": 2
+    },
+    {
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\constellation\\\\cipher-pending.js'",
+      "count": 2
+    },
+    {
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\desktop\\\\work.html'",
+      "count": 2
+    },
+    {
+      "cause": "Expected values to be strictly equal:",
+      "count": 2
+    },
+    {
+      "cause": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\\\pc-manager\\\\src\\\\ui\\\\desktop\\\\covert-panel.mjs' imported from E:\\\\pc-manager\\\\tests\\\\browser-egress-contra",
+      "count": 1
+    },
+    {
+      "cause": "the third tab must be labelled CLOUD",
+      "count": 1
+    },
+    {
+      "cause": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\\\pc-manager\\\\src\\\\ui\\\\desktop\\\\covert-panel.mjs' imported from E:\\\\pc-manager\\\\tests\\\\covert-work-ui.test.m",
+      "count": 1
+    },
+    {
+      "cause": "the rail placeholder is the one the operator sees",
+      "count": 1
+    },
+    {
+      "cause": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\\\pc-manager\\\\src\\\\ui\\\\desktop\\\\plan-ui.mjs' imported from E:\\\\pc-manager\\\\tests\\\\plan-work-contract.test.mj",
+      "count": 1
+    },
+    {
+      "cause": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\\\pc-manager\\\\src\\\\ui\\\\slash-commands.js' imported from E:\\\\pc-manager\\\\tests\\\\slash-commands.test.mjs",
+      "count": 1
+    },
+    {
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\nextgen\\\\pair.html'",
+      "count": 1
+    }
+  ],
+  "failures": [
+    {
+      "file": "app-pane-honesty-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\app-pane-honesty-contract.test.mjs",
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\app.js'",
+      "location": "E:\\\\pc-manager\\\\tests\\\\app-pane-honesty-contract.test.mjs:1:1"
+    },
+    {
+      "file": "browser-egress-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\browser-egress-contract.test.mjs",
+      "cause": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\\\pc-manager\\\\src\\\\ui\\\\desktop\\\\covert-panel.mjs' imported from E:\\\\pc-manager\\\\tests\\\\browser-egress-contra",
+      "location": "E:\\\\pc-manager\\\\tests\\\\browser-egress-contract.test.mjs:1:1"
+    },
+    {
+      "file": "circuit-route-honesty-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\circuit-route-honesty-contract.test.mjs",
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\circuit\\\\app.js'",
+      "location": "E:\\\\pc-manager\\\\tests\\\\circuit-route-honesty-contract.test.mjs:1:1"
+    },
+    {
+      "file": "cloud-surface-contract.test.mjs",
+      "name": "the top navigation points at the cloud surface",
+      "cause": "the third tab must be labelled CLOUD",
+      "location": "E:\\\\pc-manager\\\\tests\\\\cloud-surface-contract.test.mjs:39:1"
+    },
+    {
+      "file": "constellation-pending-approval-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\constellation-pending-approval-contract.test.mjs",
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\constellation\\\\cipher-pending.js'",
+      "location": "E:\\\\pc-manager\\\\tests\\\\constellation-pending-approval-contract.test.mjs:1:1"
+    },
+    {
+      "file": "constellation-shell-api.test.mjs",
+      "name": "every shorthand property of window.__cipherShell is declared in the module",
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\constellation\\\\cipher-pending.js'",
+      "location": "E:\\\\pc-manager\\\\tests\\\\constellation-shell-api.test.mjs:51:1"
+    },
+    {
+      "file": "covert-work-ui.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\covert-work-ui.test.mjs",
+      "cause": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\\\pc-manager\\\\src\\\\ui\\\\desktop\\\\covert-panel.mjs' imported from E:\\\\pc-manager\\\\tests\\\\covert-work-ui.test.m",
+      "location": "E:\\\\pc-manager\\\\tests\\\\covert-work-ui.test.mjs:1:1"
+    },
+    {
+      "file": "daily-operations.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\daily-operations.test.mjs",
+      "cause": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\\\pc-manager\\\\src\\\\ui\\\\daily-operations.js' imported from E:\\\\pc-manager\\\\tests\\\\daily-operations.test.mjs",
+      "location": "E:\\\\pc-manager\\\\tests\\\\daily-operations.test.mjs:1:1"
+    },
+    {
+      "file": "deck-boot-session-honesty-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\deck-boot-session-honesty-contract.test.mjs",
+      "cause": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\\\pc-manager\\\\src\\\\ui\\\\daily-operations.js' imported from E:\\\\pc-manager\\\\tests\\\\daily-operations.test.mjs",
+      "location": "E:\\\\pc-manager\\\\tests\\\\deck-boot-session-honesty-contract.test.mjs:1:1"
+    },
+    {
+      "file": "deck-home-honesty-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\deck-home-honesty-contract.test.mjs",
+      "cause": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\\\pc-manager\\\\src\\\\ui\\\\daily-operations.js' imported from E:\\\\pc-manager\\\\tests\\\\daily-operations.test.mjs",
+      "location": "E:\\\\pc-manager\\\\tests\\\\deck-home-honesty-contract.test.mjs:1:1"
+    },
+    {
+      "file": "deck-pane-honesty-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\deck-pane-honesty-contract.test.mjs",
+      "cause": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\\\pc-manager\\\\src\\\\ui\\\\daily-operations.js' imported from E:\\\\pc-manager\\\\tests\\\\daily-operations.test.mjs",
+      "location": "E:\\\\pc-manager\\\\tests\\\\deck-pane-honesty-contract.test.mjs:1:1"
+    },
+    {
+      "file": "deck-section-honesty-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\deck-section-honesty-contract.test.mjs",
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\app.js'",
+      "location": "E:\\\\pc-manager\\\\tests\\\\deck-section-honesty-contract.test.mjs:1:1"
+    },
+    {
+      "file": "desktop-offline-honesty-contract.test.mjs",
+      "name": "the shipped pieces were found",
+      "cause": "ERR_ASSERTION",
+      "location": "E:\\\\pc-manager\\\\tests\\\\desktop-offline-honesty-contract.test.mjs:217:1"
+    },
+    {
+      "file": "desktop-offline-honesty-contract.test.mjs",
+      "name": "the shipped markup really does ship the placeholders",
+      "cause": "the rail placeholder is the one the operator sees",
+      "location": "E:\\\\pc-manager\\\\tests\\\\desktop-offline-honesty-contract.test.mjs:223:1"
+    },
+    {
+      "file": "desktop-offline-honesty-contract.test.mjs",
+      "name": "a dead daemon names the route that proved it",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\desktop-offline-honesty-contract.test.mjs:229:1"
+    },
+    {
+      "file": "desktop-offline-honesty-contract.test.mjs",
+      "name": "a dead daemon never claims a turn closed",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\desktop-offline-honesty-contract.test.mjs:239:1"
+    },
+    {
+      "file": "desktop-offline-honesty-contract.test.mjs",
+      "name": "a dead daemon names the origin it asked, never a hardcoded port",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\desktop-offline-honesty-contract.test.mjs:248:1"
+    },
+    {
+      "file": "desktop-offline-honesty-contract.test.mjs",
+      "name": "a dead daemon leaves no CONNECTING placeholder on the rail",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\desktop-offline-honesty-contract.test.mjs:257:1"
+    },
+    {
+      "file": "desktop-offline-honesty-contract.test.mjs",
+      "name": "a dead daemon leaves no checking placeholder on the engine card",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\desktop-offline-honesty-contract.test.mjs:265:1"
+    },
+    {
+      "file": "desktop-offline-honesty-contract.test.mjs",
+      "name": "a dead daemon does not leave the thread empty",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\desktop-offline-honesty-contract.test.mjs:273:1"
+    },
+    {
+      "file": "desktop-offline-honesty-contract.test.mjs",
+      "name": "CONTROL a daemon that answers does not cry fault",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\desktop-offline-honesty-contract.test.mjs:282:1"
+    },
+    {
+      "file": "desktop-offline-honesty-contract.test.mjs",
+      "name": "CONTROL a turn that really failed keeps its own copy",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\desktop-offline-honesty-contract.test.mjs:295:1"
+    },
+    {
+      "file": "desktop-offline-honesty-contract.test.mjs",
+      "name": "a recovered daemon stops polling and renders the thread once",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\desktop-offline-honesty-contract.test.mjs:302:1"
+    },
+    {
+      "file": "desktop-offline-honesty-contract.test.mjs",
+      "name": "the pair panel names the origin it asked, never a hardcoded port",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\desktop-offline-honesty-contract.test.mjs:318:1"
+    },
+    {
+      "file": "desktop-work-honesty-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\desktop-work-honesty-contract.test.mjs",
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\desktop\\\\work.html'",
+      "location": "E:\\\\pc-manager\\\\tests\\\\desktop-work-honesty-contract.test.mjs:1:1"
+    },
+    {
+      "file": "l3-goal-recovery.test.mjs",
+      "name": "L3 S8: under the live resident a deterministically failing goal exhausts at the step budget, hook fired at every boundary",
+      "cause": "ERR_ASSERTION",
+      "location": "E:\\\\pc-manager\\\\tests\\\\l3-goal-recovery.test.mjs:143:1"
+    },
+    {
+      "file": "local-helper-seat-control.test.mjs",
+      "name": "the default choice sends neither a seat nor a job",
+      "cause": "ERR_MODULE_NOT_FOUND",
+      "location": "E:\\\\pc-manager\\\\tests\\\\local-helper-seat-control.test.mjs:43:1"
+    },
+    {
+      "file": "local-helper-seat-control.test.mjs",
+      "name": "naming a seat sends only the seat",
+      "cause": "ERR_MODULE_NOT_FOUND",
+      "location": "E:\\\\pc-manager\\\\tests\\\\local-helper-seat-control.test.mjs:52:1"
+    },
+    {
+      "file": "local-helper-seat-control.test.mjs",
+      "name": "naming a job sends only the job",
+      "cause": "ERR_MODULE_NOT_FOUND",
+      "location": "E:\\\\pc-manager\\\\tests\\\\local-helper-seat-control.test.mjs:60:1"
+    },
+    {
+      "file": "local-helper-seat-control.test.mjs",
+      "name": "a choice that is not a well-formed seat or job is refused instead of posted",
+      "cause": "ERR_MODULE_NOT_FOUND",
+      "location": "E:\\\\pc-manager\\\\tests\\\\local-helper-seat-control.test.mjs:68:1"
+    },
+    {
+      "file": "local-helper-seat-control.test.mjs",
+      "name": "the choices are built from the seat table and never offer the production seat as a seat",
+      "cause": "ERR_MODULE_NOT_FOUND",
+      "location": "E:\\\\pc-manager\\\\tests\\\\local-helper-seat-control.test.mjs:78:1"
+    },
+    {
+      "file": "local-helper-seat-control.test.mjs",
+      "name": "an unconfigured seat is offered disabled, with the reason it cannot serve",
+      "cause": "ERR_MODULE_NOT_FOUND",
+      "location": "E:\\\\pc-manager\\\\tests\\\\local-helper-seat-control.test.mjs:88:1"
+    },
+    {
+      "file": "local-helper-seat-control.test.mjs",
+      "name": "a job that no configured sidecar seat offers is disabled and says why",
+      "cause": "ERR_MODULE_NOT_FOUND",
+      "location": "E:\\\\pc-manager\\\\tests\\\\local-helper-seat-control.test.mjs:100:1"
+    },
+    {
+      "file": "local-helper-seat-control.test.mjs",
+      "name": "a seat table that did not load offers only the resident model",
+      "cause": "ERR_MODULE_NOT_FOUND",
+      "location": "E:\\\\pc-manager\\\\tests\\\\local-helper-seat-control.test.mjs:111:1"
+    },
+    {
+      "file": "local-helper-seat-control.test.mjs",
+      "name": "the rendered control escapes seat data and carries the honest note",
+      "cause": "ERR_MODULE_NOT_FOUND",
+      "location": "E:\\\\pc-manager\\\\tests\\\\local-helper-seat-control.test.mjs:124:1"
+    },
+    {
+      "file": "local-helper-seat-control.test.mjs",
+      "name": "the real seat projection produces one option per sidecar seat and per offered job",
+      "cause": "ERR_MODULE_NOT_FOUND",
+      "location": "E:\\\\pc-manager\\\\tests\\\\local-helper-seat-control.test.mjs:147:1"
+    },
+    {
+      "file": "local-helper-seat-control.test.mjs",
+      "name": "the deck wires the control into the local helper form",
+      "cause": "ENOENT",
+      "location": "E:\\\\pc-manager\\\\tests\\\\local-helper-seat-control.test.mjs:170:1"
+    },
+    {
+      "file": "local-helper-seat-control.test.mjs",
+      "name": "the task card names the seat that answered",
+      "cause": "ENOENT",
+      "location": "E:\\\\pc-manager\\\\tests\\\\local-helper-seat-control.test.mjs:182:1"
+    },
+    {
+      "file": "model-identity-deadline-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\model-identity-deadline-contract.test.mjs",
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\app.js'",
+      "location": "E:\\\\pc-manager\\\\tests\\\\model-identity-deadline-contract.test.mjs:1:1"
+    },
+    {
+      "file": "model-swap-identity.test.mjs",
+      "name": "a wrong Qwen digest fails before swap state is written",
+      "cause": "Expected values to be strictly equal: | + actual - expected",
+      "location": "E:\\\\pc-manager\\\\tests\\\\model-swap-identity.test.mjs:24:1"
+    },
+    {
+      "file": "model-swap-identity.test.mjs",
+      "name": "boot cached-only admission never starts an unbounded hash",
+      "cause": "Expected values to be strictly equal: | + actual - expected",
+      "location": "E:\\\\pc-manager\\\\tests\\\\model-swap-identity.test.mjs:35:1"
+    },
+    {
+      "file": "model-swap-identity.test.mjs",
+      "name": "a verified selection applies from the persistent cache after process reset",
+      "cause": "Expected values to be strictly equal:",
+      "location": "E:\\\\pc-manager\\\\tests\\\\model-swap-identity.test.mjs:46:1"
+    },
+    {
+      "file": "panel-source-honesty-contract.test.mjs",
+      "name": "the mission rail names an unreadable goal ledger instead of calling it empty",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\panel-source-honesty-contract.test.mjs:122:1"
+    },
+    {
+      "file": "panel-source-honesty-contract.test.mjs",
+      "name": "a goal ledger that answered and holds nothing is still reported as empty",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\panel-source-honesty-contract.test.mjs:134:1"
+    },
+    {
+      "file": "panel-source-honesty-contract.test.mjs",
+      "name": "the mission rail does not present a last-known list as a fresh reading",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\panel-source-honesty-contract.test.mjs:143:1"
+    },
+    {
+      "file": "panel-source-honesty-contract.test.mjs",
+      "name": "the objective panel names an unreadable plan route instead of calling the plan absent",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\panel-source-honesty-contract.test.mjs:153:1"
+    },
+    {
+      "file": "panel-source-honesty-contract.test.mjs",
+      "name": "the objective panel does not present a last-known plan as a fresh reading",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\panel-source-honesty-contract.test.mjs:173:1"
+    },
+    {
+      "file": "panel-source-honesty-contract.test.mjs",
+      "name": "the current panel does not present a last-known goal as a fresh reading",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\panel-source-honesty-contract.test.mjs:194:1"
+    },
+    {
+      "file": "panel-source-honesty-contract.test.mjs",
+      "name": "the gate ladder names an unreadable goal route instead of claiming no attempt was recorded",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\panel-source-honesty-contract.test.mjs:203:1"
+    },
+    {
+      "file": "panel-source-honesty-contract.test.mjs",
+      "name": "the objective panel still shows an objective it did read from the goal route",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\panel-source-honesty-contract.test.mjs:217:1"
+    },
+    {
+      "file": "panel-source-honesty-contract.test.mjs",
+      "name": "the gate ladder names an unreadable plan route instead of claiming no step names each gate",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\panel-source-honesty-contract.test.mjs:228:1"
+    },
+    {
+      "file": "panel-source-honesty-contract.test.mjs",
+      "name": "the current panel names an unreadable goal route instead of claiming there is no run",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\panel-source-honesty-contract.test.mjs:239:1"
+    },
+    {
+      "file": "panel-source-honesty-contract.test.mjs",
+      "name": "the current panel names an unreadable selected-goal route",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\panel-source-honesty-contract.test.mjs:251:1"
+    },
+    {
+      "file": "panel-source-honesty-contract.test.mjs",
+      "name": "control: with every route answered no panel invents a failure",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\panel-source-honesty-contract.test.mjs:261:1"
+    },
+    {
+      "file": "plan-work-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\plan-work-contract.test.mjs",
+      "cause": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\\\pc-manager\\\\src\\\\ui\\\\desktop\\\\plan-ui.mjs' imported from E:\\\\pc-manager\\\\tests\\\\plan-work-contract.test.mj",
+      "location": "E:\\\\pc-manager\\\\tests\\\\plan-work-contract.test.mjs:1:1"
+    },
+    {
+      "file": "r3n-model-binding.test.mjs",
+      "name": "the retained Qwen3.5 candidate route keeps its assets, its licence and its role",
+      "cause": "Expected values to be strictly equal:",
+      "location": "E:\\\\pc-manager\\\\tests\\\\r3n-model-binding.test.mjs:117:1"
+    },
+    {
+      "file": "r3n-model-binding.test.mjs",
+      "name": "the engine architecture gate is reported HONESTLY for the retained candidate too",
+      "cause": "Expected values to be strictly equal: | + actual - expected",
+      "location": "E:\\\\pc-manager\\\\tests\\\\r3n-model-binding.test.mjs:132:1"
+    },
+    {
+      "file": "runtime-identity.test.mjs",
+      "name": "CIPHER-03: Cipher reports exactly what the live engine reports",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\runtime-identity.test.mjs:68:1"
+    },
+    {
+      "file": "runtime-identity.test.mjs",
+      "name": "CIPHER-03: the live engine is the in-process Covert Engine, not a retired server",
+      "cause": "ERR_TEST_FAILURE",
+      "location": "E:\\\\pc-manager\\\\tests\\\\runtime-identity.test.mjs:87:1"
+    },
+    {
+      "file": "secret-handling-contract.test.mjs",
+      "name": "the circuit operator token input masks what is typed",
+      "cause": "ENOENT",
+      "location": "E:\\\\pc-manager\\\\tests\\\\secret-handling-contract.test.mjs:179:1"
+    },
+    {
+      "file": "silent-failure-honesty-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\silent-failure-honesty-contract.test.mjs",
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\app.js'",
+      "location": "E:\\\\pc-manager\\\\tests\\\\silent-failure-honesty-contract.test.mjs:1:1"
+    },
+    {
+      "file": "slash-commands.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\slash-commands.test.mjs",
+      "cause": "Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\\\\pc-manager\\\\src\\\\ui\\\\slash-commands.js' imported from E:\\\\pc-manager\\\\tests\\\\slash-commands.test.mjs",
+      "location": "E:\\\\pc-manager\\\\tests\\\\slash-commands.test.mjs:1:1"
+    },
+    {
+      "file": "stream-loss-honesty-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\stream-loss-honesty-contract.test.mjs",
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\circuit\\\\app.js'",
+      "location": "E:\\\\pc-manager\\\\tests\\\\stream-loss-honesty-contract.test.mjs:1:1"
+    },
+    {
+      "file": "surface-b-composition-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\surface-b-composition-contract.test.mjs",
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\desktop\\\\work.html'",
+      "location": "E:\\\\pc-manager\\\\tests\\\\surface-b-composition-contract.test.mjs:1:1"
+    },
+    {
+      "file": "surface-route-honesty-contract.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\surface-route-honesty-contract.test.mjs",
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\app.js'",
+      "location": "E:\\\\pc-manager\\\\tests\\\\surface-route-honesty-contract.test.mjs:1:1"
+    },
+    {
+      "file": "ui-icon-declared.test.mjs",
+      "name": "every shipped UI page declares an icon that exists on disk",
+      "cause": "ERR_ASSERTION",
+      "location": "E:\\\\pc-manager\\\\tests\\\\ui-icon-declared.test.mjs:25:1"
+    },
+    {
+      "file": "ui-inline-script-csp.test.mjs",
+      "name": "no shipped UI page relies on inline script that the served policy blocks",
+      "cause": "ERR_ASSERTION",
+      "location": "E:\\\\pc-manager\\\\tests\\\\ui-inline-script-csp.test.mjs:46:1"
+    },
+    {
+      "file": "ui-pairing-state-visible.test.mjs",
+      "name": "E:\\\\pc-manager\\\\tests\\\\ui-pairing-state-visible.test.mjs",
+      "cause": "Error: ENOENT: no such file or directory, open 'E:\\\\pc-manager\\\\src\\\\ui\\\\nextgen\\\\pair.html'",
+      "location": "E:\\\\pc-manager\\\\tests\\\\ui-pairing-state-visible.test.mjs:1:1"
+    }
+  ]
+}
