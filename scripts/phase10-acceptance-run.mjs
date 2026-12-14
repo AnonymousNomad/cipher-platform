@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { inspectAcceptanceProduct } from './phase10-installed-product.mjs';
 
 const [outArg, portArg, enginePortArg, messageArg, outJsonArg] = process.argv.slice(2);
 const out = outArg || 'E:/cipher-platform/evidence/phase-10-acceptance-client.png';
@@ -24,7 +25,8 @@ const outJson = outJsonArg || out.replace(/\.png$/, '.json');
 let port = Number(portArg || 8764);
 let enginePort = Number(enginePortArg || 8796);
 const question = messageArg || 'In one sentence, what is the capital of Portugal?';
-const PRODUCT = 'E:/pc-manager';
+const PRODUCT = process.env.CIPHER_ACCEPTANCE_PRODUCT || 'E:/pc-manager';
+const EXPECTED_PRODUCT_HASH = process.env.CIPHER_ACCEPTANCE_ARTIFACT_SHA256 || null;
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const DEBUG_PORT = 9700 + (process.pid % 150);
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-phase10-accept-home-'));
@@ -47,6 +49,17 @@ try {
 } catch { /* the gate says what it could not admit */ }
 
 const record = { schema: 'cipher-phase10-acceptance-run/1', out, outJson, home, port, enginePort, question, started_at: new Date().toISOString() };
+// A hash mismatch is refused BEFORE a daemon, engine or browser can start.
+try {
+  Object.assign(record, inspectAcceptanceProduct(PRODUCT, EXPECTED_PRODUCT_HASH));
+} catch (error) {
+  Object.assign(record, error.fields || {});
+  record.error = String(error && error.message ? error.message : error);
+  record.finished_at = new Date().toISOString();
+  fs.writeFileSync(outJson, JSON.stringify(record, null, 2) + '\n', 'utf8');
+  console.log(JSON.stringify({ error: record.error, product_root: record.product_root, expected_artifact_sha256: record.expected_artifact_sha256, product_tree_sha256: record.product_tree_sha256 }, null, 1));
+  process.exit(1);
+}
 
 function portOpen(p) {
   return new Promise((resolve) => {

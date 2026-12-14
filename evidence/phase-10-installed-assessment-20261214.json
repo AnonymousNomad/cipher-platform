@@ -1,0 +1,101 @@
+{
+  "schema": "cipher-phase10-installed-assessment/1",
+  "at": "2026-12-14T02:47:37.544Z",
+  "artifact": {
+    "manifest": "E:\\cipher-platform\\evidence\\phase-10-artifact-manifest-20261214.json",
+    "file_count": 881,
+    "total_bytes": 18892805,
+    "tree_sha256": "37990e945b50e454082380a3bddee48bb42df9d9b129182049194f3485f7cb75",
+    "source_hash_after_run": "37990e945b50e454082380a3bddee48bb42df9d9b129182049194f3485f7cb75",
+    "installed_hash_after_run": "37990e945b50e454082380a3bddee48bb42df9d9b129182049194f3485f7cb75",
+    "clean_install": "E:\\cipher-platform\\evidence\\phase-10-clean-install-20261214.json",
+    "install_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-install-nQYQaU"
+  },
+  "acceptance": {
+    "receipt": "E:\\cipher-platform\\evidence\\phase-10-installed-acceptance-20261214.json",
+    "screenshot": "E:\\cipher-platform\\evidence\\phase-10-installed-acceptance-20261214.png",
+    "product_root": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-install-nQYQaU",
+    "answer": "The capital of Portugal is Lisbon.",
+    "usage": {
+      "completion_tokens": 7,
+      "prompt_tokens": 2047,
+      "total_tokens": 2054
+    },
+    "timings": {
+      "decode_ms": 962.7223,
+      "prompt_ms": 8755.469,
+      "tokens_per_sec": 7.27,
+      "ttft_ms": 9456.076700000001
+    },
+    "turn_wait_ms": 13149,
+    "engine_wait_ms": 165903,
+    "engine_pulse": {
+      "initial": {
+        "word": "IDLE",
+        "line": "The engine is ready."
+      },
+      "settled": {
+        "word": "IDLE",
+        "line": "The engine is ready."
+      },
+      "settle_ms": 0,
+      "settled_ready": true
+    },
+    "cold_count_attempted": false,
+    "evidence": {
+      "status": "MEASURED",
+      "reason": null,
+      "revision": {
+        "seq": 1,
+        "dossier_revision_id": "0ff07297c949d74185e03b5a978e00eaa92eb7d933079bf5539d70e265cb9d6d",
+        "parent_revision_id": null,
+        "artifact_profile_id": "797fed830f2cab30de28a4bf36b3d98b7590ead0b8b0651506e9b7bc17928d78",
+        "env_key": "95d64c7dc3ff9c80245af3cceea7a608f87355ac2eb3699e674ae1bf266147a7",
+        "role_qualification_count": 0,
+        "receipt_authority": "nomad",
+        "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+      },
+      "matches_serving_model": true
+    }
+  },
+  "dossier_verify": {
+    "log": "E:\\cipher-platform\\evidence\\phase-10-installed-dossier-verify-20261214.log",
+    "result_ok": true,
+    "source_refs": 5,
+    "archive_refs": 0,
+    "self_contained_evidence_bundle": false
+  },
+  "checks": {
+    "clean_install_all_six_checks": true,
+    "source_still_matches_artifact": true,
+    "installed_copy_still_matches_artifact": true,
+    "acceptance_ran_from_installed_copy": true,
+    "acceptance_hash_preflight_passed": true,
+    "acceptance_has_no_error": true,
+    "one_chat_http_200": true,
+    "expected_answer": true,
+    "one_client_exchange": true,
+    "answer_survives_client_reload": true,
+    "answer_survives_daemon_restart": true,
+    "pulse_settles_ready": true,
+    "measured_revision_matches_serving_artifact": true,
+    "one_completed_trace_model_call": true,
+    "real_usage_and_timings": true,
+    "no_unneeded_cold_count": true,
+    "engine_hold_succeeded": true,
+    "owned_edge_gone": true,
+    "ports_and_engine_gone": true,
+    "copied_dossier_chain_resolves": true,
+    "screenshot_written": true
+  },
+  "passed": true,
+  "scope": {
+    "model_turn_from_installed_artifact": "VERIFIED for this exact tree hash and external model/runtime artifacts",
+    "visual_review": "Agent inspected the 1440x900 capture: expected exchange, READY/IDLE engine and no visible error. Owner visual acceptance NOT GIVEN.",
+    "evidence_self_containment": "NOT PROVEN: verify-promotion reports 5 source refs and 0 archive refs.",
+    "shipping_format": "A hash-keyed directory tree, not a packaged installer.",
+    "product_source_changed_in_this_lane": false,
+    "full_suite": "Not rerun: this lane changes planning instrumentation only. D91 baseline remains 1,548 / 1,474 / 68 known fail / 6 skipped.",
+    "live_cloud_human_wake_and_adaptive_egress": "NOT VERIFIED in this lane"
+  }
+}

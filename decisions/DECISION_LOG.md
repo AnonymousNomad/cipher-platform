@@ -1438,6 +1438,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** No new requester-bearing adaptive measurement exists. Adaptive NO NETWORK CALL remains NOT VERIFIED; the previous Security proof is bounded to its own TCP/UDP run and other protocols remain unverified. No human wake, production code change, engine run or new trace is claimed. Final host inspection reported No Auditing, zero instrument listeners and voice/engine processes, and no active trace. Evidence: evidence/phase-09-adaptive-egress-readiness.md.
 
+## D93 — the installed artifact completes a real measured model turn (LIVE-VERIFIED)
+
+**What was decided.** Close D90's remaining installed-model-turn gap against the current D91-era tree, not the older artifact. The acceptance runner now accepts a product root and expected tree hash, computes the candidate hash before starting anything, and refuses a mismatch. Source-tree defaults remain unchanged. The installed run uses the copied dossier store with the configured binary.
+
+**The evidence that forced it.** The new preflight contract failed red on the missing module and passes 1/1 with a real mismatched fixture. The current artifact is 881 files / 18,892,805 bytes, SHA-256 37990e945b50e454082380a3bddee48bb42df9d9b129182049194f3485f7cb75. Clean install passes 6/6. The real acceptance ran from the installed copy with an exact hash match, returned /api/chat 200 and “The capital of Portugal is Lisbon.”, and preserved one exchange across reload and daemon restart. Chat evidence is MEASURED / matches_serving_model true for the accepted nomad revision. One model call completed, usage is 2,047 prompt / 7 completion, TTFT is 9,456.0767 ms, and the trace dropped zero events. The assessment passes 20/20, including fresh source and installed hashes after the run. Engine hold is 200; owned Edge, listeners and engine process are gone.
+
+**What this decision does not claim.** The copied dossier verify-promotion succeeds with 5 source refs / 0 archive refs, so self-contained evidence is NOT PROVEN. Model/runtime/dossier-binary artifacts are external to the tree; this is not a packaged-installer proof. The screenshot was agent-inspected, not newly owner-accepted. No product source or full-suite result changed, and no live cloud, hosted review, human wake or adaptive-egress closure is claimed. Evidence: evidence/phase-10-installed-artifact-20261214.md and phase-10-installed-assessment-20261214.json.
+
 
 
 

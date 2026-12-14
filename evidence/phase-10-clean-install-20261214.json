@@ -1,0 +1,72 @@
+{
+  "schema": "cipher-phase10-clean-install/1",
+  "at": "2026-12-14T02:20:22.187Z",
+  "artifact_tree_sha256": "37990e945b50e454082380a3bddee48bb42df9d9b129182049194f3485f7cb75",
+  "manifest_file": "E:\\cipher-platform\\evidence\\phase-10-artifact-manifest-20261214.json",
+  "source": "E:\\pc-manager",
+  "checks": [
+    {
+      "name": "source matches the manifest hash",
+      "ok": true,
+      "detail": {
+        "manifest": "37990e945b50e454082380a3bddee48bb42df9d9b129182049194f3485f7cb75",
+        "now": "37990e945b50e454082380a3bddee48bb42df9d9b129182049194f3485f7cb75",
+        "file_count": 881
+      }
+    },
+    {
+      "name": "the installed copy is the artifact",
+      "ok": true,
+      "detail": {
+        "install_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-install-nQYQaU",
+        "tree_sha256": "37990e945b50e454082380a3bddee48bb42df9d9b129182049194f3485f7cb75",
+        "file_count": 881,
+        "bytes": 18892805
+      }
+    },
+    {
+      "name": "the installed daemon answers /health",
+      "ok": true,
+      "detail": {
+        "waited_ms": 5735
+      }
+    },
+    {
+      "name": "the install writes its own operator token into the temporary home",
+      "ok": true,
+      "detail": {
+        "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-cPDJto"
+      }
+    },
+    {
+      "name": "the install serves the senses route",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "the install serves the LIVE status and reports the runtime honestly",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "on": false,
+        "qualified": true,
+        "missing": []
+      }
+    }
+  ],
+  "stop": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false
+  },
+  "daemon_log_tail": "Cipher online.\n  identity : Cipher (2dc438c6-b240-4ff0-a3cf-7bf534eab373)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-cPDJto\n  url      : http://127.0.0.1:8762/\n  engine   : starting (NO_TOKEN)\n  workshop: 197 capabilities measured (180 ready)\n",
+  "ok": true,
+  "not_proven": [
+    "a model turn: the models are separate artifacts and are not part of this tree",
+    "the shipping format: this gate verifies a hash-keyed tree, and a package can wrap it",
+    "the operator home: nothing here touched it, by construction"
+  ],
+  "finished_at": "2026-12-14T02:22:02.981Z"
+}

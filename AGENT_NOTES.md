@@ -756,3 +756,9 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - The requester wrapper now accepts explicit run and receipt paths and records the derived analysis path. Isolated routing contract **1/1**, adaptive focused contracts **11/11**. The accidental mock overwrite of the old receipt was restored exactly and subsequent runs proved its hash unchanged. No Auditing remains active, with zero instrument listeners, voice/engine processes or active trace.
 - **Adaptive NO NETWORK CALL remains NOT VERIFIED.** Evidence: `evidence/phase-09-adaptive-egress-readiness.md` and D92.
 
+## Installed-artifact model turn — verified 2026-12-14 UTC
+
+- D93 supersedes D90's remaining model-turn gap for the named artifact. Current tree: **881 files / 18,892,805 bytes**, SHA-256 `37990e945b50e454082380a3bddee48bb42df9d9b129182049194f3485f7cb75`. Clean install **6/6**; source and installed copy still match after the run.
+- A real browser/model turn ran from the installed copy, not `E:\pc-manager`. `/api/chat` 200 answered “The capital of Portugal is Lisbon.” One exchange survived reload and daemon restart. Evidence is **MEASURED / matches_serving_model: true** for the accepted revision; assessment **20/20**. Usage **2,047 → 7**, TTFT **9,456.0767 ms**, one completed model call, zero dropped events.
+- Engine hold 200, owned Edge 0, ports closed and engine gone. The screenshot was agent-inspected, not newly owner-accepted. Copied dossier verification resolves but has **5 source refs / 0 archive refs**, so a self-contained evidence bundle is NOT PROVEN. External model/runtime artifacts and packaged-installer shape remain outside this claim. Evidence: `evidence/phase-10-installed-artifact-20261214.md`.
+
