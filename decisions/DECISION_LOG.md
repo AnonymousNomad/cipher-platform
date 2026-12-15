@@ -1616,5 +1616,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 **What this decision does not claim.** The L: copy is NOT cloud-synced yet: MEGAsync's Add sync UI must register L:/MEGAsync and confirm synchronisation. No active state, credential, model, project or toolchain was moved. No new process remains and no C:/MiniMaxCode decision was made. Evidence: C:/NomadicLabs/StorageIncidents/C-EMERGENCY-MEGASYNC-20261215.md and L:/MEGAsync/c-emergency-20261215/{move-manifest.json,removal-receipt.json}.
 
 
+## D114 — initial L3 implementation rejected by independent review (REVIEW FAIL / FIX REQUIRED)
+
+**What was decided.** Do not accept or promote the first L3 implementation despite its 46/46 focused-test result. The original implementer must complete a correction round and independent re-review before task completion.
+
+**The evidence that forced it.** Independent reviewer bg_1c5ba589-5e59-4f00-a11a-26e88291a461 returned FAIL for spec compliance and task quality: a new narrow redactor could persist credential-shaped errors and the service catch path bypassed redaction; history was not revalidated after asynchronous identity binding; stale-lock compare/unlink/create could delete another live owner's lock; any mission error became REFUSED; non-measured identities could retain revision identifiers; and short synchronous writes could be reported as complete. The supplied review diff also omitted the four tracked modifications because it compared BASE to HEAD without the working tree.
+
+**What this decision does not claim.** The focused 46/46 result remains valid only for covered paths, not proof of correctness. No product commit, full-suite acceptance, production restart, model change or L3 completion is claimed. The pre-fix full-suite task was stopped and its lease released. Correction must include canonical scrubSecretText, post-await revalidation, atomic writer ownership, explicit outcome/identity semantics, complete-write durability, real OS-process contention coverage and a complete six-file diff. Evidence: E:/pc-manager/.superpowers/sdd/phase-04-l3-longitudinal/task-1-review.md.
+
+
 
 

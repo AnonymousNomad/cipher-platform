@@ -977,3 +977,14 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 **Next:** MEGAsync must register L:/MEGAsync through Add sync before cloud-backed status can be claimed. Resume L3 Harness Sync review; keep the remaining storage candidates separate from product work.
 ---
 
+
+---
+## [2026-12-15 20:35] Actor: minimax
+**Type:** checkpoint
+**Status:** blocked
+**Summary:** Independent review rejected the initial L3 implementation; correction is required before acceptance.
+**Details:** The 46/46 focused result remains valid only for covered paths. Reviewer bg_1c5ba589-5e59-4f00-a11a-26e88291a461 found release-blocking redaction gaps, asynchronous history tampering, stale-lock ownership races, broad refusal classification, non-measured revision retention and short-write durability risk. The supplied review diff omitted the four tracked modifications because BASE..HEAD excluded the working tree. The pre-fix TAP suite was stopped and lease 91cb6a95-8503-4d32-943c-327147866017 released. Original implementer was resumed with every finding and required adversarial tests. No product commit or L3 completion is claimed.
+**Files:** E:/pc-manager/.superpowers/sdd/phase-04-l3-longitudinal/task-1-review.md — independent FAIL; E:/pc-manager/.superpowers/sdd/phase-04-l3-longitudinal/progress.md — fix round 1; decisions/DECISION_LOG.md — D114.
+**Next:** Review the corrected six-file implementation and new adversarial tests, rerun focused contracts, then run the full TAP suite only after the independent fix review passes.
+---
+
