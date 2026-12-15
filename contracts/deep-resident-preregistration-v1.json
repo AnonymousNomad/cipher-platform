@@ -1,11 +1,18 @@
 {
   "schema": "deep-resident-preregistration/v1",
-  "status": "WRITTEN_SPEC_REVIEW_PENDING",
+  "status": "SPECIFICATION_APPROVED",
   "goalId": "tg_tg6ew1p33vmxeph0k1",
   "specification": "research/DEEP_RESIDENT_SPECIFICATION_20261215.md",
-  "frozen": false,
-  "freezeRequires": [
-    "owner_written_spec_approval",
+  "foundationFrozen": false,
+  "ownerWrittenSpecApproval": {
+    "approved": true,
+    "requestId": "ask_6bdc540b50c20fd96d59e600",
+    "submittedAt": "2026-12-15T16:25:15.356Z",
+    "controlRule": "RANDOM_REPRODUCES_AT_MOST_10_PERCENT_OF_CANDIDATE_IMPROVEMENT",
+    "implementationPlanningAuthorized": true,
+    "implementationOrDownloadAuthorized": false
+  },
+  "foundationFreezeRequires": [
     "isolated_implementation_worker_mesh_assignment",
     "actual_case_manifests_and_sha256_digests",
     "runtime_renderer_and_overlay_golden_receipts",

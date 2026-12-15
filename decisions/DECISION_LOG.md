@@ -1580,5 +1580,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 **What this decision does not claim.** No DeepSeek artifact acquisition, weight edit, WSP capability, open-domain language competence, role qualification, production change or release readiness is claimed. Return first to D109 classification, then open a separate owner-directed WSP lane with frozen artifact and preregistered controls if Nomad chooses. Evidence: evidence/DEEPSEEK_WSP_ENTRY_CHECKPOINT_20261215.md and evidence/d109-resume-checkpoint.json.
 
 
+## D110 — DEEP RESIDENT written specification approved for implementation planning (OWNER APPROVED / FOUNDATION NOT FROZEN)
+
+**What was decided.** Nomad approved research/DEEP_RESIDENT_SPECIFICATION_20261215.md and contracts/deep-resident-preregistration-v1.json for implementation planning. He explicitly selected the control rule that each matched random/scrambled control's signed improvement may reproduce at most 10% of candidate improvement. PROGRAMME_ADMISSION remains a separate value judgement over prompt-only and plain-harness alternatives, not a replacement for the literal COUNTERWEIGHT gates.
+
+**The evidence that forced it.** Owner questionnaire ask_6bdc540b50c20fd96d59e600 was submitted at 2026-12-15T16:25:15.356Z with “Random reproduces ≤10%” and “Approve with chosen rule.” The review candidate passed JSON parsing and 26 semantic/gate-arithmetic checks and was committed locally at 44d0e000acb3980da46d61c5f9b5eff225ae73e1.
+
+**What this decision does not claim.** This approval authorizes implementation planning only. It does not authorize implementation, case generation, acquisition, runtime execution or weight editing; it does not supply Worker Mesh authority for E:/covert-engine-deep-resident. Actual case manifests and hashes, isolated implementation custody, runtime/renderer/overlay receipts and resource admission remain required before the foundation can be called frozen. No baseline, model acquisition or weight change has occurred.
+
+
 
 

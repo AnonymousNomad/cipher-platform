@@ -2,8 +2,9 @@
 
 Date: 2026-12-15
 Live goal: tg_tg6ew1p33vmxeph0k1
-Status: WRITTEN_SPEC_REVIEW_PENDING — not frozen and not an implementation authorization
+Status: SPECIFICATION_APPROVED — implementation planning authorized; foundation not frozen and no implementation or download authorized
 Normative machine contract: contracts/deep-resident-preregistration-v1.json
+Owner review: approved at 2026-12-15T16:25:15.356Z through ask_6bdc540b50c20fd96d59e600. Nomad confirmed that each matched random/scrambled control may reproduce at most 10% of candidate improvement. PROGRAMME_ADMISSION remains a separate simpler-control value judgement.
 
 ## 1. Purpose and claim boundary
 
@@ -249,7 +250,7 @@ Infrastructure failures are never relabelled as behavioural failures. Behavioura
 
 ## 14. Ordered acceptance ladder
 
-1. Owner accepts this written specification and battery contract.
+1. **Completed 2026-12-15:** Nomad accepted this written specification and battery contract with the random-reproduction interpretation above.
 2. Worker Mesh assigns the isolated implementation path.
 3. Implementation planning is written and approved through the project's required process.
 4. Freeze actual case manifests and hashes, synthetic renderer/overlay goldens, and the acquisition pin; obtain resource admission.

@@ -903,3 +903,34 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 **Next:** Commit only these focused design records, then ask Nomad to review them and confirm the matched-random-control interpretation. Do not invoke writing-plans, acquire the artifact or implement before written approval.
 ---
 
+---
+## [2026-12-15 16:16] Actor: minimax
+**Type:** checkpoint
+**Status:** in-progress
+**Summary:** Focused DEEP RESIDENT review candidate committed locally; owner written-spec review is now the only open design gate.
+**Details:** Commit 44d0e000acb3980da46d61c5f9b5eff225ae73e1 contains only AGENT_NOTES.md, research/DEEP_RESIDENT_SPECIFICATION_20261215.md and contracts/deep-resident-preregistration-v1.json. Cached diff check passed. Existing phase-10 script modifications and all raw logs remain untouched and unstaged. The commit is local and was not pushed. The matched-random-control clause is presented to Nomad as an explicit interpretation choice; PROGRAMME_ADMISSION remains a separate simpler-control value label and does not replace the goal's literal COUNTERWEIGHT thresholds.
+**Files:** commit 44d0e000acb3980da46d61c5f9b5eff225ae73e1 — written-spec review candidate; AGENT_NOTES.md — this recovery entry.
+**Next:** Wait for Nomad's written-spec decision and random-control interpretation. No implementation plan, case generation, model acquisition, runtime build or weight edit while review is pending.
+---
+
+
+---
+## [2026-12-15 16:31] Actor: human
+**Type:** decision
+**Status:** done
+**Summary:** Nomad approved the DEEP RESIDENT written specification and confirmed the matched-random-control interpretation.
+**Details:** Through ask_6bdc540b50c20fd96d59e600 at 2026-12-15T16:25:15.356Z, Nomad selected “Random reproduces ≤10%” and “Approve with chosen rule.” Each matched random/scrambled control's signed improvement must therefore be no more than 10% of candidate improvement. Implementation planning is authorized. PROGRAMME_ADMISSION remains separate from the literal COUNTERWEIGHT gates.
+**Files:** research/DEEP_RESIDENT_SPECIFICATION_20261215.md and contracts/deep-resident-preregistration-v1.json — approved design records; decisions/DECISION_LOG.md — D110.
+**Next:** Record the approval, then invoke writing-plans. Do not implement, generate cases, download the artifact or edit weights under this approval alone.
+---
+
+---
+## [2026-12-15 16:31] Actor: minimax
+**Type:** update
+**Status:** in-progress
+**Summary:** Owner approval is being recorded without marking the experimental foundation frozen.
+**Details:** Worker Mesh again returned ALLOWED / ACTIVE_ASSIGNMENT_MATCH for planning writes. Repository HEAD before the approval record is 44d0e000acb3980da46d61c5f9b5eff225ae73e1. Actual case manifests, implementation custody, runtime receipts and resource admission remain open. The future implementation path remains DENIED / NOT_FOUND and uncreated.
+**Files:** AGENT_NOTES.md; decisions/DECISION_LOG.md; research/DEEP_RESIDENT_SPECIFICATION_20261215.md; contracts/deep-resident-preregistration-v1.json.
+**Next:** Commit the focused owner-approval record and write the implementation plan under the writing-plans process.
+---
+
