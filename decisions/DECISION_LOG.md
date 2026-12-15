@@ -1554,6 +1554,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **Review state.** GLM/MiniMax/sensory review bg_3d099a93-b991-4889-9ee7-460498062271 failed only the LFM threshold wording; correction re-review bg_eef7fea2-e8a0-4822-b17b-ab36fc3240a0 returned PASS. Qwen/MoE review bg_8f2e4fb4-87bb-45dc-a266-8de2ed51d404 returned PASS. Final assembled-lineup review bg_dfff5054-c18c-4c7a-8dce-7032cc85edef returned PASS after stale review metadata was corrected. All five receipts are persisted in evidence/FINAL_LINEUP_INDEPENDENT_REVIEW_20261214.md. D107 is the accepted current recommendation, not owner approval or qualification. Next is the approved HauhauCS no-download baseline, then the DeepSeek bridge if earned. No model was downloaded, served or promoted. Evidence: research/FINAL_REVISED_LINEUP_20261214.md and evidence/FINAL_LINEUP_INDEPENDENT_REVIEW_20261214.md.
 
+## D108 — explicit device selection committed; HauhauCS baseline remains open (IMPLEMENTED / BASELINE PARTIAL)
+
+**What was decided.** Remove the old hard-coded CPU selection in the isolated producer/daemon paths while preserving CPU as the default. Device selection is explicit, fail-closed, CLI-over-environment, and malformed flags cannot silently select CPU. Use the owned r7 Gemma4 runtime for the approved HauhauCS baseline rather than forcing the qwen2/lfm2 producer to load an incompatible family.
+
+**The evidence that forced it.** Isolated commit b436a8e1356b54e897cb677720164b10bc9490b3 passed device-selection 4/4, engine library 9/9, daemon CLI 3/3 and daemon integration 3/3, with independent re-review PASS. The first HauhauCS hybrid-16 placement under a granted MODEL lease failed before READY with exit 0xC0000409 during Vulkan graph/warm-up; zero role turns ran and no qualification was produced. The lease was released and the probe port closed.
+
+**What this decision does not claim.** No HauhauCS serving, role score, promotion, production restart, model swap, download or release readiness is claimed. The failed GPU configuration is not generalized to every placement. A CPU-only r7 control is the next measurement under fresh admission. Evidence: evidence/phase-03-d108-gpu-placement.md and E:/pc-manager/artifacts/placement-series-2026-12-15T08-03-51-029Z.json.
+
 
 
 
