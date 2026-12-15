@@ -44,6 +44,18 @@ The 2026-12-14 sweep found **no practical local V4.1-Flash-1214 variant**: the s
 
 Nomad's standing directive is explicit: our engine and infrastructure are ours, so architecture/renderers/placement/runtime adjustments are **bridges we build, not blockers**. Measurements guide that engineering; they do not close it. See `research/DEEPSEEK_ROSTER_SWEEP_20261214.md` for primary sources, exact byte totals and the independent PASS.
 
+## Final revised lineup recommendation — D107 / REVIEW PENDING
+
+The complete reconciled recommendation is now `research/FINAL_REVISED_LINEUP_20261214.md`. Its order is:
+**HauhauCS no-download baseline → DeepSeek-Coder-V2-Lite bridge → licence-cleared compact challengers**.
+Existing Omni/Whisper/Piper baselines precede new sensory downloads.
+
+New compact proposals are **Ornith-1.5-9B Q3_K_M** (4.306 GiB, licence gate first), **OmniCoder-9B Q3_K_M** (4.306 GiB, Apache-declared), and **GLM-4-9B-0414 IQ4_XS** (4.901 GiB, MIT but official batch/translation role limitation). None is approved or acquired. KAT/35B Ornith/GLM-4.7 stay WATCH; Tiel/Holo/MiniCPM/LFM2.5 are rejected for this coding selection now.
+
+Sensory additions remain **LFM2.5-VL-450M** (0.309 GiB with projector, proposed general vision) and **DeepSeek-OCR-2** (6.313 GiB BF16, proposed dedicated OCR). MiniMax flagship artifacts and V4.1-Flash-1214 are not practical local candidates. North remains PHASE_A_REAL_BLOCK_ONLY.
+
+GLM/MiniMax/sensory research passed independent re-review after correcting the LFM threshold to **not exceeding US$10M**, including exactly US$10M. Qwen/MoE and final-lineup reviews remain pending; this section is not owner approval or model qualification.
+
 ## Proposed, not owner-approved in that record
 
 These remain candidates, not silently promoted choices:

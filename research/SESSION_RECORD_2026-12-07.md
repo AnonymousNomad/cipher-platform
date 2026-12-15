@@ -3,6 +3,10 @@
 **Purpose:** durable state so nothing is lost. Written at the owner's instruction
 ("save everything what we've done so far so we don't forget").
 
+**D107 erratum:** the LFM commercial-use threshold is **not exceeding US$10M annual revenue**, including
+exactly US$10M. Commercial use above that threshold is not licensed. The earlier “below $10,000,000”
+summary below is superseded by the quoted licence clauses and this correction.
+
 ---
 
 ## 1. Owner decisions this session

@@ -182,7 +182,7 @@ The [official MiniMaxAI catalogue API](https://huggingface.co/api/models?author=
 | **Complete pair total** | **332128736 (0.309 GiB)** |
 
 - **Native size:** 897484568 B / 0.836 GiB.
-- **Licence:** LFM Open License v1.0; commercial use is licensed only below the US$10M annual-revenue Threshold.
+- **Licence:** LFM Open License v1.0; commercial use is licensed only while annual revenue does not exceed US$10M; commercial use above that threshold is not licensed.
 - **Architecture:** Lfm2VlForConditionalGeneration / lfm2_vl; LFM2 text backbone with SigLIP2 NaFlex 86M vision encoder.
 - **Role boundary:** general captioning, object detection and bounding-box grounding. The official card says it is not well suited to knowledge-intensive tasks or fine-grained OCR.
 - **Fit class:** **SMALL GPU-CANDIDATE**. Cipher still needs the libmtmd/projector bridge and byte-exact ChatML-like vision template; no existing-r7 inference is claimed.
@@ -202,7 +202,7 @@ The [official MiniMaxAI catalogue API](https://huggingface.co/api/models?author=
 | **Complete pair total** | **1302659680 (1.213 GiB)** |
 
 - **Native size:** 3836417920 B / 3.573 GiB. Card gives 1.92B parameters: 1.73B language, 164M vision and 25M projector.
-- **Licence:** LFM Open License v1.0; commercial use only below US$10M annual revenue.
+- **Licence:** LFM Open License v1.0; commercial use is licensed only while annual revenue does not exceed US$10M; commercial use above that threshold is not licensed.
 - **Architecture:** Lfm3VlForConditionalGeneration / lfm3_vl with LFM3 text and native vision encoder.
 - **Role boundary:** image/video understanding and grounding. The official card does not recommend it for coding, multi-turn conversations or complex reasoning.
 - **Fit class:** **GPU-CANDIDATE / WATCH**. The GGUF card documents supported llama.cpp applications; Cipher’s libmtmd, projector and renderer bridge is still required.
@@ -221,7 +221,7 @@ The [official MiniMaxAI catalogue API](https://huggingface.co/api/models?author=
 | Q4_K_M model + Q4_K_M projector 172418048 B | **1272044064 B / 1.185 GiB** |
 
 - **Native repository weights:** 4151872860 B / 3.867 GiB, including the separate audio tokenizer.
-- **Licence:** LFM Open License v1.0; commercial use only below US$10M annual revenue.
+- **Licence:** LFM Open License v1.0; commercial use is licensed only while annual revenue does not exceed US$10M; commercial use above that threshold is not licensed.
 - **Architecture:** Lfm3AudioForConditionalGeneration / lfm3_audio; LFM3 backbone, causal audio encoder and LiquidCodec tokenizer.
 - **ASR role:** 16-kHz audio to text, including multilingual transcription. **TTS role:** text to 24-kHz speech through the documented llama-tts route. Voice chat is a third workflow and is English-only according to the card.
 - **Runtime bridge:** the official GGUF card explicitly requires **llama.cpp b11960+** and documents ASR, llama-tts and realtime support. Cipher’s pinned b11946 therefore needs the runtime/projector/audio bridge; no current compatibility claim.
