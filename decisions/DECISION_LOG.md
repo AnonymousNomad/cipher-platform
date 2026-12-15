@@ -1538,6 +1538,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** No current V4.1 artifact is declared locally viable, no future engineering path is forbidden, and no model is approved, downloaded, served or qualified by this record. No product source, engine, provider, credential or host policy changed. The owner directive removes compatibility as an excuse, not the need for measured placement, role evidence and licence compliance. Evidence: research/DEEPSEEK_ROSTER_SWEEP_20261214.md and evidence/model-qualification-inventory-20261214.md.
 
+## D106 — overnight delegated operations with resource discipline (OWNER AUTHORIZATION)
+
+**What was decided.** Nomad delegated continued engineering, administrator/operations management and necessary installation toward a finished, release-ready Cipher Platform while he sleeps, with no rush and no need to wait for check-ins. Continue the current revised-lineup lane and later gates responsibly rather than pausing for routine engineering choices.
+
+**The evidence that forced it.** Two bounded source-required sweeps are active: GLM/MiniMax/vision-audio and Qwen/MoE coding. North's metadata-only assessment records Phase A real block proof and the unbuilt Phase-B serving path. Resource baseline: 4,811,382,784 B free RAM, 5,077 MiB free VRAM, 593,199,104 B free on C:, 45,025,538,048 B free on E:, 22,191,226,880 B free on L:, zero Godot processes. C: is critically low, so large artifacts belong on E:/L: and heavy jobs remain serial.
+
+**What this decision does not claim.** This is not permission to read credentials, perform destructive cleanup, weaken acceptance gates, hide failures or claim release readiness without evidence. Existing owner-only provider ceilings, human-wake evidence and exact destructive-action boundaries remain. No large download or model test has started under this authorization. Evidence: research/NORTH_MINI_CODE_ASSESSMENT_20261214.md.
+
 
 
 

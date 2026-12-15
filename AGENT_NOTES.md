@@ -825,3 +825,9 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - **DeepSeek-Coder-V2-Lite remains the practical owner-approved coding candidate.** Its full model licence was read: commercial use with conditions, redistribution notices and paragraph-5 restrictions, not MIT. **DeepSeek-OCR-2** is a proposed separate OCR candidate at 3.389B BF16 / 6.313 GiB, Apache-2.0; compatibility and performance remain NOT_MEASURED.
 - Independent verifier `bg_ac37db02-f5b0-48f2-b4f5-e31408940fe9` returned **PASS**, independently recomputing all shard totals and source boundaries. Evidence: `research/DEEPSEEK_ROSTER_SWEEP_20261214.md`; live inventory updated. No product source, model file, engine or credential changed.
 
+## Overnight delegated operations and resource discipline — D106 (2026-12-14)
+
+- Nomad said he was going to bed and delegated continued engineering, administrator/operations work and necessary installation toward a finished, release-ready platform, with no rush and no need to wait for check-ins. Continue the existing lane responsibly; this is not authorization for credential access, destructive cleanup, weakened gates or unmeasured release claims.
+- Two bounded research sweeps are running: GLM/MiniMax/vision-audio and Qwen/MoE coding. North metadata-only assessment is written at `research/NORTH_MINI_CODE_ASSESSMENT_20261214.md`: Phase A real block passed, Phase B whole-model serving remains unbuilt. No tensor bytes were read.
+- Resource baseline at 2026-12-15T02:08:54Z: **4,811,382,784 B free RAM**, **5,077 MiB free VRAM**, **593,199,104 B free on C:**, **45,025,538,048 B on E:**, **22,191,226,880 B on L:**, zero Godot processes. C: is critically low; no large artifacts belong there. Keep heavy jobs serial and preserve machine usability.
+
