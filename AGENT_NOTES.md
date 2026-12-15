@@ -988,3 +988,14 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 **Next:** Review the corrected six-file implementation and new adversarial tests, rerun focused contracts, then run the full TAP suite only after the independent fix review passes.
 ---
 
+
+---
+## [2026-12-15 20:42] Actor: minimax
+**Type:** checkpoint
+**Status:** verified
+**Summary:** Storage recovery procedure and durable memory are saved; C: has 8.50 GB free and the original platform lane resumes.
+**Details:** Nomad asked for the storage work to be remembered before returning to the project. Saved durable memory note extensions/ad_hoc/notes/note-7f2e16e21ab1d7afe58777a5c2bb5aa27ae8f403148b895db8952004fd7c3f02.md with the tranche, two-pass verification, evidence hashes, exclusions, lease release and MEGAsync limitation. Current measured free space is C: 8,504,926,208 B and L: 20,117,229,568 B. The copy at L:/MEGAsync/c-emergency-20261215 remains local-only until MEGAsync Add sync is configured and synchronisation is confirmed. No global skill was added.
+**Files:** evidence/C_EMERGENCY_RECOVERY_CHECKPOINT_20261215.md — compact recovery checkpoint; AGENT_NOTES.md — this resume point; C:/NomadicLabs/StorageIncidents/C-EMERGENCY-MEGASYNC-20261215.md — full ledger; extensions/ad_hoc/notes/note-7f2e16e21ab1d7afe58777a5c2bb5aa27ae8f403148b895db8952004fd7c3f02.md — durable memory.
+**Next:** Complete the L3 correction round and independent re-review, then run the full TAP suite. Do not reopen storage cleanup unless new evidence or the MEGAsync configuration changes.
+---
+
