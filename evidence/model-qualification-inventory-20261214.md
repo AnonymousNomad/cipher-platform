@@ -26,7 +26,7 @@ One must not be used to fabricate another.
 
 | candidate / directive | current factual state | remaining gate |
 |---|---|---|
-| **DeepSeek-Coder-V2-Lite** — APPROVED | Not owned; its old model directory is empty. No download, digest, runtime/role battery or accepted dossier revision | Obtain lawfully, establish identity/licence, then measure real placement/throughput and role behaviour before qualification |
+| **DeepSeek-Coder-V2-Lite** — APPROVED | Not owned; its old model directory is empty. **D105 read the full model licence** and the new V4.1 sweep did not replace it as the practical local coding candidate | Obtain lawfully, establish identity, carry licence obligations, build the runtime bridge, then measure real placement/throughput and role behaviour before qualification |
 | **“the G”** — **RETIRED AS TALK-TO-TEXT ARTIFACT (D104)** | Nomad clarified on 2026-12-14 that this was not an intended model name or qualification candidate | **No qualification target exists under this label.** gpt-oss-20b remains proposed-not-approved Slot C; named Gemma candidates remain separate |
 | **Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced** — APPROVED | **D103 measured full-file identity:** 7,381,381,760 B / SHA-256 `59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134`; still PRESENT_UNVERIFIED | Publisher/provenance and licence reading, runtime/placement and role measurements, then accepted dossier evidence |
 
@@ -35,6 +35,14 @@ ambiguous label, not the historical session text or any real model record.
 
 The E4B heretic is also an uncensored model already serving, but it does not erase the separately approved
 12B uncensored candidate.
+
+## DeepSeek release sweep and engine-bridge directive — D105
+
+The 2026-12-14 sweep found **no practical local V4.1-Flash-1214 variant**: the smallest complete GGUF set found is **215.841 GiB**. A future small official distillation was not found. DeepSeek-Coder-V2-Lite remains the realistic owner-approved DeepSeek coding target.
+
+**DeepSeek-OCR-2** is added as a **proposed, not approved** OCR/document-understanding candidate: 3.389B BF16 parameters / 6.313 GiB, Apache-2.0, with runtime compatibility and GTX 1060 performance NOT_MEASURED. It is not a coding or general-planning replacement.
+
+Nomad's standing directive is explicit: our engine and infrastructure are ours, so architecture/renderers/placement/runtime adjustments are **bridges we build, not blockers**. Measurements guide that engineering; they do not close it. See `research/DEEPSEEK_ROSTER_SWEEP_20261214.md` for primary sources, exact byte totals and the independent PASS.
 
 ## Proposed, not owner-approved in that record
 

@@ -1530,6 +1530,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** No gpt-oss or Gemma candidate was approved, rejected, downloaded, served or qualified by this clarification. No product source or model file changed. The final revised lineup, GLM/MiniMax/newer DeepSeek research, North assessment, conditional Qwen review and wide re-sweep remain open. Evidence: evidence/model-lineup-clarification-20261214.md and evidence/model-qualification-inventory-20261214.md.
 
+## D105 — DeepSeek sweep and the owner's engine-bridge directive (RESEARCHED / OWNER DIRECTIVE)
+
+**What was decided.** Complete a primary-source DeepSeek roster sweep and record Nomad's standing reminder as binding: the engine and infrastructure are ours, so architecture admission, renderers, placement and runtime adjustments are bridges we build, never pseudo-blockers. Measurements guide engineering rather than closing it. This reinforces D10's cost-line rule and does not authorize aimless backend research.
+
+**The evidence that forced it.** Official V4.1-Flash-1214 is a 552B MoE with ~475.25-GiB repository storage. Independent arithmetic confirmed the smallest complete GGUF set found at 215.841 GiB; Maya is incomplete. No official small distillation was found. NVIDIA's 34-ID catalogue has zero DeepSeek IDs, with no AMD/MiniMax absence claim. DeepSeek-Coder-V2-Lite therefore remains the practical approved coding candidate; its full non-MIT model licence and redistribution/use restrictions were read. DeepSeek-OCR-2 is only a proposed 3.389B/6.313-GiB OCR candidate, with compatibility and performance unmeasured. Independent verifier bg_ac37db02-f5b0-48f2-b4f5-e31408940fe9 returned PASS.
+
+**What this decision does not claim.** No current V4.1 artifact is declared locally viable, no future engineering path is forbidden, and no model is approved, downloaded, served or qualified by this record. No product source, engine, provider, credential or host policy changed. The owner directive removes compatibility as an excuse, not the need for measured placement, role evidence and licence compliance. Evidence: research/DEEPSEEK_ROSTER_SWEEP_20261214.md and evidence/model-qualification-inventory-20261214.md.
+
 
 
 

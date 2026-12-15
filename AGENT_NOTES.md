@@ -818,3 +818,10 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - DeepSeek-Coder-V2-Lite and HauhauCS remain separately approved candidates with their existing gates. gpt-oss-20b remains proposed-not-approved Slot C; named Gemma alternatives remain distinct. The original session record is preserved as history and D104 supersedes its ambiguous interpretation.
 - Evidence: `evidence/model-lineup-clarification-20261214.md`; live inventory updated. No product source, model file, engine, download, serving configuration or credential changed. Final revised lineup/research remains open.
 
+## DeepSeek roster sweep and the engine-bridge directive — D105 (2026-12-14)
+
+- **Owner standing directive, saved verbatim in the sweep and durable memory:** our engine and infrastructure are ours. Architecture admission, renderers, placement and runtime adjustments are **bridges we build, never pseudo-blockers**. Hardware measurements guide engineering; they are not surrender. This reinforces D10's engine-limits-as-cost-lines rule and does not reopen aimless backend research.
+- New V4.1-Flash-1214 research: official 552B MoE / ~475.25-GiB repository storage. Smallest complete GGUF set found is **215.841 GiB**, so current artifacts are not practical for this laptop. No small official distillation was found. NVIDIA's current 34-ID catalogue has zero DeepSeek IDs; AMD/MiniMax remain unverified. No download or provider change occurred.
+- **DeepSeek-Coder-V2-Lite remains the practical owner-approved coding candidate.** Its full model licence was read: commercial use with conditions, redistribution notices and paragraph-5 restrictions, not MIT. **DeepSeek-OCR-2** is a proposed separate OCR candidate at 3.389B BF16 / 6.313 GiB, Apache-2.0; compatibility and performance remain NOT_MEASURED.
+- Independent verifier `bg_ac37db02-f5b0-48f2-b4f5-e31408940fe9` returned **PASS**, independently recomputing all shard totals and source boundaries. Evidence: `research/DEEPSEEK_ROSTER_SWEEP_20261214.md`; live inventory updated. No product source, model file, engine or credential changed.
+
