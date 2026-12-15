@@ -1625,5 +1625,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 **What this decision does not claim.** The focused 46/46 result remains valid only for covered paths, not proof of correctness. No product commit, full-suite acceptance, production restart, model change or L3 completion is claimed. The pre-fix full-suite task was stopped and its lease released. Correction must include canonical scrubSecretText, post-await revalidation, atomic writer ownership, explicit outcome/identity semantics, complete-write durability, real OS-process contention coverage and a complete six-file diff. Evidence: E:/pc-manager/.superpowers/sdd/phase-04-l3-longitudinal/task-1-review.md.
 
 
+## D115 — L3 correction accepted by review; full TAP zero delta; live observation pending (VERIFIED / LIVE PROOF PENDING)
+
+**What was decided.** Accept the corrected six-file L3 implementation through independent spec-and-quality review, but do not call the complete L3 evidence loop finished until one isolated real mission produces a verified observation on disk. Keep product files uncommitted.
+
+**The evidence that forced it.** Scoped reviewer bg_9b4bf726-2040-4ca2-acda-cad46a49c612 marked every original finding ADDRESSED and returned SPEC COMPLIANCE PASS and TASK QUALITY PASS. Controller reruns passed 15/15 L3, 39/39 focused and 11/11 related tests; implementer also passed 5/5 real OS-contention stress. The direct TAP suite completed at 1,567 tests / 1,493 pass / 68 fail / 6 skipped. A separate two-test classifier regression first proved the absolute/relative Windows path mismatch, then canonicalized path form only; canonical comparison found zero added, zero removed and zero cause-changed failures against D103. Full-suite lease 8b360ca0-7065-49fe-942c-023fb2a958af was released.
+
+**What this decision does not claim.** No live production-written observation has been inspected yet, so L3 acceptance is limited to code/review/regression evidence. No product commit, production restart, model swap, full-platform completion or all-green suite is claimed. The next required proof is one isolated real local mission with exact E4B/r7 identity and a verified observation, followed by teardown and lease release. Evidence: evidence/phase-04-l3-fix-round1.md, evidence/l3-full-suite-direct-classification.json, evidence/l3-full-suite-direct-delta.json, and E:/pc-manager/.superpowers/sdd/phase-04-l3-longitudinal/task-1-fix-review.md.
+
+
 
 

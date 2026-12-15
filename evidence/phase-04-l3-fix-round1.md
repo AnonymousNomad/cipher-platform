@@ -1,7 +1,7 @@
 # L3 Harness Sync — correction round 1 evidence
 
 Date: 2026-12-15
-Status: **INDEPENDENT REVIEW PASS / FULL TAP SUITE PENDING / NOT YET ACCEPTED**
+Status: **INDEPENDENT REVIEW PASS / FULL TAP ZERO DELTA / LIVE OBSERVATION PENDING**
 
 ## Prior review
 
@@ -30,8 +30,10 @@ Run from E:/pc-manager after the correction:
 
 An additional secret-handling suite was reported at 14/15 because src/ui/circuit/app.js is absent at the base revision. That pre-existing missing-file failure is not attributed to L3.
 
-## Independent verdict and remaining gate
+## Independent verdict and full-suite result
 
 Scoped reviewer bg_9b4bf726-2040-4ca2-acda-cad46a49c612 returned **SPEC COMPLIANCE: PASS** and **TASK QUALITY: PASS**, with every original finding ADDRESSED and no new Critical/Important breakage. The verdict is preserved at E:/pc-manager/.superpowers/sdd/phase-04-l3-longitudinal/task-1-fix-review.md.
 
-The full TAP suite is now running under lease 4b2c1e55-8d47-419b-a0f2-ce347b7282e6. L3 remains uncommitted and is not accepted until that suite completes and its failure set is compared with D103's canonical 68-failure baseline. No production restart or model change is claimed.
+The direct TAP suite completed at **1,567 tests / 1,493 pass / 68 fail / 6 skipped**. Canonical comparison against D103 found **zero added, zero removed and zero cause-changed failures**, after a separate classifier regression proved absolute and relative Windows failure names are the same identity. Evidence: evidence/l3-full-suite-direct-classification.json and evidence/l3-full-suite-direct-delta.json.
+
+One acceptance proof remains: an isolated real local mission must produce and verify an actual longitudinal observation on disk. L3 remains uncommitted and no production-written observation is claimed until that live proof passes.

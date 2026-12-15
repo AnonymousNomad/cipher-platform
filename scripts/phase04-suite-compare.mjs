@@ -8,10 +8,20 @@ const baseline = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
 const current = JSON.parse(fs.readFileSync(currentFile, 'utf8'));
 if (!baseline.complete || !current.complete) throw new Error('BOTH_TAP_RUNS_MUST_BE_COMPLETE');
 
+function canonicalFailureName(failure) {
+  const name = String(failure.name || '').replace(/\\/g, '/');
+  const testsMarker = '/tests/';
+  if (name.includes(testsMarker)) return name.slice(name.lastIndexOf(testsMarker) + testsMarker.length);
+  if (name.startsWith('tests/')) return name.slice('tests/'.length);
+  return name;
+}
 function failures(record) {
   const map = new Map();
   for (const failure of record.failures || []) {
-    const key = failure.file + '\u0000' + failure.name;
+    // Node can print the same file-level failure as an absolute Windows path
+    // or as tests\\name.test.mjs. Canonicalize ONLY the path form; the test
+    // name, cause and any real outcome difference remain comparison-bearing.
+    const key = failure.file + '\u0000' + canonicalFailureName(failure);
     map.set(key, failure);
   }
   return map;

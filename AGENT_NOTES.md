@@ -1021,3 +1021,14 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 **Next:** Classify the full TAP suite and compare every failure with D103's canonical 68-failure baseline; then close L3 only if there is zero added, removed or cause-changed failure.
 ---
 
+
+---
+## [2026-12-15 22:43] Actor: minimax
+**Type:** checkpoint
+**Status:** in-progress
+**Summary:** L3 independent review and full TAP regression both pass; one isolated live observation remains before evidence closure.
+**Details:** Independent scoped review returned PASS/PASS with every original finding ADDRESSED. Direct TAP completed at 1,567 tests / 1,493 pass / 68 known fail / 6 skipped. A two-test classifier regression first proved absolute/relative Windows failure-name path forms differed, then canonicalization showed zero added, removed or cause-changed failures against D103. Full-suite lease 8b360ca0-7065-49fe-942c-023fb2a958af was released. L3 product files remain uncommitted. MODEL lease b3dc6c50-49b3-4719-a45b-e5e9731354cb now covers one isolated real E4B/r7 local mission and observation verification; production 8741 and its state are excluded.
+**Files:** evidence/phase-04-l3-fix-round1.md — review and full-suite result; evidence/l3-full-suite-direct-classification.json — 68 failures; evidence/l3-full-suite-direct-delta.json — zero delta; scripts/phase04-suite-compare.mjs and phase04-suite-compare.test.mjs — classifier fix and regression; phases/phase-04-l3-live-proof.md — live acceptance brief; decisions/DECISION_LOG.md — D115.
+**Next:** Verify the real mission's observation id, chain, identity and receipt hashes, stop the isolated daemon/engine, release the MODEL lease, then close L3 with its remaining limits stated.
+---
+
