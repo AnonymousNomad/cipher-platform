@@ -28,7 +28,7 @@ One must not be used to fabricate another.
 |---|---|---|
 | **DeepSeek-Coder-V2-Lite** — APPROVED | Not owned; its old model directory is empty. **D105 read the full model licence** and the new V4.1 sweep did not replace it as the practical local coding candidate | Obtain lawfully, establish identity, carry licence obligations, build the runtime bridge, then measure real placement/throughput and role behaviour before qualification |
 | **“the G”** — **RETIRED AS TALK-TO-TEXT ARTIFACT (D104)** | Nomad clarified on 2026-12-14 that this was not an intended model name or qualification candidate | **No qualification target exists under this label.** gpt-oss-20b remains proposed-not-approved Slot C; named Gemma candidates remain separate |
-| **Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced** — APPROVED | **D103 measured full-file identity:** 7,381,381,760 B / SHA-256 `59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134`; still PRESENT_UNVERIFIED | Publisher/provenance and licence reading, runtime/placement and role measurements, then accepted dossier evidence |
+| **Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced** — APPROVED | **D103 identity + D108 measured hybrid-10 baseline:** 7,381,381,760 B / SHA-256 `59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134`; exact identity matched at runtime; **NOT_ROLE_QUALIFIED / NOT_OPERATIONALLY_ACCEPTED** | Licence/provenance, executable role verification and accepted dossier evidence remain; free RAM below 1 GiB and capped AGENT output block resident recommendation |
 
 D104's owner clarification is preserved in `model-lineup-clarification-20261214.md`. It supersedes only the
 ambiguous label, not the historical session text or any real model record.
@@ -55,6 +55,12 @@ New compact proposals are **Ornith-1.5-9B Q3_K_M** (4.306 GiB, licence gate firs
 Sensory additions remain **LFM2.5-VL-450M** (0.309 GiB with projector, proposed general vision) and **DeepSeek-OCR-2** (6.313 GiB BF16, proposed dedicated OCR). MiniMax flagship artifacts and V4.1-Flash-1214 are not practical local candidates. North remains PHASE_A_REAL_BLOCK_ONLY.
 
 GLM/MiniMax/sensory research passed independent re-review after correcting the LFM threshold to **not exceeding US$10M**, including exactly US$10M. Qwen/MoE research and the assembled lineup also passed independent review. Receipts are preserved in `evidence/FINAL_LINEUP_INDEPENDENT_REVIEW_20261214.md`; this section is not owner approval or model qualification.
+
+
+
+## D108 measured HauhauCS baseline — no promotion
+
+D108 committed the isolated device-selection revision at b436a8e1356b54e897cb677720164b10bc9490b3 and ran the owned r7 Gemma4 path without downloading. Hybrid-10 reached READY with the exact D103 identity and answered four predeclared prompts; the deterministic static classifier passed 4/4, with AGENT explicitly capped at 220 tokens and zero executable repair verification. Load was 83,506 ms, warm-up 104,301 ms, and decode was 2.16–2.43 tok/s. Free RAM fell to 971,218,944 B, so this is a measurement, not an operationally accepted resident placement. The corrected CPU ngl=0 path refused admission at 8,287,351,424 B required versus 7,339,433,984 B free; an earlier device=cpu/ngl=16 control was invalid and preserved separately. All MODEL leases are released. See phase-03-d108-gpu-placement.md and d108-hauhaucs-baseline.json.
 
 ## Proposed, not owner-approved in that record
 
