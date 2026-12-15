@@ -70,4 +70,8 @@ All model leases (af17fd28-b11f-45bf-814a-7d70d020700e, 4cbfe6ed-1bdc-4d93-a73d-
 
 ## Final boundary
 
-D108's engine revision is complete and independently reviewed. HauhauCS now has a real hybrid-10 identity/placement/role baseline, but it is NOT_ROLE_QUALIFIED and NOT_OPERATIONALLY_ACCEPTED for repeated resident use on this host: free RAM fell below 1 GiB, throughput was about 2.2 decode tok/s, and the AGENT response was capped. No DeepSeek bridge or model promotion is started from this result. The placement sweep is closed.
+D108's engine revision is complete and independently reviewed. HauhauCS now has a real hybrid-10 identity/placement/role baseline, but it is NOT_ROLE_QUALIFIED and NOT_OPERATIONALLY_ACCEPTED for repeated resident use on this host: free RAM fell below 1 GiB, throughput was about 2.2 decode tok/s, and the AGENT response was capped. No DeepSeek bridge or model promotion is started from this result. The placement sweep is closed. An additional optional independent baseline review was canceled after producing no output; it is not counted as evidence.
+
+## Final verification
+
+Fresh completion checks passed: device selection 4/4, engine library 9/9, daemon CLI 3/3 and daemon integration 3/3. The classifier reproduced evidence/d108-hauhaucs-baseline.json byte-for-byte; SHA-256 6D82C1EC64CB794CEED221FF89B37D1479B0F9C33B08F0E0DCCFAF31978765E3. The final compile lease a8a53796-d7ad-47a6-bc87-5558c7a53fdb was released. No model process or active resource lease remains.
