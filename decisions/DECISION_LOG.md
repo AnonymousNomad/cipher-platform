@@ -1563,5 +1563,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 **What this decision does not claim.** No HauhauCS serving, role score, promotion, production restart, model swap, download or release readiness is claimed. The failed GPU configuration is not generalized to every placement. A CPU-only r7 control is the next measurement under fresh admission. Evidence: evidence/phase-03-d108-gpu-placement.md and E:/pc-manager/artifacts/placement-series-2026-12-15T08-03-51-029Z.json.
 
 
+## D108 follow-up — hybrid-10 baseline measured without promotion (MEASURED / NOT QUALIFIED)
+
+**What was decided.** Close the HauhauCS placement sweep after one bounded hybrid-10 success, preserving the failed and invalid controls. Accept the measurement as identity/placement/role evidence only; do not make the model a resident or start the DeepSeek bridge from it.
+
+**The evidence that forced it.** Hybrid-10 reached READY with exact artifact identity and four answered prompts. Static checks were 4/4, but AGENT was capped at 220 tokens and no executable repair verification ran. Decode was 2.16–2.43 tok/s; free RAM fell to 971,218,944 B and was 0.89 GiB after. Corrected CPU admission required 8,287,351,424 B versus 7,339,433,984 B free. All MODEL leases were released and the child port closed.
+
+**What this decision does not claim.** No role qualification, operational acceptance, production model swap, production restart, download, dossier acceptance or release readiness is claimed. The engine commit remains the only promoted code artifact. Evidence: evidence/phase-03-d108-gpu-placement.md and evidence/d108-hauhaucs-baseline.json.
+
+
 
 

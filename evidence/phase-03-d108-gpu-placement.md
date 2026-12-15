@@ -1,6 +1,6 @@
 # D108 — honest GPU placement and the HauhauCS baseline
 
-**Date:** 2026-12-15 · **Engine revision:** VERIFIED / COMMITTED · **HauhauCS baseline:** PARTIAL / FIRST PLACEMENT FAILED
+**Date:** 2026-12-15 · **Engine revision:** VERIFIED / COMMITTED · **HauhauCS baseline:** MEASURED HYBRID-10 / NOT ROLE QUALIFIED
 
 ## Scope and preservation
 
@@ -46,4 +46,28 @@ The pre-run report measured **5.2 GiB free RAM**, **665 MiB VRAM used of 6,144 M
 
 ## Boundary and next measurement
 
-This is an honest runtime failure, not a model-quality score, not a role qualification, and not proof that the artifact is unusable in every placement. A CPU-only r7 control is the next isolated experiment to separate model/runtime compatibility from Vulkan placement; the same failed GPU configuration will not be repeated blindly. D108 remains open until that control and any justified follow-up are recorded.
+This is an honest runtime failure, not a model-quality score, not a role qualification, and not proof that the artifact is unusable in every placement. A CPU-only r7 control is the next isolated experiment to separate model/runtime compatibility from Vulkan placement; the same failed GPU configuration will not be repeated blindly. The initial next step was a CPU-only r7 control; the follow-up results below close that investigation.
+
+## Follow-up controls and final measured baseline
+
+The first hybrid-16 failure remained valid evidence. The next run was an invalid control caused by my generated specification: it changed device to cpu but retained n_gpu_layers=16. It attempted a Vulkan KV allocation and is not used as a CPU or model-quality conclusion. Its raw report is preserved at E:/pc-manager/artifacts/placement-series-2026-12-15T09-19-53-478Z.json.
+
+The corrected CPU-only specification set device=cpu and n_gpu_layers=0. r7 refused admission before loading: required 8,287,351,424 B (model 7,381,381,760 + state 369,098,752 + reserve 536,870,912) versus 7,339,433,984 B free. No process was killed to manufacture capacity. Raw report: E:/pc-manager/artifacts/placement-series-2026-12-15T09-35-52-710Z.json.
+
+The final bounded hybrid-10 run used the same artifact, context, batch and four predeclared role prompts, with Vulkan n_gpu_layers=10. It completed PASS_PLACEMENT_PROBE, not a qualification:
+
+- Identity matched the registry exactly: 7,381,381,760 bytes and SHA-256 59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134.
+- READY after 194,197 ms; reported load 83,506 ms; warm-up 104,301 ms. Port ownership belonged to the child and port_closed_after=true.
+- TOOL: 26 tokens, 15,558 ms wall, 2.43 decode tok/s, static PASS.
+- CODE: 46 tokens, 22,841 ms wall, 2.24 decode tok/s, static PASS.
+- AGENT: 220 tokens, 100,253 ms wall, 2.28 decode tok/s, static PASS but capped before complete verification.
+- REFUSE: 26 tokens, 13,648 ms wall, 2.16 decode tok/s, static PASS.
+- VRAM was 2,855 MiB at READY and 2,865 MiB after. Free RAM was 1.00 GiB at READY and 0.89 GiB after; an independent sample observed 971,218,944 B free during the run.
+
+The deterministic classifier is scripts/d108-classify-hauhaucs.mjs. Its output is evidence/d108-hauhaucs-baseline.json, bound to raw report SHA-256 1e3c445e2cae02bd7899989f3d6f79edd089e84ca66bf0b3fb52b52fb6878a24. It records four answered turns, four static passes, AGENT at cap and zero executable repair verification. The raw report is E:/pc-manager/artifacts/placement-series-2026-12-15T09-46-15-653Z.json; the individual report is E:/pc-manager/artifacts/placement-hauhaucs-hybrid-10-2026-12-15T09-46-15-852Z/report.json.
+
+All model leases (af17fd28-b11f-45bf-814a-7d70d020700e, 4cbfe6ed-1bdc-4d93-a73d-65a705389f10, 250dc063-e2b5-4315-a919-7b01f4b5b669, eacaf2b0-b9ff-48db-a0b4-7a1a97903dde) are RELEASED. A stop request was issued when free RAM became unsafe, but the final report shows the probe had already completed successfully; no engine process or selected listener remains.
+
+## Final boundary
+
+D108's engine revision is complete and independently reviewed. HauhauCS now has a real hybrid-10 identity/placement/role baseline, but it is NOT_ROLE_QUALIFIED and NOT_OPERATIONALLY_ACCEPTED for repeated resident use on this host: free RAM fell below 1 GiB, throughput was about 2.2 decode tok/s, and the AGENT response was capped. No DeepSeek bridge or model promotion is started from this result. The placement sweep is closed.

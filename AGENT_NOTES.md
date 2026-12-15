@@ -845,3 +845,11 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - The owned r7 Gemma4 path ran the approved HauhauCS artifact without downloading under a MODEL lease. Hybrid-16 / ctx-2048 failed before READY with **0xC0000409** in Vulkan graph/warm-up; **zero role turns** and no identity response were obtained. Lease `af17fd28-b11f-45bf-814a-7d70d020700e` was released; port cleanup passed. This is not a role score or qualification. Next is a CPU-only r7 control under fresh admission, not a blind repeat.
 - Evidence: `evidence/phase-03-d108-gpu-placement.md`, `evidence/d108-hauhaucs-hybrid16.log`, and `E:/pc-manager/artifacts/placement-series-2026-12-15T08-03-51-029Z.json`.
 
+
+## D108 follow-up — HauhauCS hybrid-10 measured, not qualified (2026-12-15)
+
+- An invalid generated control (device=cpu with ngl=16) was preserved and excluded. Corrected CPU ngl=0 refused admission honestly: required **8,287,351,424 B** versus **7,339,433,984 B** free; no capacity was manufactured.
+- Final hybrid-10 r7 probe reached READY and identity match, answered all four predeclared role prompts, and cleaned up its child port. Timings: load **83,506 ms**, warm-up **104,301 ms**, READY **194,197 ms**; decode **2.16–2.43 tok/s**. Static classifier **4/4 PASS**, but AGENT hit its 220-token cap and executable repair verification remains zero.
+- Host free RAM fell to **971,218,944 B** during the run (0.89 GiB after), so hybrid-10 is **NOT_OPERATIONALLY_ACCEPTED** for repeated resident use and **NOT_ROLE_QUALIFIED**. All MODEL leases are released; no engine/listener remains. No DeepSeek bridge or promotion follows from this measurement.
+- Final evidence: `evidence/phase-03-d108-gpu-placement.md` and `evidence/d108-hauhaucs-baseline.json` (raw report SHA-256 `1e3c445e2cae02bd7899989f3d6f79edd089e84ca66bf0b3fb52b52fb6878a24`).
+
