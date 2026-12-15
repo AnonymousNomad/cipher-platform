@@ -1522,6 +1522,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** No publisher hash, licence, serving, runtime compatibility, role qualification or dossier acceptance is claimed. No model was loaded, swapped, downloaded or served. Product commit 9e421978aac5173b411c0a5a782b309c725e50a7 and public no-parent snapshot 9ce42a192b6808b90321d6e77d6a5e86c5aab866 preserve the tested tree; legacy secret-bearing branches/tags stay local. Final lineup and qualification work remain open. Evidence: evidence/phase-03-model-artifact-reconciliation.md and evidence/model-artifact-reconciliation-20261214.json.
 
+## D104 — “the G” was a transcription artifact, not a candidate (OWNER CLARIFICATION)
+
+**What was decided.** Nomad explicitly clarified that “the G” was a talk-to-text error and not an intended model name or qualification candidate. The phantom target is retired from the active qualification queue. The original 2026-12-07 session record remains historical; D104 supersedes its ambiguous gpt-oss/Gemma interpretation.
+
+**The evidence that forced it.** Nomad's 2026-12-14 statement is preserved verbatim in evidence/model-lineup-clarification-20261214.md. DeepSeek-Coder-V2-Lite and Gemma4-12B HauhauCS remain separately approved candidates. gpt-oss-20b remains proposed-not-approved Slot C, and named Gemma alternatives remain distinct records. No model is selected by elimination or substitution.
+
+**What this decision does not claim.** No gpt-oss or Gemma candidate was approved, rejected, downloaded, served or qualified by this clarification. No product source or model file changed. The final revised lineup, GLM/MiniMax/newer DeepSeek research, North assessment, conditional Qwen review and wide re-sweep remain open. Evidence: evidence/model-lineup-clarification-20261214.md and evidence/model-qualification-inventory-20261214.md.
+
 
 
 

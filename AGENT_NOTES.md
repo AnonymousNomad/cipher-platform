@@ -812,3 +812,9 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - TDD: 3 intended RED failures, related **49/49 GREEN**, known Qwen set unchanged **16/5**. Full suite **1,552 / 1,478 / 68 / 6**, zero failure-set delta against both direct and canonical baselines. Independent verifier `bg_bf78f1a2-ab73-4bdb-b7f7-b62019947bdc` returned PASS and independently ran registry contracts **7/7**.
 - Product commit **9e421978aac5173b411c0a5a782b309c725e50a7**; public no-parent main snapshot **9ce42a192b6808b90321d6e77d6a5e86c5aab866** matches its tree. Legacy branches/tags stay local. Evidence: `evidence/phase-03-model-artifact-reconciliation.md` and `model-artifact-reconciliation-20261214.json`.
 
+## “The G” retired as a transcription artifact — D104 (2026-12-14)
+
+- Nomad clarified that “the G” was a talk-to-text error, **not a model name or intended qualification candidate**. Remove the phantom target from the active qualification queue; do not substitute gpt-oss or a Gemma under that label.
+- DeepSeek-Coder-V2-Lite and HauhauCS remain separately approved candidates with their existing gates. gpt-oss-20b remains proposed-not-approved Slot C; named Gemma alternatives remain distinct. The original session record is preserved as history and D104 supersedes its ambiguous interpretation.
+- Evidence: `evidence/model-lineup-clarification-20261214.md`; live inventory updated. No product source, model file, engine, download, serving configuration or credential changed. Final revised lineup/research remains open.
+
