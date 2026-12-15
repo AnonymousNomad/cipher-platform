@@ -1,7 +1,7 @@
 # L3 Harness Sync — correction round 1 evidence
 
 Date: 2026-12-15
-Status: **CORRECTION TESTS PASS / INDEPENDENT VERDICT PENDING / NOT ACCEPTED**
+Status: **INDEPENDENT REVIEW PASS / FULL TAP SUITE PENDING / NOT YET ACCEPTED**
 
 ## Prior review
 
@@ -30,6 +30,8 @@ Run from E:/pc-manager after the correction:
 
 An additional secret-handling suite was reported at 14/15 because src/ui/circuit/app.js is absent at the base revision. That pre-existing missing-file failure is not attributed to L3.
 
-## Pending gate
+## Independent verdict and remaining gate
 
-The scoped independent re-review must mark every original finding ADDRESSED and both SPEC COMPLIANCE and TASK QUALITY must be PASS before L3 is accepted or the full TAP suite runs. The first re-review dispatch returned ROLE_MISMATCH because a Verifier could not write its requested report; a fresh read-only, final-text-only review was dispatched. No verdict has arrived at this checkpoint. No product commit, L3 acceptance, production restart, model change or full-suite verdict is claimed.
+Scoped reviewer bg_9b4bf726-2040-4ca2-acda-cad46a49c612 returned **SPEC COMPLIANCE: PASS** and **TASK QUALITY: PASS**, with every original finding ADDRESSED and no new Critical/Important breakage. The verdict is preserved at E:/pc-manager/.superpowers/sdd/phase-04-l3-longitudinal/task-1-fix-review.md.
+
+The full TAP suite is now running under lease 4b2c1e55-8d47-419b-a0f2-ce347b7282e6. L3 remains uncommitted and is not accepted until that suite completes and its failure set is compared with D103's canonical 68-failure baseline. No production restart or model change is claimed.
