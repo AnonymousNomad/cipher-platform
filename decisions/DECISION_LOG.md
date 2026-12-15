@@ -1607,5 +1607,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 **What this decision does not claim.** D109 does not promote E4B, change the accepted D91 dossier, restart production or qualify a role. DEEP RESIDENT design records and D111 remain preserved history, not active work. No model was downloaded, no runtime or weight was edited, and no earlier D108/D109 measurement was repeated. D112 is not whole-platform completion; the open Harness Sync and later phase gates remain.
 
 
+## D113 — C: emergency cold-data move verified locally (MEASURED / CLOUD SYNC PENDING)
+
+**What was decided.** Move only the named cold C: tranche to L:/MEGAsync after two complete hash-verification passes, and report it as local-only until MEGAsync sync is configured. Active projects, current temp files, runtime/session/control-plane state, credentials, models, toolchains and unrelated WIP are excluded.
+
+**The evidence that forced it.** C: fell to 272,183,296 B free. The owner selected L:/MEGAsync and then explicitly chose “Move locally now.” The bounded move verified all 11,772 files / 2,384,409,389 B with SHA-256 on every source and destination, then independently re-read and re-hashed every destination before removing the nine literal source targets. C: free after removal was 2,553,942,016 B, a measured net reclamation of 2,281,758,720 B; final receipt measurement was 2,539,978,752 B after later background consumption. Manifest SHA-256 f08ffa2bcfa2b290611e1476b8867c4113ead6fe29e1d8c5c3ca955e869ab6de; removal receipt SHA-256 879d800955f2e982f069a6f2279af1d2d71cf8495a083f53cccdd65ead6df9f9. HEAVY_CPU lease 94201824-1bdd-4493-8609-9f3e9716b286 was released.
+
+**What this decision does not claim.** The L: copy is NOT cloud-synced yet: MEGAsync's Add sync UI must register L:/MEGAsync and confirm synchronisation. No active state, credential, model, project or toolchain was moved. No new process remains and no C:/MiniMaxCode decision was made. Evidence: C:/NomadicLabs/StorageIncidents/C-EMERGENCY-MEGASYNC-20261215.md and L:/MEGAsync/c-emergency-20261215/{move-manifest.json,removal-receipt.json}.
+
+
 
 

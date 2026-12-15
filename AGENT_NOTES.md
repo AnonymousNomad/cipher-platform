@@ -966,3 +966,14 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 **Next:** Commit this focused classification and goal-restoration record, then select the smallest unfinished Harness Sync implementation deliverable from the actual phase contracts.
 ---
 
+
+---
+## [2026-12-15 19:26] Actor: minimax
+**Type:** checkpoint
+**Status:** verified
+**Summary:** C: emergency cold-data move reclaimed 2.28 GB locally with full source/destination hash verification.
+**Details:** Nomad selected L:/MEGAsync and explicitly approved moving locally now. The tranche of four completed phase-10 temp clones, opencode/aosp-virt-main.tar.gz, DR-20261206, DR-20261207, CipherBackup and CovertEvidence contained 11,772 files / 2,384,409,389 B. MOVE_COPY_VERIFY_PASS and independent DESTINATION_VERIFY_PASS completed before the nine literal sources were removed. C: free went from 272,183,296 B to 2,553,942,016 B, a measured net gain of 2,281,758,720 B. Final receipt measured 2,539,978,752 B after later background consumption. Manifest f08ffa2bcfa2b290611e1476b8867c4113ead6fe29e1d8c5c3ca955e869ab6de; removal receipt 879d800955f2e982f069a6f2279af1d2d71cf8495a083f53cccdd65ead6df9f9. HEAVY_CPU lease 94201824-1bdd-4493-8609-9f3e9716b286 was released. No active state, credentials, models, projects, toolchains or unrelated WIP were moved. C:/MiniMaxCode remains undecided and untouched.
+**Files:** C:/NomadicLabs/StorageIncidents/C-EMERGENCY-MEGASYNC-20261215.md — measured recovery ledger; C:/NomadicLabs/StorageIncidents/tools/move-c-emergency-to-megasync.ps1 — reproducer; L:/MEGAsync/c-emergency-20261215/move-manifest.json and removal-receipt.json — verification evidence; decisions/DECISION_LOG.md — D113.
+**Next:** MEGAsync must register L:/MEGAsync through Add sync before cloud-backed status can be claimed. Resume L3 Harness Sync review; keep the remaining storage candidates separate from product work.
+---
+
