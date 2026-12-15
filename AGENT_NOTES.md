@@ -999,3 +999,14 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 **Next:** Complete the L3 correction round and independent re-review, then run the full TAP suite. Do not reopen storage cleanup unless new evidence or the MEGAsync configuration changes.
 ---
 
+
+---
+## [2026-12-15 21:52] Actor: minimax
+**Type:** checkpoint
+**Status:** in-progress
+**Summary:** L3 correction tests are independently green; the scoped independent verdict is still pending.
+**Details:** Corrected implementation uses canonical scrubSecretText, post-binder history revalidation, atomic tombstone writer transitions, explicit refusal scoring, measured-only identity IDs and complete durable writes. Controller reran 15/15 L3, 39/39 focused mission/dossier and 11/11 related resume/permission tests; implementer also passed 5/5 OS-contention stress and git diff --check. The six-file re-review diff is complete. The first re-review dispatch returned ROLE_MISMATCH because Verifier cannot write a report, so a fresh final-text-only read-only review was dispatched. No verdict has arrived; L3 is not accepted and the full TAP suite has not been started after the correction.
+**Files:** evidence/phase-04-l3-fix-round1.md — correction evidence and pending gate; E:/pc-manager/.superpowers/sdd/phase-04-l3-longitudinal/review-round1-working-tree.diff — complete six-file review diff; AGENT_NOTES.md — this checkpoint.
+**Next:** Read the scoped verdict and require every original finding ADDRESSED plus PASS/PASS. Only then run the full TAP suite and classify its failure set against D103's canonical 68-failure baseline.
+---
+
