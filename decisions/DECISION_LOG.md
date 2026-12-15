@@ -1571,6 +1571,14 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** No role qualification, operational acceptance, production model swap, production restart, download, dossier acceptance or release readiness is claimed. The engine commit remains the only promoted code artifact. Evidence: evidence/phase-03-d108-gpu-placement.md and evidence/d108-hauhaucs-baseline.json.
 
+## D109 — exact pre-DeepSeek-WSP checkpoint (MEASURED / SAVED FOR RESUME)
+
+**What was decided.** Freeze the current Cipher Platform state before any DeepSeek weight-space work. D109 remains an E4B role-baseline measurement, not a qualification or a bridge into DeepSeek. The separate neural-programming research repository remains read-only and is never steered by this lane.
+
+**The evidence that forced it.** The identical post-restart E4B/r7 probe passed with exact identity and four answered prompts; AGENT capped at 384 tokens, so no role qualification is claimed. The earlier GGML_ASSERT failure is preserved with zero turns and unknown root cause. The checkpoint includes raw evidence hashes, Git revisions and statuses, pre-existing WIP, process/resource state, first-party research findings and the no-gradient/no-architecture-change boundary. No engine/listener or active lease remains.
+
+**What this decision does not claim.** No DeepSeek artifact acquisition, weight edit, WSP capability, open-domain language competence, role qualification, production change or release readiness is claimed. Return first to D109 classification, then open a separate owner-directed WSP lane with frozen artifact and preregistered controls if Nomad chooses. Evidence: evidence/DEEPSEEK_WSP_ENTRY_CHECKPOINT_20261215.md and evidence/d109-resume-checkpoint.json.
+
 
 
 

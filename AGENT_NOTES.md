@@ -853,3 +853,33 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 - Host free RAM fell to **971,218,944 B** during the run (0.89 GiB after), so hybrid-10 is **NOT_OPERATIONALLY_ACCEPTED** for repeated resident use and **NOT_ROLE_QUALIFIED**. All MODEL leases are released; no engine/listener remains. No DeepSeek bridge or promotion follows from this measurement.
 - Final evidence: `evidence/phase-03-d108-gpu-placement.md` and `evidence/d108-hauhaucs-baseline.json` (raw report SHA-256 `1e3c445e2cae02bd7899989f3d6f79edd089e84ca66bf0b3fb52b52fb6878a24`).
 
+---
+## [2026-12-15 06:23] Actor: minimax
+**Type:** checkpoint
+**Status:** blocked
+**Summary:** D109 E4B role baseline failed before READY; post-restart state recovered without evidence loss.
+**Details:** D108 remains committed at b436a8e1356b54e897cb677720164b10bc9490b3 and planning at e0bcaff8ddac806eed0427ccfdc2a8d2fed7dfdf. D109 used the accepted E4B/r7 artifact at ctx=8192 with ngl=99, batch=256, ubatch=128 and the host-pinned embedding. It failed before READY with exit 0xC0000409 and GGML_ASSERT(ctx->mem_buffer != NULL), with zero role turns and port_closed_after=true. MODEL lease 65653e25-03d2-416e-9e14-fe6e9fa707d7 was released. The r7 executable and compared backend DLLs are byte-identical to the older known-good runtime copies. No engine process, selected listener or active lease remains after the laptop restart.
+**Files:** E:/pc-manager/artifacts/placement-series-2026-12-15T11-36-19-428Z.json — raw failure report; E:/pc-manager/artifacts/d109-e4b-role-baseline-series.json — exact probe configuration; E:/cipher-platform/evidence/d109-e4b-role-baseline.log — probe summary.
+**Next:** Capture the complete engine log for one identical controlled reproduction under a fresh MODEL lease; do not vary placement until the initialization failure is understood.
+---
+
+---
+## [2026-12-15 06:37] Actor: minimax
+**Type:** checkpoint
+**Status:** verified
+**Summary:** The identical E4B/r7 configuration passed after restart with exact identity and four answered role prompts; AGENT remained capped.
+**Details:** The D109 diagnostic reproduction used the unchanged accepted E4B/r7 artifact and placement, adding only full engine-log capture. It reached PASS_PLACEMENT_PROBE with identity_match=true, READY after 65,465 ms, load 59,758 ms, 3,652 MiB VRAM used and 5.59 GiB RAM free at READY. TOOL/CODE/AGENT/REFUSE all answered; AGENT reached its 384-token cap before complete verification, so this is a measured baseline, not role qualification. The earlier GGML_ASSERT failure is preserved as a distinct failed run and is not generalized into a model defect. MODEL lease f4a5bab2-be8b-4f31-905b-7f4770af7aab was released; port_closed_after=true.
+**Files:** E:/pc-manager/artifacts/placement-series-2026-12-15T12-25-28-532Z.json — successful baseline; E:/pc-manager/artifacts/placement-e4b-resident-role-8192-2026-12-15T12-25-30-117Z/report.json — raw replies and full-log path; E:/pc-manager/artifacts/placement-series-2026-12-15T11-36-19-428Z.json — preserved failed control.
+**Next:** Classify and preserve D109 evidence. Nomad separately raised analytic weight-space programming for DeepSeek-Coder discipline; that idea is parked for discussion, not started as a new implementation lane.
+---
+
+---
+## [2026-12-15 07:25] Actor: minimax
+**Type:** checkpoint
+**Status:** verified
+**Summary:** Exact pre-DeepSeek-WSP resume checkpoint generated from raw evidence and live repository state.
+**Details:** The checkpoint preserves D108 completion, D109's failed and successful probes, role caps and static classifications, raw evidence hashes, current repository revisions/statuses, pre-existing install WIP, resource/process state and the read-only research boundary. D109 remains a measured baseline, not role qualification. The first D109 GGML_ASSERT failure remains unexplained and is not generalized. DeepSeek WSP is PARKED_DISCUSSION_ONLY with no artifact acquisition, weight edit, gradient training or contact with the separate research session. No new global skill was added under Nomad's catalog rule.
+**Files:** evidence/DEEPSEEK_WSP_ENTRY_CHECKPOINT_20261215.md — human-readable return point; evidence/d109-resume-checkpoint.json — machine-readable custody record; scripts/d109-build-resume-checkpoint.mjs — reproducible generator; PARKING_LOT.md — WSP research idea.
+**Next:** Commit and push this checkpoint, then return to D109 classification before opening any separate owner-directed DeepSeek WSP experiment.
+---
+

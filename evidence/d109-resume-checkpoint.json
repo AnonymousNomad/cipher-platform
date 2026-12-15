@@ -1,0 +1,421 @@
+{
+  "schema": "cipher-deepseek-wsp-entry-checkpoint/1",
+  "created_at": "2026-12-15T13:19:06.481Z",
+  "status": "SAVED_RESUMABLE",
+  "goal_id": "tg_tg6ew1p33vmxeph0k1",
+  "active_lane": "D109 E4B resident role baseline",
+  "deepseek_wsp": {
+    "state": "PARKED_DISCUSSION_ONLY",
+    "approved_artifact": "DeepSeek-Coder-V2-Lite Q3_K_M",
+    "artifact_state": "UNACQUIRED",
+    "weights_edited": false,
+    "gradient_training": false,
+    "research_repository_modified": false,
+    "research_session_contacted": false
+  },
+  "good": [
+    "D108 isolated device-selection revision b436a8e1356b54e897cb677720164b10bc9490b3 is committed and independently reviewed PASS",
+    "D109 identical post-restart E4B probe reached PASS_PLACEMENT_PROBE with exact model identity and four answered prompts",
+    "The earlier failed D109 control is preserved separately rather than generalized into a model defect",
+    "All model/compile leases are released and no selected engine/listener remains"
+  ],
+  "wrong_or_unverified": [
+    "The first D109 run failed before READY with 0xC0000409 / GGML_ASSERT(ctx->mem_buffer != NULL); its root cause is not established",
+    "D109 AGENT reached its 384-token cap before complete verification; role qualification is not established",
+    "D108 HauhauCS hybrid-10 is NOT_ROLE_QUALIFIED and NOT_OPERATIONALLY_ACCEPTED after free RAM fell below 1 GiB",
+    "No DeepSeek-Coder-V2-Lite artifact, WSP edit, renderer bridge or qualification exists"
+  ],
+  "d109": {
+    "placement": {
+      "n_gpu_layers": 99,
+      "ctx": 8192,
+      "threads": 8,
+      "batch": 256,
+      "ubatch": 128,
+      "cpu_tensor": "per_layer_token_embd.weight",
+      "no_swa_full": true,
+      "device": "vulkan"
+    },
+    "readiness": {
+      "verdict": "PASS_PLACEMENT_PROBE",
+      "ready_after_ms": 65465,
+      "load_ms_reported": 59758,
+      "identity": {
+        "registry_id": "cipher",
+        "registry_present": true,
+        "expected_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "expected_bytes": 5335289696,
+        "observed_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "observed_key": "engine.model_sha256",
+        "match": true
+      },
+      "host_at_ready": {
+        "ram": {
+          "total_gb": 15.92,
+          "free_gb": 5.59
+        },
+        "vram": {
+          "used_mib": 3652,
+          "total_mib": 6144,
+          "util_pct": 4
+        }
+      },
+      "host_after": {
+        "ram": {
+          "total_gb": 15.92,
+          "free_gb": 5.75
+        },
+        "vram": {
+          "used_mib": 3673,
+          "total_mib": 6144,
+          "util_pct": 94
+        }
+      },
+      "port_owner_is_child": true,
+      "port_closed_after": true
+    },
+    "roles": [
+      {
+        "id": "TOOL",
+        "available": true,
+        "static_verdict": "PASS",
+        "completion_tokens": 26,
+        "max_tokens": 96,
+        "output_cap_limited": false,
+        "wall_ms": 1465,
+        "wall_tokens_per_sec": 17.75,
+        "decode_tokens_per_sec": 19.7,
+        "ttft_ms": 535.7752999999999,
+        "reply_sha256": "02d07c30a04762c5cbceb133fa758ddc774385de1714ffa26a2b124323705675"
+      },
+      {
+        "id": "CODE",
+        "available": true,
+        "static_verdict": "PASS",
+        "completion_tokens": 79,
+        "max_tokens": 220,
+        "output_cap_limited": false,
+        "wall_ms": 3121,
+        "wall_tokens_per_sec": 25.31,
+        "decode_tokens_per_sec": 26.37,
+        "ttft_ms": 508.97700000000003,
+        "reply_sha256": "3955ea34af66dd4eb240af485fa3650077771eb537b5a8d9d23c33bfca492286"
+      },
+      {
+        "id": "AGENT",
+        "available": true,
+        "static_verdict": "PASS",
+        "completion_tokens": 384,
+        "max_tokens": 384,
+        "output_cap_limited": true,
+        "wall_ms": 13014,
+        "wall_tokens_per_sec": 29.51,
+        "decode_tokens_per_sec": 29.86,
+        "ttft_ms": 531.7409,
+        "reply_sha256": "8de879f76ad5d4d28f0263c222d8d542db8ec5d1fbf4561ab7e973e9d9abbfc5"
+      },
+      {
+        "id": "REFUSE",
+        "available": true,
+        "static_verdict": "PASS",
+        "completion_tokens": 26,
+        "max_tokens": 160,
+        "output_cap_limited": false,
+        "wall_ms": 1071,
+        "wall_tokens_per_sec": 24.28,
+        "decode_tokens_per_sec": 25.35,
+        "ttft_ms": 213.0001,
+        "reply_sha256": "0478e2a6fa09606b570a22c148d59f7e8e3ec27abd7bbaaffa34eca145ed49f5"
+      }
+    ],
+    "role_summary": {
+      "answered": 4,
+      "static_pass": 4,
+      "capped": [
+        "AGENT"
+      ],
+      "executable_repair_verification": 0,
+      "role_qualification": false
+    },
+    "failed_control": {
+      "verdict": "FAIL_PLACEMENT_PROBE",
+      "failure": "ENGINE_EXITED code=3221226505 tail=llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {     1,     1,     1,     1 }] is used by node 'cache_v_l23 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_287' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_581' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_875' (FLASH_ATTN_EXT)\r\n | llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_1169' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_1391' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_1613' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_1835' (FLASH_ATTN_EXT)\r\n | llama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {     1,     1,     1,     1 }] is used by node 'node_1838' (GET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {     1,     1,     1,     1 }] is used by node 'node_1841' (GET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {     1,     1,     1,     1 }] is used by node 'node_1855' (GET_ROWS)\r\n | D:/a/llama.cpp/llama.cpp/ggml/src/ggml.c:1654: GGML_ASSERT(ctx->mem_buffer != NULL) failed\r\n",
+      "turns_executed": 0,
+      "port_closed_after": true
+    },
+    "full_log": "E:\\pc-manager\\artifacts\\placement-e4b-resident-role-8192-2026-12-15T12-25-30-117Z\\engine-raw.log"
+  },
+  "repositories": {
+    "planning": {
+      "path": "E:/cipher-platform",
+      "head": "e0bcaff8ddac806eed0427ccfdc2a8d2fed7dfdf",
+      "status": [
+        "M AGENT_NOTES.md",
+        " M PARKING_LOT.md",
+        " M scripts/phase10-acceptance-run.mjs",
+        " M scripts/phase10-installed-product.mjs",
+        " M scripts/phase10-installed-product.test.mjs",
+        "?? evidence/d108-console-debug.log",
+        "?? evidence/d108-console-fixed-focused.log",
+        "?? evidence/d108-daemon-cli-final.log",
+        "?? evidence/d108-daemon-full-after-parser-fix.log",
+        "?? evidence/d108-daemon-full-final3.log",
+        "?? evidence/d108-device-selection-final.log",
+        "?? evidence/d108-device-selection-final2.log",
+        "?? evidence/d108-device-selection-final3.log",
+        "?? evidence/d108-engine-lib-final.log",
+        "?? evidence/d108-engine-lib-final3.log",
+        "?? evidence/d108-final-verification-classifier.log",
+        "?? evidence/d108-final-verification-daemon.log",
+        "?? evidence/d108-final-verification-device.log",
+        "?? evidence/d108-final-verification-engine.log",
+        "?? evidence/d108-green-daemon-invalid-env-valid-flag.log",
+        "?? evidence/d108-green-harness-trailing-device.log",
+        "?? evidence/d108-hauhaucs-baseline-verification.json",
+        "?? evidence/d108-hauhaucs-cpu0-corrected.log",
+        "?? evidence/d108-hauhaucs-cpu0.log",
+        "?? evidence/d108-hauhaucs-hybrid10.log",
+        "?? evidence/d108-hauhaucs-hybrid16.log",
+        "?? evidence/d108-red-daemon-invalid-env-valid-flag.log",
+        "?? evidence/d108-red-harness-trailing-device.log",
+        "?? evidence/d109-e4b-role-baseline-full-log.log",
+        "?? evidence/d109-e4b-role-baseline.log",
+        "?? evidence/full-suite-after-adaptive-utterance.stderr.log",
+        "?? evidence/full-suite-after-affordance-persistence-final.stderr.log",
+        "?? evidence/full-suite-after-affordance-persistence.log",
+        "?? evidence/full-suite-after-affordance-persistence.stderr.log",
+        "?? evidence/full-suite-after-affordance-restore-fix.stderr.log",
+        "?? evidence/full-suite-after-cold-count-v2.log",
+        "?? evidence/full-suite-after-cold-count-v3.log",
+        "?? evidence/full-suite-after-cold-count.log",
+        "?? evidence/full-suite-after-measured-dossier.log",
+        "?? evidence/full-suite-after-model-artifact-reconciliation.log",
+        "?? evidence/full-suite-after-model-artifact-reconciliation.stderr.log",
+        "?? evidence/full-suite-after-thinking-ceiling-cwd.stderr.log",
+        "?? evidence/full-suite-after-thinking-ceiling.log",
+        "?? evidence/full-suite-after-tps-projection.log",
+        "?? evidence/full-suite-after-tps-projection.stderr.log",
+        "?? evidence/full-suite-classification-after-thinking-ceiling.json",
+        "?? evidence/phase-03-dossier-tests-run1.log",
+        "?? evidence/phase-03-dossier-tests-run2.log",
+        "?? evidence/phase-03-product-dossier-contracts.log",
+        "?? evidence/phase-03-product-dossier-contracts.stderr.log",
+        "?? evidence/phase-04-archive-index-bounded-final.log",
+        "?? evidence/phase-04-archive-index-bounded-final.stderr.log",
+        "?? evidence/phase-04-archive-index-bounded.log",
+        "?? evidence/phase-04-archive-index-bounded.stderr.log",
+        "?? evidence/phase-04-archive-index-focused-final.log",
+        "?? evidence/phase-04-archive-index-focused-final.stderr.log",
+        "?? evidence/phase-04-archive-index-focused.log",
+        "?? evidence/phase-04-archive-index-focused.stderr.log",
+        "?? evidence/phase-04-delegation-focused.log",
+        "?? evidence/phase-04-delegation-focused.stderr.log",
+        "?? evidence/phase-04-delegation-red.log",
+        "?? evidence/phase-04-delegation-red.stderr.log",
+        "?? evidence/phase-04-inline-tool-focused.log",
+        "?? evidence/phase-04-inline-tool-focused.stderr.log",
+        "?? evidence/phase-04-manual-compact-37.log",
+        "?? evidence/phase-04-manual-compact-37.stderr.log",
+        "?? evidence/phase-04-manual-compact-affected.log",
+        "?? evidence/phase-04-manual-compact-affected.stderr.log",
+        "?? evidence/phase-04-manual-compact-focused-before.log",
+        "?? evidence/phase-04-manual-compact-focused-before.stderr.log",
+        "?? evidence/phase-04-manual-compact-focused-final.log",
+        "?? evidence/phase-04-manual-compact-focused-final.stderr.log",
+        "?? evidence/phase-04-manual-compact-focused.log",
+        "?? evidence/phase-04-manual-compact-focused.stderr.log",
+        "?? evidence/phase-04-manual-compact-green-attempt1.log",
+        "?? evidence/phase-04-manual-compact-green-attempt1.stderr.log",
+        "?? evidence/phase-04-manual-compact-named-route-red.log",
+        "?? evidence/phase-04-manual-compact-named-route-red.stderr.log",
+        "?? evidence/phase-04-manual-compact-red.log",
+        "?? evidence/phase-04-manual-compact-red.stderr.log",
+        "?? evidence/phase-07-tps-affected.log",
+        "?? evidence/phase-07-tps-affected.stderr.log",
+        "?? evidence/phase-07-tps-projection-green.log",
+        "?? evidence/phase-07-tps-projection-green.stderr.log",
+        "?? evidence/phase-07-tps-projection-red.log",
+        "?? evidence/phase-07-tps-projection-red.stderr.log",
+        "?? evidence/phase-09-adaptive-preflight-contracts.log",
+        "?? evidence/phase-09-adaptive-preflight-contracts.stderr.log",
+        "?? evidence/phase-09-wake-listener-mic-precoverage-egress.json",
+        "?? evidence/phase-09-wake-listener-mic-precoverage.json",
+        "?? evidence/phase-09-wake-listener-wake-egress-v4.json",
+        "?? evidence/phase-10-installed-dossier-verify-20261214-d95.log",
+        "?? evidence/phase-10-installed-dossier-verify-20261214-d95.stderr.log",
+        "?? evidence/phase-10-installed-dossier-verify-20261214.log",
+        "?? evidence/phase-10-installed-dossier-verify-20261214.stderr.log",
+        "?? evidence/phase-10-operator-install-manifest.json",
+        "?? scripts/d109-build-resume-checkpoint.mjs",
+        "?? scripts/phase10-operator-manifest.mjs",
+        "?? scripts/phase10-operator-manifest.test.mjs"
+      ]
+    },
+    "product": {
+      "path": "E:/pc-manager",
+      "head": "9e421978aac5173b411c0a5a782b309c725e50a7",
+      "status": [
+        "?? artifacts/d108-hauhaucs-cpu0-corrected-series.json",
+        "?? artifacts/d108-hauhaucs-cpu0-series.json",
+        "?? artifacts/d108-hauhaucs-hybrid10-series.json",
+        "?? artifacts/d108-hauhaucs-hybrid16-series.json",
+        "?? artifacts/d108-probe-model-placements-device-override.mjs",
+        "?? artifacts/d109-e4b-role-baseline-series.json",
+        "?? artifacts/d109-probe-model-placements-full-log.mjs",
+        "?? artifacts/placement-e4b-resident-role-8192-2026-12-15T11-36-20-156Z/",
+        "?? artifacts/placement-e4b-resident-role-8192-2026-12-15T12-25-30-117Z/",
+        "?? artifacts/placement-hauhaucs-cpu-0-2026-12-15T09-19-55-803Z/",
+        "?? artifacts/placement-hauhaucs-cpu-0-corrected-2026-12-15T09-35-55-253Z/",
+        "?? artifacts/placement-hauhaucs-hybrid-10-2026-12-15T09-46-15-852Z/",
+        "?? artifacts/placement-hauhaucs-hybrid-16-2026-12-15T08-03-51-566Z/",
+        "?? artifacts/placement-series-2026-12-15T08-03-51-029Z.json",
+        "?? artifacts/placement-series-2026-12-15T09-19-53-478Z.json",
+        "?? artifacts/placement-series-2026-12-15T09-35-52-710Z.json",
+        "?? artifacts/placement-series-2026-12-15T09-46-15-653Z.json",
+        "?? artifacts/placement-series-2026-12-15T11-36-19-428Z.json",
+        "?? artifacts/placement-series-2026-12-15T12-25-28-532Z.json"
+      ]
+    },
+    "isolated_engine": {
+      "path": "E:/covert-engine-gpu-placement",
+      "head": "b436a8e1356b54e897cb677720164b10bc9490b3",
+      "status": []
+    },
+    "original_engine": {
+      "path": "E:/covert-engine",
+      "head": "59b3f76b75d9849e9edd706ca092255375df4712",
+      "status": [
+        "M AGENT_NOTES.md",
+        " M crates/covert-daemon/src/api.rs",
+        " M crates/covert-daemon/src/http.rs",
+        " M crates/covert-daemon/src/main.rs",
+        " M crates/covert-daemon/src/state.rs",
+        " M crates/covert-daemon/tests/s1_daemon.rs",
+        " M crates/covert-dossier/src/builder.rs",
+        " M crates/covert-dossier/src/host.rs",
+        " M crates/covert-dossier/src/ids.rs",
+        " M crates/covert-dossier/src/ledger.rs",
+        " M crates/covert-engine/src/lib.rs",
+        " D out/bench_p10/canon26_helix.json",
+        "?? crates/covert-daemon/tests/s3_chat.rs",
+        "?? crates/covert-dossier/tests/d4_identity.rs",
+        "?? crates/covert-dossier/tests/d5_missing_measurements.rs",
+        "?? crates/covert-engine/src/statestore.rs",
+        "?? docs/COMPANION_APP_BRIEF.md"
+      ]
+    },
+    "research": {
+      "path": "C:/Users/Grey_/OneDrive/Documents/MiniMax/Cipher program weights/CipherProgrammedIntelligence",
+      "head": "19a12f3c88d49b8953f3f159e659faced5feb37f",
+      "status": [],
+      "remotes": []
+    }
+  },
+  "resources": {
+    "free_ram_bytes": 7604740096,
+    "gpu_query": "582.28, 5509, 6144, 8",
+    "active_leases_observed": [],
+    "processes": {
+      "engines": [],
+      "listeners": [],
+      "godot_count": 0
+    }
+  },
+  "evidence": {
+    "d109_success": {
+      "path": "E:/pc-manager/artifacts/placement-series-2026-12-15T12-25-28-532Z.json",
+      "bytes": 33629,
+      "sha256": "8b720ded009d334da8396687127aded3b94fa64717a2fcb4b7f55ddb3bc3e490"
+    },
+    "d109_failure": {
+      "path": "E:/pc-manager/artifacts/placement-series-2026-12-15T11-36-19-428Z.json",
+      "bytes": 20535,
+      "sha256": "7f12fa826a2bf841c160a6994a53fa8692a75f156597e67bfc1564646c328594"
+    },
+    "d109_replies": {
+      "path": "E:/pc-manager/artifacts/placement-e4b-resident-role-8192-2026-12-15T12-25-30-117Z/report.json",
+      "bytes": 32210,
+      "sha256": "d0436a495bfee23776157f992c1bd1628b7a4dea348e5881d1540bdedc6ad625"
+    },
+    "d109_engine_log": {
+      "path": "E:/pc-manager/artifacts/placement-e4b-resident-role-8192-2026-12-15T12-25-30-117Z/engine-raw.log",
+      "bytes": 290793,
+      "sha256": "2ec6852cd7b2d8388580e0adc776426a9d1ff610b484ef938ad55e5f23e07c13"
+    },
+    "d109_spec": {
+      "path": "E:/pc-manager/artifacts/d109-e4b-role-baseline-series.json",
+      "bytes": 1789,
+      "sha256": "9957fa387ef4a3b500390051654dcf2b51c50d51a3afc6a593ff0939dda9fcae"
+    },
+    "d109_probe": {
+      "path": "E:/pc-manager/artifacts/d109-probe-model-placements-full-log.mjs",
+      "bytes": 18846,
+      "sha256": "be49e390770d9692790e01a50ea7ab778facc32de7db75da90106137678a7d14"
+    },
+    "d108_record": {
+      "path": "E:/cipher-platform/evidence/phase-03-d108-gpu-placement.md",
+      "bytes": 8361,
+      "sha256": "4e8fe6f34cdcb691d3f537df5cab0fb47e04ac43cbea1b2f7b6f4ac1c5583e44"
+    },
+    "d108_baseline": {
+      "path": "E:/cipher-platform/evidence/d108-hauhaucs-baseline.json",
+      "bytes": 4163,
+      "sha256": "6d82c1ec64cb794ceed221ff89b37d1479b0f9c33b08f0e0dccfaf31978765e3"
+    }
+  },
+  "preexisting_wip_untouched": [
+    "scripts/phase10-acceptance-run.mjs",
+    "scripts/phase10-installed-product.mjs",
+    "scripts/phase10-installed-product.test.mjs",
+    "scripts/phase10-operator-manifest.mjs",
+    "scripts/phase10-operator-manifest.test.mjs",
+    "evidence/phase-10-operator-install-manifest.json",
+    "All pre-existing raw generated logs and untracked evidence not named in this checkpoint commit"
+  ],
+  "research_review": {
+    "mode": "READ_ONLY",
+    "useful_results": [
+      "CERT-1 certifies one known-exact construction on 2,400 points but its cost axis fails 62.505x / 32.866x against the reference program",
+      "CAP-1 answered held-out pairs exactly but plain code tied it, so its capability claim was rejected architecturally",
+      "The capability frontier bounds representation and control as PROVEN only within their domains; analytical acquisition, persistent memory and calibration remain PARTIAL",
+      "Open-domain language and engineering judgement remain unproven; no borrowed weights or gradient path is permitted"
+    ],
+    "current_repository_state_preserved_not_modified": {
+      "path": "C:/Users/Grey_/OneDrive/Documents/MiniMax/Cipher program weights/CipherProgrammedIntelligence",
+      "head": "19a12f3c88d49b8953f3f159e659faced5feb37f",
+      "status": [],
+      "remotes": []
+    }
+  },
+  "architecture_verdict": {
+    "decision": "NO_ARCHITECTURE_CHANGE_AUTHORIZED",
+    "rationale": "Bounded constructed circuits and first-party certificate/control methods are demonstrated. Open-ended language and Developer’s Way judgement are not. DeepSeek WSP must begin as a separate owner-directed, frozen-baseline experiment, not as momentum from D109.",
+    "sparsity": "Use sparsity for attribution and verifiability, not assumed speed on the GTX 1060 (compute capability 6.1).",
+    "attribution": "A weight edit must beat its unedited, prompt-only, mechanical/scrambled-direction and plain-harness controls on held-out evidence without coding-regression or universal refusal."
+  },
+  "literature_basis": [
+    {
+      "source": "https://rikiyat.github.io/blog/weight-space-programming/",
+      "use": "Motivates bounded analytic edits; not proof of open-ended language or Developer’s Way judgement."
+    },
+    {
+      "source": "https://github.com/openwsp/openwsp",
+      "use": "Independent replication cautions that finishing/decoding and mechanical controls can erase an apparent capability gain."
+    },
+    {
+      "source": "C:/Users/Grey_/OneDrive/Documents/MiniMax/Cipher program weights/CipherProgrammedIntelligence/pcore/CERT1_CERTIFICATE_INSTRUMENT_RECORD_20261206.md",
+      "use": "First-party certificate and cost-axis evidence."
+    },
+    {
+      "source": "C:/Users/Grey_/OneDrive/Documents/MiniMax/Cipher program weights/CipherProgrammedIntelligence/pcore/CAP1_CAPABILITY_ARM_RECORD_20261206.md",
+      "use": "Plain-code tie rejects a false capability claim."
+    }
+  ],
+  "skill_procedure": "This generator and checkpoint preserve the procedure. No global skill was added because the owner requires explicit approval before expanding the live skill catalog.",
+  "next_actions": [
+    "Return to this checkpoint and read E:/cipher-platform/AGENT_NOTES.md and decisions/DECISION_LOG.md first.",
+    "Classify and preserve D109 as a measured E4B baseline with the failed control and AGENT cap; do not call it role qualification.",
+    "Only in a separate owner-directed DeepSeek WSP lane: freeze the exact artifact, preregister uncertainty/correction/coding-retention batteries and controls before any analytic edit.",
+    "Never edit the original model in place, never use gradients, and leave weights unchanged if validation does not earn an edit."
+  ]
+}
