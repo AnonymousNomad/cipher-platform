@@ -62,6 +62,10 @@ GLM/MiniMax/sensory research passed independent re-review after correcting the L
 
 D108 committed the isolated device-selection revision at b436a8e1356b54e897cb677720164b10bc9490b3 and ran the owned r7 Gemma4 path without downloading. Hybrid-10 reached READY with the exact D103 identity and answered four predeclared prompts; the deterministic static classifier passed 4/4, with AGENT explicitly capped at 220 tokens and zero executable repair verification. Load was 83,506 ms, warm-up 104,301 ms, and decode was 2.16–2.43 tok/s. Free RAM fell to 971,218,944 B, so this is a measurement, not an operationally accepted resident placement. The corrected CPU ngl=0 path refused admission at 8,287,351,424 B required versus 7,339,433,984 B free; an earlier device=cpu/ngl=16 control was invalid and preserved separately. All MODEL leases are released. See phase-03-d108-gpu-placement.md and d108-hauhaucs-baseline.json.
 
+## D109 measured E4B role baseline — no promotion
+
+D109 is classified as MEASURED_BASELINE_NOT_ROLE_QUALIFIED. Exact E4B identity and the accepted r7 placement reached READY at ctx 8192, answered all four role prompts and passed the four static checks. AGENT reached its 384-token cap before complete verification, executable repair verification remains zero, and no owner-accepted dossier revision was produced. The earlier identical configuration failed before READY with 0xC0000409 / GGML_ASSERT(ctx->mem_buffer != NULL); its root cause is NOT ESTABLISHED and is not generalized into a model defect. See evidence/phase-03-d109-e4b-role-baseline.md and evidence/d109-e4b-baseline.json; the classifier passes 45 reproduction checks.
+
 ## Proposed, not owner-approved in that record
 
 These remain candidates, not silently promoted choices:

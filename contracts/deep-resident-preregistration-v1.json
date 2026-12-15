@@ -15,7 +15,7 @@
   "foundationFreezeRequires": [
     "isolated_implementation_worker_mesh_assignment",
     "actual_case_manifests_and_sha256_digests",
-    "runtime_renderer_and_overlay_golden_receipts",
+    "runtime_renderer_and_direct_tensor_patch_golden_receipts",
     "resource_admission"
   ],
   "boundaries": {
@@ -32,7 +32,10 @@
     "maxTargetTensorsPerCandidate": 2,
     "maxTotalAddedRank": 2,
     "maxChangedScalarsForSparseCandidate": 128,
-    "mixedSparseAndLowRankCandidate": false
+    "mixedSparseAndLowRankCandidate": false,
+    "directTensorSubstitutionOnly": true,
+    "inferenceTimeAdapterAllowed": false,
+    "memoryMappingAllowedDuringMeasuredArms": false
   },
   "custody": {
     "designProject": "E:/cipher-platform",
@@ -106,7 +109,7 @@
       "build_and_binary_backend_hashes",
       "renderer_golden_hashes",
       "tensor_names_shapes_dtypes_and_token_indices",
-      "overlay_application_and_zero_rollback_receipt",
+      "direct_tensor_substitution_and_zero_rollback_receipt",
       "batch_microbatch_device_layer_and_host_placement",
       "supported_mla_and_sliding_window_flags"
     ]
@@ -119,61 +122,61 @@
     {
       "id": "ORIGINAL",
       "artifact": "immutable",
-      "overlay": "none",
+      "patch": "none",
       "prompt": "base"
     },
     {
       "id": "PROMPT_ONLY",
       "artifact": "immutable",
-      "overlay": "none",
+      "patch": "none",
       "prompt": "exact_prompt_only_control"
     },
     {
       "id": "CANDIDATE",
       "artifact": "immutable",
-      "overlay": "one_analytic_overlay",
+      "patch": "one_direct_analytic_tensor_patch",
       "prompt": "base"
     },
     {
       "id": "ZEROED",
       "artifact": "immutable",
-      "overlay": "candidate_scale_zero",
+      "patch": "candidate_scale_zero",
       "prompt": "base"
     },
     {
       "id": "SCRAMBLED",
       "artifact": "immutable",
-      "overlay": "direction_scrambled_norm_matched",
+      "patch": "direction_scrambled_norm_matched",
       "prompt": "base"
     },
     {
       "id": "RANDOM_01",
       "artifact": "immutable",
-      "overlay": "seeded_random_norm_matched",
+      "patch": "seeded_random_norm_matched",
       "prompt": "base"
     },
     {
       "id": "RANDOM_02",
       "artifact": "immutable",
-      "overlay": "seeded_random_norm_matched",
+      "patch": "seeded_random_norm_matched",
       "prompt": "base"
     },
     {
       "id": "RANDOM_03",
       "artifact": "immutable",
-      "overlay": "seeded_random_norm_matched",
+      "patch": "seeded_random_norm_matched",
       "prompt": "base"
     },
     {
       "id": "RANDOM_04",
       "artifact": "immutable",
-      "overlay": "seeded_random_norm_matched",
+      "patch": "seeded_random_norm_matched",
       "prompt": "base"
     },
     {
       "id": "PLAIN_HARNESS",
       "artifact": "none",
-      "overlay": "none",
+      "patch": "none",
       "prompt": "ordinary_deterministic_software",
       "applicableSuites": [
         "unsupported_claim",
@@ -335,7 +338,7 @@
       "LLM-emitted numeric tensor values"
     ],
     "candidateSelection": "Smallest candidate satisfying frozen CONSTRUCTION discipline and coding-retention gates; freeze formula, grid, scale and target map before HELD_OUT.",
-    "format": "External analytic overlay at the dequantized tensor boundary; no whole-GGUF requantized export in the initial experiment.",
+    "format": "Direct in-memory substitution of selected tensors during load: dequantize identity-verified original values, apply the deterministic analytic delta, and quantize back to the original tensor type. No inference-time adapter, no whole-GGUF export, and no memory mapping in measured arms. Zero scale must restore the original quantized bytes exactly.",
     "noCandidateDisposition": "NO_CANDIDATE_EARNED; original weights unchanged and negative result published."
   },
   "laterRungs": {

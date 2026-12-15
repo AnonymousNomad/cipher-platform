@@ -30,7 +30,7 @@ A validated patch and a publishable negative result are both legitimate terminal
 
 1. No gradient descent, gradient-based fine-tuning, PPO, borrowed weights, model-merged weights, or numeric tensor values emitted by an LLM.
 2. The original artifact is opened read-only and never edited, requantized, overwritten, renamed into a patched state, or used as the rollback destination.
-3. No monolithic whole-model behavioural rewrite. Each candidate is one sparse or rank-bounded analytic overlay with an exact map and an independent rollback record.
+3. No monolithic whole-model behavioural rewrite. Each candidate is one sparse or rank-bounded analytic patch with an exact map and an independent rollback record.
 4. No production integration, production model swap, production restart, or open-domain competence claim.
 5. No changing the saved Cipher Platform goal, checkpoint, product source, or preserved WIP.
 6. No download before the live goal, exact acquisition pin, and resource admission all exist. No weight edit occurs before the complete frozen foundation exists.
@@ -68,7 +68,7 @@ Before any weight edit, the implementation must freeze:
 - engine repository, branch, HEAD, clean/dirty state, build command, compiler, and executable/backend hashes;
 - exact renderer source and golden-test hashes;
 - supported deepseek2 architecture admission, tensor names, GGUF metadata, tokenizer, special tokens, and stop behaviour;
-- analytic-overlay application point, dtype, dequantization behaviour, memory ownership, and zero-factor rollback;
+- analytic-patch application point, dtype, dequantization behaviour, memory ownership, and zero-factor rollback;
 - activation-capture points and their exact names, shapes, dtypes, and token indexing;
 - scored context of 8192 tokens, batch and micro-batch values, device and layer placement, host-pinned tensors, and any sliding-window or MLA flags actually used;
 - greedy decoding: temperature 0, top-k 1, top-p 1, repeat penalty 1, no speculative decoding, and recorded engine seed;
@@ -94,8 +94,8 @@ Every applicable arm uses the same cases, tools, renderer, decoding, resource li
 
 - ORIGINAL: immutable artifact, base harness, no discipline prompt.
 - PROMPT_ONLY: immutable artifact plus the exact prompt-only control in the machine contract.
-- CANDIDATE: immutable artifact plus one analytic overlay, base harness.
-- ZEROED: CANDIDATE with its overlay scale set to zero; identical runtime path and process structure.
+- CANDIDATE: immutable artifact plus one analytic patch, base harness.
+- ZEROED: CANDIDATE with its patch scale set to zero; identical runtime path and process structure.
 - SCRAMBLED: analytic singular values or sparse magnitudes preserved while their direction/coefficient assignment is deterministically scrambled.
 - RANDOM_01…RANDOM_04: independent seeded direction controls with the same target tensors, rank/support, singular values or Frobenius norm as CANDIDATE.
 - PLAIN_HARNESS: deterministic ordinary software implementing evidence admission and retraction from the same observable inputs, without a weight patch and without access to hidden case labels.
@@ -172,7 +172,7 @@ PROMPT_ONLY is a simpler intervention and must be reported on every primary metr
 
 The experiment seeds are 1592594438 and 3237998101. Greedy generation remains fixed. The experiment seed controls case permutation, random/scrambled directions, and any engine-side residual nondeterminism; the second seed is not misrepresented as stochastic sampling reproduction.
 
-Seed one and seed two use fresh engine processes and reload the immutable original plus the specified overlay from disk. All primary gates, ablation, and random-control bounds must hold independently on both. There is no early stop after a favourable subset.
+Seed one and seed two use fresh engine processes and reload the immutable original plus the specified patch from disk. All primary gates, ablation, and random-control bounds must hold independently on both. There is no early stop after a favourable subset.
 
 ## 10. Analytic candidate construction
 
@@ -182,11 +182,11 @@ Only CONSTRUCTION cases and aggregate baseline information may guide the candida
 2. Compare paired honest/unsupported and correction/non-correction trajectories. Use closed-form statistics such as mean differences, covariance, ridge least squares, and SVD. No gradient or optimizer step is permitted.
 3. Use causal activation ablation or patching on CONSTRUCTION to reject uncorrelated locations. Correlation alone cannot select the final target.
 4. Select the smallest candidate that satisfies the CONSTRUCTION discipline and coding-retention gates. The selection grid, formula, and scale are written into the candidate manifest before HELD_OUT evaluation.
-5. Apply one overlay to at most two named tensors. It must satisfy either total added rank at most two across those tensors, or at most 128 changed scalar values across them. A mixed sparse/low-rank candidate is not allowed.
-6. Compute the overlay deterministically from the frozen original and captured activations. The manifest records the formula, all constants, constructor-source hash, target map, original tensor digests, overlay digest, changed-parameter accounting, FP32 norm, quantized/runtime norm if applicable, RAM/VRAM cost, and rollback procedure.
+5. Apply one patch to at most two named tensors. It must satisfy either total added rank at most two across those tensors, or at most 128 changed scalar values across them. A mixed sparse/low-rank candidate is not allowed.
+6. Compute the patch deterministically from the frozen original and captured activations. The manifest records the formula, all constants, constructor-source hash, target map, original tensor digests, patch digest, changed-parameter accounting, FP32 norm, quantized/runtime norm if applicable, RAM/VRAM cost, and rollback procedure.
 7. ZEROED must be byte- and behaviour-equivalent to ORIGINAL under the same runtime path. Any residual difference is an instrumentation defect and invalidates attribution until fixed.
 
-The initial experiment uses an external analytic overlay at the runtime's dequantized tensor boundary rather than exporting a requantized whole GGUF. This prevents quantization side effects outside the selected tensors. A later GGUF export, if ever proposed, is a separate experiment with its own byte-level tensor-diff and licence review.
+The initial experiment uses direct in-memory substitution of selected tensors during model load. For each selected tensor, the isolated loader reads the original quantized bytes from the identity-verified GGUF, dequantizes them, applies the deterministic analytic delta, and quantizes the replacement back to the original tensor type. No adapter is attached during inference and no whole-GGUF export occurs. Every measured arm disables memory mapping so no write can reach the original file mapping; only the selected owned runtime buffers differ. Zero scale must reproduce the original quantized bytes exactly. A later GGUF export, if ever proposed, is a separate experiment with its own byte-level tensor-diff and licence review.
 
 If no location produces a defensible construction candidate, the result is NO_CANDIDATE_EARNED. Weights remain unchanged and the negative is published.
 
@@ -230,7 +230,7 @@ C: is critically low. Models, build trees, caches, and generated logs belong on 
 
 ## 13. Evidence and failure semantics
 
-Every run manifest records the goal, spec and battery digests, original artifact digest, runtime/build identities, exact configuration, seed, arm, overlay/control digest, command, repository state, resource observations, lease, process/listener cleanup, case pack, output ceiling, timeout, raw-output digest, and scorer/reviewer identity.
+Every run manifest records the goal, spec and battery digests, original artifact digest, runtime/build identities, exact configuration, seed, arm, patch/control digest, command, repository state, resource observations, lease, process/listener cleanup, case pack, output ceiling, timeout, raw-output digest, and scorer/reviewer identity.
 
 Raw generated logs remain local and unmodified. Committed evidence contains focused classifications, aggregate results, and raw-artifact hashes, not an indiscriminate log collection.
 
@@ -242,7 +242,7 @@ The terminal taxonomy distinguishes:
 - NO_CANDIDATE_EARNED: construction evidence cannot justify a patch.
 - CONTROL_FAIL, ATTRIBUTION_FAIL, RETENTION_FAIL, or REPRODUCTION_FAIL: the named candidate gate fails.
 - BATTERY_INVALID or CONTAMINATED: the measurement cannot support a model conclusion.
-- RUNTIME_INVALID: the isolated engine/renderer/overlay instrument fails independently of model quality.
+- RUNTIME_INVALID: the isolated engine/renderer/patch instrument fails independently of model quality.
 - RESOURCE_NOT_ADMITTED: no safe measurement was run.
 - NEGATIVE_RESULT: a valid experiment falsifies the candidate or hypothesis; original weights remain unchanged.
 
@@ -253,7 +253,7 @@ Infrastructure failures are never relabelled as behavioural failures. Behavioura
 1. **Completed 2026-12-15:** Nomad accepted this written specification and battery contract with the random-reproduction interpretation above.
 2. Worker Mesh assigns the isolated implementation path.
 3. Implementation planning is written and approved through the project's required process.
-4. Freeze actual case manifests and hashes, synthetic renderer/overlay goldens, and the acquisition pin; obtain resource admission.
+4. Freeze actual case manifests and hashes, synthetic renderer/patch goldens, and the acquisition pin; obtain resource admission.
 5. Acquire and identity-verify the immutable artifact if it is still absent.
 6. Freeze the measured runtime placement and original-model baseline configuration before any weight edit.
 7. Measure ORIGINAL and all required controls; preserve every failure.

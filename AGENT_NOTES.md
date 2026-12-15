@@ -40,9 +40,9 @@ composer modes, never tabs. The Parrot-style terminal aesthetic covers the whole
   detector, so a wake word has never been detected from a live microphone.
 
 ## The active lane
-**DEEP RESIDENT — live goal tg_tg6ew1p33vmxeph0k1, confirmed active 2026-12-15.** Starting from an immutable DeepSeek-Coder-V2-Lite Q3_K_M artifact, construct an everyday engineering resident through staged, reversible, non-gradient analytic weight-space patches. COUNTERWEIGHT is the first circuit; later Developer’s Way, repository-repair, Godot and integration rungs must earn admission independently. The current deliverable is the frozen specification and preregistered batteries, followed by owner review before an implementation plan. No model download, runtime build, activation capture or weight edit has begun.
+**The original whole-platform goal — restored by Nomad on 2026-12-15.** Build Cipher Platform on the working implementation in E:/pc-manager under CIPHER_MASTER_GOAL_20261208.md and the phase exit gates. DEEP RESIDENT is abandoned by owner decision; its design records are preserved but no implementation, acquisition or weight edit is active. The separate Cipher program weights repository and session remain read-only and are never steered.
 
-The previous whole-platform goal is saved for later, not completed. Its return point remains commit 92f52bc5b30853c99ea5d4ef34d5094910275adf and evidence/DEEPSEEK_WSP_ENTRY_CHECKPOINT_20261215.md. D109 formal classification and all other saved platform work belong to that suspended goal and are not silently completed or discarded. The separate Cipher program weights repository and session remain read-only and are never steered from this lane.
+D109 is now classified as a measured E4B baseline, NOT_ROLE_QUALIFIED, by evidence/d109-e4b-baseline.json and evidence/phase-03-d109-e4b-role-baseline.md. Product HEAD is 9e421978aac5173b411c0a5a782b309c725e50a7 on feature/plum-circuit-r5-hands; only untracked D108/D109 measurement artifacts are present. The next implementation lane is unfinished Harness Sync work: executable qualification/role batteries, placement-aware evidence and longitudinal scoring. Do not repeat completed D108/D109 measurements or promote unmeasured models.
 
 The model-lineup lane that was active on 2026-12-07 produced `research/LINEUP_2026-12-07.md`
 (first lineup, partly approved) and `research/SESSION_RECORD_2026-12-07.md`. That session ended
@@ -932,5 +932,37 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 **Details:** Worker Mesh again returned ALLOWED / ACTIVE_ASSIGNMENT_MATCH for planning writes. Repository HEAD before the approval record is 44d0e000acb3980da46d61c5f9b5eff225ae73e1. Actual case manifests, implementation custody, runtime receipts and resource admission remain open. The future implementation path remains DENIED / NOT_FOUND and uncreated.
 **Files:** AGENT_NOTES.md; decisions/DECISION_LOG.md; research/DEEP_RESIDENT_SPECIFICATION_20261215.md; contracts/deep-resident-preregistration-v1.json.
 **Next:** Commit the focused owner-approval record and write the implementation plan under the writing-plans process.
+---
+
+
+---
+## [2026-12-15 17:27] Actor: human
+**Type:** decision
+**Status:** done
+**Summary:** Nomad rejected the upstream adapter approach and required direct analytic tensor construction.
+**Details:** The inspected upstream low-rank adapter path was discarded before any plan file, adapter, runtime or weight edit existed. DEEP RESIDENT will instead dequantize selected original tensor values, apply a deterministic closed-form delta, and quantize the replacements into owned runtime buffers. No adapter is attached during inference. Every measured arm disables memory mapping; zero scale must reproduce the original quantized tensor bytes and the original GGUF digest remains pinned.
+**Files:** decisions/DECISION_LOG.md — D111; research/DEEP_RESIDENT_SPECIFICATION_20261215.md and contracts/deep-resident-preregistration-v1.json — implementation mechanism clarified.
+**Next:** Write the foundation/baseline implementation plan around direct tensor substitution, then obtain execution approval and isolated Worker Mesh custody before building.
+---
+
+
+---
+## [2026-12-15 17:57] Actor: human
+**Type:** decision
+**Status:** done
+**Summary:** Nomad abandoned the DEEP RESIDENT detour and restored the original whole Cipher Platform goal.
+**Details:** Return to CIPHER_MASTER_GOAL_20261208.md and E:/pc-manager, preserving completed work and current artifacts. DEEP RESIDENT design records and D111 remain history only; no implementation, model acquisition or weight edit is active. D109 classification is the immediate recovery action before the unfinished Harness Sync implementation.
+**Files:** decisions/DECISION_LOG.md — D112; AGENT_NOTES.md — restored active lane.
+**Next:** Classify D109, then continue the original phase work without repeating completed measurements.
+---
+
+---
+## [2026-12-15 17:57] Actor: minimax
+**Type:** checkpoint
+**Status:** verified
+**Summary:** D109 is classified as a measured E4B baseline, not role qualification, with all raw identities reproduced.
+**Details:** All six raw D109 artifacts match the checkpoint bytes and SHA-256 values. Wrote scripts/d109-classify-e4b-baseline.mjs, which validates both series reports, exact model identity, four role outcomes, reply hashes, the AGENT 384-token cap, the failed 0xC0000409 control and cleanup. Generation passed 43 checks; a second byte-exact reproduction passed 45 checks. D109 remains NOT_ROLE_QUALIFIED because AGENT capped, executable repair verification is zero and no owner-accepted measured dossier revision was produced. The initial failure remains NOT ESTABLISHED and is not a model-quality conclusion. No production restart, model swap, download, runtime execution or weight edit occurred.
+**Files:** evidence/d109-e4b-baseline.json — deterministic classification; evidence/phase-03-d109-e4b-role-baseline.md — human record; scripts/d109-classify-e4b-baseline.mjs — reproducer; evidence/model-qualification-inventory-20261214.md — linked baseline; decisions/DECISION_LOG.md — D112.
+**Next:** Commit this focused classification and goal-restoration record, then select the smallest unfinished Harness Sync implementation deliverable from the actual phase contracts.
 ---
 

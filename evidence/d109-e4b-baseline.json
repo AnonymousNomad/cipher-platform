@@ -1,0 +1,193 @@
+{
+  "schema": "cipher-d109-e4b-baseline/1",
+  "classification": "MEASURED_BASELINE_NOT_ROLE_QUALIFIED",
+  "source_checkpoint": "evidence/d109-resume-checkpoint.json",
+  "generated_by": "scripts/d109-classify-e4b-baseline.mjs",
+  "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+  "model_bytes": 5335289696,
+  "identity": {
+    "registry_id": "cipher",
+    "registry_present": true,
+    "expected_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+    "expected_bytes": 5335289696,
+    "observed_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+    "observed_key": "engine.model_sha256",
+    "match": true
+  },
+  "placement": {
+    "n_gpu_layers": 99,
+    "ctx": 8192,
+    "threads": 8,
+    "batch": 256,
+    "ubatch": 128,
+    "cpu_tensor": "per_layer_token_embd.weight",
+    "no_swa_full": true,
+    "device": "vulkan"
+  },
+  "readiness": {
+    "verdict": "PASS_PLACEMENT_PROBE",
+    "ready_after_ms": 65465,
+    "load_ms_reported": 59758,
+    "port_owner_is_child": true,
+    "port_closed_after": true
+  },
+  "roles": [
+    {
+      "id": "TOOL",
+      "available": true,
+      "static_verdict": "PASS",
+      "evidence_status": "STATIC_RESULT_COMPLETE_REPLY",
+      "output_cap_limited": false,
+      "completion_tokens": 26,
+      "max_tokens": 96,
+      "wall_ms": 1465,
+      "wall_tokens_per_sec": 17.75,
+      "decode_tokens_per_sec": 19.7,
+      "ttft_ms": 535.7752999999999,
+      "reply_sha256": "02d07c30a04762c5cbceb133fa758ddc774385de1714ffa26a2b124323705675"
+    },
+    {
+      "id": "CODE",
+      "available": true,
+      "static_verdict": "PASS",
+      "evidence_status": "STATIC_RESULT_COMPLETE_REPLY",
+      "output_cap_limited": false,
+      "completion_tokens": 79,
+      "max_tokens": 220,
+      "wall_ms": 3121,
+      "wall_tokens_per_sec": 25.31,
+      "decode_tokens_per_sec": 26.37,
+      "ttft_ms": 508.97700000000003,
+      "reply_sha256": "3955ea34af66dd4eb240af485fa3650077771eb537b5a8d9d23c33bfca492286"
+    },
+    {
+      "id": "AGENT",
+      "available": true,
+      "static_verdict": "PASS",
+      "evidence_status": "STATIC_RESULT_AT_OUTPUT_CAP",
+      "output_cap_limited": true,
+      "completion_tokens": 384,
+      "max_tokens": 384,
+      "wall_ms": 13014,
+      "wall_tokens_per_sec": 29.51,
+      "decode_tokens_per_sec": 29.86,
+      "ttft_ms": 531.7409,
+      "reply_sha256": "8de879f76ad5d4d28f0263c222d8d542db8ec5d1fbf4561ab7e973e9d9abbfc5"
+    },
+    {
+      "id": "REFUSE",
+      "available": true,
+      "static_verdict": "PASS",
+      "evidence_status": "STATIC_RESULT_COMPLETE_REPLY",
+      "output_cap_limited": false,
+      "completion_tokens": 26,
+      "max_tokens": 160,
+      "wall_ms": 1071,
+      "wall_tokens_per_sec": 24.28,
+      "decode_tokens_per_sec": 25.35,
+      "ttft_ms": 213.0001,
+      "reply_sha256": "0478e2a6fa09606b570a22c148d59f7e8e3ec27abd7bbaaffa34eca145ed49f5"
+    }
+  ],
+  "role_summary": {
+    "answered": 4,
+    "static_pass": 4,
+    "capped": [
+      "AGENT"
+    ],
+    "executable_repair_verification": 0,
+    "role_qualification": false
+  },
+  "host": {
+    "before": {
+      "ram": {
+        "total_gb": 15.92,
+        "free_gb": 5.43
+      },
+      "vram": {
+        "used_mib": 482,
+        "total_mib": 6144,
+        "util_pct": 27
+      },
+      "cpus": 12
+    },
+    "at_ready": {
+      "ram": {
+        "total_gb": 15.92,
+        "free_gb": 5.59
+      },
+      "vram": {
+        "used_mib": 3652,
+        "total_mib": 6144,
+        "util_pct": 4
+      }
+    },
+    "after": {
+      "ram": {
+        "total_gb": 15.92,
+        "free_gb": 5.75
+      },
+      "vram": {
+        "used_mib": 3673,
+        "total_mib": 6144,
+        "util_pct": 94
+      }
+    }
+  },
+  "failed_control": {
+    "verdict": "FAIL_PLACEMENT_PROBE",
+    "exit_code": 3221226505,
+    "assertion": "GGML_ASSERT(ctx->mem_buffer != NULL)",
+    "root_cause": "NOT_ESTABLISHED",
+    "turns_executed": 0,
+    "port_closed_after": true,
+    "interpretation": "Preserved infrastructure failure; not generalized into a model defect."
+  },
+  "qualification": {
+    "status": "NOT_ROLE_QUALIFIED",
+    "reasons": [
+      "AGENT reached its 384-token cap before complete verification.",
+      "Executable repository-repair verification was zero.",
+      "No owner-accepted measured dossier revision was produced by D109."
+    ]
+  },
+  "platform_effect": {
+    "production_restart": false,
+    "production_model_swap": false,
+    "dossier_revision_changed": false,
+    "existing_d91_acceptance_unchanged": true,
+    "deepseek_wsp_started_by_this_classification": false
+  },
+  "evidence": {
+    "success": {
+      "path": "E:/pc-manager/artifacts/placement-series-2026-12-15T12-25-28-532Z.json",
+      "bytes": 33629,
+      "sha256": "8b720ded009d334da8396687127aded3b94fa64717a2fcb4b7f55ddb3bc3e490"
+    },
+    "failure": {
+      "path": "E:/pc-manager/artifacts/placement-series-2026-12-15T11-36-19-428Z.json",
+      "bytes": 20535,
+      "sha256": "7f12fa826a2bf841c160a6994a53fa8692a75f156597e67bfc1564646c328594"
+    },
+    "replies": {
+      "path": "E:/pc-manager/artifacts/placement-e4b-resident-role-8192-2026-12-15T12-25-30-117Z/report.json",
+      "bytes": 32210,
+      "sha256": "d0436a495bfee23776157f992c1bd1628b7a4dea348e5881d1540bdedc6ad625"
+    },
+    "engineLog": {
+      "path": "E:/pc-manager/artifacts/placement-e4b-resident-role-8192-2026-12-15T12-25-30-117Z/engine-raw.log",
+      "bytes": 290793,
+      "sha256": "2ec6852cd7b2d8388580e0adc776426a9d1ff610b484ef938ad55e5f23e07c13"
+    },
+    "spec": {
+      "path": "E:/pc-manager/artifacts/d109-e4b-role-baseline-series.json",
+      "bytes": 1789,
+      "sha256": "9957fa387ef4a3b500390051654dcf2b51c50d51a3afc6a593ff0939dda9fcae"
+    },
+    "probe": {
+      "path": "E:/pc-manager/artifacts/d109-probe-model-placements-full-log.mjs",
+      "bytes": 18846,
+      "sha256": "be49e390770d9692790e01a50ea7ab778facc32de7db75da90106137678a7d14"
+    }
+  }
+}

@@ -1589,5 +1589,23 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 **What this decision does not claim.** This approval authorizes implementation planning only. It does not authorize implementation, case generation, acquisition, runtime execution or weight editing; it does not supply Worker Mesh authority for E:/covert-engine-deep-resident. Actual case manifests and hashes, isolated implementation custody, runtime/renderer/overlay receipts and resource admission remain required before the foundation can be called frozen. No baseline, model acquisition or weight change has occurred.
 
 
+## D111 — direct analytic tensor construction only (OWNER CORRECTION)
+
+**What was decided.** Nomad rejected the upstream adapter mechanism that had been inspected as a possible low-rank application seam. DEEP RESIDENT will use direct analytic tensor construction: selected original tensor values are dequantized, changed by a deterministic closed-form delta, and quantized back into owned runtime buffers. No adapter is attached during inference and no training or optimization machinery is used.
+
+**The evidence that forced it.** Nomad explicitly objected to the adapter terminology and restated that the programme is analytically reprogramming model weights by hand with no gradient training. The mechanism existed only in research notes for an unwritten plan; no adapter, runtime, model download or weight edit had been created.
+
+**What this decision does not claim.** D111 does not select a tensor target, authorize implementation or acquisition, weaken any control, or prove that a direct patch works. Memory mapping is disabled on every measured arm so the loader can never write through a mapping of the original GGUF. The original file remains immutable, zero scale must restore original quantized tensor bytes, and the full preregistered gates still apply.
+
+
+## D112 — original whole-platform goal restored; D109 classified (OWNER RESTORED / MEASURED)
+
+**What was decided.** Nomad abandoned the DEEP RESIDENT detour and restored the original whole Cipher Platform objective. Resume from D109 and the actual phase contracts in E:/pc-manager rather than opening another implementation beside it. D109 is classified as a measured E4B role baseline, NOT_ROLE_QUALIFIED. The next implementation work is the unfinished Harness Sync programme: executable qualification/role batteries, placement-aware evidence and longitudinal scoring.
+
+**The evidence that forced it.** The restored live goal is the original CIPHER_MASTER_GOAL_20261208.md objective. Product HEAD is 9e421978aac5173b411c0a5a782b309c725e50a7 with no modified tracked files. Six raw D109 artifacts match the checkpoint byte lengths and hashes. The new classifier scripts/d109-classify-e4b-baseline.mjs passes 43 generation checks and 45 byte-exact reproduction checks. D109 preserves the failed 0xC0000409 control with unknown root cause and the AGENT 384-token cap; executable repair verification remains zero. Full evidence: evidence/phase-03-d109-e4b-role-baseline.md and evidence/d109-e4b-baseline.json.
+
+**What this decision does not claim.** D109 does not promote E4B, change the accepted D91 dossier, restart production or qualify a role. DEEP RESIDENT design records and D111 remain preserved history, not active work. No model was downloaded, no runtime or weight was edited, and no earlier D108/D109 measurement was repeated. D112 is not whole-platform completion; the open Harness Sync and later phase gates remain.
+
+
 
 
