@@ -40,9 +40,9 @@ composer modes, never tabs. The Parrot-style terminal aesthetic covers the whole
   detector, so a wake word has never been detected from a live microphone.
 
 ## The active lane
-**The whole-platform goal.** The owner has asked for a goal covering the entire Cipher Platform —
-UI, tools, MCP servers, models, abilities, runtime engine, harness, orchestrator — and will set it
-and walk away. Work continues until every done-condition is met.
+**DEEP RESIDENT — live goal tg_tg6ew1p33vmxeph0k1, confirmed active 2026-12-15.** Starting from an immutable DeepSeek-Coder-V2-Lite Q3_K_M artifact, construct an everyday engineering resident through staged, reversible, non-gradient analytic weight-space patches. COUNTERWEIGHT is the first circuit; later Developer’s Way, repository-repair, Godot and integration rungs must earn admission independently. The current deliverable is the frozen specification and preregistered batteries, followed by owner review before an implementation plan. No model download, runtime build, activation capture or weight edit has begun.
+
+The previous whole-platform goal is saved for later, not completed. Its return point remains commit 92f52bc5b30853c99ea5d4ef34d5094910275adf and evidence/DEEPSEEK_WSP_ENTRY_CHECKPOINT_20261215.md. D109 formal classification and all other saved platform work belong to that suspended goal and are not silently completed or discarded. The separate Cipher program weights repository and session remain read-only and are never steered from this lane.
 
 The model-lineup lane that was active on 2026-12-07 produced `research/LINEUP_2026-12-07.md`
 (first lineup, partly approved) and `research/SESSION_RECORD_2026-12-07.md`. That session ended
@@ -881,5 +881,25 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 **Details:** The checkpoint preserves D108 completion, D109's failed and successful probes, role caps and static classifications, raw evidence hashes, current repository revisions/statuses, pre-existing install WIP, resource/process state and the read-only research boundary. D109 remains a measured baseline, not role qualification. The first D109 GGML_ASSERT failure remains unexplained and is not generalized. DeepSeek WSP is PARKED_DISCUSSION_ONLY with no artifact acquisition, weight edit, gradient training or contact with the separate research session. No new global skill was added under Nomad's catalog rule.
 **Files:** evidence/DEEPSEEK_WSP_ENTRY_CHECKPOINT_20261215.md — human-readable return point; evidence/d109-resume-checkpoint.json — machine-readable custody record; scripts/d109-build-resume-checkpoint.mjs — reproducible generator; PARKING_LOT.md — WSP research idea.
 **Next:** Commit and push this checkpoint, then return to D109 classification before opening any separate owner-directed DeepSeek WSP experiment.
+---
+
+---
+## [2026-12-15 15:11] Actor: minimax
+**Type:** checkpoint
+**Status:** in-progress
+**Summary:** DEEP RESIDENT is the live owner-approved goal; its frozen-specification lane is open and the DeepSeek artifact is not present in the established stores.
+**Details:** The live goal record supersedes the compacted summary's stale statement that DEEP RESIDENT was only proposed. COUNTERWEIGHT remains the first circuit inside the broader staged programme. Worker Mesh assignment.check for E:/cipher-platform returned ALLOWED / ACTIVE_ASSIGNMENT_MATCH for notes, evidence and design writes only. Repository HEAD is 92f52bc5b30853c99ea5d4ef34d5094910275adf; existing dirty scripts and untracked raw logs are preserved and will not be bundled. Artifact inspection found E:/models/deepseek-coder-v2-lite empty, no DeepSeek GGUF under E:/models or E:/CipherModels, and no targeted standard Hugging Face cache directories for the official or bartowski artifacts. This is not a claim that no file exists anywhere on every disk; it establishes that no usable copy was found in the established model stores. No download or weight/runtime change occurred. Worker Mesh measured 10,789,015,552 B free RAM, 622,170,112 B free on C:, 43,494,817,792 B free on E:, and zero active leases at 2026-12-15T14:58:55.962Z.
+**Files:** AGENT_NOTES.md — current lane and recovery state; research/SESSION_RECORD_2026-12-07.md and evidence/model-qualification-inventory-20261214.md — read-only artifact provenance.
+**Next:** Write and self-review the frozen DEEP RESIDENT specification and preregistered batteries, then present them for Nomad's written-spec review before invoking writing-plans.
+---
+
+---
+## [2026-12-15 16:10] Actor: minimax
+**Type:** checkpoint
+**Status:** in-progress
+**Summary:** DEEP RESIDENT written specification and machine preregistration contract are ready for owner review; the foundation is not frozen.
+**Details:** Wrote research/DEEP_RESIDENT_SPECIFICATION_20261215.md and contracts/deep-resident-preregistration-v1.json. The publisher artifact pin is 8,126,607,104 B / SHA-256 30f78fce33d19c4bf68c410cd6504d424346dfbe846b4d3df5558e0be078a2a1 at revision 8f248fa2072348f77a8bc37754e470de1f61866e. The contract fixes arms, case counts and strata, metrics, two experiment seeds, analytic overlay bounds, later-rung batteries, resource admission and terminal failure classes. Self-review corrected a circular acquisition-order statement and clarified measured placement, Nomad-approved Godot references, baseline-solvable denominators and selected-child cleanup. JSON parsing plus 26 semantic/gate-arithmetic checks passed. Specification SHA-256 bf8946c8c540f2be3222bfc12c5ebd98a2b3ab297aabac14f009af8b9e461efe; contract SHA-256 7bc1ccb2fd1109c5172439c8d260596e6397afb1f920b25117915b4b9d238af2. Actual case manifests do not exist yet, no baseline has run, and no artifact, runtime or weight was downloaded, built or edited. Future implementation remains DENIED / NOT_FOUND at E:/covert-engine-deep-resident and no worktree was created.
+**Files:** research/DEEP_RESIDENT_SPECIFICATION_20261215.md — owner-review specification; contracts/deep-resident-preregistration-v1.json — machine-readable battery and gates; AGENT_NOTES.md — recovery state.
+**Next:** Commit only these focused design records, then ask Nomad to review them and confirm the matched-random-control interpretation. Do not invoke writing-plans, acquire the artifact or implement before written approval.
 ---
 
