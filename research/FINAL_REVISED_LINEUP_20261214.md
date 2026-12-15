@@ -1,6 +1,6 @@
 # Cipher Platform — final revised model lineup recommendation
 
-Date: 2026-12-14. Status: **RESEARCHED RECOMMENDATION / OWNER DECISION REQUIRED / INDEPENDENT REVIEW PENDING.**
+Date: 2026-12-14. Status: **RESEARCHED RECOMMENDATION / OWNER DECISION REQUIRED / INDEPENDENT REVIEW PASS.**
 
 This is the reconciled lineup for software engineering, research, planning, video-game development, vision and audio on the i7-8750H / 16 GB RAM / GTX 1060 6 GB laptop. It replaces the incomplete first shortlist as the current decision document. It does **not** approve, download, serve or qualify any candidate.
 
@@ -89,8 +89,9 @@ This is the reconciled lineup for software engineering, research, planning, vide
 ## Source and review trail
 
 - `research/DEEPSEEK_ROSTER_SWEEP_20261214.md` — independently PASS; V4.1 and smaller DeepSeek alternatives.
-- `research/GLM_MINIMAX_VISION_AUDIO_SWEEP_20261214.md` — GLM/MiniMax/sensory evidence; independent arithmetic checks found only the LFM threshold wording, corrected for re-review.
-- `research/QWEN_MOE_CODING_SWEEP_20261214.md` — conditional Qwen/MoE evidence; independent review pending.
+- `research/GLM_MINIMAX_VISION_AUDIO_SWEEP_20261214.md` — GLM/MiniMax/sensory evidence; independent correction re-review **PASS**.
+- `research/QWEN_MOE_CODING_SWEEP_20261214.md` — conditional Qwen/MoE evidence; independent review **PASS**.
+- `evidence/FINAL_LINEUP_INDEPENDENT_REVIEW_20261214.md` — all five review receipts and final assembled-lineup **PASS**.
 - `research/NORTH_MINI_CODE_ASSESSMENT_20261214.md` — metadata-only Phase A/B boundary.
 - `research/ADDITIONAL_SMALL_MODEL_DISCOVERY_20261214.md` — discovery-only leads requiring future source checks, not evidence for promotion.
 - `evidence/model-qualification-inventory-20261214.md` — approval and qualification boundary.

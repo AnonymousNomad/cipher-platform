@@ -44,7 +44,7 @@ The 2026-12-14 sweep found **no practical local V4.1-Flash-1214 variant**: the s
 
 Nomad's standing directive is explicit: our engine and infrastructure are ours, so architecture/renderers/placement/runtime adjustments are **bridges we build, not blockers**. Measurements guide that engineering; they do not close it. See `research/DEEPSEEK_ROSTER_SWEEP_20261214.md` for primary sources, exact byte totals and the independent PASS.
 
-## Final revised lineup recommendation — D107 / REVIEW PENDING
+## Final revised lineup recommendation — D107 / INDEPENDENT PASS
 
 The complete reconciled recommendation is now `research/FINAL_REVISED_LINEUP_20261214.md`. Its order is:
 **HauhauCS no-download baseline → DeepSeek-Coder-V2-Lite bridge → licence-cleared compact challengers**.
@@ -54,7 +54,7 @@ New compact proposals are **Ornith-1.5-9B Q3_K_M** (4.306 GiB, licence gate firs
 
 Sensory additions remain **LFM2.5-VL-450M** (0.309 GiB with projector, proposed general vision) and **DeepSeek-OCR-2** (6.313 GiB BF16, proposed dedicated OCR). MiniMax flagship artifacts and V4.1-Flash-1214 are not practical local candidates. North remains PHASE_A_REAL_BLOCK_ONLY.
 
-GLM/MiniMax/sensory research passed independent re-review after correcting the LFM threshold to **not exceeding US$10M**, including exactly US$10M. Qwen/MoE and final-lineup reviews remain pending; this section is not owner approval or model qualification.
+GLM/MiniMax/sensory research passed independent re-review after correcting the LFM threshold to **not exceeding US$10M**, including exactly US$10M. Qwen/MoE research and the assembled lineup also passed independent review. Receipts are preserved in `evidence/FINAL_LINEUP_INDEPENDENT_REVIEW_20261214.md`; this section is not owner approval or model qualification.
 
 ## Proposed, not owner-approved in that record
 

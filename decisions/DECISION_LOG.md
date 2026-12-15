@@ -1546,13 +1546,13 @@ The cipher-platform notes workspace is registered in JSON and SQLite to minimax,
 
 **What this decision does not claim.** This is not permission to read credentials, perform destructive cleanup, weaken acceptance gates, hide failures or claim release readiness without evidence. Existing owner-only provider ceilings, human-wake evidence and exact destructive-action boundaries remain. No large download or model test has started under this authorization. Evidence: research/NORTH_MINI_CODE_ASSESSMENT_20261214.md.
 
-## D107 — final revised lineup drafted; independent review pending (RESEARCHED / NOT ACCEPTED YET)
+## D107 — final revised lineup independently accepted (REVIEWED / OWNER DECISION REQUIRED)
 
 **What was decided.** Assemble the first complete revised-lineup recommendation from two bounded source-required sweeps, the earlier DeepSeek sweep, North metadata-only assessment and discovery-only leads. The proposed order is HauhauCS no-download baseline, DeepSeek-Coder-V2-Lite bridge, then licence-cleared compact challengers; existing sensory baselines precede new sensory acquisition.
 
 **The evidence that forced it.** Ornith-1.5-9B and OmniCoder-9B both have practical 4.306-GiB Q3 artifacts, with Ornith carrying stronger publisher coding results but a missing MIT file and derivative-provenance conflict. GLM-4-9B IQ4_XS is 4.901 GiB and MIT but Z.ai explicitly limits its agent role. KAT, 35B Ornith and GLM-4.7 remain WATCH; Tiel/Holo/MiniCPM/LFM2.5 are rejected for coding now. MiniMax flagship and V4.1 artifacts are too large for local use. LFM2.5-VL-450M and DeepSeek-OCR-2 are separate sensory proposals. North remains Phase A only.
 
-**Review state.** GLM/MiniMax/sensory review bg_3d099a93-b991-4889-9ee7-460498062271 failed only the LFM threshold wording; it was corrected and re-review bg_eef7fea2-e8a0-4822-b17b-ab36fc3240a0 returned PASS. The threshold is not exceeding US$10M, including exactly US$10M. Qwen/MoE review bg_8f2e4fb4-87bb-45dc-a266-8de2ed51d404 remains pending. D107 is therefore not accepted, not owner approval and not qualification. No model was downloaded, served or promoted. Evidence: research/FINAL_REVISED_LINEUP_20261214.md, GLM_MINIMAX_VISION_AUDIO_SWEEP_20261214.md, QWEN_MOE_CODING_SWEEP_20261214.md and NORTH_MINI_CODE_ASSESSMENT_20261214.md.
+**Review state.** GLM/MiniMax/sensory review bg_3d099a93-b991-4889-9ee7-460498062271 failed only the LFM threshold wording; correction re-review bg_eef7fea2-e8a0-4822-b17b-ab36fc3240a0 returned PASS. Qwen/MoE review bg_8f2e4fb4-87bb-45dc-a266-8de2ed51d404 returned PASS. Final assembled-lineup review bg_dfff5054-c18c-4c7a-8dce-7032cc85edef returned PASS after stale review metadata was corrected. All five receipts are persisted in evidence/FINAL_LINEUP_INDEPENDENT_REVIEW_20261214.md. D107 is the accepted current recommendation, not owner approval or qualification. Next is the approved HauhauCS no-download baseline, then the DeepSeek bridge if earned. No model was downloaded, served or promoted. Evidence: research/FINAL_REVISED_LINEUP_20261214.md and evidence/FINAL_LINEUP_INDEPENDENT_REVIEW_20261214.md.
 
 
 
