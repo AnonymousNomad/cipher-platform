@@ -1,0 +1,45 @@
+{
+  "schema": "cipher-role-coding-v2-literature/1",
+  "sources": [
+    {
+      "title": "Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning",
+      "id": "arXiv:2305.13971",
+      "claim": "Grammar-constrained decoding can guarantee structured outputs without finetuning; the experiments concern structured NLP, not coding-repair qualification.",
+      "url": "https://arxiv.org/abs/2305.13971",
+      "implication": "Keep weights fixed and measure exact SEARCH/REPLACE contract compliance separately from semantic repair.",
+      "opened": true
+    },
+    {
+      "title": "Measuring Coding Challenge Competence With APPS",
+      "id": "arXiv:2105.09938",
+      "claim": "APPS evaluates generated Python with tests across 10,000 problems and distinguishes syntax errors from test-case passing.",
+      "url": "https://arxiv.org/abs/2105.09938",
+      "implication": "Track format validity, patch applicability and functional outcomes separately; format success alone is not coding competence.",
+      "opened": true
+    },
+    {
+      "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+      "id": "arXiv:2310.06770",
+      "claim": "SWE-bench evaluates edits on 2,294 real GitHub issues across 12 repositories using execution environments and long contexts.",
+      "url": "https://arxiv.org/abs/2310.06770",
+      "implication": "One executable prompt cannot represent repair capability; use a predefined case set before any qualification claim.",
+      "opened": true
+    }
+  ],
+  "confirms": [
+    "A complete, uncapped answer can still fail its exact executable contract; format and semantic outcomes must remain separate."
+  ],
+  "constrains": [
+    "Use an exploratory, pre-registered, weights-frozen format/oracle control with separate parse, apply and functional-test endpoints. Do not treat a later format success as qualification."
+  ],
+  "architecture": [
+    "Retain the existing r7 bridge and AppContainer oracle. Any constrained-format intervention belongs at the input/output contract layer and requires its own measured control, not weight work."
+  ],
+  "silent": [
+    "The sources do not test E4B/r7, AppContainer or this patch grammar; they give no local sample size, acceptance threshold, latency or semantic-preservation guarantee.",
+    "They do not prescribe pre-registration or this precise milestone; that is a programme-design inference."
+  ],
+  "snippet_level": [
+    "Search snippets were discovery-only. arXiv abstract pages were opened. HTML/ar5iv full-text attempts returned only figure alt text and are not relied on."
+  ]
+}
