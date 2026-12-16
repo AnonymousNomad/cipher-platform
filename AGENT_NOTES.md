@@ -1032,3 +1032,14 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
 **Next:** Verify the real mission's observation id, chain, identity and receipt hashes, stop the isolated daemon/engine, release the MODEL lease, then close L3 with its remaining limits stated.
 ---
 
+
+---
+## [2026-12-16T02:27:21.417Z] Actor: minimax
+**Type:** checkpoint
+**Status:** verified
+**Summary:** L3 live evidence loop is closed by a real local mission and separate stored-evidence verification; executable role qualification remains open.
+**Details:** Real E4B/r7 run harness-run-4e167224-2717-4837-aa94-73068432a925 completed through local:covert-engine and wrote observation c8bc0a18aa4ed71117eff73491688d6ff852319460410ee2d57f476bb136b57d. Its run/receipt evidence hash is 8fa215eef1d1162ea75768c009b6216ae04dc3212d40aeeceb6b2237f9a88e9d. The observation has a valid null first link, COMPLETE outcome, NOT_EVALUATED semantic correctness, NONE eligibility effect and explicit NOT_MEASURED / DOSSIER_BINARY_NOT_CONFIGURED identity. Model SHA-256 f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc is unchanged before/after under the accepted Vulkan placement. Attempt 1 failed on the probe's acceptance alias; attempt 2's real mission succeeded but its verifier used the wrong call/identity fields. Both failed attempt records remain unchanged; the corrected verifier closed the stored real run without another model launch. Fresh checks: 17/17 probe+L3 tests, 21 independent raw-evidence checks and 22 generated-checkpoint audits. Ports 8772/8793 are closed, both MODEL leases were released and zero leases remain. No product commit or production action occurred. The architecture verdict is to retain the working harness and change only the r7 role bridge/executable battery next.
+**Files:** evidence/l3-live-observation.json — attempts and separate verified closure; evidence/phase-04-l3-live-proof.md — human log; evidence/phase-04-l3-live-checkpoint.md — generated checkpoint with opened literature and architecture verdict; evidence/phase-04-l3-role-gate-literature.json — opened sources; phases/phase-04-l3-live-proof.md — measured amendment; skills/l3-live-observation-proof/SKILL.md — project-local procedure; scripts/phase04-l3-live-checkpoint.mjs — checkpoint generator; decisions/DECISION_LOG.md — D116.
+**Next:** Build the smallest failing contract for a fail-closed r7 role-runtime bridge with pinned model/build/runtime/placement identity. Then align environment keys, role aggregation/scoring and a sandboxed coding oracle; stage MEASURED/PENDING only. Harness Sync and the whole platform remain incomplete.
+---
+

@@ -1,0 +1,586 @@
+{
+  "schema": "cipher-l3-live-proof-log/1",
+  "passed": true,
+  "latest_attempt": {
+    "schema": "cipher-l3-live-observation-attempt/1",
+    "attempt": 2,
+    "started_at": "2026-12-16T01:22:30.926Z",
+    "finished_at": "2026-12-16T01:24:37.924Z",
+    "passed": false,
+    "error": "UNEXPECTED_OR_FAILED_MISSION_CALL",
+    "lease_id": "e22cad01-89a0-4713-bc30-8d9a3a5d1e14",
+    "objective": "State the mission manifest",
+    "acceptance_criteria": [
+      "the manifest names the objective"
+    ],
+    "scratch_home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-l3-live-oO5FlJ",
+    "ports": {
+      "daemon": 8772,
+      "engine": 8793,
+      "production_not_called": 8741
+    },
+    "model": {
+      "path": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "expected_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "bytes": 5335289696,
+      "sha256_before": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "sha256_after": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "sha256_unchanged": true,
+      "engine_observed_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+    },
+    "placement": {
+      "device": "vulkan",
+      "n_gpu_layers": 99,
+      "ctx": 8192,
+      "threads": 8,
+      "batch": 256,
+      "ubatch": 128,
+      "cpu_tensor": "per_layer_token_embd.weight",
+      "no_swa_full": true,
+      "command_line_checked": true
+    },
+    "checks": {
+      "preflight_ports_free": true,
+      "model_preflight_identity": true,
+      "model_certification_copied": true,
+      "daemon_healthy": true,
+      "operator_session_and_csrf": true,
+      "csrf_refusal": true,
+      "engine_ready": true,
+      "runtime_identity_and_placement": true,
+      "mission_success_and_artifact_identity": true,
+      "model_after_identity": true,
+      "teardown": true
+    },
+    "csrf_negative_control": {
+      "http_status": 403,
+      "error": "CSRF_REQUIRED"
+    },
+    "mission": {
+      "ok": true,
+      "error": null,
+      "run_id": "harness-run-4e167224-2717-4837-aa94-73068432a925",
+      "mission_state": "COMPLETE",
+      "run_ok": true,
+      "requested_model_id": "cipher",
+      "executing_model_id": "cipher",
+      "provider": "local:covert-engine",
+      "execution": "local",
+      "model_result": "REAL_MODEL_RESULT",
+      "summary": {
+        "calls": 1,
+        "ok": 1,
+        "failed": 0
+      },
+      "calls": [
+        {
+          "seq": 1,
+          "tool": null,
+          "ok": true,
+          "policy_decision": "ALLOW",
+          "error": null
+        }
+      ],
+      "provider_identity": {
+        "schema": "cipher-model-identity/1",
+        "kind": "local",
+        "model": "cipher",
+        "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "date": "2026-12-16",
+        "key_sha256": "9867afed9fddda592b2fb5c32ece0cdbcf7bd6787c082259d43324c2ac1d26f6"
+      },
+      "usage": {
+        "prompt": 1918,
+        "completion": 25,
+        "total": 1943,
+        "state": "MEASURED",
+        "cached": 0,
+        "cached_state": "NOT_APPLICABLE"
+      },
+      "longitudinal": {
+        "ok": true,
+        "duplicate": false,
+        "observation_id": "c8bc0a18aa4ed71117eff73491688d6ff852319460410ee2d57f476bb136b57d",
+        "error": null
+      }
+    },
+    "observation": null,
+    "receipt": {
+      "kind": "mission",
+      "id": "harness-run-4e167224-2717-4837-aa94-73068432a925",
+      "status": "COMPLETE",
+      "requested_model": "cipher",
+      "model": "cipher",
+      "model_result": "REAL_MODEL_RESULT",
+      "evidence_sha256": "8fa215eef1d1162ea75768c009b6216ae04dc3212d40aeeceb6b2237f9a88e9d"
+    },
+    "verification": {
+      "ok": false,
+      "error": "UNEXPECTED_OR_FAILED_MISSION_CALL"
+    },
+    "teardown": {
+      "stop_exit_code": 0,
+      "daemon_port_open": false,
+      "engine_port_open": false,
+      "fallback_tree_stop": false,
+      "owned_daemon_exited": true
+    },
+    "not_claimed": [
+      "semantic correctness: NOT_EVALUATED",
+      "role eligibility and promotion: NONE",
+      "whole-platform completion: not established by this probe"
+    ],
+    "duration_ms": 127000
+  },
+  "attempts": [
+    {
+      "schema": "cipher-l3-live-observation-attempt/1",
+      "attempt": 1,
+      "started_at": "2026-12-16T01:03:40.992Z",
+      "finished_at": "2026-12-16T01:08:27.392Z",
+      "passed": false,
+      "error": "LOCAL_MISSION_FAILED_ACCEPTANCE_CRITERIA_REQUIRED",
+      "lease_id": "caba9f60-a317-443e-a364-646ca4816eb2",
+      "objective": "State the mission manifest",
+      "acceptance_criteria": [
+        "the manifest names the objective"
+      ],
+      "scratch_home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-l3-live-88f1ok",
+      "ports": {
+        "daemon": 8772,
+        "engine": 8793,
+        "production_not_called": 8741
+      },
+      "model": {
+        "path": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "expected_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "bytes": 5335289696,
+        "sha256_before": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "sha256_after": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "sha256_unchanged": true,
+        "engine_observed_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+      },
+      "placement": {
+        "device": "vulkan",
+        "n_gpu_layers": 99,
+        "ctx": 8192,
+        "threads": 8,
+        "batch": 256,
+        "ubatch": 128,
+        "cpu_tensor": "per_layer_token_embd.weight",
+        "no_swa_full": true,
+        "command_line_checked": true
+      },
+      "checks": {
+        "preflight_ports_free": true,
+        "model_preflight_identity": true,
+        "model_certification_copied": true,
+        "daemon_healthy": true,
+        "operator_session_and_csrf": true,
+        "csrf_refusal": true,
+        "engine_ready": true,
+        "runtime_identity_and_placement": true,
+        "model_after_identity": true,
+        "teardown": true
+      },
+      "csrf_negative_control": {
+        "http_status": 403,
+        "error": "CSRF_REQUIRED"
+      },
+      "mission": {
+        "ok": false,
+        "error": "ACCEPTANCE_CRITERIA_REQUIRED",
+        "run_id": null,
+        "mission_state": null,
+        "run_ok": false,
+        "requested_model_id": null,
+        "executing_model_id": null,
+        "provider": null,
+        "execution": null,
+        "model_result": null,
+        "summary": null,
+        "calls": [],
+        "provider_identity": null,
+        "usage": null,
+        "longitudinal": null
+      },
+      "observation": null,
+      "receipt": null,
+      "verification": null,
+      "teardown": {
+        "stop_exit_code": 0,
+        "daemon_port_open": false,
+        "engine_port_open": false,
+        "fallback_tree_stop": false,
+        "owned_daemon_exited": true
+      },
+      "not_claimed": [
+        "semantic correctness: NOT_EVALUATED",
+        "role eligibility and promotion: NONE",
+        "whole-platform completion: not established by this probe"
+      ],
+      "duration_ms": 286402
+    },
+    {
+      "schema": "cipher-l3-live-observation-attempt/1",
+      "attempt": 2,
+      "started_at": "2026-12-16T01:22:30.926Z",
+      "finished_at": "2026-12-16T01:24:37.924Z",
+      "passed": false,
+      "error": "UNEXPECTED_OR_FAILED_MISSION_CALL",
+      "lease_id": "e22cad01-89a0-4713-bc30-8d9a3a5d1e14",
+      "objective": "State the mission manifest",
+      "acceptance_criteria": [
+        "the manifest names the objective"
+      ],
+      "scratch_home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-l3-live-oO5FlJ",
+      "ports": {
+        "daemon": 8772,
+        "engine": 8793,
+        "production_not_called": 8741
+      },
+      "model": {
+        "path": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "expected_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "bytes": 5335289696,
+        "sha256_before": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "sha256_after": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "sha256_unchanged": true,
+        "engine_observed_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+      },
+      "placement": {
+        "device": "vulkan",
+        "n_gpu_layers": 99,
+        "ctx": 8192,
+        "threads": 8,
+        "batch": 256,
+        "ubatch": 128,
+        "cpu_tensor": "per_layer_token_embd.weight",
+        "no_swa_full": true,
+        "command_line_checked": true
+      },
+      "checks": {
+        "preflight_ports_free": true,
+        "model_preflight_identity": true,
+        "model_certification_copied": true,
+        "daemon_healthy": true,
+        "operator_session_and_csrf": true,
+        "csrf_refusal": true,
+        "engine_ready": true,
+        "runtime_identity_and_placement": true,
+        "mission_success_and_artifact_identity": true,
+        "model_after_identity": true,
+        "teardown": true
+      },
+      "csrf_negative_control": {
+        "http_status": 403,
+        "error": "CSRF_REQUIRED"
+      },
+      "mission": {
+        "ok": true,
+        "error": null,
+        "run_id": "harness-run-4e167224-2717-4837-aa94-73068432a925",
+        "mission_state": "COMPLETE",
+        "run_ok": true,
+        "requested_model_id": "cipher",
+        "executing_model_id": "cipher",
+        "provider": "local:covert-engine",
+        "execution": "local",
+        "model_result": "REAL_MODEL_RESULT",
+        "summary": {
+          "calls": 1,
+          "ok": 1,
+          "failed": 0
+        },
+        "calls": [
+          {
+            "seq": 1,
+            "tool": null,
+            "ok": true,
+            "policy_decision": "ALLOW",
+            "error": null
+          }
+        ],
+        "provider_identity": {
+          "schema": "cipher-model-identity/1",
+          "kind": "local",
+          "model": "cipher",
+          "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+          "date": "2026-12-16",
+          "key_sha256": "9867afed9fddda592b2fb5c32ece0cdbcf7bd6787c082259d43324c2ac1d26f6"
+        },
+        "usage": {
+          "prompt": 1918,
+          "completion": 25,
+          "total": 1943,
+          "state": "MEASURED",
+          "cached": 0,
+          "cached_state": "NOT_APPLICABLE"
+        },
+        "longitudinal": {
+          "ok": true,
+          "duplicate": false,
+          "observation_id": "c8bc0a18aa4ed71117eff73491688d6ff852319460410ee2d57f476bb136b57d",
+          "error": null
+        }
+      },
+      "observation": null,
+      "receipt": {
+        "kind": "mission",
+        "id": "harness-run-4e167224-2717-4837-aa94-73068432a925",
+        "status": "COMPLETE",
+        "requested_model": "cipher",
+        "model": "cipher",
+        "model_result": "REAL_MODEL_RESULT",
+        "evidence_sha256": "8fa215eef1d1162ea75768c009b6216ae04dc3212d40aeeceb6b2237f9a88e9d"
+      },
+      "verification": {
+        "ok": false,
+        "error": "UNEXPECTED_OR_FAILED_MISSION_CALL"
+      },
+      "teardown": {
+        "stop_exit_code": 0,
+        "daemon_port_open": false,
+        "engine_port_open": false,
+        "fallback_tree_stop": false,
+        "owned_daemon_exited": true
+      },
+      "not_claimed": [
+        "semantic correctness: NOT_EVALUATED",
+        "role eligibility and promotion: NONE",
+        "whole-platform completion: not established by this probe"
+      ],
+      "duration_ms": 127000
+    }
+  ],
+  "closures": [
+    {
+      "schema": "cipher-l3-live-evidence-closure/1",
+      "at": "2026-12-16T01:41:05.877Z",
+      "passed": true,
+      "error": null,
+      "source_attempt": 2,
+      "no_model_rerun": true,
+      "run_id": "harness-run-4e167224-2717-4837-aa94-73068432a925",
+      "observation": {
+        "schema": "cipher-longitudinal-observation/1",
+        "previous_observation_id": null,
+        "at": "2026-12-16T01:24:13.398Z",
+        "run_id": "harness-run-4e167224-2717-4837-aa94-73068432a925",
+        "mission": {
+          "state": "COMPLETE",
+          "error": null
+        },
+        "source": "real-mission",
+        "outcome": {
+          "class": "COMPLETE",
+          "calls": {
+            "total": 1,
+            "ok": 1,
+            "failed": 0,
+            "refused": 0
+          }
+        },
+        "requested_model_id": "cipher",
+        "executing_model_id": "cipher",
+        "provider": "local:covert-engine",
+        "execution": "local",
+        "model_result": "REAL_MODEL_RESULT",
+        "run_evidence_sha256": "8fa215eef1d1162ea75768c009b6216ae04dc3212d40aeeceb6b2237f9a88e9d",
+        "code_sha256": "38590785642b1801a04685b85d8db622f237a85fded3c167861bdd1640129456",
+        "identity": {
+          "state": "NOT_MEASURED",
+          "artifact_profile_id": null,
+          "env_key": null,
+          "dossier_revision_id": null,
+          "artifact_sha256": null,
+          "reason": "DOSSIER_BINARY_NOT_CONFIGURED"
+        },
+        "scorer": {
+          "id": "cipher-longitudinal-outcome-scorer/1",
+          "config_sha256": "2c9325cf26df3a5b22e18c00ad9e812d37906f13b9b6c019fad130c80da87e0e"
+        },
+        "semantic_correctness": "NOT_EVALUATED",
+        "eligibility_effect": "NONE",
+        "observation_id": "c8bc0a18aa4ed71117eff73491688d6ff852319460410ee2d57f476bb136b57d"
+      },
+      "receipt": {
+        "kind": "mission",
+        "id": "harness-run-4e167224-2717-4837-aa94-73068432a925",
+        "status": "COMPLETE",
+        "requested_model": "cipher",
+        "model": "cipher",
+        "model_result": "REAL_MODEL_RESULT",
+        "evidence_sha256": "8fa215eef1d1162ea75768c009b6216ae04dc3212d40aeeceb6b2237f9a88e9d"
+      },
+      "verification": {
+        "ok": true,
+        "observation_id": "c8bc0a18aa4ed71117eff73491688d6ff852319460410ee2d57f476bb136b57d",
+        "run_evidence_sha256": "8fa215eef1d1162ea75768c009b6216ae04dc3212d40aeeceb6b2237f9a88e9d",
+        "receipt_evidence_sha256": "8fa215eef1d1162ea75768c009b6216ae04dc3212d40aeeceb6b2237f9a88e9d",
+        "chain_verified": true,
+        "identity": {
+          "state": "NOT_MEASURED",
+          "artifact_profile_id": null,
+          "env_key": null,
+          "dossier_revision_id": null,
+          "artifact_sha256": null,
+          "reason": "DOSSIER_BINARY_NOT_CONFIGURED"
+        }
+      },
+      "model": {
+        "path": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "expected_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "bytes": 5335289696,
+        "sha256_before": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "sha256_after": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "sha256_unchanged": true,
+        "engine_observed_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+      },
+      "placement": {
+        "device": "vulkan",
+        "n_gpu_layers": 99,
+        "ctx": 8192,
+        "threads": 8,
+        "batch": 256,
+        "ubatch": 128,
+        "cpu_tensor": "per_layer_token_embd.weight",
+        "no_swa_full": true,
+        "command_line_checked": true
+      },
+      "teardown": {
+        "stop_exit_code": 0,
+        "daemon_port_open": false,
+        "engine_port_open": false,
+        "fallback_tree_stop": false,
+        "owned_daemon_exited": true,
+        "current_ports_closed": true
+      },
+      "corrections": [
+        "The live mission request now uses acceptance_criteria.",
+        "The verifier now requires the actual tool_id/read/local/ALLOW call schema.",
+        "The unconfigured dossier projection is explicitly NOT_MEASURED with null measured identifiers.",
+        "The original failed live attempts are unchanged; this closure verifies their real stored mission evidence."
+      ],
+      "not_claimed": [
+        "semantic correctness: NOT_EVALUATED",
+        "role eligibility and promotion: NONE",
+        "whole-platform completion: not established by this probe"
+      ]
+    }
+  ],
+  "closure": {
+    "schema": "cipher-l3-live-evidence-closure/1",
+    "at": "2026-12-16T01:41:05.877Z",
+    "passed": true,
+    "error": null,
+    "source_attempt": 2,
+    "no_model_rerun": true,
+    "run_id": "harness-run-4e167224-2717-4837-aa94-73068432a925",
+    "observation": {
+      "schema": "cipher-longitudinal-observation/1",
+      "previous_observation_id": null,
+      "at": "2026-12-16T01:24:13.398Z",
+      "run_id": "harness-run-4e167224-2717-4837-aa94-73068432a925",
+      "mission": {
+        "state": "COMPLETE",
+        "error": null
+      },
+      "source": "real-mission",
+      "outcome": {
+        "class": "COMPLETE",
+        "calls": {
+          "total": 1,
+          "ok": 1,
+          "failed": 0,
+          "refused": 0
+        }
+      },
+      "requested_model_id": "cipher",
+      "executing_model_id": "cipher",
+      "provider": "local:covert-engine",
+      "execution": "local",
+      "model_result": "REAL_MODEL_RESULT",
+      "run_evidence_sha256": "8fa215eef1d1162ea75768c009b6216ae04dc3212d40aeeceb6b2237f9a88e9d",
+      "code_sha256": "38590785642b1801a04685b85d8db622f237a85fded3c167861bdd1640129456",
+      "identity": {
+        "state": "NOT_MEASURED",
+        "artifact_profile_id": null,
+        "env_key": null,
+        "dossier_revision_id": null,
+        "artifact_sha256": null,
+        "reason": "DOSSIER_BINARY_NOT_CONFIGURED"
+      },
+      "scorer": {
+        "id": "cipher-longitudinal-outcome-scorer/1",
+        "config_sha256": "2c9325cf26df3a5b22e18c00ad9e812d37906f13b9b6c019fad130c80da87e0e"
+      },
+      "semantic_correctness": "NOT_EVALUATED",
+      "eligibility_effect": "NONE",
+      "observation_id": "c8bc0a18aa4ed71117eff73491688d6ff852319460410ee2d57f476bb136b57d"
+    },
+    "receipt": {
+      "kind": "mission",
+      "id": "harness-run-4e167224-2717-4837-aa94-73068432a925",
+      "status": "COMPLETE",
+      "requested_model": "cipher",
+      "model": "cipher",
+      "model_result": "REAL_MODEL_RESULT",
+      "evidence_sha256": "8fa215eef1d1162ea75768c009b6216ae04dc3212d40aeeceb6b2237f9a88e9d"
+    },
+    "verification": {
+      "ok": true,
+      "observation_id": "c8bc0a18aa4ed71117eff73491688d6ff852319460410ee2d57f476bb136b57d",
+      "run_evidence_sha256": "8fa215eef1d1162ea75768c009b6216ae04dc3212d40aeeceb6b2237f9a88e9d",
+      "receipt_evidence_sha256": "8fa215eef1d1162ea75768c009b6216ae04dc3212d40aeeceb6b2237f9a88e9d",
+      "chain_verified": true,
+      "identity": {
+        "state": "NOT_MEASURED",
+        "artifact_profile_id": null,
+        "env_key": null,
+        "dossier_revision_id": null,
+        "artifact_sha256": null,
+        "reason": "DOSSIER_BINARY_NOT_CONFIGURED"
+      }
+    },
+    "model": {
+      "path": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "expected_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "bytes": 5335289696,
+      "sha256_before": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "sha256_after": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "sha256_unchanged": true,
+      "engine_observed_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+    },
+    "placement": {
+      "device": "vulkan",
+      "n_gpu_layers": 99,
+      "ctx": 8192,
+      "threads": 8,
+      "batch": 256,
+      "ubatch": 128,
+      "cpu_tensor": "per_layer_token_embd.weight",
+      "no_swa_full": true,
+      "command_line_checked": true
+    },
+    "teardown": {
+      "stop_exit_code": 0,
+      "daemon_port_open": false,
+      "engine_port_open": false,
+      "fallback_tree_stop": false,
+      "owned_daemon_exited": true,
+      "current_ports_closed": true
+    },
+    "corrections": [
+      "The live mission request now uses acceptance_criteria.",
+      "The verifier now requires the actual tool_id/read/local/ALLOW call schema.",
+      "The unconfigured dossier projection is explicitly NOT_MEASURED with null measured identifiers.",
+      "The original failed live attempts are unchanged; this closure verifies their real stored mission evidence."
+    ],
+    "not_claimed": [
+      "semantic correctness: NOT_EVALUATED",
+      "role eligibility and promotion: NONE",
+      "whole-platform completion: not established by this probe"
+    ]
+  }
+}

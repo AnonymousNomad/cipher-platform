@@ -1,0 +1,46 @@
+{
+  "schema": "cipher-l3-role-gate-literature/1",
+  "sources": [
+    {
+      "title": "Evaluating Large Language Models Trained on Code",
+      "id": "arXiv:2107.03374",
+      "url": "https://arxiv.org/html/2107.03374v2",
+      "opened_urls": [
+        "https://arxiv.org/abs/2107.03374",
+        "https://arxiv.org/html/2107.03374v2"
+      ],
+      "claim": "HumanEval evaluates generated Python functional correctness automatically through unit tests, unlike match-based metrics that miss functionally equivalent programs.",
+      "implication": "Require a sandboxed executable coding oracle for role qualification; plausible text or COMPLETE telemetry alone cannot establish coding correctness.",
+      "opened": true
+    },
+    {
+      "title": "Let's Verify Step by Step",
+      "id": "arXiv:2305.20050",
+      "url": "https://arxiv.org/html/2305.20050v1",
+      "opened_urls": [
+        "https://arxiv.org/abs/2305.20050",
+        "https://arxiv.org/html/2305.20050v1"
+      ],
+      "claim": "Outcome supervision evaluates final results and process supervision intermediate steps; process supervision outperformed outcome supervision on MATH, and correct answers can hide incorrect reasoning.",
+      "implication": "Keep deterministic outcome, semantic correctness, and eligibility separate; require explicit oracle/gate evidence rather than deriving promotion from mission completion.",
+      "opened": true
+    }
+  ],
+  "confirms": [
+    "The existing COMPLETE + semantic_correctness NOT_EVALUATED + eligibility_effect NONE separation avoids unsupported semantic or promotion inference.",
+    "HumanEval supplies direct executable-evaluation precedent; the supervision paper provides analogous outcome/process support."
+  ],
+  "constrains": [
+    "Use predeclared coding tasks with executable tests inside the existing sandbox.",
+    "Record test evidence independently from mission outcome, then bind only measured qualification results to dossier revisions; eligibility remains unchanged until its explicit gate passes."
+  ],
+  "architecture": [
+    "Preserve distinct evidence channels for deterministic mission outcome, oracle-derived semantic correctness, and promotion eligibility.",
+    "These sources do not justify weight changes, process-reward training, or borrowing either paper's models."
+  ],
+  "silent": [
+    "Neither source establishes Cipher-specific role thresholds, validates the existing sandbox, evaluates longitudinal missions, or prescribes dossier/promotion mechanics.",
+    "HumanEval concerns standalone Python functions; Let's Verify Step by Step concerns MATH reward-model supervision, so transfer to mission governance is inference, not published validation."
+  ],
+  "snippet_level": []
+}
