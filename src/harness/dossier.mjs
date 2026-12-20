@@ -159,13 +159,16 @@ export async function describeServingModel({
   binary,
   store,
   observedModelSha256 = null,
+  observedEnvKey = null,
   timeoutMs = 15000,
   now = Date.now(),
 } = {}) {
   const cfg = dossierConfig();
   const b = binary ?? cfg.binary;
   const s = store ?? cfg.store;
-  const cacheKey = [b || '', s || '', observedModelSha256 || ''].join('|');
+  // THE CACHE CANNOT CROSS AN ENVIRONMENT BOUNDARY: the same artifact at a
+  // different environment is a different question, answered under its own key.
+  const cacheKey = [b || '', s || '', observedModelSha256 || '', observedEnvKey || ''].join('|');
   const hit = SERVING_CACHE.get(cacheKey);
   if (hit && now - hit.at < SERVING_TTL_MS) return hit.value;
 
@@ -175,16 +178,21 @@ export async function describeServingModel({
     out = { status: d.status, reason: d.reason, revision: d.revision, matches_serving_model: false };
   } else {
     const artifactSha = d.revision?.artifact_sha256 ?? null;
-    const matches = Boolean(observedModelSha256 && artifactSha && observedModelSha256 === artifactSha);
+    const revisionEnv = d.revision?.env_key ?? null;
+    // SERVING IDENTITY IS ARTIFACT AND ENVIRONMENT. A match on one never
+    // vouches for the other, and an unobserved environment is never inferred
+    // from the dossier: the engine must report the placement it actually
+    // loaded under.
+    let reason = null;
+    if (!observedModelSha256) reason = 'SERVING_MODEL_DIGEST_NOT_OBSERVED';
+    else if (!artifactSha || observedModelSha256 !== artifactSha) reason = 'DOSSIER_DESCRIBES_A_DIFFERENT_ARTIFACT';
+    else if (!observedEnvKey) reason = 'SERVING_MODEL_ENVIRONMENT_NOT_OBSERVED';
+    else if (observedEnvKey !== revisionEnv) reason = 'DOSSIER_DESCRIBES_A_DIFFERENT_ENVIRONMENT';
     out = {
       status: d.status,
-      reason: matches
-        ? null
-        : observedModelSha256
-          ? 'DOSSIER_DESCRIBES_A_DIFFERENT_ARTIFACT'
-          : 'SERVING_MODEL_DIGEST_NOT_OBSERVED',
+      reason,
       revision: d.revision,
-      matches_serving_model: matches,
+      matches_serving_model: reason === null,
     };
   }
   SERVING_CACHE.set(cacheKey, { at: now, value: out });
@@ -194,29 +202,43 @@ export async function describeServingModel({
 /**
  * The role assignments the harness may actually serve.
  *
- * MEASURED  -> the dossier's answer, source 'dossier'.
- * REFUSED   -> nothing is served. There is no fallback past a refusal.
- * NOT_MEASURED -> the static table, source 'static-hypothesis', every row still
- *              carrying HYPOTHESIS_NOT_SCORED. A hypothesis is never promoted
- *              by being the only thing available.
+ * THE SURFACE DOES NOT INFER SERVING IDENTITY. A role is served from the
+ * dossier only when the caller names BOTH the artifact and the environment
+ * explicitly: an accepted revision describes its own identity, and
+ * self-description is not permission to serve a role.
+ *
+ * source 'dossier'          -> at least one substrate row with state ACCEPTED;
+ *                              the measured row replaces its exact hypothesis
+ *                              and every unmeasured row stays a hypothesis.
+ * source 'static-hypothesis'-> NOT_MEASURED, or MEASURED with no ACCEPTED row
+ *                              (stale environment, unaccepted staging,
+ *                              unqualified task class). Every row still
+ *                              carrying HYPOTHESIS_NOT_SCORED. A hypothesis is
+ *                              never promoted by being the only thing available.
+ * source 'refused'          -> nothing is served. There is no fallback past a
+ *                              refusal: a tampered dossier is not a missing one.
  */
 export async function roleAssignments(options = {}) {
-  const dossier = await readDossier(options);
-  if (dossier.status === DOSSIER_STATUS.MEASURED && Array.isArray(dossier.eligible_roles)) {
-    return { source: 'dossier', served: true, dossier, roles: dossier.eligible_roles };
-  }
-  if (dossier.status === DOSSIER_STATUS.MEASURED) {
-    // The revision verified, but nobody asked which roles are eligible. The
-    // identity is measured; the roles are still hypotheses, and they say so.
-    return { source: 'static-hypothesis', served: true, dossier, roles: MODEL_ROLE_TABLE.map((row) => ({ ...row })) };
-  }
+  const explicitIdentity =
+    typeof options.artifact === 'string' && options.artifact.length > 0 &&
+    typeof options.env === 'string' && options.env.length > 0;
+  // Without explicit identity the role query is not asked at all.
+  const dossier = await readDossier(explicitIdentity ? options : { ...options, taskClass: null });
   if (dossier.status === DOSSIER_STATUS.REFUSED) {
-    return {
-      source: 'refused',
-      served: false,
-      dossier,
-      roles: [],
-    };
+    return { source: 'refused', served: false, dossier, roles: [] };
+  }
+  // Only an ACCEPTED row is a measured role. A stale environment, an
+  // unaccepted staging revision and an unqualified task class each answer with
+  // their own state, and none of them may be served as a qualification.
+  const accepted =
+    dossier.status === DOSSIER_STATUS.MEASURED && Array.isArray(dossier.eligible_roles)
+      ? dossier.eligible_roles.filter((row) => row && typeof row === 'object' && row.state === 'ACCEPTED')
+      : [];
+  if (accepted.length > 0) {
+    const acceptedRoles = new Set(accepted.map((row) => row.role));
+    const measured = accepted.map((row) => ({ ...row, status: row.state }));
+    const fallbacks = MODEL_ROLE_TABLE.filter((row) => !acceptedRoles.has(row.role)).map((row) => ({ ...row }));
+    return { source: 'dossier', served: true, dossier, roles: [...measured, ...fallbacks] };
   }
   return {
     source: 'static-hypothesis',

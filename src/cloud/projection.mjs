@@ -188,11 +188,13 @@ export function projectCloudState({ routes = [], receipts = [], mission = null, 
  * hypothesis.
  */
 export async function projectCloudStateWithDossier(options = {}) {
-  const { dossierBinary = null, dossierStore = null, taskClass = null, ...rest } = options;
+  const { dossierBinary = null, dossierStore = null, taskClass = null, artifactProfileId = null, envKey = null, ...rest } = options;
   const cfg = dossierConfig();
   const binary = dossierBinary ?? cfg.binary;
   const store = dossierStore ?? cfg.store;
-  const assignments = await roleAssignments({ binary, store, taskClass });
+  // The surface serves a measured role only when the caller names BOTH the
+  // artifact and the environment; otherwise every role stays a hypothesis.
+  const assignments = await roleAssignments({ binary, store, taskClass, artifact: artifactProfileId, env: envKey });
   const state = projectCloudState({ ...rest, roles: assignments.roles, roleSource: assignments.source });
   return {
     ...state,
