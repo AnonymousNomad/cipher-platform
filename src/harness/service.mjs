@@ -43,6 +43,7 @@ import { createFileWriteBinding } from './write-binding.mjs';
 import { createSeamApprovalBridge } from './pending-approval.mjs';
 import { createMissionJournal } from './mission-journal.mjs';
 import { createIdentityChain } from './identity-chain.mjs';
+import { endComputerUse } from '../capabilities/computer.mjs';
 
 export const HARNESS_SERVICE_SCHEMA = 'cipher-harness-service/1';
 export const DELEGATION_RECEIPT_SCHEMA = 'cipher-delegation-receipt/1';
@@ -608,6 +609,11 @@ export function createHarnessService(options = {}) {
       });
     } finally {
       IN_FLIGHT_TIERS.delete(missionId);
+      // THE INDICATOR RELEASES WHEN A THROW ENDS THE RUN: nothing follows a
+      // dead kernel run, so the operator's screen must not stay lit. On the
+      // success path the release happens after the delegations below, because
+      // a delegated subtask may still drive the desktop.
+      if (!run) { try { endComputerUse(); } catch { /* the indicator is best-effort */ } }
     }
     const delegationReceipts = [];
     for (const request of Array.isArray(input.delegations) ? input.delegations : []) {
@@ -619,6 +625,11 @@ export function createHarnessService(options = {}) {
       });
       delegationReceipts.push(result.receipt || result.refusal);
     }
+    // THE RUN AND ITS DELEGATIONS ARE OVER: the in-use indicator releases here.
+    // (Night mission attempt #3, 2026-12-20: the mission finished and the
+    // session file stayed active:true - the operator's screen kept the banner
+    // and cursor lit with nothing running.) Best-effort; never blocks a result.
+    try { endComputerUse(); } catch { /* the indicator is best-effort */ }
     const failed = run.calls.filter((call) => call && call.ok !== true).length;
     // A PROVIDER REFUSAL IS A FAILED MISSION. The kernel only knows the
     // provider stopped; the seam is where a stopped-because-refused run stops
