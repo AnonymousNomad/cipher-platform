@@ -4,9 +4,42 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { safePath, waitFor, withDeadline } from './covert-phase1-acceptance-lib.mjs';
 
-const { chromium } = createRequire(path.join('E:/covert-nightshift-integration/package.json'))('@playwright/test');
+// PLAYWRIGHT IS LOADED LAZILY, AND ONLY BY launchBrowser.
+//
+// This module used to require '@playwright/test' at import time from
+// E:/covert-nightshift-integration - a sibling checkout that is not part of
+// this repository and is no longer present. Importing the module therefore
+// crashed before any test could run, even though captureWork and
+// closeBrowserRun (the functions the unit tests exercise) never touch a
+// browser. The require now happens when a browser is actually launched.
+let chromiumCache = null;
+function loadChromium() {
+  if (chromiumCache) return chromiumCache;
+  const failures = [];
+  // Each entry: the module specifier and (optionally) the directory whose
+  // package.json anchors resolution.
+  const attempts = [
+    ...(process.env.COVERT_PHASE1_PLAYWRIGHT ? [[process.env.COVERT_PHASE1_PLAYWRIGHT, null]] : []),
+    ['playwright', null],
+    ['playwright-core', null],
+    ['playwright-core', 'E:/nodejs/node-v26.4.0-win-x64/node_modules/@playwright/cli/node_modules/playwright-core'],
+    ['@playwright/test', 'E:/covert-nightshift-integration'],
+  ];
+  for (const [name, dir] of attempts) {
+    try {
+      const mod = dir ? createRequire(path.join(dir, 'package.json'))(name) : createRequire(import.meta.url)(name);
+      const chromium = mod && (mod.chromium || (mod.default && mod.default.chromium));
+      if (chromium && typeof chromium.launchServer === 'function') { chromiumCache = chromium; return chromium; }
+      failures.push(name + ': loaded but has no chromium.launchServer');
+    } catch (error) {
+      failures.push(name + ': ' + String(error && error.code ? error.code : (error && error.message) || error));
+    }
+  }
+  throw new Error('COVERT_PHASE1_PLAYWRIGHT_UNAVAILABLE: ' + failures.join('; '));
+}
 
 export async function launchBrowser({ facade, ui, cipher, uiLedger, websockets, cipherRequests, observations }) {
+  const chromium = loadChromium();
   const server = await chromium.launchServer({ channel: 'msedge', headless: true, args: ['--no-first-run', '--no-default-browser-check', '--disable-gpu'] });
   const browser = await chromium.connect(server.wsEndpoint());
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });

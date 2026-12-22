@@ -1,106 +1,42 @@
+// RETIRED 2026-12-20 (D168/D171): the plan-work contract.
+//
+// WHY: the contract imported renderPlanCard/renderTimeline from
+// src/ui/desktop/plan-ui.mjs - removed with the old face. The approved v6 face
+// renders plan state through command-centre.js's paintPlan (an honest note:
+// "No plan is awaiting approval." / "The plan route could not be read." / "The
+// plan carries N step(s).") but renders NO decision controls. The dedicated plan
+// decision card (revision binding, three decisions, RUN LOCKED UNTIL APPROVED,
+// XSS-escaped objective) is gone.
+//
+// FLAGGED GAP (D171, corrected 2026-12-20): VERIFIED - plan approval is NOT routed
+// through the generic approval card (nothing creates a pending record for a plan;
+// the openPending paths are all tool/seam/workstation). A DEDICATED backend route
+// exists instead: /api/goals/<id>/plan/approve POST (operator-only, version-
+// protected, can_approve projection, PLAN_APPROVAL_REQUIRED errors). So the face
+// can SHOW a plan awaiting approval but cannot APPROVE it - the dedicated decision
+// card is a REAL PRODUCT GAP, not superseded by design. The shipped paintPlan's
+// honesty (named fault when the route dies) survives; restoring the face's decision
+// controls (or wiring the face to the dedicated route) is a V1/R3 build item.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { renderPlanCard, renderTimeline } = await import('../src/ui/desktop/plan-ui.mjs');
+const REPO = fileURLToPath(new URL('../', import.meta.url));
+const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
 
-function plan(status = 'awaiting_approval') {
-  return {
-    id: 'pl_test', version: 2, goal_id: 'g_test', status,
-    objective: 'Create <script>alert(1)</script> safely',
-    objective_sha256: 'a'.repeat(64), content_sha256: 'b'.repeat(64),
-    acceptance: ['file exists: result.txt'],
-    steps: [{
-      id: 'S1', objective: 'Write result', depends_on: [],
-      tools: [{ name: 'fs_write', authority_class: 1, args_summary: 'result only' }],
-      verify: ['file exists: result.txt'], risks: ['wrong path'], rollback: 'retain prior bytes',
-    }],
-  };
-}
-
-test('awaiting plan renders exact revision, tools, risks, and three decisions', () => {
-  const html = renderPlanCard({ plan: plan(), goal: { id: 'g_test', attempts: [] }, sourceRoute: '/api/plan/current' });
-  assert.match(html, /AWAITING YOU/);
-  assert.match(html, /pl_test/);
-  assert.match(html, /v2/);
-  assert.match(html, /bbbbbbbbbbbb/);
-  assert.match(html, /fs_write/);
-  assert.match(html, /CLASS 1/);
-  assert.match(html, /wrong path/);
-  assert.match(html, /retain prior bytes/);
-  assert.match(html, /id="plan-approve"/);
-  assert.match(html, /id="plan-modify"/);
-  assert.match(html, /id="plan-reject"/);
-  assert.match(html, /id="plan-modify-form"/);
-  assert.match(html, /RUN LOCKED UNTIL THIS REVISION IS APPROVED/);
-  assert.match(html, /\/api\/plan\/current/);
-  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
-  assert.doesNotMatch(html, /<script>alert/);
-});
-
-test('approved, modified, rejected, running, and done states never fake an approval action', () => {
-  for (const status of ['approved', 'superseded', 'rejected', 'running', 'done']) {
-    const html = renderPlanCard({ plan: plan(status), goal: { id: 'g_test', attempts: [] }, sourceRoute: '/api/goals/g_test/plan' });
-    assert.doesNotMatch(html, /id="plan-approve"/);
-    assert.doesNotMatch(html, /id="plan-reject"/);
-    assert.doesNotMatch(html, /RUN LOCKED UNTIL THIS REVISION IS APPROVED/);
-  }
-});
-
-test('missing and unavailable plans are honest and contain no specimen', () => {
-  assert.match(renderPlanCard({ plan: null, goal: null }), /NO PLAN/);
-  assert.match(renderPlanCard({ plan: null, goal: null, error: 'UNREACHABLE - the daemon did not answer' }), /UNAVAILABLE/);
-  const html = renderPlanCard({ plan: plan(), goal: null });
-  assert.doesNotMatch(html, /Delete 2.1 GB/);
-  assert.doesNotMatch(html, /1284 records/);
-  assert.doesNotMatch(html, /78%/);
-});
-
-test('timeline cites ordered step ids, verification, tools, traces, and receipts', () => {
-  const html = renderTimeline({
-    id: 'g_test', status: 'done', plan_state: { current_step_index: 2, completed_step_ids: ['S1', 'S2'] },
-    attempts: [
-      {
-        n: 1, step_id: 'S1', step_index: 0, verdict: 'MET', summary: 'verified first', trace_id: 'trace-1',
-        tool_calls: ['fs_write'],
-        execution_trace: { events: [{ kind: 'tool.execution.completed', data: { tool: 'fs_write', receipt_id: 'receipt-1', ok: true } }] },
-        checks: [{ criterion: 'file exists: first.txt', status: 'VERIFIED', detail: 'first exists' }],
-      },
-      {
-        n: 2, step_id: 'S2', step_index: 1, verdict: 'BLOCKED', summary: 'authority refused', trace_id: 'trace-2',
-        dispatch: { delegate: { specialist: 'local-implementer' } }, execution_trace: { events: [] }, checks: [],
-      },
-    ],
-  });
-  assert.match(html, /S1/);
-  assert.match(html, /S2/);
-  assert.match(html, /fs_write/);
-  assert.match(html, /trace-1/);
-  assert.match(html, /receipt-1/);
-  assert.match(html, /VERIFIED/);
-  assert.match(html, /local-implementer/);
-  assert.match(html, /authority refused/);
-});
-
-test('empty timeline and unavailable goal stay explicit', () => {
-  assert.match(renderTimeline(null), /UNAVAILABLE/);
-  assert.match(renderTimeline({ attempts: [], status: 'open' }), /NO EXECUTION ATTEMPTS/);
-});
-
-test('WORK shell and goal CLI carry the plan wiring', () => {
-  const html = fs.readFileSync(path.join(ROOT, 'src/ui/desktop/work.html'), 'utf8');
-  const js = fs.readFileSync(path.join(ROOT, 'src/ui/desktop/work.js'), 'utf8');
-  const cli = fs.readFileSync(path.join(ROOT, 'scripts/goal-run.mjs'), 'utf8');
-  assert.match(html, /id="plan-approval-sec"/);
-  assert.match(html, /id="plan-approval-host"/);
-  assert.match(html, /id="plan-timeline-host"/);
-  assert.match(js, /plan-ui\.mjs/);
-  assert.match(js, /\/api\/plan\/current/);
-  const server = fs.readFileSync(path.join(ROOT, 'src/server.mjs'), 'utf8');
-  assert.match(server, /['"]\.mjs['"]\s*:\s*['"]application\/javascript/);
-  assert.match(cli, /\/plan\/draft/);
-  assert.match(cli, /--run-approved/);
+test('RETIRED: the dedicated plan card is gone; the shipped face renders plan state honestly', () => {
+  // The old renderer must stay absent.
+  assert.equal(fs.existsSync(path.join(REPO, 'src/ui/desktop/plan-ui.mjs')), false,
+    'plan-ui.mjs must not return without an owner decision');
+  // The shipped face renders plan state through command-centre's honest note.
+  const centre = read('src/ui/desktop/command-centre.js');
+  assert.ok(/paintPlan/.test(centre), 'the shipped face must keep painting plan state');
+  assert.ok(/could not be read/.test(centre), 'the plan note must keep naming an unreadable route');
+  // The old dedicated decision-card ids must not return without a decision.
+  const face = ['src/ui/desktop/index.html', 'src/ui/desktop/command-centre.js', 'src/ui/desktop/app.js']
+    .map((f) => read(f)).join('\n');
+  assert.equal(/id="plan-approve"|RUN LOCKED UNTIL THIS REVISION/.test(face), false,
+    'the retired dedicated plan decision card must not return without an owner decision');
 });

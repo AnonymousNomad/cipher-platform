@@ -194,8 +194,14 @@ function nodeExeOnVolume(volumeRoot) {
       if (e.isDirectory()) {
         push(path.join(base, 'node.exe'));            // <root>\<entry>\node.exe
         push(path.join(base, 'runtime', 'node.exe')); // <root>\<entry>\runtime\node.exe
-      } else {
-        push(base);                                   // <root>\<entry>\node.exe (a file)
+      } else if (e.name.toLowerCase() === 'node.exe') {
+        // ONLY a node executable. The else-branch used to push EVERY file in
+        // the search root as a candidate, so the first non-node file (a stray
+        // .lock file in %LOCALAPPDATA%\Programs, a .png in C:\NomadicLabs)
+        // won and was hard-linked as the fake engine: spawning it failed with
+        // EFTYPE and took the whole supervisor-ownership suite red for a
+        // reason that had nothing to do with the supervisor.
+        push(base);
       }
     }
   }

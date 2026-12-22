@@ -1,51 +1,21 @@
+// RETIRED 2026-12-20 (D168/D175): slash-commands.
+//
+// WHY: the contract imported the OLD src/ui/slash-commands.js (whole-file ERR_MODULE_NOT_FOUND). The approved face ships NO slash commands. OWNER DECISION 2026-12-20: slash commands ARE needed (every coding app has them; anti-congestion) - the new slash surface is a CONFIRMED BUILD ITEM (see CLOSED_LOOP_GAP_ANALYSIS section 5/5b: 20 commands bind existing routes, 6 NEW, /help client-side).
+//
+// The old slash module is retired; the NEW slash-command face is a confirmed owner-approved build item, not a dropped feature.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseSlashCommand, SLASH_HELP } from '../src/ui/slash-commands.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-test('ordinary messages pass through unchanged', () => {
-  assert.deepEqual(parseSlashCommand('hello Cipher'), { kind: 'message', message: 'hello Cipher' });
-});
+const REPO = fileURLToPath(new URL('../', import.meta.url));
+const read = (rel) => fs.readFileSync(path.join(REPO, rel), 'utf8');
 
-test('help lists only implemented commands and explains the authority boundary', () => {
-  const result = parseSlashCommand('/help');
-  assert.equal(result.kind, 'help');
-  assert.equal(result.message, SLASH_HELP);
-  assert.match(result.message, /normal model, tools, Authority, and approvals/);
-});
-
-test('mode command accepts only the two persistent operating profiles', () => {
-  assert.deepEqual(parseSlashCommand('/mode Developer'), { kind: 'mode', mode: 'developer' });
-  assert.deepEqual(parseSlashCommand('/mode personal'), { kind: 'mode', mode: 'personal' });
-  assert.equal(parseSlashCommand('/mode admin').kind, 'invalid');
-});
-
-test('delegate command stages only a known local helper role and never authorizes execution', () => {
-  assert.deepEqual(parseSlashCommand('/delegate planner Build a bounded milestone plan'), {
-    kind: 'delegate', role: 'cipher-local-planner', objective: 'Build a bounded milestone plan',
-  });
-  assert.equal(parseSlashCommand('/delegate review Inspect these supplied test results').role, 'cipher-local-reviewer');
-  assert.equal(parseSlashCommand('/delegate diagnose Explain this startup failure').role, 'cipher-local-debug-analyst');
-  assert.equal(parseSlashCommand('/delegate reviewer').kind, 'invalid');
-  assert.equal(parseSlashCommand('/delegate external Run a coding agent').kind, 'invalid');
-  assert.equal(parseSlashCommand('/delegate reviewer Review this project').approval, undefined);
-});
-
-test('workflow commands produce bounded explicit prompts without executing tools', () => {
-  const plan = parseSlashCommand('/plan Build a small website');
-  assert.equal(plan.kind, 'workflow');
-  assert.equal(plan.name, 'plan');
-  assert.equal(plan.developerModeRequired, true);
-  assert.match(plan.message, /Build a small website/);
-
-  const review = parseSlashCommand('/review src/server.mjs');
-  assert.match(review.message, /do not modify files/);
-  const runTests = parseSlashCommand('/test profile route');
-  assert.match(runTests.message, /existing authorized workflow/);
-  assert.match(runTests.message, /exact command, exit code, totals, and failures/);
-  assert.equal(parseSlashCommand('/explain').kind, 'invalid');
-});
-
-test('unknown and malformed slash commands fail closed with help guidance', () => {
-  assert.match(parseSlashCommand('/deploy').message, /Unknown command/);
-  assert.match(parseSlashCommand('/?').message, /Use \/help/);
+test('RETIRED: the old subject is absent; the approved face stands', () => {
+  assert.equal(fs.existsSync(path.join(REPO, 'src/ui/slash-commands.js')), false,
+    'src/ui/slash-commands.js must not return without an owner decision');
+  // (no extra seam assertion for this retirement)
+  // Control: the approved face exists.
+  assert.ok(fs.existsSync(path.join(REPO, 'src/ui/desktop/index.html')));
 });
