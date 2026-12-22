@@ -12,9 +12,66 @@
 // passed through the redactor first. A provider that echoes the key back,
 // or a network error that quotes it, cannot put it in a receipt.
 
+import http from 'node:http';
+import https from 'node:https';
 import { resolveBaseUrl, egressFor } from './providers.mjs';
 
 export const CLOUD_TRANSPORT_SCHEMA = 'cipher-cloud-transport/1';
+
+// THE DEFAULT REQUEST LAYER IS NATIVE HTTP(S), NOT globalThis.fetch.
+// MEASURED 2026-12-22: a live NVIDIA qwen/qwen4-35b-a3b thinking mission with a
+// 600 s declared deadline died at exactly 300.5 s with PROVIDER_TRANSPORT_FAILED
+// ("fetch failed") - Node's built-in fetch (undici 8.5) enforces its own 300 s
+// headers timeout below any AbortSignal deadline. The declared deadline is the
+// contract, so the default path uses node:http(s), which has no hidden cap and
+// stops on the same AbortController the transport already owns. Tests and
+// callers that pass fetchImpl keep their seam unchanged.
+function nativeFetch(urlString, init = {}) {
+  return new Promise((resolve, reject) => {
+    let target;
+    try {
+      target = new URL(urlString);
+    } catch (error) {
+      reject(error);
+      return;
+    }
+    const lib = target.protocol === 'https:' ? https : (target.protocol === 'http:' ? http : null);
+    if (!lib) {
+      reject(new Error('unsupported protocol ' + target.protocol));
+      return;
+    }
+    const headers = {};
+    for (const [name, value] of Object.entries(init.headers || {})) headers[name] = value;
+    let body = init.body;
+    if (body !== undefined && body !== null && typeof body !== 'string' && !Buffer.isBuffer(body)) body = String(body);
+    if (body !== undefined && body !== null) headers['content-length'] = Buffer.byteLength(body);
+    const signal = init.signal;
+    if (signal && signal.aborted) {
+      reject(new Error('aborted'));
+      return;
+    }
+    let settled = false;
+    const done = (fn, value) => { if (settled) return; settled = true; if (signal) signal.removeEventListener('abort', onAbort); fn(value); };
+    function onAbort() { req.destroy(new Error('aborted')); }
+    const req = lib.request(target, { method: init.method || 'GET', headers }, (res) => {
+      const chunks = [];
+      res.on('data', (chunk) => chunks.push(chunk));
+      res.on('end', () => {
+        const text = Buffer.concat(chunks).toString('utf8');
+        done(resolve, {
+          status: res.statusCode,
+          headers: { get: (name) => { const value = res.headers[String(name).toLowerCase()]; return value === undefined ? null : (Array.isArray(value) ? value.join(', ') : value); } },
+          text: async () => text,
+        });
+      });
+      res.on('error', (error) => done(reject, error));
+    });
+    if (signal) signal.addEventListener('abort', onAbort, { once: true });
+    req.on('error', (error) => done(reject, error));
+    if (body !== undefined && body !== null) req.write(body);
+    req.end();
+  });
+}
 
 // ---- typed limit states -----------------------------------------------------
 //
@@ -151,7 +208,7 @@ function redactDeep(value, secret, depth = 0) {
 export function createCloudTransport({
   slot,
   env = process.env,
-  fetchImpl = globalThis.fetch,
+  fetchImpl = nativeFetch,
   // THE MISSION-GRADE DEADLINE IS DECLARED, NOT HARDCODED. MEASURED 2026-12-19:
   // a 60 s abort killed a live cloud mission mid-flight (PROVIDER_TIMEOUT at
   // exactly 60 s). The default stays 60 s for compatibility; a deployment sets

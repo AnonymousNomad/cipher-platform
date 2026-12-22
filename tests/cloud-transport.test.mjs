@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 // No test in this file reaches the network: the transport takes its fetch
 // as a parameter, and a real call is a separate, announced act.
 
+import http from 'node:http';
 import { createCloudTransport, CLOUD_TRANSPORT_SCHEMA } from '../src/cloud/transport.mjs';
 import { slotById } from '../src/cloud/providers.mjs';
 
@@ -207,4 +208,58 @@ test('model text that echoes the key is redacted before it can be recorded', asy
   const result = await transport.chat({ model: 'm', messages: [{ role: 'user', content: 'hi' }] });
   assert.equal(result.ok, true);
   assert.equal(result.text.includes(KEY), false, 'a key echoed by the provider must never be recordable');
+});
+
+// THE DECLARED DEADLINE IS THE DEFAULT REQUEST LAYER'S DEADLINE (2026-12-22).
+// MEASURED: a live NVIDIA thinking mission with a 600 s deadline died at 300.5 s
+// because the default fetch was Node's built-in undici (a hidden 300 s headers
+// timeout). The default path is now node:http(s), so these two tests hold the
+// real default against a loopback server - no external network.
+
+async function withLoopback(handler, fn) {
+  const server = http.createServer(handler);
+  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
+  const port = server.address().port;
+  try {
+    return await fn(port);
+  } finally {
+    server.closeAllConnections?.();
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+test('the default request layer honours the declared deadline against a hanging server', async () => {
+  await withLoopback(() => { /* never answers */ }, async (port) => {
+    const transport = createCloudTransport({
+      slot: slotById('nvidia'),
+      env: { CIPHER_CLOUD_NVIDIA_KEY: KEY, CIPHER_CLOUD_NVIDIA_BASE_URL: 'http://127.0.0.1:' + port + '/v1' },
+      timeoutMs: 150,
+    });
+    const started = Date.now();
+    const result = await transport.chat({ model: 'm', messages: [{ role: 'user', content: 'hi' }] });
+    const elapsed = Date.now() - started;
+    assert.equal(result.ok, false);
+    assert.equal(result.error, 'PROVIDER_TIMEOUT');
+    assert.ok(elapsed >= 120 && elapsed < 2000, 'refused at the declared deadline, not a hidden cap: ' + elapsed + ' ms');
+  });
+});
+
+test('the default request layer returns a real loopback reply through the same result shape', async () => {
+  await withLoopback((req, res) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ id: 'r1', choices: [{ message: { content: 'ok' } }], usage: { prompt_tokens: 3, completion_tokens: 1 } }));
+    });
+  }, async (port) => {
+    const transport = createCloudTransport({
+      slot: slotById('nvidia'),
+      env: { CIPHER_CLOUD_NVIDIA_KEY: KEY, CIPHER_CLOUD_NVIDIA_BASE_URL: 'http://127.0.0.1:' + port + '/v1' },
+    });
+    const result = await transport.chat({ model: 'qwen/qwen4-35b-a3b', messages: [{ role: 'user', content: 'hi' }] });
+    assert.equal(result.ok, true);
+    assert.equal(result.text, 'ok');
+    assert.equal(result.response_id, 'r1');
+  });
 });
