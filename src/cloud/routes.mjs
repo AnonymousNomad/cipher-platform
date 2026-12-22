@@ -15,11 +15,14 @@ import { CLOUD_ROUTES, matchCloudRoute } from './contract.mjs';
 import { projectCloudState, projectCloudStateWithDossier } from './projection.mjs';
 import * as specialist from '../delegation/specialist-adapter.mjs';
 import { createHarnessService, SERVICE_TOOLS } from '../harness/service.mjs';
+import { COMPUTER_TOOLS } from '../harness/computer-tools.mjs';
 import { createIdempotencyLedger } from '../harness/idempotency.mjs';
 import { createIdentityChain } from '../harness/identity-chain.mjs';
+import { createLongitudinalStore } from '../harness/longitudinal.mjs';
 import { EvidenceWriter } from '../harness/evidence.mjs';
 import { modelRegistryView } from '../harness/model-adapters.mjs';
 import { CIPHER_HOME } from '../config.mjs';
+import * as workstation from '../workstation/index.mjs';
 import { slotById, credentialState } from './providers.mjs';
 import { readProviderState, setCeiling, setProviderEnabled, readRateTable } from './state.mjs';
 import { createCloudTransport } from './transport.mjs';
@@ -58,9 +61,25 @@ const providerStatePath = process.env.CIPHER_CLOUD_PROVIDER_STATE
   || path.join(CIPHER_HOME, 'state', 'cloud', 'providers.json');
 const ratesPath = process.env.CIPHER_CLOUD_RATES
   || path.join(CIPHER_HOME, 'state', 'cloud', 'rates.json');
+const longitudinalPath = path.join(CIPHER_HOME, 'state', 'longitudinal', 'observations.jsonl');
+
+const longitudinalStore = createLongitudinalStore({
+  file: longitudinalPath,
+  identity: { state: 'CLOUD_IDENTITY_UNBOUND', reason: 'CLOUD_IDENTITY_UNBOUND' },
+});
 
 export const cloudService = createHarnessService({
+  // THE PRODUCT BUS FOR THE COMPUTER TOOLS. A cloud model may drive the desktop
+  // through the same bus the local model uses - so the assignment gate, the
+  // Authority gate and the receipt ledger all still apply. The OWN-COMPUTER
+  // read projection is deliberately NOT bound here: the seam refuses any
+  // non-local execution once an own computer is bound, and that law stands.
+  bus: {
+    invoke: (name, args) => workstation.invoke(name, args),
+    invokeOperatorApproved: (name, args) => workstation.invokeOperatorApproved(name, args),
+  },
   receipts: new EvidenceWriter(receiptPath),
+  longitudinal: longitudinalStore,
   resolveRoute: specialist.resolveOwnedRoute,
   // THE SAME OPERATOR DECIDES A CLOUD MISSION'S WRITE. The record names the cloud
   // tier, so the execute route runs THIS seam and not the local one.
@@ -190,7 +209,10 @@ export const cloudRouteHandlers = {
         ceiling: gate.slotState.ceiling,
         rates: readRateTable(ratesPath),
       });
-      const provider = createCloudModelProvider({ slot: gate.slot, model, transport, meter, tools: SERVICE_TOOLS });
+      // THE CLOUD MODEL IS OFFERED THE COMPUTER TOOLS AS WELL. A cloud model may
+      // drive the desktop through the product's own bus, under the same gates as
+      // the local model - the seam refuses the call if the bus is not bound.
+      const provider = createCloudModelProvider({ slot: gate.slot, model, transport, meter, tools: SERVICE_TOOLS.concat(COMPUTER_TOOLS) });
       const result = await cloudService.runMission({
         objective,
         acceptance_criteria: acceptance,
@@ -208,6 +230,7 @@ export const cloudRouteHandlers = {
         receipts: result.receipts || [],
         mission: result.mission || null,
         honesty: result.honesty || null,
+        longitudinal: result.longitudinal,
         error: result.ok === true ? null : (result.error || 'MISSION_FAILED'),
       };
     }
@@ -231,6 +254,7 @@ export const cloudRouteHandlers = {
       receipts: result.receipts || [],
       mission: result.mission || null,
       honesty: result.honesty || null,
+      longitudinal: result.longitudinal,
       error: result.ok === true ? null : (result.error || 'MISSION_FAILED'),
     };
   },

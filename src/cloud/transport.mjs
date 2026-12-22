@@ -152,7 +152,11 @@ export function createCloudTransport({
   slot,
   env = process.env,
   fetchImpl = globalThis.fetch,
-  timeoutMs = 60000,
+  // THE MISSION-GRADE DEADLINE IS DECLARED, NOT HARDCODED. MEASURED 2026-12-19:
+  // a 60 s abort killed a live cloud mission mid-flight (PROVIDER_TIMEOUT at
+  // exactly 60 s). The default stays 60 s for compatibility; a deployment sets
+  // CIPHER_CLOUD_TRANSPORT_TIMEOUT_MS for reasoning models that think longer.
+  timeoutMs = Number(env && env.CIPHER_CLOUD_TRANSPORT_TIMEOUT_MS) || 60000,
   now = () => new Date().toISOString(),
 } = {}) {
   if (!slot || !slot.id) throw new Error('CLOUD_SLOT_REQUIRED');

@@ -40,6 +40,7 @@ import * as dshAdapter from './delegation/dsh-adapter.mjs';
 import { projectState as projectDshState } from './delegation/dsh-session.mjs';
 import { matchCloudRoute, cloudRouteHandlers, cloudService } from './cloud/routes.mjs';
 import { matchLocalRoute, localRouteHandlers, localService } from './harness/local-routes.mjs';
+import { subagents } from './subagents-runtime.mjs';
 import { projectExecution } from './harness/pending-approval.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
@@ -1002,6 +1003,39 @@ async function api(req, res, url, dependencies = {}) {
       ? await handler({ req, q })
       : await handler({ req, q, body: await opBody(req) });
     return sendJson(res, 200, payload);
+  }
+
+  // SUBAGENTS - background task agents (R1). Operator-authenticated routes over
+  // the same process-wide service the subagent_* capabilities use.
+  if (p === '/api/subagents' && req.method === 'GET') {
+    requireOperator(req);
+    const svc = subagents();
+    return sendJson(res, 200, { tasks: svc.list(), concurrency: svc.concurrency, recovered: svc.recovered });
+  }
+  if (p === '/api/subagents/spawn' && req.method === 'POST') {
+    const body = await opBody(req);
+    return sendJson(res, 200, await subagents().spawn(body || {}));
+  }
+  if (p === '/api/subagents/status' && req.method === 'GET') {
+    requireOperator(req);
+    return sendJson(res, 200, { task: subagents().status(q.get('id')) });
+  }
+  if (p === '/api/subagents/output' && req.method === 'GET') {
+    requireOperator(req);
+    return sendJson(res, 200, { output: subagents().output(q.get('id')) });
+  }
+  if (p === '/api/subagents/wait' && req.method === 'GET') {
+    requireOperator(req);
+    const r = await subagents().wait(q.get('id'), { timeoutMs: Math.max(1, Math.min(120000, Number(q.get('timeout_ms')) || 30000)) });
+    return sendJson(res, 200, { ...r, task: r.task || null });
+  }
+  if (p === '/api/subagents/stop' && req.method === 'POST') {
+    const body = await opBody(req);
+    return sendJson(res, 200, await subagents().stop(body && body.id));
+  }
+  if (p === '/api/subagents/send' && req.method === 'POST') {
+    const body = await opBody(req);
+    return sendJson(res, 200, await subagents().send(body && body.id, { message: body && body.message }));
   }
 
   if (p === '/api/engine' && req.method === 'GET') {

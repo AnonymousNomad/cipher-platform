@@ -184,5 +184,14 @@
       "workspace.write",
       "ui.view"
     ]
+  },
+  {
+    "id": "computer-use",
+    "name": "Computer Use",
+    "description": "Drive the real desktop (windows, mouse, keyboard, screen); while active the four screen edges pulse neon hot pink and a banner reads 'Cipher is using your computer'.",
+    "capabilities": [
+      "ui.view",
+      "command.register"
+    ]
   }
 ]

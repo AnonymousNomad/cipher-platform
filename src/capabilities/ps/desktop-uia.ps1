@@ -51,6 +51,13 @@ function Find-Window {
 function El-Info($e, $depth) {
   $patterns = @()
   foreach ($p in $e.GetSupportedPatterns()) { $patterns += $p.ProgrammaticName }
+  # The bounding rectangle in SCREEN coordinates is what lets a model target a
+  # control by clicking its centre instead of guessing pixels (Phase A.3).
+  $rect = $null
+  try {
+    $br = $e.Current.BoundingRectangle
+    if ($br -and -not $br.IsEmpty) { $rect = @{ x = [int]$br.X; y = [int]$br.Y; width = [int]$br.Width; height = [int]$br.Height } }
+  } catch { $rect = $null }
   @{
     name = $e.Current.Name
     control_type = $e.Current.ControlType.ProgrammaticName
@@ -60,6 +67,7 @@ function El-Info($e, $depth) {
     offscreen = $e.Current.IsOffscreen
     pid = $e.Current.ProcessId
     patterns = $patterns
+    bounding_rectangle = $rect
     runtime_id = ($e.GetRuntimeId() -join '.')
     depth = $depth
   }

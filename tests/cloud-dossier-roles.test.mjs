@@ -49,7 +49,7 @@ test('a refused dossier empties the role surface instead of being served around'
   assert.deepEqual(state.roles, [], 'a refusal must not leave hypotheses standing on the face');
 });
 
-test('a measured role replaces its hypothesis on the surface', async () => {
+test('a measured role replaces its hypothesis and preserves unmeasured fallbacks', async () => {
   const dir = tmp();
   const q = buildQualifiedStore({ binary: BINARY, dir, role: 'resident', taskClass: 'resident' });
 
@@ -57,10 +57,25 @@ test('a measured role replaces its hypothesis on the surface', async () => {
     receipts: [],
     dossierBinary: BINARY,
     dossierStore: q.store,
+    artifactProfileId: q.artifactProfileId,
+    envKey: q.envKey,
     taskClass: 'resident',
   });
   assert.equal(state.dossier.status, 'MEASURED');
   assert.equal(state.role_source, 'dossier');
-  assert.ok(JSON.stringify(state.roles).includes('resident'), 'the measured role is what the surface shows');
+  const measured = state.roles.find((row) => row.role === 'resident');
+  assert.equal(measured.state, 'ACCEPTED');
+  assert.equal(measured.status, 'ACCEPTED');
+  assert.ok(state.roles.some((row) => row.role !== 'resident' && row.status === 'HYPOTHESIS_NOT_SCORED'));
   assert.equal(state.dossier.revision.artifact_profile_id, q.artifactProfileId);
+});
+
+test('the surface does not infer serving identity from the accepted revision', async () => {
+  const q = buildQualifiedStore({ binary: BINARY, dir: tmp(), role: 'resident', taskClass: 'resident' });
+  const state = await projectCloudStateWithDossier({
+    receipts: [], dossierBinary: BINARY, dossierStore: q.store, taskClass: 'resident',
+  });
+  assert.equal(state.role_source, 'static-hypothesis');
+  assert.ok(state.roles.every((row) => row.status === 'HYPOTHESIS_NOT_SCORED'));
+  assert.ok(!state.roles.some((row) => row.role === 'resident' && row.state === 'ACCEPTED'));
 });

@@ -45,7 +45,7 @@ export function approvalScope(approval, toolId, args) {
 // onApprovalRequired is the SEAM's hook, so the kernel never imports the product's
 // pending ledger. missionId and runId are the identity the hook's record carries,
 // and the run evidence uses the same runId - one source, never two.
-export function createKernel({ registries, invoke, now = () => new Date().toISOString(), codeSha256 = null, onApprovalRequired = null, missionId = null, runId = null } = {}) {
+export function createKernel({ registries, invoke, now = () => new Date().toISOString(), codeSha256 = null, onApprovalRequired = null, missionId = null, runId = null, approvalWaitMs = 0 } = {}) {
   if (!registries) throw new Error('HARNESS_REGISTRIES_REQUIRED');
   const calls = [];
   const startedAt = now();
@@ -72,6 +72,7 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
       // cannot be opened must never become a write, and must never be silent.
       let requestId = null;
       let recordError = null;
+      let waitOutcome = null;
       if (decision === 'ASK' && typeof onApprovalRequired === 'function') {
         try {
           const opened = await onApprovalRequired({
@@ -84,6 +85,55 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
           });
           if (opened && typeof opened.id === 'string' && opened.id) requestId = opened.id;
           else recordError = opened && typeof opened.error === 'string' && opened.error ? opened.error : 'PENDING_OPEN_RETURNED_NO_ID';
+          // THE BOUNDED WAIT (A.5, 2026-12-19). MEASURED in Phase B attempt 2:
+          // an ASK that returned immediately let the mission die on the provider
+          // transport timer while the operator's approved execution succeeded
+          // out-of-band - two truths that never met, and a run whose launch row
+          // said APPROVAL_REQUIRED over a real, receipted launch. When the seam
+          // offers a wait, the kernel waits, then folds the record's outcome into
+          // THIS run: an executed approval becomes the real call row, exactly
+          // once, with NO second execution (the operator's execute route already
+          // ran it); a denial or a timeout keeps the refusal and names why.
+          // THE WAIT IS OPT-IN AND SCOPED. MEASURED 2026-12-19: the D4 law - the
+          // mission does not suspend - is bound by the local approval contracts,
+          // and the transport-timer kill was measured on the REMOTE tier only.
+          // A positive approvalWaitMs (the service sets it for remote missions)
+          // enables the bounded wait; 0 keeps the local behaviour byte-identical.
+          if (requestId && approvalWaitMs > 0 && opened && typeof opened.wait === 'function') {
+            try {
+              const resolution = await opened.wait({ timeoutMs: approvalWaitMs });
+              waitOutcome = resolution && typeof resolution === 'object' ? resolution : { resolved: false, timeout: true };
+              if (waitOutcome.resolved && waitOutcome.executed) {
+                const executedOk = !!(waitOutcome.ok && waitOutcome.result && waitOutcome.result.ok === true);
+                const call = {
+                  tool_id: toolId,
+                  capability_class: tool.capability_class,
+                  execution: tool.execution,
+                  args,
+                  ok: executedOk,
+                  result: executedOk ? (waitOutcome.result.result !== undefined ? waitOutcome.result.result : waitOutcome.result) : null,
+                  error: executedOk ? null : (waitOutcome.result && waitOutcome.result.error ? waitOutcome.result.error : 'APPROVAL_EXECUTION_FAILED'),
+                  receipt_id: null,
+                  policy_decision: 'ASK',
+                  policy_reason: 'EXPLICIT_APPROVAL',
+                  policy_overridden: false,
+                  approval_by: waitOutcome.decided_by || 'operator',
+                  approval_scope: null,
+                  approval_pending_id: requestId,
+                  approval_request_id: null,
+                  approval_record_error: null,
+                  overridden_by: null,
+                  refusal_detail: null,
+                  at: now(),
+                };
+                call.result_sha256 = call.result === null ? null : sha256Json(call.result);
+                calls.push(call);
+                return { ok: executedOk, tool_id: toolId, result: call.result, error: call.error, policy_overridden: false, overridden_by: null, refusal_detail: null, call };
+              }
+            } catch {
+              recordError = recordError || 'APPROVAL_WAIT_FAILED';
+            }
+          }
         } catch {
           recordError = 'PENDING_OPEN_FAILED';
         }
@@ -91,6 +141,10 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
       const refusalError = decision === 'ASK'
         ? (scope.reason ? 'APPROVAL_SCOPE_MISMATCH' : 'APPROVAL_REQUIRED')
         : 'HARNESS_POLICY_DENIED';
+      // A WAIT THAT TIMED OUT IS A FACT ABOUT THE RUN, not a record failure: it
+      // lands in approval_record_error so the evidence says the operator never
+      // answered inside the mission's bound.
+      const waitRecordError = waitOutcome && waitOutcome.timeout ? 'APPROVAL_WAIT_TIMEOUT' : recordError;
       const refusal = {
         ok: false,
         error: refusalError,
@@ -102,11 +156,11 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
         approval_scope: scope.reason,
         approval_pending_id: null,
         approval_request_id: requestId,
-        approval_record_error: recordError,
+        approval_record_error: waitRecordError,
         overridden_by: null,
         refusal_detail: null,
       };
-      calls.push({ tool_id: toolId, capability_class: tool.capability_class, execution: tool.execution, args, ok: false, error: refusalError, reason, policy_decision: decision, policy_reason: reason, policy_overridden: false, approval_by: null, approval_scope: scope.reason, approval_pending_id: null, approval_request_id: requestId, approval_record_error: recordError, overridden_by: null, refusal_detail: null, result: null, result_sha256: null, at: now() });
+      calls.push({ tool_id: toolId, capability_class: tool.capability_class, execution: tool.execution, args, ok: false, error: refusalError, reason, policy_decision: decision, policy_reason: reason, policy_overridden: false, approval_by: null, approval_scope: scope.reason, approval_pending_id: null, approval_request_id: requestId, approval_record_error: waitRecordError, overridden_by: null, refusal_detail: null, result: null, result_sha256: null, at: now() });
       return refusal;
     }
     let raw;
@@ -173,6 +227,13 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
     let step = 0;
     let done = false;
     let text = null;
+    // AN ABORT IS A FACT ABOUT THE RUN. MEASURED 2026-12-19 (Phase B attempt 2):
+    // a provider transport timeout threw out of this loop and the run evidence
+    // was finalised as ok:true with steps counted - a success flag on a run that
+    // died. The loop is now guarded: the throw is named on the run, and run.ok
+    // stays false. No check is weakened to manufacture success.
+    let abort = null;
+    try {
     while (step < maxSteps) {
       const contract = context && (typeof context.project === 'function' ? context : (context.contract && typeof context.contract.project === 'function' ? context.contract : null));
       const projection = contract ? await contract.project({ fetchers: (context.fetchers || {}) }) : null;
@@ -232,6 +293,9 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
         });
       }
     }
+    } catch (err) {
+      abort = String(err && err.message ? err.message : err);
+    }
     const run = evidence({
       runId,
       missionId,
@@ -243,9 +307,10 @@ export function createKernel({ registries, invoke, now = () => new Date().toISOS
       modelResult: provider && provider.model_result ? provider.model_result : 'MEASURED',
       startedAt,
     });
-    run.ok = done;
+    run.ok = done && !abort;
     run.steps = step;
     run.text = text;
+    if (abort) run.error = abort;
     return run;
   }
 

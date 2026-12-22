@@ -103,14 +103,27 @@ test('a provider cannot be enabled without a spend ceiling', async () => {
 });
 
 test('a slot with no credential is refused, and it names the VARIABLE', async () => {
-  const ceiling = await cloudRouteHandlers['cloud-provider-set']({ body: { slot: 'amd-token-plan', ceiling: { tokens: 1000, cost: null } } });
-  assert.equal(ceiling.ok, true);
-  const enabled = await cloudRouteHandlers['cloud-provider-set']({ body: { slot: 'amd-token-plan', enabled: true } });
-  assert.equal(enabled.ok, true);
-  const r = await cloudRouteHandlers['cloud-discover']({ body: { slot: 'amd-token-plan' } });
-  assert.equal(r.ok, false);
-  assert.equal(r.error, 'PROVIDER_CREDENTIAL_ABSENT');
-  assert.equal(r.detail, 'CIPHER_CLOUD_AMD_PLAN_KEY', 'the refusal names the variable, never a value');
+  // The test proves the NO-CREDENTIAL refusal, so it establishes that
+  // precondition itself: the operator's shell may legitimately have the real
+  // key variable set (it does), which would otherwise let this pass through to
+  // discovery. The variable is removed in-process for the duration of this one
+  // test and restored afterwards; no value is read, kept, printed or compared.
+  const varName = 'CIPHER_CLOUD_AMD_PLAN_KEY';
+  const had = Object.prototype.hasOwnProperty.call(process.env, varName);
+  const saved = had ? process.env[varName] : undefined;
+  delete process.env[varName];
+  try {
+    const ceiling = await cloudRouteHandlers['cloud-provider-set']({ body: { slot: 'amd-token-plan', ceiling: { tokens: 1000, cost: null } } });
+    assert.equal(ceiling.ok, true);
+    const enabled = await cloudRouteHandlers['cloud-provider-set']({ body: { slot: 'amd-token-plan', enabled: true } });
+    assert.equal(enabled.ok, true);
+    const r = await cloudRouteHandlers['cloud-discover']({ body: { slot: 'amd-token-plan' } });
+    assert.equal(r.ok, false);
+    assert.equal(r.error, 'PROVIDER_CREDENTIAL_ABSENT');
+    assert.equal(r.detail, 'CIPHER_CLOUD_AMD_PLAN_KEY', 'the refusal names the variable, never a value');
+  } finally {
+    if (had) process.env[varName] = saved; else delete process.env[varName];
+  }
 });
 
 test('a model that was never DISCOVERED is refused', async () => {

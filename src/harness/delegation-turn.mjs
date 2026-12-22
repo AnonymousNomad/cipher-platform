@@ -8,6 +8,7 @@ import * as specialist from '../delegation/specialist-adapter.mjs';
 import { allChatTurns } from '../session.mjs';
 import { providerName, providerSupervisorState } from '../engine/provider.mjs';
 import { sanitizeTraceValue } from '../execution-trace.mjs';
+import { createCloudDelegationReviewer, selectCloudReviewTarget } from './cloud-delegation-reviewer.mjs';
 
 export const DELEGATION_TURN_SCHEMA = 'cipher-delegation-turn/1';
 
@@ -89,6 +90,39 @@ export function createFixtureDelegationReviewer({ service = null } = {}) {
   };
 }
 
+// D1 ASKS A REVIEWER FOR A VERDICT. Order of preference:
+//   1. an injected reviewer (ctx.delegationReviewer - tests and callers);
+//   2. a real cloud slot that is enabled, credentialed and has a discovered
+//      model: the migrated cloud configuration. The slot/model may be named
+//      by ctx.delegationSlot/delegationModel or CIPHER_DELEGATION_SLOT /
+//      CIPHER_DELEGATION_MODEL;
+//   3. when no cloud target was named: the D88 no-egress fixture;
+//   4. when a cloud target WAS named but is not ready: a refusing reviewer,
+//      never a silent fixture review.
+function defaultDelegationReviewer(ctx) {
+  if (typeof ctx.delegationReviewer === 'function') {
+    return { reviewer: ctx.delegationReviewer, reviewerKind: ctx.delegationReviewer.reviewerKind || 'injected' };
+  }
+  const slotId = ctx.delegationSlot ?? process.env.CIPHER_DELEGATION_SLOT ?? null;
+  const model = ctx.delegationModel ?? process.env.CIPHER_DELEGATION_MODEL ?? null;
+  const explicit = Boolean(slotId || model);
+  let target = null;
+  try { target = selectCloudReviewTarget({ slotId, model }); } catch { target = null; }
+  if (target && target.ok) {
+    return {
+      reviewer: createCloudDelegationReviewer({ slotId: target.slot.id, model: target.model }),
+      reviewerKind: 'cloud:' + target.slot.id,
+    };
+  }
+  if (explicit) {
+    const reason = target && target.reason ? target.reason : 'CLOUD_DELEGATION_TARGET_UNAVAILABLE';
+    const refused = async () => { throw new Error(reason); };
+    refused.reviewerKind = 'cloud-refused';
+    return { reviewer: refused, reviewerKind: 'cloud-refused' };
+  }
+  return { reviewer: createFixtureDelegationReviewer(), reviewerKind: 'fixture' };
+}
+
 /** Run one resident turn with D0/D1 review policy around it. */
 export async function runWithDelegation({ raw = '', ctx = {}, run } = {}) {
   if (typeof run !== 'function') throw new Error('DELEGATION_RESIDENT_RUN_REQUIRED');
@@ -106,7 +140,7 @@ export async function runWithDelegation({ raw = '', ctx = {}, run } = {}) {
 
   const reviews = [];
   const seen = new Set();
-  const fixtureReviewer = ctx.delegationReviewer || createFixtureDelegationReviewer();
+  const { reviewer, reviewerKind } = defaultDelegationReviewer(ctx);
   const review = async (trigger, out = null, details = null) => {
     if (trigger !== ADVISOR_TRIGGERS.BEFORE_CHANGING_APPROACH && seen.has(trigger)) return;
     seen.add(trigger);
@@ -114,7 +148,7 @@ export async function runWithDelegation({ raw = '', ctx = {}, run } = {}) {
       trigger,
       conversation: conversationFor(raw, ctx, out, details),
       mainModel: mainBefore,
-      reviewer: fixtureReviewer,
+      reviewer,
       effort: ctx.delegationEffort ?? null,
       context: ctx.delegationContext ?? null,
     });
@@ -141,6 +175,7 @@ export async function runWithDelegation({ raw = '', ctx = {}, run } = {}) {
       mode,
       main_model: mainBefore,
       main_model_unchanged: mainModelFor(ctx) === mainBefore,
+      reviewer: reviewerKind,
       reviews,
     },
   };

@@ -25,6 +25,8 @@ import * as specialist from '../delegation/specialist-adapter.mjs';
 import { createHarnessService, SERVICE_TOOLS } from './service.mjs';
 import { createIdempotencyLedger } from './idempotency.mjs';
 import { createIdentityChain } from './identity-chain.mjs';
+import { createLongitudinalStore } from './longitudinal.mjs';
+import { readDossier, dossierConfig } from './dossier.mjs';
 import { EvidenceWriter } from './evidence.mjs';
 import { modelRegistryView } from './model-adapters.mjs';
 import { createLocalModelProvider } from './local-provider.mjs';
@@ -55,6 +57,7 @@ export function matchLocalRoute(pathname, method) {
 // into the cloud tier's journal.
 const receiptPath = process.env.CIPHER_LOCAL_RECEIPTS
   || path.join(CIPHER_HOME, 'state', 'local', 'receipts.jsonl');
+const longitudinalPath = path.join(CIPHER_HOME, 'state', 'longitudinal', 'observations.jsonl');
 
 export const localRouteInternals = {
   createProvider: (options) => createLocalModelProvider(options),
@@ -63,10 +66,23 @@ export const localRouteInternals = {
   // commissioned after this process started is not in scope until a restart,
   // while ownership is still checked live on every call.
   createOwnComputer: () => createProductionOwnComputer(),
+  // Measurement seams for the L3 identity binder; no substrate is executed
+  // unless the dossier is configured, and tests may replace this reader.
+  readDossier: (options) => readDossier(options),
+  dossierConfig: () => dossierConfig(),
 };
+
+const longitudinalStore = createLongitudinalStore({
+  file: longitudinalPath,
+  identity: async () => {
+    const config = localRouteInternals.dossierConfig();
+    return localRouteInternals.readDossier({ binary: config.binary, store: config.store });
+  },
+});
 
 export const localService = createHarnessService({
   receipts: new EvidenceWriter(receiptPath),
+  longitudinal: longitudinalStore,
   resolveRoute: specialist.resolveOwnedRoute,
   // THE OPERATOR'S OWN APPROVAL LEDGER. An ASK-class call opens a record the
   // operator decides; without this the seam refuses by name instead of queueing
@@ -125,6 +141,7 @@ export const localRouteHandlers = {
       receipts: result.receipts || [],
       mission: result.mission || null,
       honesty: result.honesty || null,
+      longitudinal: result.longitudinal,
       error: result.ok === true ? null : (result.error || 'MISSION_FAILED'),
     };
   },

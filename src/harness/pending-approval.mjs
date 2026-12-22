@@ -46,7 +46,7 @@ function summarise(toolId, args) {
   return parts.join(' | ');
 }
 
-export function createSeamApprovalBridge({ openPending, getPending, recordResult, idempotency = null } = {}) {
+export function createSeamApprovalBridge({ openPending, getPending, recordResult, idempotency = null, waitTimeoutMs = 120000, waitIntervalMs = 250 } = {}) {
   if (typeof openPending !== 'function') throw new Error('SEAM_APPROVAL_OPEN_REQUIRED');
   if (typeof getPending !== 'function') throw new Error('SEAM_APPROVAL_GET_REQUIRED');
   if (typeof recordResult !== 'function') throw new Error('SEAM_APPROVAL_RESULT_REQUIRED');
@@ -63,6 +63,41 @@ export function createSeamApprovalBridge({ openPending, getPending, recordResult
   // arrive while the first is still running. It is process-level, not cross-process.
   const inFlight = new Set();
 
+  // THE BOUNDED WAIT (A.5, 2026-12-19). MEASURED in Phase B attempt 2: a mission
+  // that opened a record died on its provider transport timer while the operator's
+  // approved execution succeeded out-of-band - two truths that never met. A record
+  // now carries a wait that polls the live ledger until it is decided, up to a hard
+  // deadline. NEVER A HANG (D4 stands): the wait resolves with the outcome, or with
+  // timeout:true, and the caller decides what an unanswered ask means.
+  function makeWait(id) {
+    return async (opts = {}) => {
+      const boundMs = Number(opts && opts.timeoutMs) || waitTimeoutMs;
+      const deadline = Date.now() + boundMs;
+      for (;;) {
+        let rec = null;
+        try { rec = getPending(id); } catch { rec = null; }
+        // RESOLVE ONLY ON A TERMINAL STATE. MEASURED 2026-12-19: resolving on
+        // status !== 'open' fired the instant the operator DECIDED, before the
+        // execute had recorded its result - so an approved-and-executed launch
+        // folded back as executed:false, the very desync this wait exists to end.
+        // The wait now holds until the record is truly decided: denied, or
+        // approved WITH its recorded result. Approved-but-still-executing keeps
+        // polling; the deadline bounds it, never a hang (D4 stands).
+        if (rec && rec.status === 'denied') {
+          return { resolved: true, status: 'denied', executed: false, ok: false, result: null, decided_by: rec.decided_by || null, decided_at: rec.decided_at || null };
+        }
+        if (rec && rec.status === 'approved' && rec.result_at) {
+          const ok = !!(rec.result && rec.result.ok === true);
+          return { resolved: true, status: 'approved', executed: true, ok, result: rec.result || null, decided_by: rec.decided_by || null, decided_at: rec.decided_at || null };
+        }
+        if (Date.now() >= deadline) {
+          return { resolved: false, timeout: true, status: rec && rec.status ? rec.status : null };
+        }
+        await new Promise((resolve) => setTimeout(resolve, waitIntervalMs));
+      }
+    };
+  }
+
   function openForAsk({ tool_id, args, capability_class = null, mission_id = null, run_id = null, tier = null, execution = null, policy_reason = 'APPROVAL_REQUIRED' } = {}) {
     const stored = jsonNormalise(args === undefined ? {} : args);
     const args_sha256 = sha256Json(stored);
@@ -70,7 +105,7 @@ export function createSeamApprovalBridge({ openPending, getPending, recordResult
     const known = openByRun.get(key);
     if (known) {
       const current = getPending(known);
-      if (current && current.status === 'open') return { id: known, reused: true };
+      if (current && current.status === 'open') return { id: known, reused: true, wait: makeWait(known) };
       openByRun.delete(key);
     }
     if (openByRun.size >= OPEN_INDEX_CAP) {
@@ -100,7 +135,7 @@ export function createSeamApprovalBridge({ openPending, getPending, recordResult
     const id = rec && typeof rec.id === 'string' && rec.id ? rec.id : null;
     if (!id) return { error: 'PENDING_OPEN_RETURNED_NO_ID' };
     openByRun.set(key, id);
-    return { id, reused: false };
+    return { id, reused: false, wait: makeWait(id) };
   }
 
   function approvalFor(rec, args_sha256) {

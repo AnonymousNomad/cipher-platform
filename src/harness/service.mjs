@@ -40,9 +40,11 @@ import { modelRegistryView } from './model-adapters.mjs';
 import { buildOwnComputerContract, buildOwnComputerFetchers } from './own-computer.mjs';
 import { REVIEW_MANDATE_TOOL, CHALLENGE_MANDATE_TOOL, buildReviewMandate, buildChallengeMandate } from './mandates.mjs';
 import { createFileWriteBinding } from './write-binding.mjs';
+import { COMPUTER_TOOLS, isComputerTool } from './computer-tools.mjs';
 import { createSeamApprovalBridge } from './pending-approval.mjs';
 import { createMissionJournal } from './mission-journal.mjs';
 import { createIdentityChain } from './identity-chain.mjs';
+import { scrubSecretText } from '../execution-trace.mjs';
 import { endComputerUse } from '../capabilities/computer.mjs';
 
 export const HARNESS_SERVICE_SCHEMA = 'cipher-harness-service/1';
@@ -226,6 +228,9 @@ export function createHarnessService(options = {}) {
   // the receipt ledger all still apply - the seam never opens a second door
   // into the machine.
   const ownComputer = options.ownComputer && typeof options.ownComputer === 'object' ? options.ownComputer : null;
+  // THE PRODUCT BUS, for the computer tool group. A seam with no bus refuses the
+  // computer tools by name instead of pretending the desktop was driven.
+  const bus = options.bus && typeof options.bus.invoke === 'function' ? options.bus : (ownComputer && ownComputer.bus && typeof ownComputer.bus.invoke === 'function' ? ownComputer.bus : null);
   // THE FILE-WRITE BINDING IS BUILT FROM THE SAME BUS AND ROOTS THE READ
   // PROJECTIONS USE. A caller that declares no own computer gets no bus, and
   // the binding then refuses FILE_WRITE_NO_BUS rather than pretending.
@@ -240,7 +245,14 @@ export function createHarnessService(options = {}) {
   if (ownComputer && (!ownComputer.bus || typeof ownComputer.bus.invoke !== 'function')) throw new Error('OWN_COMPUTER_BUS_REQUIRED');
   const built = options.registries ? { registries: options.registries, skipped: [] } : defaultServiceRegistries();
   const registries = built.registries;
+  // THE COMPUTER TOOLS ARE REGISTERED ONLY WHEN A BUS IS BOUND, so a seam
+  // without a bus never offers a tool it cannot execute. The registration
+  // happens HERE, in the service, because the bus is the service's own.
+  if (options.bus && typeof options.bus.invoke === 'function') {
+    for (const tool of COMPUTER_TOOLS) registries.register('tool', tool);
+  }
   const receipts = options.receipts || new MemoryReceiptLog();
+  const longitudinal = options.longitudinal && typeof options.longitudinal.append === 'function' ? options.longitudinal : null;
   const resolveRoute = typeof options.resolveRoute === 'function' ? options.resolveRoute : null;
   // THE APPROVAL SURFACE IS INJECTED, LIKE THE RECEIPT LOG. Without a ledger the
   // seam has no approval path and says so on the refusal; it never writes into a
@@ -254,6 +266,10 @@ export function createHarnessService(options = {}) {
       openPending: pendingApi.openPending,
       getPending: pendingApi.getPending,
       recordResult: pendingApi.recordResult,
+      // THE OPERATOR'S ANSWER WINDOW (A.5). A bounded wait, sized by env; the
+      // default gives a human room to read the record and decide.
+      waitTimeoutMs: Number(process.env.CIPHER_APPROVAL_WAIT_TIMEOUT_MS) || 120000,
+      waitIntervalMs: 250,
       // The DURABLE claim, when one is supplied. Without it the bridge keeps its
       // in-process guarantee and says nothing it cannot prove.
       idempotency: options.idempotency && typeof options.idempotency.claim === 'function' ? options.idempotency : null,
@@ -267,6 +283,7 @@ export function createHarnessService(options = {}) {
   const codeSha256 = options.codeSha256 || harnessCodeFingerprint();
   const contract = options.contract || defaultServiceContract(now, ownComputer);
   const service = { schema: HARNESS_SERVICE_SCHEMA, registries, receipts, skippedModels: built.skipped, lastMission: null };
+  if (longitudinal) service.longitudinal = longitudinal;
   // THE CONTEXTS OF THE MISSIONS THIS SERVICE RAN. The replay adapter needs
   // the mission's own context to re-execute the bindings that mission used.
   const contexts = new Map();
@@ -353,6 +370,23 @@ export function createHarnessService(options = {}) {
       // THE REMAINING MUTATING AND REACH-OUT BINDINGS ARE NOT BOUND YET. If an
       // operator approves one, the seam says plainly that the binding does
       // not exist instead of pretending the write happened.
+      // A COMPUTER TOOL RUNS ON THE PRODUCT'S OWN BUS. The cloud tier gets no
+      // wider envelope than the local one: the assignment gate, the Authority
+      // gate and the receipt ledger all still apply, because this is the very
+      // same invoke() the local model uses.
+      if (isComputerTool(name)) {
+        if (!bus || typeof bus.invoke !== 'function') return { ok: false, error: 'SERVICE_COMPUTER_NO_BUS' };
+        // THE OPERATOR-APPROVED ENTRY IS USED ONLY WHEN AN APPROVAL EXISTS. It
+        // is the same entry the desktop uses, so the Authority gate, the
+        // assignment gate and the receipt ledger all still apply - and an
+        // unapproved call still reaches the bus and is refused there.
+        const invokeFn = approval && typeof bus.invokeOperatorApproved === 'function' ? bus.invokeOperatorApproved : bus.invoke;
+        const envelope = await invokeFn(name, args || {});
+        if (!envelope || envelope.ok !== true) {
+          return { ok: false, error: (envelope && envelope.error) || 'COMPUTER_CAPABILITY_FAILED', detail: envelope ? envelope.result || null : null };
+        }
+        return { ok: true, result: envelope.result !== undefined ? envelope.result : envelope };
+      }
       if (name === 'terminal_execute') return { ok: false, error: 'SERVICE_TERMINAL_NOT_BOUND' };
       if (name === 'network_probe') return { ok: false, error: 'SERVICE_NETWORK_NOT_BOUND' };
       if (name === 'credential_read') return { ok: false, error: 'SERVICE_CREDENTIAL_NOT_BOUND' };
@@ -583,6 +617,12 @@ export function createHarnessService(options = {}) {
       missionId,
       runId,
       onApprovalRequired: askHook,
+      // A.5 (2026-12-19): a REMOTE mission waits a bounded window for the record
+      // it opened - the transport timer killed attempt 2 while the operator was
+      // deciding. A LOCAL mission keeps D4: it never suspends.
+      approvalWaitMs: model.execution === 'remote'
+        ? (Number(process.env.CIPHER_APPROVAL_WAIT_TIMEOUT_MS) || 120000)
+        : 0,
     });
     // THE ENTRY IS HELD ONLY ACROSS THE KERNEL RUN. Wrapping the whole of
     // runMission would keep a parent registered across its own delegation loop
@@ -686,7 +726,7 @@ export function createHarnessService(options = {}) {
       result_sha256: sha256Json({ text: run.text, summary: run.summary }),
     });
     service.lastMission = mission;
-    return {
+    const result = {
       ok: !refusal && run.ok === true && failed === 0,
       error: refusal ? refusal.error : (run.ok === true && failed === 0 ? null : 'MISSION_FAILED'),
       run,
@@ -710,6 +750,31 @@ export function createHarnessService(options = {}) {
         executing_identity: executingId,
       },
     };
+    if (longitudinal) {
+      let appended;
+      try {
+        appended = await longitudinal.append({
+          run,
+          mission,
+          model: executingId,
+          requestedModel: requested.id,
+          provider: provider.id,
+        });
+        if (!appended || typeof appended.ok !== 'boolean') {
+          appended = { ok: false, error: 'LONGITUDINAL_APPEND_INVALID_RESULT' };
+        }
+      } catch (error) {
+        appended = {
+          ok: false,
+          error: scrubSecretText(String(error?.code || error?.message || error || 'LONGITUDINAL_APPEND_FAILED')).slice(0, 300),
+        };
+      }
+      // Telemetry failure is explicit; it never changes the mission outcome or
+      // the mission/run receipt hashes that were written before this hook.
+      result.longitudinal = appended;
+      result.honesty.longitudinal = appended;
+    }
+    return result;
   }
 
   service.runMission = runMission;

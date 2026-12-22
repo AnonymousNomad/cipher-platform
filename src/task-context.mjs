@@ -46,7 +46,7 @@ export const TASK_PROFILES = {
       'plugin_list', 'plugin_presets', 'plugin_install', 'plugin_scaffold', 'plugin_execute',
       // plugin_trust is class 2: the model may NAME it, but only the
       // operator can decide a trust. Naming it opens an approval request.
-      'plugin_trust',
+      'plugin_trust', 'cloud_ask',
     ],
     context: ['workspace', 'documents', 'web'],
     projection: [],
@@ -60,7 +60,8 @@ export const TASK_PROFILES = {
       'terminal_environments', 'device_state', 'worker_mesh_state', 'authority_state',
       'cli_inspect',
       'fs_write', 'workspace_write', 'terminal_execute', 'build_execute', 'test_execute',
-      'local_helper_create', 'delegate_create', 'delegate_wait', 'delegate_status', 'mission_receipt',
+      'local_helper_create', 'delegate_create', 'cloud_ask', 'delegate_wait', 'delegate_status', 'mission_receipt',
+      'subagent_spawn', 'subagent_list', 'subagent_status', 'subagent_output', 'subagent_wait', 'subagent_send', 'subagent_stop',
       'git_commit',
       'godot_version', 'godot_run', 'godot_presets', 'godot_export',
     ],
@@ -161,6 +162,9 @@ export const TASK_PROFILES = {
       'vision_mode', 'vision_capture_screen', 'vision_capture_window',
       'vision_remember_observation', 'desktop_capture', 'desktop_invoke',
       'desktop_set_value', 'camera_enable', 'camera_snapshot', 'camera_disable',
+      'computer_desktop_state', 'computer_display_list', 'computer_window_list', 'computer_app_list', 'computer_app_state', 'computer_verify_state',
+      'computer_click', 'computer_type', 'computer_key', 'computer_scroll', 'computer_drag',
+      'computer_window_set_frame', 'computer_app_launch', 'computer_app_activate', 'computer_batch',
     ],
     context: ['device'],
     projection: [],
@@ -180,7 +184,8 @@ export const TASK_PROFILES = {
     capabilities: [
       'worker_mesh_state', 'delegate_status', 'delegate_wait', 'delegate_list',
       'delegate_summary', 'local_helper_create', 'task_list',
-      'worker_mesh_report', 'delegate_create', 'delegate_cancel', 'task_add', 'mission_receipt',
+      'worker_mesh_report', 'delegate_create', 'delegate_cancel', 'task_add', 'mission_receipt', 'cloud_ask',
+      'subagent_spawn', 'subagent_list', 'subagent_status', 'subagent_output', 'subagent_wait',
     ],
     context: ['mesh', 'tasks'],
     projection: ['registry'],
@@ -201,7 +206,7 @@ export const TASK_PROFILES = {
     capabilities: [
       'device_state', 'fs_read', 'memory_retrieve', 'task_list', 'doc_find',
       'browser_fetch', 'git_status', 'worker_mesh_state', 'authority_state',
-      'memory_add', 'journal_write', 'task_add', 'doc_create', 'fs_write', 'mission_receipt',
+      'memory_add', 'journal_write', 'task_add', 'doc_create', 'fs_write', 'mission_receipt', 'cloud_ask',
       // The CipherHome workspace conveniences live HERE, at the END of the
       // list, and not in the files profile.
       //
@@ -243,6 +248,8 @@ export const CORE_CAPABILITIES = [
 // it does not claim the message, does not produce a reply, and cannot stop a
 // turn from reaching the resident. When nothing matches, the general profile
 // applies.
+const DESKTOP_APP_RE = /\b(open|launch|start|run|bring up|pull up)\s+(?:the\s+)?(?:microsoft\s+edge|edge|chrome|google\s+chrome|firefox|brave|opera|safari|notepad|explorer|file explorer|calculator|paint|vscode|visual studio code|terminal|cmd|powershell)\b/i;
+
 const TASK_SIGNALS = [
   {
     // Before everything else: a Discord request is a Discord request. The
@@ -265,6 +272,17 @@ const TASK_SIGNALS = [
     re: /\b(screen|screenshot|window|desktop|camera|look at|what do you see|on my monitor)\b/i,
   },
   {
+    // LAUNCHING A DESKTOP APPLICATION is a vision-profile request: it is carried
+    // out with computer_app_launch / computer_app_activate / computer_type. Without
+    // this signal "Open Microsoft Edge and search the web for google" matched the
+    // 'web' signal below (it contains both 'browser'-class words and 'google'), so
+    // the model was never shown a computer_* tool and narrated a browser action
+    // it never performed. Placed BEFORE 'web' so a named application wins over a
+    // topical web word.
+    class: 'vision',
+    re: DESKTOP_APP_RE,
+  },
+  {
     class: 'workers',
     re: /\b(worker|mesh|delegate|delegat\w+|subagents?|sub-agents?|helpers?|mission|handoff|assignment)\b/i,
   },
@@ -275,6 +293,17 @@ const TASK_SIGNALS = [
   {
     class: 'web',
     re: /\b(web|website|internet|url|browser|online|search (the )?web|google|fetch this page)\b/i,
+  },
+  {
+    // A DESKTOP ACTION is a vision-profile request: it is carried out with the
+    // computer_* capabilities (desktop_state, click, type, key...). Without
+    // this signal "click at 1400, 1060" matched no profile, so the model was
+    // shown the general list and had no computer tool at all. Placed AFTER
+    // 'web' so "click the link on the website" still routes to the browser,
+    // and AFTER the desktop-word vision signal above so "on the desktop"
+    // keeps its existing route.
+    class: 'vision',
+    re: /\b(click|double[- ]?click|right[- ]?click|mouse|cursor|drag|scroll|keyboard|keystroke|keypress|hotkey|taskbar|press (?:the )?key|type (?:into|the text)|typing)\b/i,
   },
   {
     class: 'research',
@@ -509,7 +538,7 @@ export function selectCapabilities({ taskClass = 'general', legalTools = [], mes
 //
 // It is matched as the two-word phrase, so "home" alone ("home page", the
 // home directory of a web site) does not trigger it.
-const LIVE_TARGET_RE = /\b(?:disk|storage space|free space|files?|folders?|directories|sandbox|workspace|projects?|repos?|repositories|commits?|branches|processes|ports?|screen|window|desktop|laptop|machine|workstation|web page|website|internet|online|browser|camera|microphone|clipboard|battery|cipher home|my (?:notes?|memory|documents?|tasks?|todos?)|(?:my|our|your|its|this) device)\b/i;
+const LIVE_TARGET_RE = /\b(?:disk|storage space|free space|files?|folders?|directories|sandbox|workspace|projects?|repos?|repositories|commits?|branches|processes|ports?|screen|window|desktop|laptop|machine|workstation|mouse|cursor|click|double[- ]?click|right[- ]?click|scroll|keyboard|keystroke|keypress|hotkey|taskbar|typing|type (?:into|the text)|web page|website|internet|online|browser|camera|microphone|clipboard|battery|cipher home|my (?:notes?|memory|documents?|tasks?|todos?)|(?:my|our|your|its|this) device)\b/i;
 
 // An inspection verb together with a generic object: "inspect everything".
 const INSPECT_VERB_RE = /\b(?:read|list|show|open|inspect|monitor|count|measure|browse|search|look\s+up|find|check)\b/i;
@@ -536,6 +565,11 @@ export function classifyToolNeed(message) {
     named_tool: NAMED_TOOL_RE.test(raw),
     path_or_url: PATH_OR_URL_RE.test(raw),
     live_target: LIVE_TARGET_RE.test(raw),
+    // A request to open a named desktop application points at the LIVE desktop,
+    // so it needs a capability - the computer_* verbs. Without this the tool
+    // block told the model the request needed nothing, and the resident
+    // answered in prose instead of driving the screen.
+    desktop_app: DESKTOP_APP_RE.test(raw),
     inspect_all: INSPECT_VERB_RE.test(raw) && GENERIC_OBJECT_RE.test(raw),
     verification_followup: VERIFICATION_FOLLOWUP_RE.test(raw),
   };

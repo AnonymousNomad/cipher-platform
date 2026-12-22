@@ -1,0 +1,12 @@
+{
+  "id": "computer-use",
+  "api_version": "1",
+  "name": "Computer Use",
+  "version": "1.0.0",
+  "description": "Drive the real desktop: windows, mouse, keyboard, screen. While active the four screen edges pulse neon hot pink and a banner reads 'Cipher is using your computer'.",
+  "capabilities": [
+    "ui.view",
+    "command.register"
+  ],
+  "entry": "index.mjs"
+}

@@ -1,6 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { listCapabilities, invoke } from './workstation/index.mjs';
+import { endComputerUse } from './capabilities/computer.mjs';
 import { scrubSecretText, currentExecutionTrace, executeTracedTool } from './execution-trace.mjs';
 import { buildResidentProjection, normalizeToolIntent, renderIdentitySection, IDENTITY_SECTION_TITLE } from './resident-projection.mjs';
 import {
@@ -263,6 +264,15 @@ function harnessLeakSignals(reply) {
 // action? A refused ACTION keeps its refusal. A refused QUESTION must still
 // be answered - otherwise one denied inspection swallows the whole request.
 const INFORMATION_REQUEST = /\?|\b(?:why|what|how|which|where|when|who|explain|describe|suggest|advise|diagnose)\b/i;
+// A DESKTOP ACTION the operator asked for, in the operator's own words. The
+// computer_* capability names are an implementation detail nobody says aloud:
+// "click at 1400, 1060" and "type hello into Notepad" reach the model as
+// computer_click / computer_type. A refused computer_* ACTION on such a
+// request is the requested step, not the model's own detour, so the platform
+// opens the approval request with the exact arguments (measured 2026-12-19:
+// without it a natural "click at ..." ended in AUTHORITY_REQUIRED with no
+// approval request and no way forward).
+const DESKTOP_ACTION_RE = /\b(click|double[- ]?click|right[- ]?click|mouse|cursor|drag|scroll|keyboard|keystroke|keypress|hotkey|taskbar|press (?:the )?key|type (?:into|the text)|typing)\b/i;
 
 // ---- R3: the resident cannot self-certify ---------------------------------
 //
@@ -1638,6 +1648,10 @@ export function isEngineBusy(result) {
 export async function residentTurn(message, opts = {}) {
   const identity = opts.identityState ?? identityInForce();
   const out = await residentTurnInner(message, { ...opts, identityState: identity });
+  // THE SEQUENCE ENDS HERE, AFTER THE TURN. The operator's pink indicator is
+  // turned off when the turn that was using the computer is over - not on a
+  // timer, and not left on because an approval was never decided.
+  try { endComputerUse(); } catch { /* the indicator is best-effort */ }
   if (out && typeof out === 'object') out.identity = identity;
   return out;
 }
@@ -1647,7 +1661,11 @@ async function residentTurnInner(message, opts = {}) {
   if (!raw) return { intent: 'model', state: 'idle', reply: '' };
 
   const chat = opts.chat || providerChat;
-  const requestThinking = thinkingEnabled();
+  // MEASURED 2026-12-18 (R11): with the identity preference thinking on, the
+  // resident E4B sometimes ends a post-tool turn THINKING_INCOMPLETE with no
+  // reply at all. A caller (a subagent turn) may bound thinking off for its
+  // own turn through opts.thinking; undefined keeps the identity preference.
+  const requestThinking = typeof opts.thinking === 'boolean' ? opts.thinking : thinkingEnabled();
   const exec = opts.invoke || invoke;
   const recordTool = opts.record || record;
   const executionTrace = opts.executionTrace || null;
@@ -2291,7 +2309,16 @@ async function residentTurnInner(message, opts = {}) {
     const available = ctxLimit - estimatedPrompt - 64;
     // THE OUTPUT CEILING IS THE POLICY'S RESERVE. A quarter of the window is
     // for the answer, and what is left of the engine's window bounds it too.
-    const callMaxTokens = Math.max(64, Math.min(maxTokens, available, windowPolicy.outputReserveTokens));
+    // THINKING SHARES THE CEILING WITH THE ANSWER. MEASURED 2026-12-18: at a
+    // 160-token ceiling the reasoning consumed the whole allowance and the
+    // engine returned thinking_complete:false with an empty answer, which the
+    // client maps to THINKING_INCOMPLETE. When thinking is requested the
+    // ceiling opens to the FULL output reserve so the answer keeps what the
+    // reasoning did not spend; without thinking the per-turn parameter stands.
+    const outputCeiling = requestThinking
+      ? Math.max(maxTokens, windowPolicy.outputReserveTokens)
+      : maxTokens;
+    const callMaxTokens = Math.max(64, Math.min(outputCeiling, available, windowPolicy.outputReserveTokens));
     // R3s: ask the Engine to stream, and publish what arrives.
     //
     // The Engine answers a streamed request with the same bytes as a
@@ -4177,7 +4204,15 @@ async function residentTurnInner(message, opts = {}) {
       // or they named it in the message at all. A refusal of a tool the
       // MODEL chose on its own is a detour, not something to ask about.
       const mentioned = new RegExp(`\\b${tool.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(raw);
-      const needed = requestedTools.includes(tool) || mentioned;
+      // A DESKTOP ACTION the operator asked for in plain words ("click at
+      // 1400, 1060", "type hello into Notepad") is the requested step even
+      // though the operator never says the capability name. Its class-1 call
+      // is refused by Authority, and the approval request is how the platform
+      // asks. Class 0 reads (desktop_state etc.) are never refused, so this
+      // branch only reaches the mutating computer actions.
+      const toolClass = new Map((ctx.legalTools || []).map((t) => [t?.name ?? t, t?.class ?? 1])).get(tool);
+      const desktopAction = typeof tool === 'string' && tool.startsWith('computer_') && toolClass === 1 && DESKTOP_ACTION_RE.test(raw);
+      const needed = requestedTools.includes(tool) || mentioned || desktopAction;
       if (needed) {
         try {
           const summary = describeToolArgs(entry.args);

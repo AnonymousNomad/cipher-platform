@@ -347,3 +347,19 @@ test('R5 CONTRACT: the tool-need classifier is pure and never throws', () => {
   assert.equal(classifyToolNeed(12345).needs_tool, false);
   assert.doesNotThrow(() => classifyToolNeed('a'.repeat(10000)));
 });
+
+// ---- COMPUTER USE: a desktop action in plain words --------------------------
+//
+// MEASURED 2026-12-19: "click at 1400, 1060" matched no profile and no
+// live-target word, so the model was told the request needed no capability and
+// was never shown a computer_* tool at all. The operator asks for desktop
+// actions in the operator's own words, so the classifier must hear them.
+test('COMPUTER USE CONTRACT: a desktop-action request routes to the vision profile and needs a tool', () => {
+  for (const m of ['click at 1400, 1060', 'double-click the title bar', 'move the mouse to the top left', 'type into notepad']) {
+    assert.equal(classifyToolNeed(m).needs_tool, true, `"${m}" must reach the tool path`);
+    assert.equal(classifyTask(m).task_class, 'vision', `"${m}" must route to the vision profile`);
+  }
+  // Controls: a web click still routes to the browser, and small talk still needs no tool.
+  assert.equal(classifyTask('click the link on the website').task_class, 'web');
+  assert.equal(classifyToolNeed('what type of music do you like').needs_tool, false);
+});

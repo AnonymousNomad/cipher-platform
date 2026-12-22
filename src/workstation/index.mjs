@@ -13,6 +13,7 @@ import * as voice from '../capabilities/voice.mjs';
 import * as audio from '../capabilities/audio.mjs';
 import * as camera from '../capabilities/camera.mjs';
 import * as desktop from '../capabilities/desktop.mjs';
+import * as computer from '../capabilities/computer.mjs';
 import * as discord from '../capabilities/discord.mjs';
 import * as adb from '../capabilities/adb.mjs';
 import * as godot from './caps/godot.mjs';
@@ -71,6 +72,66 @@ const REGISTRY = {
   helix_sync: { fn: (a) => helix.sync({ full: a?.full === true }), desc: 'Mirror Cipher memory into the local Helix event sidecar', class: 1 },
   task_add: { fn: (a) => tasks.addTask(a), desc: 'Add a task / reminder', class: 1 },
   task_list: { fn: () => tasks.openTasks(), desc: 'List open tasks', class: 0 },
+  cloud_ask: {
+    fn: async (a) => {
+      const question = typeof a?.question === 'string' ? a.question.trim()
+        : (typeof a?.q === 'string' ? a.q.trim() : '');
+      if (!question) return { ok: false, error: 'QUESTION_REQUIRED' };
+      if (question.length > 8000) return { ok: false, error: 'QUESTION_TOO_LONG', detail: '8000' };
+      const reviewer = await import('../harness/cloud-delegation-reviewer.mjs');
+      const mode = reviewer.delegationMode();
+      if (mode !== 'ASK') return { ok: false, error: 'DELEGATION_MODE_OFF', detail: 'CIPHER_DELEGATION_MODE=' + mode };
+      const options = reviewer.listCloudModelOptions();
+      if (!options.length) return { ok: false, error: 'NO_CLOUD_MODEL_AVAILABLE' };
+      const { allChatTurns } = await import('../session.mjs');
+      const conversation = [];
+      for (const turn of allChatTurns()) {
+        const id = String(turn.id || turn.ts || 'legacy-' + conversation.length);
+        if (turn.operator) conversation.push({ id: id + '-user', kind: 'user', text: String(turn.operator) });
+        if (turn.reply) conversation.push({ id: id + '-assistant', kind: 'assistant', text: String(turn.reply) });
+      }
+      // THE OPERATOR PICKS THE MODEL. The model asked; the question window lists
+      // every cloud model available and the operator answers with one choice
+      // (<slot>|<model>). The turn waits for that answer, bounded.
+      const pendingMod = await import('../pending.mjs');
+      const rec = pendingMod.openPending({
+        kind: 'question',
+        question: 'Cloud delegation requested: ' + question,
+        capability: 'cloud_ask',
+        options: {
+          type: 'cloud_model_choice',
+          models: options,
+          recommended: reviewer.recommendedCloudOptionKey(options),
+        },
+        context: { capability: 'cloud_ask' },
+      });
+      const envTimeout = Number(process.env.CIPHER_CLOUD_ASK_TIMEOUT_MS);
+      const timeoutMs = Number.isFinite(envTimeout) && envTimeout > 0 ? envTimeout : 600000;
+      const deadline = Date.now() + timeoutMs;
+      let current = pendingMod.getPending(rec.id);
+      while (current && current.status === 'open' && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        current = pendingMod.getPending(rec.id);
+      }
+      if (!current || current.status === 'open') {
+        try { pendingMod.decidePending(rec.id, { decision: 'expired', by: 'cipher', reason: 'OPERATOR_DID_NOT_ANSWER' }); } catch { /* already decided */ }
+        return { ok: false, error: 'DELEGATION_ASK_TIMEOUT', pending_id: rec.id };
+      }
+      if (current.status !== 'answered' && current.status !== 'approved') {
+        return { ok: false, error: 'DELEGATION_DENIED', pending_id: rec.id };
+      }
+      const choiceKey = typeof current.answer === 'string' ? current.answer.trim() : '';
+      const chosen = options.find((option) => option.key === choiceKey);
+      if (!chosen) return { ok: false, error: 'DELEGATION_CHOICE_INVALID', detail: choiceKey || null, pending_id: rec.id };
+      const result = await reviewer.askCloudDelegation({ question, conversation, slotId: chosen.slot, model: chosen.model });
+      try {
+        pendingMod.recordResult(rec.id, { ok: result.ok === true, answer: result.ok ? result.answer : null, error: result.error ?? null, provider: result.provider ?? null, model: result.model ?? null });
+      } catch { /* the ledger already holds the decision */ }
+      return result;
+    },
+    desc: 'Ask the cloud delegate (Delegation Mode D1 ASK) one bounded question; the operator picks the cloud model from the question window; sends the whole conversation and returns the answer with its receipt; requires a grant',
+    class: 1,
+  },
   delegate_create: {
     fn: async (a) => {
       const input = a?.args && typeof a.args === 'object' && !Array.isArray(a.args)
@@ -218,6 +279,25 @@ const REGISTRY = {
 
   // Desktop (structured Windows UIA). Reads/status=0; invoke/set_value=1;
   // raw input=2 (highest gate; only when structured mechanisms cannot act).
+  // COMPUTER USE - the real desktop: windows, mouse, keyboard, screen. The same
+  // verbs as MiniMax Code's computer use; every call raises the purplish-pink
+  // operator overlay ('Cipher is using your computer'). Reads are class 0; the
+  // things that move the mouse or keyboard are class 1 (operator grant).
+  computer_desktop_state: { fn: (a) => computer.desktopState(a), desc: 'Capture the whole desktop (screenshot) - computer use', class: 0 },
+  computer_display_list: { fn: () => computer.displayList(), desc: 'List displays (bounds, primary, virtual screen)', class: 0 },
+  computer_window_list: { fn: () => computer.windowList(), desc: 'List visible top-level windows with hwnd and bounds', class: 0 },
+  computer_app_list: { fn: () => computer.appList(), desc: 'List apps with a visible main window', class: 0 },
+  computer_app_state: { fn: (a) => computer.appState(a), desc: 'Read a window structure: bounds + interactive controls with screen rectangles (pid or title)', class: 0 },
+  computer_verify_state: { fn: (a) => computer.verifyState(a), desc: 'Poll until a window title appears (title, timeoutMs)', class: 0 },
+  computer_window_set_frame: { fn: (a) => computer.windowSetFrame(a), desc: 'Move/resize a window by hwnd (x, y, width, height)', class: 1 },
+  computer_app_launch: { fn: (a) => computer.appLaunch(a), desc: 'Launch an app (path, args)', class: 1 },
+  computer_app_activate: { fn: (a) => computer.appActivate(a), desc: 'Bring a window to the foreground (hwnd or title)', class: 1 },
+  computer_click: { fn: (a) => computer.click(a), desc: 'Click at screen x,y (button left|right|middle, count)', class: 1 },
+  computer_drag: { fn: (a) => computer.drag(a), desc: 'Drag from x1,y1 to x2,y2', class: 1 },
+  computer_scroll: { fn: (a) => computer.scroll(a), desc: 'Scroll the wheel at x,y (delta, default -120)', class: 1 },
+  computer_type: { fn: (a) => computer.type(a), desc: 'Type text into the focused control (Unicode input)', class: 1 },
+  computer_key: { fn: (a) => computer.key(a), desc: 'Press a key or chord, e.g. ctrl+c, enter, alt+f4', class: 1 },
+  computer_batch: { fn: (a) => computer.batch(a), desc: 'Run a sequence of computer steps in order (steps: [{op, args}])', class: 1 },
   desktop_status: { fn: () => desktop.desktop_status(), desc: 'Desktop/UIA capability status (truthful availability)', class: 0 },
   desktop_apps: { fn: () => desktop.desktop_apps(), desc: 'Enumerate visible top-level windows', class: 0 },
   desktop_inspect: { fn: (a) => desktop.desktop_inspect(a || {}), desc: 'Bounded UIA tree of a window', class: 0 },
@@ -624,6 +704,20 @@ const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME
     desc: 'Read-only public-safe status of the allowlisted Discord guild (settings, channel topics, own bot permissions)',
     class: 0,
   },
+  // SUBAGENTS - background task agents (R1). Durable service in
+  // src/harness/subagents.mjs; src/subagents-runtime.mjs binds the resident-turn
+  // runner with the role's tools. Dynamic import keeps the module graph acyclic.
+  subagent_spawn: {
+    fn: async (a) => (await import('../subagents-runtime.mjs')).subagents().spawn(a || {}),
+    desc: 'Spawn a background subagent task (role: explore|worker|verifier, objective, acceptance_criteria[], scope?:{paths})',
+    class: 1,
+  },
+  subagent_list: { fn: async () => (await import('../subagents-runtime.mjs')).subagents().list(), desc: 'List background subagent tasks (newest first)', class: 0 },
+  subagent_status: { fn: async (a) => (await import('../subagents-runtime.mjs')).subagents().status(a && a.id), desc: 'Status of one subagent task (id)', class: 0 },
+  subagent_output: { fn: async (a) => (await import('../subagents-runtime.mjs')).subagents().output(a && a.id), desc: 'Output and receipt of one subagent task (id)', class: 0 },
+  subagent_wait: { fn: async (a) => (await import('../subagents-runtime.mjs')).subagents().wait(a && a.id, { timeoutMs: Math.max(1, Math.min(120000, Number(a && a.timeout_ms) || 30000)) }), desc: 'Wait for a subagent task to reach a terminal state (id, timeout_ms <= 120000)', class: 0 },
+  subagent_send: { fn: async (a) => (await import('../subagents-runtime.mjs')).subagents().send(a && a.id, { message: a && a.message }), desc: 'Send a follow-up message to a finished subagent task (id, message)', class: 1 },
+  subagent_stop: { fn: async (a) => (await import('../subagents-runtime.mjs')).subagents().stop(a && a.id), desc: 'Stop (cancel) a queued or running subagent task (id)', class: 1 },
 };
 
 export function listCapabilities() {

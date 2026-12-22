@@ -11,6 +11,7 @@ export {
 } from './schema.mjs';
 export { Registries } from './registries.mjs';
 export { EVIDENCE_SCHEMA, EvidenceWriter, buildRunEvidence, harnessCodeFingerprint, sha256Json } from './evidence.mjs';
+export { LONGITUDINAL_SCHEMA, scoreMissionObservation, createLongitudinalStore } from './longitudinal.mjs';
 export { REPLAY_SCHEMA, replayRun } from './replay.mjs';
 export { CONTEXT_SCHEMA, ContextContract, inScope } from './context.mjs';
 export { MODEL_ROLE_TABLE, STRUCTURAL_PATCHES, enforceStructuralPatches, modelRegistryView } from './model-adapters.mjs';

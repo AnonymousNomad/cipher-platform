@@ -33,6 +33,12 @@ const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-harness-execute-route
 process.env.CIPHER_HOME = home;
 process.env.CIPHER_MISSION_ROOT = path.join(home, 'missions');
 process.env.CIPHER_ACTOR_WORKER = process.env.CIPHER_ACTOR_WORKER || 'minimax';
+// A.5 (2026-12-19): a REMOTE mission now waits a bounded window on the record it
+// opens (the transport timer killed Phase B attempt 2 while the operator decided).
+// This contract drives the EXECUTE route, not that wait, so it pins a short bound
+// instead of sitting on the 120 s production default. The laws below - which seam
+// runs an approved record - are unchanged.
+process.env.CIPHER_APPROVAL_WAIT_TIMEOUT_MS = '400';
 
 const { HttpAccess } = await import('../src/http-access.mjs');
 const { createServer } = await import('../src/server.mjs');
