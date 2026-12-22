@@ -76,7 +76,7 @@ Design rules enforced in code and tests:
 | The model is verified against its pinned SHA-256 before it is served | `src/models/artifact-identity.mjs`, `src/engine/certified-gate.mjs` |
 | Cloud credentials are read by name only; no value is logged or stored | `src/cloud/providers.mjs`, `src/cloud/transport.mjs` |
 | A route that cannot be read is named in the visible render | `src/ui/desktop/command-centre.js` and its contracts |
-| Nothing is claimed without evidence | `tests/` (1,690 tests) and `docs/` |
+| Nothing is claimed without evidence | `tests/` (1,692 tests) and `docs/` |
 
 ## Requirements
 
@@ -138,9 +138,21 @@ for both a person and their AI coding agent: how to fetch a GGUF, verify its has
 registry and roster, choose placement for your GPU/RAM, swap to it from the face, and what the
 engine will and will not admit.
 
-On the original machine (a 6 GB GTX 1060 with 16 GB RAM) the shipped roster has two tiers - a small
-resident and a small omni model - and the registry records a dozen larger models already measured on
-disk, several needing partial GPU/CPU offload. On bigger hardware, add bigger models.
+On the original machine (a 6 GB GTX 1060 with 16 GB RAM) the selectable roster has two tiers - a
+small resident (Gemma 4 E4B heretic) and a small omni model (LFM3-Omni 2B) - and the registry keeps
+the other on-disk models with their measured state. Listing a model is not a claim that it serves
+here; every entry says which of these it is:
+
+| State | Models (on the original machine, 2026-12-22) |
+|---|---|
+| **Serving on r7** (certified engine) | `cipher` Gemma 4 E4B heretic (resident); `cipher-omni` LFM3-Omni 2B (the live tier after the operator's persisted selection) |
+| **Blocked by the engine version / arch gate** | `qwen4-35b-a3b` and `swift-qwen4-35b-a3b` (arch `qwen4exp`, need llama.cpp >= b12969); `inkling-2-mini` (arch `inkling2_loop`, need b12969); `glm-4.7-flash-reap-23b-a3b` (arch `deepseek2` - loads READY at 23/47 GPU layers on r7 but serving is refused until the candidate r8 build is cut over) |
+| **On disk, hardware-constrained (not yet served)** | `gemma4-26b-a4b-uncensored-heretic` (13.29 GB, 30 layers: RAM admission passed in a freed-memory window on 2026-12-22 but the load was not completed); `nemotron-3.5-bolt-e4b` (gemma4 arch, 4.71 GB: loaded and ran on the r7-lineage b11960 bench, r7 engine load not yet run) |
+
+The **Covert Engine (r7)** is a separate local runtime maintained and built outside this repository
+(its source is not in this repository). What runs from a bare clone without the engine binary or
+any model weights: the daemon, the HTTP surface, the desktop face, the tests, and the cloud adapter.
+Model turns need the engine and a configured model.
 
 ## The desktop app
 
@@ -176,7 +188,7 @@ src/
                 integrations, sandbox, voice, workshop
 scripts/        operators scripts (service launcher, probes, acceptance harnesses)
 desktop-app/    CipherDesktop: WinForms + WebView2 shell
-tests/          1,690 node:test tests (242 test files)
+tests/          1,692 node:test tests (242 test files)
 docs/           design, publication notes, add-a-model guide, screenshots
 artifacts/      small JSON evidence records from past measurement runs
 ```
@@ -187,10 +199,11 @@ artifacts/      small JSON evidence records from past measurement runs
 npm test
 ```
 
-At the time of this release the full suite is **1,690 tests, 1,690 passing, 0 failing, 0 skipped**
+At the time of this release the full suite is **1,692 tests, 1,692 passing, 0 failing, 0 skipped**
 (Node 26, Windows). The suite exercises the HTTP surface, the authority and approval ledger, the
 model roster and artifact identity, the context contract, cloud gating and redaction, the face
-contracts, and more.
+contracts, and more. (The 1,692 count is after the 2026-12-22 change that gave the cloud transport
+a native HTTP(S) default path and two loopback deadline tests.)
 
 Honest caveat for other machines: 60 of the 242 test files contain a path literal from the original
 operator machine (for example `E:\pc-manager` or `E:\CipherHome`) in executable code, and some
@@ -214,18 +227,27 @@ session dispatch to other conversations; a skills catalogue; and CIRA, an operat
 harness designed but not built (design study in the planning repository). See `docs/` for design
 records and the audit trail.
 
+Known limitations, stated plainly: the engine's resource admission gates **system RAM**
+(host-resident tensors + state estimate + 512 MiB reserve). It does **not** yet gate Vulkan VRAM
+or the compute-graph scratch, so a model that passes RAM admission can still fail later on the
+card. Cloud calls through the daemon's transport use the `CIPHER_CLOUD_TRANSPORT_TIMEOUT_MS`
+deadline (the launcher sets 600000 ms; why is recorded in `scripts/cipher-service.cmd`).
+
 ## Engineering record (MiniMax M4)
 
 [`docs/contest/M4_ENGINEERING_RECORD.md`](docs/contest/M4_ENGINEERING_RECORD.md) records where the
 hosted **MiniMax M4** model was used while building Cipher: two grounded delegation reviews, one
-model-initiated question, a 9-task cloud battery (7/9, with two honest tool refusals), and a
-provider refusal that the meter recorded as `NOT_A_MODEL_RESULT`. Raw receipts and battery JSON are
+model-initiated question, a 9-task cloud battery that is a tool-boundary honesty smoke test (7/9,
+with two honest tool refusals), and provider refusals that the meter recorded as
+`NOT_A_MODEL_RESULT` (including an unperformed code review). Raw receipts and battery JSON are
 in `docs/contest/evidence/`.
 
 ## Licence
 
 [Apache License 2.0](LICENSE). The repository ships no model weights; model files you add are
-governed by their own licences (check each model card).
+governed by their own licences (check each model card). [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+records the other components called at run time (llama.cpp MIT, the separate engine, .NET and
+WebView2) and the licence texts that were read for them.
 
 ## Acknowledgements
 

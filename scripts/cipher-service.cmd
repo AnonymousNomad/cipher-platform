@@ -40,6 +40,12 @@ rem instead of the paid minimax platform key.
 set CIPHER_DELEGATION_MODE=ASK
 set CIPHER_DELEGATION_SLOT=nvidia
 
+rem CLOUD TRANSPORT DEADLINE (owner, 2026-12-22): the 60 s default killed a live
+rem NVIDIA qwen/qwen4-35b-a3b thinking mission at exactly 60 s (PROVIDER_TIMEOUT,
+rem 0 tokens). Reasoning models on the NVIDIA endpoint can think for minutes;
+rem this deadline applies to every model called through the daemon's transport.
+set CIPHER_CLOUD_TRANSPORT_TIMEOUT_MS=600000
+
 rem Resident provider: Covert Engine in-process LFM3 runtime. No llama-server
 rem process or listener is authorized. The Engine process owns model load,
 rem context, sampling and lifecycle; llama.dll is an in-process library.

@@ -1,0 +1,110 @@
+{
+  "schema": "cipher-m4-engineering-review/1",
+  "at": "2026-12-22T14:59:10.643Z",
+  "task": "review src/ui/desktop/markdown.js for correctness and security defects",
+  "repo_commit": "5b152ef5f7cab827687ed12ce93b2e3629b46f49",
+  "file_sha256": "09a0437fe7d63284c219dcc8243a749f7ca9d0c694c4e3442d590e6f90178ea1",
+  "file_bytes": 6952,
+  "slot": "minimax",
+  "model": "MiniMax-M4",
+  "elapsed_ms": 3433,
+  "http": 200,
+  "ok": false,
+  "error": "PROVIDER_USAGE_LIMIT_REACHED",
+  "run": {
+    "run_id": "harness-run-4191f709-97f1-454d-9e50-5d3df1a47a6a",
+    "status": null,
+    "steps": 1,
+    "text": ""
+  },
+  "receipt_count": 0,
+  "receipt": null,
+  "honesty": {
+    "provider": "cloud:minimax",
+    "model_result": "NOT_A_MODEL_RESULT",
+    "real_model_gate": "NOT_RUN",
+    "network_egress": "DECLARED",
+    "egress_host": "api.minimax.io",
+    "credits_spent": null,
+    "cost_state": "NOT_REPORTED",
+    "cost_unit": "M_PLAN",
+    "cost_reason": "RATE_NOT_VERIFIED",
+    "usage": {
+      "prompt": 0,
+      "completion": 0,
+      "total": 0,
+      "state": "MEASURED",
+      "cached": 0,
+      "cached_state": "MEASURED"
+    },
+    "provider_refusal": {
+      "error": "PROVIDER_USAGE_LIMIT_REACHED",
+      "detail": "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Token Plan usage limit reached: Upgrade your Token Plan or purchase Credits for more usage. (2056)\",\"http_code\":\"429\"},\"request_id\":\"0779c33cbdca323a1704c464c4467971\"}\n",
+      "at": "2026-12-22T14:59:10.565Z",
+      "state": "USAGE_LIMIT_REACHED",
+      "retryable": false,
+      "retry_after_s": null,
+      "retry_at": null,
+      "provider_code": "rate_limit_error",
+      "status": 429
+    },
+    "provider_identity": {
+      "schema": "cipher-model-identity/1",
+      "kind": "cloud",
+      "provider": "minimax",
+      "model": "MiniMax-M4",
+      "endpoint": "https://api.minimax.io/v1",
+      "date": "2026-12-22",
+      "key_sha256": "da77829f18dd79dd39fb06b313d209b0a369f044aa736cc3f9c6eef4e2d5f7cb"
+    },
+    "hosted_api_ids": "MiniMax-M4",
+    "requested_model": "MiniMax-M4",
+    "executing_identity": "MiniMax-M4",
+    "longitudinal": {
+      "ok": true,
+      "observation": {
+        "schema": "cipher-longitudinal-observation/1",
+        "previous_observation_id": "e09bd6963f99cf9f5f4783558faa232910f0852219ae29ffc1189ef2e4aba661",
+        "at": "2026-12-22T14:59:10.631Z",
+        "run_id": "harness-run-4191f709-97f1-454d-9e50-5d3df1a47a6a",
+        "mission": {
+          "state": "FAILED",
+          "error": "PROVIDER_USAGE_LIMIT_REACHED"
+        },
+        "source": "real-mission",
+        "outcome": {
+          "class": "FAILED",
+          "calls": {
+            "total": 0,
+            "ok": 0,
+            "failed": 0,
+            "refused": 0
+          }
+        },
+        "requested_model_id": "MiniMax-M4",
+        "executing_model_id": "MiniMax-M4",
+        "provider": "cloud:minimax",
+        "execution": "remote",
+        "model_result": "NOT_A_MODEL_RESULT",
+        "run_evidence_sha256": "ef96b4e046dcd8f851d1076da8487e4d3865faade86f8e06c0f584a42230dafc",
+        "code_sha256": "2af9ee09cf7dda0efa86aca589827ed8b1ab2a1b1e1f7af4f89c626d75edf87b",
+        "identity": {
+          "state": "CLOUD_IDENTITY_UNBOUND",
+          "artifact_profile_id": null,
+          "env_key": null,
+          "dossier_revision_id": null,
+          "artifact_sha256": null,
+          "reason": "CLOUD_IDENTITY_UNBOUND"
+        },
+        "scorer": {
+          "id": "cipher-longitudinal-outcome-scorer/1",
+          "config_sha256": "2c9325cf26df3a5b22e18c00ad9e812d37906f13b9b6c019fad130c80da87e0e"
+        },
+        "semantic_correctness": "NOT_EVALUATED",
+        "eligibility_effect": "NONE",
+        "observation_id": "147148803a50b9884c2d3fac3b00851aeb00cf2a3fe87a11f4b75528b03f8421"
+      },
+      "duplicate": false
+    }
+  }
+}
