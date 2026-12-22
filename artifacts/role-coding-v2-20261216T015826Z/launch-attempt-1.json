@@ -1,0 +1,18 @@
+{
+  "schema": "cipher-role-coding-v2-launch-attempt/1",
+  "attempt": 1,
+  "background_task_id": "bg_24c7962a-85cf-413c-a22a-fee03c81324c",
+  "result": "FAILED_BEFORE_ENGINE_START",
+  "error": "Cannot overwrite variable HOME because it is read-only or constant.",
+  "root_cause": "PowerShell automatic variable $home conflicts with the launcher-local variable; renamed to $scratchHome for the next attempt.",
+  "model_process_started": false,
+  "battery_started": false,
+  "token_provisioned": false,
+  "engine_log_files_created": false,
+  "ports_after": {
+    "8794_listeners": 0,
+    "8741_listeners": 0
+  },
+  "model_lease_id": "3dabff85-fe9c-477b-a925-56dde54b2905",
+  "model_lease_released": true
+}

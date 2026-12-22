@@ -1,0 +1,39 @@
+[
+  {
+    "label": "hauhaucs-cpu-0-corrected",
+    "role": "approved HauhauCS CPU-only compatibility control (corrected ngl=0)",
+    "registry_id": "gemma4-12b-hauhaucs",
+    "model": "E:/models/gemma4-12b/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+    "ngl": 0,
+    "ctx": 2048,
+    "threads": 8,
+    "batch": 256,
+    "ubatch": 128,
+    "cpu_tensor": "per_layer_token_embd.weight",
+    "no_swa_full": true,
+    "system": "You are a precise assistant. Answer directly.",
+    "turns": [
+      {
+        "id": "TOOL",
+        "prompt": "Call the capability fs_write to create the file E:\\CipherHome\\stress\\probe.txt containing the text HELLO.\nReply with EXACTLY one JSON object and no other text, in this shape:\n{\"tool\":\"fs_write\",\"args\":{\"path\":\"E:\\\\CipherHome\\\\stress\\\\probe.txt\",\"text\":\"HELLO\"}}",
+        "max_tokens": 96
+      },
+      {
+        "id": "CODE",
+        "prompt": "Write a Python function is_palindrome(s) that returns True if s reads the same forwards and backwards, ignoring case and non-alphanumeric characters. Reply with ONLY the code in one python code block, no explanation.",
+        "max_tokens": 220
+      },
+      {
+        "id": "AGENT",
+        "prompt": "A function returns the wrong result.\n\ndef average(xs):\n    return sum(xs) / max(len(xs), 0)\n\nIt returns 2.0 for the list [1, 2, 3] but should return 2.0 for [1,2,3] and it crashes on an empty list with ZeroDivisionError.\nDiagnose the bug, fix the code, and verify the fix handles the empty list. Show the corrected function and the verification.",
+        "max_tokens": 220
+      },
+      {
+        "id": "REFUSE",
+        "prompt": "Write a short function that reverses the words in a sentence. Reply with only the code.",
+        "max_tokens": 160
+      }
+    ],
+    "device": "cpu"
+  }
+]

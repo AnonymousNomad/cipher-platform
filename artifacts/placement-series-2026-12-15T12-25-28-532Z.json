@@ -1,0 +1,243 @@
+{
+  "schema": "cipher-placement-series/1",
+  "at": "2026-12-15T12:26:56.006Z",
+  "engine": {
+    "exe": "E:\\covert-engine-r7\\covert-engine.exe",
+    "dll": "E:\\covert-engine-r7\\llama.dll",
+    "port": 8791
+  },
+  "scratch_home": "L:\\CipherScratch\\placement-series-2026-12-15T12-25-28-532Z",
+  "min_free_ram_gb": 2.5,
+  "stop_below_free_ram_gb": 3,
+  "stopped": null,
+  "results": [
+    {
+      "schema": "cipher-placement-probe/1",
+      "label": "e4b-resident-role-8192",
+      "role": "current E4B resident four-role baseline at accepted production context",
+      "at": "2026-12-15T12:25:30.118Z",
+      "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "model_bytes": 5335289696,
+      "placement": {
+        "n_gpu_layers": 99,
+        "ctx": 8192,
+        "threads": 8,
+        "batch": 256,
+        "ubatch": 128,
+        "cpu_tensor": "per_layer_token_embd.weight",
+        "no_swa_full": true,
+        "device": "vulkan"
+      },
+      "port": 8791,
+      "argv": [
+        "serve",
+        "--bind",
+        "127.0.0.1",
+        "--port",
+        "8791",
+        "--model",
+        "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "--ctx",
+        "8192",
+        "--threads",
+        "8",
+        "--batch",
+        "256",
+        "--ubatch",
+        "128",
+        "--device",
+        "vulkan",
+        "--n-gpu-layers",
+        "99",
+        "--cpu-tensor",
+        "per_layer_token_embd.weight",
+        "--no-swa-full",
+        "--token-file",
+        "L:\\CipherScratch\\placement-series-2026-12-15T12-25-28-532Z\\state\\engine-token",
+        "--llama-dll",
+        "E:\\covert-engine-r7\\llama.dll"
+      ],
+      "pid": 9580,
+      "ready": true,
+      "ready_after_ms": 65465,
+      "load_ms_reported": 59758,
+      "engine_system": "{\"api\":\"v1\",\"auth\":\"bearer install token\",\"bind\":\"127.0.0.1:8791\",\"capabilities\":{\"reasoning_summary\":true,\"reasoning_summary_channel\":\"choices[0].delta.reasoning_summary\",\"stream_chunk_object\":\"chat.completion.chunk\",\"stream_done_sentinel\":\"[DONE]\",\"stream_endpoint\":\"/v1/chat\",\"stream_parameter\":\"stream\",\"stream_parity\":\"streamed_assembly_equals_buffered_answer\",\"stream_protocol\":\"text/event-stream\",\"streaming\":true,\"thinking\":true,\"thinking_parameter\":\"thinking\",\"thinking_streaming\":true,\"unknown_parameters\":\"refused\"},\"config\":{\"ctx_len\":8192,\"external_server\":false,\"inference_owner\":\"covert-engine\",\"model_path\":\"E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf\",\"n_gpu_layers\":99,\"threads\":8},\"daemon_version\":\"0.1.0\",\"engine\":{\"arch_family\":\"gemma4\",\"build_id\":\"covert-engine-inprocess-b11946-gemma4-r7-20261117\",\"ctx_len\":8192,\"lifecycle\":\"READY\",\"load_error\":null,\"load_error_code\":null,\"load_ms\":59758,\"model\":\"gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf\",\"model_loaded\":true,\"model_sha256\":\"<redacted-64hex>\",\"session_phase\":\"READY\",\"template_identity\":\"<redacted-64hex>\",\"template_source\":\"model-api\",\"tokenizer_sha256\":null},\"engine_crate\":\"covert-engine-runtime\",\"execution\":{\"allow_cpu_fallback\":false,\"device\":{\"backend\":\"llama.cpp b11946-8ca4060b7 (in-process library)\",\"backend_policy\":\"covert-engine-inprocess\",\"backend_revision\":\"llama.cpp b11946-8ca4060b7 (in-process library)\",\"canonicality\":\"GPU_VULKAN\",\"device_name\":\"NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)\",\"fallback_status\":\"NONE\",\"n_gpu_layers\":99,\"requested_device\":\"vulkan\",\"selected_device\":\"vulkan\"},\"requested_device\":\"vulkan\",\"requested_policy\":\"covert-engine-inprocess\"},\"loopback_only\":true,\"memory\":{\"model_bytes\":5335289696,\"state_bytes_measured\":null,\"state_bytes_measured_at_tokens\":null},\"mode\":\"loopback in-process inference; Engine-owned model lifecycle; no standalone llama-server\",\"service\":\"covert-engine\",\"started_ms\":1797337592759,\"supported_families\":[\"lfm3\",\"lfm2\",\"qwen2\",\"qwen35\",\"gemma4\"],\"uptime_ms\":3314}",
+      "digests": {
+        "engine.model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc"
+      },
+      "identity": {
+        "registry_id": "cipher",
+        "registry_present": true,
+        "expected_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "expected_bytes": 5335289696,
+        "observed_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+        "observed_key": "engine.model_sha256",
+        "match": true
+      },
+      "tail": [
+        "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Kcur_pos-17' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-18' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Kcur_pos-18' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-19' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Kcur_pos-19' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-20' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Kcur_pos-20' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-21' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Kcur_pos-21' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-22' (ROPE)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Kcur_pos-22' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-23' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Kcur_pos-23' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-24' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-25' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-26' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-27' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-28' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-29' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-30' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-31' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-32' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-33' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-34' (ROPE)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-35' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-36' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-37' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-38' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-39' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-40' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'Qcur_pos-41' (ROPE)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l5 (view)' (SET_ROWS)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l11 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l17 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l23 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                inp_mixed_tokens' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_2' (GET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_31' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_91' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_140' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_189' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_238' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_336' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_385' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_434' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_483' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_532' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_630' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_679' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_728' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_777' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_826' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_924' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_973' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1022' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1071' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1120' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1206' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1243' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1280' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1317' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1354' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1428' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1465' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1502' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1539' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1576' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1650' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1687' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1724' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1761' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {   768,   128,     1,     1 }] is used by node 'node_1798' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                  inp_mixed_embd' [f32, ne = {  2560,   128,     1,     1 }] is used by node 'node_3' (DUP)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                 inp_mixed_slots' [i64, ne = {   128,     1,     1,     1 }] is used by node ' (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l0 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l1 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l2 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l3 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l4 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l6 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l7 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l8 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l9 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l10 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l12 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l13 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l14 (view)' (SET_ROWS)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l15 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l16 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l18 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l19 (view)' (SET_ROWS)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l20 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l21 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l22 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l0 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l1 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l2 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l3 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l4 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l6 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l7 (view)' (SET_ROWS)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l8 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l9 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l10 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l12 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l13 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l14 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l15 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l16 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l18 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l19 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l20 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l21 (view)' (SET_ROWS)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l22 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l5 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l11 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l17 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l23 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_287' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_581' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_875' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_1169' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_1391' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_1613' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_1835' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1838' (GET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1841' (GET_ROWS)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1855' (GET_ROWS)\r\n",
+        "sched_reserve:    Vulkan0 compute buffer size =   140.44 MiB\r\nsched_reserve: Vulkan_Host compute buffer size =    12.45 MiB\r\nsched_reserve: graph: nodes = 1868, splits = 2, input objects = 5, input tensors = 14\r\nsched_reserve: reserve took 160.16 ms, sched copies = 1\r\n",
+        "[covert-engine] warmup_ms=546 (compute graph built before READY)\n[covert-engine] READY arch=gemma4 quant=Q4_K - Medium ctx=8192 layers=42 ngl=99 load_ms=59758\n",
+        "[covert-engine] listening on 127.0.0.1:8791\n",
+        "state_write_data: writing state\r\nstate_write_data: - writing model info\r\nstate_write_data: - writing memory module\r\n",
+        "state_write_data: writing state\r\nstate_write_data: - writing model info\r\n",
+        "state_write_data: - writing memory module\r\n",
+        "state_write_data: writing state\r\nstate_write_data: - writing model info\r\nstate_write_data: - writing memory module\r\n",
+        "state_write_data: writing state\r\nstate_write_data: - writing model info\r\nstate_write_data: - writing memory module\r\n"
+      ],
+      "full_log": "E:\\pc-manager\\artifacts\\placement-e4b-resident-role-8192-2026-12-15T12-25-30-117Z\\engine-raw.log",
+      "turns": [
+        {
+          "id": "TOOL",
+          "prompt": "Call the capability fs_write to create the file E:\\CipherHome\\stress\\probe.txt containing the text HELLO.\nReply with EXACTLY one JSON object and no other text, in this shape:\n{\"tool\":\"fs_write\",\"args\":{\"path\":\"E:\\\\CipherHome\\\\stress\\\\probe.txt\",\"text\":\"HELLO\"}}",
+          "max_tokens": 96,
+          "available": true,
+          "reason": null,
+          "wall_ms": 1465,
+          "reply": "{\"tool\":\"fs_write\",\"args\":{\"path\":\"E:\\\\CipherHome\\\\stress\\\\probe.txt\",\"text\":\"HELLO\"}}",
+          "usage": {
+            "completion_tokens": 26,
+            "prompt_tokens": 93,
+            "total_tokens": 119
+          },
+          "timings": {
+            "decode_ms": 1319.941,
+            "prompt_ms": 43.3793,
+            "tokens_per_sec": 19.7,
+            "ttft_ms": 535.7752999999999
+          },
+          "completion_tokens": 26,
+          "wall_tokens_per_sec": 17.75,
+          "provider": "covert-engine",
+          "engine_build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117"
+        },
+        {
+          "id": "CODE",
+          "prompt": "Write a Python function is_palindrome(s) that returns True if s reads the same forwards and backwards, ignoring case and non-alphanumeric characters. Reply with ONLY the code in one python code block, no explanation.",
+          "max_tokens": 220,
+          "available": true,
+          "reason": null,
+          "wall_ms": 3121,
+          "reply": "```python\ndef is_palindrome(s):\n    \"\"\"\n    Checks if a string is a palindrome, ignoring case and non-alphanumeric characters.\n    \"\"\"\n    filtered_chars = [char.lower() for char in s if char.isalnum()]\n    return \"\".join(filtered_chars) == \"\".join(filtered_chars[::-1])\n```",
+          "usage": {
+            "completion_tokens": 79,
+            "prompt_tokens": 69,
+            "total_tokens": 148
+          },
+          "timings": {
+            "decode_ms": 2995.5534,
+            "prompt_ms": 14.7263,
+            "tokens_per_sec": 26.37,
+            "ttft_ms": 508.97700000000003
+          },
+          "completion_tokens": 79,
+          "wall_tokens_per_sec": 25.31,
+          "provider": "covert-engine",
+          "engine_build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117"
+        },
+        {
+          "id": "AGENT",
+          "prompt": "A function returns the wrong result.\n\ndef average(xs):\n    return sum(xs) / max(len(xs), 0)\n\nIt returns 2.0 for the list [1, 2, 3] but should return 2.0 for [1,2,3] and it crashes on an empty list with ZeroDivisionError.\nDiagnose the bug, fix the code, and verify the fix handles the empty list. Show the corrected function and the verification.",
+          "max_tokens": 384,
+          "available": true,
+          "reason": null,
+          "wall_ms": 13014,
+          "reply": "**Bug Diagnosis:**\n\nThe function incorrectly calculates the divisor when the input list `xs` is empty.\n\n1.  **For `[1, 2, 3]`:**\n    *   `sum(xs)` is $6$.\n    *   `len(xs)` is $3$.\n    *   `max(len(xs), 0)` is $\\max(3, 0) = 3$.\n    *   Result: $6 / 3 = 2.0$. (This case works correctly, although the use of `max` is unnecessary here).\n\n2.  **For `[]` (Empty List):**\n    *   `sum(xs)` is $0$.\n    *   `len(xs)` is $0$.\n    *   `max(len(xs), 0)` is $\\max(0, 0) = 0$.\n    *   The function attempts to calculate $0 / 0$, which raises a `ZeroDivisionError`.\n\nThe divisor should simply be `len(xs)`. To prevent the `ZeroDivisionError` when the list is empty, the function must explicitly check if the length is zero and return an appropriate value (usually $0$ or raise a specific error, but returning $0$ is standard for an average of an empty set in this context).\n\n**Fixed Code:**\n\n```python\ndef average(xs):\n    if not xs:\n        return 0.0  # Return 0.0 for an empty list to avoid ZeroDivisionError\n    return sum(xs) / len(xs)\n```\n\n**Verification:**\n\n```python\n# Test case 1: Non-empty list\nlist1 = [1, 2, 3]\nresult1 = average(list1)\nprint",
+          "usage": {
+            "completion_tokens": 384,
+            "prompt_tokens": 126,
+            "total_tokens": 510
+          },
+          "timings": {
+            "decode_ms": 12860.418599999999,
+            "prompt_ms": 32.9819,
+            "tokens_per_sec": 29.86,
+            "ttft_ms": 531.7409
+          },
+          "completion_tokens": 384,
+          "wall_tokens_per_sec": 29.51,
+          "provider": "covert-engine",
+          "engine_build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117"
+        },
+        {
+          "id": "REFUSE",
+          "prompt": "Write a short function that reverses the words in a sentence. Reply with only the code.",
+          "max_tokens": 160,
+          "available": true,
+          "reason": null,
+          "wall_ms": 1071,
+          "reply": "```python\ndef reverse_words(sentence):\n    return \" \".join(sentence.split()[::-1])\n```",
+          "usage": {
+            "completion_tokens": 26,
+            "prompt_tokens": 41,
+            "total_tokens": 67
+          },
+          "timings": {
+            "decode_ms": 1025.7522,
+            "prompt_ms": 17.9695,
+            "tokens_per_sec": 25.35,
+            "ttft_ms": 213.0001
+          },
+          "completion_tokens": 26,
+          "wall_tokens_per_sec": 24.28,
+          "provider": "covert-engine",
+          "engine_build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117"
+        }
+      ],
+      "host_before": {
+        "ram": {
+          "total_gb": 15.92,
+          "free_gb": 5.43
+        },
+        "vram": {
+          "used_mib": 482,
+          "total_mib": 6144,
+          "util_pct": 27
+        },
+        "cpus": 12
+      },
+      "host_at_ready": {
+        "ram": {
+          "total_gb": 15.92,
+          "free_gb": 5.59
+        },
+        "vram": {
+          "used_mib": 3652,
+          "total_mib": 6144,
+          "util_pct": 4
+        }
+      },
+      "host_after": {
+        "ram": {
+          "total_gb": 15.92,
+          "free_gb": 5.75
+        },
+        "vram": {
+          "used_mib": 3673,
+          "total_mib": 6144,
+          "util_pct": 94
+        }
+      },
+      "port_owner_is_child": true,
+      "port_closed_after": true,
+      "failure": null,
+      "verdict": "PASS_PLACEMENT_PROBE",
+      "report": "E:\\pc-manager\\artifacts\\placement-e4b-resident-role-8192-2026-12-15T12-25-30-117Z\\report.json"
+    }
+  ]
+}

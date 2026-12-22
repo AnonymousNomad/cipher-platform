@@ -1,0 +1,255 @@
+{
+  "acceptance_receipt": null,
+  "artifact_knowledge": {
+    "entries": [
+      {
+        "class": "MEASURED",
+        "evidence": [
+          {
+            "kind": "run_report",
+            "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+            "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+            "ref_id": "engine-report",
+            "resolved": true,
+            "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+          }
+        ],
+        "key": "quantization",
+        "value": "Q4_K"
+      },
+      {
+        "class": "MEASURED",
+        "evidence": [
+          {
+            "kind": "run_report",
+            "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+            "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+            "ref_id": "engine-report",
+            "resolved": true,
+            "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+          }
+        ],
+        "key": "template_identity",
+        "value": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432"
+      }
+    ],
+    "status": "MEASURED"
+  },
+  "artifact_profile_id": "797fed830f2cab30de28a4bf36b3d98b7590ead0b8b0651506e9b7bc17928d78",
+  "dossier_revision_id": "",
+  "env_key": "95d64c7dc3ff9c80245af3cceea7a608f87355ac2eb3699e674ae1bf266147a7",
+  "environment_qualification": [
+    {
+      "backend_policy": "covert-engine-inprocess",
+      "engine_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+      "env_key": "95d64c7dc3ff9c80245af3cceea7a608f87355ac2eb3699e674ae1bf266147a7",
+      "host_fingerprint": {
+        "accelerator": [
+          {
+            "model": "NVIDIA GeForce GTX 1060",
+            "vendor": "NVIDIA",
+            "vram_class_gib": 8
+          }
+        ],
+        "core_topology": "6C/12T",
+        "cpu_arch": "x86_64",
+        "cpu_features": [
+          "sse4_2",
+          "avx",
+          "avx2",
+          "fma",
+          "f16c"
+        ],
+        "os": "Windows 11 Home",
+        "os_build": "11 (26220)",
+        "ram_class_gib": 16
+      },
+      "measurements": [
+        {
+          "class": "MEASURED",
+          "evidence": [
+            {
+              "kind": "run_report",
+              "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "ref_id": "engine-report",
+              "resolved": true,
+              "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+            }
+          ],
+          "key": "ttft_ms",
+          "value": 229
+        },
+        {
+          "class": "MEASURED",
+          "evidence": [
+            {
+              "kind": "run_report",
+              "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "ref_id": "engine-report",
+              "resolved": true,
+              "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+            }
+          ],
+          "key": "prefill_ms",
+          "value": 30
+        },
+        {
+          "class": "MEASURED",
+          "evidence": [
+            {
+              "kind": "run_report",
+              "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "ref_id": "engine-report",
+              "resolved": true,
+              "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+            }
+          ],
+          "key": "decode_ms",
+          "value": 440
+        },
+        {
+          "class": "MEASURED",
+          "evidence": [
+            {
+              "kind": "run_report",
+              "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "ref_id": "engine-report",
+              "resolved": true,
+              "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+            }
+          ],
+          "key": "decode_tokens",
+          "value": 7
+        },
+        {
+          "class": "MEASURED",
+          "evidence": [
+            {
+              "kind": "run_report",
+              "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "ref_id": "engine-report",
+              "resolved": true,
+              "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+            }
+          ],
+          "key": "prefill_tokens",
+          "value": 20
+        },
+        {
+          "class": "MEASURED",
+          "evidence": [
+            {
+              "kind": "run_report",
+              "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "ref_id": "engine-report",
+              "resolved": true,
+              "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+            }
+          ],
+          "key": "reused_tokens",
+          "value": 0
+        },
+        {
+          "class": "MEASURED",
+          "evidence": [
+            {
+              "kind": "run_report",
+              "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "ref_id": "engine-report",
+              "resolved": true,
+              "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+            }
+          ],
+          "key": "rss_peak_bytes",
+          "value": 6155247616
+        },
+        {
+          "class": "MEASURED",
+          "evidence": [
+            {
+              "kind": "run_report",
+              "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+              "ref_id": "engine-report",
+              "resolved": true,
+              "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+            }
+          ],
+          "key": "kv_bytes",
+          "value": 0
+        }
+      ],
+      "status": "MEASURED"
+    }
+  ],
+  "harness_profile": {
+    "entries": [],
+    "parent": null,
+    "revision": 1,
+    "status": "OBSERVED"
+  },
+  "identity": {
+    "arch_family": "gemma4",
+    "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+    "backend_abi_version": "1",
+    "backend_policy": "covert-engine-inprocess",
+    "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+    "engine_version": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+    "exec_ir_version": "1",
+    "model_ir_version": "0.1.0-p0",
+    "quantization": "Q4_K",
+    "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+    "tokenizer_sha256": "a5a6b2886a2d1ccb33ba3c5ba62b32066be33c29c1d67fea478891721883e808"
+  },
+  "known_failure_modes": [],
+  "known_successful_strategies": [],
+  "parent_revision_id": null,
+  "role_qualification": [],
+  "runtime_profile": {
+    "entries": [
+      {
+        "class": "MEASURED",
+        "evidence": [
+          {
+            "kind": "run_report",
+            "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+            "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+            "ref_id": "engine-report",
+            "resolved": true,
+            "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+          }
+        ],
+        "key": "backend_policy",
+        "value": "covert-engine-inprocess"
+      },
+      {
+        "class": "MEASURED",
+        "evidence": [
+          {
+            "kind": "run_report",
+            "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+            "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+            "ref_id": "engine-report",
+            "resolved": true,
+            "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+          }
+        ],
+        "key": "observed_cache_mode",
+        "value": "disabled"
+      }
+    ],
+    "parent": null,
+    "revision": 1,
+    "status": "OBSERVED"
+  },
+  "schema": "covert-dossier/1",
+  "schema_revision": 1,
+  "seq": 1
+}

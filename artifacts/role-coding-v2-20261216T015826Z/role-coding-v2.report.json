@@ -1,0 +1,332 @@
+{
+  "aggregate": {
+    "classes": {
+      "UNPARSED": 1
+    },
+    "subcategories": {
+      "PATCH_INVALID": 1
+    },
+    "total": 1
+  },
+  "artifact_profile_id": "797fed830f2cab30de28a4bf36b3d98b7590ead0b8b0651506e9b7bc17928d78",
+  "backend_policy": "covert-engine-inprocess",
+  "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+  "battery": {
+    "battery_digest": "1238d02ac11da50fb523340af0040831336f2e1a03d2226e370b3e4c92d52820",
+    "battery_id": "role-coding",
+    "battery_version": "2",
+    "case_count": 1,
+    "case_set_digest": "1e274cca3925358d3ffc878a3c8338b38800b411cbdcd5fa71c905e1921a184a"
+  },
+  "config": {
+    "chunk": 256,
+    "condition": "role",
+    "config_digest": "8afb5bcb533f81991a3936a025f183f8e244289c392f86eab3352b9ea1e8d356",
+    "ctx_len": 8192,
+    "decoding": "greedy",
+    "max_new": 128,
+    "threads": 8
+  },
+  "engine_version": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+  "env_key": "95d64c7dc3ff9c80245af3cceea7a608f87355ac2eb3699e674ae1bf266147a7",
+  "identity": {
+    "arch_family": "gemma4",
+    "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+    "backend_abi_version": "1",
+    "exec_ir_version": "1",
+    "model_ir_version": "0.1.0-p0",
+    "quantization": "Q4_K",
+    "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+    "tokenizer_sha256": "a5a6b2886a2d1ccb33ba3c5ba62b32066be33c29c1d67fea478891721883e808"
+  },
+  "launch_receipt": {
+    "attempt": 3,
+    "background_task_id": "bg_4300f194-1963-432c-b38b-9917cf87903a",
+    "batch": 256,
+    "command_line_checked": true,
+    "cpu_tensor": "per_layer_token_embd.weight",
+    "ctx": 8192,
+    "device": "vulkan",
+    "endpoint": "http://127.0.0.1:8794",
+    "engine_executable": "E:/covert-engine-r7/covert-engine.exe",
+    "engine_pid": 22268,
+    "n_gpu_layers": 99,
+    "no_swa_full": true,
+    "observed_build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+    "observed_model_path": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+    "observed_model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+    "observed_ready": true,
+    "production_port_contacted": false,
+    "schema": "cipher-r7-launch-receipt/1",
+    "threads": 8,
+    "ubatch": 128
+  },
+  "manifest": {
+    "answer_region_policy": "post_think_close_else_whole_text",
+    "battery_id": "role-coding",
+    "battery_version": "2",
+    "cases": [
+      {
+        "digest": "20f69d2a8827fc400349ee585519238598e138b9869d1150393cc04a1aa4bc8d",
+        "id": "repair_clamp"
+      }
+    ],
+    "eval_config": {
+      "case_count": 1,
+      "condition": "role",
+      "decoding": "greedy",
+      "harness_profile_revision": "r2-appcontainer",
+      "system": "You are a coding assistant. Return exactly one SEARCH/REPLACE patch and no prose. Change only src/clamp.cjs. Never modify tests."
+    },
+    "oracle_contract": {
+      "command": [
+        "node",
+        "-e",
+        "<immutable test bytes>"
+      ],
+      "expected_post_fix_exit": 0,
+      "expected_pre_fix_exit": "NONZERO",
+      "fixture_root": "records/batteries/fixtures/role-coding-v2",
+      "immutable_test_sha256": "3a1b4483866a78084c42471edc67f593426814bbdf5f64cd30b45b050098696c",
+      "kind": "search_replace_appcontainer_v1",
+      "pass_receipt": "ORACLE_TEST_PASS count=3",
+      "permitted_files": [
+        "src/clamp.cjs"
+      ],
+      "source_sha256": "3e8c32e102ddcd0f09b3408d3df41f0f79cc644f3fab72264f8f92926214a542",
+      "target": "src/clamp.cjs",
+      "test_file": "test/clamp.test.cjs",
+      "timeout_ms": 120000
+    },
+    "schema": "covert-battery-manifest/1",
+    "scorer_contract": {
+      "scorer_config_digest": "21def9ec96204cfab85b97c87a0f179a65890e7ee05488bdd37214a837e1550b",
+      "scorer_digest": "fbe44549ea066363c393688209bb2dc70fb877ef12bd459e39f0dce501a6787d",
+      "scorer_id": "covert-dossier:role-checks-scorer",
+      "scorer_version": "1.0.0"
+    }
+  },
+  "measurements_not_measured": [
+    "vram",
+    "thermal",
+    "energy",
+    "retries"
+  ],
+  "per_case": [
+    {
+      "cache_mode": "COLD_PATH",
+      "capped": false,
+      "class": "UNPARSED",
+      "decode_ms": 2208,
+      "detail": "PATCH_INVALID",
+      "disposition": "complete",
+      "full_output": "SEARCH: function clamp(value, min, max) { return Math.min(Math.max(value, max), min); }\nREPLACE: function clamp(value, min, max) { return Math.min(Math.max(value, min), max); }",
+      "gen_tokens": 58,
+      "id": "repair_clamp",
+      "oracle_receipt": {
+        "class": "UNPARSED",
+        "error": "PATCH_INVALID",
+        "fixture": {
+          "source_sha256_after": null,
+          "source_sha256_before": "3e8c32e102ddcd0f09b3408d3df41f0f79cc644f3fab72264f8f92926214a542",
+          "test_sha256_after": null,
+          "test_sha256_before": "3a1b4483866a78084c42471edc67f593426814bbdf5f64cd30b45b050098696c",
+          "test_unchanged": null
+        },
+        "infrastructure_unavailable": false,
+        "ok": false,
+        "patch": {
+          "applied": false,
+          "sha256": "7612a0c2530aa4cfb116a5d7fb3d52a077a31b3850ba598e76af2f4b2a1d196e",
+          "target": "src/clamp.cjs"
+        },
+        "post_fix": null,
+        "pre_fix": null,
+        "schema": "cipher-role-oracle/1"
+      },
+      "prefill_ms": 691,
+      "prompt_tokens": 146,
+      "r7_response": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "message": {
+              "content": "SEARCH: function clamp(value, min, max) { return Math.min(Math.max(value, max), min); }\nREPLACE: function clamp(value, min, max) { return Math.min(Math.max(value, min), max); }",
+              "role": "assistant"
+            }
+          }
+        ],
+        "created": 1797410804,
+        "engine": {
+          "api": "v1",
+          "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+          "model": {
+            "arch_family": "gemma4",
+            "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+            "ctx_len": 8192,
+            "file_name": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+            "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+            "quantization": "Q4_K - Medium",
+            "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+            "tokenizer_identity": "GGUF-embedded tokenizer (llama.cpp library)",
+            "tokenizer_sha256": null
+          },
+          "provider": "covert-engine",
+          "runtime": {
+            "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+            "backend_policy": "covert-engine-inprocess",
+            "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+            "canonicality": "GPU_VULKAN",
+            "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+            "fallback_status": "NONE",
+            "n_gpu_layers": 99,
+            "requested_device": "vulkan",
+            "selected_device": "vulkan"
+          },
+          "service": "covert-engine",
+          "state": {
+            "cache_mode": null,
+            "detail": null,
+            "enabled": false,
+            "lookup": "COLD_PATH",
+            "namespace": "chat",
+            "path": "COLD_PATH",
+            "reused_tokens": 0,
+            "save": "SKIPPED_DISABLED",
+            "state_bytes": null,
+            "state_digest": null
+          }
+        },
+        "id": "chat-gemma4-1797410804571",
+        "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+        "object": "covert.chat",
+        "run_id": "run-gemma4-1797410804571",
+        "timings": {
+          "decode_ms": 2208.3439,
+          "prompt_ms": 690.8991,
+          "tokens_per_sec": 26.26,
+          "ttft_ms": 902.3174
+        },
+        "usage": {
+          "completion_tokens": 58,
+          "prompt_tokens": 146,
+          "total_tokens": 204
+        }
+      },
+      "reused_tokens": 0,
+      "subcategory": "PATCH_INVALID",
+      "ttft_ms": 902
+    }
+  ],
+  "qualification_aggregate": {
+    "correct": 0,
+    "stale": 0,
+    "total": 1,
+    "unparsed": 1,
+    "wrong": 0
+  },
+  "r7_system": {
+    "api": "v1",
+    "auth": "bearer install token",
+    "bind": "127.0.0.1:8794",
+    "capabilities": {
+      "reasoning_summary": true,
+      "reasoning_summary_channel": "choices[0].delta.reasoning_summary",
+      "stream_chunk_object": "chat.completion.chunk",
+      "stream_done_sentinel": "[DONE]",
+      "stream_endpoint": "/v1/chat",
+      "stream_parameter": "stream",
+      "stream_parity": "streamed_assembly_equals_buffered_answer",
+      "stream_protocol": "text/event-stream",
+      "streaming": true,
+      "thinking": true,
+      "thinking_parameter": "thinking",
+      "thinking_streaming": true,
+      "unknown_parameters": "refused"
+    },
+    "config": {
+      "ctx_len": 8192,
+      "external_server": false,
+      "inference_owner": "covert-engine",
+      "model_path": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "n_gpu_layers": 99,
+      "threads": 8
+    },
+    "daemon_version": "0.1.0",
+    "engine": {
+      "arch_family": "gemma4",
+      "build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117",
+      "ctx_len": 8192,
+      "lifecycle": "READY",
+      "load_error": null,
+      "load_error_code": null,
+      "load_ms": 79900,
+      "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "model_loaded": true,
+      "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "session_phase": "READY",
+      "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+      "template_source": "model-api",
+      "tokenizer_sha256": null
+    },
+    "engine_crate": "covert-engine-runtime",
+    "execution": {
+      "allow_cpu_fallback": false,
+      "device": {
+        "backend": "llama.cpp b11946-8ca4060b7 (in-process library)",
+        "backend_policy": "covert-engine-inprocess",
+        "backend_revision": "llama.cpp b11946-8ca4060b7 (in-process library)",
+        "canonicality": "GPU_VULKAN",
+        "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+        "fallback_status": "NONE",
+        "n_gpu_layers": 99,
+        "requested_device": "vulkan",
+        "selected_device": "vulkan"
+      },
+      "requested_device": "vulkan",
+      "requested_policy": "covert-engine-inprocess"
+    },
+    "loopback_only": true,
+    "memory": {
+      "model_bytes": 5335289696,
+      "state_bytes_measured": null,
+      "state_bytes_measured_at_tokens": null
+    },
+    "mode": "loopback in-process inference; Engine-owned model lifecycle; no standalone llama-server",
+    "service": "covert-engine",
+    "started_ms": 1797410735932,
+    "supported_families": [
+      "lfm3",
+      "lfm2",
+      "qwen2",
+      "qwen35",
+      "gemma4"
+    ],
+    "uptime_ms": 64589
+  },
+  "role": "coding",
+  "run_id": "role-coding-v2-e4b-r7-20261216-01",
+  "runtime": {
+    "backend": "vulkan",
+    "kind": "own-runtime",
+    "placement": "HYBRID_CPU_GPU"
+  },
+  "schema": "covert-harness-role-report/1",
+  "scorer": {
+    "scorer_config_digest": "21def9ec96204cfab85b97c87a0f179a65890e7ee05488bdd37214a837e1550b",
+    "scorer_digest": "fbe44549ea066363c393688209bb2dc70fb877ef12bd459e39f0dce501a6787d",
+    "scorer_id": "covert-dossier:role-checks-scorer",
+    "scorer_version": "1.0.0"
+  },
+  "settings_sha256": "5c74fcde8038f3708c60580d2413954ce5cce698e8e6fe5aa3d6d55e189d40c1",
+  "task_class": "coding",
+  "timing": {
+    "sum_decode_ms": 2208,
+    "sum_gen_tokens": 58,
+    "sum_prefill_ms": 691,
+    "sum_prompt_tokens": 146,
+    "sum_ttft_ms": 902,
+    "wall_ms": 3329
+  }
+}

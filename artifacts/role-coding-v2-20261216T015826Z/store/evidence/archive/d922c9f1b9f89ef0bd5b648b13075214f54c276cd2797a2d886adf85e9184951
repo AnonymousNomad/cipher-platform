@@ -1,0 +1,98 @@
+{
+  "schema": "cipher-model-certifications/1",
+  "tiers": {
+    "cipher-forge": {
+      "tier_id": "cipher-forge",
+      "label": "Cipher Forge",
+      "model_sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983",
+      "artifact_sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983",
+      "template_identity": "904673c6368b09b3a76396ef628f1fef0199686f78787d23aff529b3ff0c8ddd",
+      "arch_family": "qwen35",
+      "quantization": "Q4_K - Medium",
+      "file_name": "Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "certified_at": "2026-11-17T17:15:30.020Z",
+      "verdict": "CERTIFIED",
+      "probes": [
+        {
+          "id": "TOOL",
+          "pass": true
+        },
+        {
+          "id": "CODE",
+          "pass": true
+        },
+        {
+          "id": "AGENT",
+          "pass": true
+        },
+        {
+          "id": "REFUSE",
+          "pass": true
+        }
+      ],
+      "notes": "battery 4/4 against the live engine"
+    },
+    "cipher": {
+      "tier_id": "cipher",
+      "label": "Cipher",
+      "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "artifact_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+      "arch_family": "gemma4",
+      "quantization": "Q4_K - Medium",
+      "file_name": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "certified_at": "2026-11-17T17:25:38.841Z",
+      "verdict": "CERTIFIED",
+      "probes": [
+        {
+          "id": "TOOL",
+          "pass": true
+        },
+        {
+          "id": "CODE",
+          "pass": true
+        },
+        {
+          "id": "AGENT",
+          "pass": true
+        },
+        {
+          "id": "REFUSE",
+          "pass": true
+        }
+      ],
+      "notes": "battery 4/4 against the live engine"
+    },
+    "cipher-omni": {
+      "tier_id": "cipher-omni",
+      "label": "Cipher Omni",
+      "model_sha256": "9f8d30e9d4fd7a9349d586e077988229b3ca0a0e4ad730897563d1eccc9893e2",
+      "artifact_sha256": "9f8d30e9d4fd7a9349d586e077988229b3ca0a0e4ad730897563d1eccc9893e2",
+      "template_identity": "c0cd7640166ee5ccd40d9ae3b96c0af9a22a19951323a937c571f662f9a7187b",
+      "arch_family": "lfm3",
+      "quantization": "Q4_K - Medium",
+      "file_name": "LFM3-Omni-2B-Q4_K_M.gguf",
+      "certified_at": "2026-11-20T17:50:50.225Z",
+      "verdict": "CERTIFIED",
+      "probes": [
+        {
+          "id": "TOOL",
+          "pass": true
+        },
+        {
+          "id": "CODE",
+          "pass": true
+        },
+        {
+          "id": "AGENT",
+          "pass": true
+        },
+        {
+          "id": "REFUSE",
+          "pass": true
+        }
+      ],
+      "notes": "battery 4/4 against the live engine"
+    }
+  }
+}

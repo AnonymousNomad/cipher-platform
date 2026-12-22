@@ -1,0 +1,10 @@
+{
+  "schema": "cipher-role-coding-v2-battery-attempt/1",
+  "attempt": 2,
+  "result": "FAILED_DURING_PRE_CASE_R7_VERIFICATION",
+  "exit_code": 1,
+  "error": "R7_MODEL_IDENTITY_MISMATCH",
+  "model_case_request_sent": false,
+  "oracle_started": false,
+  "note": "The exact model digest had already matched readiness; the specific mismatched field is being isolated from live /v1/system before any correction."
+}

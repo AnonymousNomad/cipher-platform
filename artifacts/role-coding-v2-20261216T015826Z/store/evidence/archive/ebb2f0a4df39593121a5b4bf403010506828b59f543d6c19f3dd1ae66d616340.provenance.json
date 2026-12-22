@@ -1,0 +1,10 @@
+{
+  "capture_method": "acceptance-pin",
+  "captured_at_unix_ms": 1797199587374,
+  "format": "covert-evidence-archive/1",
+  "provenance_digest": "42e827364e48a8bbe1fda7ec662fa357a8033702107c7b49cfad2a9e56e68ce6",
+  "ref_id": "resident-model-ir",
+  "sha256": "ebb2f0a4df39593121a5b4bf403010506828b59f543d6c19f3dd1ae66d616340",
+  "source_path": "E:/cipher-platform/evidence/phase-03-resident-model-ir-20261213.json",
+  "source_provenance": "file:E:/cipher-platform/evidence/phase-03-resident-model-ir-20261213.json"
+}

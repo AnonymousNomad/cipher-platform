@@ -1,0 +1,17 @@
+{
+  "schema": "cipher-role-coding-v2-completion/1",
+  "run_id": "role-coding-v2-e4b-r7-20261216-01",
+  "model_sha256_before": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+  "model_sha256_after": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+  "model_unchanged": true,
+  "owned_engine_pid": 22268,
+  "owned_engine_stopped": true,
+  "port_8794_listeners_after": 0,
+  "port_8741_listeners_after": 0,
+  "covert_engine_process_count_after": 0,
+  "production_8741_contacted": false,
+  "model_lease_id": "42f66277-9403-4e3e-9d5a-01c151630fd2",
+  "model_lease_released": true,
+  "background_task_id": "bg_4300f194-1963-432c-b38b-9917cf87903a",
+  "note": "The background task terminal status reflects deliberate Stop-Process teardown of the owned engine, not a model or battery failure."
+}

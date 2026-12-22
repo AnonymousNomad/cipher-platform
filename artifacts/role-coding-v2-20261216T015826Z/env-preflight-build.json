@@ -1,0 +1,21 @@
+{
+  "accepted": false,
+  "artifact_profile_id": "797fed830f2cab30de28a4bf36b3d98b7590ead0b8b0651506e9b7bc17928d78",
+  "checkpoint_ref": null,
+  "dossier_revision_id": "87f610d9c00308ec36660dd68c20d2b107ca46553a563a5c2976741666649415",
+  "env_key": "95d64c7dc3ff9c80245af3cceea7a608f87355ac2eb3699e674ae1bf266147a7",
+  "evidence_resolved": 5,
+  "evidence_unresolved": [],
+  "mode": "build",
+  "parent_revision_id": null,
+  "report_ref": {
+    "kind": "run_report",
+    "path": "E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+    "provenance": "file:E:\\pc-manager\\artifacts\\dossier-resident-20261213\\engine-report.json",
+    "ref_id": "engine-report",
+    "resolved": true,
+    "sha256": "f3c33400882327e452770ae8e07b86c8066be58c3d4af023d5ac24c88fdc79aa"
+  },
+  "seq": 1,
+  "staging_path": "E:\\pc-manager\\artifacts\\role-coding-v2-20261216T015826Z\\env-preflight-store\\staging\\stage-1-87f610d9c003.json"
+}

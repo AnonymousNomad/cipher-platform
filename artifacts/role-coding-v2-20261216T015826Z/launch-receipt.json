@@ -1,0 +1,21 @@
+{
+  "schema": "cipher-r7-launch-receipt/1",
+  "attempt": 2,
+  "background_task_id": "bg_32abfb0a-f114-49c5-833f-8ece82ed30bb",
+  "engine_pid": 19564,
+  "engine_executable": "E:/covert-engine-r7/covert-engine.exe",
+  "endpoint": "http://127.0.0.1:8794",
+  "production_port_contacted": false,
+  "command_line_checked": true,
+  "device": "vulkan",
+  "n_gpu_layers": 99,
+  "ctx": 8192,
+  "threads": 8,
+  "batch": 256,
+  "ubatch": 128,
+  "cpu_tensor": "per_layer_token_embd.weight",
+  "no_swa_full": true,
+  "observed_ready": true,
+  "observed_model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+  "observed_build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117"
+}

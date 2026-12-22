@@ -1,0 +1,10 @@
+{
+  "capture_method": "role-run-r7-archive",
+  "captured_at_unix_ms": 1797410805034,
+  "format": "covert-evidence-archive/1",
+  "provenance_digest": "945e2662d7599a1d6ed863f208c9580df96cc45b27186d0ac95764106d4395c1",
+  "ref_id": "battery-source",
+  "sha256": "e87076da1cb0e83c64d5904293e3a5bb94e685d5201605c80b361991ff64d3aa",
+  "source_path": "E:\\covert-engine-gpu-placement\\records\\batteries\\role-coding-v2.source.json",
+  "source_provenance": "file:E:\\covert-engine-gpu-placement\\records\\batteries\\role-coding-v2.source.json"
+}

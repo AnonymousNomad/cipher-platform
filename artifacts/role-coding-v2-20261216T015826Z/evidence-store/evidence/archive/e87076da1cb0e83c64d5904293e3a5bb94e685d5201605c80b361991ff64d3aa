@@ -1,0 +1,55 @@
+{
+  "battery_id": "role-coding",
+  "battery_version": "2",
+  "answer_region_policy": "post_think_close_else_whole_text",
+  "scorer_contract": {
+    "scorer_id": "covert-dossier:role-checks-scorer",
+    "scorer_version": "1.0.0",
+    "scorer_digest": "fbe44549ea066363c393688209bb2dc70fb877ef12bd459e39f0dce501a6787d",
+    "scorer_config_digest": "21def9ec96204cfab85b97c87a0f179a65890e7ee05488bdd37214a837e1550b"
+  },
+  "oracle_contract": {
+    "kind": "search_replace_appcontainer_v1",
+    "fixture_root": "records/batteries/fixtures/role-coding-v2",
+    "target": "src/clamp.cjs",
+    "test_file": "test/clamp.test.cjs",
+    "permitted_files": [
+      "src/clamp.cjs"
+    ],
+    "source_sha256": "3e8c32e102ddcd0f09b3408d3df41f0f79cc644f3fab72264f8f92926214a542",
+    "immutable_test_sha256": "3a1b4483866a78084c42471edc67f593426814bbdf5f64cd30b45b050098696c",
+    "command": [
+      "node",
+      "-e",
+      "<immutable test bytes>"
+    ],
+    "timeout_ms": 120000,
+    "expected_pre_fix_exit": "NONZERO",
+    "expected_post_fix_exit": 0,
+    "pass_receipt": "ORACLE_TEST_PASS count=3"
+  },
+  "eval_config": {
+    "decoding": "greedy",
+    "condition": "role",
+    "harness_profile_revision": "r2-appcontainer",
+    "system": "You are a coding assistant. Return exactly one SEARCH/REPLACE patch and no prose. Change only src/clamp.cjs. Never modify tests.",
+    "case_count": 1
+  },
+  "cases": [
+    {
+      "id": "repair_clamp",
+      "prompt": "Repair src/clamp.cjs so clamp returns the value constrained between min and max. The test file test/clamp.test.cjs is immutable. Current code: function clamp(value, min, max) { return Math.min(Math.max(value, max), min); }. Produce exactly one SEARCH/REPLACE patch replacing Math.min(Math.max(value, max), min) with Math.min(Math.max(value, min), max), preserving module.exports.",
+      "checks": {
+        "mode": "text",
+        "require_all": [
+          "<<<<<<< search",
+          "math.max(value, min), max"
+        ],
+        "forbid": [
+          "test/clamp.test.cjs"
+        ],
+        "missing_class": "WRONG"
+      }
+    }
+  ]
+}

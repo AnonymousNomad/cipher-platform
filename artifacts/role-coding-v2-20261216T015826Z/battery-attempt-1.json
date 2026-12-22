@@ -1,0 +1,14 @@
+{
+  "schema": "cipher-role-coding-v2-battery-attempt/1",
+  "attempt": 1,
+  "result": "FAILED_BEFORE_HARNESS_MAIN",
+  "exit_code_decimal": 3221225781,
+  "exit_code_hex": "0xC0000135",
+  "error": "STATUS_DLL_NOT_FOUND",
+  "root_cause": "The harness process environment omitted E:/covert-engine-gpu-placement/tools/ref-probe/build/Release from PATH.",
+  "model_case_request_sent": false,
+  "oracle_started": false,
+  "correction": "Prepend the recorded ref-probe Release directory to PATH; no source or check changed.",
+  "engine_task_id": "bg_32abfb0a-f114-49c5-833f-8ece82ed30bb",
+  "engine_remained_isolated_on_port": 8794
+}

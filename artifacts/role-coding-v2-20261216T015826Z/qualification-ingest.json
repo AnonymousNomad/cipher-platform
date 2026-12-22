@@ -1,0 +1,10 @@
+{
+  "accepted": false,
+  "battery_digest": "1238d02ac11da50fb523340af0040831336f2e1a03d2226e370b3e4c92d52820",
+  "mode": "qualification-ingest",
+  "result_digest": "351c11cfc379cc1ea1f1643cc07e1e34671216c1c1a76552cd3252c482dde34a",
+  "role": "coding",
+  "staged_revision_id": "94aef24bc9c592a76376613297485739c276654840edf13528947b53946af306",
+  "status": "MEASURED",
+  "task_class": "coding"
+}

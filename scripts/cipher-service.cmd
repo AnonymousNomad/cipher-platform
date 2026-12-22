@@ -34,6 +34,12 @@ rem ACTOR IDENTITY != MODEL IDENTITY: the Resident brain is LFM3 through Covert 
 rem or Qwen (certified Covert engine); 'cipher' is always the actor.
 set CIPHER_PRODUCTION=1
 
+rem DELEGATION MODE (owner confirmed 2026-12-18): D1 ASK on, cloud_ask granted;
+rem delegation is aimed at the NVIDIA slot (free trial, qwen/qwen4-35b-a3b)
+rem instead of the paid minimax platform key.
+set CIPHER_DELEGATION_MODE=ASK
+set CIPHER_DELEGATION_SLOT=nvidia
+
 rem Resident provider: Covert Engine in-process LFM3 runtime. No llama-server
 rem process or listener is authorized. The Engine process owns model load,
 rem context, sampling and lifecycle; llama.dll is an in-process library.

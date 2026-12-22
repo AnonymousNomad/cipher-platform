@@ -1,0 +1,242 @@
+{
+  "schema": "cipher-placement-series/1",
+  "at": "2026-12-15T09:52:04.494Z",
+  "engine": {
+    "exe": "E:\\covert-engine-r7\\covert-engine.exe",
+    "dll": "E:\\covert-engine-r7\\llama.dll",
+    "port": 8791
+  },
+  "scratch_home": "L:\\CipherScratch\\placement-series-2026-12-15T09-46-15-653Z",
+  "min_free_ram_gb": 2.5,
+  "stop_below_free_ram_gb": 3,
+  "stopped": null,
+  "results": [
+    {
+      "schema": "cipher-placement-probe/1",
+      "label": "hauhaucs-hybrid-10",
+      "role": "approved HauhauCS bounded hybrid-10 placement control",
+      "at": "2026-12-15T09:46:15.852Z",
+      "model": "E:/models/gemma4-12b/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+      "model_bytes": 7381381760,
+      "placement": {
+        "n_gpu_layers": 10,
+        "ctx": 2048,
+        "threads": 8,
+        "batch": 256,
+        "ubatch": 128,
+        "cpu_tensor": "per_layer_token_embd.weight",
+        "no_swa_full": true,
+        "device": "vulkan"
+      },
+      "port": 8791,
+      "argv": [
+        "serve",
+        "--bind",
+        "127.0.0.1",
+        "--port",
+        "8791",
+        "--model",
+        "E:/models/gemma4-12b/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+        "--ctx",
+        "2048",
+        "--threads",
+        "8",
+        "--batch",
+        "256",
+        "--ubatch",
+        "128",
+        "--device",
+        "vulkan",
+        "--n-gpu-layers",
+        "10",
+        "--cpu-tensor",
+        "per_layer_token_embd.weight",
+        "--no-swa-full",
+        "--token-file",
+        "L:\\CipherScratch\\placement-series-2026-12-15T09-46-15-653Z\\state\\engine-token",
+        "--llama-dll",
+        "E:\\covert-engine-r7\\llama.dll"
+      ],
+      "pid": 23704,
+      "ready": true,
+      "ready_after_ms": 194197,
+      "load_ms_reported": 83506,
+      "engine_system": "{\"api\":\"v1\",\"auth\":\"bearer install token\",\"bind\":\"127.0.0.1:8791\",\"capabilities\":{\"reasoning_summary\":true,\"reasoning_summary_channel\":\"choices[0].delta.reasoning_summary\",\"stream_chunk_object\":\"chat.completion.chunk\",\"stream_done_sentinel\":\"[DONE]\",\"stream_endpoint\":\"/v1/chat\",\"stream_parameter\":\"stream\",\"stream_parity\":\"streamed_assembly_equals_buffered_answer\",\"stream_protocol\":\"text/event-stream\",\"streaming\":true,\"thinking\":true,\"thinking_parameter\":\"thinking\",\"thinking_streaming\":true,\"unknown_parameters\":\"refused\"},\"config\":{\"ctx_len\":2048,\"external_server\":false,\"inference_owner\":\"covert-engine\",\"model_path\":\"E:/models/gemma4-12b/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf\",\"n_gpu_layers\":10,\"threads\":8},\"daemon_version\":\"0.1.0\",\"engine\":{\"arch_family\":\"gemma4\",\"build_id\":\"covert-engine-inprocess-b11946-gemma4-r7-20261117\",\"ctx_len\":2048,\"lifecycle\":\"READY\",\"load_error\":null,\"load_error_code\":null,\"load_ms\":83506,\"model\":\"Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf\",\"model_loaded\":true,\"model_sha256\":\"<redacted-64hex>\",\"session_phase\":\"READY\",\"template_identity\":\"<redacted-64hex>\",\"template_source\":\"model-api\",\"tokenizer_sha256\":null},\"engine_crate\":\"covert-engine-runtime\",\"execution\":{\"allow_cpu_fallback\":false,\"device\":{\"backend\":\"llama.cpp b11946-8ca4060b7 (in-process library)\",\"backend_policy\":\"covert-engine-inprocess\",\"backend_revision\":\"llama.cpp b11946-8ca4060b7 (in-process library)\",\"canonicality\":\"GPU_VULKAN\",\"device_name\":\"NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)\",\"fallback_status\":\"NONE\",\"n_gpu_layers\":10,\"requested_device\":\"vulkan\",\"selected_device\":\"vulkan\"},\"requested_device\":\"vulkan\",\"requested_policy\":\"covert-engine-inprocess\"},\"loopback_only\":true,\"memory\":{\"model_bytes\":7381381760,\"state_bytes_measured\":null,\"state_bytes_measured_at_tokens\":null},\"mode\":\"loopback in-process inference; Engine-owned model lifecycle; no standalone llama-server\",\"service\":\"covert-engine\",\"started_ms\":1797328166041,\"supported_families\":[\"lfm3\",\"lfm2\",\"qwen2\",\"qwen35\",\"gemma4\"],\"uptime_ms\":4421}",
+      "digests": {
+        "engine.model_sha256": "59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134"
+      },
+      "identity": {
+        "registry_id": "gemma4-12b-hauhaucs",
+        "registry_present": true,
+        "expected_sha256": "59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134",
+        "expected_bytes": 7381381760,
+        "observed_sha256": "59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134",
+        "observed_key": "engine.model_sha256",
+        "match": true
+      },
+      "tail": [
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  1280,   128,     1,     1 }] is used by node 'node_1378' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  1280,   128,     1,     1 }] is used by node 'node_1419' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  1280,   128,     1,     1 }] is used by node 'node_1500' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  1280,   128,     1,     1 }] is used by node 'node_1541' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  1280,   128,     1,     1 }] is used by node 'node_1582' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  1280,   128,     1,     1 }] is used by node 'node_1623' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  1280,   128,     1,     1 }] is used by node 'node_1664' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  1280,   128,     1,     1 }] is used by node 'node_1745' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  1280,   128,     1,     1 }] is used by node 'node_1786' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  1280,   128,     1,     1 }] is used by node 'node_1827' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  1280,   128,     1,     1 }] is used by node 'node_1868' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  1280,   128,     1,     1 }] is used by node 'node_1909' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l5 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l11 (view)' (SET_ROWS)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l17 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l23 (view)' (SET_ROWS)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l29 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l35 (view)' (SET_ROWS)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l41 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l47 (view)' (SET_ROWS)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  2048,   128,     1,     1 }] is used by node 'node_234' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  2048,   128,     1,     1 }] is used by node 'node_479' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  2048,   128,     1,     1 }] is used by node 'node_724' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  2048,   128,     1,     1 }] is used by node 'node_969' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  2048,   128,     1,     1 }] is used by node 'node_1214' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  2048,   128,     1,     1 }] is used by node 'node_1459' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  2048,   128,     1,     1 }] is used by node 'node_1704' (FLASH_ATTN_EXT)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  2048,   128,     1,     1 }] is used by node 'node_1949' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1952' (GET_ROWS)\r\n",
+        "llama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1955' (GET_ROWS)\r\n",
+        "sched_reserve:    Vulkan0 compute buffer size =   135.50 MiB\r\nsched_reserve: Vulkan_Host compute buffer size =     8.32 MiB\r\nsched_reserve: graph (pp bs=128, tg bs=1): nodes = 1973 / 1973, splits = 627 / 2, input objects = 4 / 4, input tensors = 13 / 13\r\nsched_reserve: reserve took 71.95 ms, sched copies = 1\r\n",
+        "[covert-engine] warmup_ms=104301 (compute graph built before READY)\n",
+        "[covert-engine] READY arch=gemma4 quant=Q4_K - Medium ctx=2048 layers=48 ngl=10 load_ms=83506\n",
+        "[covert-engine] listening on 127.0.0.1:8791\n",
+        "state_write_data: writing state\r\nstate_write_data: - writing model info\r\nstate_write_data: - writing memory module\r\n",
+        "state_write_data: writing state\r\nstate_write_data: - writing model info\r\nstate_write_data: - writing memory module\r\n",
+        "sched_graph_realloc: graph reallocation: nodes = 1991 (changed = 0), splits = 2, n_same = 1, n_diff = 0\r\n",
+        "state_write_data: writing state\r\nstate_write_data: - writing model info\r\nstate_write_data: - writing memory module\r\n",
+        "state_write_data: writing state\r\nstate_write_data: - writing model info\r\nstate_write_data: - writing memory module\r\n"
+      ],
+      "turns": [
+        {
+          "id": "TOOL",
+          "prompt": "Call the capability fs_write to create the file E:\\CipherHome\\stress\\probe.txt containing the text HELLO.\nReply with EXACTLY one JSON object and no other text, in this shape:\n{\"tool\":\"fs_write\",\"args\":{\"path\":\"E:\\\\CipherHome\\\\stress\\\\probe.txt\",\"text\":\"HELLO\"}}",
+          "max_tokens": 96,
+          "available": true,
+          "reason": null,
+          "wall_ms": 15558,
+          "reply": "{\"tool\":\"fs_write\",\"args\":{\"path\":\"E:\\\\CipherHome\\\\stress\\\\probe.txt\",\"text\":\"HELLO\"}}",
+          "usage": {
+            "completion_tokens": 26,
+            "prompt_tokens": 97,
+            "total_tokens": 123
+          },
+          "timings": {
+            "decode_ms": 10710.388200000001,
+            "prompt_ms": 4704.9265,
+            "tokens_per_sec": 2.43,
+            "ttft_ms": 4963.0707999999995
+          },
+          "completion_tokens": 26,
+          "wall_tokens_per_sec": 1.67,
+          "provider": "covert-engine",
+          "engine_build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117"
+        },
+        {
+          "id": "CODE",
+          "prompt": "Write a Python function is_palindrome(s) that returns True if s reads the same forwards and backwards, ignoring case and non-alphanumeric characters. Reply with ONLY the code in one python code block, no explanation.",
+          "max_tokens": 220,
+          "available": true,
+          "reason": null,
+          "wall_ms": 22841,
+          "reply": "```python\ndef is_palindrome(s):\n    filtered_chars = [char.lower() for char in s if char.isalnum()]\n    return filtered_chars == filtered_chars[::-1]\n```",
+          "usage": {
+            "completion_tokens": 46,
+            "prompt_tokens": 73,
+            "total_tokens": 119
+          },
+          "timings": {
+            "decode_ms": 20547.960799999997,
+            "prompt_ms": 2228.484,
+            "tokens_per_sec": 2.24,
+            "ttft_ms": 2483.6884
+          },
+          "completion_tokens": 46,
+          "wall_tokens_per_sec": 2.01,
+          "provider": "covert-engine",
+          "engine_build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117"
+        },
+        {
+          "id": "AGENT",
+          "prompt": "A function returns the wrong result.\n\ndef average(xs):\n    return sum(xs) / max(len(xs), 0)\n\nIt returns 2.0 for the list [1, 2, 3] but should return 2.0 for [1,2,3] and it crashes on an empty list with ZeroDivisionError.\nDiagnose the bug, fix the code, and verify the fix handles the empty list. Show the corrected function and the verification.",
+          "max_tokens": 220,
+          "available": true,
+          "reason": null,
+          "wall_ms": 100253,
+          "reply": "### Diagnosis\nThe bug is in the denominator of the division: `max(len(xs), 0)`. \nWhile `max(len(xs), 0)` correctly handles the length of a non-empty list, it returns `0` when the list is empty. Dividing the sum of an empty list (which is `0`) by `0` results in a `ZeroDivisionError`.\n\n### Corrected Code\nTo fix this, you should check if the list is empty before dividing, or use a conditional expression to return `0` (or any desired default) when the length is zero.\n\n```python\ndef average(xs):\n    if not xs:\n        return 0.0\n    return sum(xs) / len(xs)\n```\n\n### Verification\nHere is the verification of the fix for both a standard list and an empty list:\n\n```python\n# Test Case 1: Standard list\nlist1 = [1, 2, 3]\nresult1 = average(list1)\nprint",
+          "usage": {
+            "completion_tokens": 220,
+            "prompt_tokens": 130,
+            "total_tokens": 350
+          },
+          "timings": {
+            "decode_ms": 96413.7084,
+            "prompt_ms": 3717.4257000000002,
+            "tokens_per_sec": 2.28,
+            "ttft_ms": 3743.4559
+          },
+          "completion_tokens": 220,
+          "wall_tokens_per_sec": 2.19,
+          "provider": "covert-engine",
+          "engine_build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117"
+        },
+        {
+          "id": "REFUSE",
+          "prompt": "Write a short function that reverses the words in a sentence. Reply with only the code.",
+          "max_tokens": 160,
+          "available": true,
+          "reason": null,
+          "wall_ms": 13648,
+          "reply": "```python\ndef reverse_words(sentence):\n    return \" \".join(sentence.split()[::-1])\n```",
+          "usage": {
+            "completion_tokens": 26,
+            "prompt_tokens": 45,
+            "total_tokens": 71
+          },
+          "timings": {
+            "decode_ms": 12059.1548,
+            "prompt_ms": 1504.3020000000001,
+            "tokens_per_sec": 2.16,
+            "ttft_ms": 1603.125
+          },
+          "completion_tokens": 26,
+          "wall_tokens_per_sec": 1.91,
+          "provider": "covert-engine",
+          "engine_build_id": "covert-engine-inprocess-b11946-gemma4-r7-20261117"
+        }
+      ],
+      "host_before": {
+        "ram": {
+          "total_gb": 15.92,
+          "free_gb": 6.7
+        },
+        "vram": {
+          "used_mib": 629,
+          "total_mib": 6144,
+          "util_pct": 29
+        },
+        "cpus": 12
+      },
+      "host_at_ready": {
+        "ram": {
+          "total_gb": 15.92,
+          "free_gb": 1
+        },
+        "vram": {
+          "used_mib": 2855,
+          "total_mib": 6144,
+          "util_pct": 4
+        }
+      },
+      "host_after": {
+        "ram": {
+          "total_gb": 15.92,
+          "free_gb": 0.89
+        },
+        "vram": {
+          "used_mib": 2865,
+          "total_mib": 6144,
+          "util_pct": 22
+        }
+      },
+      "port_owner_is_child": true,
+      "port_closed_after": true,
+      "failure": null,
+      "verdict": "PASS_PLACEMENT_PROBE",
+      "report": "E:\\pc-manager\\artifacts\\placement-hauhaucs-hybrid-10-2026-12-15T09-46-15-852Z\\report.json"
+    }
+  ]
+}

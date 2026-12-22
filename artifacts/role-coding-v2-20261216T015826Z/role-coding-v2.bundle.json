@@ -1,0 +1,91 @@
+{
+  "schema": "covert-qualification-bundle/1",
+  "artifact_profile_id": "797fed830f2cab30de28a4bf36b3d98b7590ead0b8b0651506e9b7bc17928d78",
+  "env_key": "95d64c7dc3ff9c80245af3cceea7a608f87355ac2eb3699e674ae1bf266147a7",
+  "role": "coding",
+  "task_class": "coding",
+  "battery": {
+    "battery_id": "role-coding",
+    "battery_version": "2",
+    "battery_digest": "1238d02ac11da50fb523340af0040831336f2e1a03d2226e370b3e4c92d52820"
+  },
+  "harness_profile_revision": "r2-appcontainer",
+  "scorer": {
+    "scorer_id": "covert-dossier:role-checks-scorer",
+    "scorer_version": "1.0.0",
+    "scorer_digest": "fbe44549ea066363c393688209bb2dc70fb877ef12bd459e39f0dce501a6787d",
+    "scorer_config_digest": "21def9ec96204cfab85b97c87a0f179a65890e7ee05488bdd37214a837e1550b"
+  },
+  "model_params": {
+    "chunk": 256,
+    "condition": "role",
+    "config_digest": "8afb5bcb533f81991a3936a025f183f8e244289c392f86eab3352b9ea1e8d356",
+    "ctx_len": 8192,
+    "decoding": "greedy",
+    "max_new": 128,
+    "run_id": "role-coding-v2-e4b-r7-20261216-01",
+    "runtime": "r7",
+    "threads": 8
+  },
+  "per_case": [
+    {
+      "id": "repair_clamp",
+      "class": "unparsed"
+    }
+  ],
+  "aggregate": {
+    "correct": 0,
+    "stale": 0,
+    "wrong": 0,
+    "unparsed": 1,
+    "total": 1
+  },
+  "evidence_refs": [
+    {
+      "ref_id": "role-run-report",
+      "sha256": "19418a71187b906a39cfe1e496aeb630b66a3586f33af01676f9eed249d2b206",
+      "provenance": "file:E:\\pc-manager\\artifacts\\role-coding-v2-20261216T015826Z\\role-coding-v2.report.json",
+      "resolved": true,
+      "kind": "run_report",
+      "path": "E:\\pc-manager\\artifacts\\role-coding-v2-20261216T015826Z\\role-coding-v2.report.json"
+    },
+    {
+      "ref_id": "battery-source",
+      "sha256": "e87076da1cb0e83c64d5904293e3a5bb94e685d5201605c80b361991ff64d3aa",
+      "provenance": "file:E:\\covert-engine-gpu-placement\\records\\batteries\\role-coding-v2.source.json",
+      "resolved": true,
+      "kind": "battery_source",
+      "path": "E:\\covert-engine-gpu-placement\\records\\batteries\\role-coding-v2.source.json"
+    }
+  ],
+  "verifier_stamp": {
+    "verifier_id": "covert-harness:role-checks-scorer",
+    "verifier_version": "1.0.0",
+    "verifier_origin": "deterministic_scorer",
+    "method": "deterministic_role_battery_run+r7_http+declarative_checks",
+    "artifact_profile_id": "797fed830f2cab30de28a4bf36b3d98b7590ead0b8b0651506e9b7bc17928d78",
+    "env_key": "95d64c7dc3ff9c80245af3cceea7a608f87355ac2eb3699e674ae1bf266147a7",
+    "battery_digest": "1238d02ac11da50fb523340af0040831336f2e1a03d2226e370b3e4c92d52820",
+    "result_digest": "351c11cfc379cc1ea1f1643cc07e1e34671216c1c1a76552cd3252c482dde34a",
+    "evidence_refs": [
+      {
+        "ref_id": "role-run-report",
+        "sha256": "19418a71187b906a39cfe1e496aeb630b66a3586f33af01676f9eed249d2b206",
+        "provenance": "file:E:\\pc-manager\\artifacts\\role-coding-v2-20261216T015826Z\\role-coding-v2.report.json",
+        "resolved": true,
+        "kind": "run_report",
+        "path": "E:\\pc-manager\\artifacts\\role-coding-v2-20261216T015826Z\\role-coding-v2.report.json"
+      },
+      {
+        "ref_id": "battery-source",
+        "sha256": "e87076da1cb0e83c64d5904293e3a5bb94e685d5201605c80b361991ff64d3aa",
+        "provenance": "file:E:\\covert-engine-gpu-placement\\records\\batteries\\role-coding-v2.source.json",
+        "resolved": true,
+        "kind": "battery_source",
+        "path": "E:\\covert-engine-gpu-placement\\records\\batteries\\role-coding-v2.source.json"
+      }
+    ],
+    "timestamp_unix_ms": 1797410804908
+  },
+  "timestamp_unix_ms": 1797410804908
+}

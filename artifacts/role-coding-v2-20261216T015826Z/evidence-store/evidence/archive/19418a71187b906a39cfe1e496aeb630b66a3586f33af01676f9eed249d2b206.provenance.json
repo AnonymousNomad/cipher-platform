@@ -1,0 +1,10 @@
+{
+  "capture_method": "role-run-r7-archive",
+  "captured_at_unix_ms": 1797410804961,
+  "format": "covert-evidence-archive/1",
+  "provenance_digest": "76bc5d112e8ea27f786c79b34e75ec654187bb7330632d891be368f0ff02ef06",
+  "ref_id": "role-run-report",
+  "sha256": "19418a71187b906a39cfe1e496aeb630b66a3586f33af01676f9eed249d2b206",
+  "source_path": "E:\\pc-manager\\artifacts\\role-coding-v2-20261216T015826Z\\role-coding-v2.report.json",
+  "source_provenance": "file:E:\\pc-manager\\artifacts\\role-coding-v2-20261216T015826Z\\role-coding-v2.report.json"
+}
