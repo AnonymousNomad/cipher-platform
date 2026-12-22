@@ -4,6 +4,10 @@
 // /api/engine: it never infers a verdict from a transport string, and a probe
 // that did not answer is UNREACHABLE rather than not-ready.
 
+// MARKDOWN in the transcript: model replies are rendered (headings, lists,
+// code, bold, links) by a DOM-building renderer that never uses innerHTML.
+import { renderMarkdownInto, hasMarkdown } from './markdown.js';
+
 const $ = (id) => document.getElementById(id);
 const RAIL = { idle: 'st-idle', working: 'st-work', thinking: 'st-think', done: 'st-done', error: 'st-error' };
 const state = { csrf: null, mode: 'talk', sending: false, turn: { live: false, phase: null, outcome: null }, thinking: { read: false, enabled: null, available: null } };
@@ -277,7 +281,18 @@ function appendTurn(log, turn) {
     const block = el('div', 'tl model');
     const model = (turn && turn.model) || seam.model || 'cipher';
     block.appendChild(el('div', 'who', '\u250C\u2500[cipher/' + model + ']'));
-    block.appendChild(el('div', 'say', '\u2514\u2500\u2500\u257C $ ' + String(reply)));
+    const say = el('div', 'say', '\u2514\u2500\u2500\u257C $ ');
+    // MARKDOWN: a reply that carries markdown syntax is rendered into a body
+    // span; a plain reply stays exactly one text node (what it always was).
+    if (hasMarkdown(String(reply))) {
+      const body = document.createElement('span');
+      body.className = 'md-body';
+      renderMarkdownInto(body, String(reply));
+      say.appendChild(body);
+    } else {
+      say.appendChild(document.createTextNode(String(reply)));
+    }
+    block.appendChild(say);
     log.appendChild(block);
   }
   scrollLogToEnd();

@@ -76,7 +76,7 @@ Design rules enforced in code and tests:
 | The model is verified against its pinned SHA-256 before it is served | `src/models/artifact-identity.mjs`, `src/engine/certified-gate.mjs` |
 | Cloud credentials are read by name only; no value is logged or stored | `src/cloud/providers.mjs`, `src/cloud/transport.mjs` |
 | A route that cannot be read is named in the visible render | `src/ui/desktop/command-centre.js` and its contracts |
-| Nothing is claimed without evidence | `tests/` (1,686 tests) and `docs/` |
+| Nothing is claimed without evidence | `tests/` (1,690 tests) and `docs/` |
 
 ## Requirements
 
@@ -176,7 +176,7 @@ src/
                 integrations, sandbox, voice, workshop
 scripts/        operators scripts (service launcher, probes, acceptance harnesses)
 desktop-app/    CipherDesktop: WinForms + WebView2 shell
-tests/          1,686 node:test tests
+tests/          1,690 node:test tests (242 test files)
 docs/           design, publication notes, add-a-model guide, screenshots
 artifacts/      small JSON evidence records from past measurement runs
 ```
@@ -187,15 +187,15 @@ artifacts/      small JSON evidence records from past measurement runs
 npm test
 ```
 
-At the time of this release the full suite is **1,686 tests, 1,686 passing, 0 failing, 0 skipped**
+At the time of this release the full suite is **1,690 tests, 1,690 passing, 0 failing, 0 skipped**
 (Node 26, Windows). The suite exercises the HTTP surface, the authority and approval ledger, the
 model roster and artifact identity, the context contract, cloud gating and redaction, the face
 contracts, and more.
 
-Honest caveat for other machines: 38 of the 241 test files still reference paths from the original
-operator machine (for example `E:\pc-manager` or `E:\CipherHome`) and some require the Covert
-Engine or a configured model to be present. They are expected to be parameterised; on this machine
-they pass as shipped.
+Honest caveat for other machines: 60 of the 242 test files contain a path literal from the original
+operator machine (for example `E:\pc-manager` or `E:\CipherHome`) in executable code, and some
+require the Covert Engine or a configured model to be present. On this machine they pass as shipped;
+on another machine those paths need parameterising.
 
 A clean fresh-home smoke test (empty `CIPHER_HOME`, spare port) boots the daemon, serves the face,
 issues an operator token and lists the roster without any prior state.
@@ -209,7 +209,7 @@ archive tool outputs), local voice capability rails (whisper.cpp ASR, Piper TTS,
 Apache-2.0 test-green tree.
 
 Known gaps - planned, not hidden: a packaged installer for the desktop app; MCP server support;
-scheduled tasks / cron; Markdown + image rendering in chat; semantic summarisation compaction;
+scheduled tasks / cron; image attachments and LaTeX in chat (Markdown text is rendered); semantic summarisation compaction;
 session dispatch to other conversations; a skills catalogue; and CIRA, an operations-assistant
 harness designed but not built (design study in the planning repository). See `docs/` for design
 records and the audit trail.

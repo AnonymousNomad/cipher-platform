@@ -79,6 +79,19 @@ code,.num,.kv dd,.ec-detail,.ap-path,.prompt,.log{font-family:var(--mono)}
 .tl .who{color:var(--ok);white-space:pre}
 .tl.model .who{color:var(--cyan)}
 .tl .say{white-space:pre-wrap;word-break:break-word}
+/* MARKDOWN in the transcript (rendered by markdown.js - DOM nodes only). */
+.tl .say .md-body{white-space:normal}
+.md-p{margin:0;white-space:pre-wrap}
+.md-h{margin:6px 0 4px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--ink)}
+.md-pre{margin:6px 0;padding:8px 10px;background:#0b0e11;border:1px solid var(--linesoft);border-radius:3px;overflow:auto;max-height:260px}
+.md-pre .md-code{white-space:pre;color:#b9d7e8}
+.md-code{padding:0 3px;background:#0f1317;border-radius:2px;color:#b9d7e8}
+.md-ul,.md-ol{margin:4px 0;padding-left:18px}
+.md-ul li,.md-ol li{margin:1px 0}
+.md-quote{margin:4px 0;padding:2px 8px;border-left:2px solid var(--violet);color:#b9aef2}
+.md-link{color:var(--cyan);text-decoration:underline;text-underline-offset:2px}
+.md-strong{color:#e8eef4}
+.md-em{font-style:italic}
 .tl .reason{margin:6px 0 0 14px;padding:8px 10px;border-left:2px solid var(--violet);background:rgba(143,108,248,.08);color:#b9aef2;white-space:pre-wrap}
 .tl .stamp{color:var(--dim);font-size:10px}
 .composer{display:flex;align-items:center;gap:8px;margin-top:8px;border-top:1px solid var(--linesoft);padding-top:8px;flex:none}
