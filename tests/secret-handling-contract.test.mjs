@@ -176,11 +176,22 @@ test('the engine client never reports an unscrubbed transport failure', () => {
   assert.deepEqual(hits, [], 'the engine client echoed a raw error: ' + hits.join(' | '));
 });
 
-test('the circuit operator token input masks what is typed', () => {
-  const source = readSrc('ui', 'circuit', 'app.js');
-  const input = source.match(/<input id="op-token"[^>]*>/);
-  assert.ok(input, 'the operator token input must still exist');
-  assert.match(input[0], /type="password"/, 'a bearer must never be rendered on screen in plain text');
+// RETIRED 2026-12-20 (D168/D175): the circuit operator token input test.
+// WHY: it read src/ui/circuit/app.js (removed with the old face; the approved
+// two-tab v6 face carries no circuit surface and no operator token input - the
+// owner does not pair or type secrets on his own equipment). The secret-handling
+// LAWS (the scrubber, persistence-scrubbing, no-raw-errors, token-dir hardening)
+// are NOT lost: they live in the 14 other tests of this file, which stay. This
+// retirement removes only the dead circuit-subject test.
+test('RETIRED: the circuit operator token input is gone; the secret laws live in this file\'s other tests', () => {
+  const base = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+  assert.equal(fs.existsSync(path.join(base, 'src/ui/circuit/app.js')), false,
+    'circuit/app.js must not return without an owner decision');
+  const face = ['src/ui/desktop/index.html', 'src/ui/desktop/cloud.html',
+    'src/ui/desktop/app.js', 'src/ui/desktop/command-centre.js']
+    .map((f) => fs.readFileSync(path.join(base, f), 'utf8')).join('\n');
+  assert.equal(/id="op-token"/.test(face), false,
+    'the retired circuit operator token input must not return without an owner decision');
 });
 
 test('an approval summary never renders a credential', async () => {

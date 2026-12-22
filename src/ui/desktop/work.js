@@ -75,12 +75,21 @@ export function paintResources(telemetry, engineBody) {
   text('res-note', absent.length ? 'Not every sensor answered: ' + absent.join(', ') + '.' : 'These are real readings from this machine.');
 }
 
+// The card reads the ROUTE body: { ok, reachable, device, ... }. readJson returns
+// a wrapper around that body, so the wrapper must be unwrapped here or placement
+// reads nothing and reports ENGINE NOT ANSWERED for an engine that answered.
+function engineView(answer) {
+  return answer && answer.ok === true && answer.body && typeof answer.body === 'object'
+    ? { ok: true, ...answer.body }
+    : { ok: false, reachable: false };
+}
+
 async function boot() {
   const [telemetry, engine] = await Promise.all([readJson(TELEMETRY_ROUTE), readJson('/api/engine')]);
-  paintResources(telemetry, engine);
+  paintResources(telemetry, engineView(engine));
   setInterval(async () => {
     const [nextTelemetry, nextEngine] = await Promise.all([readJson(TELEMETRY_ROUTE), readJson('/api/engine')]);
-    paintResources(nextTelemetry, nextEngine);
+    paintResources(nextTelemetry, engineView(nextEngine));
   }, 5000);
 }
 

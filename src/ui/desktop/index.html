@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cipher Field Unit - 01 LOCAL</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="design-instrument.css">
+<link rel="icon" href="/desktop/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/desktop/design-instrument.css">
 </head>
 <body>
 <header class="top">
@@ -81,12 +81,16 @@
       <ol class="steps-row" id="cc-steps"><li class="empty">no plan read</li></ol>
     </section>
     <section class="card transcript" id="chat" aria-label="terminal transcript">
-      <h2><span>THINKING AND EXECUTION</span><code>/api/events - /api/chat/history</code></h2>
+      <h2><span>THINKING AND EXECUTION</span><code>/api/thinking - /api/events - /api/chat/history</code></h2>
       <div class="rail" aria-label="turn state">
         <span class="lx" id="st-idle">IDLE</span><span class="lx" id="st-work">WORKING</span><span class="lx" id="st-think">THINKING</span><span class="lx" id="st-done">DONE</span><span class="lx" id="st-error">ERROR</span>
         <span class="presence" id="presence-tag"><span id="presence-word"></span></span>
         <span class="lamp" id="cc-act-word">NOT READ</span>
       </div>
+      <details class="think" id="think-block" hidden>
+        <summary><span>THINKING (SUMMARY)</span><span class="think-meta" id="think-state">summary channel - this turn</span></summary>
+        <div class="think-text" id="think-text"></div>
+      </details>
       <div class="log" id="chat-log" aria-live="polite"><p class="note">transcript not read</p></div>
       <form class="composer" id="chat-form">
         <span class="prompt" aria-hidden="true">&#x2514;&#x2500;&#x2500;&#x257C; $</span>
@@ -96,6 +100,24 @@
           <button type="button" class="mode" id="mode-plan">PLAN</button>
           <button type="button" class="mode" id="mode-build">BUILD</button>
         </span>
+        <span class="modes" role="group" aria-label="thinking preference">
+          <button type="button" class="mode think" id="thinking-toggle" aria-pressed="false" disabled>THINKING NOT READ</button>
+        </span>
+        <span class="modes" role="group" aria-label="model">
+          <button type="button" class="mode model-btn" id="cc-model-btn" aria-haspopup="true" aria-expanded="false" aria-controls="cc-model-menu"><span id="cc-model-label">MODEL NOT READ</span><span class="caret" aria-hidden="true">&#x25BE;</span></button>
+        </span>
+        <div class="cc-model-menu" id="cc-model-menu" hidden>
+          <div class="cc-model-head">MODEL</div>
+          <div class="cc-model-group-label"><span>LOCAL MODELS</span><code>/api/models</code></div>
+          <ul class="cc-model-list" id="cc-model-local"><li class="cc-model-empty">lineup not read</li></ul>
+          <p class="note" id="cc-model-note"></p>
+          <div class="cc-model-group-label"><span>ON DISK - NOT IN THE ROSTER YET</span><code>/api/models</code></div>
+          <ul class="cc-model-list" id="cc-model-ondisk"><li class="cc-model-empty">nothing else on disk</li></ul>
+          <p class="note" id="cc-model-ondisk-note"></p>
+          <div class="cc-model-group-label"><span>CLOUD MODELS</span><code>/api/cloud/state</code></div>
+          <ul class="cc-model-list" id="cc-model-cloud"><li class="cc-model-empty">cloud catalogue not read</li></ul>
+          <p class="note" id="cc-model-cloud-note"></p>
+        </div>
         <button type="submit" class="btn send" id="chat-send">SEND</button>
       </form>
     </section>
@@ -108,7 +130,7 @@
         <div class="pulse-side"><span class="num" id="cc-tps">NOT MEASURED</span><span class="lbl">TOKENS PER SECOND</span></div>
         <div class="pulse-side"><span class="num" id="cc-ttft">NOT MEASURED</span><span class="lbl">FIRST TOKEN</span></div>
       </div>
-      <svg class="ecg" viewBox="0 0 300 60" aria-hidden="true"><polyline id="cc-ecg" points="0,34 300,34"/></svg>
+      <svg class="ecg" id="cc-ecg-svg" viewBox="0 0 300 60" aria-hidden="true" data-activity="idle"><polyline id="cc-ecg" points="0,34 300,34"/></svg>
       <p class="note" id="cc-status-line">The engine has not been read.</p>
     </section>
     <section class="card edge-cyan" id="engine-card" data-answered="false">
@@ -139,15 +161,30 @@
       <p class="mem"><span class="num" id="cc-memory-count">NOT MEASURED</span><span class="lbl">RECORDS</span></p>
       <p class="note" id="cc-memory-note"></p>
     </section>
+    <section class="card edge-cyan" id="cc-subagents-card">
+      <h2><span>SUBAGENTS</span><code>/api/subagents</code></h2>
+      <ul class="list" id="cc-subagents"><li class="empty">subagent tasks not read</li></ul>
+      <p class="note" id="cc-subagents-note">Subagent tasks not read.</p>
+    </section>
   </aside>
 </main>
+<div class="modal" id="cc-delegate-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cc-delegate-title">
+  <section class="modal-card">
+    <h2><span id="cc-delegate-title">CLOUD DELEGATION REQUEST</span><code>/api/pending</code></h2>
+    <p class="modal-question" id="cc-delegate-question"></p>
+    <label class="modal-label" for="cc-delegate-model">Pick the cloud model this question goes to</label>
+    <select class="modal-select" id="cc-delegate-model" size="10"></select>
+    <p class="note" id="cc-delegate-status"></p>
+    <div class="actions"><span class="btn-group"><button type="button" class="btn" id="cc-delegate-answer">DELEGATE</button><button type="button" class="btn" id="cc-delegate-deny">DENY</button></span></div>
+  </section>
+</div>
 <footer class="foot">
   <span class="foot-left">CIPHER FIELD UNIT - LOCAL-FIRST DEVELOPMENT CONSOLE - THIS MACHINE</span>
   <span class="foot-right"><span id="cc-foot-engine">ENGINE NOT READ</span><span id="cc-foot-model">MODEL NOT READ</span><span id="cc-foot-goal">GOAL NOT READ</span><span id="cc-foot-approval">APPROVAL NOT READ</span><span id="cc-foot-egress">EGRESS NOT READ</span></span>
 </footer>
-<script type="module" src="command-centre.js"></script>
-<script type="module" src="work.js"></script>
-<script type="module" src="app.js"></script>
-<script type="module" src="live-control.js"></script>
+<script type="module" src="/desktop/command-centre.js"></script>
+<script type="module" src="/desktop/work.js"></script>
+<script type="module" src="/desktop/app.js"></script>
+<script type="module" src="/desktop/live-control.js"></script>
 </body>
 </html>

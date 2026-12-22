@@ -259,9 +259,10 @@ test('CHAT engine card: a loaded, ready engine reads READY with the observed mod
   assert.ok(card.detail.includes('FIXTURE-BUILD-ID'), 'the observed build must be named: ' + card.detail);
   assert.equal(card.detail.includes('build not observed'), false);
   // No egress, and no second engine probe: the page asked for exactly these
-  // same-origin routes.
+  // same-origin routes. /api/thinking is the thinking-preference read added to
+  // boot with the THINKING switch.
   const asked = Array.from(new Set(world.calls.map((p) => p.split('?')[0]))).sort();
-  assert.deepEqual(asked, ['/api/chat/history', '/api/engine', '/api/session', '/api/turn']);
+  assert.deepEqual(asked, ['/api/chat/history', '/api/engine', '/api/session', '/api/thinking', '/api/turn']);
   assert.equal(world.calls.filter((p) => p === '/api/engine').length, 1);
 });
 

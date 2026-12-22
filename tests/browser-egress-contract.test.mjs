@@ -7,15 +7,18 @@
 //   1. Browser fetch egress is ALREADY closed. The daemon serves every page
 //      under connect-src 'self', which governs fetch, XHR, WebSocket and
 //      sendBeacon. The ~25 fetch() calls in the UI are all same-origin.
-//   2. The one target="_blank" link is LOOPBACK-GATED by construction
-//      (src/ui/desktop/covert-panel.mjs): protocol, hostname allowlist, no
-//      credentials, no query, no fragment, pathname exactly '/'.
+//   2. RETIRED 2026-12-20 (D168/D37): the loopback-gated target="_blank" link
+//      (covert-panel.mjs) was removed with the old face. The approved two-tab
+//      face renders only same-origin tab anchors; the face-level anchor lock at
+//      the bottom of this file preserves the intent, stricter.
 //   3. No file under src/ui builds an outbound URL at all. Every http(s)://
 //      literal is the SVG namespace or sits in a markdown document.
 //
 // THE REAL HOLE: form-action. That directive has NO fallback to default-src,
-// so a page served by the daemon could submit a form to ANY origin. The UI
-// carries three forms (deck.js, index.html, plan-ui.mjs).
+// so a page served by the daemon could submit a form to ANY origin. The shipped
+// face carries ONE form (the composer in index.html); the form-action law covers
+// it. (The old header listed deck.js and plan-ui.mjs - both removed with the
+// old face; the count follows the shipped face, not the superseded one.)
 //
 // THE LAW: nothing a Cipher page renders can carry data off this machine.
 // Forms are restricted to the daemon's own origin; every other fetch-shaped
@@ -43,7 +46,8 @@ delete process.env.CIPHER_DOC_ROOTS;
 // the module, and a refusal thrown from copy A fails instanceof in copy B.
 const { HttpAccess } = await import('../src/http-access.mjs');
 const { createServer } = await import('../src/server.mjs');
-const { renderCovertPanel } = await import('../src/ui/desktop/covert-panel.mjs');
+// (the covert-panel.mjs import was removed 2026-12-20 with the retarget below -
+// the module died with the old face; its link law now lives at the face level)
 
 const servers = [];
 after(async () => {
@@ -147,30 +151,34 @@ test('no UI file opens a new browsing context by script', () => {
     'window.open navigates off-origin and no CSP directive governs it');
 });
 
-/* ------------------------------------------------- the one link, and its gate */
+/* ------------------------- the link law, at the face level (retarget) ------- */
 
-const OFF_ORIGIN = {
-  available: true,
-  state: 'AVAILABLE',
-  ui: 'https://evil.example/',
-  health: { observed: false }, workspace: { observed: false }, git: { observed: false },
-  lsp: { observed: false }, authority: { session_established: false, read_only: true },
-};
-const LOOPBACK = { ...OFF_ORIGIN, ui: 'http://127.0.0.1:4777/' };
-
-// The panel legitimately DISPLAYS the configured UI URL as escaped text, so the
-// law is about anchor TARGETS, not about the string appearing anywhere. The
-// first version of this law asserted on the text and failed a correct product.
-test('a non-loopback Covert URL becomes no link target at all', () => {
-  const html = renderCovertPanel(OFF_ORIGIN);
-  assert.deepEqual(html.match(/<a\b[^>]*>/g) || [], [],
-    'an off-origin link was rendered: ' + html.slice(0, 300));
-  assert.equal(/href="https:\/\/evil\.example/.test(html), false,
-    'the off-origin host became a link target');
-});
-
-test('control: a loopback Covert URL still renders its link', () => {
-  const html = renderCovertPanel(LOOPBACK);
-  assert.ok(/<a\s/.test(html), 'the loopback link must still render');
-  assert.match(html, /rel="noreferrer"/, 'the link must not carry a referrer');
+// RETARGETED 2026-12-20 (D168/D37): the loopback-gated external-link subject
+// (covert-panel.mjs) was removed with the old face; the approved two-tab face
+// renders only same-origin tab anchors. The intent is preserved at face level
+// and made stricter: every anchor on every shipped page must be same-origin
+// navigation (base-uri is 'none', so a relative href is same-origin by
+// construction), and no anchor may open a new browsing context. If an external
+// link surface ever returns, the loopback-gating law returns with it.
+test('the shipped face renders no external link targets and no new browsing contexts', () => {
+  const files = uiFiles().filter((f) => f.endsWith('.html'));
+  assert.ok(files.length >= 2, 'the scan must see the shipped face');
+  const offenders = [];
+  let anchors = 0;
+  for (const file of files) {
+    const source = fs.readFileSync(file, 'utf8');
+    const rel = path.relative(REPO, file).split(path.sep).join('/');
+    for (const m of source.matchAll(/<a\b[^>]*>/gi)) {
+      anchors += 1;
+      const tag = m[0];
+      if (/\btarget\s*=/i.test(tag)) offenders.push(rel + ': anchor carries target= - no new browsing context may open');
+      const href = (tag.match(/href\s*=\s*["']([^"']+)["']/i) || [])[1];
+      if (href === undefined) { offenders.push(rel + ': anchor carries no href'); continue; }
+      if (/^[a-z][a-z0-9+.-]*:/i.test(href)) { offenders.push(rel + ': anchor href "' + href + '" carries a scheme (external)'); continue; }
+      if (href.startsWith('//')) { offenders.push(rel + ': anchor href "' + href + '" is protocol-relative (external)'); continue; }
+    }
+  }
+  // Control: the scan must actually be looking at the face's tab anchors.
+  assert.ok(anchors >= 4, 'control: the shipped face renders its tab anchors (found ' + anchors + ')');
+  assert.deepEqual(offenders, [], 'link defects: ' + offenders.join('; '));
 });

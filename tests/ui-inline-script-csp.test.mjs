@@ -45,7 +45,10 @@ test('the served script policy forbids inline script, so this test is not vacuou
 
 test('no shipped UI page relies on inline script that the served policy blocks', () => {
   const files = htmlFiles(UI_ROOT);
-  assert.ok(files.length >= 5, 'expected several shipped UI pages, found ' + files.length);
+  // RETARGETED 2026-12-20 (D168/D37/D61): the approved v6 face ships EXACTLY two pages
+  // (01 LOCAL index.html / 02 CLOUD cloud.html). The inline-script law is unchanged and
+  // now applies to the shipped face; the count is locked in both directions.
+  assert.equal(files.length, 2, 'the approved v6 face ships exactly two pages (01 LOCAL / 02 CLOUD), found ' + files.length);
   const offenders = [];
   for (const file of files) {
     const source = fs.readFileSync(file, 'utf8');

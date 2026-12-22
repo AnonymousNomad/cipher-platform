@@ -1,14 +1,42 @@
 // 01 LOCAL - the instrument panels. Every panel is bound to a reading; a route
 // that could not be read is NAMED, never shown as empty and never as a zero.
 
+import { createPulse, flatPoints, staticBeatPoints, PULSE } from './pulse.js';
+import { lineupModel } from './lineup.js';
+
 const $ = (id) => document.getElementById(id);
 const seam = (globalThis.window.__cipherFace = globalThis.window.__cipherFace || {});
-const state = { engine: null, turn: null, pending: null, csrf: null };
-// THE PULSE LINE IS BOUND TO THE VERDICT. A heartbeat drawn for an engine that
-// is not answering is a decoration pretending to be an instrument, so the line
-// is flat unless the engine is answering.
-const ECG_BEAT = '0,34 60,34 72,34 80,12 88,48 96,34 150,34 162,34 170,10 178,50 186,34 240,34 252,34 260,14 268,46 276,34 300,34';
-const ECG_FLAT = '0,34 300,34';
+const state = { engine: null, turn: null, pending: null, csrf: null, outcome: null, cloudPick: null, cloudAnswer: null, localAnswer: null };
+// THE PULSE IS THE OUTPUT. The heartbeat is driven by the truth layer: flat at
+// idle, beating only while output chunks are arriving, paced by their measured
+// rate, coloured by what the model is doing. See pulse.js for the contract.
+const pulse = createPulse();
+let pulseReduced = false;
+try { pulseReduced = typeof globalThis.matchMedia === 'function' && globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches === true; } catch { pulseReduced = false; }
+let lastPulsePaint = '';
+
+// SSE frames from app.js feed the pulse as they arrive.
+seam.onTurn = pulse.onTurn;
+seam.onDelta = pulse.noteDelta;
+seam.onTrace = pulse.onTrace;
+
+function paintPulse() {
+  const line = $('cc-ecg');
+  if (!line || typeof line.setAttribute !== 'function') return;
+  let view;
+  if (pulseReduced) {
+    const a = pulse.activity();
+    view = { activity: a, points: a === PULSE.IDLE ? flatPoints() : staticBeatPoints() };
+  } else {
+    view = pulse.step();
+  }
+  const sig = view.activity + '|' + view.points;
+  if (sig === lastPulsePaint) return;
+  lastPulsePaint = sig;
+  const svg = $('cc-ecg-svg');
+  if (svg && typeof svg.setAttribute === 'function') svg.setAttribute('data-activity', view.activity);
+  line.setAttribute('points', view.points);
+}
 
 async function readJson(path) {
   try {
@@ -60,8 +88,8 @@ function paintEngine() {
   const ttft = typeof turn.ttft_ms === 'number' && Number.isFinite(turn.ttft_ms) ? Math.round(turn.ttft_ms) + ' ms' : null;
   text('cc-tps', tps === null ? 'NOT MEASURED' : tps);
   text('cc-ttft', ttft === null ? 'NOT MEASURED' : ttft);
-  const ecg = $('cc-ecg');
-  if (ecg && typeof ecg.setAttribute === 'function') ecg.setAttribute('points', v.chip === 'UNREACHABLE' || v.chip === 'NOT READY' ? ECG_FLAT : ECG_BEAT);
+  pulse.syncTurn(state.turn);
+  paintPulse();
   text('cc-foot-engine', 'ENGINE ' + v.chip);
   text('cc-foot-model', 'MODEL ' + (engine && engine.model ? String(engine.model) : 'NOT READ'));
   seam.engineBody = state.engine;
@@ -145,29 +173,132 @@ function paintPending(answer) {
   }
   const pending = Array.isArray(answer.body.pending) ? answer.body.pending : [];
   state.pending = pending[0] || null;
+  paintDelegationPicker(state.pending);
   text('cc-waiting', pending.length + ' decision' + (pending.length === 1 ? '' : 's'));
   text('cc-asked', 'NOT MEASURED');
   text('cc-authority-note', pending.length ? 'Nothing is deleted until you stamp it.' : 'Nothing is waiting for you.');
   text('cc-foot-approval', 'APPROVAL ' + pending.length + ' WAITING');
   if (!pending.length) {
-    text('cc-approval-title', 'No decision is waiting.'); text('cc-approval-path', ''); text('cc-approval-note', '');
+    text('cc-approval-title', 'No decision is waiting.'); text('cc-approval-path', '');
+    text('cc-approval-note', state.outcome ? state.outcome : '');
     return;
   }
-  text('cc-approval-title', String(pending[0].summary || pending[0].kind || 'A decision is waiting.'));
+  // The QUESTION names what is being approved ("Approve computer_click?"), and
+  // the scrubbed argument summary says what it would do. The arguments
+  // themselves never reach the browser (args_withheld).
+  text('cc-approval-title', String(pending[0].question || pending[0].summary || pending[0].kind || 'A decision is waiting.'));
   text('cc-approval-path', String(pending[0].id || ''));
-  text('cc-approval-note', 'It cannot finish the run without this. Nothing is deleted until you stamp it.');
+  text('cc-approval-note', 'It cannot finish the run without this. Nothing is deleted until you stamp it.' + (pending[0].args_summary ? ' It carries: ' + String(pending[0].args_summary) : ''));
 }
 
 async function decide(decision) {
   if (!state.pending) return;
+  const rec = state.pending;
   const headers = { 'content-type': 'application/json' };
   if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
   try {
-    const res = await fetch('/api/pending/decide', { method: 'POST', headers, body: JSON.stringify({ id: state.pending.id, decision, by: 'operator' }) });
-    text('cc-approval-note', res.ok ? 'Recorded ' + decision + '. The record is re-read on the next refresh.' : 'The decision was refused: HTTP ' + res.status + '.');
+    const res = await fetch('/api/pending/decide', { method: 'POST', headers, body: JSON.stringify({ id: rec.id, decision, by: 'operator' }) });
+    if (!res.ok) {
+      text('cc-approval-note', 'The decision was refused: HTTP ' + res.status + '.');
+      return;
+    }
+    // AN APPROVED ACTION RUNS. Recording the decision alone left the approved
+    // capability unexecuted: the operator pressed APPROVE and nothing
+    // happened. The execute route reads the capability and its arguments from
+    // the RECORD, so this request carries only the id. A harness seam record
+    // is executed by its own seam route, never by the workstation route.
+    if (decision === 'approved' && rec.kind === 'approval' && rec.capability) {
+      const seam = !!(rec.context && typeof rec.context === 'object' && rec.context.tier);
+      const executeRoute = seam ? '/api/harness/pending/execute' : '/api/pending/execute';
+      text('cc-approval-note', 'Approved. Running ' + rec.capability + ' now...');
+      try {
+        const run = await fetch(executeRoute, { method: 'POST', headers, body: JSON.stringify({ id: rec.id }) });
+        const body = await run.json().catch(() => null);
+        const ran = run.ok && !!body && (body.ok === true || !!(body.result && body.result.ok === true));
+        const reason = body && (body.error || (body.result && body.result.error))
+          ? String(body.error || body.result.error) : ('HTTP ' + run.status);
+        state.outcome = ran
+          ? 'Approved and executed: ' + rec.capability + ' ran.'
+          : 'Approved, but ' + rec.capability + ' did not run: ' + reason + '.';
+        text('cc-approval-note', state.outcome);
+      } catch (error) {
+        state.outcome = 'Approved, but the run could not be sent: ' + String(error && error.message ? error.message : error) + '.';
+        text('cc-approval-note', state.outcome);
+      }
+      state.pending = null;
+      return;
+    }
+    state.outcome = 'Recorded ' + decision + '.';
+    text('cc-approval-note', state.outcome + ' The record is re-read on the next refresh.');
   } catch (error) {
     text('cc-approval-note', 'The decision could not be sent: ' + String(error && error.message ? error.message : error) + '.');
   }
+}
+
+// THE CLOUD DELEGATION QUESTION WINDOW. When the model asks to delegate (the
+// cloud_ask capability), the server opens a pending 'question' record whose
+// options list every cloud model available. This window lets the operator pick
+// the model; the answer is recorded as <slot>|<model>.
+function paintDelegationPicker(rec) {
+  const modal = $('cc-delegate-modal');
+  if (!modal) return;
+  const picker = rec && rec.kind === 'question' && rec.options && rec.options.type === 'cloud_model_choice'
+    && Array.isArray(rec.options.models) && rec.options.models.length;
+  if (!picker) {
+    if (!modal.hidden) modal.hidden = true;
+    state.delegatePending = null;
+    state.delegateShown = null;
+    return;
+  }
+  if (state.delegateShown === rec.id) return;
+  state.delegateShown = rec.id;
+  state.delegatePending = rec.id;
+  text('cc-delegate-question', String(rec.question || ''));
+  text('cc-delegate-status', '');
+  const select = $('cc-delegate-model');
+  if (select) {
+    while (select.firstChild) select.removeChild(select.firstChild);
+    for (const option of rec.options.models) {
+      const el = document.createElement('option');
+      el.value = String(option.key || '');
+      el.textContent = String(option.label || option.key || '');
+      if (option.key === rec.options.recommended) el.selected = true;
+      select.appendChild(el);
+    }
+  }
+  modal.hidden = false;
+}
+
+async function answerDelegation(decision) {
+  if (!state.delegatePending) return;
+  const headers = { 'content-type': 'application/json' };
+  if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
+  const body = { id: state.delegatePending, decision, by: 'operator' };
+  if (decision === 'answered') {
+    const select = $('cc-delegate-model');
+    body.answer = select ? String(select.value || '') : '';
+  } else {
+    body.reason = 'operator denied cloud delegation';
+  }
+  try {
+    const res = await fetch('/api/pending/decide', { method: 'POST', headers, body: JSON.stringify(body) });
+    if (res.ok) {
+      const modal = $('cc-delegate-modal');
+      if (modal) modal.hidden = true;
+      state.delegatePending = null;
+      state.delegateShown = null;
+      await refreshPending();
+    } else {
+      text('cc-delegate-status', 'The decision was refused: HTTP ' + res.status + '.');
+    }
+  } catch (error) {
+    text('cc-delegate-status', 'The decision could not be sent: ' + String(error && error.message ? error.message : error) + '.');
+  }
+}
+
+async function refreshPending() {
+  const answer = await readJson('/api/pending');
+  paintPending(answer);
 }
 
 function paintMemory(answer) {
@@ -180,6 +311,217 @@ function paintMemory(answer) {
   text('cc-memory-note', count === null ? 'The route answered without a count.' : 'It remembers ' + count + ' thing(s) from earlier sessions.');
 }
 
+// SUBAGENTS - background task agents (R1). One card: each task by role and
+// state, its objective, and STOP while it is queued or running. A route that
+// cannot be read is named; an empty list says NONE SPAWNED, never a zero.
+function paintSubagents(answer) {
+  const list = $('cc-subagents');
+  if (!list) return;
+  list.replaceChildren();
+  if (!answer.ok || !answer.body) {
+    const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'route not served'; list.appendChild(li);
+    text('cc-subagents-note', 'The subagents route could not be read.');
+    return;
+  }
+  const tasks = Array.isArray(answer.body.tasks) ? answer.body.tasks : [];
+  if (!tasks.length) {
+    const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'NONE SPAWNED'; list.appendChild(li);
+    text('cc-subagents-note', 'No background subagent task is on record.');
+    return;
+  }
+  for (const task of tasks.slice(0, 6)) {
+    const li = document.createElement('li');
+    const b = document.createElement('b'); b.textContent = String(task.role || 'task').toUpperCase() + ' - ' + String(task.status || 'state not reported'); li.appendChild(b);
+    const s = document.createElement('span'); s.textContent = String(task.objective || '').slice(0, 80); li.appendChild(s);
+    if (task.status === 'QUEUED' || task.status === 'RUNNING') {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'btn'; btn.textContent = 'STOP';
+      btn.addEventListener('click', () => stopSubagent(String(task.id)));
+      li.appendChild(btn);
+    }
+    list.appendChild(li);
+  }
+  const active = tasks.filter((t) => t.status === 'RUNNING' || t.status === 'QUEUED').length;
+  text('cc-subagents-note', tasks.length + ' task(s) on record - ' + active + ' active.');
+}
+
+async function stopSubagent(id) {
+  const headers = { 'content-type': 'application/json' };
+  if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
+  try {
+    const res = await fetch('/api/subagents/stop', { method: 'POST', headers, body: JSON.stringify({ id }) });
+    text('cc-subagents-note', res.ok ? 'Stop requested for ' + id + '.' : 'The stop was refused: HTTP ' + res.status + '.');
+    await refreshSubagents();
+  } catch (error) {
+    text('cc-subagents-note', 'The stop could not be sent: ' + String(error && error.message ? error.message : error) + '.');
+  }
+}
+
+async function refreshSubagents() {
+  const answer = await readJson('/api/subagents');
+  paintSubagents(answer);
+}
+
+// MODEL LINEUP - /api/models, painted into the composer MODEL menu. Every
+// roster tier is shown with its honest state; a READY, non-active tier can be
+// swapped from here (POST /api/models/swap, CSRF-protected, id only).
+// Considered models stay counted, never offered.
+function paintLineup(answer) {
+  state.localAnswer = answer;
+  const list = $('cc-model-local');
+  if (!list) return;
+  const model = lineupModel(answer);
+  list.replaceChildren();
+  if (!model.readable) {
+    const li = document.createElement('li'); li.className = 'cc-model-empty'; li.textContent = 'route not served'; list.appendChild(li);
+    text('cc-model-note', model.note);
+    paintModelLabel();
+    return;
+  }
+  for (const row of model.rows) {
+    const li = document.createElement('li');
+    if (row.active && !state.cloudPick) li.className = 'active';
+    // HOVER SYNOPSIS: the roster's best_for text, plus params/quant, as the
+    // native tooltip on the row. Nothing new is invented here - it is the
+    // synopsis the roster carries for the model.
+    if (row.best_for) li.title = row.best_for + (row.params_label || row.quant ? ' [' + [row.params_label, row.quant].filter(Boolean).join(' - ') + ']' : '');
+    const b = document.createElement('b'); b.textContent = row.label; li.appendChild(b);
+    const s = document.createElement('span'); s.textContent = ' - ' + row.state; li.appendChild(s);
+    if (row.can_swap) {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'mode'; btn.textContent = 'SWAP';
+      btn.addEventListener('click', () => { unpickCloud(); swapTier(row.id); });
+      li.appendChild(btn);
+    }
+    list.appendChild(li);
+  }
+  text('cc-model-note', model.note);
+  paintOnDisk(model.onDisk || []);
+  paintModelLabel();
+}
+
+// ON DISK - NOT IN THE ROSTER YET: read-only rows for downloaded models that
+// are not roster tiers (their synopsis on hover, no SWAP button - only roster
+// tiers can be swapped). A model appears here once its file is on disk.
+function paintOnDisk(list) {
+  const ul = $('cc-model-ondisk');
+  if (!ul) return;
+  ul.replaceChildren();
+  if (!Array.isArray(list) || !list.length) {
+    const li = document.createElement('li'); li.className = 'cc-model-empty'; li.textContent = 'nothing else on disk'; ul.appendChild(li);
+    text('cc-model-ondisk-note', '');
+    return;
+  }
+  for (const row of list) {
+    const li = document.createElement('li');
+    if (row.best_for) li.title = row.best_for + (row.arch ? ' [' + row.arch + ']' : '');
+    const b = document.createElement('b'); b.textContent = row.label; li.appendChild(b);
+    const s = document.createElement('span'); s.textContent = ' - ON DISK'; li.appendChild(s);
+    ul.appendChild(li);
+  }
+  text('cc-model-ondisk-note', list.length + ' downloaded model(s) not in the roster yet - synopsis on hover; they become selectable after the engine gate.');
+}
+
+// CLOUD MODELS - /api/cloud/state, in the same menu. The route is slow, so it
+// is read once, when the menu is first opened; the group names its own state
+// instead of showing an empty list. A discovered model can be PICKED as the
+// composer model pick: the next message is then sent to POST /api/cloud/mission
+// (the gate: enabled + credential + discovered model + ceiling). The pick is
+// kept in state.cloudPick and published on the seam for app.js to read.
+let cloudCatalogue = 'NOT_LOADED';
+function paintModelLabel() {
+  const pick = state.cloudPick;
+  if (pick && pick.model) { text('cc-model-label', 'CLOUD / ' + pick.model); return; }
+  const local = $('cc-model-local');
+  const active = local ? Array.from(local.children || []).find((li) => li && li.className === 'active') : null;
+  const label = active && active.firstChild ? String(active.firstChild.textContent || '') : '';
+  text('cc-model-label', label || 'MODEL NOT READ');
+}
+function pickCloud(providerId, model) {
+  state.cloudPick = (state.cloudPick && state.cloudPick.provider === providerId && state.cloudPick.model === model) ? null : { provider: providerId, model };
+  seam.cloudPick = state.cloudPick;
+  paintModelLabel();
+  paintCloudCatalogue(state.cloudAnswer);
+  paintLineup(state.localAnswer);
+}
+function unpickCloud() {
+  if (!state.cloudPick) return;
+  state.cloudPick = null;
+  seam.cloudPick = null;
+  paintModelLabel();
+  paintCloudCatalogue(state.cloudAnswer);
+  paintLineup(state.localAnswer);
+}
+function paintCloudCatalogue(answer) {
+  state.cloudAnswer = answer;
+  const list = $('cc-model-cloud');
+  if (!list) return;
+  list.replaceChildren();
+  const discovery = answer && answer.ok && answer.body && Array.isArray(answer.body.discovery) ? answer.body.discovery : null;
+  if (!discovery) {
+    const li = document.createElement('li'); li.className = 'cc-model-empty';
+    li.textContent = 'cloud catalogue not read (HTTP ' + String(answer ? answer.status : 0) + ')';
+    list.appendChild(li);
+    text('cc-model-cloud-note', 'The cloud catalogue route did not answer. Cloud missions run from the CLOUD tab.');
+    return;
+  }
+  let count = 0;
+  let at = '';
+  for (const entry of discovery) {
+    const providerId = entry && entry.provider ? String(entry.provider) : 'unknown';
+    const provider = providerId.toUpperCase();
+    const models = entry && Array.isArray(entry.models) ? entry.models : [];
+    count += models.length;
+    if (entry && entry.at) at = String(entry.at);
+    for (const id of models) {
+      const picked = state.cloudPick && state.cloudPick.provider === providerId && state.cloudPick.model === id;
+      const li = document.createElement('li'); li.className = picked ? 'cloud active' : 'cloud';
+      // The row truncates long ids (model ids can be 40+ chars); the native
+      // tooltip always carries the full id and provider.
+      li.title = String(id) + ' - ' + provider;
+      const b = document.createElement('b'); b.textContent = String(id); li.appendChild(b);
+      const s = document.createElement('span'); s.textContent = provider + ' - ' + String((entry && entry.state) || 'UNKNOWN'); li.appendChild(s);
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mode'; btn.textContent = picked ? 'SELECTED' : 'USE';
+      btn.addEventListener('click', () => pickCloud(providerId, String(id)));
+      li.appendChild(btn);
+      list.appendChild(li);
+    }
+  }
+  if (!count) {
+    const li = document.createElement('li'); li.className = 'cc-model-empty'; li.textContent = 'no cloud models discovered'; list.appendChild(li);
+  }
+  text('cc-model-cloud-note', count + ' cloud models on record, catalogue read ' + (at ? at.slice(0, 10) : 'date not read') + '. USE picks a model for the next message; it runs a metered cloud mission.');
+}
+async function loadCloudCatalogue() {
+  if (cloudCatalogue !== 'NOT_LOADED') return;
+  cloudCatalogue = 'LOADING';
+  text('cc-model-cloud-note', 'reading the cloud catalogue...');
+  const answer = await readJson('/api/cloud/state');
+  cloudCatalogue = 'LOADED';
+  paintCloudCatalogue(answer);
+}
+
+async function swapTier(tierId) {
+  const headers = { 'content-type': 'application/json' };
+  if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
+  text('cc-model-note', 'Swap to ' + tierId + ' requested. The engine reloads in the background.');
+  try {
+    const res = await fetch('/api/models/swap', { method: 'POST', headers, body: JSON.stringify({ tier_id: tierId }) });
+    const body = await res.json().catch(() => null);
+    if (res.ok && body && body.ok) {
+      text('cc-model-note', 'Swapping to ' + String((body.tier && (body.tier.label || body.tier.id)) || tierId) + '. ' + String(body.note || ''));
+    } else {
+      text('cc-model-note', 'The swap was refused: ' + String((body && (body.error || body.detail)) || ('HTTP ' + res.status)) + '.');
+    }
+  } catch (error) {
+    text('cc-model-note', 'The swap could not be sent: ' + String(error && error.message ? error.message : error) + '.');
+  }
+}
+
+async function refreshLineup() {
+  paintLineup(await readJson('/api/models'));
+}
+
 async function refreshEngine() {
   const [engine, turn] = await Promise.all([readJson('/api/engine'), readJson('/api/turn')]);
   state.engine = engine.ok ? engine.body : null;
@@ -188,14 +530,16 @@ async function refreshEngine() {
 }
 
 async function refreshPanels() {
-  const [goals, plan, evidence, pending, memory, status] = await Promise.all([
-    readJson('/api/goals'), readJson('/api/plan/current'), readJson('/api/evidence'), readJson('/api/pending'), readJson('/api/memory'), readJson('/api/status'),
+  const [goals, plan, evidence, pending, memory, status, subagents, lineup] = await Promise.all([
+    readJson('/api/goals'), readJson('/api/plan/current'), readJson('/api/evidence'), readJson('/api/pending'), readJson('/api/memory'), readJson('/api/status'), readJson('/api/subagents'), readJson('/api/models'),
   ]);
   paintGoals(goals);
   paintPlan(plan);
   paintEvidence(evidence);
   paintPending(pending);
   paintMemory(memory);
+  paintSubagents(subagents);
+  paintLineup(lineup);
   const now = new Date();
   text('cc-captured', 'CAPTURED ' + now.toTimeString().slice(0, 8));
   text('cc-workspace', status.ok && status.body && status.body.home ? String(status.body.home) : 'workspace not read');
@@ -203,8 +547,27 @@ async function refreshPanels() {
 }
 
 function bind() {
-  const approve = $('cc-approve'); if (approve) approve.addEventListener('click', () => decide('approve'));
-  const deny = $('cc-deny'); if (deny) deny.addEventListener('click', () => decide('deny'));
+  const approve = $('cc-approve'); if (approve) approve.addEventListener('click', () => decide('approved'));
+  const deny = $('cc-deny'); if (deny) deny.addEventListener('click', () => decide('denied'));
+  const delegateAnswer = $('cc-delegate-answer'); if (delegateAnswer) delegateAnswer.addEventListener('click', () => answerDelegation('answered'));
+  const delegateDeny = $('cc-delegate-deny'); if (delegateDeny) delegateDeny.addEventListener('click', () => answerDelegation('denied'));
+  const modelBtn = $('cc-model-btn');
+  const modelMenu = $('cc-model-menu');
+  if (modelBtn && modelMenu) {
+    const closeMenu = () => { modelMenu.hidden = true; modelBtn.setAttribute('aria-expanded', 'false'); };
+    modelBtn.addEventListener('click', () => {
+      const open = modelMenu.hidden;
+      modelMenu.hidden = !open;
+      modelBtn.setAttribute('aria-expanded', String(open));
+      if (open) loadCloudCatalogue();
+    });
+    document.addEventListener('click', (event) => {
+      if (modelMenu.hidden) return;
+      if (modelMenu.contains(event.target) || modelBtn.contains(event.target)) return;
+      closeMenu();
+    });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
+  }
 }
 
 async function boot() {
@@ -214,7 +577,11 @@ async function boot() {
   await Promise.all([refreshEngine(), refreshPanels()]);
   setInterval(refreshEngine, 5000);
   setInterval(refreshPanels, 15000);
+  setInterval(refreshPending, 2000);
+  setInterval(refreshSubagents, 5000);
+  setInterval(paintPulse, 80);
 }
 
 seam.refreshEngine = refreshEngine;
+seam.refreshLineup = refreshLineup;
 boot();

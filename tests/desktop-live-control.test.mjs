@@ -101,6 +101,6 @@ test('a refused POST paints the real refusal and missing prerequisite', async ()
 test('the accepted face ships the LIVE card and module without adding a tab', () => {
   const html = fs.readFileSync(new URL('../src/ui/desktop/index.html', import.meta.url), 'utf8');
   for (const id of ['live-control', 'live-state', 'live-capture', 'live-note', 'live-toggle']) assert.match(html, new RegExp('id="' + id + '"'));
-  assert.match(html, /src="live-control\.js"/);
+  assert.match(html, /src="\/desktop\/live-control\.js"/);
   assert.equal((html.match(/<a class="tab(?: on)?" /g) || []).length, 2);
 });

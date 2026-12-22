@@ -24,7 +24,11 @@ function htmlFiles(dir) {
 
 test('every shipped UI page declares an icon that exists on disk', () => {
   const files = htmlFiles(UI_ROOT);
-  assert.ok(files.length >= 5, 'expected several shipped UI pages, found ' + files.length);
+  // RETARGETED 2026-12-20 (D168/D37/D61): the approved v6 face ships EXACTLY two pages
+  // (01 LOCAL index.html / 02 CLOUD cloud.html). The old guard expected several (>=5)
+  // pages from the superseded face. The icon law is unchanged and now applies to the
+  // shipped face; the count is locked in both directions.
+  assert.equal(files.length, 2, 'the approved v6 face ships exactly two pages (01 LOCAL / 02 CLOUD), found ' + files.length);
   const offenders = [];
   for (const file of files) {
     const source = fs.readFileSync(file, 'utf8');
@@ -41,7 +45,12 @@ test('every shipped UI page declares an icon that exists on disk', () => {
     }
     const target = href[1];
     if (/^(data:|https?:)/i.test(target)) continue;
-    const onDisk = path.join(UI_ROOT, target.replace(/^\//, '').split('/').join(path.sep));
+    // Browser semantics: a RELATIVE href resolves against the PAGE's own directory; an
+    // ABSOLUTE href resolves against the served UI root. (The old check joined every
+    // target onto UI_ROOT, which false-failed cloud.html's correct relative icon link -
+    // a contract defect found by the retarget, 2026-12-20.)
+    const base = target.startsWith('/') ? UI_ROOT : path.dirname(file);
+    const onDisk = path.join(base, target.replace(/^\//, '').split('/').join(path.sep));
     if (!fs.existsSync(onDisk)) offenders.push(rel + ': declared icon ' + target + ' does not exist on disk');
   }
   assert.deepEqual(offenders, [], 'icon defects: ' + offenders.join('; '));

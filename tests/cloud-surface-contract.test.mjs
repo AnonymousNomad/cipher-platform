@@ -40,7 +40,14 @@ test('the top navigation points at the cloud surface', () => {
   const index = read(desktop('index.html'));
   assert.equal(index.includes('/desktop/cloud.html'), true, 'the nav must link the cloud surface');
   assert.equal(index.includes('/desktop/dsh.html'), false, 'the nav must not link the retired surface');
-  assert.equal(/<i>03<\/i>CLOUD/.test(index), true, 'the third tab must be labelled CLOUD');
+  // RETARGETED 2026-12-20 (D168/D37): the approved v6 face has TWO tabs - 01 LOCAL and
+  // 02 CLOUD. The old assertion demanded a THIRD tab (<i>03</i>CLOUD), a shape the
+  // owner's two-tab decision supersedes. The retarget keeps the intent (the nav points
+  // at the cloud surface) and is STRICTER: the approved shape is locked, and a third
+  // tab must not exist.
+  assert.equal(/<i>01<\/i>LOCAL/.test(index), true, 'the first tab must be labelled LOCAL');
+  assert.equal(/<i>02<\/i>CLOUD/.test(index), true, 'the second tab must be labelled CLOUD');
+  assert.equal(/<i>03<\/i>/.test(index), false, 'the approved face has exactly two tabs - no third tab may exist');
 });
 
 test('the cloud surface reads our own projection and never a foreign session store', () => {

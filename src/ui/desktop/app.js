@@ -6,7 +6,7 @@
 
 const $ = (id) => document.getElementById(id);
 const RAIL = { idle: 'st-idle', working: 'st-work', thinking: 'st-think', done: 'st-done', error: 'st-error' };
-const state = { csrf: null, mode: 'talk', sending: false, turn: { live: false, phase: null, outcome: null } };
+const state = { csrf: null, mode: 'talk', sending: false, turn: { live: false, phase: null, outcome: null }, thinking: { read: false, enabled: null, available: null } };
 const seam = (globalThis.window.__cipherFace = globalThis.window.__cipherFace || {});
 
 // THE LIVE STREAMING BLOCK. The delta lane paints INTO this one block and the
@@ -113,6 +113,135 @@ function setState(name) {
   seam.state = name;
 }
 
+// setAttribute is not present on every DOM stand-in the contract tests
+// drive this module with; the attribute is set when the node supports it.
+function setAttr(node, name, value) {
+  if (node && typeof node.setAttribute === 'function') node.setAttribute(name, value);
+}
+
+// THE THINKING / INSTANT SWITCH. The preference lives on the server
+// (/api/thinking) and switches real model behaviour: thinking on means the
+// engine reasons before it answers; off means direct instant answers. The
+// button states ONLY what the route reports: a route that did not answer is
+// NOT READ, and an engine without the capability is UNAVAILABLE - the label
+// is never guessed.
+function paintThinking() {
+  const btn = $('thinking-toggle');
+  if (!btn) return;
+  const t = state.thinking;
+  if (!t.read) {
+    btn.textContent = 'THINKING NOT READ';
+    btn.disabled = true;
+    btn.classList.remove('on');
+    setAttr(btn, 'aria-pressed', 'false');
+    btn.title = 'The thinking preference route did not answer.';
+    return;
+  }
+  if (!t.available) {
+    btn.textContent = 'THINKING UNAVAILABLE';
+    btn.disabled = true;
+    btn.classList.remove('on');
+    setAttr(btn, 'aria-pressed', 'false');
+    btn.title = 'The engine does not declare the thinking capability.';
+    return;
+  }
+  btn.disabled = false;
+  btn.textContent = t.enabled ? 'THINKING ON' : 'INSTANT';
+  btn.classList.toggle('on', t.enabled === true);
+  setAttr(btn, 'aria-pressed', t.enabled ? 'true' : 'false');
+  btn.title = t.enabled
+    ? 'Thinking on: the model reasons before answering. Click for instant direct answers.'
+    : 'Instant: direct answers without reasoning. Click to turn thinking on.';
+}
+
+async function refreshThinking() {
+  const answer = await readJson('/api/thinking');
+  if (answer.ok && answer.body && typeof answer.body.enabled === 'boolean') {
+    state.thinking = { read: true, enabled: answer.body.enabled === true, available: answer.body.available === true };
+  } else {
+    state.thinking = { read: false, enabled: null, available: null };
+  }
+  paintThinking();
+}
+
+async function toggleThinking() {
+  const t = state.thinking;
+  if (!t.read || !t.available) return;
+  const headers = { 'content-type': 'application/json' };
+  if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
+  let ok = false;
+  try {
+    const res = await fetch('/api/thinking', { method: 'POST', headers, body: JSON.stringify({ enabled: !t.enabled }) });
+    const text = await res.text();
+    let body = null;
+    try { body = JSON.parse(text); } catch { body = null; }
+    if (res.ok && body && typeof body.enabled === 'boolean') {
+      state.thinking = { read: true, enabled: body.enabled === true, available: body.available === true };
+      ok = true;
+    }
+  } catch {
+    ok = false;
+  }
+  // A refused or failed switch RE-READS the route instead of painting the
+  // click as if it had worked.
+  if (!ok) await refreshThinking(); else paintThinking();
+}
+
+// THE THINKING SUMMARY. The engine streams the model's user-facing reasoning
+// summary (the declared summary channel, never private chain-of-thought) and
+// the resident publishes each piece as an execution.trace frame whose
+// event.kind is model.reasoning_summary.delta. The lane receives those frames;
+// this paints them in a collapsible block above the transcript. No summary
+// arrives -> the block stays hidden.
+let thinkText = '';
+let thinkSeen = false;
+
+function resetReasoning() {
+  thinkText = '';
+  thinkSeen = false;
+  const text = $('think-text');
+  const stateEl = $('think-state');
+  const block = $('think-block');
+  if (text) text.textContent = '';
+  if (stateEl) stateEl.textContent = 'summary channel - this turn';
+  if (block) { block.hidden = true; block.open = false; }
+}
+
+function scrollLogToEnd() {
+  const log = $('chat-log');
+  if (log && typeof log.scrollTop === 'number' && typeof log.scrollHeight === 'number') log.scrollTop = log.scrollHeight;
+}
+
+function paintReasoning(mode) {
+  const block = $('think-block');
+  if (!block) return;
+  if (!thinkSeen) {
+    thinkSeen = true;
+    block.hidden = false;
+    block.open = true;
+    // THE SUMMARY BELONGS TO THIS EXCHANGE. It is placed IN the transcript,
+    // directly above the answer it explains, and the log follows it down.
+    const log = $('chat-log');
+    if (log && typeof log.appendChild === 'function') log.appendChild(block);
+  }
+  const textEl = $('think-text');
+  if (textEl) textEl.textContent = thinkText;
+  const stateEl = $('think-state');
+  if (stateEl) stateEl.textContent = mode === 'complete' ? 'complete - summary' : 'streaming - summary';
+  scrollLogToEnd();
+}
+
+function appendReasoning(delta) {
+  if (typeof delta !== 'string' || !delta) return;
+  thinkText += delta;
+  paintReasoning('streaming');
+}
+
+function completeReasoning(text) {
+  if (typeof text === 'string' && text.length) thinkText = text;
+  paintReasoning('complete');
+}
+
 function applyTurn(turn) {
   state.turn = turn && typeof turn === 'object' ? turn : { live: false, phase: null, outcome: null };
   if (state.turn.live) setState(state.turn.phase === 'prefill' ? 'thinking' : 'working');
@@ -146,11 +275,12 @@ function appendTurn(log, turn) {
   }
   if (reply) {
     const block = el('div', 'tl model');
-    const model = seam.model || 'cipher';
+    const model = (turn && turn.model) || seam.model || 'cipher';
     block.appendChild(el('div', 'who', '\u250C\u2500[cipher/' + model + ']'));
     block.appendChild(el('div', 'say', '\u2514\u2500\u2500\u257C $ ' + String(reply)));
     log.appendChild(block);
   }
+  scrollLogToEnd();
 }
 
 // The empty-state note belongs to an empty transcript. Once there is a turn,
@@ -180,6 +310,7 @@ async function loadHistory() {
   const turns = answer.ok && answer.body && Array.isArray(answer.body.turns) ? answer.body.turns : [];
   if (!turns.length) { appendNote(log, 'No turn has been recorded on this machine yet.'); return; }
   for (const turn of turns) appendTurn(log, turn);
+  scrollLogToEnd();
 }
 
 async function refreshTurn() {
@@ -195,8 +326,12 @@ function openLane() {
       let frame = null;
       try { frame = JSON.parse(event.data); } catch { frame = null; }
       if (!frame || typeof frame !== 'object') return;
-      if (frame.type === 'turn') applyTurn({ live: frame.state === 'open', phase: frame.phase || null, outcome: frame.outcome || null });
+      if (frame.type === 'turn') {
+        applyTurn({ live: frame.state === 'open', phase: frame.phase || null, outcome: frame.outcome || null });
+        if (typeof seam.onTurn === 'function') seam.onTurn(frame);
+      }
       if (frame.type === 'model.delta' && typeof frame.text === 'string') {
+        if (typeof seam.onDelta === 'function') seam.onDelta(frame);
         const log = $('chat-log');
         if (!log) return;
         clearPlaceholder(log);
@@ -208,7 +343,15 @@ function openLane() {
         }
         liveText += frame.text;
         const say = liveBlock.children[1];
+        scrollLogToEnd();
         if (say) say.textContent = '\u2514\u2500\u2500\u257C $ ' + liveText;
+      }
+      if (frame.type === 'execution.trace' && frame.event && typeof frame.event === 'object') {
+        if (typeof seam.onTrace === 'function') seam.onTrace(frame.event);
+        const kind = String(frame.event.kind || '');
+        const data = frame.event.data && typeof frame.event.data === 'object' ? frame.event.data : {};
+        if (kind === 'model.reasoning_summary.delta') appendReasoning(typeof data.text === 'string' ? data.text : '');
+        if (kind === 'model.reasoning_summary.completed') completeReasoning(typeof data.text === 'string' ? data.text : '');
       }
     });
   } catch {
@@ -221,6 +364,7 @@ async function send() {
   if (!input || state.sending) return;
   const message = String(input.value || '').trim();
   if (!message) return;
+  resetReasoning();
   state.sending = true;
   setState('working');
   const log = $('chat-log');
@@ -232,10 +376,35 @@ async function send() {
     op.appendChild(el('div', 'who', '\u250C\u2500[operator@cipher]\u2500[~]'));
     op.appendChild(el('div', 'say', '\u2514\u2500\u2500\u257C $ ' + message));
     log.appendChild(op);
+    scrollLogToEnd();
   }
   try {
     const headers = { 'content-type': 'application/json' };
     if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
+    // A CLOUD MODEL PICKED IN THE MODEL MENU ROUTES THIS TURN TO THE CLOUD TIER.
+    // /api/cloud/mission is the one gated cloud route: the provider slot must be
+    // enabled with a credential, the model must be in its discovered catalogue,
+    // and the call is metered against the slot ceiling. The reply is the run's
+    // own text; a refusal is shown as a refusal, never as an empty answer.
+    const pick = seam.cloudPick;
+    if (pick && pick.provider && pick.model) {
+      const res = await fetch('/api/cloud/mission', { method: 'POST', headers, body: JSON.stringify({ provider: pick.provider, model: pick.model, objective: message, acceptance_criteria: ['A reply text is returned'] }) });
+      const text = await res.text();
+      let body = null;
+      try { body = JSON.parse(text); } catch { body = null; }
+      removeLiveBlock();
+      if (res.ok && body && body.ok) {
+        const run = body.run || {};
+        const reply = run && run.text ? String(run.text) : '';
+        if (log) appendTurn(log, { reply: reply || '(the cloud mission completed with no text)', model: 'cloud:' + pick.provider + '/' + pick.model });
+        input.value = '';
+        setState('done');
+      } else {
+        if (log) appendNote(log, 'The cloud mission was refused: ' + (body && body.error ? body.error : 'HTTP ' + res.status) + '.');
+        setState('error');
+      }
+      return;
+    }
     // THE ROUTE'S CONTRACT, NOT A PREFERENCE. The operator chat route accepts
     // only 'message' and, while a turn is live, 'delivery'; any other body key
     // is refused with 400 INVALID_MESSAGE before the turn runs. The composer
@@ -269,6 +438,8 @@ async function send() {
 function bind() {
   const form = $('chat-form');
   if (form) form.addEventListener('submit', (event) => { if (event && event.preventDefault) event.preventDefault(); send(); });
+  const thinkingBtn = $('thinking-toggle');
+  if (thinkingBtn) thinkingBtn.addEventListener('click', () => { toggleThinking(); });
   for (const mode of ['talk', 'plan', 'build']) {
     const node = $('mode-' + mode);
     if (node) node.addEventListener('click', () => {
@@ -285,7 +456,7 @@ async function boot() {
   bind();
   const session = await readJson('/api/session');
   state.csrf = session.ok && session.body && session.body.csrf ? String(session.body.csrf) : null;
-  await Promise.all([refreshEngine(), loadHistory()]);
+  await Promise.all([refreshEngine(), loadHistory(), refreshThinking()]);
   await refreshTurn();
   openLane();
   setInterval(refreshTurn, 5000);
