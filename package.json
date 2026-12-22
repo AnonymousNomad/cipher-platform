@@ -20,9 +20,13 @@
   "engines": {
     "node": ">=20"
   },
+  "bin": {
+    "cipher-tui": "src/tui/main.mjs"
+  },
   "scripts": {
     "start": "node src/main.mjs",
     "status": "node src/main.mjs --status",
+    "tui": "node src/tui/main.mjs",
     "test": "node --test \"tests/**/*.test.mjs\""
   }
 }

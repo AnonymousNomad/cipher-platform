@@ -1,0 +1,441 @@
+// THE CIPHER TERMINAL - slash commands.
+//
+// Every command is a THIN BINDING to a route the daemon already serves, plus
+// the same honesty the desktop face keeps: a refusal is printed as a refusal,
+// an empty reading says NOT MEASURED / none, never a made-up value. Nothing
+// here invents backend behaviour; when a route does not exist the command says
+// so by name.
+//
+// parseInput() is pure and is the contract the tests exercise.
+
+import { paint, strong } from './theme.mjs';
+import { box, kvLines, table, wrap, DEFAULT_WIDTH } from './render.mjs';
+
+export const COMMAND_GROUPS = Object.freeze({
+  core: 'CORE', model: 'MODELS & CLOUD', work: 'WORK & APPROVAL', data: 'MEMORY & EVIDENCE', terminal: 'TERMINAL',
+});
+
+// name -> specification. `args` is a usage hint; `runs` is false for commands
+// handled entirely by the shell (they still appear in /help and the palette).
+export const COMMANDS = [
+  { name: 'help', group: 'core', args: '', summary: 'list the commands', shell: true },
+  { name: 'status', group: 'core', args: '', summary: 'daemon status, identity and engine reading' },
+  { name: 'engine', group: 'core', args: '', summary: 'engine health, serving model and dossier' },
+  { name: 'banner', group: 'terminal', args: '', summary: 'redraw the wordmark', shell: true },
+  { name: 'theme', group: 'terminal', args: '[truecolor|256|none]', summary: 'how much colour the terminal uses', shell: true },
+  { name: 'clear', group: 'terminal', args: '', summary: 'clear the screen', shell: true },
+  { name: 'models', group: 'model', args: '', summary: 'roster tiers, on-disk models and the active one' },
+  { name: 'model', group: 'model', args: '<tier-id>', summary: 'swap the live model to a ready tier' },
+  { name: 'cloud', group: 'model', args: '', summary: 'cloud provider slots, ceilings and catalogues' },
+  { name: 'thinking', group: 'model', args: '[on|off]', summary: 'read or set the thinking preference' },
+  { name: 'approvals', group: 'work', args: '', summary: 'pending approvals and questions' },
+  { name: 'approve', group: 'work', args: '<id> [text]', summary: 'approve a pending record (and run it)' },
+  { name: 'deny', group: 'work', args: '<id> [reason]', summary: 'deny a pending record' },
+  { name: 'tasks', group: 'work', args: '', summary: 'subagent tasks and their states' },
+  { name: 'task', group: 'work', args: '<explore|worker|verifier> <objective>', summary: 'spawn a background subagent' },
+  { name: 'goals', group: 'work', args: '', summary: 'goal records' },
+  { name: 'history', group: 'work', args: '[n]', summary: 'recent recorded chat turns' },
+  { name: 'memory', group: 'data', args: '[query]', summary: 'search memory records' },
+  { name: 'evidence', group: 'data', args: '[n]', summary: 'recent action receipts' },
+  { name: 'plugins', group: 'data', args: '', summary: 'installed plugins and trust state' },
+  { name: 'compact', group: 'work', args: '', summary: 'compact the conversation (archives older rounds)' },
+  { name: 'fork', group: 'work', args: '', summary: 'fork the conversation into a child session' },
+  { name: 'side', group: 'work', args: '<text>', summary: 'open a side chat beside the main conversation' },
+  { name: 'steer', group: 'work', args: '<text>', summary: 'steer a turn that is running' },
+  { name: 'queue', group: 'work', args: '<text>', summary: 'queue a message for after the running turn' },
+  { name: 'exit', group: 'terminal', args: '', summary: 'leave the terminal', aliases: ['quit', 'q'], shell: true },
+];
+
+export function commandByName(name) {
+  const n = String(name || '').toLowerCase();
+  return COMMANDS.find((c) => c.name === n || (c.aliases || []).includes(n)) || null;
+}
+
+// '/models' -> command; anything else -> message; whitespace -> empty.
+export function parseInput(line) {
+  const raw = String(line ?? '');
+  const text = raw.trim();
+  if (!text) return { type: 'empty', raw };
+  if (!text.startsWith('/')) return { type: 'message', text, raw };
+  const m = /^\/([a-zA-Z][a-zA-Z0-9-]*)(?:\s+([\s\S]*))?$/.exec(text);
+  if (!m) return { type: 'message', text, raw };
+  const spec = commandByName(m[1]);
+  return { type: 'command', name: (spec ? spec.name : m[1].toLowerCase()), known: !!spec, args: (m[2] || '').trim(), raw };
+}
+
+// Commands matching a partial word (for the palette): prefix match on name.
+export function suggest(prefix) {
+  const p = String(prefix || '').toLowerCase().replace(/^\//, '');
+  return COMMANDS.filter((c) => c.name.startsWith(p)).map((c) => c.name);
+}
+
+function errLine(mode, text) { return paint(mode, 'bad', '  ✗ ' + text); }
+function okLine(mode, text) { return paint(mode, 'ok', '  ✓ ' + text); }
+function noteLine(mode, text) { return paint(mode, 'mute', '  · ' + text); }
+
+function refusalText(res) {
+  if (!res) return 'no response';
+  if (res.error === 'UNREACHABLE') return 'the daemon is not reachable at ' + (res.baseUrl || '') + ' — is it running? (scripts\\cipher-service.cmd)';
+  if (res.error === 'TIMEOUT') return 'the daemon did not answer in time';
+  if (res.error === 'NO_TOKEN') return 'no operator token was found in CipherHome (state/http-auth/operator.token)';
+  const d = res.data && typeof res.data === 'object' ? res.data : null;
+  const detail = d && (d.detail || d.message);
+  return String(res.error || 'HTTP ' + res.status) + (detail ? ' — ' + detail : '');
+}
+
+// Each handler returns { lines: string[], clear?: boolean, exit?: boolean }.
+// 'mode' is the colour capability for this render.
+export async function runCommand(parsed, { client, mode, ctx, width = DEFAULT_WIDTH } = {}) {
+  const spec = COMMANDS.find((c) => c.name === parsed.name);
+  if (!spec) {
+    return { lines: [errLine(mode, 'unknown command /' + parsed.name + '. Type /help to see the commands.')] };
+  }
+  const args = parsed.args || '';
+  const H = handlers[parsed.name];
+  if (!H) return { lines: [errLine(mode, '/' + parsed.name + ' is not bound in this client.')] };
+  try {
+    return await H({ args, client, mode, ctx, width });
+  } catch (error) {
+    return { lines: [errLine(mode, '/' + parsed.name + ' failed: ' + String(error && error.message ? error.message : error))] };
+  }
+}
+
+export function helpLines(mode, width = DEFAULT_WIDTH) {
+  const lines = [];
+  const groups = [...new Set(COMMANDS.map((c) => c.group))];
+  for (const g of groups) {
+    const items = COMMANDS.filter((c) => c.group === g);
+    lines.push(paint(mode, 'pink', strong(mode, COMMAND_GROUPS[g] || g)));
+    for (const c of items) {
+      const usage = ('/' + c.name + (c.args ? ' ' + c.args : ''));
+      lines.push(paint(mode, 'blue', '  ' + usage.padEnd(34)) + paint(mode, 'ink', c.summary));
+    }
+    lines.push('');
+  }
+  lines.push(paint(mode, 'mute', '  Plain text goes to the live model through POST /api/chat. While a turn is running,'));
+  lines.push(paint(mode, 'mute', '  use /steer <text> or /queue <text>; the daemon refuses an unlabelled message.'));
+  return lines;
+}
+
+// --- formatting helpers ------------------------------------------------------
+
+export function formatUptime(seconds) {
+  const s = Math.max(0, Number(seconds) || 0);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (d) return d + 'd ' + h + 'h ' + m + 'm';
+  if (h) return h + 'h ' + m + 'm';
+  if (m) return m + 'm ' + Math.floor(s % 60) + 's';
+  return Math.floor(s) + 's';
+}
+
+// --- handlers ----------------------------------------------------------------
+
+const handlers = {
+  help({ mode, width }) { return { lines: helpLines(mode, width) }; },
+
+  async status({ client, mode, width }) {
+    const [st, en] = await Promise.all([client.get('/api/status'), client.get('/api/engine')]);
+    if (!st.ok) return { lines: [errLine(mode, 'status could not be read: ' + refusalText(st))] };
+    const s = st.data || {};
+    const identity = s.identity || {};
+    const memory = s.memory || {};
+    const pairs = [
+      ['name', s.name || '—'],
+      ['version', s.version || '—'],
+      ['build', s.build || '—'],
+      ['uptime', formatUptime(s.uptime_s)],
+      ['home', s.home || '—'],
+      ['identity', (identity.id || '—') + (identity.born ? '  born ' + String(identity.born).slice(0, 10) : '')],
+      ['actor', (s.actor && (s.actor.identity + (s.actor.production ? ' · production' : ''))) || '—'],
+      ['memory', `self ${memory.self ?? 0} · operator ${memory.operator ?? 0} · working ${memory.working ?? 0} · device ${memory.device ?? 0}`],
+      ['open tasks', String(s.open_tasks ?? 0)],
+    ];
+    if (en.ok && en.data) {
+      const e = en.data;
+      const eng = (e.system && e.system.engine) || {};
+      const cfg = (e.system && e.system.config) || {};
+      pairs.push(['engine', (e.ready ? 'READY' : (e.reason || 'NOT READY')) + ' · ' + (eng.model || '—') + ' · ' + (eng.arch_family || '—') + ' · ctx ' + (cfg.ctx_len ?? '—')]);
+      pairs.push(['dossier', ((e.dossier && e.dossier.status) || '—') + (e.dossier && e.dossier.matches_serving_model ? ' · matches serving model' : (e.dossier && e.dossier.reason ? ' · ' + e.dossier.reason : ''))]);
+    } else {
+      pairs.push(['engine', 'NOT READABLE — ' + refusalText(en)]);
+    }
+    return { lines: [...box(mode, { title: 'STATUS', lines: kvLines(mode, pairs), width, frame: 'blue', accent: 'pink' })] };
+  },
+
+  async engine({ client, mode, width }) {
+    const en = await client.get('/api/engine');
+    if (!en.ok) return { lines: [errLine(mode, 'engine could not be read: ' + refusalText(en))] };
+    const e = en.data || {};
+    const sys = e.system || {};
+    const eng = sys.engine || {};
+    const cfg = sys.config || {};
+    const dossier = e.dossier || {};
+    const pairs = [
+      ['provider', e.provider || '—'],
+      ['reachable', String(e.reachable)],
+      ['ready', String(e.ready) + (e.reason ? ' (' + e.reason + ')' : '')],
+      ['lifecycle', eng.lifecycle || '—'],
+      ['model', eng.model || '—'],
+      ['architecture', eng.arch_family || '—'],
+      ['context', String(cfg.ctx_len ?? '—')],
+      ['gpu layers', String(cfg.n_gpu_layers ?? '—')],
+      ['threads', String(cfg.threads ?? '—')],
+      ['build', eng.build_id || '—'],
+      ['load ms', String(eng.load_ms ?? '—')],
+      ['server build', sys.daemon_version || '—'],
+      ['certified', String(e.certified)],
+      ['dossier', (dossier.status || '—') + (dossier.matches_serving_model === true ? ' · matches' : (dossier.reason ? ' · ' + dossier.reason : ''))],
+      ['turns', (e.turns && (e.turns.live ? 'live' + (e.turns.phase ? ' · ' + e.turns.phase : '') : 'idle')) || '—'],
+    ];
+    return { lines: [...box(mode, { title: 'ENGINE', lines: kvLines(mode, pairs), width, frame: 'blue', accent: 'purple' })] };
+  },
+
+  async models({ client, mode, width }) {
+    const r = await client.get('/api/models');
+    if (!r.ok) return { lines: [errLine(mode, 'models could not be read: ' + refusalText(r))] };
+    const m = r.data || {};
+    const tiers = Array.isArray(m.tiers) ? m.tiers : [];
+    const rows = tiers.map((t) => [
+      (t.active ? '● ' : '  ') + t.id,
+      String(t.label || ''),
+      String(t.arch || ''),
+      t.ready ? 'READY' : (t.identity_state || 'NOT READY'),
+      String(t.verification || ''),
+      String(t.battery || '—'),
+    ]);
+    const lines = [
+      ...box(mode, { title: 'ROSTER TIERS', lines: table(mode, { headers: ['tier', 'label', 'arch', 'state', 'verification', 'battery'], rows, colors: tiers.map((t) => (t.active ? 'pink' : null)) }), width, frame: 'blue', accent: 'pink' }),
+      '',
+      noteLine(mode, 'active: ' + (m.active_tier || '—') + ' (' + (m.active_label || '—') + ')  ·  live: ' + (m.live_tier || '—') + ' · ' + (m.live_model || '—') + ' · ctx ' + (m.live_ctx || '—')),
+      noteLine(mode, (m.considered ? m.considered.length : 0) + ' further models are on record but are not roster tiers. /models lists the swappable tiers.'),
+    ];
+    return { lines };
+  },
+
+  async model({ args, client, mode, width }) {
+    const id = String(args || '').trim().split(/\s+/)[0];
+    if (!id) {
+      const r = await client.get('/api/models');
+      if (!r.ok) return { lines: [errLine(mode, 'models could not be read: ' + refusalText(r))] };
+      const ready = (r.data.tiers || []).filter((t) => t.ready).map((t) => t.id);
+      return { lines: [noteLine(mode, 'usage: /model <tier-id>  ·  swappable now: ' + (ready.join(', ') || 'none'))] };
+    }
+    const r = await client.post('/api/models/swap', { tier_id: id }, { timeoutMs: 60000 });
+    if (!r.ok) return { lines: [errLine(mode, 'swap refused: ' + refusalText(r))] };
+    const t = (r.data && r.data.tier) || {};
+    return { lines: [okLine(mode, 'swapping to ' + (t.id || id) + ' (' + (t.label || '') + ') — the engine is reloading; the daemon stays up.'), noteLine(mode, String((r.data && r.data.note) || ''))] };
+  },
+
+  async cloud({ client, mode, width }) {
+    const r = await client.get('/api/cloud/state', { timeoutMs: 60000 });
+    if (!r.ok) return { lines: [errLine(mode, 'cloud state could not be read: ' + refusalText(r))] };
+    const c = r.data || {};
+    const providers = Array.isArray(c.providers) ? c.providers : [];
+    const ceilingText = (c) => {
+      if (c === null || c === undefined) return '—';
+      if (typeof c === 'number') return String(c);
+      if (typeof c === 'object') { const v = c.tokens ?? c.token_ceiling ?? c.limit ?? null; return v === null || v === undefined ? '—' : String(v); }
+      return String(c);
+    };
+    const rows = providers.map((p) => [String(p.id), p.enabled ? 'enabled' : 'off', (p.credential && p.credential.present) ? 'present' : 'absent', ceilingText(p.ceiling), String(p.billing_unit || '')]);
+    // Billing units are long; keep the table inside the box by shortening the billing column only.
+    const slim = rows.map((r) => [r[0], r[1], r[2], r[3], String(r[4]).replace(/_/g, ' ')]);
+    const disc = Array.isArray(c.discovery) ? c.discovery : [];
+    const lines = [
+      ...box(mode, { title: 'CLOUD SLOTS', lines: table(mode, { headers: ['slot', 'on', 'key', 'ceiling', 'billing'], rows: slim }), width, frame: 'blue', accent: 'purple' }),
+      '',
+    ];
+    for (const d of disc) lines.push(noteLine(mode, (d.provider || '?') + ': ' + (d.count ?? (d.models || []).length) + ' models · ' + (d.state || '—') + (d.at ? ' · ' + String(d.at).slice(0, 16).replace('T', ' ') : '')));
+    if (c.honesty) lines.push(noteLine(mode, 'latest: ' + (c.honesty.provider || '—') + ' · ' + (c.honesty.model_result || '—') + ' · cost ' + (c.honesty.cost_state || '—')));
+    return { lines };
+  },
+
+  async thinking({ args, client, mode }) {
+    const want = String(args || '').trim().toLowerCase();
+    if (want === 'on' || want === 'off') {
+      const r = await client.post('/api/thinking', { enabled: want === 'on' });
+      if (!r.ok) return { lines: [errLine(mode, 'thinking could not be set: ' + refusalText(r))] };
+      return { lines: [okLine(mode, 'thinking ' + (r.data.enabled ? 'on' : 'off') + ' · available: ' + String(r.data.available))] };
+    }
+    const r = await client.get('/api/thinking');
+    if (!r.ok) return { lines: [errLine(mode, 'thinking could not be read: ' + refusalText(r))] };
+    return { lines: [noteLine(mode, 'thinking ' + (r.data.enabled ? 'on' : 'off') + ' · available: ' + String(r.data.available))] };
+  },
+
+  async approvals({ client, mode, width }) {
+    const r = await client.get('/api/pending');
+    if (!r.ok) return { lines: [errLine(mode, 'pending could not be read: ' + refusalText(r))] };
+    const list = (r.data && Array.isArray(r.data.pending)) ? r.data.pending : [];
+    if (!list.length) return { lines: [noteLine(mode, 'nothing is waiting for a decision.')] };
+    const lines = [];
+    for (const p of list) {
+      const head = paint(mode, 'pink', strong(mode, p.kind === 'approval' ? (p.question || 'Approve ' + p.capability + '?') : (p.question || p.kind || 'record')));
+      lines.push('  ' + head + paint(mode, 'dim', '  [' + p.id + ']'));
+      const bits = [];
+      if (p.capability) bits.push('capability ' + p.capability);
+      if (p.args_summary) bits.push('carries: ' + p.args_summary);
+      if (p.reason) bits.push('reason ' + p.reason);
+      if (bits.length) lines.push(paint(mode, 'mute', '    ' + bits.join(' · ')));
+    }
+    lines.push('');
+    lines.push(noteLine(mode, 'decide with /approve <id> or /deny <id>; an approved approval runs through its own execute route.'));
+    return { lines: [...box(mode, { title: 'PENDING (' + list.length + ')', lines, width, frame: 'blue', accent: 'pink' })] };
+  },
+
+  async approve({ args, client, mode }) {
+    const parts = String(args || '').trim().split(/\s+/);
+    const id = parts[0];
+    const extra = parts.slice(1).join(' ');
+    if (!id) return { lines: [errLine(mode, 'usage: /approve <id>')] };
+    const dec = await client.post('/api/pending/decide', { id, decision: 'approved', by: 'operator' });
+    if (!dec.ok) return { lines: [errLine(mode, 'the decision was refused: ' + refusalText(dec))] };
+    const rec = (dec.data && dec.data.pending) || {};
+    if (rec.kind === 'approval' && rec.capability) {
+      const seam = !!(rec.context && typeof rec.context === 'object' && rec.context.tier);
+      const route = seam ? '/api/harness/pending/execute' : '/api/pending/execute';
+      const run = await client.post(route, { id }, { timeoutMs: 120000 });
+      if (!run.ok) return { lines: [okLine(mode, 'approved ' + id), errLine(mode, 'but ' + rec.capability + ' did not run: ' + refusalText(run))] };
+      const body = run.data || {};
+      const ran = body.ok === true || !!(body.result && body.result.ok === true);
+      return { lines: [okLine(mode, 'approved and executed ' + rec.capability + (ran ? '' : ' (reported not ok)'))] };
+    }
+    if (rec.kind === 'question') {
+      const answer = extra || 'answered';
+      const ans = await client.post('/api/pending/decide', { id, decision: 'answered', by: 'operator', answer });
+      if (!ans.ok) return { lines: [errLine(mode, 'answer refused: ' + refusalText(ans))] };
+      return { lines: [okLine(mode, 'answered ' + id + ': ' + answer)] };
+    }
+    return { lines: [okLine(mode, 'recorded approved on ' + id + ' (' + (rec.kind || 'record') + ')')] };
+  },
+
+  async deny({ args, client, mode }) {
+    const [id, ...rest] = String(args || '').trim().split(/\s+/);
+    if (!id) return { lines: [errLine(mode, 'usage: /deny <id> [reason]')] };
+    const r = await client.post('/api/pending/decide', { id, decision: 'denied', by: 'operator', reason: rest.join(' ') || null });
+    if (!r.ok) return { lines: [errLine(mode, 'the decision was refused: ' + refusalText(r))] };
+    return { lines: [okLine(mode, 'denied ' + id)] };
+  },
+
+  async tasks({ client, mode, width }) {
+    const r = await client.get('/api/subagents');
+    if (!r.ok) return { lines: [errLine(mode, 'subagents could not be read: ' + refusalText(r))] };
+    const tasks = (r.data && Array.isArray(r.data.tasks)) ? r.data.tasks : [];
+    if (!tasks.length) return { lines: [noteLine(mode, 'no subagent tasks are on record.')] };
+    const rows = tasks.slice(-15).map((t) => [String(t.id || '').slice(0, 18), String(t.role || ''), String(t.status || ''), String(t.objective || '').slice(0, 44)]);
+    return { lines: [...box(mode, { title: 'SUBAGENT TASKS', lines: table(mode, { headers: ['id', 'role', 'status', 'objective'], rows }), width, frame: 'blue', accent: 'purple' }), '', noteLine(mode, 'concurrency ' + (r.data.concurrency ?? '—') + ' · recovered ' + (r.data.recovered ?? '—'))] };
+  },
+
+  async task({ args, client, mode }) {
+    const m = /^(explore|worker|verifier)\s+([\s\S]+)$/.exec(String(args || '').trim());
+    if (!m) return { lines: [errLine(mode, 'usage: /task <explore|worker|verifier> <objective>')] };
+    const [, role, objective] = m;
+    const r = await client.post('/api/subagents/spawn', { role, objective, acceptance_criteria: ['reports a result for: ' + objective.slice(0, 120)] });
+    if (!r.ok) return { lines: [errLine(mode, 'spawn refused: ' + refusalText(r))] };
+    const t = (r.data && (r.data.task || r.data)) || {};
+    return { lines: [okLine(mode, 'spawned ' + role + ' ' + (t.id || '')) + paint(mode, 'mute', '  status ' + (t.status || '—'))] };
+  },
+
+  async goals({ client, mode, width }) {
+    const r = await client.get('/api/goals');
+    if (!r.ok) return { lines: [errLine(mode, 'goals could not be read: ' + refusalText(r))] };
+    const goals = (r.data && Array.isArray(r.data.goals)) ? r.data.goals : [];
+    if (!goals.length) return { lines: [noteLine(mode, 'no goals are on record.')] };
+    const rows = goals.slice(-12).map((g) => [String(g.id || '').slice(0, 16), String(g.status || g.state || '—'), String(g.title || g.objective || '').slice(0, 56)]);
+    return { lines: [...box(mode, { title: 'GOALS (' + (r.data.count ?? goals.length) + ')', lines: table(mode, { headers: ['id', 'state', 'title'], rows }), width, frame: 'blue', accent: 'purple' })] };
+  },
+
+  async history({ args, client, mode, width }) {
+    const n = Math.max(1, Math.min(30, Number(args) || 6));
+    const r = await client.get('/api/chat/history?limit=' + n);
+    if (!r.ok) return { lines: [errLine(mode, 'history could not be read: ' + refusalText(r))] };
+    const turns = (r.data && Array.isArray(r.data.turns)) ? r.data.turns : [];
+    if (!turns.length) return { lines: [noteLine(mode, 'no turn has been recorded yet.')] };
+    const lines = [];
+    for (const t of turns) {
+      lines.push(paint(mode, 'pink', '  operator  ') + paint(mode, 'ink', String(t.operator || '').slice(0, width - 14)));
+      for (const l of wrap(String(t.reply || '(no reply)'), width - 8)) lines.push(paint(mode, 'mute', '  cipher    ') + l);
+      if (t.mark && t.mark.summary) lines.push(paint(mode, 'dim', '            ' + t.mark.summary));
+      lines.push('');
+    }
+    return { lines };
+  },
+
+  async memory({ args, client, mode, width }) {
+    const q = String(args || '').trim();
+    const r = await client.get('/api/memory' + (q ? '?q=' + encodeURIComponent(q) : ''));
+    if (!r.ok) return { lines: [errLine(mode, 'memory could not be read: ' + refusalText(r))] };
+    const recs = (r.data && Array.isArray(r.data.records)) ? r.data.records : [];
+    if (!recs.length) return { lines: [noteLine(mode, q ? 'no memory matches "' + q + '".' : 'no memory records.')] };
+    const rows = recs.slice(0, 12).map((x) => [String(x.namespace || '—'), String(x.type || '—'), String(x.content || '').replace(/\s+/g, ' ').slice(0, Math.max(24, width - 44))]);
+    return { lines: [...box(mode, { title: 'MEMORY' + (q ? ' · ' + q : '') + ' (' + (r.data.count ?? recs.length) + ' of ' + (r.data.count ?? recs.length) + ')', lines: table(mode, { headers: ['namespace', 'type', 'content'], rows }), width, frame: 'blue', accent: 'purple' })] };
+  },
+
+  async evidence({ args, client, mode, width }) {
+    const n = Math.max(1, Math.min(30, Number(args) || 10));
+    const r = await client.get('/api/evidence');
+    if (!r.ok) return { lines: [errLine(mode, 'evidence could not be read: ' + refusalText(r))] };
+    const recs = (r.data && Array.isArray(r.data.receipts)) ? r.data.receipts : [];
+    if (!recs.length) return { lines: [noteLine(mode, 'no receipts are on record.')] };
+    // /api/evidence returns its receipts newest-first; the newest n are the head.
+    const rows = recs.slice(0, n).map((x) => [String(x.at || '').slice(0, 19).replace('T', ' '), String(x.verdict || '—'), String(x.capability || x.mission || '—'), String(x.receipt_id || x.id || '').slice(0, 12)]);
+    return { lines: [...box(mode, { title: 'RECEIPTS (latest ' + rows.length + ')', lines: table(mode, { headers: ['at', 'verdict', 'capability', 'receipt'], rows }), width, frame: 'blue', accent: 'purple' })] };
+  },
+
+  async plugins({ client, mode, width }) {
+    const r = await client.get('/api/plugins');
+    if (!r.ok) return { lines: [errLine(mode, 'plugins could not be read: ' + refusalText(r))] };
+    const list = (r.data && Array.isArray(r.data.plugins)) ? r.data.plugins : [];
+    if (!list.length) return { lines: [noteLine(mode, 'no plugins are installed.')] };
+    const rows = list.map((p) => [String(p.id || ''), String(p.status || (p.enabled ? 'enabled' : 'off')), p.trusted ? 'trusted' : 'untrusted', String(p.capabilities || '')]);
+    return { lines: [...box(mode, { title: 'PLUGINS', lines: table(mode, { headers: ['id', 'status', 'trust', 'capabilities'], rows }), width, frame: 'blue', accent: 'purple' })] };
+  },
+
+  async compact({ client, mode }) {
+    const r = await client.post('/api/session/compact', { requestedBy: 'operator' }, { timeoutMs: 60000 });
+    if (!r.ok) return { lines: [errLine(mode, 'compact refused: ' + refusalText(r))] };
+    const res = (r.data && r.data.result) || {};
+    if (res.ok === false) return { lines: [errLine(mode, 'compact refused: ' + (res.reason || 'unknown'))] };
+    return { lines: [okLine(mode, 'compacted · archived ' + (res.archived ?? 0) + ' items · checkpoint ' + (res.checkpoint && res.checkpoint.id ? res.checkpoint.id : '—'))] };
+  },
+
+  async fork({ client, mode }) {
+    const r = await client.post('/api/session/fork', {}, { timeoutMs: 60000 });
+    if (!r.ok) return { lines: [errLine(mode, 'fork refused: ' + refusalText(r))] };
+    const res = (r.data && r.data.result) || {};
+    return { lines: [okLine(mode, 'forked into ' + ((res.child && res.child.id) || '—') + ' (' + ((res.child && res.child.items && res.child.items.length) || 0) + ' items) · parent unchanged: ' + String(res.parent_unchanged === true))] };
+  },
+
+  async side({ args, client, mode }) {
+    const text = String(args || '').trim();
+    if (!text) return { lines: [errLine(mode, 'usage: /side <text>')] };
+    const r = await client.post('/api/session/side-chat', { text }, { timeoutMs: 60000 });
+    if (!r.ok) return { lines: [errLine(mode, 'side chat refused: ' + refusalText(r))] };
+    const res = (r.data && r.data.result) || {};
+    return { lines: [okLine(mode, 'side chat ' + ((res.side && res.side.id) || '—') + ' opened · main unchanged: ' + String(res.main_unchanged === true))] };
+  },
+
+  async steer({ args, client, mode }) { return sendDelivery(args, 'steer', client, mode); },
+  async queue({ args, client, mode }) { return sendDelivery(args, 'queued', client, mode); },
+};
+
+// A message during a live turn must say whether it STEERS that turn or is
+// QUEUED for after it: the daemon refuses an unlabelled one (409). The CLI
+// never chooses for the operator; /steer and /queue are the two explicit words.
+async function sendDelivery(args, delivery, client, mode) {
+  const text = String(args || '').trim();
+  if (!text) return { lines: [errLine(mode, 'usage: /' + (delivery === 'steer' ? 'steer' : 'queue') + ' <text>')] };
+  const r = await client.post('/api/chat', { message: text, delivery });
+  if (!r.ok) return { lines: [errLine(mode, 'delivery refused: ' + refusalText(r))] };
+  const d = r.data || {};
+  if (r.status === 202) return { lines: [okLine(mode, String(d.detail || ('the message is ' + delivery + '.')))] };
+  // No turn was live: the message started an ordinary turn and ran to completion.
+  const reply = String(d.reply || '');
+  const lines = [noteLine(mode, 'no turn was live — the message ran as a normal turn.'), ''];
+  for (const l of wrap(reply || '(empty reply)', 84)) lines.push(paint(mode, 'ink', '  ' + l));
+  if (d.mark && d.mark.summary) lines.push('', paint(mode, 'dim', '  ' + d.mark.summary));
+  return { lines };
+}
+
+export { handlers as commandHandlers };

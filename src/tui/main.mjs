@@ -1,0 +1,448 @@
+#!/usr/bin/env node
+// THE CIPHER TERMINAL - entry point.
+//
+//   cipher-tui                 interactive: banner, box prompt, slash commands
+//   cipher-tui /status         run one slash command and exit
+//   cipher-tui -p "message"    one-shot: send a message, print the reply, exit
+//   cipher-tui --help          usage
+//
+// DESIGN NOTES
+// ------------
+// * The look is ours: a neon blue/purple/pink CIPHER wordmark, box-drawn
+//   frames and a two-line prompt shaped by the Parrot OS prompt recipe and
+//   recoloured to the Cipher desktop palette (theme.mjs).
+// * The client is THIN. A message goes to POST /api/chat; the reply printed is
+//   the daemon's own reply and its mark (model, tok/s, tokens, ttft) when the
+//   turn recorded one. When nothing was measured the footer says NOT MEASURED.
+// * A turn can take minutes on a local model. While it runs, the prompt line
+//   shows the live phase/tokens the daemon publishes on /api/events.
+// * Non-interactive invocations are first-class so another agent (e.g. a
+//   coding harness running in the same terminal) can call Cipher's models:
+//     cipher-tui -p "task"        -> plain reply on stdout, exit 0/1
+//     cipher-tui -p "task" --json -> full turn JSON on stdout
+//     cipher-tui --check          -> reachability + engine reading, exit 0/1
+
+import fs from 'node:fs';
+import path from 'node:path';
+import readline from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import { CIPHER_HOME } from '../config.mjs';
+import { detectColor, paint, strong, BANNER_WIDTH } from './theme.mjs';
+import { box, hero, promptLines, wrap, kvLines, visibleLength, DEFAULT_WIDTH } from './render.mjs';
+import { parseInput, suggest, runCommand, helpLines, COMMANDS } from './commands.mjs';
+import { createClient, openEvents, TURN_TIMEOUT_MS } from './client.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const VERSION = readVersion();
+
+function readVersion() {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(HERE, '..', '..', 'package.json'), 'utf8'));
+    return String(pkg.version || '0.0.0');
+  } catch { return '0.0.0'; }
+}
+
+// ---- arguments ---------------------------------------------------------------
+
+export function parseArgs(argv) {
+  const out = { _: [], help: false, version: false, json: false, banner: false, check: false, noBanner: false, print: null, color: null, cmd: null };
+  const args = Array.from(argv || []);
+  for (let i = 0; i < args.length; i++) {
+    const a = String(args[i]);
+    if (a === '--help' || a === '-h') out.help = true;
+    else if (a === '--version' || a === '-V') out.version = true;
+    else if (a === '--json') out.json = true;
+    else if (a === '--banner') out.banner = true;
+    else if (a === '--check') out.check = true;
+    else if (a === '--no-banner') out.noBanner = true;
+    else if (a === '--no-color') out.color = 'none';
+    else if (a.startsWith('--color=')) out.color = a.slice(8);
+    else if (a === '--print' || a === '-p') { out.print = i + 1 < args.length ? String(args[++i]) : ''; }
+    else if (a === '--cmd') { out.cmd = i + 1 < args.length ? String(args[++i]) : ''; }
+    else if (a === '--') { out._.push(...args.slice(i + 1)); break; }
+    else out._.push(a);
+  }
+  return out;
+}
+
+function usage(mode) {
+  const lines = [
+    paint(mode, 'pink', strong(mode, 'CIPHER terminal client')) + paint(mode, 'mute', '  v' + VERSION),
+    '',
+    paint(mode, 'blue', '  cipher-tui') + paint(mode, 'ink', '                    interactive terminal'),
+    paint(mode, 'blue', '  cipher-tui /status') + paint(mode, 'ink', '          run one slash command and exit'),
+    paint(mode, 'blue', '  cipher-tui -p "message"') + paint(mode, 'ink', '     one-shot: print the reply and exit'),
+    paint(mode, 'blue', '  cipher-tui -p "message" --json') + paint(mode, 'ink', '  the full turn object, for scripts'),
+    paint(mode, 'blue', '  cipher-tui --check') + paint(mode, 'ink', '           reachability and engine reading, exit 0/1'),
+    paint(mode, 'blue', '  cipher-tui --banner') + paint(mode, 'ink', '          print the wordmark and exit'),
+    '',
+    paint(mode, 'mute', '  options  --no-color | --color=truecolor|256|none | --no-banner | --json'),
+    '',
+    paint(mode, 'pink', strong(mode, '  COMMANDS')),
+  ];
+  for (const c of COMMANDS) lines.push(paint(mode, 'blue', ('  /' + c.name + (c.args ? ' ' + c.args : '')).padEnd(34)) + paint(mode, 'ink', c.summary));
+  lines.push('');
+  lines.push(paint(mode, 'mute', '  The daemon is reached on loopback with the operator token from CipherHome.'));
+  return lines.join('\n');
+}
+
+// ---- shared state -------------------------------------------------------------
+
+export function createContext({ client, mode, width, stream = process.stdout }) {
+  const ctx = {
+    client, mode, width: width || DEFAULT_WIDTH, stream,
+    engine: { status: 'UNKNOWN', tier: '', model: '', ctx: '', ready: false },
+  };
+  return ctx;
+}
+
+function widthOf(stream) { return Math.max(40, Math.min(160, (stream && stream.columns) || DEFAULT_WIDTH)); }
+
+// Refresh the status the prompt line shows: daemon reachable, engine READY,
+// live tier and model. Never throws; an unreachable daemon is a state.
+export async function refreshContext(ctx) {
+  const { client } = ctx;
+  try {
+    const [en, mo] = await Promise.all([client.get('/api/engine', { timeoutMs: 8000 }), client.get('/api/models', { timeoutMs: 8000 })]);
+    if (!en.ok || !en.data) {
+      ctx.engine = { status: 'OFFLINE', tier: ctx.engine.tier || '', model: ctx.engine.model || '', ctx: ctx.engine.ctx || '', ready: false, reason: en.error || ('HTTP ' + en.status) };
+      return ctx.engine;
+    }
+    const e = en.data;
+    const eng = (e.system && e.system.engine) || {};
+    const cfg = (e.system && e.system.config) || {};
+    let tier = '';
+    let model = '';
+    if (mo.ok && mo.data) {
+      tier = String(mo.data.live_tier || mo.data.active_tier || '');
+      const label = (mo.data.tiers || []).find((t) => t.id === mo.data.active_tier) || (mo.data.tiers || []).find((t) => t.id === mo.data.live_tier);
+      model = String(mo.data.active_label || (label && label.label) || eng.model || '');
+      ctx.tiers = (mo.data.tiers || []).filter((t) => t.ready).map((t) => t.id);
+    }
+    ctx.engine = {
+      status: e.ready ? 'READY' : (e.reachable === false ? 'OFFLINE' : 'NOT READY'),
+      ready: e.ready === true,
+      tier: tier || model,
+      tierId: tier,
+      model: model || eng.model || '',
+      ctx: String(cfg.ctx_len ?? ''),
+      lifecycle: eng.lifecycle || '',
+      arch: eng.arch_family || '',
+      reason: e.reason || null,
+    };
+  } catch (error) {
+    ctx.engine = { ...ctx.engine, status: 'OFFLINE', ready: false, reason: String(error && error.message ? error.message : error) };
+  }
+  return ctx.engine;
+}
+
+// ---- one turn -----------------------------------------------------------------
+
+function statusLine(mode, phase) {
+  const bits = [];
+  if (phase.phase) bits.push(phase.phase);
+  if (phase.tokens != null) bits.push(String(phase.tokens) + ' tok');
+  if (phase.tps != null) bits.push(Number(phase.tps).toFixed(1) + ' tok/s');
+  if (phase.ttft_ms != null) bits.push('ttft ' + (Number(phase.ttft_ms) / 1000).toFixed(1) + 's');
+  const elapsed = ((Date.now() - phase.startedAt) / 1000).toFixed(1) + 's';
+  return '  ' + paint(mode, 'pink', '◈ cipher is working') + paint(mode, 'mute', '  ' + elapsed + (bits.length ? '  ·  ' + bits.join(' · ') : ''));
+}
+
+// Send one message through POST /api/chat and return the parsed body.
+// While the request is in flight, the daemon's event lane drives a one-line
+// status on the stream (TTY only). The printed reply is ALWAYS the body's own.
+export async function sendTurn(ctx, text, { onStatus = null } = {}) {
+  const { client, mode, stream } = ctx;
+  const phase = { phase: null, tokens: null, tps: null, ttft_ms: null, startedAt: Date.now() };
+  let events = null;
+  let ticker = null;
+  const tty = !!(stream && stream.isTTY);
+  const paintStatus = () => { if (tty && typeof stream.write === 'function') stream.write('\r\x1b[2K' + statusLine(mode, phase)); };
+  if (tty) {
+    events = openEvents(client, (frame) => {
+      if (frame && frame.type === 'turn') {
+        if (frame.state === 'open') {
+          if (frame.phase !== undefined) phase.phase = frame.phase;
+          if (frame.tokens != null) phase.tokens = frame.tokens;
+          if (frame.tps != null) phase.tps = frame.tps;
+          if (frame.ttft_ms != null) phase.ttft_ms = frame.ttft_ms;
+        } else if (frame.state === 'closed') { phase.phase = 'closed'; }
+      }
+      if (frame && frame.type === 'model.delta' && typeof frame.text === 'string') { phase.phase = 'decode'; if (phase.tokens == null) phase.tokens = 0; }
+      paintStatus();
+    });
+    paintStatus();
+    ticker = setInterval(paintStatus, 1000);
+    if (ticker.unref) ticker.unref();
+  }
+  const res = await client.post('/api/chat', { message: text }, { timeoutMs: TURN_TIMEOUT_MS });
+  if (ticker) clearInterval(ticker);
+  if (events) events.close();
+  if (tty && typeof stream.write === 'function') stream.write('\r\x1b[2K');
+  if (typeof onStatus === 'function') onStatus(null);
+  return res;
+}
+
+// The rendered reply panel for a turn body.
+export function renderTurn(mode, body, width = DEFAULT_WIDTH) {
+  const lines = [];
+  if (!body || typeof body !== 'object') return [paint(mode, 'bad', '  ✗ the daemon returned no readable reply body.')];
+  const reply = String(body.reply ?? body.text ?? '');
+  const mark = body.mark && typeof body.mark === 'object' ? body.mark : null;
+  const state = body.state || 'idle';
+  const tone = body.failure ? 'bad' : (state === 'concerned' ? 'warn' : 'blue');
+  const title = 'CIPHER' + (mark && mark.model ? ' · ' + String(mark.model).replace(/\.gguf$/i, '') : '');
+  const inner = width - 4;
+  const wrapped = wrap(reply || '(the turn completed with no text)', inner);
+  const panel = [...wrapped];
+  if (body.failure) {
+    panel.push('');
+    const f = body.failure;
+    panel.push(paint(mode, 'bad', 'failure: ' + String(f.kind || f.code || 'FAILED') + (f.headline ? ' — ' + f.headline : '')));
+  }
+  lines.push(...box(mode, { title, lines: panel, width, frame: tone, accent: tone === 'bad' ? 'bad' : 'pink' }));
+  // The footer is the turn's own reading. Nothing is invented for a missing field.
+  const foot = [];
+  if (mark && mark.summary) foot.push(mark.summary);
+  else foot.push('engine timings NOT MEASURED');
+  const ev = body.evidence && typeof body.evidence === 'object' ? body.evidence : null;
+  if (ev) {
+    if (ev.matches_serving_model === true) foot.push('serving evidence MATCHES');
+    else foot.push('serving evidence ' + String(ev.status || 'UNREAD') + (ev.reason ? ' · ' + String(ev.reason) : ''));
+  }
+  if (state && state !== 'idle') foot.push('state ' + state);
+  lines.push('  ' + paint(mode, 'mute', foot.join('  ·  ')));
+  if (body.delivery && (body.delivery.queued_delivered || (body.delivery.queued_turns || []).length)) {
+    for (const qt of (body.delivery.queued_turns || [])) lines.push('  ' + paint(mode, 'purple', 'queued → ') + paint(mode, 'ink', String(qt.reply || qt.state || '').slice(0, width - 14)));
+  }
+  return lines;
+}
+
+// ---- interactive terminal -------------------------------------------------------
+
+const HISTORY_FILE = () => path.join(CIPHER_HOME, 'state', 'tui-history.txt');
+
+function loadHistory(rl) {
+  try {
+    const raw = fs.readFileSync(HISTORY_FILE(), 'utf8');
+    const lines = raw.split(/\r?\n/).filter(Boolean).slice(-300);
+    rl.history = lines.reverse();
+  } catch { /* first run */ }
+}
+
+function saveHistory(rl) {
+  try {
+    fs.mkdirSync(path.dirname(HISTORY_FILE()), { recursive: true });
+    fs.writeFileSync(HISTORY_FILE(), rl.history.slice(0, 300).reverse().join('\n') + '\n', 'utf8');
+  } catch { /* history is a convenience */ }
+}
+
+function write(stream, text, end = '\n') {
+  if (!stream || typeof stream.write !== 'function') return;
+  stream.write(text + end);
+}
+
+export async function interactive({ client, mode: startMode, ctx }) {
+  const stream = process.stdout;
+  let mode = startMode;
+  let width = widthOf(stream);
+  let running = true;
+  let busy = false;
+
+  const redraw = () => { width = widthOf(stream); ctx.width = width; ctx.mode = mode; };
+  const onResize = () => { redraw(); if (!busy) rl.prompt(true); };
+  if (stream.on) stream.on('resize', onResize);
+
+  const rl = readline.createInterface({ input: process.stdin, output: stream, terminal: !!process.stdin.isTTY, historySize: 300, removeHistoryDuplicates: true });
+  loadHistory(rl);
+
+  // Tab completion: command names after a leading '/', tier ids after /model.
+  rl.completer = (line) => {
+    const text = String(line || '');
+    if (text.startsWith('/')) {
+      const parts = text.split(/\s+/);
+      if (parts.length > 1 && parts[0] === '/model') {
+        const pool = ctx.tiers || [];
+        const hits = pool.filter((t) => t.startsWith(parts[1] || ''));
+        return [hits.length ? hits : pool, parts[1] || ''];
+      }
+      const hits = suggest(text.slice(1));
+      return [hits, text];
+    }
+    return [[], text];
+  };
+
+  const setPrompt = () => {
+    const e = ctx.engine || {};
+    const [top, bottom] = promptLines(mode, {
+      cwd: process.cwd(), user: 'operator', host: 'cipher',
+      tier: e.tier || '', engine: e.status || 'UNKNOWN', width: widthOf(stream),
+    });
+    rl.setPrompt('\n' + top + '\n' + bottom);
+  };
+
+  const boot = async () => {
+    write(stream, '');
+    if (!process.env.CIPHER_TUI_NO_BANNER) {
+      for (const l of hero(mode, { width, version: VERSION })) write(stream, l);
+      write(stream, '');
+    }
+    await refreshContext(ctx);
+    const e = ctx.engine;
+    const lines = [
+      (e.status === 'READY' ? paint(mode, 'ok', '  ● daemon online') : paint(mode, 'bad', '  ● daemon ' + (e.status || 'offline'))),
+      (e.status === 'READY'
+        ? paint(mode, 'mute', '    serving ') + paint(mode, 'pink', e.model || '—') + paint(mode, 'mute', (e.arch ? ' · ' + e.arch : '') + (e.ctx ? ' · ctx ' + e.ctx : '') + (e.lifecycle ? ' · ' + e.lifecycle : ''))
+        : paint(mode, 'mute', '    ' + (e.reason === 'UNREACHABLE' ? 'start it with scripts\\cipher-service.cmd, or check the port.' : String(e.reason || 'no reading')))),
+      paint(mode, 'mute', '    ') + paint(mode, 'blue', '/help') + paint(mode, 'mute', ' lists commands  ·  ') + paint(mode, 'blue', 'Tab') + paint(mode, 'mute', ' completes  ·  ') + paint(mode, 'blue', '/exit') + paint(mode, 'mute', ' leaves'),
+    ];
+    write(stream, lines.join('\n'));
+    write(stream, '');
+  };
+
+  const handle = async (line) => {
+    const parsed = parseInput(line);
+    if (parsed.type === 'empty') return;
+    if (parsed.type === 'command') {
+      const name = parsed.name;
+      if (name === 'exit') { running = false; rl.close(); return; }
+      if (name === 'clear') { if (stream.isTTY) write(stream, '\x1b[2J\x1b[3J\x1b[H', ''); return; }
+      if (name === 'banner') { redraw(); for (const l of hero(mode, { width, version: VERSION })) write(stream, l); return; }
+      if (name === 'theme') {
+        const want = String(parsed.args || '').trim();
+        if (['truecolor', '256', 'none'].includes(want)) { mode = want; ctx.mode = mode; write(stream, paint(mode, 'ok', '  ✓ colour mode ' + mode)); }
+        else write(stream, paint(mode, 'mute', '  colour mode ' + mode + '  ·  usage: /theme truecolor|256|none'));
+        return;
+      }
+      if (!parsed.known) { write(stream, paint(mode, 'bad', '  ✗ unknown command /' + parsed.name + ' — type /help')); return; }
+      const out = await runCommand(parsed, { client, mode, ctx, width });
+      for (const l of out.lines) write(stream, l);
+      return;
+    }
+    // A plain message goes to the running model.
+    const res = await sendTurn(ctx, parsed.text);
+    if (!res.ok) {
+      const d = res.data && typeof res.data === 'object' ? res.data : {};
+      write(stream, paint(mode, 'bad', '  ✗ the turn was refused: ' + (res.error || ('HTTP ' + res.status)) + (d.detail ? ' — ' + d.detail : '')));
+      if (res.error === 'DELIVERY_MODE_REQUIRED_WHILE_A_TURN_IS_LIVE' || d.error === 'DELIVERY_MODE_REQUIRED_WHILE_A_TURN_IS_LIVE') write(stream, paint(mode, 'mute', '    a turn is live: use /steer <text> or /queue <text>.'));
+      return;
+    }
+    write(stream, '');
+    for (const l of renderTurn(mode, res.data, width)) write(stream, l);
+    write(stream, '');
+    write(stream, paint(mode, 'mute', '  ── ' + '─'.repeat(Math.max(10, Math.min(60, width - 12))) + ' ──'));
+    // The turn just ended; the engine reading may have changed only if a tool did. Refresh cheaply.
+  };
+
+  redraw();
+  await boot();
+  setPrompt();
+
+  return new Promise((resolve) => {
+    if (process.stdin.isTTY) rl.prompt();
+    rl.on('line', async (line) => {
+      if (busy) { write(stream, paint(mode, 'warn', '  still working on the previous line — wait for it to finish.')); rl.prompt(); return; }
+      busy = true;
+      try { await handle(line); } catch (error) { write(stream, paint(mode, 'bad', '  ✗ ' + String(error && error.message ? error.message : error))); }
+      busy = false;
+      if (running) { setPrompt(); rl.prompt(); }
+    });
+    rl.on('SIGINT', () => {
+      if (busy) {
+        write(stream, '');
+        write(stream, paint(mode, 'warn', '  the daemon keeps working on the turn even if you leave; its reply will be in /history.'));
+      }
+      write(stream, '');
+      running = false;
+      rl.close();
+    });
+    rl.on('close', () => {
+      saveHistory(rl);
+      if (stream.off) stream.off('resize', onResize);
+      write(stream, paint(mode, 'mute', '  cipher terminal closed. the daemon keeps running.'));
+      resolve(0);
+    });
+  });
+}
+
+// ---- entry ---------------------------------------------------------------------
+
+async function main(argv = process.argv.slice(2)) {
+  const args = parseArgs(argv);
+  const colorMode = detectColor({ stream: process.stdout, env: process.env, force: args.color });
+  const mode = colorMode === 'truecolor' && !process.stdout.isTTY && !args.color ? 'truecolor' : colorMode;
+  const width = widthOf(process.stdout);
+
+  if (args.version) { write(process.stdout, 'cipher-tui ' + VERSION); return 0; }
+  if (args.help) { write(process.stdout, usage(mode)); return 0; }
+  if (args.banner) {
+    for (const l of hero(mode, { width: Math.max(width, BANNER_WIDTH + 8), version: VERSION })) write(process.stdout, l);
+    return 0;
+  }
+
+  // The operator token is opaque: the client reads it from CipherHome and only
+  // ever puts it in a header. A missing token is a state, not a crash.
+  let client = null;
+  try { client = createClient(); } catch { client = null; }
+  if (!client || !client.token) client = { ...(client || { baseUrl: '', timeoutMs: 30000 }), token: null, get: async () => ({ ok: false, status: 0, data: null, error: 'NO_TOKEN' }), post: async () => ({ ok: false, status: 0, data: null, error: 'NO_TOKEN' }) };
+  const ctx = createContext({ client, mode, width, stream: process.stdout });
+
+  if (args.check) {
+    await refreshContext(ctx);
+    const e = ctx.engine;
+    write(process.stdout, paint(mode, 'blue', 'daemon ') + paint(mode, e.status === 'READY' ? 'ok' : 'warn', e.status || 'UNKNOWN') + paint(mode, 'mute', '  ·  ') + (e.model ? paint(mode, 'pink', e.model) : paint(mode, 'bad', 'no model')) + paint(mode, 'mute', (e.arch ? ' · ' + e.arch : '') + (e.ctx ? ' · ctx ' + e.ctx : '')));
+    return e.ready ? 0 : 1;
+  }
+
+  // one-shot: /command or a message
+  const oneShot = args.cmd || (args.print !== null ? args.print : (args._.length ? args._.join(' ') : null));
+  if (oneShot !== null && oneShot !== undefined && String(oneShot).length) {
+    const text = String(oneShot).trim();
+    if (text.startsWith('/')) {
+      const parsed = parseInput(text);
+      if (parsed.type === 'command' && !parsed.known) { write(process.stderr, 'unknown command /' + parsed.name); return 2; }
+      const out = await runCommand(parsed, { client, mode, ctx, width });
+      for (const l of out.lines) write(process.stdout, l);
+      return 0;
+    }
+    const res = await sendTurn(ctx, text, { onStatus: null });
+    if (!res.ok) {
+      const d = res.data && typeof res.data === 'object' ? res.data : {};
+      const msg = String(res.error || ('HTTP ' + res.status)) + (d.detail ? ' — ' + d.detail : '');
+      if (args.json) write(process.stdout, JSON.stringify({ ok: false, status: res.status, error: msg, data: res.data }, null, 2));
+      else write(process.stderr, 'the turn was refused: ' + msg);
+      return 1;
+    }
+    if (args.json) { write(process.stdout, JSON.stringify(res.data, null, 2)); return 0; }
+    write(process.stdout, String((res.data && res.data.reply) || ''));
+    return 0;
+  }
+
+  // interactive
+  if (!process.stdin.isTTY) {
+    // Piped input with no -p: the whole pipe is one message.
+    const text = fs.readFileSync(0, 'utf8').trim();
+    if (!text) { write(process.stdout, usage(mode)); return 0; }
+    const parsed = parseInput(text);
+    if (parsed.type === 'command') {
+      const out = await runCommand(parsed, { client, mode, ctx, width });
+      for (const l of out.lines) write(process.stdout, l);
+      return 0;
+    }
+    const res = await sendTurn(ctx, text, { onStatus: null });
+    if (!res.ok) { write(process.stderr, 'the turn was refused: ' + String(res.error || res.status)); return 1; }
+    write(process.stdout, String((res.data && res.data.reply) || ''));
+    return 0;
+  }
+  return interactive({ client, mode, ctx });
+}
+
+const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (invokedDirectly) {
+  main().then((code) => { process.exitCode = code; }).catch((error) => {
+    process.stderr.write('cipher-tui failed: ' + String(error && error.message ? error.message : error) + '\n');
+    process.exitCode = 1;
+  });
+}
+
+export { main, usage };

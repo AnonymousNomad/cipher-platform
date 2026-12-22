@@ -76,7 +76,7 @@ Design rules enforced in code and tests:
 | The model is verified against its pinned SHA-256 before it is served | `src/models/artifact-identity.mjs`, `src/engine/certified-gate.mjs` |
 | Cloud credentials are read by name only; no value is logged or stored | `src/cloud/providers.mjs`, `src/cloud/transport.mjs` |
 | A route that cannot be read is named in the visible render | `src/ui/desktop/command-centre.js` and its contracts |
-| Nothing is claimed without evidence | `tests/` (1,692 tests) and `docs/` |
+| Nothing is claimed without evidence | `tests/` (1,718 tests) and `docs/` |
 
 ## Requirements
 
@@ -108,8 +108,32 @@ Useful commands:
 ```powershell
 node src/main.mjs --status    # one-shot status: identity, home, engine health
 node src/main.mjs --stop      # graceful shutdown (the daemon records its own shutdown)
+npm run tui                   # the Cipher terminal client (or: scripts\cipher.cmd)
 npm test                      # the full test suite
 ```
+
+### The Cipher terminal client
+
+`cipher` (or `npm run tui`) opens a terminal client for the running daemon: a neon blue/purple/pink
+CIPHER wordmark, a two-line box prompt, and slash commands that bind to the daemon's own routes.
+
+```
+cipher                      interactive terminal (banner, prompt, /commands)
+cipher /status              run one slash command and exit
+cipher -p "message"         one-shot: print the reply and exit (for scripts and other agents)
+cipher -p "message" --json  the full turn object (reply, mark, evidence) on stdout
+cipher --check              reachability + engine reading, exit 0/1
+```
+
+`/help` lists every command: `/status /engine /models /model /cloud /thinking /approvals /approve
+/deny /tasks /task /goals /history /memory /evidence /plugins /compact /fork /side /steer /queue`.
+A plain message goes to the live model through `POST /api/chat` and the reply is printed with the
+turn's own measured mark (tok/s, tokens, ttft) — `NOT MEASURED` when the turn recorded none. The
+client reads the operator token from CipherHome and only ever places it in an Authorization header;
+it never prints it. Colour is truecolor on a modern terminal, 256 otherwise, and none when piped or
+when `NO_COLOR` / `--no-color` is set. On Windows, `cipher.exe` in System32 is the NTFS EFS tool; in
+PowerShell the profile function (see `scripts\cipher.cmd`) makes `cipher` open the terminal, and
+`cipher.exe` still reaches EFS. Tests: `tests/terminal-client.test.mjs`.
 
 Configuration is environment-driven; nothing is required to boot:
 
@@ -184,11 +208,12 @@ src/
   workstation/  capability registry and workshop
   plugins/      plugin manager + builtin plugins
   ui/desktop/   the approved two-tab face (01 LOCAL / 02 CLOUD)
+  tui/          the Cipher terminal client (theme, render, slash commands, one-shot/REPL)
   ...           assessment, continuity, covert, delegation, discovery, doctrine, edition, games,
                 integrations, sandbox, voice, workshop
-scripts/        operators scripts (service launcher, probes, acceptance harnesses)
+scripts/        operators scripts (service launcher, probes, acceptance harnesses, cipher.cmd)
 desktop-app/    CipherDesktop: WinForms + WebView2 shell
-tests/          1,692 node:test tests (242 test files)
+tests/          1,718 node:test tests (243 test files)
 docs/           design, publication notes, add-a-model guide, screenshots
 artifacts/      small JSON evidence records from past measurement runs
 ```
@@ -199,13 +224,13 @@ artifacts/      small JSON evidence records from past measurement runs
 npm test
 ```
 
-At the time of this release the full suite is **1,692 tests, 1,692 passing, 0 failing, 0 skipped**
-(Node 26, Windows). The suite exercises the HTTP surface, the authority and approval ledger, the
-model roster and artifact identity, the context contract, cloud gating and redaction, the face
-contracts, and more. (The 1,692 count is after the 2026-12-22 change that gave the cloud transport
-a native HTTP(S) default path and two loopback deadline tests.)
+At the time of this release the full suite is **1,718 tests, 1,718 passing, 0 failing, 0 skipped**
+(Node 26, Windows; 243 test files). The suite exercises the HTTP surface, the authority and approval
+ledger, the model roster and artifact identity, the context contract, cloud gating and redaction,
+the face contracts, the terminal client, and more. (1,692 after the cloud transport change, +26
+from `tests/terminal-client.test.mjs`.)
 
-Honest caveat for other machines: 60 of the 242 test files contain a path literal from the original
+Honest caveat for other machines: 60 of the 243 test files contain a path literal from the original
 operator machine (for example `E:\pc-manager` or `E:\CipherHome`) in executable code, and some
 require the Covert Engine or a configured model to be present. On this machine they pass as shipped;
 on another machine those paths need parameterising.
@@ -215,11 +240,11 @@ issues an operator token and lists the roster without any prior state.
 
 ## Status (what is built, what is not yet)
 
-Shipped and verified in the live system: the daemon and face, composer model menu (swap, on-disk
-list, cloud pick), cloud adapter with three provider slots, approval ledger and authority classes,
-computer use end to end, subagents (explore/worker/verifier), context compaction (loss-aware,
-archive tool outputs), local voice capability rails (whisper.cpp ASR, Piper TTS, sherpa KWS), and an
-Apache-2.0 test-green tree.
+Shipped and verified in the live system: the daemon and face, the Cipher terminal client (`cipher`),
+composer model menu (swap, on-disk list, cloud pick), cloud adapter with three provider slots,
+approval ledger and authority classes, computer use end to end, subagents (explore/worker/verifier),
+context compaction (loss-aware, archive tool outputs), local voice capability rails (whisper.cpp ASR,
+Piper TTS, sherpa KWS), and an Apache-2.0 test-green tree.
 
 Known gaps - planned, not hidden: a packaged installer for the desktop app; MCP server support;
 scheduled tasks / cron; image attachments and LaTeX in chat (Markdown text is rendered); semantic summarisation compaction;
