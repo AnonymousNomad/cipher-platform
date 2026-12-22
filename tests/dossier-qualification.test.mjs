@@ -56,7 +56,7 @@ test('a role stops being a hypothesis when a qualification is ingested', async (
   assert.ok(rolesAfter.includes(ROLE), 'the ingested role appears in the measured answer');
 });
 
-test('the adapter serves the dossier answer, not the static table, once a role is measured', async () => {
+test('an accepted role replaces only its exact hypothesis and preserves unmeasured fallbacks', async () => {
   const qualified = buildQualifiedStore({ binary: BINARY, dir: tmp(), role: ROLE, taskClass: ROLE });
 
   const served = await roleAssignments({
@@ -65,11 +65,56 @@ test('the adapter serves the dossier answer, not the static table, once a role i
   });
   assert.equal(served.source, 'dossier');
   assert.equal(served.served, true);
-  assert.ok(JSON.stringify(served.roles ?? []).includes(ROLE));
+  const measured = served.roles.find((row) => row.role === ROLE);
+  assert.equal(measured.state, 'ACCEPTED');
+  assert.equal(measured.status, 'ACCEPTED');
+  assert.equal(measured.verification, 'VERIFIED');
+  const fallbacks = served.roles.filter((row) => row.role !== ROLE);
+  assert.ok(fallbacks.length > 0, 'unrelated capabilities retain their static hypotheses');
+  for (const row of fallbacks) {
+    assert.equal(row.status, 'HYPOTHESIS_NOT_SCORED');
+  }
 
   const unmeasured = await roleAssignments({});
   assert.equal(unmeasured.source, 'static-hypothesis');
   for (const row of unmeasured.roles) {
     assert.equal(row.status, 'HYPOTHESIS_NOT_SCORED', 'with nothing measured, every row stays a hypothesis');
   }
+});
+
+test('a stale environment is never returned as a measured role', async () => {
+  const qualified = buildQualifiedStore({ binary: BINARY, dir: tmp(), role: ROLE, taskClass: ROLE });
+  const served = await roleAssignments({
+    binary: BINARY, store: qualified.store,
+    artifact: qualified.artifactProfileId, env: 'c'.repeat(64), taskClass: ROLE,
+  });
+  assert.equal(served.dossier.eligible_roles[0].state, 'STALE_ENVIRONMENT');
+  assert.equal(served.source, 'static-hypothesis');
+  assert.ok(served.roles.length > 0);
+  assert.ok(served.roles.every((row) => row.status === 'HYPOTHESIS_NOT_SCORED'));
+  assert.ok(!served.roles.some((row) => row.role === ROLE && row.state === 'ACCEPTED'));
+});
+
+test('a measured role requires explicit artifact and environment identity', async () => {
+  const qualified = buildQualifiedStore({ binary: BINARY, dir: tmp(), role: ROLE, taskClass: ROLE });
+  const served = await roleAssignments({
+    binary: BINARY, store: qualified.store, taskClass: ROLE,
+  });
+  assert.equal(served.source, 'static-hypothesis');
+  assert.ok(served.roles.every((row) => row.status === 'HYPOTHESIS_NOT_SCORED'));
+  assert.ok(!served.roles.some((row) => row.role === ROLE && row.state === 'ACCEPTED'));
+});
+
+test('non-accepted staging never changes the current serving revision', async () => {
+  const pending = buildQualifiedStore({ binary: BINARY, dir: tmp(), role: ROLE, taskClass: ROLE, accept: false });
+  assert.equal(pending.ingest.accepted, false);
+  assert.ok(pending.ingest.staged_revision_id);
+  const served = await roleAssignments({
+    binary: BINARY, store: pending.store,
+    artifact: pending.artifactProfileId, env: pending.envKey, taskClass: ROLE,
+  });
+  assert.notEqual(served.dossier.revision.dossier_revision_id, pending.ingest.staged_revision_id);
+  assert.equal(served.source, 'static-hypothesis');
+  assert.ok(!served.roles.some((row) => row.role === ROLE && row.state === 'ACCEPTED'));
+  assert.ok(served.roles.every((row) => row.status === 'HYPOTHESIS_NOT_SCORED'));
 });

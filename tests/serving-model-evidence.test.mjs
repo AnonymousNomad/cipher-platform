@@ -44,7 +44,7 @@ test('with no dossier configured the serving model is unmeasured, and says so', 
 
 test('the serving model IS the one the dossier describes', async () => {
   const q = buildQualifiedStore({ binary: BINARY, dir: tmp() });
-  const d = await describeServingModel({ binary: BINARY, store: q.store, observedModelSha256: ARTIFACT_SHA });
+  const d = await describeServingModel({ binary: BINARY, store: q.store, observedModelSha256: ARTIFACT_SHA, observedEnvKey: q.envKey });
   assert.equal(d.status, DOSSIER_STATUS.MEASURED);
   assert.equal(d.matches_serving_model, true);
   assert.equal(d.reason, null);
@@ -64,6 +64,33 @@ test('an unobserved serving digest is never read as a match', async () => {
   const d = await describeServingModel({ binary: BINARY, store: q.store, observedModelSha256: null });
   assert.equal(d.matches_serving_model, false);
   assert.equal(d.reason, 'SERVING_MODEL_DIGEST_NOT_OBSERVED');
+});
+
+test('the same artifact at a different environment does not match', async () => {
+  const q = buildQualifiedStore({ binary: BINARY, dir: tmp() });
+  const d = await describeServingModel({
+    binary: BINARY, store: q.store, observedModelSha256: ARTIFACT_SHA, observedEnvKey: 'c'.repeat(64),
+  });
+  assert.equal(d.status, DOSSIER_STATUS.MEASURED);
+  assert.equal(d.matches_serving_model, false);
+  assert.equal(d.reason, 'DOSSIER_DESCRIBES_A_DIFFERENT_ENVIRONMENT');
+});
+
+test('an unobserved environment cannot be inferred from the dossier', async () => {
+  const q = buildQualifiedStore({ binary: BINARY, dir: tmp() });
+  const d = await describeServingModel({ binary: BINARY, store: q.store, observedModelSha256: ARTIFACT_SHA });
+  assert.equal(d.matches_serving_model, false);
+  assert.equal(d.reason, 'SERVING_MODEL_ENVIRONMENT_NOT_OBSERVED');
+});
+
+test('serving-cache entries cannot cross an environment boundary', async () => {
+  const q = buildQualifiedStore({ binary: BINARY, dir: tmp() });
+  const options = { binary: BINARY, store: q.store, observedModelSha256: ARTIFACT_SHA };
+  const first = await describeServingModel({ ...options, observedEnvKey: q.envKey, now: 1000 });
+  const second = await describeServingModel({ ...options, observedEnvKey: 'c'.repeat(64), now: 2000 });
+  assert.equal(first.matches_serving_model, true);
+  assert.equal(second.matches_serving_model, false);
+  assert.equal(second.reason, 'DOSSIER_DESCRIBES_A_DIFFERENT_ENVIRONMENT');
 });
 
 test('a tampered dossier refuses to vouch for anything', async () => {

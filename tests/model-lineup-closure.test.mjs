@@ -1,0 +1,106 @@
+// MODEL LINEUP CLOSURE - every downloaded local model is on record and every
+// roster tier tells the truth about its artifact.
+//
+// MEASURED 2026-12-19: two of the five roster tiers pointed at files that are
+// not on disk (cipher-deep -> gemma4-v2-Q3_K_M.gguf, cipher-forge ->
+// Qwen_Qwen3.5-4B-Q4_K_M.gguf), and the big downloaded models (Gemma-4-26B-A4B,
+// Qwen4-35B-A3B, LFM2.5-2.6B-Uncensored Q8) were not on the registry at all.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-lineup-closure-'));
+process.env.CIPHER_HOME = home;
+const { CONSIDERED, rosterView } = await import(pathToFileURL('E:/pc-manager/src/models/roster.mjs').href);
+const { registryEntry, registryView } = await import(pathToFileURL('E:/pc-manager/src/models/registry.mjs').href);
+
+test('every roster tier is either on disk at its pinned size or honestly NOT READY — and the roster is the TWO live models', () => {
+  // ROSTER CUT 2026-12-21 (D191, owner): the three MODEL_FILE_MISSING tiers
+  // (gemma4-12b-hauhaucs, cipher-forge, cipher-forge-distill) were removed
+  // from the roster - their artifacts were deleted by D178, so they were dead
+  // rows with vibe-coded names. They stay in the registry/considered record.
+  const tiers = rosterView('cipher');
+  assert.deepEqual(tiers.map((t) => t.id), ['cipher', 'cipher-omni']);
+  for (const t of tiers) {
+    if (t.present) assert.ok(fs.statSync(t.file).size > 0, t.id + ' file must be non-empty');
+    else assert.match(String(t.identity_state), /MISSING|MISMATCH/, t.id + ' must name its artifact fault');
+  }
+});
+
+test('the roster labels are the real model names, not vibe-coded names, and each carries a best_for synopsis', () => {
+  const tiers = rosterView('cipher');
+  const byId = Object.fromEntries(tiers.map((t) => [t.id, t]));
+  assert.equal(byId.cipher.label, 'Gemma 4 E4B Heretic');
+  assert.equal(byId['cipher-omni'].label, 'LFM3-Omni 2B');
+  for (const t of tiers) {
+    assert.ok(typeof t.best_for === 'string' && t.best_for.length > 20, t.id + ' needs a best_for synopsis for the hover');
+    assert.doesNotMatch(t.label, /Cipher (Deep|Omni)|Forge/i, 'no vibe-coded seat names in the roster');
+  }
+});
+
+test('the absent cipher-deep artifact is no longer a selectable tier', () => {
+  assert.equal(rosterView('cipher').some((t) => t.id === 'cipher-deep'), false);
+  const rec = registryEntry('cipher-deep');
+  assert.equal(rec.artifact_status, 'DECLARED_ARTIFACT_MISSING_DO_NOT_SERVE');
+  assert.match(String(rec.runtime_scope), /DO_NOT_SERVE/);
+});
+
+test('every downloaded GGUF model is on record in the registry (tier or considered)', () => {
+  const ids = new Set(registryView().map((r) => r.id));
+  for (const id of ['gemma4-26b-a4b', 'qwen4-35b-a3b', 'lfm25-2.6b-uncensored-q8', 'north-mini-code', 'gemma4-12b-hauhaucs']) {
+    assert.ok(ids.has(id), id + ' must be on the registry');
+  }
+  const text = JSON.stringify(registryView());
+  for (const f of [
+    'gemma-4-26B-A4B-it-UD-Q3_K_XL.gguf', 'mmproj-F16.gguf',
+    'Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf', 'Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf',
+    'LFM2.5-2.6B-Uncensored-Q8_0.gguf', 'North-Mini-Code-1.0-UD-Q2_K_XL.gguf',
+    'Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf',
+  ]) {
+    assert.ok(text.includes(f), f + ' must be named by a registry record');
+  }
+});
+
+test('the big downloads carry their measured verdicts, not a promise', () => {
+  const q4 = registryEntry('qwen4-35b-a3b');
+  assert.equal(q4.arch, 'qwen4exp');
+  // D161 (2026-12-20): BOTH shards SHA-256 match the publisher LFS oids; the
+  // earlier 2026-12-18 mismatch verdict is superseded.
+  assert.equal(q4.artifact_status, 'ARTIFACT_VERIFIED_D161');
+  assert.equal(q4.sha256, 'baf836c679dd4613b4a91948a70e9aa7ca7ce4f5195083f9e46b60b6c0cd9f30');
+  const g26 = registryEntry('gemma4-26b-a4b');
+  assert.equal(g26.arch, 'gemma4');
+  assert.equal(g26.bytes, 12907280096);
+  const view = registryView().find((r) => r.id === 'gemma4-26b-a4b');
+  assert.equal(view.present, true);
+  assert.equal(view.identity_state, 'PRESENT_IDENTITY_UNVERIFIED');
+  assert.equal(registryEntry('lfm25-2.6b-uncensored-q8').arch, 'lfm2');
+  for (const id of ['gemma4-26b-a4b', 'qwen4-35b-a3b', 'lfm25-2.6b-uncensored-q8', 'north-mini-code']) {
+    assert.ok(CONSIDERED.some((c) => c.id === id), id + ' must be listed in considered');
+  }
+});
+
+test('every non-projector GGUF under the scanned model roots is named by a registry record', () => {
+  const roots = ['E:/models', 'E:/models-battery', 'E:/gguf models', 'L:/models'];
+  const found = [];
+  const walk = (dir, depth) => {
+    let entries = [];
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const p = dir + '/' + e.name;
+      if (e.isDirectory()) { if (depth < 4) walk(p, depth + 1); }
+      else if (/\.gguf$/i.test(e.name) && !/mmproj/i.test(e.name)) found.push(p);
+    }
+  };
+  for (const root of roots) walk(root, 0);
+  assert.ok(found.length >= 9, 'the scan must find the downloaded GGUF set, found ' + found.length);
+  const text = JSON.stringify(registryView());
+  for (const f of found) {
+    assert.ok(text.includes(f), 'downloaded model not on the registry: ' + f);
+  }
+});
+

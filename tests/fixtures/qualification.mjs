@@ -43,7 +43,7 @@ export function buildPlainStore({ binary, dir, engineVersion = '0.1.0' }) {
 }
 
 /** The same store, plus a qualification the substrate stamped and accepted. */
-export function buildQualifiedStore({ binary, dir, role = 'resident', taskClass = 'resident', engineVersion = '0.1.0' }) {
+export function buildQualifiedStore({ binary, dir, role = 'resident', taskClass = 'resident', engineVersion = '0.1.0', accept = true }) {
   const plain = buildPlainStore({ binary, dir, engineVersion });
   const store = plain.store;
 
@@ -125,14 +125,14 @@ export function buildQualifiedStore({ binary, dir, role = 'resident', taskClass 
     '--method', 'fixture_class_scoring',
   ]);
 
-  const ingest = JSON.parse(run(binary, [
+  const ingestArgs = [
     'qualification', 'ingest',
     '--bundle', stampedPath,
     '--manifest', manifestPath,
     '--store', store,
-    '--accept',
-    '--authority', 'test-fixture',
-  ]));
+  ];
+  if (accept) ingestArgs.push('--accept', '--authority', 'test-fixture');
+  const ingest = JSON.parse(run(binary, ingestArgs));
 
   return { ...plain, batteryDigest: batteryReport.battery_digest, ingest };
 }

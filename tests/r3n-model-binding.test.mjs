@@ -114,19 +114,36 @@ test('the resident activation env, when present, names the COVERT engine - never
   }
 });
 
-test('the retained Qwen3.5 candidate route keeps its assets, its licence and its role', () => {
+test('the retained Qwen3.5 candidate route keeps its identity and licence, and is HONEST when its artifact is absent', () => {
+  // RETARGETED 2026-12-21 (D168 class, evidence named: D178 deletion of
+  // E:\models\qwen3.5-4b; the artifact is not on disk). The route used to
+  // be expected with its assets present. Its IDENTITY (provider, kind,
+  // licence, embedded template/tokenizer) is what the route declares; its
+  // ASSET STATE must be reported honestly: either the artifact is present
+  // (size matched, path named) or the route reports MISSING_MODEL with no
+  // path and no size claim. A missing file is never silently ASSETS_PRESENT.
   const r = route('qwen35-4b-primary');
   assert.ok(r, 'the qwen35-4b-primary route is missing');
   assert.equal(r.provider, 'covert', 'the Covert Engine must be the only authorized runtime');
   assert.equal(r.kind, 'local_candidate', 'Qwen3.5-4B is retained, but it is no longer the production primary');
-  assert.equal(r.size_matches_expected, true);
   assert.equal(r.license.name, 'Apache License 2.0');
   assert.equal(r.license.requires_acknowledgement, false);
-  assert.equal(r.model.path, 'E:\\models\\qwen3.5-4b\\Qwen_Qwen3.5-4B-Q4_K_M.gguf');
   // The chat template and tokenizer are EMBEDDED in this GGUF - there is no
   // separate template artifact to pin, and the model hash pins them.
   assert.equal(r.template.embedded, true);
   assert.equal(r.tokenizer.embedded, true);
+  const expectedPath = 'E:\\models\\qwen3.5-4b\\Qwen_Qwen3.5-4B-Q4_K_M.gguf';
+  if (r.model && r.model.exists === true) {
+    assert.equal(r.size_matches_expected, true);
+    assert.equal(r.model.path, expectedPath);
+    assert.equal(r.status, 'ASSETS_PRESENT');
+  } else {
+    assert.equal(r.status, 'MISSING_MODEL', 'an absent artifact must be reported MISSING_MODEL, not ASSETS_PRESENT');
+    assert.equal(r.can_activate, false);
+    assert.equal(r.model.path, null);
+    assert.equal(r.size_matches_expected, null, 'no size claim may be made for an absent artifact');
+    assert.ok((r.model.attempted || []).some((a) => a.path === expectedPath), 'the route must say where it looked');
+  }
 });
 
 test('the engine architecture gate is reported HONESTLY for the retained candidate too', () => {
@@ -135,14 +152,21 @@ test('the engine architecture gate is reported HONESTLY for the retained candida
   assert.ok(Array.isArray(r.engine_support.admitted_families));
   assert.ok(r.engine_support.admitted_families.includes('lfm3'), 'the certified family set must still be reported');
   if (r.engine_support.admitted === false) {
-    assert.equal(r.status, 'ASSETS_PRESENT_ENGINE_ARCH_NOT_ADMITTED');
+    if (r.model && r.model.exists === true) assert.equal(r.status, 'ASSETS_PRESENT_ENGINE_ARCH_NOT_ADMITTED');
+    else assert.equal(r.status, 'MISSING_MODEL');
     assert.equal(r.can_activate, false);
     assert.equal(r.activation_env, null);
     assert.equal(r.engine_support.blocker, 'ENGINE_FAMILY_SET_EXCLUDES_QWEN35');
   } else {
-    assert.equal(r.status, 'ASSETS_PRESENT');
-    assert.equal(r.can_activate, true);
-    assert.ok(r.activation_env, 'a runnable route must carry an activation env');
+    // The engine admits qwen35 (declared family set). Whether the route can
+    // actually ACTIVATE then depends on the artifact being present: with the
+    // artifact deleted (D178) the honest state is MISSING_MODEL and no
+    // activation env; with the artifact present it is ASSETS_PRESENT.
+    const present = !!(r.model && r.model.exists === true);
+    assert.equal(r.status, present ? 'ASSETS_PRESENT' : 'MISSING_MODEL');
+    assert.equal(r.can_activate, present);
+    if (present) assert.ok(r.activation_env, 'a runnable route must carry an activation env');
+    else assert.equal(r.activation_env, null);
   }
 });
 

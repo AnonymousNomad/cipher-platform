@@ -9,6 +9,7 @@ const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-swap-identity-'));
 process.env.CIPHER_HOME = home;
 const { admitTier, rosterView, CONSIDERED } = await import(pathToFileURL('E:/pc-manager/src/models/roster.mjs').href);
 const { swapToTier, applyPersistedSelection } = await import(pathToFileURL('E:/pc-manager/src/models/swap.mjs').href);
+const { registryEntry } = await import(pathToFileURL('E:/pc-manager/src/models/registry.mjs').href);
 const { clearArtifactIdentityCache } = await import(pathToFileURL('E:/pc-manager/src/models/artifact-identity.mjs').href);
 
 test('North is not a selectable R7 tier and is never read by admission', async () => {
@@ -21,9 +22,13 @@ test('North is not a selectable R7 tier and is never read by admission', async (
   assert.equal(hashed, false);
 });
 
-test('a wrong Qwen digest fails before swap state is written', async (t) => {
+test('a wrong digest fails before swap state is written', async (t) => {
+  // RETARGETED 2026-12-21: the fixture was cipher-forge, whose artifact was
+  // deleted by D178 (MODEL_FILE_MISSING fires before the hash stage). The law
+  // is unchanged; the fixture is the present, non-active 'cipher' tier whose
+  // pinned sha256 is f9dbbe3b...97dc.
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
-  const result = await swapToTier('cipher-forge', {
+  const result = await swapToTier('cipher', {
     actor: 'test',
     identityOptions: { hashFile: async () => '0'.repeat(64) },
   });
@@ -34,7 +39,7 @@ test('a wrong Qwen digest fails before swap state is written', async (t) => {
 
 test('boot cached-only admission never starts an unbounded hash', async () => {
   let hashed = false;
-  const result = await admitTier('cipher-forge', {
+  const result = await admitTier('cipher', {
     cachedOnly: true,
     hashFile: async () => { hashed = true; return 'unused'; },
   });
@@ -44,24 +49,30 @@ test('boot cached-only admission never starts an unbounded hash', async () => {
 });
 
 test('a verified selection applies from the persistent cache after process reset', async () => {
-  const admitted = await admitTier('cipher-forge', {
-    hashFile: async () => '13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983',
+  const admitted = await admitTier('cipher', {
+    hashFile: async () => 'f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc',
   });
   assert.equal(admitted.ok, true);
   fs.mkdirSync(path.join(home, 'state'), { recursive: true });
   fs.writeFileSync(path.join(home, 'state', 'model-roster.json'), JSON.stringify({
-    schema: 'cipher-model-roster-state/1', selected_tier: 'cipher-forge', history: [],
+    schema: 'cipher-model-roster-state/1', selected_tier: 'cipher', history: [],
   }));
   clearArtifactIdentityCache();
   const selected = await applyPersistedSelection();
   assert.equal(selected.applied, true);
-  assert.equal(selected.tier, 'cipher-forge');
+  assert.equal(selected.tier, 'cipher');
 });
 
 test('roster evidence exposes Qwen scope and the omitted model archive', () => {
-  const forge = rosterView('cipher').find((tier) => tier.id === 'cipher-forge');
-  assert.equal(forge.qualification_scope, 'MODEL_LEVEL_HISTORICAL_ENGINE');
-  assert.equal(forge.sha256, '13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983');
+  // RETARGETED 2026-12-21 (D191): cipher-forge was cut from the roster with the
+  // other dead tiers; its registry record keeps the historical evidence, and the
+  // considered list exposes it.
+  const forge = CONSIDERED.find((record) => record.id === 'cipher-forge');
+  assert.ok(forge, 'cipher-forge stays in the registry/considered archive');
+  // CONSIDERED exposes the registry scope as excluded_because; the registry
+  // record itself keeps qualification_scope and sha256.
+  assert.equal(forge.excluded_because, 'MODEL_LEVEL_HISTORICAL_ENGINE');
+  assert.equal(registryEntry('cipher-forge').sha256, '13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983');
   assert.ok(forge.evidence_refs.length > 0);
   for (const id of ['qwen25-coder-3b', 'lfm3-1.7b', 'north-mini-code', 'deepseek-coder-v2-lite', 'internvl3-2b']) {
     assert.ok(CONSIDERED.some((record) => record.id === id), `${id} is missing from considered evidence`);
