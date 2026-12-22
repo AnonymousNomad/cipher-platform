@@ -214,6 +214,14 @@ session dispatch to other conversations; a skills catalogue; and CIRA, an operat
 harness designed but not built (design study in the planning repository). See `docs/` for design
 records and the audit trail.
 
+## Engineering record (MiniMax M4)
+
+[`docs/contest/M4_ENGINEERING_RECORD.md`](docs/contest/M4_ENGINEERING_RECORD.md) records where the
+hosted **MiniMax M4** model was used while building Cipher: two grounded delegation reviews, one
+model-initiated question, a 9-task cloud battery (7/9, with two honest tool refusals), and a
+provider refusal that the meter recorded as `NOT_A_MODEL_RESULT`. Raw receipts and battery JSON are
+in `docs/contest/evidence/`.
+
 ## Licence
 
 [Apache License 2.0](LICENSE). The repository ships no model weights; model files you add are

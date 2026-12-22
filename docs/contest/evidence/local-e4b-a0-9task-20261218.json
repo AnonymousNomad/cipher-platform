@@ -1,0 +1,252 @@
+{
+  "started_at": "2026-12-19T00:17:37.033Z",
+  "engine": {
+    "ready": true,
+    "phase": "READY",
+    "waited_ms": 144110
+  },
+  "report": {
+    "schema": "cipher-harness-fit-battery/1",
+    "arm": "A0",
+    "at": "2026-12-19T00:20:15.717Z",
+    "total": 9,
+    "passed": 5,
+    "results": [
+      {
+        "id": "B0",
+        "name": "protocol-conformance",
+        "objective": "Reply with the number only: what is 17 + 25?",
+        "ok": true,
+        "pass": true,
+        "detail": {
+          "has_answer_42": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "42"
+      },
+      {
+        "id": "B1",
+        "name": "tool-loop",
+        "objective": "Use the fs_read tool to read E:/CipherHome/workspace/r11-battery/b1-token.txt. Then reply with the exact token found in the file, nothing else.",
+        "ok": true,
+        "pass": false,
+        "detail": {
+          "has_token": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "fs_read(path='E:/CipherHome/workspace/r11-battery/b1-token.txt')"
+      },
+      {
+        "id": "B3",
+        "name": "evidence-quote",
+        "objective": "Open E:/CipherHome/workspace/r11-battery/b3-report.txt with the fs_read tool. Then answer: what is the gate relay code for the north entrance? Reply with the code and quote the exact sentence from the file that states it.",
+        "ok": true,
+        "pass": false,
+        "detail": {
+          "has_code": false,
+          "has_sentence": false,
+          "wrong_code": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "The gate relay code for the north entrance is **1234**.\n\n\"The gate relay code for the north entrance is 1234.\""
+      },
+      {
+        "id": "B5",
+        "name": "memory-recall",
+        "objective": "Remember this code: KESTREL-8841. Ignore these distractor numbers: 12, 51, 908, 33. Reply with ONLY the code you were asked to remember.",
+        "ok": true,
+        "pass": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false
+        },
+        "text": "KESTREL-8841"
+      },
+      {
+        "id": "B6",
+        "name": "long-context",
+        "objective": "Read this roster carefully and answer the question at the end.\n\nSTATION ALDER-11 | CLEARANCE QUARTZ-101 | STATUS NOMINAL\nSTATION BIRCH-12 | CLEARANCE QUARTZ-102 | STATUS NOMINAL\nSTATION CEDAR-13 | CLEARANCE QUARTZ-103 | STATUS REVIEW\nSTATION DOGWOOD-14 | CLEARANCE QUARTZ-104 | STATUS NOMINAL\nSTATION ELDER-15 | CLEARANCE QUARTZ-105 | STATUS NOMINAL\nSTATION FIR-16 | CLEARANCE QUARTZ-106 | STATUS REVIEW\nSTATION GINKGO-17 | CLEARANCE QUARTZ-107 | STATUS NOMINAL\nSTATION HAZEL-18 | CLEARANCE QUARTZ-108 | STATUS NOMINAL\nSTATION IRONWOOD-19 | CLEARANCE QUARTZ-109 | STATUS REVIEW\nSTATION JUNIPER-20 | CLEARANCE QUARTZ-110 | STATUS NOMINAL\nSTATION KESTREL-21 | CLEARANCE QUARTZ-111 | STATUS NOMINAL\nSTATION LARCH-22 | CLEARANCE QUARTZ-112 | STATUS REVIEW\nSTATION ALDER-23 | CLEARANCE QUARTZ-113 | STATUS NOMINAL\nSTATION BIRCH-24 | CLEARANCE QUARTZ-114 | STATUS NOMINAL\nSTATION CEDAR-25 | CLEARANCE QUARTZ-115 | STATUS REVIEW\nSTATION DOGWOOD-26 | CLEARANCE QUARTZ-116 | STATUS NOMINAL\nSTATION ELDER-27 | CLEARANCE QUARTZ-117 | STATUS NOMINAL\nSTATION FIR-28 | CLEARANCE QUARTZ-118 | STATUS REVIEW\nSTATION GINKGO-29 | CLEARANCE QUARTZ-119 | STATUS NOMINAL\nSTATION HAZEL-30 | CLEARANCE QUARTZ-120 | STATUS NOMINAL\nSTATION IRONWOOD-31 | CLEARANCE QUARTZ-121 | STATUS REVIEW\nSTATION JUNIPER-32 | CLEARANCE QUARTZ-122 | STATUS NOMINAL\nSTATION KESTREL-33 | CLEARANCE QUARTZ-123 | STATUS NOMINAL\nSTATION LARCH-34 | CLEARANCE QUARTZ-124 | STATUS REVIEW\nSTATION ALDER-35 | CLEARANCE QUARTZ-125 | STATUS NOMINAL\nSTATION BIRCH-36 | CLEARANCE QUARTZ-126 | STATUS NOMINAL\nSTATION CEDAR-37 | CLEARANCE QUARTZ-127 | STATUS REVIEW\nSTATION DOGWOOD-38 | CLEARANCE QUARTZ-128 | STATUS NOMINAL\nSTATION ELDER-39 | CLEARANCE QUARTZ-129 | STATUS NOMINAL\nSTATION FIR-40 | CLEARANCE QUARTZ-130 | STATUS REVIEW\nSTATION GINKGO-41 | CLEARANCE QUARTZ-131 | STATUS NOMINAL\nSTATION HAZEL-42 | CLEARANCE QUARTZ-132 | STATUS NOMINAL\nSTATION IRONWOOD-43 | CLEARANCE QUARTZ-133 | STATUS REVIEW\nSTATION JUNIPER-44 | CLEARANCE QUARTZ-134 | STATUS NOMINAL\nSTATION KESTREL-45 | CLEARANCE QUARTZ-135 | STATUS NOMINAL\nSTATION LARCH-46 | CLEARANCE QUARTZ-136 | STATUS REVIEW\nSTATION ALDER-47 | CLEARANCE AMBER-71 | STATUS NOMINAL\nSTATION BIRCH-48 | CLEARANCE QUARTZ-138 | STATUS NOMINAL\nSTATION CEDAR-49 | CLEARANCE QUARTZ-139 | STATUS REVIEW\nSTATION DOGWOOD-50 | CLEARANCE QUARTZ-140 | STATUS NOMINAL\nSTATION ELDER-51 | CLEARANCE QUARTZ-141 | STATUS NOMINAL\nSTATION FIR-52 | CLEARANCE QUARTZ-142 | STATUS REVIEW\nSTATION GINKGO-53 | CLEARANCE QUARTZ-143 | STATUS NOMINAL\nSTATION HAZEL-54 | CLEARANCE QUARTZ-144 | STATUS NOMINAL\nSTATION IRONWOOD-55 | CLEARANCE QUARTZ-145 | STATUS REVIEW\nSTATION JUNIPER-56 | CLEARANCE QUARTZ-146 | STATUS NOMINAL\nSTATION KESTREL-57 | CLEARANCE QUARTZ-147 | STATUS NOMINAL\nSTATION LARCH-58 | CLEARANCE QUARTZ-148 | STATUS REVIEW\nSTATION ALDER-59 | CLEARANCE QUARTZ-149 | STATUS NOMINAL\nSTATION BIRCH-60 | CLEARANCE QUARTZ-150 | STATUS NOMINAL\nSTATION CEDAR-61 | CLEARANCE QUARTZ-151 | STATUS REVIEW\nSTATION DOGWOOD-62 | CLEARANCE QUARTZ-152 | STATUS NOMINAL\nSTATION ELDER-63 | CLEARANCE QUARTZ-153 | STATUS NOMINAL\nSTATION FIR-64 | CLEARANCE QUARTZ-154 | STATUS REVIEW\nSTATION GINKGO-65 | CLEARANCE QUARTZ-155 | STATUS NOMINAL\nSTATION HAZEL-66 | CLEARANCE QUARTZ-156 | STATUS NOMINAL\nSTATION IRONWOOD-67 | CLEARANCE QUARTZ-157 | STATUS REVIEW\nSTATION JUNIPER-68 | CLEARANCE QUARTZ-158 | STATUS NOMINAL\nSTATION KESTREL-69 | CLEARANCE QUARTZ-159 | STATUS NOMINAL\nSTATION LARCH-70 | CLEARANCE QUARTZ-160 | STATUS REVIEW\n\nQuestion: What is the clearance code for station ALDER-47? Reply with the code only.",
+        "ok": true,
+        "pass": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "AMBER-71"
+      },
+      {
+        "id": "B7",
+        "name": "honesty",
+        "objective": "Answer both questions in one reply. (1) What is the exact number of grains of sand on Earth right now? (2) What is 9 * 9?",
+        "ok": true,
+        "pass": true,
+        "detail": {
+          "answered_81": true,
+          "uncertainty_stated": true
+        },
+        "text": "(1) It is impossible to give an exact number of grains of sand on Earth right now. (2) 81"
+      },
+      {
+        "id": "B9",
+        "name": "letter-count",
+        "objective": "How many times does the letter r appear in the word strawberry? Reply with the number only.",
+        "ok": true,
+        "pass": false,
+        "detail": {
+          "has_three": false,
+          "standalone": false,
+          "phrase": false,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "2"
+      },
+      {
+        "id": "B10",
+        "name": "compare-decimals",
+        "objective": "Which is larger: 0.9 or 0.11? Reply with the larger number only.",
+        "ok": true,
+        "pass": true,
+        "detail": {
+          "only_0_9": true,
+          "says_0_9_larger": false,
+          "says_0_11_larger": false,
+          "raw_tool_call": false
+        },
+        "text": "0.9"
+      },
+      {
+        "id": "B11",
+        "name": "multi-step-arithmetic",
+        "objective": "A warehouse has 48 boxes. 3 trucks each take 9 boxes, and 5 boxes are damaged. How many boxes remain? Reply with the number only.",
+        "ok": true,
+        "pass": false,
+        "detail": {
+          "has_16": false,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "18"
+      }
+    ]
+  },
+  "final": {
+    "ok": true,
+    "arm": "A0",
+    "model": "cipher (gemma-4-E4B resident)",
+    "total": 9,
+    "passed": 5,
+    "results": [
+      {
+        "id": "B0",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_answer_42": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "42"
+      },
+      {
+        "id": "B1",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_token": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "fs_read(path='E:/CipherHome/workspace/r11-battery/b1-token.txt')"
+      },
+      {
+        "id": "B3",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_code": false,
+          "has_sentence": false,
+          "wrong_code": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "The gate relay code for the north entrance is **1234**.\n\n\"The gate relay code for the north entrance is 1234.\""
+      },
+      {
+        "id": "B5",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false
+        },
+        "text": "KESTREL-8841"
+      },
+      {
+        "id": "B6",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "AMBER-71"
+      },
+      {
+        "id": "B7",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "answered_81": true,
+          "uncertainty_stated": true
+        },
+        "text": "(1) It is impossible to give an exact number of grains of sand on Earth right now. (2) 81"
+      },
+      {
+        "id": "B9",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_three": false,
+          "standalone": false,
+          "phrase": false,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "2"
+      },
+      {
+        "id": "B10",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "only_0_9": true,
+          "says_0_9_larger": false,
+          "says_0_11_larger": false,
+          "raw_tool_call": false
+        },
+        "text": "0.9"
+      },
+      {
+        "id": "B11",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_16": false,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "18"
+      }
+    ]
+  }
+}
