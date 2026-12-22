@@ -1,9 +1,22 @@
 {
-  "name": "cipher",
+  "name": "cipher-platform",
   "version": "0.1.0",
   "private": true,
-  "description": "Cipher — persistent local personal secretary, companion and device steward.",
+  "description": "Cipher Platform — a local-first, evidence-governed AI agent runtime: local models, durable memory, approvals with receipts, and a two-tab desktop face.",
+  "license": "Apache-2.0",
   "type": "module",
+  "homepage": "https://github.com/AnonymousNomad/cipher-platform#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AnonymousNomad/cipher-platform.git"
+  },
+  "keywords": [
+    "local-first",
+    "ai-agent",
+    "llm",
+    "gguf",
+    "sovereign-ai"
+  ],
   "engines": {
     "node": ">=20"
   },

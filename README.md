@@ -1,52 +1,226 @@
-# Cipher
+# Cipher Platform
 
-Cipher is a persistent local personal secretary, companion and device steward that lives on this
-laptop. He remembers our history, understands the machine, keeps life organized, and does work
-instead of only explaining how to do it.
+**A local-first, evidence-governed AI agent runtime for one machine and its owner.**
 
-## Principles
+Cipher is a persistent AI collaborator that lives on your computer. It runs local models through its own
+inference engine, keeps durable memory and a journal, executes real work through an authority ledger,
+and writes down what it did - with receipts - instead of asking you to trust it.
 
-- **Works without the model.** Machine management, memory, documents and tasks are deterministic and
-  run even when no LLM is available. The model adds conversation, not core function.
-- **Cipher lives outside the model.** Identity, memory, tools, permissions, journal and device state
-  are persisted on disk so Cipher survives restarts and model replacement.
-- **Zero dependencies.** Pure Node ESM built-ins only. The UI is a local web page.
-- **Quarantine before delete.** Destructive actions require stronger authority than organizing.
+![Cipher desktop - 01 LOCAL tab](docs/screenshots/model-menu-open-1440x900.png)
 
-## Layout
+- **Local and offline-first.** The core daemon needs no network and no cloud account.
+- **Governed by design.** Every action is classified, approved, executed at most once per durable
+  record, and receipted. Nothing is walked past the ledger.
+- **Honest about the unknown.** Surfaces name the route they could not read instead of showing an
+  empty panel or inventing a verdict.
+- **Zero runtime dependencies.** Pure Node.js ESM. The repository ships no node_modules.
+
+---
+
+## What it does
+
+- **Chat with a local model.** A two-tab desktop face: **01 LOCAL** for the resident model and the
+  live instrument panel, **02 CLOUD** for the hosted-provider tier. Both are served by the local daemon.
+- **Model management.** A roster of selectable model tiers; the composer's MODEL menu shows what is
+  active, what is ready to swap to, what is on disk but not yet admitted, and which cloud models are
+  discovered on your configured endpoints.
+- **Tools, not just talk.** Built-in tool calling: the model emits a tool call in its reply and the
+  harness executes it through its own capability bus and authority classes (class 0 read, class 1
+  action, class 2 explicit), with approval records and receipts.
+- **Computer use.** Drive the real Windows desktop - windows, mouse, keyboard, screen - with an
+  on-screen cursor identity, while a visible overlay says the computer is in use.
+- **Subagents.** A durable task service with explore / worker / verifier roles, a FIFO queue, a
+  concurrency limit, and stop semantics.
+- **Cloud delegation (optional).** Hosted providers (MiniMax, NVIDIA NIM, AMD Token Lab) behind the
+  same evidence schema and a spend ceiling. Credentials are read by environment-variable name only and
+  are never logged.
+- **Memory, identity, goals, evidence.** Durable JSONL memory layers, a journal, goals and plans,
+  an append-only evidence ledger, and replay.
+- **Voice.** Local speech-to-text (whisper.cpp), neural text-to-speech (Piper) and wake-word
+  detection (sherpa KWS) rails on your machine. The LIVE toggle is off by default - push-to-talk
+  keeps the microphone closed until you turn LIVE on - and each voice route is operator-gated.
+
+## What problem it solves
+
+Most assistant stacks rent your context to a cloud service and ask for trust. Cipher is the opposite
+trade: your brain, your files, your machine, and a paper trail. It is built for a person who wants an
+AI that can *do* things on a real workstation - edit files, run commands, use the browser, operate the
+desktop - without giving up ownership or auditability.
+
+It is especially aimed at game development and software engineering workflows where a single machine
+(including a modest laptop) must stay in control of the whole loop.
+
+## How it is built
+
+    CipherDesktop (WinForms + WebView2)      <- optional native window, loads the local face
+        |
+    src/ui/desktop/                          <- the face: index.html (01 LOCAL), cloud.html (02 CLOUD)
+        |
+    HTTP daemon 127.0.0.1:8741  (src/main.mjs, src/server.mjs, src/http-server.mjs)
+        |
+        +-- harness    (src/harness/)   turn loop, context contract, compaction, approvals,
+        |                               subagents, delegation, evidence, replay, skills
+        +-- models     (src/models/)    roster, registry, artifact identity, swap, boot selection
+        +-- engine     (src/engine/)    supervisor + certified identity gate for the Covert Engine
+        +-- cloud      (src/cloud/)     provider slots, discovery, missions, redaction
+        +-- capabilities (src/capabilities/)  computer use, browser, voice, vision, audio, adb
+        +-- memory, plan, workstation, plugins, workshop, sandbox, delegation, discovery, voice ...
+
+Design rules enforced in code and tests:
+
+| Rule | Where |
+|---|---|
+| The daemon binds loopback only and authenticates every `/api/` caller | `src/http-server.mjs`, `src/http-access.mjs` |
+| Actions carry authority classes; class 1/2 need a grant or an approval record | `src/authority.mjs`, `src/harness/pending-approval.mjs` |
+| An approval executes at most once per durable record, across processes | `src/harness/idempotency.mjs` |
+| The model is verified against its pinned SHA-256 before it is served | `src/models/artifact-identity.mjs`, `src/engine/certified-gate.mjs` |
+| Cloud credentials are read by name only; no value is logged or stored | `src/cloud/providers.mjs`, `src/cloud/transport.mjs` |
+| A route that cannot be read is named in the visible render | `src/ui/desktop/command-centre.js` and its contracts |
+| Nothing is claimed without evidence | `tests/` (1,686 tests) and `docs/` |
+
+## Requirements
+
+- **Windows 10/11 x64** (the desktop app and computer-use layer are Windows-native; the daemon is
+  Node.js and largely portable).
+- **Node.js 20 or newer** (developed on Node 26).
+- **A Cipher home directory** - by default `E:\CipherHome` on the original machine. Set
+  `CIPHER_HOME` to any directory Cipher may own (not your profile root or a drive root - the
+  boot guard refuses those).
+- **Optional: the Covert Engine.** The local model runtime. The repository does not ship the
+  engine binary or any model weights. The daemon boots and serves its face without them; model turns
+  need them configured.
+- **Optional for the desktop window:** .NET 10 SDK (WinForms) and the WebView2 runtime.
+
+## Quick start
+
+```powershell
+git clone https://github.com/AnonymousNomad/cipher-platform.git
+cd cipher-platform
+npm start                     # starts the daemon on http://127.0.0.1:8741
+```
+
+Then open **http://127.0.0.1:8741/** in a browser, or run `scripts\launch.ps1` to open the face in
+its own app window. On first boot Cipher creates its home directory (identity, memory, journal,
+tasks, and `state/` with the operator token) and prints the URL and its engine state.
+
+Useful commands:
+
+```powershell
+node src/main.mjs --status    # one-shot status: identity, home, engine health
+node src/main.mjs --stop      # graceful shutdown (the daemon records its own shutdown)
+npm test                      # the full test suite
+```
+
+Configuration is environment-driven; nothing is required to boot:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `CIPHER_HOME` | `E:\CipherHome` | Durable Cipher data root |
+| `CIPHER_HOST` / `CIPHER_PORT` | `127.0.0.1` / `8741` | Daemon bind (loopback only) |
+| `COVERT_PORT` | `8788` | Engine loopback port |
+| `CIPHER_MISSION_ROOT` | `C:/CipherMissions` | Isolated workspace root for missions |
+| `COVERT_ENGINE_EXE` | `E:\covert-engine-r7\covert-engine.exe` | Engine executable |
+| `COVERT_ENGINE_MODEL` | the Gemma 4 E4B GGUF path | Resident model path |
+
+The production launcher `scripts\cipher-service.cmd` starts the daemon detached with the resident
+model pin and placement settings; read it for the full set of engine variables (context, batch,
+GPU layers, pinned host tensor).
+
+## The model is optional - and yours
+
+Cipher has no bundled model. To let Cipher think, it runs **the Covert Engine**, a separate local
+runtime (an in-process llama.cpp-based engine that owns model load, context, sampling and lifecycle).
+Cipher does not trust it blindly: a certified identity gate pins the engine build and re-checks the
+model artifact's SHA-256 before any inference is accepted.
+
+**➡ To add your own GGUF models, follow [docs/ADD-A-MODEL.md](docs/ADD-A-MODEL.md).** It is written
+for both a person and their AI coding agent: how to fetch a GGUF, verify its hash, declare it in the
+registry and roster, choose placement for your GPU/RAM, swap to it from the face, and what the
+engine will and will not admit.
+
+On the original machine (a 6 GB GTX 1060 with 16 GB RAM) the shipped roster has two tiers - a small
+resident and a small omni model - and the registry records a dozen larger models already measured on
+disk, several needing partial GPU/CPU offload. On bigger hardware, add bigger models.
+
+## The desktop app
+
+`desktop-app/` is a small WinForms + WebView2 window named **Cipher** (one process, one window, its
+own icon). It checks the daemon's health and starts the installed launcher if the daemon is down.
+
+```powershell
+cd desktop-app
+$env:NUGET_PACKAGES = 'E:\nuget-packages'
+dotnet build -c Release
+desktop-app\bin\Release\net10.0-windows\CipherDesktop.exe
+```
+
+The build outputs (`bin/`, `obj/`) are git-ignored; source files and the icon are in the repository.
+There is no installer yet - see *Status* below.
+
+## Repository layout
 
 ```
-E:\pc-manager\        the app (this repo)
-E:\CipherHome\        Cipher's private persistent workspace
-  identity\           who Cipher is
-  memory\             self / operator / relationship / working / device / archive
-  journal\            Cipher's own journal
-  scratchpad\         working notes
-  inbox\ outbox\      incoming / outgoing
-  documents\          documents Cipher creates
-  research\           research library
-  tasks\ calendar\    task ledger / schedule
-  sandbox\            safe scratch space
-  state\              runtime state + evidence ledger
+src/
+  main.mjs, server.mjs, http-server.mjs   daemon entry + HTTP surface
+  harness/      turn loop, context, compaction, approvals, subagents, delegation, evidence, replay
+  models/       roster, registry, artifact identity, swap, boot selection, certification
+  engine/       supervisor + certified gate for the local engine
+  cloud/        provider slots, discovery, missions, redaction, projection
+  capabilities/ computer use, browser, voice, vision, audio, adb
+  memory/       layered memory + helix adapter
+  plan/ goals/  goals, plans, evidence views
+  workstation/  capability registry and workshop
+  plugins/      plugin manager + builtin plugins
+  ui/desktop/   the approved two-tab face (01 LOCAL / 02 CLOUD)
+  ...           assessment, continuity, covert, delegation, discovery, doctrine, edition, games,
+                integrations, sandbox, voice, workshop
+scripts/        operators scripts (service launcher, probes, acceptance harnesses)
+desktop-app/    CipherDesktop: WinForms + WebView2 shell
+tests/          1,686 node:test tests
+docs/           design, publication notes, add-a-model guide, screenshots
+artifacts/      small JSON evidence records from past measurement runs
 ```
 
-## Run
+## Tests and verification
 
+```powershell
+npm test
 ```
-npm start
-```
 
-Then open the printed URL (default http://127.0.0.1:8741/).
+At the time of this release the full suite is **1,686 tests, 1,686 passing, 0 failing, 0 skipped**
+(Node 26, Windows). The suite exercises the HTTP surface, the authority and approval ledger, the
+model roster and artifact identity, the context contract, cloud gating and redaction, the face
+contracts, and more.
 
-## Model (optional)
+Honest caveat for other machines: 38 of the 241 test files still reference paths from the original
+operator machine (for example `E:\pc-manager` or `E:\CipherHome`) and some require the Covert
+Engine or a configured model to be present. They are expected to be parameterised; on this machine
+they pass as shipped.
 
-Cipher's brain is the **certified Covert Engine**. Free-form conversation goes to the engine's
-governed `POST /v1/chat` surface over loopback, authenticated with the install token.
+A clean fresh-home smoke test (empty `CIPHER_HOME`, spare port) boots the daemon, serves the face,
+issues an operator token and lists the roster without any prior state.
 
-Cipher does not trust that surface just because it answers. A **certified identity gate**
-(`src/engine/certified-gate.mjs`) pins the certified engine build id *and* re-hashes the live
-listener's process image before any inference is accepted; an uncertified or replaced binary is
-refused, never silently used.
+## Status (what is built, what is not yet)
 
-The rest of Cipher is fully functional without the model — machine state, memory, documents,
-notes and tasks are deterministic and run even when the engine is offline.
+Shipped and verified in the live system: the daemon and face, composer model menu (swap, on-disk
+list, cloud pick), cloud adapter with three provider slots, approval ledger and authority classes,
+computer use end to end, subagents (explore/worker/verifier), context compaction (loss-aware,
+archive tool outputs), local voice capability rails (whisper.cpp ASR, Piper TTS, sherpa KWS), and an
+Apache-2.0 test-green tree.
+
+Known gaps - planned, not hidden: a packaged installer for the desktop app; MCP server support;
+scheduled tasks / cron; Markdown + image rendering in chat; semantic summarisation compaction;
+session dispatch to other conversations; a skills catalogue; and CIRA, an operations-assistant
+harness designed but not built (design study in the planning repository). See `docs/` for design
+records and the audit trail.
+
+## Licence
+
+[Apache License 2.0](LICENSE). The repository ships no model weights; model files you add are
+governed by their own licences (check each model card).
+
+## Acknowledgements
+
+Built by Nomadic Labs with AI engineering collaborators. The model-facing concepts were shaped by
+the wider local-AI ecosystem; the implementation, the authority model and its evidence discipline are
+Cipher's own.

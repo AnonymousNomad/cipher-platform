@@ -8,3 +8,11 @@ desktop/CipherDesktop/bin/
 desktop/CipherDesktop/obj/
 desktop/package/
 desktop/dist/
+
+# CipherDesktop (WinForms + WebView2) build outputs - source only is committed
+desktop-app/bin/
+desktop-app/obj/
+
+# Run artifacts: captured home directories and test-generated tokens are never committed
+**/engine-token
+artifacts/role-coding-v2-*/home/
