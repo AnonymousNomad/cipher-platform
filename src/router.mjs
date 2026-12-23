@@ -1066,6 +1066,65 @@ export function matchIntent(message) {
   return null;
 }
 
+// THE CERTIFIED-ENGINE ADMISSION CHECK FOR ANY BRANCH THAT ENTERS THE MODEL.
+//
+// Audit 2026-12-23 (harness-core item 3): the named-capability branch returned
+// to the resident BEFORE providerGate() ran, so an uncertified or replaced
+// model could answer a tool-naming turn. Every model-entering branch now
+// crosses this one check, and the refusal is the same object the free-form
+// path has always returned.
+async function admitCertifiedEngine(raw) {
+  currentExecutionTrace()?.progress('Checking the certified local inference route before asking the resident model.', {
+    stage: 'model-admission',
+  });
+  const gate = await providerGate();
+  // A gate that could not COMPLETE is not a statement about the engine. The
+  // engine may have answered and matched its build id and model digest, and
+  // only the port-owner lookup or a probe deadline failed to finish. Saying
+  // "I can't reach my certified local model" then is false, so an incomplete
+  // check is its own class: retryable, and said as what it is.
+  const gateIncomplete = gate.identity_check_incomplete === true;
+  if (!gate.certified) {
+    memory.addMemory({ form: 'working', text: `O: ${raw}`, tags: ['unrouted'], source: 'chat' });
+    const refusal = {
+      intent: 'unrouted',
+      state: 'concerned',
+      engine_gate: {
+        certified: false,
+        provider: gate.provider ?? 'covert-engine',
+        reason: gate.reason,
+        identity_check_incomplete: gateIncomplete,
+        detail: gate.admission?.detail ?? gate.detail ?? null,
+        admission: gate.admission ?? null,
+      },
+      // THE GOAL LOOP NEEDS THE SIGNAL. A fallback reply without a failure
+      // kind reads to runGoal as "the model answered and missed the
+      // criterion", so a goal burned its whole step budget in seconds on a
+      // freshly booted machine - the exact case the defers law was built
+      // for. MEASURED 2026-11-20 (L3 S8): dead COVERT_PORT -> 12 instant
+      // NOT_MET attempts, zero defers. The kind is the one runGoal's
+      // RETRYABLE_FAILURES already waits for; the defers budget still bounds
+      // the waiting, and the exhaustion stays honest.
+      failure: {
+        kind: gateIncomplete ? 'ENGINE_BUSY' : 'ENGINE_UNAVAILABLE',
+        cause: [gateIncomplete
+          ? `the certified engine's identity check did not complete (${gate.reason}); nothing was evaluated`
+          : `the certified engine gate is not satisfied (${gate.reason})`],
+        observed: [gateIncomplete
+          ? 'the engine was not judged: the identity check did not finish, so this says nothing about the engine'
+          : 'the resident model was not reached; the turn was answered by the engine-down fallback'],
+        next: [gateIncomplete ? 'retry the turn' : 'start the certified engine, then retry'],
+      },
+      reply: gateIncomplete
+        ? 'My certified local model did not finish its identity check in time, so I have not asked it anything yet. Nothing was evaluated - retry the turn.'
+        : "I can't reach my certified local model right now, so I can only do the concrete things — " +
+          'device state, documents, notes, tasks. Say "what can you do?" for the list.',
+    };
+    return { refusal };
+  }
+  return { gate };
+}
+
 async function handleMessageInner(message, ctx = {}) {
   const raw = String(message || '').trim();
   if (!raw) return { state: 'idle', reply: '' };
@@ -1097,6 +1156,10 @@ async function handleMessageInner(message, ctx = {}) {
     currentExecutionTrace()?.progress(`The request names the ${namedCapability} capability, so it goes to the resident model rather than a keyword workflow.`, {
       stage: 'workflow-selection', status: 'completed',
     });
+    // Naming a capability still enters the model, so it crosses the same
+    // certified-engine gate as the free-form path before the resident runs.
+    const admission = await admitCertifiedEngine(raw);
+    if (admission.refusal) return admission.refusal;
     return residentWithDelegation(raw, modeCtx);
   }
 
@@ -1134,53 +1197,9 @@ async function handleMessageInner(message, ctx = {}) {
       reply: `I reran only the read-only ${inspection.kind} check. I did not repair anything.\n${out.reply}`,
     };
   }
-  currentExecutionTrace()?.progress('Checking the certified local inference route before asking the resident model.', {
-    stage: 'model-admission',
-  });
-  const gate = await providerGate();
-  // A gate that could not COMPLETE is not a statement about the engine. The
-  // engine may have answered and matched its build id and model digest, and
-  // only the port-owner lookup or a probe deadline failed to finish. Saying
-  // "I can't reach my certified local model" then is false, so an incomplete
-  // check is its own class: retryable, and said as what it is.
-  const gateIncomplete = gate.identity_check_incomplete === true;
-  if (!gate.certified) {
-    memory.addMemory({ form: 'working', text: `O: ${raw}`, tags: ['unrouted'], source: 'chat' });
-    return {
-      intent: 'unrouted',
-      state: 'concerned',
-      engine_gate: {
-        certified: false,
-        provider: gate.provider ?? 'covert-engine',
-        reason: gate.reason,
-        identity_check_incomplete: gateIncomplete,
-        detail: gate.admission?.detail ?? gate.detail ?? null,
-        admission: gate.admission ?? null,
-      },
-      // THE GOAL LOOP NEEDS THE SIGNAL. A fallback reply without a failure
-      // kind reads to runGoal as "the model answered and missed the
-      // criterion", so a goal burned its whole step budget in seconds on a
-      // freshly booted machine - the exact case the defers law was built
-      // for. MEASURED 2026-11-20 (L3 S8): dead COVERT_PORT -> 12 instant
-      // NOT_MET attempts, zero defers. The kind is the one runGoal's
-      // RETRYABLE_FAILURES already waits for; the defers budget still bounds
-      // the waiting, and the exhaustion stays honest.
-      failure: {
-        kind: gateIncomplete ? 'ENGINE_BUSY' : 'ENGINE_UNAVAILABLE',
-        cause: [gateIncomplete
-          ? `the certified engine's identity check did not complete (${gate.reason}); nothing was evaluated`
-          : `the certified engine gate is not satisfied (${gate.reason})`],
-        observed: [gateIncomplete
-          ? 'the engine was not judged: the identity check did not finish, so this says nothing about the engine'
-          : 'the resident model was not reached; the turn was answered by the engine-down fallback'],
-        next: [gateIncomplete ? 'retry the turn' : 'start the certified engine, then retry'],
-      },
-      reply: gateIncomplete
-        ? 'My certified local model did not finish its identity check in time, so I have not asked it anything yet. Nothing was evaluated - retry the turn.'
-        : "I can't reach my certified local model right now, so I can only do the concrete things — " +
-          'device state, documents, notes, tasks. Say "what can you do?" for the list.',
-    };
-  }
+  const admission = await admitCertifiedEngine(raw);
+  if (admission.refusal) return admission.refusal;
+  const { gate } = admission;
 
   // Free-form turns run through the resident loop: live projection, strict
   // tool-intent validation, and execution only through invoke() (assignment

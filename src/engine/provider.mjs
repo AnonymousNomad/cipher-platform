@@ -32,6 +32,29 @@ export async function providerGate() {
 }
 
 export async function providerChat(opts = {}) {
+  // THE GATE LIVES ON THE CLIENT, NOT ONLY ON THE ROUTER. Reaching the engine
+  // client is the last step before tokens are generated, so an uncertified or
+  // replaced model is refused here even when a caller did not check the gate
+  // itself (audit 2026-12-23: the named-capability branch in router.mjs
+  // returned before providerGate() was called).
+  const gate = await certifiedEngineGate();
+  if (gate?.certified !== true) {
+    const reason = gate?.reason || 'UNCERTIFIED';
+    return {
+      available: false,
+      reason: 'ENGINE_GATE_REFUSED',
+      retryable: false,
+      error: `the certified engine gate is not satisfied (${reason})`,
+      gate: {
+        certified: false,
+        provider: gate?.provider ?? 'covert-engine',
+        reason,
+        identity_check_incomplete: gate?.identity_check_incomplete === true,
+        detail: gate?.admission?.detail ?? gate?.detail ?? null,
+        admission: gate?.admission ?? null,
+      },
+    };
+  }
   return covertClient.chat(opts);
 }
 
