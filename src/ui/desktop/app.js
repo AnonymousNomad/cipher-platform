@@ -212,14 +212,25 @@ async function toggleThinking() {
 let thinkText = '';
 let thinkSeen = false;
 
+// The THINKING PROCESS card's state line: flow = the green "thinking process"
+// text while the turn is live; meta = thinking / streaming / complete / empty.
+function setThinkState(next) {
+  const block = $('think-block');
+  const stateEl = $('think-state');
+  const flowEl = $('think-flow');
+  const live = next === 'thinking' || next === 'streaming';
+  if (block && block.classList && typeof block.classList.toggle === 'function') block.classList.toggle('live', live);
+  if (stateEl) stateEl.textContent = next === 'thinking' ? 'thinking…' : next === 'streaming' ? 'streaming' : next === 'empty' ? 'no summary' : next === 'complete' ? 'complete' : '';
+  if (flowEl) flowEl.textContent = live ? 'thinking process' : '';
+}
+
 function resetReasoning() {
   thinkText = '';
   thinkSeen = false;
   const text = $('think-text');
-  const stateEl = $('think-state');
   const block = $('think-block');
   if (text) text.textContent = '';
-  if (stateEl) stateEl.textContent = 'summary channel - this turn';
+  setThinkState('idle');
   if (block) { block.hidden = true; block.open = false; }
 }
 
@@ -228,22 +239,59 @@ function scrollLogToEnd() {
   if (log && typeof log.scrollTop === 'number' && typeof log.scrollHeight === 'number') log.scrollTop = log.scrollHeight;
 }
 
-function paintReasoning(mode) {
+function openReasoningBlock() {
   const block = $('think-block');
   if (!block) return;
-  if (!thinkSeen) {
-    thinkSeen = true;
-    block.hidden = false;
-    block.open = true;
-    // THE SUMMARY BELONGS TO THIS EXCHANGE. It is placed IN the transcript,
-    // directly above the answer it explains, and the log follows it down.
-    const log = $('chat-log');
-    if (log && typeof log.appendChild === 'function') log.appendChild(block);
+  thinkSeen = true;
+  block.hidden = false;
+  block.open = true;
+  // THE CARD BELONGS TO THIS EXCHANGE. It is placed IN the transcript,
+  // directly above the answer it explains, and the log follows it down.
+  const log = $('chat-log');
+  if (log && typeof log.appendChild === 'function') {
+    clearPlaceholder(log);
+    log.appendChild(block);
   }
   const textEl = $('think-text');
   if (textEl) textEl.textContent = thinkText;
-  const stateEl = $('think-state');
-  if (stateEl) stateEl.textContent = mode === 'complete' ? 'complete - summary' : 'streaming - summary';
+}
+
+// A prompt was sent: the purple card appears right away with the flowing
+// "thinking process" line, before the first reasoning token arrives.
+function beginReasoning() {
+  if (thinkSeen) return;
+  openReasoningBlock();
+  setThinkState('thinking');
+  scrollLogToEnd();
+}
+
+// The turn closed: a summary means complete; no summary is said plainly
+// instead of leaving an empty purple box.
+function finishReasoning() {
+  const block = $('think-block');
+  if (!block || block.hidden) return;
+  if (thinkText) {
+    // A finished turn folds the card to its purple header (THINKING PROCESS ·
+    // complete); one click drops the reasoning down again.
+    setThinkState('complete');
+    block.open = false;
+    return;
+  }
+  thinkText = 'No reasoning summary was returned for this turn — the model answered directly.';
+  const textEl = $('think-text');
+  if (textEl) textEl.textContent = thinkText;
+  setThinkState('empty');
+  block.open = false;
+  scrollLogToEnd();
+}
+
+function paintReasoning(mode) {
+  const block = $('think-block');
+  if (!block) return;
+  if (!thinkSeen) openReasoningBlock();
+  const textEl = $('think-text');
+  if (textEl) textEl.textContent = thinkText;
+  setThinkState(mode === 'complete' ? 'complete' : 'streaming');
   scrollLogToEnd();
 }
 
@@ -354,6 +402,10 @@ function openLane() {
       try { frame = JSON.parse(event.data); } catch { frame = null; }
       if (!frame || typeof frame !== 'object') return;
       if (frame.type === 'turn') {
+        // The purple THINKING PROCESS card opens with the turn and closes with
+        // it; the flowing line shows while the model is working.
+        if (frame.state === 'open') beginReasoning();
+        if (frame.state === 'closed') finishReasoning();
         applyTurn({ live: frame.state === 'open', phase: frame.phase || null, outcome: frame.outcome || null });
         if (typeof seam.onTurn === 'function') seam.onTurn(frame);
         // When the turn closes, re-read /api/turn and /api/engine now instead of
@@ -433,6 +485,7 @@ async function send() {
       } else {
         if (log) appendNote(log, 'The cloud mission was refused: ' + (body && body.error ? body.error : 'HTTP ' + res.status) + '.');
         setState('error');
+        resetReasoning();
       }
       return;
     }
@@ -442,6 +495,9 @@ async function send() {
     // mode (TALK / PLAN / BUILD) is a client-side selection, so it is NOT sent
     // as a wire field: the product has no talk/plan/build concept to receive
     // it, and a field nothing reads would be a lie on the wire.
+    // THE THINKING PROCESS CARD OPENS BETWEEN THE PROMPT AND THE ANSWER:
+    // after the operator's line, so auto-scroll keeps it in view with the reply.
+    beginReasoning();
     const res = await fetch('/api/chat', { method: 'POST', headers, body: JSON.stringify({ message }) });
     const text = await res.text();
     let body = null;
@@ -457,10 +513,12 @@ async function send() {
       removeLiveBlock();
       if (log) appendNote(log, 'The turn was refused: ' + (body && body.error ? body.error : 'HTTP ' + res.status) + '.');
       setState('error');
+      resetReasoning();
     }
   } catch (error) {
     if (log) appendNote(log, 'The turn could not be sent: ' + String(error && error.message ? error.message : error) + '.');
     setState('error');
+    resetReasoning();
   } finally {
     state.sending = false;
   }

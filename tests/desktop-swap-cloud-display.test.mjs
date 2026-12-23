@@ -35,18 +35,29 @@ test('a selected cloud model is painted as the active model in every readout', (
   assert.match(app, /seam\.refreshEngineCard = refreshEngine/);
 });
 
-test('the face names the build it serves and links the public repo', () => {
+test('the face names the build it serves and the public repo', () => {
   const html = read('index.html');
   const cc = read('command-centre.js');
   assert.match(html, /id="cc-foot-build"/);
-  assert.match(html, /github\.com\/AnonymousNomad\/cipher-platform/);
+  // Plain text, not an anchor: the face link law allows only same-origin anchors.
+  assert.match(html, /<span class="foot-repo">github\.com\/AnonymousNomad\/cipher-platform<\/span>/);
   assert.match(cc, /'BUILD ' \+ String\(status\.body\.version/);
 });
 
-test('the THINKING summary block is in the face and fed by the declared summary channel', () => {
+test('the THINKING PROCESS card is purple with green writing, appears when a prompt is sent and reads the summary channel', () => {
   const html = read('index.html');
   const app = read('app.js');
+  const css = read('design-instrument.css');
   assert.match(html, /<details class="think" id="think-block" hidden>/);
+  assert.match(html, /class="think-title">THINKING PROCESS</);
+  assert.match(html, /id="think-flow"/);
+  // purple card, green writing - visibly different from the reply
+  assert.match(css, /\.think\{[^}]*background:linear-gradient\([^)]*rgba\(88,60,176/);
+  assert.match(css, /\.think-text\{[^}]*color:#7df0b8/);
+  assert.match(css, /\.think-flow\{[^}]*color:#6ff0b4/);
   assert.match(app, /model\.reasoning_summary\.delta/);
-  assert.match(app, /appendReasoning/);
+  assert.match(app, /function beginReasoning\(\)/);
+  assert.match(app, /thinking process/i);
+  assert.match(app, /function finishReasoning\(\)/);
+  assert.match(app, /beginReasoning\(\);/);
 });

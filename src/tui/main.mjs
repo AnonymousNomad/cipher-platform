@@ -150,6 +150,7 @@ function statusLine(mode, phase) {
   if (phase.tokens != null) bits.push(String(phase.tokens) + ' tok');
   if (phase.tps != null) bits.push(Number(phase.tps).toFixed(1) + ' tok/s');
   if (phase.ttft_ms != null) bits.push('ttft ' + (Number(phase.ttft_ms) / 1000).toFixed(1) + 's');
+  if (phase.reasoning) bits.push('thinking process ' + phase.reasoning + ' ch');
   const elapsed = ((Date.now() - phase.startedAt) / 1000).toFixed(1) + 's';
   return '  ' + paint(mode, 'pink', '◈ cipher is working') + paint(mode, 'mute', '  ' + elapsed + (bits.length ? '  ·  ' + bits.join(' · ') : ''));
 }
@@ -184,8 +185,8 @@ export async function sendTurn(ctx, text, { onStatus = null } = {}) {
         if (frame && frame.type === 'execution.trace' && frame.event && typeof frame.event === 'object') {
           const kind = String(frame.event.kind || '');
           const data = frame.event.data && typeof frame.event.data === 'object' ? frame.event.data : {};
-          if (kind === 'model.reasoning_summary.delta' && typeof data.text === 'string' && data.text) reasoning.summary += data.text;
-          if (kind === 'model.reasoning_summary.completed' && typeof data.text === 'string' && data.text) reasoning.summary = data.text;
+          if (kind === 'model.reasoning_summary.delta' && typeof data.text === 'string' && data.text) { reasoning.summary += data.text; phase.phase = 'reasoning'; phase.reasoning = reasoning.summary.length; }
+          if (kind === 'model.reasoning_summary.completed' && typeof data.text === 'string' && data.text) { reasoning.summary = data.text; phase.reasoning = reasoning.summary.length; }
         }
         paintStatus();
       });
@@ -271,7 +272,7 @@ export function renderTurn(mode, body, width = DEFAULT_WIDTH) {
   // Readable above the answer, exactly like the desktop face's THINKING block.
   const thinking = typeof body.reasoning_summary === 'string' ? body.reasoning_summary.trim() : '';
   if (thinking) {
-    lines.push(...box(mode, { title: 'THINKING · summary channel', lines: wrap(thinking, inner), width, frame: 'purple', accent: 'pink' }));
+    lines.push(...box(mode, { title: 'THINKING PROCESS', lines: wrap(thinking, inner), width, frame: 'purple', accent: 'pink' }));
     lines.push('');
   }
   lines.push(...box(mode, { title, lines: panel, width, frame: tone, accent: tone === 'bad' ? 'bad' : 'pink' }));

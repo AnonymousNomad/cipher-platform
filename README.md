@@ -1,7 +1,7 @@
 # Cipher Platform
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Tests: 1,743 passing](https://img.shields.io/badge/tests-1%2C743%20passing-brightgreen.svg)](#tests-and-verification)
+[![Tests: 1,744 passing](https://img.shields.io/badge/tests-1%2C744%20passing-brightgreen.svg)](#tests-and-verification)
 [![Node.js >= 20](https://img.shields.io/badge/node-%E2%89%A520-339933.svg)](package.json)
 [![Platform: Windows | Node.js](https://img.shields.io/badge/platform-Windows%20%7C%20Node.js-lightgrey.svg)](#requirements)
 
@@ -11,7 +11,7 @@ Cipher is a persistent AI collaborator that lives on your computer. It runs loca
 inference engine, keeps durable memory and a journal, executes real work through an authority ledger,
 and writes down what it did - with receipts - instead of asking you to trust it.
 
-> **Repo status (2026-12-23):** `main` is current with the feature branch. Full suite **1,743 / 1,743
+> **Repo status (2026-12-23):** `main` is current with the feature branch. Full suite **1,744 / 1,744
 > passing, 0 failing** across 246 test files (Node 26, Windows). Four model tiers are certified on the
 > r8 engine, and a hosted cloud mission runs through the same truth-layer turn as a local reply.
 
@@ -85,7 +85,7 @@ Design rules enforced in code and tests:
 | The model is verified against its pinned SHA-256 before it is served | `src/models/artifact-identity.mjs`, `src/engine/certified-gate.mjs` |
 | Cloud credentials are read by name only; no value is logged or stored | `src/cloud/providers.mjs`, `src/cloud/transport.mjs` |
 | A route that cannot be read is named in the visible render | `src/ui/desktop/command-centre.js` and its contracts |
-| Nothing is claimed without evidence | `tests/` (1,743 tests) and `docs/` |
+| Nothing is claimed without evidence | `tests/` (1,744 tests) and `docs/` |
 
 ## Requirements
 
@@ -241,7 +241,7 @@ src/
                 integrations, sandbox, voice, workshop
 scripts/        operators scripts (service launcher, probes, acceptance harnesses, cipher.cmd)
 desktop-app/    CipherDesktop: WinForms + WebView2 shell
-tests/          1,743 node:test tests (246 test files)
+tests/          1,744 node:test tests (246 test files)
 docs/           design, publication notes, add-a-model guide, screenshots
 artifacts/      small JSON evidence records from past measurement runs
 ```
@@ -252,7 +252,7 @@ artifacts/      small JSON evidence records from past measurement runs
 npm test
 ```
 
-At the time of this release the full suite is **1,743 tests, 1,743 passing, 0 failing, 0 skipped**
+At the time of this release the full suite is **1,744 tests, 1,744 passing, 0 failing, 0 skipped**
 (Node 26, Windows; 246 test files). The suite exercises the HTTP surface, the authority and approval
 ledger, the model roster and artifact identity, the context contract, cloud gating and redaction,
 the face contracts, the terminal client, the 3D asset bridge and the live heartbeat, and more.
@@ -284,9 +284,13 @@ A live pass over the desktop face and the terminal client against the running da
   first token and between chunks, quickens to the measured chunk rate while the reply streams, and
   returns to flat when the turn closes. Cloud missions open the same truth-layer turn as local
   replies, so the pulse beats for them too.
-- **The model's reasoning is readable.** With THINKING ON, the engine's declared reasoning summary
-  streams into the collapsible THINKING (SUMMARY) block in the face (readable while streaming), and
-  the terminal client collects it from the event lane and prints a THINKING block above the reply.
+- **The model's reasoning is readable.** With THINKING ON, the face shows a purple **THINKING
+  PROCESS** card with green writing between your prompt and the answer: it appears the moment you
+  send with a flowing `thinking process` line, streams the engine's declared reasoning summary
+  while the model works, and folds to its purple header (click to drop the reasoning down again).
+  A turn that returns no summary says so instead of showing an empty box. The terminal client
+  collects the summary from the event lane, counts it on the live status line and prints a
+  THINKING PROCESS box above the reply.
 - **Plain chat turns no longer stall on cloud reviews.** Delegation Mode used to send every chat
   answer to the NVIDIA reviewer twice (~150 s each: a 301 s turn around a 7.8 s model call). Reviews
   now run only for work turns (a named capability, a tool need or a mission). Measured after the
@@ -294,7 +298,7 @@ A live pass over the desktop face and the terminal client against the running da
 - **Composer wrap at 1280 px.** The composer controls wrap and the input shrinks, so SEND is
   clickable at 1280x720 instead of being clipped under the right-hand column.
 - **Build and repo in the footer.** The face footer shows the version and build hash it is serving
-  and links to this repository.
+  and names this repository (plain text - the face's link law allows only same-origin anchors).
 
 ## Status (what is built, what is not yet)
 
