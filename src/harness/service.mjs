@@ -32,6 +32,8 @@
 //     with the run, not only in this file.
 
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { Registries } from './registries.mjs';
 import { createKernel } from './kernel.mjs';
 import { sha256Json, harnessCodeFingerprint } from './evidence.mjs';
@@ -50,6 +52,7 @@ import { endComputerUse } from '../capabilities/computer.mjs';
 export const HARNESS_SERVICE_SCHEMA = 'cipher-harness-service/1';
 export const DELEGATION_RECEIPT_SCHEMA = 'cipher-delegation-receipt/1';
 export const MISSION_RECEIPT_SCHEMA = 'cipher-harness-mission-receipt/1';
+export const MISSION_CONTEXT_SCHEMA = 'cipher-harness-mission-context/1';
 
 // THE IN-FLIGHT TIER REGISTRY.
 //
@@ -287,6 +290,127 @@ export function createHarnessService(options = {}) {
   // THE CONTEXTS OF THE MISSIONS THIS SERVICE RAN. The replay adapter needs
   // the mission's own context to re-execute the bindings that mission used.
   const contexts = new Map();
+  // THE MINIMAL EXECUTION CONTEXT ALSO LIVES IN A DURABLE STORE. An approval
+  // decided before a restart (or in another process) must resolve the mission it
+  // was opened under, not answer MISSION_CONTEXT_UNAVAILABLE. The persisted
+  // record is keyed by mission_id and verified against the hash the pending
+  // record carries (context.mission_context_sha256).
+  const missionContextDir = typeof options.missionContextDir === 'string' && options.missionContextDir
+    ? options.missionContextDir
+    : (typeof options.missionJournalDir === 'string' && options.missionJournalDir
+      ? path.join(options.missionJournalDir, 'contexts')
+      : null);
+  // A local seam and a cloud seam share one durable root; a record opened by one
+  // tier is never resolved by the other tier's seam.
+  const seamLane = options.bus && typeof options.bus.invoke === 'function' ? 'cloud' : 'local';
+
+  function minimalMissionContext(context) {
+    return {
+      objective: context.objective,
+      acceptance: context.acceptance,
+      model: {
+        id: context.model.id,
+        tier: context.model.tier,
+        execution: context.model.execution,
+      },
+    };
+  }
+
+  function missionContextFile(missionId) {
+    const safe = String(missionId || '').replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 160);
+    if (!safe || safe === '.' || safe === '..') return null;
+    return path.join(missionContextDir, seamLane, `mission-${safe}.json`);
+  }
+
+  function persistMissionContext(missionId, context) {
+    const minimal = minimalMissionContext(context);
+    const sha = sha256Json(minimal);
+    if (!missionContextDir) return sha;
+    try {
+      const file = missionContextFile(missionId);
+      if (!file) return sha;
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
+      fs.writeFileSync(tmp, JSON.stringify({
+        schema: MISSION_CONTEXT_SCHEMA,
+        mission_id: missionId,
+        context_sha256: sha,
+        context: minimal,
+      }, null, 2) + '\n', 'utf8');
+      fs.renameSync(tmp, file);
+    } catch { /* a context that cannot be persisted stays in-memory only */ }
+    return sha;
+  }
+
+  function sessionFetcherFor({ objective, acceptance, model }) {
+    return async () => ({
+      conversation: 'cipher-cloud',
+      objective_sha256: sha256Json(objective),
+      acceptance_criteria: acceptance,
+      model: model.id,
+      tier: model.tier,
+      execution: model.execution,
+      at: now(),
+    });
+  }
+
+  function buildExecutionContext(minimal) {
+    const objective = String(minimal.objective || '');
+    const acceptance = Array.isArray(minimal.acceptance) ? minimal.acceptance : [];
+    const model = minimal.model && typeof minimal.model === 'object'
+      ? { id: minimal.model.id, tier: minimal.model.tier, execution: minimal.model.execution }
+      : null;
+    const sessionFetcher = sessionFetcherFor({ objective, acceptance, model });
+    const fetchers = ownComputer
+      ? buildOwnComputerFetchers({
+        bus: ownComputer.bus,
+        roots: Array.isArray(ownComputer.roots) && ownComputer.roots.length ? ownComputer.roots : (ownComputer.root ? [ownComputer.root] : []),
+        repo: ownComputer.repo || ownComputer.root || null,
+        namedFiles: Array.isArray(ownComputer.namedFiles) ? ownComputer.namedFiles : (Array.isArray(ownComputer.paths) ? ownComputer.paths : []),
+        session: sessionFetcher,
+        now,
+      })
+      : { session: sessionFetcher };
+    return { contract, fetchers, objective, acceptance, model };
+  }
+
+  function readPersistedMissionContext(missionId) {
+    if (!missionContextDir) return null;
+    const file = missionContextFile(missionId);
+    if (!file) return null;
+    let raw;
+    try {
+      raw = fs.readFileSync(file, 'utf8');
+    } catch (err) {
+      if (err && err.code === 'ENOENT') return null;
+      return { error: 'MISSION_CONTEXT_UNAVAILABLE' };
+    }
+    try {
+      const doc = JSON.parse(raw);
+      if (!doc || doc.schema !== MISSION_CONTEXT_SCHEMA || doc.mission_id !== missionId) return { error: 'MISSION_CONTEXT_MISMATCH' };
+      const minimal = doc.context;
+      if (!minimal || typeof minimal !== 'object' || !minimal.model) return { error: 'MISSION_CONTEXT_MISMATCH' };
+      const recomputed = sha256Json(minimal);
+      if (doc.context_sha256 !== recomputed) return { error: 'MISSION_CONTEXT_MISMATCH' };
+      return { context: buildExecutionContext(minimal), context_sha256: recomputed };
+    } catch {
+      return { error: 'MISSION_CONTEXT_MISMATCH' };
+    }
+  }
+
+  function resolveApprovalContext(missionId, expectedSha) {
+    const live = missionId ? contexts.get(missionId) || null : null;
+    if (live) {
+      if (expectedSha && sha256Json(minimalMissionContext(live)) !== expectedSha) return { error: 'MISSION_CONTEXT_MISMATCH' };
+      return { context: live };
+    }
+    if (!missionId || !expectedSha) return null;
+    const persisted = readPersistedMissionContext(missionId);
+    if (!persisted) return null;
+    if (persisted.error) return persisted;
+    if (persisted.context_sha256 !== expectedSha) return { error: 'MISSION_CONTEXT_MISMATCH' };
+    return { context: persisted.context };
+  }
 
   function resolveModel(input, tier, execution) {
     if (input && typeof input === 'object') {
@@ -580,15 +704,7 @@ export function createHarnessService(options = {}) {
     } catch (err) {
       return { ok: false, error: 'MISSION_REGISTRATION_FAILED', detail: String(err && err.message ? err.message : err) };
     }
-    const sessionFetcher = async () => ({
-      conversation: 'cipher-cloud',
-      objective_sha256: sha256Json(objective),
-      acceptance_criteria: acceptance,
-      model: model.id,
-      tier: model.tier,
-      execution: model.execution,
-      at: now(),
-    });
+    const sessionFetcher = sessionFetcherFor({ objective, acceptance, model });
     const fetchers = ownComputer
       ? buildOwnComputerFetchers({
         bus: ownComputer.bus,
@@ -601,6 +717,7 @@ export function createHarnessService(options = {}) {
       : { session: sessionFetcher };
     const context = { contract, fetchers, objective, acceptance, model };
     contexts.set(missionId, context);
+    const missionContextSha256 = persistMissionContext(missionId, context);
     // THE RUN IDENTITY IS CHOSEN ONCE, HERE. The record the seam opens and the
     // evidence the run carries must name the same run, so the kernel takes both
     // from this one place.
@@ -608,7 +725,7 @@ export function createHarnessService(options = {}) {
     // THE RECORD NAMES THE TIER THAT ASKED, so the execute route can run the seam
     // that OWNS this mission. A record that does not say which tier asked cannot be
     // executed by the right seam.
-    const askHook = (payload) => onApprovalRequired(Object.assign({}, payload, { tier: model.tier, execution: model.execution }));
+    const askHook = (payload) => onApprovalRequired(Object.assign({}, payload, { tier: model.tier, execution: model.execution, mission_context_sha256: missionContextSha256 }));
     const kernel = createKernel({
       registries,
       invoke: makeInvoke(context),
@@ -796,13 +913,16 @@ export function createHarnessService(options = {}) {
   // onApprovalRequired hook on purpose: a call that fails its scope check here
   // must refuse, not open a second record.
   const approvalInvoke = async (payload) => {
-    const missionId = payload && payload.approval ? payload.approval.mission_id : null;
-    const context = missionId ? contexts.get(missionId) || null : null;
+    const approval = payload && payload.approval ? payload.approval : null;
+    const missionId = approval ? approval.mission_id : null;
     // A SEAM EXECUTES ONLY THE MISSIONS IT RAN. An approved record naming a mission
     // this seam never ran would otherwise run with no mission behind it: the write
     // would land and the evidence could not name the mission that authorised it.
-    if (!context) return { ok: false, error: 'MISSION_CONTEXT_UNAVAILABLE' };
-    return internalInvoke(context)(payload);
+    // When the mission is not in this process's memory, the durable context is read
+    // only if its hash matches the hash the RECORD carries.
+    const resolved = resolveApprovalContext(missionId, approval ? approval.mission_context_sha256 || null : null);
+    if (!resolved || resolved.error) return { ok: false, error: resolved && resolved.error ? resolved.error : 'MISSION_CONTEXT_UNAVAILABLE' };
+    return internalInvoke(resolved.context)(payload);
   };
   const approvalKernel = createKernel({ registries, invoke: approvalInvoke, now, codeSha256 });
   service.executeApproved = async (id) => {

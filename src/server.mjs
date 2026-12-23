@@ -43,7 +43,8 @@ import { matchCloudRoute, cloudRouteHandlers, cloudService } from './cloud/route
 import { matchLocalRoute, localRouteHandlers, localService } from './harness/local-routes.mjs';
 import { matchAssets3DRoute, assets3dRouteHandlers } from './assets3d/routes.mjs';
 import { subagents } from './subagents-runtime.mjs';
-import { projectExecution } from './harness/pending-approval.mjs';
+import { projectExecution, createApprovalExecutionGuard, SEAM_APPROVAL_SURFACE } from './harness/pending-approval.mjs';
+import { createIdempotencyLedger } from './harness/idempotency.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
 import { resolveTools, resolveManuals } from './workshop/resolver.mjs';
@@ -70,6 +71,14 @@ import { bindApprovedPlan } from './plan/goal-binding.mjs';
 import { createCovertStatusService } from './covert/status.mjs';
 import { PairingGrants, PAIRING_REFUSALS, pairingPayload } from './pairing.mjs';
 
+// THE GENERIC APPROVAL SURFACE USES THE SAME GUARD AS THE HARNESS SEAM. One
+// durable claim keyed by the record, checked against the same record result and
+// arguments witness; a second execution is refused with 409.
+const approvalExecutionGuard = createApprovalExecutionGuard({
+  getPending: pending.getPending,
+  recordResult: pending.recordResult,
+  idempotency: createIdempotencyLedger({ dir: path.join(CIPHER_HOME, 'state', 'idempotency') }),
+});
 const UI = path.join(path.dirname(fileURLToPath(import.meta.url)), 'ui');
 const SHUTDOWN_FORCE_EXIT_MS = 120000;
 let planDraftChat = null;
@@ -581,21 +590,23 @@ async function api(req, res, url, dependencies = {}) {
   }
   if (p === '/api/pending/execute' && req.method === 'POST') {
     const body = await readBody(req);
-    const rec = pending.getPending(body?.id);
-    if (!rec) return sendJson(res, 404, { error: 'PENDING_NOT_FOUND' });
-    if (rec.kind !== 'approval' || !rec.capability) return sendJson(res, 400, { error: 'NOT_AN_APPROVAL' });
-    if (rec.status !== 'approved') return sendJson(res, 409, { error: 'NOT_APPROVED' });
-    // The capability and its arguments come from the PENDING RECORD,
-    // never from this request: the operator cannot inject either.
-    const { invokeOperatorApproved } = await import('./workstation/index.mjs');
-    const result = await invokeOperatorApproved(rec.capability, rec.args || {});
-    // The record was ALREADY decided (approved). Recording the outcome is a
-    // second write, not a second decision.
-    pending.recordResult(rec.id, result);
+    // THE CAPABILITY AND ITS ARGUMENTS COME FROM THE PENDING RECORD, NEVER
+    // FROM THIS REQUEST. The same guard the harness seam uses checks the
+    // record's status, its recorded result, its in-flight slot, the arguments
+    // witness and the durable claim before this capability is invoked.
+    const out = await approvalExecutionGuard.executeApproved({
+      id: body?.id,
+      rejectSurface: SEAM_APPROVAL_SURFACE,
+      invokeTool: (capability, args) => invokeOperatorApproved(capability, args || {}),
+    });
+    const status = Number.isInteger(out?.status) ? out.status : 500;
+    if (status !== 200) {
+      return sendJson(res, status, { ok: false, error: out?.error || 'PENDING_EXECUTE_FAILED' });
+    }
     // The RAW result can carry a circular reference, which JSON.stringify
     // refuses - and a failed response after a successful action is a lie
     // about the action. The safe projection is what is returned.
-    return sendJson(res, 200, { pending: pending.projectPending(pending.getPending(rec.id)), result: pending.jsonSafe(result) });
+    return sendJson(res, 200, { pending: pending.projectPending(pending.getPending(body?.id)), result: pending.jsonSafe(out.result) });
   }
 
   // THE SEAM'S OWN APPROVAL EXECUTE PATH. A harness record was opened by the seam

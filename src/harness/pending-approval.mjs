@@ -58,10 +58,9 @@ export function createSeamApprovalBridge({ openPending, getPending, recordResult
   const openByRun = new Map();
   const OPEN_INDEX_CAP = 512;
 
-  // EXACTLY ONCE IS ENFORCED AGAINST THE RECORD AND AGAINST THIS PROCESS. The ledger
-  // answers for anything already executed; this set answers for two requests that
-  // arrive while the first is still running. It is process-level, not cross-process.
-  const inFlight = new Set();
+  // THE SHARED GUARD OWNS AT-MOST-ONCE FOR THIS BRIDGE (record result + in-flight
+  // set + the durable claim when supplied). One guard for both approval surfaces.
+  const guard = createApprovalExecutionGuard({ getPending, recordResult, idempotency });
 
   // THE BOUNDED WAIT (A.5, 2026-12-19). MEASURED in Phase B attempt 2: a mission
   // that opened a record died on its provider transport timer while the operator's
@@ -98,7 +97,7 @@ export function createSeamApprovalBridge({ openPending, getPending, recordResult
     };
   }
 
-  function openForAsk({ tool_id, args, capability_class = null, mission_id = null, run_id = null, tier = null, execution = null, policy_reason = 'APPROVAL_REQUIRED' } = {}) {
+  function openForAsk({ tool_id, args, capability_class = null, mission_id = null, run_id = null, tier = null, execution = null, mission_context_sha256 = null, policy_reason = 'APPROVAL_REQUIRED' } = {}) {
     const stored = jsonNormalise(args === undefined ? {} : args);
     const args_sha256 = sha256Json(stored);
     const key = [run_id || '', tool_id || '', args_sha256].join('|');
@@ -130,6 +129,9 @@ export function createSeamApprovalBridge({ openPending, getPending, recordResult
         // and only the record can say which seam that is.
         tier: tier || null,
         execution: execution || null,
+        // THE HASH OF THE MISSION EXECUTION CONTEXT THIS RECORD WAS OPENED UNDER.
+        // An executor that resolves a persisted context verifies it against this.
+        mission_context_sha256: mission_context_sha256 || null,
       },
     });
     const id = rec && typeof rec.id === 'string' && rec.id ? rec.id : null;
@@ -138,25 +140,48 @@ export function createSeamApprovalBridge({ openPending, getPending, recordResult
     return { id, reused: false, wait: makeWait(id) };
   }
 
-  function approvalFor(rec, args_sha256) {
-    const context = rec && rec.context && typeof rec.context === 'object' ? rec.context : {};
-    return {
-      by: rec.decided_by || 'operator',
-      pending_id: rec.id,
-      tool_id: rec.capability,
-      args_sha256,
-      mission_id: context.mission_id || null,
-      issued_at: rec.decided_at || null,
-    };
+  function executeApproved({ id, invokeTool } = {}) {
+    return guard.executeApproved({ id, invokeTool, requireSurface: SEAM_APPROVAL_SURFACE });
   }
 
-  async function executeApproved({ id, invokeTool } = {}) {
+  return { openForAsk, executeApproved, approvalFor, schema: SEAM_APPROVAL_SCHEMA };
+}
+
+// THE BOUND APPROVAL FOR ONE RECORD. Shared by both approval surfaces: the
+// harness seam and the workstation execute route.
+export function approvalFor(rec, args_sha256) {
+  const context = rec && rec.context && typeof rec.context === 'object' ? rec.context : {};
+  return {
+    by: rec.decided_by || 'operator',
+    pending_id: rec.id,
+    tool_id: rec.capability,
+    args_sha256,
+    mission_id: context.mission_id || null,
+    issued_at: rec.decided_at || null,
+    mission_context_sha256: context.mission_context_sha256 || null,
+  };
+}
+
+// THE ONE GUARD BOTH APPROVAL SURFACES USE. A record's status, its recorded
+// result, its in-flight slot, its arguments witness and the durable claim are
+// checked HERE, once, so the generic route and the harness seam cannot drift.
+// A second execution of one durable record is refused with 409.
+export function createApprovalExecutionGuard({ getPending, recordResult, idempotency = null } = {}) {
+  if (typeof getPending !== 'function') throw new Error('SEAM_APPROVAL_GET_REQUIRED');
+  if (typeof recordResult !== 'function') throw new Error('SEAM_APPROVAL_RESULT_REQUIRED');
+  // The in-process set answers for two requests that arrive while the first is
+  // still running. It is process-level; the durable claim is the cross-process
+  // guarantee when an idempotency ledger is supplied.
+  const inFlight = new Set();
+
+  async function executeApproved({ id, invokeTool, requireSurface = null, rejectSurface = null } = {}) {
     if (typeof invokeTool !== 'function') return { ok: false, status: 500, error: 'SEAM_APPROVAL_INVOKE_REQUIRED' };
     const rec = getPending(id);
     if (!rec) return { ok: false, status: 404, error: 'PENDING_NOT_FOUND' };
     if (rec.kind !== 'approval' || !rec.capability) return { ok: false, status: 400, error: 'NOT_AN_APPROVAL' };
     const context = rec.context && typeof rec.context === 'object' ? rec.context : {};
-    if (context.surface !== SEAM_APPROVAL_SURFACE) return { ok: false, status: 400, error: 'NOT_A_HARNESS_APPROVAL' };
+    if (requireSurface && context.surface !== requireSurface) return { ok: false, status: 400, error: 'NOT_A_HARNESS_APPROVAL' };
+    if (rejectSurface && context.surface === rejectSurface) return { ok: false, status: 400, error: 'NOT_A_WORKSTATION_APPROVAL' };
     if (rec.status !== 'approved') return { ok: false, status: 409, error: 'NOT_APPROVED' };
     if (rec.result_at) return { ok: false, status: 409, error: 'PENDING_ALREADY_EXECUTED' };
     if (inFlight.has(rec.id)) return { ok: false, status: 409, error: 'PENDING_EXECUTION_IN_FLIGHT' };
@@ -212,7 +237,7 @@ export function createSeamApprovalBridge({ openPending, getPending, recordResult
     return { ok: !!(res && res.ok === true), status: 200, result: res, pending: recorded, approval, record_error: recordError };
   }
 
-  return { openForAsk, executeApproved, approvalFor, schema: SEAM_APPROVAL_SCHEMA };
+  return { executeApproved };
 }
 
 // WHAT THE OPERATOR'S SURFACE IS ALLOWED TO SEE. The record's arguments never
