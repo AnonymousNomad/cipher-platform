@@ -29,6 +29,18 @@ export const CHECKPOINT_FRACTION = 0.95;
 
 const PROTECTED_KINDS = new Set(['prefix', 'error', 'control']);
 
+/** The one protection predicate: which kinds and rounds compaction never touches. */
+export function isProtectedItem(item, protectedRoundSet = new Set()) {
+  return PROTECTED_KINDS.has(item?.kind) || protectedRoundSet.has(item?.round);
+}
+
+/** Archive filenames come from ids, so an id can never escape the archive directory. */
+export function sanitizeArchiveId(id) {
+  const raw = String(id ?? '').trim();
+  const cleaned = raw.replace(/[^A-Za-z0-9._-]/g, '_').replace(/^\.+/, '_');
+  return (cleaned || 'tool-output').slice(0, 120);
+}
+
 /** The digest of the prefix alone - the thing that must not change. */
 export function prefixDigest(items = []) {
   const h = createHash('sha256');
@@ -47,7 +59,11 @@ export function prefixDigest(items = []) {
 export function protectedRounds(items = [], count = PROTECTED_TOOL_ROUNDS) {
   const rounds = [...new Set(items.filter((i) => i && i.kind === 'tool_output' && Number.isFinite(i.round)).map((i) => i.round))];
   rounds.sort((a, b) => a - b);
-  return new Set(rounds.slice(-count));
+  // A COUNT OF 0 PROTECTS NO ROUND. slice(-0) is slice(0), which returns every
+  // round and silently inverts the caller's intent (nothing could be trimmed).
+  const n = Number.isFinite(count) ? Math.floor(count) : PROTECTED_TOOL_ROUNDS;
+  if (n <= 0) return new Set();
+  return new Set(rounds.slice(-n));
 }
 
 /**
@@ -61,7 +77,7 @@ export function compactStage1({
   archiveDir,
   thresholdBytes = ARCHIVE_THRESHOLD_BYTES,
   protectedRoundCount = PROTECTED_TOOL_ROUNDS,
-  writeFile = (file, text) => fs.writeFileSync(file, text, 'utf8'),
+  writeFile = (file, text) => fs.writeFileSync(file, text, { encoding: 'utf8', flag: 'wx' }),
   now = () => new Date().toISOString(),
 } = {}) {
   if (typeof archiveDir !== 'string' || !archiveDir) throw new Error('COMPACTION_ARCHIVE_DIR_REQUIRED');
@@ -75,11 +91,23 @@ export function compactStage1({
     const text = String(item?.text ?? '');
     const bytes = Buffer.byteLength(text, 'utf8');
     const isToolOutput = item?.kind === 'tool_output';
-    const isProtected = PROTECTED_KINDS.has(item?.kind) || protectedRoundSet.has(item?.round);
+    const isProtected = isProtectedItem(item, protectedRoundSet);
 
     if (isToolOutput && !isProtected && bytes > thresholdBytes) {
-      const file = path.join(archiveDir, `${String(item.id || 'tool-output')}.txt`);
-      writeFile(file, text);
+      const safeId = sanitizeArchiveId(item.id || 'tool-output');
+      let file = path.join(archiveDir, `${safeId}.txt`);
+      let attempt = 1;
+      for (;;) {
+        try {
+          writeFile(file, text);
+          break;
+        } catch (error) {
+          // Exclusive create: a later turn never overwrites an earlier archive.
+          if (!error || error.code !== 'EEXIST') throw error;
+          attempt += 1;
+          file = path.join(archiveDir, `${safeId}-${attempt}.txt`);
+        }
+      }
       // ONE LINE. A receipt that wraps is a receipt the model cannot parse.
       const receipt = `tool output archived: ${file} (${bytes} bytes)`;
       if (receipt.includes('\n')) throw new Error('COMPACTION_RECEIPT_NOT_ONE_LINE');

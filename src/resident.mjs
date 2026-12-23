@@ -46,7 +46,7 @@ import { createIdentityChain, projectIdentity } from './harness/identity-chain.m
 import { homePath } from './home.mjs';
 import { operatingProfilePrompt } from './operating-profile.mjs';
 import { thinkingEnabled } from './thinking.mjs';
-import { compactResidentMessages } from './harness/compaction-adapter.mjs';
+import { compactResidentMessages, protectedMessageIndexes } from './harness/compaction-adapter.mjs';
 import { bus } from './events.mjs';
 import { escalationInstruction } from './models/escalation.mjs';
 import { buildMarkFacts } from './mark.mjs';
@@ -2269,10 +2269,14 @@ async function residentTurnInner(message, opts = {}) {
       .filter((idx) => idx >= 0);
     let guard = 0;
     while (promptEstimate + RESERVE > FIT_TARGET && guard++ < 400) {
-      const idx = toolIndexes();
+      // THE SAME PROTECTION PREDICATE AS COMPACTION. Error results, the latest
+      // five tool rounds, control states and the prefix are never trimmed or
+      // dropped by the fit loop; only unprotected outputs are.
+      const protectedIndexes = protectedMessageIndexes(messages);
+      const idx = toolIndexes().filter((index) => !protectedIndexes.has(index));
       if (idx.length) {
-        // shorten the LARGEST tool result first: it carries the least
-        // marginal value per token.
+        // shorten the LARGEST UNPROTECTED tool result first: it carries the
+        // least marginal value per token.
         let worst = idx[0];
         for (const i of idx) if (String(messages[i].content).length > String(messages[worst].content).length) worst = i;
         const body = String(messages[worst].content);
@@ -2298,6 +2302,7 @@ async function residentTurnInner(message, opts = {}) {
         // was live on an ORDINARY turn, so this is a real path, not a theory.)
         const injected = messages
           .map((m, i) => (i > 0 && i < messages.length - 1
+            && !protectedIndexes.has(i)
             && /PROJECT STATE|MEMORY|CAPABILITIES|LIVE STATE|WORKSPACE|MACHINE/.test(String(m.content))
             && !/CAPABILITIES/.test(String(m.content))
             && !isArchiveControlMessage(m) ? i : -1))
@@ -2311,6 +2316,8 @@ async function residentTurnInner(message, opts = {}) {
           // dropped: a short turn beats a turn that cannot act.
           worst = -1;
           for (let i = 1; i < messages.length - 1; i++) {
+            // COMPACTION'S PROTECTION PREDICATE: never drop a protected item.
+            if (protectedIndexes.has(i)) continue;
             if (/CAPABILITIES/.test(String(messages[i].content))) continue;
             // A manual-Compact receipt is CONTROL STATE. Dropping it leaves
             // a stale receipt heading with no archive path or extractive index.

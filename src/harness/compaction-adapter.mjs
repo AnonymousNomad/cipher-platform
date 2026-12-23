@@ -18,7 +18,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { compactStage1 } from './compaction.mjs';
+import { compactStage1, isProtectedItem, protectedRounds, PROTECTED_TOOL_ROUNDS } from './compaction.mjs';
 
 export const ADAPTER_SCHEMA = 'cipher-harness-compaction-adapter/1';
 
@@ -62,6 +62,22 @@ export function toItems(messages = []) {
     items.push({ id, kind: 'message', text, round: null, index });
   }
   return items;
+}
+
+/**
+ * The compaction protection predicate, in the resident's message indexes.
+ * The fit loop uses this same set so it never trims or drops what compaction
+ * protects: the prefix, every error result, control states and the latest five
+ * tool rounds.
+ */
+export function protectedMessageIndexes(messages = [], protectedRoundCount = PROTECTED_TOOL_ROUNDS) {
+  const items = toItems(messages);
+  const protectedRoundSet = protectedRounds(items, protectedRoundCount);
+  const indexes = new Set();
+  for (const item of items) {
+    if (Number.isInteger(item?.index) && isProtectedItem(item, protectedRoundSet)) indexes.add(item.index);
+  }
+  return indexes;
 }
 
 /**
