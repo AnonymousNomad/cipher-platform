@@ -223,6 +223,48 @@ export const ROSTER = [
     verified_on: '2026-12-23',
     role_note: 'deepseek2 MLA 23B MoE planner; measured placement ngl 23 / ctx 2048; battery pending',
   },
+  {
+    // Added 2026-12-23 after a measured r8 load test (evidence/r8b-gemma26b-ud-ngl11-ctx4096.json):
+    // READY in 173.5 s + 92.4 s warmup at ngl 11 / ctx 4096 / batch 128 / ubatch 64 / --no-swa-full,
+    // chat HTTP 200 "Hello!" in 21.1 s. gemma4 30 layers, 128 experts / 8 used; 7.77 GB resident,
+    // 5.14 GB on the card, state 293.6 MB. batch 128 / ubatch 64 is the measured placement: the
+    // probe peaked at ~5,799 MiB of the 6 GB card, so the larger default ubatch leaves no headroom.
+    // CERTIFIED 4/4 on the live daemon 2026-12-23 (certify-tier gemma4-26b-a4b;
+    // evidence/gemma26b-ud-certify-20261223.log): load through the daemon swap took ~530 s at the
+    // memory ceiling (soft paging, then READY); the isolated probe load was 173.5 s.
+    id: 'gemma4-26b-a4b',
+    label: 'Gemma 4 26B-A4B (UD-Q3_K_XL)',
+    tier: 'deep',
+    best_for: 'The deep generalist: Gemma 4 26B-A4B MoE (4B active) UD-Q3_K_XL - the largest local reasoning seat that loads on this laptop; needs the memory window (about 10 GB free RAM before the swap, load 3-5 min).',
+    job: 'The deep generalist. Heavier reasoning and long-form work when the E4B resident is not enough.',
+    file: 'E:/models-battery/gemma-4-26B-A4B-it-UD-Q3_K_XL.gguf',
+    arch: 'gemma4',
+    params_label: '26B MoE (A4B: 4B active; 30 layers, 128 experts / 8 used)',
+    quant: 'UD-Q3_K_XL',
+    bytes: 12907280096,
+    sha256: '90a918830420e6a36e01c0d219e563f1d0ca7f223dffd90ad4e02ef4f3253fde',
+    licence: 'Apache-2.0 tag; links Google Gemma 4 licence (derivative)',
+    upstream: 'unsloth/gemma-4-26B-A4B-it-GGUF (UD-Q3_K_XL)',
+    placement: {
+      n_gpu_layers: 11,
+      cpu_tensor: '',
+      ctx: 4096,
+      threads: 8,
+      swa_full: false,
+      batch: 128,
+      ubatch: 64,
+    },
+    measured: {
+      load_ms: 173469,
+      warmup_ms: 92433,
+      ask_ms: 21067,
+      measured_placement: 'n_gpu_layers 11, ctx 4096, batch 128/ubatch 64, --no-swa-full, no cpu-tensor pin',
+      note: 'MEASURED on the certified r8 engine (build covert-engine-inprocess-b12969-allfam-r8-20261222), isolated probe, 2026-12-23: admission free_ram 11,832,594,432 B, resident 7,770,571,648 B, gpu_bytes 5,136,708,448 B, state_estimate 293,601,280 B (hybrid:attention-kv+sliding-window); load_ms 173,469 + warmup 92,433; /v1/chat HTTP 200 in 21.1 s (reply "Hello!"); VRAM peaked ~5,799 MiB. Role battery PASSED 4/4 on the live daemon 2026-12-23 (certify-tier: TOOL, CODE, AGENT, REFUSE PASS; ~530 s load through the daemon swap); digest pinned in E:/CipherHome/state/model-certifications.json.',
+    },
+    certified: true,
+    verified_on: '2026-12-23',
+    role_note: 'gemma4 26B MoE generalist; ngl 11 / ctx 4096 / batch 128 / ubatch 64; CERTIFIED 4/4 2026-12-23; needs the memory window (~8.6 GB free RAM) and a ~5-9 min load',
+  },
 ].map((tier) => {
   const identity = registryEntry(tier.id);
   if (!identity) return tier;

@@ -28,7 +28,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { homePath } from '../home.mjs';
 import { ROSTER, rosterEntry, admitTier, rosterView, CONSIDERED } from './roster.mjs';
-import { currentBinding, applyBinding, reloadEngine } from '../engine/supervisor.mjs';
+import { currentBinding, applyBinding, reloadEngine, ENGINE_BATCH, ENGINE_UBATCH } from '../engine/supervisor.mjs';
 
 const STATE_FILE = () => homePath('state', 'model-roster.json');
 
@@ -103,6 +103,11 @@ export async function swapToTier(tierId, { actor = 'operator', identityOptions =
     n_gpu_layers: tier.placement.n_gpu_layers,
     cpu_tensor: tier.placement.cpu_tensor || '',
     threads: tier.placement.threads,
+    // A tier that names its batch / ubatch gets them (a big model on a 6 GB
+    // card needs the smaller compute buffers); a tier that does not gets the
+    // supervisor default, never the previous tier's leftover.
+    batch: tier.placement.batch != null ? String(tier.placement.batch) : ENGINE_BATCH,
+    ubatch: tier.placement.ubatch != null ? String(tier.placement.ubatch) : ENGINE_UBATCH,
     // A tier that names its KV sizing gets it; a tier that does not gets the
     // engine's own default rather than an invented one.
     swa_full: tier.placement.swa_full ?? null,
@@ -167,6 +172,11 @@ export async function applyPersistedSelection() {
     n_gpu_layers: tier.placement.n_gpu_layers,
     cpu_tensor: tier.placement.cpu_tensor || '',
     threads: tier.placement.threads,
+    // A tier that names its batch / ubatch gets them (a big model on a 6 GB
+    // card needs the smaller compute buffers); a tier that does not gets the
+    // supervisor default, never the previous tier's leftover.
+    batch: tier.placement.batch != null ? String(tier.placement.batch) : ENGINE_BATCH,
+    ubatch: tier.placement.ubatch != null ? String(tier.placement.ubatch) : ENGINE_UBATCH,
     // A tier that names its KV sizing gets it; a tier that does not gets the
     // engine's own default rather than an invented one.
     swa_full: tier.placement.swa_full ?? null,

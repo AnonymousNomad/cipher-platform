@@ -27,7 +27,8 @@ test('every roster tier is either on disk at its pinned size or honestly NOT REA
   // ROSTER ADD 2026-12-22 (D209): nemotron-3.5-bolt-e4b joined after a measured
   // r8 load test (READY at ngl 40 / ctx 4096, chat HTTP 200 in 410 ms).
   // GLM ADD 2026-12-23: glm-4.7-flash-reap-23b-a3b loaded READY on r8 at ngl 23 / ctx 2048 (chat pong).
-  assert.deepEqual(tiers.map((t) => t.id), ['cipher', 'cipher-omni', 'nemotron-3.5-bolt-e4b', 'glm-4.7-flash-reap-23b-a3b']);
+  // GEMMA 26B-A4B ADD 2026-12-23: gemma4-26b-a4b (UD-Q3_K_XL) loaded READY on r8 at ngl 11 / ctx 4096 / batch 128 / ubatch 64 (chat HTTP 200 in 21.1 s).
+  assert.deepEqual(tiers.map((t) => t.id), ['cipher', 'cipher-omni', 'nemotron-3.5-bolt-e4b', 'glm-4.7-flash-reap-23b-a3b', 'gemma4-26b-a4b']);
   for (const t of tiers) {
     if (t.present) assert.ok(fs.statSync(t.file).size > 0, t.id + ' file must be non-empty');
     else assert.match(String(t.identity_state), /MISSING|MISMATCH/, t.id + ' must name its artifact fault');
@@ -82,7 +83,10 @@ test('the big downloads carry their measured verdicts, not a promise', () => {
   assert.equal(view.present, true);
   assert.equal(view.identity_state, 'PRESENT_IDENTITY_UNVERIFIED');
   assert.equal(registryEntry('lfm25-2.6b-uncensored-q8').arch, 'lfm2');
-  for (const id of ['gemma4-26b-a4b', 'qwen4-35b-a3b', 'lfm25-2.6b-uncensored-q8', 'north-mini-code']) {
+  // gemma4-26b-a4b became a roster tier on 2026-12-23 (measured READY on r8: ngl 11 / ctx 4096,
+  // chat HTTP 200 in 21.1 s), so it leaves considered and joins the roster instead.
+  assert.equal(CONSIDERED.some((c) => c.id === 'gemma4-26b-a4b'), false, 'gemma4-26b-a4b is a roster tier now');
+  for (const id of ['qwen4-35b-a3b', 'lfm25-2.6b-uncensored-q8', 'north-mini-code']) {
     assert.ok(CONSIDERED.some((c) => c.id === id), id + ' must be listed in considered');
   }
 });

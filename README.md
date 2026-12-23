@@ -188,18 +188,20 @@ for both a person and their AI coding agent: how to fetch a GGUF, verify its has
 registry and roster, choose placement for your GPU/RAM, swap to it from the face, and what the
 engine will and will not admit.
 
-On the original machine (a 6 GB GTX 1060 with 16 GB RAM) the selectable roster has **four certified
+On the original machine (a 6 GB GTX 1060 with 16 GB RAM) the selectable roster has **five certified
 tiers**, each measured and signed off by the 4-probe battery (TOOL / CODE / AGENT / REFUSE) on the
 certified r8 engine - an uncensored resident (Gemma 4 E4B Heretic), a small omni model (LFM3-Omni
-2B), an NPC/persona model (NVIDIA Nemotron 3.5 Bolt E4B) and a planner/debugger (GLM 4.7 Flash REAP
-23B A3B) - and the registry keeps the other on-disk models with their measured state. Listing a model
-is not a claim that it serves here; every entry says which of these it is:
+2B), an NPC/persona model (NVIDIA Nemotron 3.5 Bolt E4B), a planner/debugger (GLM 4.7 Flash REAP
+23B A3B) and a deep generalist (Gemma 4 26B-A4B UD-Q3_K_XL, ngl 11 / ctx 4096 / batch 128 / ubatch
+64; needs the machine's memory window and a slow ~5-9 min load) - and the registry keeps the other
+on-disk models with their measured state. Listing a model is not a claim that it serves here; every
+entry says which of these it is:
 
 | State | Models (on the original machine, 2026-12-23) |
 |---|---|
-| **Certified tiers on r8** (llama.cpp b12969 all-family) | `cipher` Gemma 4 E4B Heretic - the uncensored resident (4/4, ngl 99 / ctx 8192); `cipher-omni` LFM3-Omni 2B - the eyes and ears (4/4, ngl 99 / ctx 8192); `nemotron-3.5-bolt-e4b` NVIDIA Nemotron 3.5 Bolt E4B - NPC/persona (4/4, ngl 40 / ctx 4096); `glm-4.7-flash-reap-23b-a3b` GLM 4.7 Flash REAP 23B A3B - planner/debugger (4/4, ngl 22 / ctx 4096) |
-| **Admitted by the r8 engine, load-test pending** | `swift-qwen4-35b-a3b` (qwen4exp, 35B MoE), `inkling-2-mini` (inkling2_loop, 26B MoE), `qwen4-35b-a3b` (qwen4exp, 2 shards) - arch admitted by r8, placement measurement pending |
-| **On disk, hardware-constrained (not yet served)** | `gemma4-26b-a4b-uncensored-heretic` (13.29 GB, 30 layers: RAM admission passed in a freed-memory window on 2026-12-22 but the load was not completed) |
+| **Certified tiers on r8** (llama.cpp b12969 all-family) | `cipher` Gemma 4 E4B Heretic - the uncensored resident (4/4, ngl 99 / ctx 8192); `cipher-omni` LFM3-Omni 2B - the eyes and ears (4/4, ngl 99 / ctx 8192); `nemotron-3.5-bolt-e4b` NVIDIA Nemotron 3.5 Bolt E4B - NPC/persona (4/4, ngl 40 / ctx 4096); `glm-4.7-flash-reap-23b-a3b` GLM 4.7 Flash REAP 23B A3B - planner/debugger (4/4, ngl 22 / ctx 4096); `gemma4-26b-a4b` Gemma 4 26B-A4B UD-Q3_K_XL - deep generalist (4/4, ngl 11 / ctx 4096 / batch 128 / ubatch 64; ~8.6 GB free RAM, ~5-9 min load) |
+| **Measured not servable on this 16 GB host (r8, 2026-12-23, ctx 4096)** | `gemma4-26b-a4b-uncensored-heretic` (13.29 GB: RAM admission passed at 9.75 GB free, the load thrashed 13 min, cancelled); `inkling-2-mini` (11.66 GB: the Vulkan compute pool wants 5.86 GB at ngl 11 and ngl 5 alike -> CONTEXT_INIT_FAILED; CPU-only refused by RAM admission, bench ~1 t/s); `swift-qwen4-35b-a3b` (13.39 GB single file declares split.count=2, no second GSQ-RCO part in the repo -> invalid split file name; the documented two-file IQ2_S set is 23.79 GiB); `qwen4-35b-a3b` (28.7 GB across two shards - more than 16 GB RAM + 6 GB VRAM can hold) |
+| **Acquired, no runtime bridge** | `z-image-turbo` (3.85 GB diffusion image model - not a text-engine model; no bridge in Cipher) |
 
 The **Covert Engine (r8)** is a separate local runtime maintained and built outside this repository
 (its source is not in this repository). What runs from a bare clone without the engine binary or
