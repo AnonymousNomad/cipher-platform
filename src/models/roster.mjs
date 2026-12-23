@@ -187,6 +187,42 @@ export const ROSTER = [
     verified_on: '2026-12-22',
     role_note: 'NVIDIA post-train of Gemma 4 E4B for NPCs; measured placement ngl 40 / ctx 4096; battery pending',
   },
+  {
+    // Added 2026-12-23 after a measured r8 load test: READY in 141.5 s at
+    // ngl 23 / ctx 2048, chat HTTP 200 'pong' in 22.8 s (evidence/r8b-glm-ngl23-ctx2048.json).
+    // deepseek2 MLA 47 layers, 23/47 on the card (5.48 GB) and the rest on the host
+    // (5.98 GB resident); admission requires ~6.53 GB free RAM + 512 MiB reserve.
+    id: 'glm-4.7-flash-reap-23b-a3b',
+    label: 'GLM 4.7 Flash REAP 23B A3B',
+    tier: 'planner',
+    best_for: 'The planning and debugging alternate: Cerebras-pruned GLM 4.7 Flash 23B MoE (3B active), MIT licence, with a grounded reasoning mode for architecture, diagnosis and multi-step planning.',
+    job: 'The planner and debugger. Hard reasoning, diagnosis and multi-step plans beside the resident coder.',
+    file: 'E:/models/glm-4.7-flash-reap/GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf',
+    arch: 'deepseek2',
+    params_label: '23B MoE (3B active, 47 layers, deepseek2 MLA)',
+    quant: 'UD-Q3_K_XL',
+    bytes: 11459708640,
+    sha256: 'ad1cc366e8f32b307fd161f101ae5f25bc246dccaa1f6fd79033132848d2d6bb',
+    licence: 'MIT (Z.ai GLM-4.7-Flash derivative, Cerebras REAP prune)',
+    upstream: 'unsloth/GLM-4.7-Flash-REAP-23B-A3B-GGUF (Cerebras REAP)',
+    placement: {
+      n_gpu_layers: 22,
+      cpu_tensor: '',
+      ctx: 4096,
+      threads: 8,
+      swa_full: false,
+    },
+    measured: {
+      load_ms: 261465,
+      warmup_ms: 31014,
+      ask_ms: 15018,
+      measured_placement: 'n_gpu_layers 22, ctx 4096, batch 256/ubatch 128, --no-swa-full, no cpu-tensor pin',
+      note: 'MEASURED on the certified r8 engine (build covert-engine-inprocess-b12969-allfam-r8-20261222), isolated probe, 2026-12-23: admission free_ram 9.36 GB, resident 6,212,837,152 B, gpu_bytes 5,246,871,488 B, state_estimate 33,554,432 B (uniform:attention-kv; deepseek2 MLA KV is under-estimated by the ctx*8192 fallback - known limit); /v1/chat HTTP 200 in 15.0 s (reply "pong"). ctx 4096 because a real daemon chat turn needs ~2,000 prompt tokens (ctx 2048 failed CONTEXT_EXCEEDED); ngl 22 because 23/ctx 2048 left too little VRAM for the wider context. Earlier placement ngl 23 / ctx 2048 also loaded READY (141.5 s) and passed 4/4 battery, but could not serve a chat turn.',
+    },
+    certified: false,
+    verified_on: '2026-12-23',
+    role_note: 'deepseek2 MLA 23B MoE planner; measured placement ngl 23 / ctx 2048; battery pending',
+  },
 ].map((tier) => {
   const identity = registryEntry(tier.id);
   if (!identity) return tier;

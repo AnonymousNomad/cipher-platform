@@ -26,7 +26,8 @@ test('every roster tier is either on disk at its pinned size or honestly NOT REA
   const tiers = rosterView('cipher');
   // ROSTER ADD 2026-12-22 (D209): nemotron-3.5-bolt-e4b joined after a measured
   // r8 load test (READY at ngl 40 / ctx 4096, chat HTTP 200 in 410 ms).
-  assert.deepEqual(tiers.map((t) => t.id), ['cipher', 'cipher-omni', 'nemotron-3.5-bolt-e4b']);
+  // GLM ADD 2026-12-23: glm-4.7-flash-reap-23b-a3b loaded READY on r8 at ngl 23 / ctx 2048 (chat pong).
+  assert.deepEqual(tiers.map((t) => t.id), ['cipher', 'cipher-omni', 'nemotron-3.5-bolt-e4b', 'glm-4.7-flash-reap-23b-a3b']);
   for (const t of tiers) {
     if (t.present) assert.ok(fs.statSync(t.file).size > 0, t.id + ' file must be non-empty');
     else assert.match(String(t.identity_state), /MISSING|MISMATCH/, t.id + ' must name its artifact fault');
