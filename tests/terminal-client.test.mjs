@@ -140,7 +140,7 @@ test('every command is unique, grouped and has a summary; suggestions are prefix
     assert.ok(c.summary && c.summary.length > 4, c.name + ' has a summary');
     assert.ok(['core', 'model', 'work', 'data', 'terminal'].includes(c.group), c.name + ' group');
   }
-  assert.deepEqual(suggest('mo'), ['models', 'model']);
+  assert.deepEqual(suggest('mo'), ['models', 'model', 'mode']);
   assert.deepEqual(suggest('st'), ['status', 'steer']);
   assert.deepEqual(suggest('/stat'), ['status']);
 });
@@ -325,7 +325,8 @@ test('a one-shot -p message goes to POST /api/chat with the operator token and p
     const chat = seen.find((s) => s.url === '/api/chat');
     assert.ok(chat, 'the CLI called POST /api/chat');
     assert.equal(chat.auth, 'Bearer ' + token, 'the operator token rode in the Authorization header');
-    assert.deepEqual(JSON.parse(chat.body), { message: 'say pong' });
+    // A one-shot turn carries the composer mode too (fresh profile = build).
+    assert.deepEqual(JSON.parse(chat.body), { message: 'say pong', mode: 'build' });
     const parsed = JSON.parse(run.out);
     assert.equal(parsed.reply, 'pong');
     assert.equal(parsed.mark.summary, '9.0 tok/s · 10→1 tok');

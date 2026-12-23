@@ -31,7 +31,7 @@ import { detectColor, paint, strong, BANNER_WIDTH } from './theme.mjs';
 import { box, hero, promptLines, wrap, kvLines, visibleLength, DEFAULT_WIDTH, renderPalette, movePalette, PALETTE_MAX_ROWS } from './render.mjs';
 import { parseInput, suggest, runCommand, helpLines, COMMANDS, paletteFor } from './commands.mjs';
 import { createClient, openEvents, TURN_TIMEOUT_MS } from './client.mjs';
-import { readSelection, cloudLabel } from './selection.mjs';
+import { readSelection, cloudLabel, readTurnMode, writeTurnMode, cycleTurnMode } from './selection.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = readVersion();
@@ -92,6 +92,7 @@ function usage(mode) {
 export function createContext({ client, mode, width, stream = process.stdout }) {
   const ctx = {
     client, mode, width: width || DEFAULT_WIDTH, stream,
+    turnMode: readTurnMode(),
     engine: { status: 'UNKNOWN', tier: '', model: '', ctx: '', ready: false },
   };
   return ctx;
@@ -204,7 +205,10 @@ export async function sendTurn(ctx, text, { onStatus = null } = {}) {
     res = await client.post('/api/cloud/mission', { provider: sel.provider, model: sel.model, objective: text, acceptance_criteria: ['the reply answers: ' + String(text).slice(0, 120)] }, { timeoutMs: TURN_TIMEOUT_MS });
     res = cloudMissionToTurn(res, sel);
   } else {
-    res = await client.post('/api/chat', { message: text }, { timeoutMs: TURN_TIMEOUT_MS });
+    // The composer mode travels with the message: talk / plan / build are
+    // enforced by the daemon (src/chat-mode.mjs), not by this client.
+    const modeNow = ctx && ctx.turnMode ? ctx.turnMode : readTurnMode();
+    res = await client.post('/api/chat', { message: text, mode: modeNow }, { timeoutMs: TURN_TIMEOUT_MS });
   }
   // Give the event lane a moment to deliver its last frames (the reasoning
   // summary and the closed turn) before it is shut off. Bounded: a dead lane
@@ -389,6 +393,8 @@ export async function interactive({ client, mode: startMode, ctx }) {
   let width = widthOf(stream);
   let running = true;
   let busy = false;
+  let turnMode = readTurnMode();
+  ctx.turnMode = turnMode;
 
   const redraw = () => { width = widthOf(stream); ctx.width = width; ctx.mode = mode; };
   const onResize = () => { redraw(); if (!busy) rl.prompt(true); };
@@ -426,10 +432,10 @@ export async function interactive({ client, mode: startMode, ctx }) {
   // row behind and push the block down one row per keystroke. Instead step up to
   // the top prompt row, clear from there down, and draw top / bottom / line /
   // menu ourselves, then put the cursor back where it was in the line.
-  const drawComposer = () => {
+  const drawComposer = (force = false) => {
     if (!process.stdin.isTTY) return;
     const want = pal.active && pal.items.length > 0;
-    if (!want && pal.rows === 0) return;
+    if (!want && pal.rows === 0 && !force) return;
     stream.write('\x1b[1A\r\x1b[J');
     stream.write(promptTopText + '\n' + promptBottomText + rl.line);
     const back = rl.line.length - rl.cursor;
@@ -453,6 +459,24 @@ export async function interactive({ client, mode: startMode, ctx }) {
     if (!process.stdin.isTTY || busy) return;
     const name = key && key.name;
     if (name === 'return' || name === 'enter') return;
+    if (key && key.ctrl && name === 'p') {
+      // Ctrl+P opens the command palette from anywhere in the composer (opencode).
+      rl.line = '/';
+      rl.cursor = 1;
+      syncPal();
+      drawComposer();
+      return;
+    }
+    if (name === 'tab' && key.shift) {
+      // Shift+Tab cycles the composer mode (build -> plan -> talk), opencode's agent-cycle key.
+      if (pal.active) { rl.line = pal.snapshotLine; rl.cursor = pal.snapshotCursor; }
+      turnMode = cycleTurnMode(turnMode);
+      writeTurnMode(turnMode);
+      ctx.turnMode = turnMode;
+      setPrompt();
+      drawComposer(true);
+      return;
+    }
     if (name === 'escape') {
       if (pal.active) { pal.suppressedLine = rl.line; hidePal(); drawComposer(); }
       return;
@@ -507,7 +531,7 @@ export async function interactive({ client, mode: startMode, ctx }) {
       cwd: process.cwd(), user: 'operator', host: 'cipher',
       tier: cloud ? (cloud.provider + '/' + cloud.model) : (e.tier || ''),
       engine: e.status || 'UNKNOWN', width: widthOf(stream),
-      cloud: Boolean(cloud),
+      cloud: Boolean(cloud), turnMode,
     });
     bottomPromptVisible = visibleLength(bottom);
     promptTopText = top;
@@ -558,6 +582,7 @@ export async function interactive({ client, mode: startMode, ctx }) {
       // A model switch changes what the prompt line must say: re-read the
       // daemon instead of leaving the previous model on screen.
       if (name === 'model' || name === 'thinking' || name === 'cloud') await refreshContext(ctx);
+      if (name === 'mode') { turnMode = readTurnMode(); ctx.turnMode = turnMode; }
       return;
     }
     // A plain message goes to the running model.
@@ -591,7 +616,29 @@ export async function interactive({ client, mode: startMode, ctx }) {
       }
       hidePal();
       pal.suppressedLine = null; pal.line = ''; pal.snapshotLine = ''; pal.snapshotCursor = 0;
-      if (busy) { write(stream, paint(mode, 'warn', '  still working on the previous line — wait for it to finish.')); rl.prompt(); return; }
+      if (busy) {
+        // OPENCODE PATTERN while a turn is live: plain text STEERS the turn and
+        // /queue <text> waits for after it; /steer <text> says it explicitly.
+        // Other commands cannot run while the turn holds the composer.
+        const parsedNow = parseInput(line);
+        let delivery = null;
+        let text = '';
+        if (parsedNow.type === 'command' && parsedNow.name === 'steer') { delivery = 'steer'; text = parsedNow.args; }
+        else if (parsedNow.type === 'command' && parsedNow.name === 'queue') { delivery = 'queued'; text = parsedNow.args; }
+        else if (parsedNow.type === 'message') { delivery = 'steer'; text = parsedNow.text; }
+        if (delivery && text) {
+          const sent = await client.post('/api/chat', { message: text, delivery });
+          if (sent && sent.ok) {
+            write(stream, paint(mode, 'ok', '  ✓ ' + (delivery === 'steer' ? 'steering the live turn' : 'queued for after the turn') + ': ' + text.slice(0, 90)));
+          } else {
+            const why = String((sent && (sent.error || (sent.data && sent.data.detail))) || 'unknown');
+            write(stream, paint(mode, 'bad', '  ✗ delivery refused: ' + why));
+          }
+        } else if (parsedNow.type !== 'empty') {
+          write(stream, paint(mode, 'warn', '  still working — plain text or /steer <text> steers the live turn, /queue <text> waits for it.'));
+        }
+        return;
+      }
       busy = true;
       try { await handle(line); } catch (error) { write(stream, paint(mode, 'bad', '  ✗ ' + String(error && error.message ? error.message : error))); }
       busy = false;

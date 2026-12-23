@@ -191,10 +191,13 @@ let operatorTurnsActive = 0;
         // live the operator says whether the message steers that turn or waits
         // for it; the platform refuses to guess. The GUEST path above stays
         // message-only, because a guest cannot steer the operator's turn.
-        if (Object.keys(body).some(k => k !== 'message' && k !== 'delivery') || typeof body.message !== 'string' ||
+        if (Object.keys(body).some(k => k !== 'message' && k !== 'delivery' && k !== 'mode') || typeof body.message !== 'string' ||
             !body.message.trim() || body.message.length > 32000) throw new HttpError(400, 'INVALID_MESSAGE');
         if (body.delivery !== undefined && body.delivery !== null && body.delivery !== 'steer' && body.delivery !== 'queued') {
           throw new HttpError(400, 'INVALID_DELIVERY_MODE');
+        }
+        if (body.mode !== undefined && body.mode !== null && !['talk', 'plan', 'build'].includes(String(body.mode).trim().toLowerCase())) {
+          throw new HttpError(400, 'INVALID_MODE');
         }
         if (operatorTurnsActive >= OPERATOR_TURN_CAPACITY) {
           res.setHeader('Retry-After', '2');

@@ -64,7 +64,7 @@ puts it in an Authorization header (never prints it).
 | Area | Commands |
 |---|---|
 | core | `/status` `/engine` `/help` |
-| models & cloud | `/models` `/model` `/cloud` `/thinking [on|off]` `/asset3d [generate <image> [--bake] [--res N] [--chunk N] [--name <out>]]` |
+| models & cloud | `/models` `/model` `/cloud` `/thinking [on|off]` `/mode [talk|plan|build]` `/asset3d [generate <image> [--bake] [--res N] [--chunk N] [--name <out>]]` |
 | work & approval | `/approvals` `/approve <id> [text]` `/deny <id> [reason]` `/tasks` `/task <explore|worker|verifier> <objective>` `/goals` `/history [n]` `/compact` `/fork` `/side <text>` `/steer <text>` `/queue <text>` |
 | memory & evidence | `/memory [query]` `/evidence [n]` `/plugins` |
 | terminal | `/banner` `/theme [truecolor|256|none]` `/clear` `/exit` |
@@ -116,6 +116,13 @@ by the daemon's certified gate on every turn.
 
 ## 4. Behaviours you will see (and should expect)
 
+- **Composer modes — real, enforced by the daemon.** `/mode talk|plan|build` or **Shift+Tab** cycles
+  build → plan → talk (the prompt line shows the current mode, e.g. `● READY · Gemma 4 E4B Heretic · BUILD`).
+  `talk`: prose only — no capabilities are legal and no cloud reviewer runs; `plan`: read-only
+  capabilities only (class 0) and the resident is told to answer with a plan; `build`: the full loop
+  with the approval ledger (default). The mode travels as `mode` on `POST /api/chat`; an unknown
+  value is `400 INVALID_MODE`. The desktop face's TALK / PLAN / BUILD buttons send the same field.
+
 - **A plain question is fast**: ~10–20 s wall on E4B with thinking on (includes a streamed reasoning
   summary). The **THINKING PROCESS** card appears in the face in purple with green writing; in the
   terminal the live status line shows `thinking process N ch`, and `--json` carries `reasoning_summary`.
@@ -144,7 +151,7 @@ by the daemon's certified gate on every turn.
   the persistent one.
 - **HTTP API** (same origin; bearer token in `E:\CipherHome\state\http-auth\operator.token`):
   `GET /api/status`, `/api/engine`, `/api/models`, `/api/turn`, `/api/thinking`;
-  `POST /api/chat {message}`; `POST /api/models/swap {tier_id}`; `GET /api/cloud/state`;
+  `POST /api/chat {message, mode?: 'talk'|'plan'|'build'}`; `POST /api/models/swap {tier_id}`; `GET /api/cloud/state`;
   `POST /api/cloud/mission {provider, model, objective, acceptance_criteria}`;
   `GET /api/pending`; `POST /api/pending/decide {id, decision:'approved'|'denied'}`;
   `GET /api/evidence`; `GET /api/events` (SSE: turn / model.delta / execution.trace).

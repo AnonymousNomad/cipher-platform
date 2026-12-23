@@ -100,7 +100,7 @@ export function hero(mode, { width = DEFAULT_WIDTH, version = '', build = '', ti
 // The prompt: Parrot's two-line box shape, recoloured and restyled for Cipher.
 //   ┌──[operator@cipher]-[~/pc-manager]──────────── ● READY
 //   └─$ 
-export function promptLines(mode, { cwd = '~', user = 'operator', host = 'cipher', tier = '', engine = 'READY', width = DEFAULT_WIDTH, cloud = false } = {}) {
+export function promptLines(mode, { cwd = '~', user = 'operator', host = 'cipher', tier = '', engine = 'READY', width = DEFAULT_WIDTH, cloud = false, turnMode = '' } = {}) {
   const w = Math.max(MIN_WIDTH, Math.min(width, 160));
   const base = String(cwd || '~').replace(/\\/g, '/');
   const short = base.length > 34 ? '…' + base.slice(-33) : base;
@@ -110,8 +110,10 @@ export function promptLines(mode, { cwd = '~', user = 'operator', host = 'cipher
   // local engine reading is not the model the next message goes to.
   const stateText = cloud ? ('CLOUD · ' + (tier || 'model')) : ((engine || 'OFFLINE') + (tier ? ' · ' + tier : ''));
   const stateColor = cloud ? 'purple' : (engine === 'READY' ? 'mint' : (engine === 'OFFLINE' || engine === 'UNREACHABLE' ? 'bad' : 'warn'));
-  const state = paint(mode, stateColor, '● ' + stateText);
-  const used = visibleLength(leftPlain) + 1 + visibleLength('● ' + stateText);
+  const tag = String(turnMode || '').toUpperCase();
+  const modeColor = turnMode === 'plan' ? 'warn' : (turnMode === 'talk' ? 'purple' : 'blue');
+  const state = paint(mode, stateColor, '● ' + stateText) + (tag ? paint(mode, 'dim', ' · ') + paint(mode, modeColor, tag) : '');
+  const used = visibleLength(leftPlain) + 1 + visibleLength('● ' + stateText) + (tag ? 3 + tag.length : 0);
   const fill = Math.max(2, w - used);
   const top = left + paint(mode, 'dim', '─'.repeat(fill)) + ' ' + state;
   const bottom = paint(mode, 'blue', '└─') + paint(mode, 'pink', '$') + ' ';

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { HOST, PORT, CIPHER_HOME, VERSION, BUILD, isProduction } from './config.mjs';
 import { bus } from './events.mjs';
 import { handleMessage } from './router.mjs';
+import { normalizeChatMode, CHAT_MODES } from './chat-mode.mjs';
 import { listCapabilities, invoke, invokeOperatorApproved } from './workstation/index.mjs';
 import { gamesCatalog, gamesAdapter } from './games/catalog.mjs';
 import { loadIdentity, updateIdentity, personality } from './identity.mjs';
@@ -1544,7 +1545,14 @@ async function api(req, res, url, dependencies = {}) {
   }
 
   if (p === '/api/chat' && req.method === 'POST') {
-    const { message, delivery } = await readBody(req);
+    const { message, delivery, mode: modeField } = await readBody(req);
+    // THE COMPOSER MODE (talk / plan / build): validated here so an unknown value
+    // is a named 400, never silently treated as build.
+    let chatMode = null;
+    if (modeField !== undefined && modeField !== null) {
+      chatMode = normalizeChatMode(modeField);
+      if (!chatMode) return sendJson(res, 400, { error: 'INVALID_MODE', allowed: [...CHAT_MODES], detail: 'mode must be talk, plan or build' });
+    }
     // STEER VERSUS QUEUE. While a turn is live, an incoming message must say
     // which it is. The platform does not choose for the operator: a message
     // that reached the wrong place is worse than a message that waited.
@@ -1580,7 +1588,7 @@ async function api(req, res, url, dependencies = {}) {
     let out;
     let closed = null;
     try {
-      out = await handleMessage(message, { executionTrace: trace, turnToken });
+      out = await handleMessage(message, { executionTrace: trace, turnToken, chatMode: chatMode || undefined });
     } finally {
       // The turn is over. Anything queued is delivered now - after the turn,
       // never during it - and a steer the model never read is reported.
@@ -1603,7 +1611,7 @@ async function api(req, res, url, dependencies = {}) {
       const queuedToken = conversationAffordances.beginTurn().token;
       let queuedOut = null;
       try {
-        queuedOut = await handleMessage(queued.text, { executionTrace: queuedTrace, turnToken: queuedToken });
+        queuedOut = await handleMessage(queued.text, { executionTrace: queuedTrace, turnToken: queuedToken, chatMode: chatMode || undefined });
       } finally {
         conversationAffordances.endTurn({ outcome: queuedOut && queuedOut.failure ? 'fault' : 'ok', token: queuedToken });
       }

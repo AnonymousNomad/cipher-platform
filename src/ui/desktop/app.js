@@ -490,15 +490,13 @@ async function send() {
       return;
     }
     // THE ROUTE'S CONTRACT, NOT A PREFERENCE. The operator chat route accepts
-    // only 'message' and, while a turn is live, 'delivery'; any other body key
-    // is refused with 400 INVALID_MESSAGE before the turn runs. The composer
-    // mode (TALK / PLAN / BUILD) is a client-side selection, so it is NOT sent
-    // as a wire field: the product has no talk/plan/build concept to receive
-    // it, and a field nothing reads would be a lie on the wire.
+    // 'message', 'delivery' while a turn is live, and 'mode' (talk | plan |
+    // build), which the daemon enforces (src/chat-mode.mjs). Any other body key
+    // is refused with 400 INVALID_MESSAGE before the turn runs.
     // THE THINKING PROCESS CARD OPENS BETWEEN THE PROMPT AND THE ANSWER:
     // after the operator's line, so auto-scroll keeps it in view with the reply.
     beginReasoning();
-    const res = await fetch('/api/chat', { method: 'POST', headers, body: JSON.stringify({ message }) });
+    const res = await fetch('/api/chat', { method: 'POST', headers, body: JSON.stringify({ message, mode: state.mode }) });
     const text = await res.text();
     let body = null;
     try { body = JSON.parse(text); } catch { body = null; }

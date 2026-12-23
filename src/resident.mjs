@@ -1,6 +1,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import { listCapabilities, invoke } from './workstation/index.mjs';
+import { chatModeInstruction } from './chat-mode.mjs';
 import { endComputerUse } from './capabilities/computer.mjs';
 import { scrubSecretText, currentExecutionTrace, executeTracedTool } from './execution-trace.mjs';
 import { buildResidentProjection, normalizeToolIntent, renderIdentitySection, IDENTITY_SECTION_TITLE } from './resident-projection.mjs';
@@ -1680,7 +1681,11 @@ async function residentTurnInner(message, opts = {}) {
   // Whether this request points at live state at all. It decides what the
   // binding tool protocol says, and it decides whether a refused tool call is
   // the answer to the request or only a detour.
-  const toolNeed = classifyToolNeed(raw);
+  // CHAT MODE (talk): a conversation turn gets the no-tools protocol even if a
+  // keyword would otherwise look like a tool need.
+  const chatMode = typeof opts.chatMode === 'string' ? opts.chatMode : null;
+  const toolNeedBase = classifyToolNeed(raw);
+  const toolNeed = chatMode === 'talk' ? { ...toolNeedBase, needs_tool: false } : toolNeedBase;
   const maxTools = Math.max(1, Math.min(8, Number(opts.maxTools) || (missionMode ? 8 : 4)));
   const maxTokens = Math.max(64, Math.min(1600, Number(opts.maxTokens) || 1024));
   const perCallMs = Math.max(5000, Math.min(240000, Number(opts.timeoutMs) || 150000));
@@ -1714,6 +1719,26 @@ async function residentTurnInner(message, opts = {}) {
     ctx = { projection, legalTools: opts.legalTools || listCapabilities(), actor: opts.actor || actorWorker() };
   }
 
+  // A caller-supplied tool universe WINS over the projection's default (chat
+  // modes: talk = [], plan = class 0 only). An empty array must stay empty -
+  // the projection's own listCapabilities() must never re-open the tools.
+  if (Array.isArray(opts.legalTools)) ctx = { ...ctx, legalTools: opts.legalTools };
+  // The projection's task-scoped block was built from the FULL capability
+  // universe. In talk/plan the model is shown only what the mode allows; the
+  // enforcement is still ctx.legalTools above.
+  if (chatMode === 'talk' || chatMode === 'plan') {
+    const sectionKey = '### TOOLS FOR THIS TASK (task-scoped view; the complete universe stays legal)';
+    const oldBlock = ctx.projection && ctx.projection.sections ? ctx.projection.sections[sectionKey] : null;
+    if (oldBlock && typeof ctx.projection.text === 'string') {
+      const allowedNames = ctx.legalTools.map((t) => (typeof t === 'string' ? t : t.name));
+      const modeBlock = chatMode === 'talk'
+        ? '### TOOLS FOR THIS TURN (mode: TALK)\nNo capability is available in this turn. Reply in prose.'
+        : '### TOOLS FOR THIS TURN (mode: PLAN, read-only)\n' + allowedNames.join(', ');
+      ctx.projection.text = ctx.projection.text.split(oldBlock).join(modeBlock);
+      ctx.projection.sections = { ...ctx.projection.sections, [sectionKey]: modeBlock };
+    }
+  }
+
   timings.projection_ms = Date.now() - turnStarted;
   deadline = Date.now() + turnBudgetMs;
 
@@ -1723,6 +1748,8 @@ async function residentTurnInner(message, opts = {}) {
   const systemParts = [developerWayPrompt({ needsTool: toolNeed.needs_tool }), personalityPrompt(), operatingProfilePrompt(), ctx.projection.text];
   if (history.length) systemParts.push(historyBoundaryNote());
   systemParts.push(toolProtocol(maxTools, { needsTool: toolNeed.needs_tool }));
+  const modeInstruction = chatModeInstruction(chatMode);
+  if (modeInstruction) systemParts.push(modeInstruction);
   // R3n: the Resident must know when to hand the work UP rather than bluff
   // through it, and must never report an escalated task as done.
   systemParts.push(escalationInstruction());

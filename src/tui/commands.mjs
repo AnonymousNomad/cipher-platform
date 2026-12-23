@@ -9,7 +9,7 @@
 // parseInput() is pure and is the contract the tests exercise.
 
 import { paint, strong } from './theme.mjs';
-import { readSelection, writeSelection, clearSelection, parseModelTarget, cloudLabel } from './selection.mjs';
+import { readSelection, writeSelection, clearSelection, parseModelTarget, cloudLabel, readTurnMode, writeTurnMode, TUI_MODES } from './selection.mjs';
 import { box, kvLines, table, wrap, DEFAULT_WIDTH } from './render.mjs';
 
 export const COMMAND_GROUPS = Object.freeze({
@@ -30,6 +30,7 @@ export const COMMANDS = [
   { name: 'cloud', group: 'model', args: '', summary: 'cloud provider slots, ceilings and catalogues' },
   { name: 'asset3d', group: 'model', args: '[generate <image> [--bake]]', summary: 'local 3D asset generator (TripoSR): readiness or generate a mesh from an image' },
   { name: 'thinking', group: 'model', args: '[on|off]', summary: 'read or set the thinking preference' },
+  { name: 'mode', group: 'model', args: '[talk|plan|build]', summary: 'composer mode: talk (no tools) · plan (read-only) · build (tools + approvals)' },
   { name: 'approvals', group: 'work', args: '', summary: 'pending approvals and questions' },
   { name: 'approve', group: 'work', args: '<id> [text]', summary: 'approve a pending record (and run it)' },
   { name: 'deny', group: 'work', args: '<id> [reason]', summary: 'deny a pending record' },
@@ -88,6 +89,11 @@ export function argumentOptions(cmd, ctx = {}) {
     { arg: 'explore', value: '/task explore ', label: 'explore', summary: 'spawn an explore subagent: <objective>' },
     { arg: 'worker', value: '/task worker ', label: 'worker', summary: 'spawn a worker subagent: <objective>' },
     { arg: 'verifier', value: '/task verifier ', label: 'verifier', summary: 'spawn a verifier subagent: <objective>' },
+  ];
+  if (name === 'mode') return [
+    { arg: 'talk', value: '/mode talk', label: 'talk', summary: 'prose only: no tools, no reviewer' },
+    { arg: 'plan', value: '/mode plan', label: 'plan', summary: 'read-only inspection; answers with a plan' },
+    { arg: 'build', value: '/mode build', label: 'build', summary: 'tools + approval ledger (default)' },
   ];
   if (name === 'model') {
     const tiers = Array.isArray(ctx.tiers) ? ctx.tiers : [];
@@ -503,6 +509,21 @@ const handlers = {
     if (!list.length) return { lines: [noteLine(mode, 'no plugins are installed.')] };
     const rows = list.map((p) => [String(p.id || ''), String(p.status || (p.enabled ? 'enabled' : 'off')), p.trusted ? 'trusted' : 'untrusted', String(p.capabilities || '')]);
     return { lines: [...box(mode, { title: 'PLUGINS', lines: table(mode, { headers: ['id', 'status', 'trust', 'capabilities'], rows }), width, frame: 'blue', accent: 'purple' })] };
+  },
+
+  async mode({ args, client, mode, ctx }) {
+    const want = String(args || '').trim().toLowerCase();
+    const cur = ctx && ctx.turnMode ? ctx.turnMode : readTurnMode();
+    if (!want) {
+      return { lines: [
+        okLine(mode, 'mode ' + cur + '  ·  usage: /mode talk|plan|build  ·  Shift+Tab cycles'),
+        noteLine(mode, 'talk: prose only, no tools  ·  plan: read-only inspection, answers with a plan  ·  build: tools + approvals (default)'),
+        noteLine(mode, 'the daemon enforces it: the router narrows the legal tools and the resident adds the mode instruction'),
+      ] };
+    }
+    if (!TUI_MODES.includes(want)) return { lines: [errLine(mode, 'unknown mode "' + want + '" — usage: /mode talk|plan|build')] };
+    writeTurnMode(want);
+    return { lines: [okLine(mode, 'mode ' + want + ' — the next message is sent with mode ' + want)] };
   },
 
   async asset3d({ args, client, mode, width }) {

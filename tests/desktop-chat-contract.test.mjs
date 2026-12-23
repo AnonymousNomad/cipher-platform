@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-// The operator chat route accepts ONLY 'message' and, while a turn is live,
-// 'delivery'. Any other body key is refused with 400 INVALID_MESSAGE before
-// the route runs. This test drives the SHIPPED client module against that
-// contract, so a body the route would refuse fails here instead of in the
-// operator's face.
+// The operator chat route accepts 'message', 'delivery' while a turn is live,
+// and 'mode' (talk | plan | build), which the daemon enforces (src/chat-mode.mjs).
+// Any other body key is refused with 400 INVALID_MESSAGE before the route runs.
+// This test drives the SHIPPED client module against that contract, so a body
+// the route would refuse fails here instead of in the operator's face.
 
 function node(extra = {}) {
   const n = {
@@ -84,9 +84,11 @@ test('the shipped composer sends a body the operator chat route accepts', async 
   const post = calls.find((call) => call.options.method === 'POST');
   assert.ok(post, 'the composer sent nothing');
   const sent = JSON.parse(post.options.body);
-  const refused = Object.keys(sent).filter((key) => key !== 'message' && key !== 'delivery');
+  const refused = Object.keys(sent).filter((key) => key !== 'message' && key !== 'delivery' && key !== 'mode');
   assert.deepEqual(refused, [], 'the chat body carries keys the route refuses with 400 INVALID_MESSAGE');
   assert.equal(sent.message, 'In one sentence, what is the capital of Portugal?');
+  // The composer mode (TALK / PLAN / BUILD) is now a real wire field the daemon enforces.
+  assert.equal(sent.mode, 'talk', 'a fresh face is in TALK mode and says so on the wire');
 });
 
 test('the shipped composer keeps the operator text when the route refuses the turn', async () => {

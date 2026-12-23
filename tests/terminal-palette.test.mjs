@@ -19,10 +19,11 @@ test('typing / opens the command menu with every command and a summary', () => {
 
 test('typing filters the command list by prefix', () => {
   const p = paletteFor('/mo', CTX);
-  assert.ok(p && p.items.length >= 2);
-  assert.deepEqual(p.items.map((i) => i.label), ['/models', '/model']);
+  assert.ok(p && p.items.length >= 3);
+  assert.deepEqual(p.items.map((i) => i.label), ['/models', '/model', '/mode']);
   assert.equal(p.items[0].value, '/models', 'a command with no args fills without a trailing space');
   assert.equal(p.items[1].value, '/model ', 'a command with args fills with a trailing space so the arg menu opens');
+  assert.equal(p.items[2].value, '/mode ', 'the mode command opens its arg menu the same way');
 });
 
 test('an alias matches its command and fills the canonical line', () => {

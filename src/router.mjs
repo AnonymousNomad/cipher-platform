@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { PRODUCT_INTRODUCTION } from './identity.mjs';
 import { invoke, invokeOperatorApproved, listCapabilities } from './workstation/index.mjs';
+import { chatModeContext, normalizeChatMode, DEFAULT_CHAT_MODE } from './chat-mode.mjs';
 import * as memory from './memory.mjs';
 import * as pending from './pending.mjs';
 import { providerGate, providerHealth, providerName } from './engine/provider.mjs';
@@ -1069,6 +1070,12 @@ async function handleMessageInner(message, ctx = {}) {
   const raw = String(message || '').trim();
   if (!raw) return { state: 'idle', reply: '' };
 
+  // CHAT MODE: talk and plan go straight to the resident with a narrowed tool
+  // set (see chat-mode.mjs); build keeps the deterministic workflow shortcuts.
+  const chatMode = normalizeChatMode(ctx.chatMode) || DEFAULT_CHAT_MODE;
+  const modeCtx = chatModeContext(ctx, chatMode);
+  const shortcuts = chatMode === 'build';
+
   currentExecutionTrace()?.progress('Reading the request and matching it to an available Cipher workflow.', {
     stage: 'request-routing',
   });
@@ -1086,14 +1093,14 @@ async function handleMessageInner(message, ctx = {}) {
   // Every other intent still works exactly as before - this only defers when
   // a legal capability is named by name.
   const namedCapability = namesLegalCapability(raw);
-  if (namedCapability) {
+  if (namedCapability && shortcuts) {
     currentExecutionTrace()?.progress(`The request names the ${namedCapability} capability, so it goes to the resident model rather than a keyword workflow.`, {
       stage: 'workflow-selection', status: 'completed',
     });
-    return residentWithDelegation(raw, ctx);
+    return residentWithDelegation(raw, modeCtx);
   }
 
-  for (const intent of INTENTS) {
+  for (const intent of (shortcuts ? INTENTS : [])) {
     const m = raw.match(intent.re);
     if (m) {
       currentExecutionTrace()?.progress(`Selected the ${intent.name.replaceAll('_', ' ')} workflow.`, {
@@ -1114,7 +1121,7 @@ async function handleMessageInner(message, ctx = {}) {
   // Free-form text falls through to the resident brain — but only through the
   // CERTIFIED Covert Engine. The gate is checked BEFORE the chat call so an
   // uncertified or replaced binary can never answer as Cipher's brain.
-  const inspection = resolveDiagnosticFollowup(raw, recentChatTurns(8));
+  const inspection = shortcuts ? resolveDiagnosticFollowup(raw, recentChatTurns(8)) : null;
   if (inspection) {
     const diagnostic = INTENTS.find(intent => intent.name === (inspection.kind === 'cli' ? 'cli_diagnosis' : 'application_diagnosis'));
     currentExecutionTrace()?.progress(`Resuming the recent ${inspection.kind} diagnosis from its saved request and collecting a fresh read-only observation.`, {
@@ -1185,9 +1192,10 @@ async function handleMessageInner(message, ctx = {}) {
   // The UI session is the canonical conversational thread. The Resident's
   // model-only in-memory history omits deterministic inspections and disappears
   // on restart. Keep its relevance/observation guards, with no grant restoration.
-  const out = await residentWithDelegation(raw, ctx);
+  const out = await residentWithDelegation(raw, modeCtx);
   return {
     ...out,
+    mode: chatMode,
     engine_gate: {
       certified: true,
       provider: gate.provider ?? 'covert-engine',

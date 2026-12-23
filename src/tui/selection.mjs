@@ -58,3 +58,36 @@ export function parseModelTarget(arg) {
 export function cloudLabel(cloud) {
   return cloud ? ('cloud:' + cloud.provider + ':' + cloud.model) : '';
 }
+
+// ---- composer mode (talk / plan / build) -------------------------------------
+// Persisted like the model selection: the daemon enforces the mode (see
+// src/chat-mode.mjs); this client only remembers which one the operator chose.
+// The array order is the Shift+Tab cycle: build -> plan -> talk -> build.
+export const TUI_MODES = Object.freeze(['build', 'plan', 'talk']);
+
+const MODE_FILE = () => homePath('state', 'tui-mode.json');
+
+export function readTurnMode() {
+  try {
+    const j = JSON.parse(fs.readFileSync(MODE_FILE(), 'utf8'));
+    if (j && typeof j.mode === 'string' && TUI_MODES.includes(j.mode)) return j.mode;
+  } catch { /* no choice saved yet */ }
+  return 'build';
+}
+
+export function writeTurnMode(mode) {
+  const want = String(mode ?? '').trim().toLowerCase();
+  const next = TUI_MODES.includes(want) ? want : 'build';
+  try {
+    fs.mkdirSync(path.dirname(MODE_FILE()), { recursive: true });
+    fs.writeFileSync(MODE_FILE(), JSON.stringify({ schema: 'cipher-tui-mode/1', mode: next, at: new Date().toISOString() }, null, 2), 'utf8');
+  } catch { /* the choice is a convenience; the daemon still validates every turn */ }
+  return next;
+}
+
+export function cycleTurnMode(current, dir = 1) {
+  const cur = TUI_MODES.includes(String(current)) ? String(current) : 'build';
+  const i = TUI_MODES.indexOf(cur);
+  const n = TUI_MODES.length;
+  return TUI_MODES[((i + (dir >= 0 ? 1 : -1)) % n + n) % n];
+}
