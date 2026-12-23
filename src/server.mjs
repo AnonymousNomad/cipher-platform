@@ -40,6 +40,7 @@ import * as dshAdapter from './delegation/dsh-adapter.mjs';
 import { projectState as projectDshState } from './delegation/dsh-session.mjs';
 import { matchCloudRoute, cloudRouteHandlers, cloudService } from './cloud/routes.mjs';
 import { matchLocalRoute, localRouteHandlers, localService } from './harness/local-routes.mjs';
+import { matchAssets3DRoute, assets3dRouteHandlers } from './assets3d/routes.mjs';
 import { subagents } from './subagents-runtime.mjs';
 import { projectExecution } from './harness/pending-approval.mjs';
 import * as authority from './authority.mjs';
@@ -999,6 +1000,19 @@ async function api(req, res, url, dependencies = {}) {
   if (localRoute) {
     const handler = localRouteHandlers[localRoute.id];
     if (!handler) throw new HttpError(404, 'LOCAL_ROUTE_UNBOUND');
+    const payload = req.method === 'GET'
+      ? await handler({ req, q })
+      : await handler({ req, q, body: await opBody(req) });
+    return sendJson(res, 200, payload);
+  }
+
+  // ASSET 3D - the local image-to-3D bridge, on its own table: it is a
+  // separate Python/PyTorch runtime, NOT the Covert Engine text engine, and
+  // every call records an asset3d.generate receipt in the evidence ledger.
+  const assets3dRoute = matchAssets3DRoute(p, req.method);
+  if (assets3dRoute) {
+    const handler = assets3dRouteHandlers[assets3dRoute.id];
+    if (!handler) throw new HttpError(404, 'ASSETS3D_ROUTE_UNBOUND');
     const payload = req.method === 'GET'
       ? await handler({ req, q })
       : await handler({ req, q, body: await opBody(req) });

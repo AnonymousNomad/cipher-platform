@@ -102,7 +102,10 @@ function runtimeCandidatesLfm3() {
     roots.push(path.join(localAppData(), 'Cipher', 'runtime', 'covert-engine.exe'));
     roots.push(path.join(localAppData(), 'Programs', 'Cipher', 'runtime', 'covert-engine.exe'));
   }
-  if (edition() === 'operator') roots.push('E:/covert-engine-r7/covert-engine.exe');
+  if (edition() === 'operator') {
+    roots.push('E:/covert-engine-r8/covert-engine.exe');
+    roots.push('E:/covert-engine-r7/covert-engine.exe');
+  }
   return roots;
 }
 

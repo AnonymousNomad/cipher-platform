@@ -41,7 +41,7 @@ import { MODEL_REGISTRY } from '../models/registry.mjs';
 
 export const CERTIFIED_ENGINE_EXE =
   process.env.COVERT_ENGINE_EXE ||
-  'E:\\covert-engine-r7\\covert-engine.exe';
+  'E:\\covert-engine-r8\\covert-engine.exe';
 
 // Production Resident binding: the Gemma-4 E4B uncensored GGUF (Q4_K_M)
 // through the Covert Engine in-process runtime. The Engine owns model load,
@@ -81,7 +81,7 @@ export const CERTIFIED_ENGINE_TEMPLATE =
 export const ENGINE_CPU_TENSOR =
   String(process.env.COVERT_ENGINE_CPU_TENSOR || 'per_layer_token_embd.weight');
 export const ENGINE_LLAMA_DLL =
-  String(process.env.COVERT_ENGINE_LLAMA_DLL || 'E:\\covert-engine-r7\\llama.dll');
+  String(process.env.COVERT_ENGINE_LLAMA_DLL || 'E:\\covert-engine-r8\\llama.dll');
 
 // WHETHER A SLIDING-WINDOW MODEL MAY SIZE ITS KV CACHE TO THE FULL CONTEXT.
 //

@@ -26,7 +26,7 @@ import path from 'node:path';
 
 export const CERTIFICATION_RECORD =
   process.env.COVERT_CERTIFICATION_RECORD ||
-  'E:\\covert-engine-r7\\CERTIFICATION.json';
+  'E:\\covert-engine-r8\\CERTIFICATION.json';
 
 // The engine build id reported by GET /v1/system (`engine.build_id`). The
 // certification record binds this build id to the certified binary below.
@@ -69,7 +69,7 @@ export const CERTIFICATION_RECORD =
 // produced an answer from this build: R5 could not produce one here.
 export const CERTIFIED_BUILD_ID =
   process.env.COVERT_CERTIFIED_BUILD_ID ||
-  'covert-engine-inprocess-b11946-gemma4-r7-20261117';
+  'covert-engine-inprocess-b12969-allfam-r8-20261222';
 
 // SHA-256 of the certified binary. The certification record binds
 // build_id -> binary_sha256; we re-verify the bytes of the LIVE listener.
@@ -80,7 +80,7 @@ export const CERTIFIED_BUILD_ID =
 // refused as uncertified.
 export const CERTIFIED_BINARY_SHA256 =
   process.env.COVERT_CERTIFIED_BINARY_SHA256 ||
-  '171dc6b4cebbfc14ff79a54e2d2ccfe65e10b809e6bff29099cb85291a6c61fa';
+  '23e249f2227d95e93ca8d93f2ef51206cec03717dc591c4b5b6ed1d905e6e496';
 
 // The certified artifact on disk.
 //
@@ -90,7 +90,7 @@ export const CERTIFIED_BINARY_SHA256 =
 // is not modified to hold a different binary; a new one is created.
 export const CERTIFIED_ARTIFACT =
   process.env.COVERT_CERTIFIED_ARTIFACT ||
-  'E:\\covert-engine-r7\\covert-engine.exe';
+  'E:\\covert-engine-r8\\covert-engine.exe';
 
 // Optional model pin. The engine certification binds the runtime, not the
 // resident model; when Cipher binds a specific resident artifact, this pins
@@ -105,7 +105,7 @@ export const CERTIFIED_MODEL_SHA256 =
 
 // The closure token the certification record carries. Recorded in receipts so
 // a receipt states WHICH certified basis it was taken under.
-export const CERTIFIED_TOKEN = 'COVERT_ENGINE_INPROCESS_RUNTIME_R7_FROZEN';
+export const CERTIFIED_TOKEN = 'COVERT_ENGINE_INPROCESS_RUNTIME_R8_FROZEN';
 
 // Read the certification record if it is present. Absence is reported, never
 // assumed away.

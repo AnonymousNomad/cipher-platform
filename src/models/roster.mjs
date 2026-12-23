@@ -73,7 +73,7 @@ export const ROSTER_SCHEMA = 'cipher-model-roster/1';
 // only a compatibility check: it is not a behavioral certificate or a claim
 // that the current artifact is available. Qualification scope comes from the
 // canonical registry and the measurement-backed certification record.
-export const ADMITTED_ARCHITECTURES = ['lfm2', 'gemma4', 'lfm3', 'qwen2', 'qwen35'];
+export const ADMITTED_ARCHITECTURES = ['lfm2', 'gemma4', 'lfm3', 'qwen2', 'qwen35', 'deepseek2', 'qwen4exp', 'inkling2_loop'];
 
 export const ROSTER = [
   {

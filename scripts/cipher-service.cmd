@@ -67,10 +67,10 @@ set CIPHER_MODEL_SHA256=f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e
 rem The certified Gemma engine and the resident model it serves. The engine
 rem renders Gemma's own turn format byte-for-byte, so NO --template is passed
 rem and the model's embedded template is the one that is used.
-set COVERT_ENGINE_EXE=E:\covert-engine-r7\covert-engine.exe
+set COVERT_ENGINE_EXE=E:\covert-engine-r8\covert-engine.exe
 set COVERT_ENGINE_MODEL=E:\models\gemma4-e4b\gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf
 set COVERT_ENGINE_TEMPLATE=embedded
-set COVERT_ENGINE_LLAMA_DLL=E:\covert-engine-r7\llama.dll
+set COVERT_ENGINE_LLAMA_DLL=E:\covert-engine-r8\llama.dll
 
 rem KV SIZING. Gemma 4 E4B is a sliding-window model: its layers attend only
 rem their trained window, and eighteen of them share another layer's cache.
