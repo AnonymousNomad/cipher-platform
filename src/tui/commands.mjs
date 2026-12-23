@@ -9,6 +9,7 @@
 // parseInput() is pure and is the contract the tests exercise.
 
 import { paint, strong } from './theme.mjs';
+import { readSelection, writeSelection, clearSelection, parseModelTarget, cloudLabel } from './selection.mjs';
 import { box, kvLines, table, wrap, DEFAULT_WIDTH } from './render.mjs';
 
 export const COMMAND_GROUPS = Object.freeze({
@@ -25,7 +26,7 @@ export const COMMANDS = [
   { name: 'theme', group: 'terminal', args: '[truecolor|256|none]', summary: 'how much colour the terminal uses', shell: true },
   { name: 'clear', group: 'terminal', args: '', summary: 'clear the screen', shell: true },
   { name: 'models', group: 'model', args: '', summary: 'roster tiers, on-disk models and the active one' },
-  { name: 'model', group: 'model', args: '<tier-id>', summary: 'swap the live model to a ready tier' },
+  { name: 'model', group: 'model', args: '<tier-id> | cloud:<provider>:<model>', summary: 'swap the live local tier, or select a cloud model for plain messages' },
   { name: 'cloud', group: 'model', args: '', summary: 'cloud provider slots, ceilings and catalogues' },
   { name: 'asset3d', group: 'model', args: '[generate <image> [--bake]]', summary: 'local 3D asset generator (TripoSR): readiness or generate a mesh from an image' },
   { name: 'thinking', group: 'model', args: '[on|off]', summary: 'read or set the thinking preference' },
@@ -210,25 +211,62 @@ const handlers = {
       ...box(mode, { title: 'ROSTER TIERS', lines: table(mode, { headers: ['tier', 'label', 'arch', 'state', 'verification', 'battery'], rows, colors: tiers.map((t) => (t.active ? 'pink' : null)) }), width, frame: 'blue', accent: 'pink' }),
       '',
       noteLine(mode, 'active: ' + (m.active_tier || '—') + ' (' + (m.active_label || '—') + ')  ·  live: ' + (m.live_tier || '—') + ' · ' + (m.live_model || '—') + ' · ctx ' + (m.live_ctx || '—')),
-      noteLine(mode, (m.considered ? m.considered.length : 0) + ' further models are on record but are not roster tiers. /models lists the swappable tiers.'),
+      noteLine(mode, (m.considered ? m.considered.length : 0) + ' further models are on record but are not roster tiers. /models lists the swappable tiers; /model cloud:<provider> lists cloud models.'),
     ];
     return { lines };
   },
 
   async model({ args, client, mode, width }) {
-    const id = String(args || '').trim().split(/\s+/)[0];
-    if (!id) {
+    const raw = String(args || '').trim();
+    if (!raw) {
       const r = await client.get('/api/models');
       if (!r.ok) return { lines: [errLine(mode, 'models could not be read: ' + refusalText(r))] };
       const ready = (r.data.tiers || []).filter((t) => t.ready).map((t) => t.id);
-      return { lines: [noteLine(mode, 'usage: /model <tier-id>  ·  swappable now: ' + (ready.join(', ') || 'none'))] };
+      const sel = readSelection();
+      const cur = sel.cloud ? 'cloud: ' + cloudLabel(sel.cloud) : 'local tier: ' + (r.data.active_tier || '—');
+      return { lines: [noteLine(mode, 'usage: /model <tier-id>  |  /model cloud:<provider>:<model>  |  /model cloud:<provider>'), noteLine(mode, 'swappable tiers now: ' + (ready.join(', ') || 'none')), noteLine(mode, 'now using: ' + cur)] };
     }
+    const target = parseModelTarget(raw);
+    if (target.kind === 'cloud-list') {
+      const r = await client.get('/api/cloud/state', { timeoutMs: 60000 });
+      if (!r.ok) return { lines: [errLine(mode, 'cloud state could not be read: ' + refusalText(r))] };
+      const lines = [];
+      for (const d of (r.data.discovery || [])) {
+        lines.push(paint(mode, 'pink', strong(mode, '  ' + d.provider + ' (' + (d.count ?? (d.models || []).length) + ')')));
+        for (const m of (d.models || [])) lines.push(paint(mode, 'blue', '    /model cloud:' + d.provider + ':' + m));
+      }
+      if (!lines.length) lines.push(noteLine(mode, 'no cloud catalogue has been discovered yet - run /cloud or POST /api/cloud/discover {slot}'));
+      return { lines };
+    }
+    if (target.kind === 'cloud') {
+      if (!target.model) {
+        const r = await client.get('/api/cloud/state', { timeoutMs: 60000 });
+        if (!r.ok) return { lines: [errLine(mode, 'cloud state could not be read: ' + refusalText(r))] };
+        const d = (r.data.discovery || []).find((x) => x.provider === target.provider);
+        if (!d) return { lines: [errLine(mode, 'no discovered catalogue for provider ' + target.provider), noteLine(mode, 'providers with catalogues: ' + ((r.data.discovery || []).map((x) => x.provider).join(', ') || 'none'))] };
+        const lines = [paint(mode, 'pink', strong(mode, '  ' + d.provider + ' models (' + (d.count ?? (d.models || []).length) + ')'))];
+        for (const m of (d.models || [])) lines.push(paint(mode, 'blue', '    /model cloud:' + d.provider + ':' + m));
+        return { lines };
+      }
+      const r = await client.get('/api/cloud/state', { timeoutMs: 60000 });
+      if (!r.ok) return { lines: [errLine(mode, 'cloud state could not be read: ' + refusalText(r))] };
+      const prov = (r.data.providers || []).find((x) => x.id === target.provider);
+      if (!prov) return { lines: [errLine(mode, 'unknown cloud provider ' + target.provider), noteLine(mode, 'slots: ' + ((r.data.providers || []).map((x) => x.id).join(', ') || 'none'))] };
+      if (!prov.enabled) return { lines: [errLine(mode, 'provider ' + target.provider + ' is off - enable it with /cloud or POST /api/cloud/provider')] };
+      const d = (r.data.discovery || []).find((x) => x.provider === target.provider);
+      if (!d || !(d.models || []).includes(target.model)) {
+        return { lines: [errLine(mode, 'model ' + target.model + ' is not in the discovered catalogue for ' + target.provider), noteLine(mode, 'run /model cloud:' + target.provider + ' to list what is')] };
+      }
+      writeSelection({ cloud: { provider: target.provider, model: target.model } });
+      return { lines: [okLine(mode, 'using cloud model ' + cloudLabel(target)), noteLine(mode, 'plain messages now go to POST /api/cloud/mission · /model <tier-id> returns to the local engine')] };
+    }
+    const id = target.id;
     const r = await client.post('/api/models/swap', { tier_id: id }, { timeoutMs: 60000 });
     if (!r.ok) return { lines: [errLine(mode, 'swap refused: ' + refusalText(r))] };
+    clearSelection();
     const t = (r.data && r.data.tier) || {};
     return { lines: [okLine(mode, 'swapping to ' + (t.id || id) + ' (' + (t.label || '') + ') — the engine is reloading; the daemon stays up.'), noteLine(mode, String((r.data && r.data.note) || ''))] };
   },
-
   async cloud({ client, mode, width }) {
     const r = await client.get('/api/cloud/state', { timeoutMs: 60000 });
     if (!r.ok) return { lines: [errLine(mode, 'cloud state could not be read: ' + refusalText(r))] };

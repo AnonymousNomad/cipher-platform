@@ -31,6 +31,7 @@ import { detectColor, paint, strong, BANNER_WIDTH } from './theme.mjs';
 import { box, hero, promptLines, wrap, kvLines, visibleLength, DEFAULT_WIDTH } from './render.mjs';
 import { parseInput, suggest, runCommand, helpLines, COMMANDS } from './commands.mjs';
 import { createClient, openEvents, TURN_TIMEOUT_MS } from './client.mjs';
+import { readSelection, cloudLabel } from './selection.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = readVersion();
@@ -113,6 +114,8 @@ export async function refreshContext(ctx) {
     const cfg = (e.system && e.system.config) || {};
     let tier = '';
     let model = '';
+    const sel = readSelection();
+    ctx.cloud = sel.cloud || null;
     if (mo.ok && mo.data) {
       tier = String(mo.data.live_tier || mo.data.active_tier || '');
       const label = (mo.data.tiers || []).find((t) => t.id === mo.data.active_tier) || (mo.data.tiers || []).find((t) => t.id === mo.data.live_tier);
@@ -130,6 +133,9 @@ export async function refreshContext(ctx) {
       arch: eng.arch_family || '',
       reason: e.reason || null,
     };
+    if (ctx.cloud) {
+      ctx.engine = { ...ctx.engine, tier: cloudLabel(ctx.cloud), model: 'cloud:' + ctx.cloud.provider + '/' + ctx.cloud.model, cloud: ctx.cloud };
+    }
   } catch (error) {
     ctx.engine = { ...ctx.engine, status: 'OFFLINE', ready: false, reason: String(error && error.message ? error.message : error) };
   }
@@ -175,12 +181,48 @@ export async function sendTurn(ctx, text, { onStatus = null } = {}) {
     ticker = setInterval(paintStatus, 1000);
     if (ticker.unref) ticker.unref();
   }
-  const res = await client.post('/api/chat', { message: text }, { timeoutMs: TURN_TIMEOUT_MS });
+  let res;
+  const sel = (ctx && ctx.cloud) || readSelection().cloud || null;
+  if (sel && sel.provider && sel.model) {
+    res = await client.post('/api/cloud/mission', { provider: sel.provider, model: sel.model, objective: text, acceptance_criteria: ['the reply answers: ' + String(text).slice(0, 120)] }, { timeoutMs: TURN_TIMEOUT_MS });
+    res = cloudMissionToTurn(res, sel);
+  } else {
+    res = await client.post('/api/chat', { message: text }, { timeoutMs: TURN_TIMEOUT_MS });
+  }
   if (ticker) clearInterval(ticker);
   if (events) events.close();
   if (tty && typeof stream.write === 'function') stream.write('\r\x1b[2K');
   if (typeof onStatus === 'function') onStatus(null);
   return res;
+}
+
+// A cloud mission response mapped to the chat turn body shape the renderer reads.
+// Honest fields only: the reply is run.text when the provider answered; the mark
+// carries the provider/model and elapsed time; NOT_A_MODEL_RESULT is shown as a
+// failure, never as an empty success.
+export function cloudMissionToTurn(res, sel) {
+  const d = (res && res.data && typeof res.data === 'object') ? res.data : {};
+  const run = d.run || {};
+  const honesty = d.honesty || {};
+  const label = 'cloud:' + sel.provider + '/' + sel.model;
+  const text = typeof run.text === 'string' && run.text.trim() ? run.text.trim() : '';
+  const answered = run.model_result === 'REAL_MODEL_RESULT' && text.length > 0;
+  const elapsedMs = run.started_at && run.finished_at ? Math.max(0, new Date(run.finished_at) - new Date(run.started_at)) : null;
+  const usage = (honesty.usage && typeof honesty.usage === 'object') ? honesty.usage : (run.usage || null);
+  const body = {
+    intent: 'model',
+    state: answered ? 'idle' : 'concerned',
+    reply: answered ? text : ('NO MODEL ANSWER — ' + String((d.mission && d.mission.error) || (honesty.provider_refusal && honesty.provider_refusal.error) || d.error || (res && res.error) || 'unknown refusal') + ' · ' + String((honesty.provider_refusal && honesty.provider_refusal.detail) || '')),
+    mark: {
+      model: label,
+      summary: answered
+        ? [label, elapsedMs !== null ? (Math.round(elapsedMs / 100) / 10) + 's' : null, usage && usage.total != null ? usage.total + ' tok' : null].filter(Boolean).join(' · ')
+        : (label + ' · NOT A MODEL RESULT'),
+    },
+    cloud: { provider: sel.provider, model: sel.model, run_id: run.run_id || null, model_result: run.model_result || null, honesty },
+  };
+  if (!answered) body.failure = { kind: String((d.mission && d.mission.error) || (honesty.provider_refusal && honesty.provider_refusal.error) || 'CLOUD_MISSION_FAILED'), headline: String((honesty.provider_refusal && honesty.provider_refusal.detail) || d.error || (res && res.error) || '') };
+  return res && res.ok === false ? { ...res, data: body } : { ok: true, status: 200, data: body };
 }
 
 // The rendered reply panel for a turn body.

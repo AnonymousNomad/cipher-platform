@@ -53,7 +53,13 @@ function nativeFetch(urlString, init = {}) {
     let settled = false;
     const done = (fn, value) => { if (settled) return; settled = true; if (signal) signal.removeEventListener('abort', onAbort); fn(value); };
     function onAbort() { req.destroy(new Error('aborted')); }
-    const req = lib.request(target, { method: init.method || 'GET', headers }, (res) => {
+    // FRESH CONNECTION PER REQUEST (agent: false). MEASURED 2026-12-23: on this
+    // machine the default global keep-alive agent reused a pooled socket that
+    // NVIDIA's endpoint reset after ~39 s (read ECONNRESET, 0 tokens, for
+    // qwen/qwen4-35b-a3b and nemotron-3.5-bolt-e4b alike); the same request
+    // with agent:false answered HTTP 200. A long thinking call must not ride a
+    // socket the server may recycle mid-response.
+    const req = lib.request(target, { method: init.method || 'GET', headers, agent: false }, (res) => {
       const chunks = [];
       res.on('data', (chunk) => chunks.push(chunk));
       res.on('end', () => {
