@@ -18,13 +18,15 @@ process.env.CIPHER_HOME = home;
 const { CONSIDERED, rosterView } = await import(pathToFileURL('E:/pc-manager/src/models/roster.mjs').href);
 const { registryEntry, registryView } = await import(pathToFileURL('E:/pc-manager/src/models/registry.mjs').href);
 
-test('every roster tier is either on disk at its pinned size or honestly NOT READY — and the roster is the TWO live models', () => {
+test('every roster tier is either on disk at its pinned size or honestly NOT READY — and the roster is the THREE measured models', () => {
   // ROSTER CUT 2026-12-21 (D191, owner): the three MODEL_FILE_MISSING tiers
   // (gemma4-12b-hauhaucs, cipher-forge, cipher-forge-distill) were removed
   // from the roster - their artifacts were deleted by D178, so they were dead
   // rows with vibe-coded names. They stay in the registry/considered record.
   const tiers = rosterView('cipher');
-  assert.deepEqual(tiers.map((t) => t.id), ['cipher', 'cipher-omni']);
+  // ROSTER ADD 2026-12-22 (D209): nemotron-3.5-bolt-e4b joined after a measured
+  // r8 load test (READY at ngl 40 / ctx 4096, chat HTTP 200 in 410 ms).
+  assert.deepEqual(tiers.map((t) => t.id), ['cipher', 'cipher-omni', 'nemotron-3.5-bolt-e4b']);
   for (const t of tiers) {
     if (t.present) assert.ok(fs.statSync(t.file).size > 0, t.id + ' file must be non-empty');
     else assert.match(String(t.identity_state), /MISSING|MISMATCH/, t.id + ' must name its artifact fault');

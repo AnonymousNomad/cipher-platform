@@ -171,15 +171,16 @@ for both a person and their AI coding agent: how to fetch a GGUF, verify its has
 registry and roster, choose placement for your GPU/RAM, swap to it from the face, and what the
 engine will and will not admit.
 
-On the original machine (a 6 GB GTX 1060 with 16 GB RAM) the selectable roster has two tiers - a
-small resident (Gemma 4 E4B heretic) and a small omni model (LFM3-Omni 2B) - and the registry keeps
+On the original machine (a 6 GB GTX 1060 with 16 GB RAM) the selectable roster has three certified
+tiers - a small resident (Gemma 4 E4B heretic), a small omni model (LFM3-Omni 2B) and an NPC/persona
+model (NVIDIA Nemotron 3.5 Bolt E4B, measured at ngl 40 / ctx 4096) - and the registry keeps
 the other on-disk models with their measured state. Listing a model is not a claim that it serves
 here; every entry says which of these it is:
 
 | State | Models (on the original machine, 2026-12-22) |
 |---|---|
-| **Serving on r8** (certified engine, llama.cpp b12969 all-family) | `cipher` Gemma 4 E4B heretic (resident); `cipher-omni` LFM3-Omni 2B (the live tier after the operator's persisted selection) |
-| **Admitted by the r8 engine, load-test pending** | `nemotron-3.5-bolt-e4b` (gemma4, 4.71 GB: loaded READY on r8 at ngl 40 / ctx 4096 in 65 s, chat HTTP 200 in 410 ms); `glm-4.7-flash-reap-23b-a3b` (deepseek2, 23B MoE), `swift-qwen4-35b-a3b` (qwen4exp, 35B MoE), `inkling-2-mini` (inkling2_loop, 26B MoE), `qwen4-35b-a3b` (qwen4exp, 2 shards) - arch admitted by r8, placement measurement pending |
+| **Serving on r8** (certified engine, llama.cpp b12969 all-family) | `cipher` Gemma 4 E4B heretic (resident); `cipher-omni` LFM3-Omni 2B (the live tier after the operator's persisted selection); `nemotron-3.5-bolt-e4b` NVIDIA Nemotron 3.5 Bolt E4B (certified 2026-12-23: 4/4 battery, ngl 40 / ctx 4096, chat turn live) |
+| **Admitted by the r8 engine, load-test pending** | `glm-4.7-flash-reap-23b-a3b` (deepseek2, 23B MoE), `swift-qwen4-35b-a3b` (qwen4exp, 35B MoE), `inkling-2-mini` (inkling2_loop, 26B MoE), `qwen4-35b-a3b` (qwen4exp, 2 shards) - arch admitted by r8, placement measurement pending |
 | **On disk, hardware-constrained (not yet served)** | `gemma4-26b-a4b-uncensored-heretic` (13.29 GB, 30 layers: RAM admission passed in a freed-memory window on 2026-12-22 but the load was not completed) |
 
 The **Covert Engine (r8)** is a separate local runtime maintained and built outside this repository
