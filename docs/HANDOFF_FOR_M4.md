@@ -91,19 +91,21 @@ plain messages go to `POST /api/cloud/mission`.
 
 ---
 
-## 3. The roster (local tiers, certified 4/4 on the r8 engine)
+## 3. The roster (local tiers certified 4/4; `cipher-omni` text-certified on r7 (CPU); ngl 99 / ctx 8192 unmeasured)
 
 | tier id | label | arch | placement | seat |
 |---|---|---|---|---|
 | `cipher` | Gemma 4 E4B Heretic (uncensored) | gemma4 | ngl 99 / ctx 8192 | the everyday resident — chat, quick code, tool calls; THINKING ON by default |
-| `cipher-omni` | LFM3-Omni 2B | lfm3 | ngl 99 / ctx 8192 | the "eyes and ears" lane (text today; mmproj vision/audio not attached) |
+| `cipher-omni` | LFM3-Omni 2B | lfm3 | ngl 99 / ctx 8192 | the "eyes and ears" lane (text-certified on r7 (CPU); ngl 99 / ctx 8192 unmeasured; mmproj vision/audio not attached) |
 | `nemotron-3.5-bolt-e4b` | NVIDIA Nemotron 3.5 Bolt E4B | gemma4 | ngl 40 / ctx 4096 | NPC / persona seat (dialog, characters) |
 | `glm-4.7-flash-reap-23b-a3b` | GLM 4.7 Flash REAP 23B A3B | deepseek2 | ngl 22 / ctx 4096 | planner / debugger (still think 4/4; slower load ~4–5 min) |
 | `gemma4-26b-a4b` | Gemma 4 26B-A4B (UD-Q3_K_XL) | gemma4 | ngl 11 / ctx 4096 / batch 128 / ubatch 64 | the deep generalist (4/4, certified 2026-12-23) — needs the machine's memory window (~8.6 GB free RAM) and a slow load (~5–9 min through the daemon swap); swap back to `cipher` afterwards |
 
-A tier is swappable only after a measured 4-probe battery (TOOL, CODE, AGENT, REFUSE) AND its SHA-256
-is pinned in `E:\CipherHome\state\model-certifications.json`. Resident model digests are checked
-by the daemon's certified gate on every turn.
+A tier can be swapped only if its SHA-256 is pinned CERTIFIED in `E:\CipherHome\state\model-certifications.json`;
+the recorder accepts a pin only for an all-probes-pass 4/4 battery (TOOL, CODE, AGENT, REFUSE). The
+swap consults the record up front and refuses `TIER_NOT_CERTIFIED` without touching the engine or
+the selection; the selection moves to the requested tier only when the engine reports READY. The
+daemon's certified gate re-checks the serving digest on every turn.
 
 **Cloud models** (no local load; gated by slot enabled + credential + discovered catalogue):
 `minimax` (incl. **MiniMax-M4**, MiniMax-M3.1-Flash, DeepSeek-Flash, …), `nvidia` (incl.

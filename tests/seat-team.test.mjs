@@ -97,13 +97,24 @@ test('the resident seat does not restate the resident placement', () => {
 });
 
 test('every sidecar seat carries a placement that was measured', () => {
-  assert.ok(SIDECARS.length >= 5, 'the team has seats');
+    // 2026-12-23 (plan WS-3 item 5): forge-split and deep-split left the table because
+  // their registry artifacts are DECLARED_ARTIFACT_MISSING_DO_NOT_SERVE. The rule
+  // itself is asserted by the next test; the floor here is the remaining team.
+  assert.ok(SIDECARS.length >= 3, 'the team has seats');
   for (const seat of SIDECARS) {
     assert.ok(seat.placement, seat.id + ' has a placement');
     assert.equal(typeof seat.placement.n_gpu_layers, 'number', seat.id + ' states its offload');
     assert.ok(seat.measured, seat.id + ' has a measurement');
     assert.equal(typeof seat.measured.decode_tps, 'number', seat.id + ' has a measured rate');
     assert.ok(seat.measured.prompts.includes('CODE'), seat.id + ' was measured on the code prompt');
+  }
+});
+
+test('no seat names a registry entry whose artifact is marked DO_NOT_SERVE', () => {
+  for (const seat of SEATS) {
+    const record = registryEntry(seat.registry_id);
+    assert.ok(record, seat.id + ' resolves in the registry');
+    assert.ok(!String(record.artifact_status || '').includes('DO_NOT_SERVE'), seat.id + ' must not name a DO_NOT_SERVE artifact');
   }
 });
 
@@ -233,7 +244,9 @@ test('the production lane names the resident seat and the configured engine', ()
 test('seatsForJob is an ordered projection, not a decision', () => {
   clearSeatEnv();
   const code = seatsForJob('code');
-  assert.deepEqual(code.map((entry) => entry.seat), ['coder-split', 'forge-split', 'omni-gpu']);
+    // forge-split left the table on 2026-12-23: its artifact is deleted and the
+  // registry marks it DECLARED_ARTIFACT_MISSING_DO_NOT_SERVE (plan WS-3 item 5).
+  assert.deepEqual(code.map((entry) => entry.seat), ['coder-split', 'omni-gpu']);
   assert.ok(seatsForJob('nonsense').length === 0);
 });
 

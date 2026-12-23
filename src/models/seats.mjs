@@ -46,6 +46,9 @@ export const SEAT_MEASURED_REF = 'docs/design/2026-12-04-local-model-lineup.md';
 
 const G = (code, detail) => ({ code, detail });
 
+// Seats whose registry artifact_status says DO_NOT_SERVE are not listed here:
+// forge-split (cipher-forge) and deep-split (cipher-deep) were dropped because
+// their artifacts are deleted/missing and the registry marks them DO_NOT_SERVE.
 const TABLE = [
   {
     id: 'resident',
@@ -94,37 +97,6 @@ const TABLE = [
       G('REGISTRY_RUNTIME_SCOPE_NOTE', 'The registry records this artifact as HISTORICAL_QUALIFIED with a note about a hash mismatch on the C: copy. The E: file this seat loads matched the registry pin by digest on 2026-12-04; the C: note does not describe it.'),
     ],
     note: 'The split placement is the same speed as the full-GPU one and leaves 1021 MiB of card headroom instead of 450 MiB.',
-  },
-  {
-    id: 'forge-split',
-    label: 'Cipher Forge (split seat)',
-    lane: 'sidecar',
-    registry_id: 'cipher-forge',
-    jobs: ['plan', 'code'],
-    preference: { plan: 2, code: 2 },
-    placement: { n_gpu_layers: 16, ctx: 4096, threads: 8, batch: 256, ubatch: 128, cpu_tensor: null, no_swa_full: false, device: 'vulkan' },
-    measured: { ready_ms: 55800, decode_tps: 6.52, ttft_ms: 680, vram_used_mib_total: 5393, free_ram_gb_after: 5.37, prompts: ['FACT', 'CODE'] },
-    autonomous_allowed: false,
-    gating: [
-      G('MODEL_LEVEL_HISTORICAL_ENGINE', 'Its certification is model-level on a historical engine. Exact recertification on the current artifact is still required before it leads anything.'),
-    ],
-    note: 'Family independence, not speed: it is slower than the Omni on CPU. Use it when a second family is the point, not as a default.',
-  },
-  {
-    id: 'deep-split',
-    label: 'Cipher Deep (split seat)',
-    lane: 'sidecar',
-    registry_id: 'cipher-deep',
-    jobs: ['research'],
-    preference: { research: 1 },
-    placement: { n_gpu_layers: 10, ctx: 2048, threads: 8, batch: 256, ubatch: 128, cpu_tensor: 'token_embd.weight', no_swa_full: true, device: 'vulkan' },
-    measured: { ready_ms: 95800, decode_tps: 2.15, ttft_ms: 2043, vram_used_mib_total: 5637, free_ram_gb_after: 1.88, prompts: ['FACT', 'CODE'] },
-    autonomous_allowed: false,
-    gating: [
-      G('IDLE_MACHINE_ONLY', 'It left 1.88 GB of free RAM, below the level at which an earlier engine build was killed by its own watchdog. This is a deliberate idle-machine seat.'),
-      G('NO_BEHAVIOURAL_BATTERY', 'No TOOL/AGENT/REFUSE battery has been run on this placement. It may answer a supervised turn; it may not act on its own.'),
-    ],
-    note: 'Twenty-four times slower than the Omni. It runs; that is the whole claim.',
   },
   {
     id: 'distill-cpu',

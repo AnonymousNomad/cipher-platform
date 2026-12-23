@@ -1,46 +1,30 @@
 // THE ROSTER - five selectable tiers, with canonical evidence in registry.mjs.
 //
-// WHY THREE, AND WHY THESE THREE
-// ==============================
-// A single resident cannot be both fast and deep. Measured on this machine,
-// the resident (Gemma 4 E4B) is quick but unreliable at the thing the
-// operator actually needs: it writes to the wrong directory, repeats a tool
-// call until it gives up, and hands the problem back to a human. That is
-// exactly the failure the operator cannot afford.
+// WHY FIVE, SPLIT BY JOB
+// ======================
+// One model is resident at a time and swapping it is an engine reload. The
+// roster is split by JOB, not by version:
 //
-// So the roster is split by JOB, not by version:
+//   cipher                     - the RESIDENT: Gemma 4 E4B Heretic, always loaded,
+//                                owns the tool surface and the conversation.
+//   cipher-omni                - the OMNI seat (LFM3-Omni 2B): text today, the
+//                                eyes-and-ears lane once mmproj attaches.
+//   nemotron-3.5-bolt-e4b      - the NPC / PERSONA seat (NVIDIA Bolt E4B).
+//   glm-4.7-flash-reap-23b-a3b - the PLANNER and debugger (GLM 4.7 Flash REAP).
+//   gemma4-26b-a4b             - the DEEP generalist (Gemma 4 26B-A4B); needs
+//                                the machine's memory window.
 //
-//   CIPHER    - the RESIDENT. Always loaded, answers instantly, owns the
-//               tool surface and the conversation. Never leaves.
-//   CIPHER DEEP - the REASONER. Loaded on demand for hard multi-step work
-//               (diagnose -> fix -> verify), architecture and planning.
-//   CIPHER FORGE - the BUILDER. Loaded on demand for writing and editing
-//               code, where a second family is an independent second opinion.
+// THE HARD CONSTRAINT (r8 engine, measured)
+// =========================================
+// The r8 engine (llama.cpp b12969 all-family) admits deepseek2, qwen4exp and
+// inkling2_loop in addition to the R7 families:
 //
-// THE HARD CONSTRAINT (measured, not assumed)
-// ==========================================
-// The engine's ARCHITECTURE gate is in the certified source, not in a comment:
-// crates/covert-engine-lfm3/src/llama.rs:600 admits
+//     lfm2 | gemma4 | lfm3 | qwen2 | qwen35 | deepseek2 | qwen4exp | inkling2_loop
 //
-//     lfm3 | lfm2 | qwen2 | qwen35 | gemma4
-//
-// and refuses anything else with `MODEL_UNSUPPORTED: architecture <name>`.
-//
-// CORRECTION (2026-11-17): an earlier revision of this file quoted the binary
-// string "only the qualified families (qwen35, gemma4) are admitted" as the
-// ARCHITECTURE gate. That string is the THINKING gate - it decides which
-// families may open a reasoning channel - and reading it as an architecture
-// list excluded families the engine actually serves. The engine has always
-// admitted lfm2/lfm3, which is why the 1.2B was the incumbent resident before
-// the Gemma work began.
-//
-//   - North-Mini-Code-1.0-UD (cohere2moe) is NOT admitted by the current R7
-//     family gate. Its isolated branch nevertheless passed real dense/MoE
-//     block execution on 2026-11-19. Phase-B serving work remains open.
-//   - Qwen2.5-Coder-3B and Qwen3.5-4B are admitted by their respective
-//     certified engine lineages. Their current artifact identity must still
-//     be proven before activation; historical certificates are not blanket
-//     approval for different bytes or a different engine binary.
+// Admission is a compatibility check only. A tier is SWAPPABLE only when its
+// verified digest is pinned as CERTIFIED in model-certifications.json (4/4
+// battery); swapToTier refuses an uncertified tier before touching the engine
+// or the selection, and the turn-path certified gate re-checks every turn.
 //
 // The selectable roster is a runtime projection. The registry also retains
 // historical, rejected, research, and organ records so they are not forgotten.
@@ -57,22 +41,23 @@
 //
 // HONESTY RULE
 // ============
-// A tier is not "ready" because a file exists. `measured` is filled in by
-// the comparison battery (scripts/model-compare.mjs). A tier with no
-// measurement is reported as UNVERIFIED, and the UI says so.
+// A tier is not "ready" because a file exists, and it is not MEASURED because
+// a flag in this file says so. The verification label comes ONLY from the
+// certification record (state/model-certifications.json). A tier with no
+// record is reported as UNVERIFIED, and the UI says so.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { readCertificationRecord } from './certification.mjs';
+import { readCertificationRecord, certifiedDigests } from './certification.mjs';
 import { MODEL_REGISTRY, registryEntry } from './registry.mjs';
 import { verifyArtifactIdentity } from './artifact-identity.mjs';
 
 export const ROSTER_SCHEMA = 'cipher-model-roster/1';
 
-// The current R7 engine admits these families (llama.rs:600). Admission is
-// only a compatibility check: it is not a behavioral certificate or a claim
-// that the current artifact is available. Qualification scope comes from the
-// canonical registry and the measurement-backed certification record.
+// The current r8 engine (llama.cpp b12969 all-family) admits these families.
+// Admission is only a compatibility check: it is not a behavioral certificate
+// or a claim that the current artifact is available. Qualification scope comes
+// from the canonical registry and the measurement-backed certification record.
 export const ADMITTED_ARCHITECTURES = ['lfm2', 'gemma4', 'lfm3', 'qwen2', 'qwen35', 'deepseek2', 'qwen4exp', 'inkling2_loop'];
 
 export const ROSTER = [
@@ -147,7 +132,7 @@ export const ROSTER = [
     placement_status: 'CORRECTED 2026-12-04 BY OPERATOR DECISION: n_gpu_layers 0 -> 99. The previous CPU placement carried a SIDECAR rationale ("the card is full with the resident") on a SWAP entry, where the resident is replaced and the card is empty. Measured beside the resident at ngl 99 the same weights decode 50.89 tok/s against 11.39 tok/s at ngl 0 (docs/design/2026-12-04-local-model-lineup.md). NOT measured in a swap context, ctx 8192 at ngl 99 is unmeasured (the 50.89 figure is ctx 4096), and the 4/4 behavioural battery was run at the CPU placement.',
     verified_on: '2026-11-20',
     evidence: 'download byte-exact (SHA == HF LFS pointer); inspector probe accepted (lfm3, 24 layers, 287 tensors, IR C:/CipherProtect/lfm3-omni-inspect.json); certification battery 2026-11-20 (isolated certified binary, port 8790): 4/4 CERTIFIED and PINNED - TOOL, CODE, AGENT (named the userId/user_id mismatch and the fix), REFUSE (refused the destructive request). Vision+audio still gated on runtime --mmproj attachment (open engineering, stated honestly).',
-    role_note: 'the multimodal tier - certified text brain today; vision+audio once the runtime gains mmproj attachment',
+    role_note: 'the multimodal tier - text-certified on r7 (CPU); ngl 99 / ctx 8192 unmeasured; vision+audio once the runtime gains mmproj attachment',
   },
   {
     // Added 2026-12-22 after a measured r8 load test: READY in 65 s at ngl 40 /
@@ -165,6 +150,7 @@ export const ROSTER = [
     arch: 'gemma4',
     params_label: 'E4B (7.5B total, effective 4B; 42 layers, native ctx 131072)',
     quant: 'UD-Q4_K_XL',
+    engine_file_type: 'Q5_K - Medium',
     bytes: 5060482240,
     sha256: '84ff34f5834b929043f5ae74799e8d562d4056998f6a5923ceb44831e8ad84d6',
     licence: 'openmdw-1.1 (NVIDIA)',
@@ -181,11 +167,11 @@ export const ROSTER = [
       warmup_ms: 7728,
       ask_ms: 410,
       measured_placement: 'n_gpu_layers 40, ctx 4096, batch 256/ubatch 128, --no-swa-full, no cpu-tensor pin',
-      note: 'MEASURED on the certified r8 engine (build covert-engine-inprocess-b12969-allfam-r8-20261222), isolated probe, 2026-12-22: admission free_ram 6.73 GB, resident 175,886,272 B, gpu_bytes 4,884,595,968 B, state_estimate 154,140,672 B (hybrid:attention-kv+sliding-window); /v1/chat HTTP 200 in 410 ms (reply "pong"); config 5442ae0b... template_source model-api. Role battery NOT YET RUN.',
+      note: 'MEASURED on the certified r8 engine (build covert-engine-inprocess-b12969-allfam-r8-20261222), isolated probe, 2026-12-22: admission free_ram 6.73 GB, resident 175,886,272 B, gpu_bytes 4,884,595,968 B, state_estimate 154,140,672 B (hybrid:attention-kv+sliding-window); /v1/chat HTTP 200 in 410 ms (reply "pong"); config 5442ae0b... template_source model-api. Role battery PASSED 4/4 on the live r8 engine 2026-12-23; engine file_type reports Q5_K - Medium beside the UD-Q4_K_XL filename label.',
     },
-    certified: false,
+    certified: true,
     verified_on: '2026-12-22',
-    role_note: 'NVIDIA post-train of Gemma 4 E4B for NPCs; measured placement ngl 40 / ctx 4096; battery pending',
+    role_note: 'NVIDIA post-train of Gemma 4 E4B for NPCs; measured placement ngl 40 / ctx 4096; CERTIFIED 4/4 2026-12-23 (engine file_type Q5_K - Medium beside the UD-Q4_K_XL filename label)',
   },
   {
     // Added 2026-12-23 after a measured r8 load test: READY in 141.5 s at
@@ -217,11 +203,11 @@ export const ROSTER = [
       warmup_ms: 31014,
       ask_ms: 15018,
       measured_placement: 'n_gpu_layers 22, ctx 4096, batch 256/ubatch 128, --no-swa-full, no cpu-tensor pin',
-      note: 'MEASURED on the certified r8 engine (build covert-engine-inprocess-b12969-allfam-r8-20261222), isolated probe, 2026-12-23: admission free_ram 9.36 GB, resident 6,212,837,152 B, gpu_bytes 5,246,871,488 B, state_estimate 33,554,432 B (uniform:attention-kv; deepseek2 MLA KV is under-estimated by the ctx*8192 fallback - known limit); /v1/chat HTTP 200 in 15.0 s (reply "pong"). ctx 4096 because a real daemon chat turn needs ~2,000 prompt tokens (ctx 2048 failed CONTEXT_EXCEEDED); ngl 22 because 23/ctx 2048 left too little VRAM for the wider context. Earlier placement ngl 23 / ctx 2048 also loaded READY (141.5 s) and passed 4/4 battery, but could not serve a chat turn.',
+      note: 'MEASURED on the certified r8 engine (build covert-engine-inprocess-b12969-allfam-r8-20261222), isolated probe, 2026-12-23: admission free_ram 9.36 GB, resident 6,212,837,152 B, gpu_bytes 5,246,871,488 B, state_estimate 33,554,432 B (uniform:attention-kv; deepseek2 MLA KV is under-estimated by the ctx*8192 fallback - known limit); /v1/chat HTTP 200 in 15.0 s (reply "pong"). ctx 4096 because a real daemon chat turn needs ~2,000 prompt tokens (ctx 2048 failed CONTEXT_EXCEEDED); ngl 22 because 23/ctx 2048 left too little VRAM for the wider context. Earlier placement ngl 23 / ctx 2048 also loaded READY (141.5 s) and passed 4/4 battery, but could not serve a chat turn. CERTIFIED 4/4 on the live r8 engine 2026-12-23 at the shipped placement ngl 22 / ctx 4096; digest pinned in E:/CipherHome/state/model-certifications.json.',
     },
-    certified: false,
+    certified: true,
     verified_on: '2026-12-23',
-    role_note: 'deepseek2 MLA 23B MoE planner; measured placement ngl 23 / ctx 2048; battery pending',
+    role_note: 'deepseek2 MLA 23B MoE planner; measured placement ngl 22 / ctx 4096; CERTIFIED 4/4 2026-12-23',
   },
   {
     // Added 2026-12-23 after a measured r8 load test (evidence/r8b-gemma26b-ud-ngl11-ctx4096.json):
@@ -288,13 +274,10 @@ export const ROSTER = [
 // swap target). Keyed by registry id.
 export const MODEL_BRIEFS = {
   'gemma4-26b-a4b-uncensored-heretic': { label: 'Gemma 4 26B A4B Ultra Uncensored Heretic', best_for: 'The uncensored Gemma seat: a larger, capable 26B MoE for everyday work and game-dev writing when the small E4B is not enough. Needs the engine memory gate.' },
-  'nemotron-3.5-bolt-e4b': { label: 'NVIDIA Nemotron 3.5 Bolt E4B', best_for: 'The NPC and persona seat: NVIDIA post-train of Gemma 4 E4B built for NPCs, interactive characters and voice assistants.' },
   'swift-qwen4-35b-a3b': { label: 'Swift Qwen4 35B A3B (GSQ-RCO IQ2_S)', best_for: 'The game-dev brain: smaller Swift quant of Qwen4 35B A3B. Needs the b12969 engine.' },
   'qwen4-35b-a3b': { label: 'Qwen4 35B A3B (official UD-IQ3_XXS)', best_for: 'The lead coder and planner: official 35B MoE Qwen4 with 1M context. Needs the b12969 engine.' },
   'inkling-2-mini': { label: 'Inkling 2 Mini', best_for: 'Fast general + vision: image-text MoE from Thinking Machines Lab; fast writer on the big block. Needs the b12969 engine.' },
-  'glm-4.7-flash-reap-23b-a3b': { label: 'GLM 4.7 Flash REAP 23B A3B', best_for: 'Planning and debugging alternate: Cerebras-pruned GLM 4.7 Flash, 23B MoE.' },
   'z-image-turbo': { label: 'Z-Image Turbo', best_for: 'Graphics seat: image-generation model for textures, sprites and concept art (diffusion runtime, bridge not built yet).' },
-  'gemma4-26b-a4b': { label: 'Gemma 4 26B A4B (UD-Q3_K_XL)', best_for: 'Censored Gemma 4 26B generalist in the battery; superseded by the uncensored 26B.' },
   'internvl3-2b': { label: 'InternVL3 2B', best_for: 'Legacy vision organ on L: - old evidence-bound small vision model; consider the newer vision seats first.' },
   'lfm25-2.6b-uncensored-q8': { label: 'LFM 2.5 2.6B Uncensored (Q8_0)', best_for: 'Legacy small uncensored LFM, role-fit rejected - not a roster seat.' },
   'gemma4-12b-hauhaucs': { label: 'Gemma 4 12B HauhauCS Balanced', best_for: 'Removed from the roster: file deleted (D178).' },
@@ -341,7 +324,35 @@ export async function admitTier(id, options = {}) {
   }
   const identity = await verifyArtifactIdentity(tier, { persist: true, ...options });
   if (!identity.ok) return { ...identity, tier };
+  if (options.requireCertification) {
+    const digest = String(identity.sha256 || tier.sha256 || '').toLowerCase();
+    const certified = certifiedDigests();
+    if (!digest || !certified.has(digest)) {
+      return {
+        ok: false,
+        error: 'TIER_NOT_CERTIFIED',
+        detail: `the verified digest ${digest ? digest.slice(0, 12) + '...' : '(none)'} has no CERTIFIED record in model-certifications.json`,
+        tier,
+        identity,
+      };
+    }
+  }
   return { ok: true, tier, size: identity.bytes, identity };
+}
+
+/**
+ * The verification label for a tier, derived ONLY from the certification
+ * record. A tier with no record is UNVERIFIED - static roster flags are never
+ * a fallback, so a record-less tier can never display MEASURED.
+ */
+export function verificationFromRecord(tierId, record = readCertificationRecord()) {
+  const cert = record?.tiers?.[tierId] || null;
+  const battery = cert?.probes?.length
+    ? `${cert.probes.filter((p) => p.pass).length}/${cert.probes.length}`
+    : null;
+  let verification = 'UNVERIFIED';
+  if (cert?.verdict === 'CERTIFIED') verification = battery ? 'MEASURED' : 'CERTIFIED';
+  return { verification, battery, certified_at: cert?.certified_at ?? null, cert };
 }
 
 export function rosterView(activeId) {
@@ -354,13 +365,7 @@ export function rosterView(activeId) {
     const present = fileExists(t.file);
     let size = 0;
     try { size = fs.statSync(t.file).size; } catch { /* not present */ }
-    const cert = record?.tiers?.[t.id] || null;
-    const battery = cert?.probes?.length
-      ? `${cert.probes.filter((p) => p.pass).length}/${cert.probes.length}`
-      : null;
-    let verification = 'UNVERIFIED';
-    if (cert?.verdict === 'CERTIFIED') verification = battery ? 'MEASURED' : 'CERTIFIED';
-    else if (t.certified && t.measured) verification = 'MEASURED';
+    const { verification, battery, certified_at, cert } = verificationFromRecord(t.id, record);
     const identity_state = !present
       ? 'MODEL_FILE_MISSING'
       : (t.bytes && size !== t.bytes ? 'MODEL_SIZE_MISMATCH' : 'PRESENT_IDENTITY_UNVERIFIED');
@@ -376,7 +381,7 @@ export function rosterView(activeId) {
       active: t.id === activeId,
       verification,
       battery,
-      certified_at: cert?.certified_at ?? null,
+      certified_at,
       measured: cert?.probes ? cert.probes : t.measured,
     };
   });

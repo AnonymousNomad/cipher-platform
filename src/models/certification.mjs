@@ -55,6 +55,27 @@ function writeRecord(record) {
 export function recordCertification(entry) {
   if (!entry?.tier_id) throw new Error('TIER_ID_REQUIRED');
   if (!entry?.model_sha256) throw new Error('MODEL_SHA256_REQUIRED');
+  // THE BAR IS 4/4, ENFORCED HERE. A pin is written only for an all-probes-pass
+  // battery; a 3/4 (or any failed probe) is refused with a named error so no
+  // caller can write a partial certification into the record.
+  if (entry.verdict !== undefined && entry.verdict !== 'CERTIFIED') {
+    const badVerdict = new Error(`CERTIFICATION_REFUSED: verdict "${entry.verdict}" is not CERTIFIED`);
+    badVerdict.code = 'CERTIFICATION_REFUSED';
+    throw badVerdict;
+  }
+  const probes = entry.probes;
+  if (!Array.isArray(probes) || probes.length < 4) {
+    const incomplete = new Error(`CERTIFICATION_REQUIRES_ALL_PROBES_PASS: the bar is 4/4, got ${Array.isArray(probes) ? probes.length : 0} probe(s)`);
+    incomplete.code = 'CERTIFICATION_REQUIRES_ALL_PROBES_PASS';
+    throw incomplete;
+  }
+  const failedProbes = probes.filter((probe) => probe?.pass !== true);
+  if (failedProbes.length > 0) {
+    const failedIds = failedProbes.map((probe) => probe?.id || 'UNNAMED').join(', ');
+    const refused = new Error(`CERTIFICATION_REQUIRES_ALL_PROBES_PASS: failed probe(s): ${failedIds}`);
+    refused.code = 'CERTIFICATION_REQUIRES_ALL_PROBES_PASS';
+    throw refused;
+  }
   const record = readRecord();
   record.tiers[entry.tier_id] = {
     tier_id: entry.tier_id,

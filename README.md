@@ -1,7 +1,7 @@
 # Cipher Platform
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Tests: 1,744 passing](https://img.shields.io/badge/tests-1%2C744%20passing-brightgreen.svg)](#tests-and-verification)
+[![Tests: latest evidence log](https://img.shields.io/badge/tests-latest%20evidence%20log-brightgreen.svg)](#tests-and-verification)
 [![Node.js >= 20](https://img.shields.io/badge/node-%E2%89%A520-339933.svg)](package.json)
 [![Platform: Windows | Node.js](https://img.shields.io/badge/platform-Windows%20%7C%20Node.js-lightgrey.svg)](#requirements)
 
@@ -11,9 +11,11 @@ Cipher is a persistent AI collaborator that lives on your computer. It runs loca
 inference engine, keeps durable memory and a journal, executes real work through an authority ledger,
 and writes down what it did - with receipts - instead of asking you to trust it.
 
-> **Repo status (2026-12-23):** `main` is current with the feature branch. Full suite **1,744 / 1,744
-> passing, 0 failing** across 246 test files (Node 26, Windows). Four model tiers are certified on the
-> r8 engine, and a hosted cloud mission runs through the same truth-layer turn as a local reply.
+> **Repo status (2026-12-23):** `main` is current with the feature branch. The full suite is green
+> on the latest run (Node 26, Windows) - the count and the run log are in the planning repository's
+> latest `evidence/full-suite-*.log`. Five roster tiers are certified (4/4); `cipher-omni` is
+> text-certified on r7 (CPU); ngl 99 / ctx 8192 unmeasured. A hosted cloud mission runs through the
+> same truth-layer turn as a local reply.
 
 ![Cipher desktop - 01 LOCAL tab](docs/screenshots/model-menu-open-1440x900.png)
 
@@ -85,7 +87,7 @@ Design rules enforced in code and tests:
 | The model is verified against its pinned SHA-256 before it is served | `src/models/artifact-identity.mjs`, `src/engine/certified-gate.mjs` |
 | Cloud credentials are read by name only; no value is logged or stored | `src/cloud/providers.mjs`, `src/cloud/transport.mjs` |
 | A route that cannot be read is named in the visible render | `src/ui/desktop/command-centre.js` and its contracts |
-| Nothing is claimed without evidence | `tests/` (1,744 tests) and `docs/` |
+| Nothing is claimed without evidence | `tests/` and `docs/`; latest suite log in the planning repository's `evidence/` |
 
 ## Requirements
 
@@ -189,19 +191,23 @@ registry and roster, choose placement for your GPU/RAM, swap to it from the face
 engine will and will not admit.
 
 On the original machine (a 6 GB GTX 1060 with 16 GB RAM) the selectable roster has **five certified
-tiers**, each measured and signed off by the 4-probe battery (TOOL / CODE / AGENT / REFUSE) on the
-certified r8 engine - an uncensored resident (Gemma 4 E4B Heretic), a small omni model (LFM3-Omni
-2B), an NPC/persona model (NVIDIA Nemotron 3.5 Bolt E4B), a planner/debugger (GLM 4.7 Flash REAP
-23B A3B) and a deep generalist (Gemma 4 26B-A4B UD-Q3_K_XL, ngl 11 / ctx 4096 / batch 128 / ubatch
-64; needs the machine's memory window and a slow ~5-9 min load) - and the registry keeps the other
-on-disk models with their measured state. Listing a model is not a claim that it serves here; every
-entry says which of these it is:
+tiers**, each signed off by the 4-probe battery (TOOL / CODE / AGENT / REFUSE; all four probes must
+pass) - an uncensored resident (Gemma 4 E4B Heretic), a small omni model (LFM3-Omni 2B;
+text-certified on r7 (CPU); ngl 99 / ctx 8192 unmeasured), an NPC/persona model (NVIDIA Nemotron 3.5
+Bolt E4B), a planner/debugger (GLM 4.7 Flash REAP 23B A3B) and a deep generalist (Gemma 4 26B-A4B
+UD-Q3_K_XL, ngl 11 / ctx 4096 / batch 128 / ubatch 64; needs the machine's memory window and a slow
+~5-9 min load) - and the registry keeps the other on-disk models with their measured state. A tier
+is swappable only when its verified digest is pinned CERTIFIED in
+`CipherHome/state/model-certifications.json` (the swap refuses `TIER_NOT_CERTIFIED` otherwise).
+Listing a model is not a claim that it serves here; every entry says which of these it is:
 
 | State | Models (on the original machine, 2026-12-23) |
 |---|---|
-| **Certified tiers on r8** (llama.cpp b12969 all-family) | `cipher` Gemma 4 E4B Heretic - the uncensored resident (4/4, ngl 99 / ctx 8192); `cipher-omni` LFM3-Omni 2B - the eyes and ears (4/4, ngl 99 / ctx 8192); `nemotron-3.5-bolt-e4b` NVIDIA Nemotron 3.5 Bolt E4B - NPC/persona (4/4, ngl 40 / ctx 4096); `glm-4.7-flash-reap-23b-a3b` GLM 4.7 Flash REAP 23B A3B - planner/debugger (4/4, ngl 22 / ctx 4096); `gemma4-26b-a4b` Gemma 4 26B-A4B UD-Q3_K_XL - deep generalist (4/4, ngl 11 / ctx 4096 / batch 128 / ubatch 64; ~8.6 GB free RAM, ~5-9 min load) |
+| **Certified roster tiers** (4/4, pinned in `CipherHome/state/model-certifications.json`; r8 engine except where stated) | `cipher` Gemma 4 E4B Heretic - the uncensored resident (4/4, ngl 99 / ctx 8192); `cipher-omni` LFM3-Omni 2B - the eyes and ears (text-certified on r7 (CPU); ngl 99 / ctx 8192 unmeasured); `nemotron-3.5-bolt-e4b` NVIDIA Nemotron 3.5 Bolt E4B - NPC/persona (4/4, ngl 40 / ctx 4096); `glm-4.7-flash-reap-23b-a3b` GLM 4.7 Flash REAP 23B A3B - planner/debugger (4/4, ngl 22 / ctx 4096); `gemma4-26b-a4b` Gemma 4 26B-A4B UD-Q3_K_XL - deep generalist (4/4, ngl 11 / ctx 4096 / batch 128 / ubatch 64; ~8.6 GB free RAM, ~5-9 min load) |
 | **Measured not servable on this 16 GB host (r8, 2026-12-23, ctx 4096)** | `gemma4-26b-a4b-uncensored-heretic` (13.29 GB: two load attempts at ngl 11 / ctx 4096, 9.75 GB free then a fully trimmed 10.23 GiB window - both stalled in I/O and were cancelled; port never bound); `inkling-2-mini` (11.66 GB: the Vulkan compute pool wants 5.86 GB at ngl 11 and ngl 5 alike -> CONTEXT_INIT_FAILED; CPU-only refused by RAM admission, bench ~1 t/s); `swift-qwen4-35b-a3b` (13.39 GB single file declares split.count=2, no second GSQ-RCO part in the repo -> invalid split file name; the documented two-file IQ2_S set is 23.79 GiB); `qwen4-35b-a3b` (28.7 GB across two shards - more than 16 GB RAM + 6 GB VRAM can hold) |
 | **Acquired, no runtime bridge** | `z-image-turbo` (3.85 GB diffusion image model - not a text-engine model; no bridge in Cipher) |
+
+Placement calculator: `node scripts/gguf-placement-calc.mjs <file.gguf>` prints the exact GPU/CPU byte split per ngl (mirrors `plan_placement` in the engine) before a measured load test.
 
 The **Covert Engine (r8)** is a separate local runtime maintained and built outside this repository
 (its source is not in this repository). What runs from a bare clone without the engine binary or
@@ -243,7 +249,7 @@ src/
                 integrations, sandbox, voice, workshop
 scripts/        operators scripts (service launcher, probes, acceptance harnesses, cipher.cmd)
 desktop-app/    CipherDesktop: WinForms + WebView2 shell
-tests/          1,744 node:test tests (246 test files)
+tests/          node:test suite (latest run logged in the planning repository's evidence/)
 docs/           design, publication notes, add-a-model guide, screenshots
 artifacts/      small JSON evidence records from past measurement runs
 ```
@@ -254,14 +260,14 @@ artifacts/      small JSON evidence records from past measurement runs
 npm test
 ```
 
-At the time of this release the full suite is **1,744 tests, 1,744 passing, 0 failing, 0 skipped**
-(Node 26, Windows; 246 test files). The suite exercises the HTTP surface, the authority and approval
-ledger, the model roster and artifact identity, the context contract, cloud gating and redaction,
-the face contracts, the terminal client, the 3D asset bridge and the live heartbeat, and more.
-(The count moves with each verified change - the last green run is logged in the planning
-repository's `evidence/full-suite-20261223-post-fixes.log`.)
+At the time of this release the full suite passes (Node 26, Windows). The test count moves with
+each verified change, so it is not hard-coded here: the latest green run and its counts are logged
+in the planning repository's latest `evidence/full-suite-*.log`. The suite exercises the HTTP
+surface, the authority and approval ledger, the model roster and artifact identity, the context
+contract, cloud gating and redaction, the face contracts, the terminal client, the 3D asset bridge
+and the live heartbeat, and more.
 
-Honest caveat for other machines: 60 of the 245 test files contain a path literal from the original
+Honest caveat for other machines: many test files contain a path literal from the original
 operator machine (for example `E:\pc-manager` or `E:\CipherHome`) in executable code, and some
 require the Covert Engine or a configured model to be present. On this machine they pass as shipped;
 on another machine those paths need parameterising.

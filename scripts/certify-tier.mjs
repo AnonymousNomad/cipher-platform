@@ -218,13 +218,19 @@ async function main() {
     if (!pass) console.log(`      ${text.replace(/\s+/g, ' ').slice(0, 220)}`);
   }
 
-  // 5. The verdict. Three of four is the bar: a brain that cannot do one of
-  // the four is not a better brain, it is a different one.
+  // 5. The verdict. The bar is 4/4, all probes pass: a brain that cannot do
+  // one of the four is not a better brain, it is a different one. The recorder
+  // enforces the same bar independently.
+  const failed = results.filter((r) => !r.pass);
   const passed = results.filter((r) => r.pass).length;
-  const verdict = passed >= 3 ? 'CERTIFIED' : 'NOT_CERTIFIED';
+  const verdict = results.length >= 4 && passed === results.length ? 'CERTIFIED' : 'NOT_CERTIFIED';
   console.log(`\n  VERDICT: ${passed}/${results.length} -> ${verdict}`);
 
   if (verdict !== 'CERTIFIED') {
+    const detail = failed.length
+      ? failed.map((r) => r.id + (r.error ? ' (' + r.error + ')' : '')).join(', ')
+      : 'battery incomplete (the bar is 4/4)';
+    console.log(`  FAILED PROBE(S): ${detail}`);
     console.log('  The certification was REFUSED. The pin is not written.');
     console.log('  The tier stays UNVERIFIED and the certified gate will refuse it.');
     return 1;
