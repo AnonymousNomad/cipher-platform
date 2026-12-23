@@ -135,6 +135,14 @@ when `NO_COLOR` / `--no-color` is set. On Windows, `cipher.exe` in System32 is t
 PowerShell the profile function (see `scripts\cipher.cmd`) makes `cipher` open the terminal, and
 `cipher.exe` still reaches EFS. Tests: `tests/terminal-client.test.mjs`.
 
+`/model` targets both kinds of brain: a local tier id (e.g. `/model cipher-omni`) swaps the Covert Engine, 
+and a cloud target (e.g. `/model cloud:nvidia:qwen/qwen4-35b-a3b`) routes plain messages to 
+`POST /api/cloud/mission` for that provider + model until you switch back with a local tier id. 
+`/model cloud:<provider>` lists the discovered catalogue, `/model cloud` lists every provider's. 
+The choice persists in `CipherHome/state/tui-selection.json`, so `-p` one-shots follow it. A cloud 
+refusal (NOT_A_MODEL_RESULT, transport error) is printed as a failure, never as an empty answer. 
+Tests: `tests/terminal-cloud-selection.test.mjs`.
+
 ### Local 3D asset generation
 
 A separate Python/PyTorch bridge (not the Covert Engine) turns one image into a 3D mesh on the local GPU:
