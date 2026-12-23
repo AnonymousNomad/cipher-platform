@@ -134,8 +134,9 @@ npm test        # full suite: 1,727 tests, 0 failing (Node 26, Windows)
 ```
 
 At the record commit `5b152ef` the full suite was 1,690/1,690. Two later commits added two tests
-(the cloud transport's native request-layer deadline tests), so on the current HEAD the suite is
-1,692/1,692 (suite log held in the planning repository; run `npm test` to reproduce). From a fresh clone of commit
+(the cloud transport's native request-layer deadline tests), so at commit `f13f1b5` the suite was
+1,692/1,692. Later commits added the terminal client (+26) and the 3D asset bridge (+9): at
+`692bd66` the suite is **1,727/1,727** (run `npm test` to reproduce). From a fresh clone of commit
 `3e8c30d` on 2026-12-22: the daemon booted on a clean `CIPHER_HOME` (`/health` 200, build
 `3e8c30dcca8c`), served `/` and `/desktop/markdown.js` (200), and 4 test files ran 26/26 green
 (`desktop-markdown`, `desktop-model-lineup`, `chat-engine-card`, `model-registry`).
