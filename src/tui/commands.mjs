@@ -71,6 +71,69 @@ export function suggest(prefix) {
   return COMMANDS.filter((c) => c.name.startsWith(p)).map((c) => c.name);
 }
 
+// The values a command's first argument accepts, when the set is small and
+// known. Each item is a complete line the composer can run.
+export function argumentOptions(cmd, ctx = {}) {
+  const name = String(cmd || '').toLowerCase();
+  if (name === 'thinking') return [
+    { arg: 'on', value: '/thinking on', label: 'on', summary: 'let the model emit its THINKING PROCESS summary' },
+    { arg: 'off', value: '/thinking off', label: 'off', summary: 'answer without a reasoning pass' },
+  ];
+  if (name === 'theme') return [
+    { arg: 'truecolor', value: '/theme truecolor', label: 'truecolor', summary: '24-bit colour' },
+    { arg: '256', value: '/theme 256', label: '256', summary: 'xterm-256 palette' },
+    { arg: 'none', value: '/theme none', label: 'none', summary: 'plain text, no escape codes' },
+  ];
+  if (name === 'task') return [
+    { arg: 'explore', value: '/task explore ', label: 'explore', summary: 'spawn an explore subagent: <objective>' },
+    { arg: 'worker', value: '/task worker ', label: 'worker', summary: 'spawn a worker subagent: <objective>' },
+    { arg: 'verifier', value: '/task verifier ', label: 'verifier', summary: 'spawn a verifier subagent: <objective>' },
+  ];
+  if (name === 'model') {
+    const tiers = Array.isArray(ctx.tiers) ? ctx.tiers : [];
+    const items = tiers.map((t) => (typeof t === 'string'
+      ? { arg: t, value: '/model ' + t, label: t, summary: 'local roster tier' }
+      : { arg: String(t.id), value: '/model ' + t.id, label: String(t.id), summary: (t.label || 'local roster tier') }));
+    items.push({ arg: 'cloud', value: '/model cloud', label: 'cloud', summary: 'list the cloud provider catalogues' });
+    return items;
+  }
+  return null;
+}
+
+// The palette: what the composer shows under the line being typed. '/' or
+// '/mod' filters the command table; '/model ', '/thinking on' etc. filter the
+// command's argument values. Pure: line + ctx -> null | palette object.
+export function paletteFor(line, ctx = {}) {
+  const text = String(line ?? '');
+  if (!text.startsWith('/')) return null;
+  const withArg = /^\/([a-zA-Z][a-zA-Z0-9-]*)\s+(\S*)$/.exec(text);
+  if (withArg) {
+    const cmd = withArg[1].toLowerCase();
+    const q = String(withArg[2] || '').toLowerCase();
+    const options = argumentOptions(cmd, ctx);
+    if (!options) return null;
+    const items = options.filter((o) => !q || String(o.arg).toLowerCase().startsWith(q));
+    return items.length ? { kind: 'arg', command: cmd, query: q, items } : null;
+  }
+  if (/\s/.test(text)) return null;
+  const q = text.slice(1).toLowerCase();
+  if (!/^[a-z0-9-]*$/i.test(q)) return null;
+  const items = [];
+  for (const c of COMMANDS) {
+    const hitAlias = (c.aliases || []).some((a) => a.startsWith(q));
+    if (q && !c.name.startsWith(q) && !hitAlias) continue;
+    items.push({
+      arg: c.name,
+      value: '/' + c.name + (c.args ? ' ' : ''),
+      label: '/' + c.name,
+      args: c.args || '',
+      summary: c.summary,
+      group: COMMAND_GROUPS[c.group] || c.group,
+    });
+  }
+  return items.length ? { kind: 'command', query: q, items } : null;
+}
+
 function errLine(mode, text) { return paint(mode, 'bad', '  ✗ ' + text); }
 function okLine(mode, text) { return paint(mode, 'ok', '  ✓ ' + text); }
 function noteLine(mode, text) { return paint(mode, 'mute', '  · ' + text); }

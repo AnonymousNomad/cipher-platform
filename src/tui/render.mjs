@@ -157,3 +157,56 @@ export function table(mode, { headers = [], rows = [], colors = [] } = {}) {
 }
 
 export { PALETTE };
+
+// ---- composer palette ---------------------------------------------------------
+// The menu under the prompt while a slash command (or its argument) is being
+// typed. Pure functions: the readline layer only paints what these return.
+
+export const PALETTE_MAX_ROWS = 10;
+
+// Clamp the selected index and scroll offset into a window of maxRows.
+export function clampPalette(selected, offset, count, maxRows = PALETTE_MAX_ROWS) {
+  const n = Math.max(0, Number(count) || 0);
+  if (!n) return { sel: 0, off: 0 };
+  const rows = Math.max(1, Math.min(maxRows, n));
+  let sel = Math.max(0, Math.min(n - 1, Number.isFinite(selected) ? selected : 0));
+  let off = Math.max(0, Math.min(n - rows, Number.isFinite(offset) ? offset : 0));
+  if (sel < off) off = sel;
+  if (sel >= off + rows) off = sel - rows + 1;
+  return { sel, off };
+}
+
+export function movePalette(selected, offset, delta, count, maxRows = PALETTE_MAX_ROWS) {
+  const n = Math.max(0, Number(count) || 0);
+  if (!n) return { sel: 0, off: 0 };
+  const next = Math.max(0, Math.min(n - 1, (Number.isFinite(selected) ? selected : 0) + (Number(delta) || 0)));
+  return clampPalette(next, offset, n, maxRows);
+}
+
+export function renderPalette(mode, palette, { selected = 0, offset = 0, maxRows = PALETTE_MAX_ROWS, width = DEFAULT_WIDTH } = {}) {
+  const items = palette && Array.isArray(palette.items) ? palette.items : [];
+  if (!items.length) return [];
+  const { sel, off } = clampPalette(selected, offset, items.length, maxRows);
+  const rows = Math.max(1, Math.min(maxRows, items.length));
+  const end = Math.min(items.length, off + rows);
+  const inner = Math.max(24, Math.min(Number(width) || DEFAULT_WIDTH, 160) - 4);
+  const nameW = Math.max(14, Math.min(34, Math.floor(inner * 0.42)));
+  const tailW = Math.max(8, inner - nameW - 3);
+  const out = [];
+  for (let i = off; i < end; i++) {
+    const it = items[i];
+    const on = i === sel;
+    const mark = on ? paint(mode, 'pink', strong(mode, '❯ ')) : paint(mode, 'mute', '  ');
+    const rawLabel = (it.label || it.value || '') + (it.args ? ' ' + it.args : '');
+    const label = clipVisible(rawLabel, nameW);
+    const name = on ? paint(mode, 'white', strong(mode, label)) : paint(mode, 'blue', label);
+    const pad = ' '.repeat(Math.max(1, nameW - visibleLength(label) + 1));
+    const tail = it.summary ? clipVisible(paint(mode, 'mute', it.summary), tailW) : '';
+    out.push(mark + name + pad + tail);
+  }
+  const hints = [];
+  if (items.length > rows) hints.push((off + 1) + '\u2013' + end + ' of ' + items.length + (off > 0 ? ' \u00b7 \u2191 more' : '') + (end < items.length ? ' \u00b7 \u2193 more' : ''));
+  hints.push('\u2191\u2193 move \u00b7 Tab fill \u00b7 Enter run \u00b7 Esc close');
+  out.push('  ' + paint(mode, 'mute', hints.join(' \u00b7 ')));
+  return out;
+}

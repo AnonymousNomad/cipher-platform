@@ -28,8 +28,8 @@ import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { CIPHER_HOME } from '../config.mjs';
 import { detectColor, paint, strong, BANNER_WIDTH } from './theme.mjs';
-import { box, hero, promptLines, wrap, kvLines, visibleLength, DEFAULT_WIDTH } from './render.mjs';
-import { parseInput, suggest, runCommand, helpLines, COMMANDS } from './commands.mjs';
+import { box, hero, promptLines, wrap, kvLines, visibleLength, DEFAULT_WIDTH, renderPalette, movePalette, PALETTE_MAX_ROWS } from './render.mjs';
+import { parseInput, suggest, runCommand, helpLines, COMMANDS, paletteFor } from './commands.mjs';
 import { createClient, openEvents, TURN_TIMEOUT_MS } from './client.mjs';
 import { readSelection, cloudLabel } from './selection.mjs';
 
@@ -120,6 +120,7 @@ export async function refreshContext(ctx) {
     const localTier = mo.ok && mo.data ? String(mo.data.live_tier || mo.data.active_tier || '') : '';
     const localLabel = mo.ok && mo.data ? String(mo.data.active_label || (engineRow && engineRow.label) || eng.model || '') : String(eng.model || '');
     if (mo.ok && mo.data) ctx.tiers = (mo.data.tiers || []).filter((t) => t.ready).map((t) => t.id);
+    if (mo.ok && mo.data) ctx.tierList = (mo.data.tiers || []).filter((t) => t.ready).map((t) => ({ id: t.id, label: t.label || t.id }));
     // The local engine's reading and the selected model are separate facts:
     // `tier`/`model` describe the local engine (what /status and /models
     // report), and `cloud` is the model plain messages actually go to.
@@ -396,6 +397,93 @@ export async function interactive({ client, mode: startMode, ctx }) {
   const rl = readline.createInterface({ input: process.stdin, output: stream, terminal: !!process.stdin.isTTY, historySize: 300, removeHistoryDuplicates: true });
   loadHistory(rl);
 
+  // THE SLASH-COMMAND PALETTE (see skills-library aide/cipher-tui-composer).
+  // Typing '/' opens a filtered, scrollable menu under the prompt line; the
+  // menu is drawn below the input line and the cursor is moved back up to the
+  // input so typing never stops. pal.rows is the number of menu rows currently
+  // on screen (0 = none), so the next repaint knows what to erase.
+  let bottomPromptVisible = 0;
+  let promptTopText = '';
+  let promptBottomText = '';
+  const pal = { active: false, items: [], kind: null, query: '', sel: 0, off: 0, rows: 0, line: '', snapshotLine: '', snapshotCursor: 0, suppressedLine: null };
+  const palSig = (p) => p.kind + '|' + p.items.map((i) => i.value).join('\n');
+  const hidePal = () => { pal.active = false; pal.items = []; pal.kind = null; pal.query = ''; };
+  const syncPal = () => {
+    const line = rl.line;
+    const prevSig = pal.active ? palSig(pal) : '';
+    pal.line = line; pal.snapshotLine = line; pal.snapshotCursor = rl.cursor;
+    if (pal.suppressedLine !== null && pal.suppressedLine !== line) pal.suppressedLine = null;
+    if (pal.suppressedLine === line) { hidePal(); return; }
+    const p = paletteFor(line, { tiers: ctx.tierList || [] });
+    if (!p || !p.items.length) { hidePal(); return; }
+    pal.active = true; pal.items = p.items; pal.kind = p.kind; pal.query = p.query;
+    if (prevSig !== palSig(p)) { pal.sel = 0; pal.off = 0; }
+    const c = movePalette(pal.sel, pal.off, 0, p.items.length, PALETTE_MAX_ROWS);
+    pal.sel = c.sel; pal.off = c.off;
+  };
+  // Repaint WITHOUT rl.prompt(true): the prompt string starts with a newline
+  // ('\n' + top + '\n' + bottom), and re-emitting it would leave the old top
+  // row behind and push the block down one row per keystroke. Instead step up to
+  // the top prompt row, clear from there down, and draw top / bottom / line /
+  // menu ourselves, then put the cursor back where it was in the line.
+  const drawComposer = () => {
+    if (!process.stdin.isTTY) return;
+    const want = pal.active && pal.items.length > 0;
+    if (!want && pal.rows === 0) return;
+    stream.write('\x1b[1A\r\x1b[J');
+    stream.write(promptTopText + '\n' + promptBottomText + rl.line);
+    const back = rl.line.length - rl.cursor;
+    if (back > 0) stream.write('\x1b[' + back + 'D');
+    pal.rows = 0;
+    if (!want) return;
+    const lines = renderPalette(mode, { items: pal.items }, { selected: pal.sel, offset: pal.off, maxRows: PALETTE_MAX_ROWS, width: widthOf(stream) });
+    if (!lines.length) return;
+    stream.write('\n' + lines.join('\n'));
+    const rows = lines.length;
+    stream.write('\x1b[' + rows + 'A\r');
+    const col = bottomPromptVisible + rl.cursor;
+    if (col > 0) stream.write('\x1b[' + col + 'C');
+    pal.rows = rows;
+  };
+  // readline handles keypress BEFORE a listener added after createInterface.
+  // So on Enter readline has already emitted 'line' (intercepted there); on
+  // Up/Down it already moved history/cursor (we undo that and move the
+  // highlight instead); on Tab its completer already ran (we override).
+  const onKeypress = (_str, key) => {
+    if (!process.stdin.isTTY || busy) return;
+    const name = key && key.name;
+    if (name === 'return' || name === 'enter') return;
+    if (name === 'escape') {
+      if (pal.active) { pal.suppressedLine = rl.line; hidePal(); drawComposer(); }
+      return;
+    }
+    if (name === 'tab') {
+      if (pal.active && pal.items.length) {
+        const item = pal.items[pal.sel] || pal.items[0];
+        rl.line = String(item.value);
+        rl.cursor = rl.line.length;
+      }
+      syncPal();
+      drawComposer();
+      return;
+    }
+    if (name === 'up' || name === 'down') {
+      if (pal.active) {
+        rl.line = pal.snapshotLine;
+        rl.cursor = pal.snapshotCursor;
+        const next = movePalette(pal.sel, pal.off, name === 'down' ? 1 : -1, pal.items.length, PALETTE_MAX_ROWS);
+        pal.sel = next.sel; pal.off = next.off;
+        drawComposer();
+        return;
+      }
+      syncPal();
+      drawComposer();
+      return;
+    }
+    if (rl.line !== pal.line) { syncPal(); drawComposer(); }
+  };
+  process.stdin.on('keypress', onKeypress);
+
   // Tab completion: command names after a leading '/', tier ids after /model.
   rl.completer = (line) => {
     const text = String(line || '');
@@ -421,6 +509,9 @@ export async function interactive({ client, mode: startMode, ctx }) {
       engine: e.status || 'UNKNOWN', width: widthOf(stream),
       cloud: Boolean(cloud),
     });
+    bottomPromptVisible = visibleLength(bottom);
+    promptTopText = top;
+    promptBottomText = bottom;
     rl.setPrompt('\n' + top + '\n' + bottom);
   };
 
@@ -440,7 +531,7 @@ export async function interactive({ client, mode: startMode, ctx }) {
         : (e.status === 'READY'
           ? paint(mode, 'mute', '    serving ') + paint(mode, 'pink', e.model || '—') + paint(mode, 'mute', (e.arch ? ' · ' + e.arch : '') + (e.ctx ? ' · ctx ' + e.ctx : '') + (e.lifecycle ? ' · ' + e.lifecycle : ''))
           : paint(mode, 'mute', '    ' + (e.reason === 'UNREACHABLE' ? 'start it with scripts\\cipher-service.cmd, or check the port.' : String(e.reason || 'no reading'))))),
-      paint(mode, 'mute', '    ') + paint(mode, 'blue', '/help') + paint(mode, 'mute', ' lists commands  ·  ') + paint(mode, 'blue', 'Tab') + paint(mode, 'mute', ' completes  ·  ') + paint(mode, 'blue', '/exit') + paint(mode, 'mute', ' leaves'),
+      paint(mode, 'mute', '    ') + paint(mode, 'blue', '/') + paint(mode, 'mute', ' opens the command menu  ·  ') + paint(mode, 'blue', 'Tab') + paint(mode, 'mute', ' fills  ·  ') + paint(mode, 'blue', 'Esc') + paint(mode, 'mute', ' closes  ·  ') + paint(mode, 'blue', '/exit') + paint(mode, 'mute', ' leaves'),
     ];
     write(stream, lines.join('\n'));
     write(stream, '');
@@ -491,6 +582,15 @@ export async function interactive({ client, mode: startMode, ctx }) {
   return new Promise((resolve) => {
     if (process.stdin.isTTY) rl.prompt();
     rl.on('line', async (line) => {
+      // The menu sat below the prompt line; clear it before anything prints.
+      if (process.stdin.isTTY && pal.rows > 0) { stream.write('\x1b[J'); pal.rows = 0; }
+      // Enter runs the highlighted palette item (readline emits 'line' before our keypress listener).
+      if (pal.active && pal.items.length && !busy) {
+        const item = pal.items[pal.sel] || pal.items[0];
+        if (item) line = String(item.value);
+      }
+      hidePal();
+      pal.suppressedLine = null; pal.line = ''; pal.snapshotLine = ''; pal.snapshotCursor = 0;
       if (busy) { write(stream, paint(mode, 'warn', '  still working on the previous line — wait for it to finish.')); rl.prompt(); return; }
       busy = true;
       try { await handle(line); } catch (error) { write(stream, paint(mode, 'bad', '  ✗ ' + String(error && error.message ? error.message : error))); }
@@ -508,6 +608,7 @@ export async function interactive({ client, mode: startMode, ctx }) {
     });
     rl.on('close', () => {
       saveHistory(rl);
+      process.stdin.off('keypress', onKeypress);
       if (stream.off) stream.off('resize', onResize);
       write(stream, paint(mode, 'mute', '  cipher terminal closed. the daemon keeps running.'));
       resolve(0);
