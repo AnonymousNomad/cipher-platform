@@ -162,6 +162,37 @@ test('the provider client itself refuses to call the engine when the gate is not
   assert.equal(chatRequests, 0, 'providerChat must not reach the engine client ungated');
 });
 
+test('a caller-supplied model seam answers a named-capability turn and the engine is never called', async () => {
+  resetCertifiedEngineGate();
+  chatRequests = 0;
+  let seamCalls = 0;
+  const out = await router.handleMessage(NAMED_MESSAGE, {
+    chat: async (request) => {
+      seamCalls += 1;
+      if (request?.maxTokens === 1) return { available: true, reply: 'X', usage: { prompt_tokens: 1, completion_tokens: 1 } };
+      return { available: true, reply: 'SEAM ANSWER', usage: { prompt_tokens: 1, completion_tokens: 2 } };
+    },
+  });
+  assert.notEqual(out.intent, 'unrouted', 'a seam turn is not an engine refusal');
+  assert.equal(seamCalls > 0, true, 'the injected seam was the model that answered');
+  assert.equal(String(out.reply || '').includes('SEAM ANSWER'), true, 'the seam answer is the reply');
+  assert.equal(chatRequests, 0, 'the resident engine must never be called for a seam turn');
+});
+
+test('a seam turn on the free-form path reports the engine gate as not applicable, never certified', async () => {
+  resetCertifiedEngineGate();
+  chatRequests = 0;
+  const out = await router.handleMessage(PLAIN_MESSAGE, {
+    chat: async (request) => (request?.maxTokens === 1
+      ? { available: true, reply: 'X', usage: { prompt_tokens: 1, completion_tokens: 1 } }
+      : { available: true, reply: 'SEAM PLAIN ANSWER', usage: { prompt_tokens: 1, completion_tokens: 2 } }),
+  });
+  assert.notEqual(out.intent, 'unrouted');
+  assert.equal(out.engine_gate?.certified, null, 'the receipt must not claim a certified engine answered');
+  assert.equal(out.engine_gate?.reason, 'CALLER_MODEL_SEAM');
+  assert.equal(chatRequests, 0);
+});
+
 test('teardown: restore the environment and close the fake engine', async () => {
   resetCertifiedEngineGate();
   for (const key of Object.keys(previousEnv)) {

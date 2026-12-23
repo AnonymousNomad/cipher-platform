@@ -1073,7 +1073,20 @@ export function matchIntent(message) {
 // model could answer a tool-naming turn. Every model-entering branch now
 // crosses this one check, and the refusal is the same object the free-form
 // path has always returned.
-async function admitCertifiedEngine(raw) {
+async function admitCertifiedEngine(raw, ctx = {}) {
+  // A CALLER-SUPPLIED MODEL SEAM DOES NOT ENTER THE RESIDENT ENGINE. The
+  // resident calls opts.chat when one is injected (resident.mjs) and never the
+  // engine, so there is no engine to certify: this check is not applicable and
+  // the turn is answered by the caller's own model function. Only internal
+  // callers can inject a seam - the HTTP chat route, the queued turn and the
+  // voice loop pass none - and every real engine call still crosses the gate
+  // inside providerChat itself.
+  if (typeof ctx.chat === 'function') {
+    currentExecutionTrace()?.progress('This turn is answered by a caller-supplied model seam; the resident engine is not entered, so the certified-engine admission check does not apply.', {
+      stage: 'model-admission', status: 'skipped', reason: 'CALLER_MODEL_SEAM',
+    });
+    return { gate: { certified: null, provider: 'caller-model-seam', build_id_observed: null, model_sha256_observed: null, model_tie: null, reason: 'CALLER_MODEL_SEAM' }, seam: true };
+  }
   currentExecutionTrace()?.progress('Checking the certified local inference route before asking the resident model.', {
     stage: 'model-admission',
   });
@@ -1158,7 +1171,7 @@ async function handleMessageInner(message, ctx = {}) {
     });
     // Naming a capability still enters the model, so it crosses the same
     // certified-engine gate as the free-form path before the resident runs.
-    const admission = await admitCertifiedEngine(raw);
+    const admission = await admitCertifiedEngine(raw, ctx);
     if (admission.refusal) return admission.refusal;
     return residentWithDelegation(raw, modeCtx);
   }
@@ -1197,7 +1210,7 @@ async function handleMessageInner(message, ctx = {}) {
       reply: `I reran only the read-only ${inspection.kind} check. I did not repair anything.\n${out.reply}`,
     };
   }
-  const admission = await admitCertifiedEngine(raw);
+  const admission = await admitCertifiedEngine(raw, ctx);
   if (admission.refusal) return admission.refusal;
   const { gate } = admission;
 
@@ -1216,7 +1229,7 @@ async function handleMessageInner(message, ctx = {}) {
     ...out,
     mode: chatMode,
     engine_gate: {
-      certified: true,
+      certified: gate.certified ?? null,
       provider: gate.provider ?? 'covert-engine',
       build_id: gate.build_id_observed ?? gate.build_id ?? gate.runtime ?? null,
       // WHICH BRAIN ANSWERED IS PART OF THE RECEIPT. The gate verdict carries the
