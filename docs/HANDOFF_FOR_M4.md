@@ -165,8 +165,9 @@ by the daemon's certified gate on every turn.
   2026-12-23 (DECISION_LOG D213): **one big model serves** — `gemma4-26b-a4b` (Gemma 4 26B-A4B
   UD-Q3_K_XL, 13.3 GB) loaded READY at ngl 11 / batch 128 / ubatch 64, passed the 4/4 battery and is
   a certified tier; before swapping to it close other apps (it needs ~8.6 GB free RAM) and expect a
-  ~5–9 min load; swap back to `cipher` when done. **Not servable here**: `gemma4-26b-a4b-uncensored-heretic`
-  (load thrashed 13 min, cancelled); `inkling-2-mini` (Vulkan compute pool requests 5.86 GB at
+  ~5–9 min load; swap back to `cipher` when done. **Not servable here (measured)**: `gemma4-26b-a4b-uncensored-heretic`
+  (two load attempts at ngl 11 / ctx 4096, 9.75 GB free and a fully trimmed 10.23 GiB window — both
+  stalled in I/O and were cancelled; port never bound); `inkling-2-mini` (Vulkan compute pool requests 5.86 GB at
   ngl 11 and ngl 5 alike -> CONTEXT_INIT_FAILED; CPU-only refused by RAM admission, bench ~1 t/s);
   `swift-qwen4-35b-a3b` (MODEL_LOAD_FAILED "invalid split file name": the single file declares
   split.count=2, 911 of 912 tensors, and the repo has no second GSQ-RCO part; the documented
