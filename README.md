@@ -76,7 +76,7 @@ Design rules enforced in code and tests:
 | The model is verified against its pinned SHA-256 before it is served | `src/models/artifact-identity.mjs`, `src/engine/certified-gate.mjs` |
 | Cloud credentials are read by name only; no value is logged or stored | `src/cloud/providers.mjs`, `src/cloud/transport.mjs` |
 | A route that cannot be read is named in the visible render | `src/ui/desktop/command-centre.js` and its contracts |
-| Nothing is claimed without evidence | `tests/` (1,718 tests) and `docs/` |
+| Nothing is claimed without evidence | `tests/` (1,727 tests) and `docs/` |
 
 ## Requirements
 
@@ -135,6 +135,15 @@ when `NO_COLOR` / `--no-color` is set. On Windows, `cipher.exe` in System32 is t
 PowerShell the profile function (see `scripts\cipher.cmd`) makes `cipher` open the terminal, and
 `cipher.exe` still reaches EFS. Tests: `tests/terminal-client.test.mjs`.
 
+### Local 3D asset generation
+
+A separate Python/PyTorch bridge (not the Covert Engine) turns one image into a 3D mesh on the local GPU:
+`/api/assets3d/state` reports repo, weights, Python/torch and GPU honestly; `/api/assets3d/generate` runs TripoSR
+(`E:/asset3d`, torch 2.8.0+cu126 for Pascal) and records an `asset3d.generate` receipt. Terminal:
+`/asset3d` and `/asset3d generate <image> [--bake] [--res N]`. Measured placement on the 6 GB GTX 1060:
+mc-resolution 128 / chunk 4096 (256 raises CUDA OOM); one chair mesh in 40.7 s. Tests:
+`tests/assets3d-bridge.test.mjs`.
+
 Configuration is environment-driven; nothing is required to boot:
 
 | Variable | Default | Meaning |
@@ -143,7 +152,7 @@ Configuration is environment-driven; nothing is required to boot:
 | `CIPHER_HOST` / `CIPHER_PORT` | `127.0.0.1` / `8741` | Daemon bind (loopback only) |
 | `COVERT_PORT` | `8788` | Engine loopback port |
 | `CIPHER_MISSION_ROOT` | `C:/CipherMissions` | Isolated workspace root for missions |
-| `COVERT_ENGINE_EXE` | `E:\covert-engine-r7\covert-engine.exe` | Engine executable |
+| `COVERT_ENGINE_EXE` | `E:\covert-engine-r8\covert-engine.exe` | Engine executable |
 | `COVERT_ENGINE_MODEL` | the Gemma 4 E4B GGUF path | Resident model path |
 
 The production launcher `scripts\cipher-service.cmd` starts the daemon detached with the resident
@@ -169,11 +178,11 @@ here; every entry says which of these it is:
 
 | State | Models (on the original machine, 2026-12-22) |
 |---|---|
-| **Serving on r7** (certified engine) | `cipher` Gemma 4 E4B heretic (resident); `cipher-omni` LFM3-Omni 2B (the live tier after the operator's persisted selection) |
-| **Blocked by the engine version / arch gate** | `qwen4-35b-a3b` and `swift-qwen4-35b-a3b` (arch `qwen4exp`, need llama.cpp >= b12969); `inkling-2-mini` (arch `inkling2_loop`, need b12969); `glm-4.7-flash-reap-23b-a3b` (arch `deepseek2` - loads READY at 23/47 GPU layers on r7 but serving is refused until the candidate r8 build is cut over) |
-| **On disk, hardware-constrained (not yet served)** | `gemma4-26b-a4b-uncensored-heretic` (13.29 GB, 30 layers: RAM admission passed in a freed-memory window on 2026-12-22 but the load was not completed); `nemotron-3.5-bolt-e4b` (gemma4 arch, 4.71 GB: loaded and ran on the r7-lineage b11960 bench, r7 engine load not yet run) |
+| **Serving on r8** (certified engine, llama.cpp b12969 all-family) | `cipher` Gemma 4 E4B heretic (resident); `cipher-omni` LFM3-Omni 2B (the live tier after the operator's persisted selection) |
+| **Admitted by the r8 engine, load-test pending** | `nemotron-3.5-bolt-e4b` (gemma4, 4.71 GB: loaded READY on r8 at ngl 40 / ctx 4096 in 65 s, chat HTTP 200 in 410 ms); `glm-4.7-flash-reap-23b-a3b` (deepseek2, 23B MoE), `swift-qwen4-35b-a3b` (qwen4exp, 35B MoE), `inkling-2-mini` (inkling2_loop, 26B MoE), `qwen4-35b-a3b` (qwen4exp, 2 shards) - arch admitted by r8, placement measurement pending |
+| **On disk, hardware-constrained (not yet served)** | `gemma4-26b-a4b-uncensored-heretic` (13.29 GB, 30 layers: RAM admission passed in a freed-memory window on 2026-12-22 but the load was not completed) |
 
-The **Covert Engine (r7)** is a separate local runtime maintained and built outside this repository
+The **Covert Engine (r8)** is a separate local runtime maintained and built outside this repository
 (its source is not in this repository). What runs from a bare clone without the engine binary or
 any model weights: the daemon, the HTTP surface, the desktop face, the tests, and the cloud adapter.
 Model turns need the engine and a configured model.
@@ -213,7 +222,7 @@ src/
                 integrations, sandbox, voice, workshop
 scripts/        operators scripts (service launcher, probes, acceptance harnesses, cipher.cmd)
 desktop-app/    CipherDesktop: WinForms + WebView2 shell
-tests/          1,718 node:test tests (243 test files)
+tests/          1,727 node:test tests (245 test files)
 docs/           design, publication notes, add-a-model guide, screenshots
 artifacts/      small JSON evidence records from past measurement runs
 ```
@@ -224,13 +233,12 @@ artifacts/      small JSON evidence records from past measurement runs
 npm test
 ```
 
-At the time of this release the full suite is **1,718 tests, 1,718 passing, 0 failing, 0 skipped**
-(Node 26, Windows; 243 test files). The suite exercises the HTTP surface, the authority and approval
+At the time of this release the full suite is **1,727 tests, 1,727 passing, 0 failing, 0 skipped**
+(Node 26, Windows; 245 test files). The suite exercises the HTTP surface, the authority and approval
 ledger, the model roster and artifact identity, the context contract, cloud gating and redaction,
-the face contracts, the terminal client, and more. (1,692 after the cloud transport change, +26
-from `tests/terminal-client.test.mjs`.)
+the face contracts, the terminal client, and more. (1,692 after the cloud transport change; +26 from `tests/terminal-client.test.mjs`; +9 from `tests/assets3d-bridge.test.mjs`.)
 
-Honest caveat for other machines: 60 of the 243 test files contain a path literal from the original
+Honest caveat for other machines: 60 of the 245 test files contain a path literal from the original
 operator machine (for example `E:\pc-manager` or `E:\CipherHome`) in executable code, and some
 require the Covert Engine or a configured model to be present. On this machine they pass as shipped;
 on another machine those paths need parameterising.

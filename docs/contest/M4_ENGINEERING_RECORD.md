@@ -130,7 +130,7 @@ rendered headings, lists, fenced code, bold and a link, created no `<script>`, a
 ```powershell
 git clone --branch feature/plum-circuit-r5-hands https://github.com/AnonymousNomad/cipher-platform.git
 cd cipher-platform
-npm test        # full suite: 1,692 tests, 0 failing (Node 26, Windows)
+npm test        # full suite: 1,727 tests, 0 failing (Node 26, Windows)
 ```
 
 At the record commit `5b152ef` the full suite was 1,690/1,690. Two later commits added two tests
