@@ -7,6 +7,7 @@
 // MARKDOWN in the transcript: model replies are rendered (headings, lists,
 // code, bold, links) by a DOM-building renderer that never uses innerHTML.
 import { renderMarkdownInto, hasMarkdown } from './markdown.js';
+import { reasoningFromTurn, reasoningFromBody, cloudReasoning, headerInfo, stateText, noSummaryLine, foldOnFinish, logAtEnd } from './reasoning.js';
 
 const $ = (id) => document.getElementById(id);
 const RAIL = { idle: 'st-idle', working: 'st-work', thinking: 'st-think', done: 'st-done', error: 'st-error' };
@@ -203,107 +204,300 @@ async function toggleThinking() {
   if (!ok) await refreshThinking(); else paintThinking();
 }
 
-// THE THINKING SUMMARY. The engine streams the model's user-facing reasoning
-// summary (the declared summary channel, never private chain-of-thought) and
-// the resident publishes each piece as an execution.trace frame whose
-// event.kind is model.reasoning_summary.delta. The lane receives those frames;
-// this paints them in a collapsible block above the transcript. No summary
-// arrives -> the block stays hidden.
-let thinkText = '';
-let thinkSeen = false;
+// THE THINKING PROCESS CARD — one per turn, rendered from the turn record.
+// The engine streams the model's user-facing reasoning summary (the declared
+// summary channel, never private chain-of-thought) as execution.trace frames
+// (model.reasoning_summary.delta / .completed). A recorded turn carries the
+// same summary under execution_trace, so every turn keeps its own card in the
+// transcript: a single reused block hidden at the start of each send lost the
+// previous turn's reasoning, and this replaces it. The extraction and the
+// header/state wording live in reasoning.js (pure, shared with the terminal).
+//
+// Precedence for the turn that just finished: /api/chat/history first, then
+// the POST body, then the event lane; only then an honest no-summary state
+// that names why. The event lane closing is never taken as proof that a turn
+// had no summary.
+const thinkState = { liveCard: null, staticCard: null, logStick: true };
 
-// The THINKING PROCESS card's state line: flow = the green "thinking process"
-// text while the turn is live; meta = thinking / streaming / complete / empty.
-function setThinkState(next) {
-  const block = $('think-block');
-  const stateEl = $('think-state');
-  const flowEl = $('think-flow');
-  const live = next === 'thinking' || next === 'streaming';
-  if (block && block.classList && typeof block.classList.toggle === 'function') block.classList.toggle('live', live);
-  if (stateEl) stateEl.textContent = next === 'thinking' ? 'thinking…' : next === 'streaming' ? 'streaming' : next === 'empty' ? 'no summary' : next === 'complete' ? 'complete' : '';
-  if (flowEl) flowEl.textContent = live ? 'thinking process' : '';
+function thinkingNow() {
+  const t = state.thinking;
+  if (!t.read) return 'not-read';
+  if (!t.available) return 'unavailable';
+  return t.enabled ? 'on' : 'off';
 }
 
-function resetReasoning() {
-  thinkText = '';
-  thinkSeen = false;
-  const text = $('think-text');
-  const block = $('think-block');
-  if (text) text.textContent = '';
-  setThinkState('idle');
-  if (block) { block.hidden = true; block.open = false; }
+// The edge of the log: follow new output while it is already at the end, and
+// leave the scroll alone while the operator is reading further up.
+function logMetrics(log) {
+  if (!log) return null;
+  return { scrollTop: Number(log.scrollTop) || 0, scrollHeight: Number(log.scrollHeight) || 0, clientHeight: Number(log.clientHeight) || 0 };
 }
 
-function scrollLogToEnd() {
+function scrollLogToEnd(force) {
   const log = $('chat-log');
-  if (log && typeof log.scrollTop === 'number' && typeof log.scrollHeight === 'number') log.scrollTop = log.scrollHeight;
+  if (!log || typeof log.scrollTop !== 'number' || typeof log.scrollHeight !== 'number') return;
+  if (force === true) thinkState.logStick = true;
+  if (!thinkState.logStick) return;
+  log.scrollTop = log.scrollHeight;
 }
 
-function openReasoningBlock() {
-  const block = $('think-block');
-  if (!block) return;
-  thinkSeen = true;
-  block.hidden = false;
-  block.open = true;
-  // THE CARD BELONGS TO THIS EXCHANGE. It is placed IN the transcript,
-  // directly above the answer it explains, and the log follows it down.
+function watchLogStick() {
   const log = $('chat-log');
-  if (log && typeof log.appendChild === 'function') {
-    clearPlaceholder(log);
-    log.appendChild(block);
+  if (!log || typeof log.addEventListener !== 'function') return;
+  log.addEventListener('scroll', () => { thinkState.logStick = logAtEnd(logMetrics(log)); });
+}
+
+function wireCard(card) {
+  if (!card || card.wired) return card;
+  card.wired = true;
+  // Native <details> toggles on a summary click; remember that the operator
+  // opened it so a finishing turn does not fold it away under them.
+  if (card.summary && card.summary.addEventListener) card.summary.addEventListener('click', () => { card.operatorOpened = true; });
+  if (card.expand && card.expand.addEventListener) {
+    card.expand.addEventListener('click', (event) => {
+      if (event && event.preventDefault) event.preventDefault();
+      setExpanded(card, !card.expanded);
+    });
   }
-  const textEl = $('think-text');
-  if (textEl) textEl.textContent = thinkText;
+  if (card.copy && card.copy.addEventListener) {
+    card.copy.addEventListener('click', (event) => {
+      if (event && event.preventDefault) event.preventDefault();
+      copyReasoning(card);
+    });
+  }
+  return card;
+}
+
+// A fresh card node: every recorded turn and every turn after the first.
+function makeCard() {
+  const root = el('details', 'think');
+  root.hidden = true;
+  const summary = el('summary');
+  summary.appendChild(el('span', 'think-title', 'THINKING PROCESS'));
+  summary.appendChild(el('span', 'think-flow'));
+  summary.appendChild(el('span', 'think-meta'));
+  summary.appendChild(el('span', 'think-info'));
+  root.appendChild(summary);
+  const text = el('div', 'think-text');
+  root.appendChild(text);
+  const actions = el('div', 'think-actions');
+  const expand = el('button', 'mode think-btn', 'EXPAND FULL');
+  expand.type = 'button';
+  setAttr(expand, 'aria-pressed', 'false');
+  const copy = el('button', 'mode think-btn', 'COPY');
+  copy.type = 'button';
+  const foot = el('span', 'think-foot');
+  actions.appendChild(expand);
+  actions.appendChild(copy);
+  actions.appendChild(foot);
+  root.appendChild(actions);
+  return {
+    root, summary, flow: summary.children[1], meta: summary.children[2], info: summary.children[3], text, expand, copy, foot,
+    textValue: '', model: '', thinking: null, reasonState: 'not-reported', noSummary: false, expanded: false, operatorOpened: false, settled: false,
+  };
+}
+
+// The static #think-block in index.html serves the first live turn; settled in
+// the log it stays there as that turn's record.
+function staticCard() {
+  if (thinkState.staticCard) return thinkState.staticCard;
+  const root = $('think-block');
+  if (!root) return null;
+  const summary = typeof root.querySelector === 'function' ? root.querySelector('summary') : null;
+  thinkState.staticCard = {
+    root, summary,
+    flow: $('think-flow'), meta: $('think-state'), info: $('think-info'), text: $('think-text'),
+    expand: $('think-expand'), copy: $('think-copy'), foot: $('think-foot'),
+    textValue: '', model: '', thinking: null, reasonState: 'not-reported', noSummary: false, expanded: false, operatorOpened: false, settled: false,
+  };
+  return thinkState.staticCard;
+}
+
+function paintThinkCard(card, options) {
+  if (!card || !card.root) return;
+  const on = Boolean(options && options.live);
+  const meta = options && options.meta ? String(options.meta) : '';
+  if (card.root.classList && typeof card.root.classList.toggle === 'function') card.root.classList.toggle('live', on);
+  if (card.flow) card.flow.textContent = on ? 'thinking process' : '';
+  if (card.meta) card.meta.textContent = meta;
+  if (card.info) card.info.textContent = headerInfo({ model: card.model || seam.model || 'cipher', chars: card.textValue.length, thinking: card.thinking || thinkingNow() });
+  if (card.text) {
+    card.text.textContent = card.textValue ? card.textValue : (card.noSummary ? noSummaryLine(card.reasonState) : '');
+    if (card.text.classList && typeof card.text.classList.toggle === 'function') card.text.classList.toggle('think-none', Boolean(card.noSummary));
+    if (on && typeof card.text.scrollHeight === 'number') card.text.scrollTop = card.text.scrollHeight;
+  }
+  if (card.copy) {
+    card.copy.disabled = !card.textValue;
+    card.copy.title = card.textValue ? 'Copy the reasoning summary' : 'No reasoning summary text to copy';
+  }
+}
+
+function setExpanded(card, expanded) {
+  if (!card) return;
+  card.expanded = Boolean(expanded);
+  if (card.root && card.root.classList && typeof card.root.classList.toggle === 'function') card.root.classList.toggle('expanded', card.expanded);
+  if (card.expand) {
+    card.expand.textContent = card.expanded ? 'COLLAPSE' : 'EXPAND FULL';
+    setAttr(card.expand, 'aria-pressed', card.expanded ? 'true' : 'false');
+  }
+  // The whole summary only shows when the card is open.
+  if (card.expanded && card.root) card.root.open = true;
+}
+
+async function copyReasoning(card) {
+  if (!card) return;
+  const value = card.textValue || '';
+  if (!value) return;
+  let copied = false;
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(value);
+      copied = true;
+    }
+  } catch { copied = false; }
+  if (card.copy) card.copy.textContent = copied ? 'COPIED' : 'COPY FAILED';
+  if (card.foot) card.foot.textContent = copied ? (String(value.length) + ' ch copied') : 'clipboard not available';
+  setTimeout(() => {
+    if (card.copy) card.copy.textContent = 'COPY';
+    if (card.foot) card.foot.textContent = '';
+  }, 1600);
+}
+
+// A pending card from a refused or aborted send is taken back out; a settled
+// card is that turn's reasoning record and is never hidden by the next send.
+function resetReasoning() {
+  const card = thinkState.liveCard;
+  thinkState.liveCard = null;
+  if (!card || !card.root) return;
+  if (card.settled) return;
+  card.root.hidden = true;
+  const parent = card.root.parentNode;
+  if (parent && typeof parent.removeChild === 'function') parent.removeChild(card.root);
 }
 
 // A prompt was sent: the purple card appears right away with the flowing
 // "thinking process" line, before the first reasoning token arrives.
 function beginReasoning() {
-  if (thinkSeen) return;
-  openReasoningBlock();
-  setThinkState('thinking');
-  scrollLogToEnd();
-}
-
-// The turn closed: a summary means complete; no summary is said plainly
-// instead of leaving an empty purple box.
-function finishReasoning() {
-  const block = $('think-block');
-  if (!block || block.hidden) return;
-  if (thinkText) {
-    // A finished turn folds the card to its purple header (THINKING PROCESS ·
-    // complete); one click drops the reasoning down again.
-    setThinkState('complete');
-    block.open = false;
-    return;
+  let card = thinkState.liveCard;
+  if (card && card.settled) { thinkState.liveCard = null; card = null; }
+  if (!card) {
+    const fixed = staticCard();
+    card = fixed && !fixed.settled ? wireCard(fixed) : wireCard(makeCard());
+    thinkState.liveCard = card;
   }
-  thinkText = 'No reasoning summary was returned for this turn — the model answered directly.';
-  const textEl = $('think-text');
-  if (textEl) textEl.textContent = thinkText;
-  setThinkState('empty');
-  block.open = false;
+  card.root.hidden = false;
+  card.root.open = true;
+  card.model = card.model || seam.model || 'cipher';
+  card.noSummary = false;
+  const log = $('chat-log');
+  if (log && typeof log.appendChild === 'function') {
+    clearPlaceholder(log);
+    if (card.root.parentNode !== log) log.appendChild(card.root);
+  }
+  paintThinkCard(card, { meta: 'thinking…', live: true });
   scrollLogToEnd();
-}
-
-function paintReasoning(mode) {
-  const block = $('think-block');
-  if (!block) return;
-  if (!thinkSeen) openReasoningBlock();
-  const textEl = $('think-text');
-  if (textEl) textEl.textContent = thinkText;
-  setThinkState(mode === 'complete' ? 'complete' : 'streaming');
-  scrollLogToEnd();
+  return card;
 }
 
 function appendReasoning(delta) {
   if (typeof delta !== 'string' || !delta) return;
-  thinkText += delta;
-  paintReasoning('streaming');
+  const card = thinkState.liveCard || beginReasoning();
+  if (!card) return;
+  card.textValue += delta;
+  card.noSummary = false;
+  paintThinkCard(card, { meta: 'streaming', live: true });
+  scrollLogToEnd();
 }
 
 function completeReasoning(text) {
-  if (typeof text === 'string' && text.length) thinkText = text;
-  paintReasoning('complete');
+  const card = thinkState.liveCard || beginReasoning();
+  if (!card) return;
+  if (typeof text === 'string' && text.trim()) { card.textValue = text.trim(); card.noSummary = false; }
+  paintThinkCard(card, { meta: 'complete', live: true });
+  scrollLogToEnd();
+}
+
+// The turn closed on the event lane. That closing is NOT the turn record: if
+// no summary has arrived yet, the POST body and /api/chat/history are still to
+// be read, so the card says so instead of asserting that none was returned.
+// A card the operator opened (or expanded) is never folded at finish.
+function finishReasoning() {
+  const card = thinkState.liveCard;
+  if (!card || !card.root || card.root.hidden) return;
+  const fold = foldOnFinish(card);
+  if (card.textValue) {
+    paintThinkCard(card, { meta: 'complete' });
+    if (fold) card.root.open = false;
+    return;
+  }
+  paintThinkCard(card, { meta: 'summary not read yet' });
+  if (fold) card.root.open = false;
+}
+
+// The just-finished turn is found in /api/chat/history by its own run id (or
+// its operator text when the body carries no mark); an unanswered or empty
+// history is retried twice briefly because the turn may still be settling.
+async function readTurnRecord(body, message) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const answer = await readJson('/api/chat/history');
+    const turns = answer.ok && answer.body && Array.isArray(answer.body.turns) ? answer.body.turns : null;
+    if (turns && turns.length) {
+      const last = turns[turns.length - 1];
+      const runA = body && body.mark && body.mark.run ? String(body.mark.run) : '';
+      const runB = last && last.mark && last.mark.run ? String(last.mark.run) : '';
+      const same = runA && runB ? runA === runB : (typeof last.operator === 'string' && typeof message === 'string' && last.operator === message);
+      if (same) return { matched: reasoningFromTurn(last), readable: true };
+      if (attempt < 2) { await new Promise((resolve) => setTimeout(resolve, 300)); continue; }
+      return { matched: null, readable: false };
+    }
+    if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 300));
+  }
+  return { matched: null, readable: false };
+}
+
+async function settleTurnReasoning(body, message) {
+  const card = thinkState.liveCard;
+  if (!card) return;
+  const fromBody = reasoningFromBody(body);
+  const sseText = card.textValue && card.textValue.trim() ? card.textValue.trim() : '';
+  const record = await readTurnRecord(body, message);
+  const hist = record.matched;
+  let text = '';
+  let reasonState = 'not-read';
+  if (hist && hist.text) { text = hist.text; reasonState = 'recorded'; }
+  else if (sseText) { text = sseText; reasonState = 'recorded'; }
+  else if (fromBody && fromBody.text) { text = fromBody.text; reasonState = 'recorded'; }
+  else if (hist && hist.state && hist.state !== 'recorded') reasonState = hist.state;
+  else if (fromBody && fromBody.capability && fromBody.state && fromBody.state !== 'recorded') reasonState = fromBody.state;
+  card.textValue = text;
+  card.reasonState = reasonState;
+  card.noSummary = !text;
+  if (hist && hist.model) card.model = hist.model;
+  else if (fromBody && fromBody.model) card.model = fromBody.model;
+  card.thinking = text ? 'on' : null;
+  card.settled = true;
+  paintThinkCard(card, { meta: stateText(reasonState) });
+  if (foldOnFinish(card) && card.root) card.root.open = false;
+  scrollLogToEnd();
+}
+
+// A recorded turn's card, built from its reasoning record (history on load and
+// after a turn; cloud turns carry the honest no-reasoning-channel state).
+function appendReasoningCard(log, reasoning) {
+  if (!log) return null;
+  const card = wireCard(makeCard());
+  const r = reasoning && typeof reasoning === 'object' ? reasoning : {};
+  card.model = r.model || seam.model || 'cipher';
+  card.thinking = r.thinking || 'not-reported';
+  card.textValue = typeof r.text === 'string' ? r.text : '';
+  card.reasonState = r.state || (card.textValue ? 'recorded' : 'not-reported');
+  card.noSummary = !card.textValue;
+  card.settled = true;
+  card.root.hidden = false;
+  card.root.open = false;
+  paintThinkCard(card, { meta: stateText(card.reasonState) });
+  log.appendChild(card.root);
+  return card;
 }
 
 function applyTurn(turn) {
@@ -328,7 +522,8 @@ function el(tag, cls, text) {
   return node;
 }
 
-function appendTurn(log, turn) {
+function appendTurn(log, turn, options) {
+  const withReasoning = Boolean(options && options.withReasoning);
   const who = turn && (turn.operator || turn.user);
   const reply = turn && (turn.reply || turn.assistant || turn.text);
   if (who) {
@@ -337,6 +532,9 @@ function appendTurn(log, turn) {
     block.appendChild(el('div', 'say', '\u2514\u2500\u2500\u257C $ ' + String(who)));
     log.appendChild(block);
   }
+  // The reasoning card belongs to its turn: between the operator line and the reply.
+  if (turn && turn.reasoning && typeof turn.reasoning === 'object') appendReasoningCard(log, turn.reasoning);
+  else if (withReasoning) appendReasoningCard(log, reasoningFromTurn(turn));
   if (reply) {
     const block = el('div', 'tl model');
     const model = (turn && turn.model) || seam.model || 'cipher';
@@ -384,8 +582,8 @@ async function loadHistory() {
   log.replaceChildren();
   const turns = answer.ok && answer.body && Array.isArray(answer.body.turns) ? answer.body.turns : [];
   if (!turns.length) { appendNote(log, 'No turn has been recorded on this machine yet.'); return; }
-  for (const turn of turns) appendTurn(log, turn);
-  scrollLogToEnd();
+  for (const turn of turns) appendTurn(log, turn, { withReasoning: true });
+  scrollLogToEnd(true);
 }
 
 async function refreshTurn() {
@@ -479,7 +677,7 @@ async function send() {
       if (res.ok && body && body.ok) {
         const run = body.run || {};
         const reply = run && run.text ? String(run.text) : '';
-        if (log) appendTurn(log, { reply: reply || '(the cloud mission completed with no text)', model: 'cloud:' + pick.provider + '/' + pick.model });
+        if (log) appendTurn(log, { reply: reply || '(the cloud mission completed with no text)', model: 'cloud:' + pick.provider + '/' + pick.model, reasoning: cloudReasoning(pick.provider, pick.model) });
         input.value = '';
         setState('done');
       } else {
@@ -507,6 +705,9 @@ async function send() {
       if (log) appendTurn(log, { reply: body.reply || streamed || '' });
       input.value = '';
       setState('done');
+      // The reasoning record is read from /api/chat/history first, with the
+      // POST body and the event lane as fallbacks (see settleTurnReasoning).
+      await settleTurnReasoning(body, message);
     } else {
       removeLiveBlock();
       if (log) appendNote(log, 'The turn was refused: ' + (body && body.error ? body.error : 'HTTP ' + res.status) + '.');
@@ -541,6 +742,7 @@ function bind() {
 
 async function boot() {
   bind();
+  watchLogStick();
   const session = await readJson('/api/session');
   state.csrf = session.ok && session.body && session.body.csrf ? String(session.body.csrf) : null;
   await Promise.all([refreshEngine(), loadHistory(), refreshThinking()]);

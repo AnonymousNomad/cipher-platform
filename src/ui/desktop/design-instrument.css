@@ -108,16 +108,24 @@ code,.num,.kv dd,.ec-detail,.ap-path,.prompt,.log{font-family:var(--mono)}
 /* THE THINKING PROCESS CARD: purple card, green writing - visibly different from
    the reply so reasoning and answer are never confused. Click toggles it. */
 .think{margin:0 0 8px;border:1px solid #6a4fd0;border-left:3px solid #a78bfa;border-radius:6px;background:linear-gradient(180deg,rgba(88,60,176,.42),rgba(54,36,120,.36));box-shadow:inset 0 0 0 1px rgba(167,139,250,.22)}
-.think summary{cursor:pointer;padding:8px 11px;display:flex;align-items:center;gap:10px;font:600 9px/1 var(--label);letter-spacing:.2em;color:#efe9ff;list-style:none}
+.think summary{cursor:pointer;padding:8px 11px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;font:600 9px/1 var(--label);letter-spacing:.2em;color:#efe9ff;list-style:none}
 .think summary::-webkit-details-marker{display:none}
 .think summary::before{content:'\25B8';font-size:10px;color:#cdbcff}
 .think[open] summary::before{content:'\25BE'}
 .think-title{color:#f4efff}
-.think-flow{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:#6ff0b4}
+.think-flow{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:#6ff0b4}
 .think.live .think-flow{animation:think-pulse 1.1s ease-in-out infinite}
 @keyframes think-pulse{0%,100%{opacity:.45}50%{opacity:1}}
 .think-meta{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:#b9aef2}
+/* model, character count and thinking state sit right-aligned in the header */
+.think-info{margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:#b9aef2}
 .think-text{margin:0 8px 8px 11px;padding:8px 10px;max-height:180px;overflow:auto;background:rgba(18,12,40,.55);border:1px solid rgba(167,139,250,.28);border-radius:4px;font-family:var(--mono);font-size:11px;line-height:1.55;color:#7df0b8;white-space:pre-wrap;word-break:break-word}
+/* EXPAND FULL shows the whole summary: the 180px preview scrollbar is lifted
+   and the transcript log itself carries the reading. Default stays the preview. */
+.think.expanded .think-text{max-height:none;overflow:visible}
+.think-text.think-none{font-style:italic}
+.think-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 8px 8px 11px}
+.think-foot{font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:#b9aef2}
 @media (prefers-reduced-motion: reduce){.think.live .think-flow{animation:none}}
 .pulse-row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;align-items:end}
 .pulse-big{display:block;font-size:26px;font-weight:600;letter-spacing:.02em;line-height:1}

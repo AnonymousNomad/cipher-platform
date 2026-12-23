@@ -10,7 +10,8 @@
 
 import { paint, strong } from './theme.mjs';
 import { readSelection, writeSelection, clearSelection, parseModelTarget, cloudLabel, readTurnMode, writeTurnMode, TUI_MODES } from './selection.mjs';
-import { box, kvLines, table, wrap, DEFAULT_WIDTH } from './render.mjs';
+import { box, kvLines, table, wrap, clipVisible, DEFAULT_WIDTH } from './render.mjs';
+import { reasoningFromTurn, shortModel, thinkingText } from '../ui/desktop/reasoning.js';
 
 export const COMMAND_GROUPS = Object.freeze({
   core: 'CORE', model: 'MODELS & CLOUD', work: 'WORK & APPROVAL', data: 'MEMORY & EVIDENCE', terminal: 'TERMINAL',
@@ -474,8 +475,19 @@ const handlers = {
     const lines = [];
     for (const t of turns) {
       lines.push(paint(mode, 'pink', '  operator  ') + paint(mode, 'ink', String(t.operator || '').slice(0, width - 14)));
+      // THE REASONING for this turn, from the same turn record the desktop
+      // face renders (execution_trace -> model.reasoning_summary.completed).
+      // A turn with none says so in one honest line instead of printing nothing.
+      const reasoning = reasoningFromTurn(t);
+      if (reasoning.text) {
+        const head = (shortModel(reasoning.model || '') || 'model NOT REPORTED') + ' · ' + reasoning.chars + ' ch · ' + thinkingText(reasoning.thinking);
+        lines.push(paint(mode, 'purple', '  thinking  ') + paint(mode, 'dim', clipVisible(head, width - 12)));
+        for (const l of wrap(reasoning.text, width - 14)) lines.push(paint(mode, 'purple', '  thinking  ') + paint(mode, 'mint', l));
+      } else {
+        lines.push(paint(mode, 'purple', '  thinking  ') + paint(mode, 'mute', 'no reasoning summary recorded'));
+      }
       for (const l of wrap(String(t.reply || '(no reply)'), width - 8)) lines.push(paint(mode, 'mute', '  cipher    ') + l);
-      if (t.mark && t.mark.summary) lines.push(paint(mode, 'dim', '            ' + t.mark.summary));
+      if (t.mark && t.mark.summary) lines.push(paint(mode, 'dim', clipVisible('            ' + t.mark.summary, width)));
       lines.push('');
     }
     return { lines };

@@ -120,18 +120,52 @@ export function promptLines(mode, { cwd = '~', user = 'operator', host = 'cipher
   return [top, bottom];
 }
 
+// A token wider than the column is soft-broken into chunks that fit, so a long
+// path, URL or reasoning token is carried to the next line instead of being
+// clipped by the caller's box. ANSI SGR sequences are carried with the chunk
+// and count as zero width.
+function softBreakToken(word, width) {
+  const w = Math.max(1, width);
+  const chunks = [];
+  let cur = ''; let len = 0; let i = 0; let styled = false;
+  while (i < word.length) {
+    if (word[i] === '\x1b' && word[i + 1] === '[') {
+      const end = word.indexOf('m', i);
+      if (end !== -1) { cur += word.slice(i, end + 1); styled = true; i = end + 1; continue; }
+    }
+    if (len >= w) { chunks.push(cur + (styled ? '\x1b[0m' : '')); cur = ''; len = 0; }
+    cur += word[i]; len += 1; i += 1;
+  }
+  if (cur || chunks.length === 0) chunks.push(cur + (styled ? '\x1b[0m' : ''));
+  return chunks;
+}
+
 // Wrap plain text to a visible column width without breaking words when it
-// can be helped. ANSI codes are treated as zero-width.
+// can be helped; a single token longer than the column is soft-broken across
+// lines. ANSI codes are treated as zero-width.
 export function wrap(text, width = DEFAULT_WIDTH - 4) {
+  const col = Math.max(1, Number(width) || DEFAULT_WIDTH - 4);
   const out = [];
   for (const para of String(text ?? '').split(/\r?\n/)) {
     if (!para.trim()) { out.push(''); continue; }
     let line = ''; let lineLen = 0;
     for (const word of para.split(' ')) {
       const wl = visibleLength(word);
-      if (lineLen === 0) { line = word; lineLen = wl; continue; }
-      if (lineLen + 1 + wl > width) { out.push(line); line = word; lineLen = wl; }
-      else { line += ' ' + word; lineLen += 1 + wl; }
+      if (lineLen === 0) {
+        if (wl <= col) { line = word; lineLen = wl; continue; }
+        const chunks = softBreakToken(word, col);
+        for (let i = 0; i < chunks.length - 1; i++) out.push(chunks[i]);
+        line = chunks[chunks.length - 1];
+        lineLen = visibleLength(line);
+        continue;
+      }
+      if (lineLen + 1 + wl <= col) { line += ' ' + word; lineLen += 1 + wl; continue; }
+      out.push(line);
+      if (wl <= col) { line = word; lineLen = wl; continue; }
+      const chunks = softBreakToken(word, col);
+      for (let i = 0; i < chunks.length - 1; i++) out.push(chunks[i]);
+      line = chunks[chunks.length - 1];
+      lineLen = visibleLength(line);
     }
     out.push(line);
   }
