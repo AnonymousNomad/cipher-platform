@@ -239,6 +239,16 @@ test('renderTurn prints the reply inside a panel with the turn mark as its foote
   assert.ok(text.includes('serving evidence MATCHES'));
 });
 
+test('renderTurn prints the model reasoning summary as a THINKING block above the answer', () => {
+  const lines = renderTurn('none', { reply: 'pong', state: 'idle', reasoning_summary: 'First I considered the question, then answered.', mark: { summary: '9.0 tok/s' } }, 90);
+  const text = lines.join('\n');
+  assert.match(text, /THINKING · summary channel/);
+  assert.match(text, /First I considered the question, then answered\./);
+  assert.ok(text.indexOf('THINKING') < text.indexOf('CIPHER'), 'the thinking block sits above the answer');
+  const plain = renderTurn('none', { reply: 'pong', state: 'idle', mark: { summary: '9.0 tok/s' } }, 90).join('\n');
+  assert.equal(plain.includes('THINKING'), false, 'no summary -> no block');
+});
+
 test('renderTurn says NOT MEASURED when the turn carried no mark, and shows a failure', () => {
   const lines = renderTurn('none', { reply: 'no', failure: { kind: 'ENGINE_UNAVAILABLE', headline: 'engine did not answer' } }, 90);
   const text = lines.join('\n');

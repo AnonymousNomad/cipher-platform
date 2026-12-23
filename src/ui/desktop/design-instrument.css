@@ -94,10 +94,13 @@ code,.num,.kv dd,.ec-detail,.ap-path,.prompt,.log{font-family:var(--mono)}
 .md-em{font-style:italic}
 .tl .reason{margin:6px 0 0 14px;padding:8px 10px;border-left:2px solid var(--violet);background:rgba(143,108,248,.08);color:#b9aef2;white-space:pre-wrap}
 .tl .stamp{color:var(--dim);font-size:10px}
-.composer{display:flex;align-items:center;gap:8px;margin-top:8px;border-top:1px solid var(--linesoft);padding-top:8px;flex:none}
+/* WRAP, DO NOT OVERFLOW. At a 1280x720 window the fixed controls (prompt,
+   mode group, thinking, model, SEND) are wider than the centre column; a
+   single nowrap row pushed SEND under the right-hand column, unclickable. */
+.composer{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;border-top:1px solid var(--linesoft);padding-top:8px;flex:none;min-width:0}
 .prompt{color:var(--ok);white-space:nowrap}
-.input{flex:1;background:#0f1317;border:1px solid var(--line);border-radius:3px;color:var(--ink);font:12px/1.4 var(--mono);padding:7px 9px}
-.modes{display:flex;gap:3px}
+.input{flex:1 1 170px;min-width:120px;background:#0f1317;border:1px solid var(--line);border-radius:3px;color:var(--ink);font:12px/1.4 var(--mono);padding:7px 9px}
+.modes{display:flex;gap:3px;flex-wrap:wrap;min-width:0}
 .mode{font:600 9px/1 var(--label);letter-spacing:.2em;color:var(--mute);background:transparent;border:1px solid var(--linesoft);border-radius:2px;padding:6px 8px;cursor:pointer}
 .mode.on{color:var(--ink);border-color:var(--violet)}
 .mode:disabled{color:var(--dim);cursor:default}
@@ -123,6 +126,13 @@ code,.num,.kv dd,.ec-detail,.ap-path,.prompt,.log{font-family:var(--mono)}
 .ecg[data-activity="searching"] polyline{stroke:var(--mint);filter:drop-shadow(0 0 4px rgba(63,208,176,.6))}
 .ecg[data-activity="debugging"] polyline{stroke:var(--warn);filter:drop-shadow(0 0 4px rgba(217,164,65,.6))}
 .ecg[data-activity="error"] polyline{stroke:var(--bad);filter:drop-shadow(0 0 4px rgba(229,72,77,.6))}
+.swap{margin:8px 0 2px;padding:6px 8px;border:1px solid var(--linesoft);border-left:2px solid var(--violet);border-radius:3px;background:rgba(143,108,248,.06)}
+.swap-label{display:block;font:600 10px/1.4 var(--label);letter-spacing:.16em;color:var(--violet)}
+.swap-track{margin:6px 0 3px;height:6px;background:#0f1317;border:1px solid var(--linesoft);border-radius:3px;overflow:hidden}
+.swap-fill{height:100%;width:36%;background:linear-gradient(90deg,var(--cyan),var(--violet),#ff4fb8);animation:swap-slide 1.1s ease-in-out infinite}
+@keyframes swap-slide{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+.swap-meta{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:var(--dim)}
+@media (prefers-reduced-motion: reduce){.swap-fill{animation:none;width:100%;opacity:.7}}
 .ec-model{margin:0;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px;word-break:break-all}
 .ec-detail{margin:6px 0 0;font-size:10px;color:var(--mute)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px rgba(63,185,80,.7);flex:none}
@@ -138,6 +148,8 @@ code,.num,.kv dd,.ec-detail,.ap-path,.prompt,.log{font-family:var(--mono)}
 .mem .lbl{font-size:9px;letter-spacing:.22em;color:var(--mute)}
 .foot{display:flex;justify-content:space-between;align-items:center;padding:0 16px;height:26px;border-top:1px solid var(--line);background:#12161a;font-size:9px;letter-spacing:.22em;color:var(--mute)}
 .foot-right{display:flex;gap:16px;font-family:var(--mono);letter-spacing:0}
+.foot-repo{color:var(--cyan);text-decoration:none;letter-spacing:.06em}
+.foot-repo:hover{text-decoration:underline}
 
 /* CLOUD DELEGATION QUESTION WINDOW: a pending cloud_ask question lists every
    available cloud model so the operator picks whom the question goes to. */

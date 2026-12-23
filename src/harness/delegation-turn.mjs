@@ -128,6 +128,11 @@ export async function runWithDelegation({ raw = '', ctx = {}, run } = {}) {
   if (typeof run !== 'function') throw new Error('DELEGATION_RESIDENT_RUN_REQUIRED');
   const mode = modeFor(ctx);
   if (mode === 'OFF') return run(ctx);
+  // A PLAIN CONVERSATION TURN IS NOT A DELEGATION CHECKPOINT. The router marks
+  // each turn with `delegationRelevant` (a named capability, a tool need or a
+  // mission); the reviewer is not called for an ordinary prose answer. Direct
+  // callers that do not set the flag keep the original behaviour.
+  if (ctx.delegationRelevant === false) return run(ctx);
   const mainBefore = mainModelFor(ctx);
   if (mode !== 'ASK') {
     const failure = { kind: 'DELEGATION_MODE_UNKNOWN', mode };

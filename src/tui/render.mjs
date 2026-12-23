@@ -100,14 +100,16 @@ export function hero(mode, { width = DEFAULT_WIDTH, version = '', build = '', ti
 // The prompt: Parrot's two-line box shape, recoloured and restyled for Cipher.
 //   ┌──[operator@cipher]-[~/pc-manager]──────────── ● READY
 //   └─$ 
-export function promptLines(mode, { cwd = '~', user = 'operator', host = 'cipher', tier = '', engine = 'READY', width = DEFAULT_WIDTH } = {}) {
+export function promptLines(mode, { cwd = '~', user = 'operator', host = 'cipher', tier = '', engine = 'READY', width = DEFAULT_WIDTH, cloud = false } = {}) {
   const w = Math.max(MIN_WIDTH, Math.min(width, 160));
   const base = String(cwd || '~').replace(/\\/g, '/');
   const short = base.length > 34 ? '…' + base.slice(-33) : base;
   const leftPlain = '┌──[' + user + '@' + host + ']-[' + short + ']';
   const left = paint(mode, 'blue', '┌──') + paint(mode, 'pink', '[' + user + '@' + host + ']') + paint(mode, 'dim', '-') + paint(mode, 'purple', '[' + short + ']');
-  const stateText = (engine || 'OFFLINE') + (tier ? ' · ' + tier : '');
-  const stateColor = engine === 'READY' ? 'mint' : (engine === 'OFFLINE' || engine === 'UNREACHABLE' ? 'bad' : 'warn');
+  // A selected cloud model is what the prompt shows while it is chosen; the
+  // local engine reading is not the model the next message goes to.
+  const stateText = cloud ? ('CLOUD · ' + (tier || 'model')) : ((engine || 'OFFLINE') + (tier ? ' · ' + tier : ''));
+  const stateColor = cloud ? 'purple' : (engine === 'READY' ? 'mint' : (engine === 'OFFLINE' || engine === 'UNREACHABLE' ? 'bad' : 'warn'));
   const state = paint(mode, stateColor, '● ' + stateText);
   const used = visibleLength(leftPlain) + 1 + visibleLength('● ' + stateText);
   const fill = Math.max(2, w - used);

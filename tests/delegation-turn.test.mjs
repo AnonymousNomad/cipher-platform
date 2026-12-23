@@ -218,3 +218,16 @@ test('the actual named-capability router path attaches fixture reviews without s
   assert.deepEqual(out.delegation.reviews.map((review) => review.trigger), ['before_acting', 'work_believed_done']);
   assert.ok(out.delegation.reviews.every((review) => review.delegation.honesty.network_egress === 'NONE'));
 });
+
+test('a plain conversation turn routed through the router consults no delegation reviewer', async () => {
+  home('router-conversation');
+  process.env.CIPHER_DELEGATION_MODE = 'ASK';
+  let calls = 0;
+  const out = await router.handleMessage('In one short sentence, explain what a variable is.', residentOptions({
+    mainModel: 'local-main',
+    chat: async () => { calls += 1; return { available: true, reply: 'A name bound to a value.', usage: { prompt_tokens: 12, completion_tokens: 7 } }; },
+  }));
+  assert.equal(out.intent, 'model');
+  assert.equal(calls, 1, 'the local model answered the question itself');
+  assert.equal(out.delegation, undefined, 'no cloud reviewer is consulted for a prose answer');
+});

@@ -6,7 +6,7 @@ import { lineupModel } from './lineup.js';
 
 const $ = (id) => document.getElementById(id);
 const seam = (globalThis.window.__cipherFace = globalThis.window.__cipherFace || {});
-const state = { engine: null, turn: null, pending: null, csrf: null, outcome: null, cloudPick: null, cloudAnswer: null, localAnswer: null };
+const state = { engine: null, turn: null, pending: null, csrf: null, outcome: null, cloudPick: null, cloudAnswer: null, localAnswer: null, swap: null };
 // THE PULSE IS THE OUTPUT. The heartbeat is driven by the truth layer: flat at
 // idle, beating only while output chunks are arriving, paced by their measured
 // rate, coloured by what the model is doing. See pulse.js for the contract.
@@ -20,7 +20,25 @@ seam.onTurn = pulse.onTurn;
 seam.onDelta = pulse.noteDelta;
 seam.onTrace = pulse.onTrace;
 
+let lastSwapPaint = '';
+function paintSwap() {
+  const wrap = $('cc-swap');
+  if (!wrap) return;
+  const sw = state.swap;
+  if (!sw) { if (!wrap.hidden) wrap.hidden = true; lastSwapPaint = ''; return; }
+  wrap.hidden = false;
+  const secs = Math.max(0, (Date.now() - sw.startedAt) / 1000).toFixed(0);
+  const label = 'SWAPPING → ' + sw.label + '  ·  engine ' + String(sw.phase || 'reloading');
+  const meta = secs + ' s  ·  the daemon, memory and this UI stay up';
+  const sig = label + '|' + meta;
+  if (sig === lastSwapPaint) return;
+  lastSwapPaint = sig;
+  text('cc-swap-label', label);
+  text('cc-swap-meta', meta);
+}
+
 function paintPulse() {
+  paintSwap();
   const line = $('cc-ecg');
   if (!line || typeof line.setAttribute !== 'function') return;
   let view;
@@ -74,14 +92,27 @@ export function engineVerdict(b, turn) {
 
 function paintEngine() {
   const v = engineVerdict(state.engine, state.turn);
+  const engine = state.engine && state.engine.system && state.engine.system.engine ? state.engine.system.engine : null;
+  const localModel = engine && engine.model ? String(engine.model) : 'engine not answered';
+  // A CLOUD MODEL PICKED IN THE MODEL MENU IS THE ACTIVE MODEL: every readout
+  // that names the running model names it, and says the local engine is idle.
+  const pick = state.cloudPick && state.cloudPick.model ? state.cloudPick : null;
+  const cloudModel = pick ? ('cloud:' + pick.provider + '/' + pick.model) : null;
+  const shownModel = cloudModel || localModel;
   cls('eng', 'chip ' + (v.tone === 'ok' ? 'ok' : (v.tone === 'warn' ? 'warn' : 'err')));
   text('eng-text', v.chip);
-  text('cc-pulse-big', v.pulse);
-  text('cc-pulse-label', 'ENGINE VERDICT');
   text('cc-act-word', v.lamp);
-  text('cc-status-line', v.line);
-  const engine = state.engine && state.engine.system && state.engine.system.engine ? state.engine.system.engine : null;
-  text('cc-model-name', engine && engine.model ? String(engine.model) : 'engine not answered');
+  if (cloudModel) {
+    text('cc-pulse-big', 'CLOUD');
+    text('cc-pulse-label', 'SELECTED MODEL');
+    text('cc-status-line', 'Cloud model ' + cloudModel + ' selected - plain messages go to the cloud. Local engine: ' + v.chip + '.');
+  } else {
+    text('cc-pulse-big', v.pulse);
+    text('cc-pulse-label', 'ENGINE VERDICT');
+    text('cc-status-line', v.line);
+  }
+  text('cc-model-name', shownModel);
+  seam.model = shownModel;
   const turn = state.turn || {};
   // /api/turn publishes tps/tps_source; engine_tps is internal turn-state only.
   const tps = typeof turn.tps === 'number' && Number.isFinite(turn.tps) ? turn.tps.toFixed(1) : null;
@@ -91,7 +122,7 @@ function paintEngine() {
   pulse.syncTurn(state.turn);
   paintPulse();
   text('cc-foot-engine', 'ENGINE ' + v.chip);
-  text('cc-foot-model', 'MODEL ' + (engine && engine.model ? String(engine.model) : 'NOT READ'));
+  text('cc-foot-model', 'MODEL ' + shownModel);
   seam.engineBody = state.engine;
 }
 
@@ -437,10 +468,16 @@ function paintModelLabel() {
   const label = active && active.firstChild ? String(active.firstChild.textContent || '') : '';
   text('cc-model-label', label || 'MODEL NOT READ');
 }
+// Every place that names the running model repaints when the pick changes.
+function repaintModelSelection() {
+  paintModelLabel();
+  paintEngine();
+  if (typeof seam.repaintCard === 'function') seam.repaintCard();
+}
 function pickCloud(providerId, model) {
   state.cloudPick = (state.cloudPick && state.cloudPick.provider === providerId && state.cloudPick.model === model) ? null : { provider: providerId, model };
   seam.cloudPick = state.cloudPick;
-  paintModelLabel();
+  repaintModelSelection();
   paintCloudCatalogue(state.cloudAnswer);
   paintLineup(state.localAnswer);
 }
@@ -448,7 +485,7 @@ function unpickCloud() {
   if (!state.cloudPick) return;
   state.cloudPick = null;
   seam.cloudPick = null;
-  paintModelLabel();
+  repaintModelSelection();
   paintCloudCatalogue(state.cloudAnswer);
   paintLineup(state.localAnswer);
 }
@@ -501,6 +538,46 @@ async function loadCloudCatalogue() {
   paintCloudCatalogue(answer);
 }
 
+// WATCH A SWAP: the route answers at once and the engine reloads in the
+// background. Poll the daemon's own reading until the new tier is READY (or
+// the wait runs out) while the pulse card shows the progress bar.
+async function watchSwap(sw) {
+  const until = sw.startedAt + 15 * 60 * 1000;
+  while (state.swap === sw) {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    if (state.swap !== sw) return;
+    const [en, mo] = await Promise.all([readJson('/api/engine'), readJson('/api/models')]);
+    const e = en.ok ? en.body : null;
+    const m = mo.ok ? mo.body : null;
+    const eng = (e && e.system && e.system.engine) || {};
+    const cfg = (e && e.system && e.system.config) || {};
+    sw.phase = e ? (e.ready === true ? 'READY' : String(eng.lifecycle || 'reloading')) : 'unreachable';
+    const row = m && Array.isArray(m.tiers) ? m.tiers.find((t) => t.id === sw.tierId) : null;
+    const wantBase = row && row.file ? String(row.file).replace(/^.*[\\/]/, '') : '';
+    const loadedName = String(eng.model || '');
+    const loadedPath = String(cfg.model_path || '');
+    const modelMatches = !wantBase || loadedName === wantBase || loadedPath.toLowerCase().endsWith(wantBase.toLowerCase());
+    const activeTier = String((m && (m.live_tier || m.active_tier)) || '');
+    if (e && e.ready === true && activeTier === sw.tierId && modelMatches) {
+      const secs = Math.max(0.1, (Date.now() - sw.startedAt) / 1000).toFixed(1);
+      state.swap = null;
+      text('cc-model-note', 'ACTIVE: ' + sw.label + ' - engine READY after ' + secs + ' s.');
+      await refreshLineup();
+      await refreshEngine();
+      if (typeof seam.refreshEngineCard === 'function') await seam.refreshEngineCard();
+      return;
+    }
+    if (Date.now() > until) {
+      state.swap = null;
+      text('cc-model-note', 'The swap did not finish in 15 minutes: engine is ' + sw.phase + '. Nothing was rolled back silently - re-read the lineup.');
+      await refreshLineup();
+      await refreshEngine();
+      if (typeof seam.refreshEngineCard === 'function') await seam.refreshEngineCard();
+      return;
+    }
+  }
+}
+
 async function swapTier(tierId) {
   const headers = { 'content-type': 'application/json' };
   if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
@@ -509,11 +586,18 @@ async function swapTier(tierId) {
     const res = await fetch('/api/models/swap', { method: 'POST', headers, body: JSON.stringify({ tier_id: tierId }) });
     const body = await res.json().catch(() => null);
     if (res.ok && body && body.ok) {
-      text('cc-model-note', 'Swapping to ' + String((body.tier && (body.tier.label || body.tier.id)) || tierId) + '. ' + String(body.note || ''));
+      const label = String((body.tier && (body.tier.label || body.tier.id)) || tierId);
+      text('cc-model-note', 'Swapping to ' + label + '. ' + String(body.note || ''));
+      const sw = { tierId: String((body.tier && body.tier.id) || tierId), label, startedAt: Date.now(), phase: 'reloading' };
+      state.swap = sw;
+      paintSwap();
+      watchSwap(sw);
     } else {
+      state.swap = null;
       text('cc-model-note', 'The swap was refused: ' + String((body && (body.error || body.detail)) || ('HTTP ' + res.status)) + '.');
     }
   } catch (error) {
+    state.swap = null;
     text('cc-model-note', 'The swap could not be sent: ' + String(error && error.message ? error.message : error) + '.');
   }
 }
@@ -544,6 +628,11 @@ async function refreshPanels() {
   text('cc-captured', 'CAPTURED ' + now.toTimeString().slice(0, 8));
   text('cc-workspace', status.ok && status.body && status.body.home ? String(status.body.home) : 'workspace not read');
   text('cc-foot-egress', 'EGRESS NOT MEASURED');
+  // WHICH BUILD THIS FACE IS SERVING: version and commit from /api/status, so the
+  // operator can see at a glance whether the running daemon matches the repo.
+  text('cc-foot-build', status.ok && status.body
+    ? ('BUILD ' + String(status.body.version || '?') + ' · ' + String(status.body.build || 'not reported'))
+    : 'BUILD NOT READ');
 }
 
 function bind() {

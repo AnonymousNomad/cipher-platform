@@ -132,6 +132,11 @@
       </div>
       <svg class="ecg" id="cc-ecg-svg" viewBox="0 0 300 60" aria-hidden="true" data-activity="idle"><polyline id="cc-ecg" points="0,34 300,34"/></svg>
       <p class="note" id="cc-status-line">The engine has not been read.</p>
+      <div class="swap" id="cc-swap" hidden>
+        <span class="swap-label" id="cc-swap-label">SWAPPING</span>
+        <div class="swap-track" aria-hidden="true"><div class="swap-fill"></div></div>
+        <span class="swap-meta" id="cc-swap-meta"></span>
+      </div>
     </section>
     <section class="card edge-cyan" id="engine-card" data-answered="false">
       <h2><span>MODEL IDENTITY</span><code>/api/engine</code></h2>
@@ -179,8 +184,8 @@
   </section>
 </div>
 <footer class="foot">
-  <span class="foot-left">CIPHER FIELD UNIT - LOCAL-FIRST DEVELOPMENT CONSOLE - THIS MACHINE</span>
-  <span class="foot-right"><span id="cc-foot-engine">ENGINE NOT READ</span><span id="cc-foot-model">MODEL NOT READ</span><span id="cc-foot-goal">GOAL NOT READ</span><span id="cc-foot-approval">APPROVAL NOT READ</span><span id="cc-foot-egress">EGRESS NOT READ</span></span>
+  <span class="foot-left">CIPHER FIELD UNIT - LOCAL-FIRST DEVELOPMENT CONSOLE - THIS MACHINE - <a class="foot-repo" href="https://github.com/AnonymousNomad/cipher-platform" target="_blank" rel="noopener noreferrer">github.com/AnonymousNomad/cipher-platform</a></span>
+  <span class="foot-right"><span id="cc-foot-build">BUILD NOT READ</span><span id="cc-foot-engine">ENGINE NOT READ</span><span id="cc-foot-model">MODEL NOT READ</span><span id="cc-foot-goal">GOAL NOT READ</span><span id="cc-foot-approval">APPROVAL NOT READ</span><span id="cc-foot-egress">EGRESS NOT READ</span></span>
 </footer>
 <script type="module" src="/desktop/command-centre.js"></script>
 <script type="module" src="/desktop/work.js"></script>

@@ -30,6 +30,7 @@ import { createMeter } from './meter.mjs';
 import { createCloudModelProvider } from './provider.mjs';
 import { createLocalCounterpart } from '../harness/counterpart.mjs';
 import * as pending from '../pending.mjs';
+import { turnState } from '../engine/turn-state.mjs';
 
 export { CLOUD_ROUTES, matchCloudRoute };
 export { CLOUD_ROUTE_SCHEMA } from './contract.mjs';
@@ -213,17 +214,32 @@ export const cloudRouteHandlers = {
       // drive the desktop through the product's own bus, under the same gates as
       // the local model - the seam refuses the call if the bus is not bound.
       const provider = createCloudModelProvider({ slot: gate.slot, model, transport, meter, tools: SERVICE_TOOLS.concat(COMPUTER_TOOLS) });
-      const result = await cloudService.runMission({
-        objective,
-        acceptance_criteria: acceptance,
-        // THE DISCOVERED ID IS THE HOSTED ID. It was read from the provider's
-        // own catalogue, so it is no longer UNVERIFIED.
-        model: { id: model, tier: 'cloud', execution: 'remote', role: 'cloud_candidate', qualification_scope: 'CLOUD_TIER_DISCOVERED', hosted_api_id: model },
-        tier: 'cloud',
-        execution: 'remote',
-        provider,
-        delegations,
-      });
+      // A CLOUD MISSION IS A LIVE TURN. It opens the same truth-layer turn as a
+      // local call, so the engine pulse beats and the face shows it working
+      // while the hosted model answers.
+      const turnId = turnState.open({ source: 'cloud' });
+      turnState.setPhase('prefill', turnId);
+      turnState.markActivity(turnId, 'conversation');
+      let outcome = 'fault';
+      let result;
+      try {
+        result = await cloudService.runMission({
+          objective,
+          acceptance_criteria: acceptance,
+          // THE DISCOVERED ID IS THE HOSTED ID. It was read from the provider's
+          // own catalogue, so it is no longer UNVERIFIED.
+          model: { id: model, tier: 'cloud', execution: 'remote', role: 'cloud_candidate', qualification_scope: 'CLOUD_TIER_DISCOVERED', hosted_api_id: model },
+          tier: 'cloud',
+          execution: 'remote',
+          provider,
+          delegations,
+        });
+        outcome = result.ok === true ? 'ok' : 'fault';
+        const total = Number(result?.honesty?.usage?.total);
+        if (Number.isFinite(total) && total > 0) turnState.addTokens(turnId, total);
+      } finally {
+        turnState.close(turnId, { outcome });
+      }
       return {
         ok: result.ok === true,
         run: result.run || null,
@@ -240,14 +256,26 @@ export const cloudRouteHandlers = {
     const record = modelRegistryView().find((entry) => entry.id === model);
     if (!record) return { ok: false, error: 'MODEL_NOT_REGISTERED', detail: model };
     if (record.tier !== 'cloud') return { ok: false, error: 'CLOUD_TIER_MODEL_REQUIRED', detail: model };
-    const result = await cloudService.runMission({
-      objective,
-      acceptance_criteria: acceptance,
-      model,
-      tier: 'cloud',
-      execution: 'remote',
-      delegations,
-    });
+    const turnId = turnState.open({ source: 'cloud' });
+    turnState.setPhase('prefill', turnId);
+    turnState.markActivity(turnId, 'conversation');
+    let outcome = 'fault';
+    let result;
+    try {
+      result = await cloudService.runMission({
+        objective,
+        acceptance_criteria: acceptance,
+        model,
+        tier: 'cloud',
+        execution: 'remote',
+        delegations,
+      });
+      outcome = result.ok === true ? 'ok' : 'fault';
+      const total = Number(result?.honesty?.usage?.total);
+      if (Number.isFinite(total) && total > 0) turnState.addTokens(turnId, total);
+    } finally {
+      turnState.close(turnId, { outcome });
+    }
     return {
       ok: result.ok === true,
       run: result.run || null,

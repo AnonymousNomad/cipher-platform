@@ -1,9 +1,12 @@
 // THE ENGINE PULSE — the heartbeat IS the output itself.
 //
-// Contract (owner, 2026-12-18):
-//   * FLAT at idle. Nothing is going on -> nothing beats.
-//   * While the model is producing output, the heart beats at the rhythm and
-//     the speed the output chunks are arriving at. No output -> no beats.
+// Contract (owner, 2026-12-18; amended 2026-12-23 after the flat line was
+// reported as broken):
+//   * FLAT at idle. No live turn -> nothing beats.
+//   * A LIVE TURN BEATS. Before the first token (prefill/thinking) and between
+//     output chunks the heart beats at a steady working pace, so the operator
+//     can always see the model is working; while output chunks arrive the
+//     beat quickens to their measured rate. A closed turn returns to flat.
 //   * The colour names what the model is doing: working, replying, tool
 //     calling, searching, debugging, or a faulted turn.
 //
@@ -14,11 +17,12 @@
 //   execution.trace  (tool.execution.started/completed with the real tool name,
 //                     model.reasoning_summary.delta - the summary IS output)
 //
-// A beat is ONLY produced while output chunks are ACTUALLY arriving; its
-// interval is derived from the measured chunk arrival rate over the last
-// second. The two bounds exist for legibility and are named: BEAT_MIN_MS is
-// the fastest visible beat, BEAT_MAX_MS the slowest. Nothing here runs on a
-// decorative clock: no deltas -> no beats -> a flat line.
+// A beat is produced only while a turn is live. Its interval is derived from
+// the measured chunk arrival rate over the last second while streaming, and
+// falls back to the steady BEAT_WORKING_MS pace when no chunks are arriving.
+// The bounds exist for legibility and are named: BEAT_MIN_MS is the fastest
+// visible beat, BEAT_MAX_MS the slowest. Nothing here runs on a decorative
+// clock: an idle machine is always a flat line.
 
 export const PULSE = Object.freeze({
   IDLE: 'idle',
@@ -36,6 +40,7 @@ export const PULSE_BASE_Y = 34;
 export const PULSE_WINDOW_MS = 4000;   // the strip scrolls the last 4 s of output
 export const BEAT_MIN_MS = 200;        // fastest visible beat: 5 per second
 export const BEAT_MAX_MS = 1600;       // slowest: a very slow stream still beats
+export const BEAT_WORKING_MS = 900;    // a live turn with no chunks yet still beats at this steady pace
 export const OUTPUT_QUIET_MS = 1400;   // no chunk for this long => output stopped
 export const ERROR_HOLD_MS = 2600;
 
@@ -187,10 +192,13 @@ export function createPulse({ now = () => Date.now() } = {}) {
   function step() {
     const t = now();
     prune(t);
-    if (streaming()) {
-      const rate = s.deltas.length; // output chunks measured in the last 1000 ms
-      const interval = beatIntervalMs(rate);
-      if (interval !== null && (s.lastBeatAt === 0 || t - s.lastBeatAt >= interval)) {
+    if (s.live) {
+      // A LIVE TURN BEATS. The heartbeat is what tells the operator the model
+      // is working: a steady working beat before and between output chunks,
+      // and a beat paced by the measured chunk rate while the reply streams.
+      // Only an idle machine (no live turn) is flat.
+      const interval = streaming() ? (beatIntervalMs(s.deltas.length) ?? BEAT_WORKING_MS) : BEAT_WORKING_MS;
+      if (s.lastBeatAt === 0 || t - s.lastBeatAt >= interval) {
         s.beats.push(t);
         s.lastBeatAt = t;
       }

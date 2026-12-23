@@ -1,10 +1,19 @@
 # Cipher Platform
 
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![Tests: 1,743 passing](https://img.shields.io/badge/tests-1%2C743%20passing-brightgreen.svg)](#tests-and-verification)
+[![Node.js >= 20](https://img.shields.io/badge/node-%E2%89%A520-339933.svg)](package.json)
+[![Platform: Windows | Node.js](https://img.shields.io/badge/platform-Windows%20%7C%20Node.js-lightgrey.svg)](#requirements)
+
 **A local-first, evidence-governed AI agent runtime for one machine and its owner.**
 
 Cipher is a persistent AI collaborator that lives on your computer. It runs local models through its own
 inference engine, keeps durable memory and a journal, executes real work through an authority ledger,
 and writes down what it did - with receipts - instead of asking you to trust it.
+
+> **Repo status (2026-12-23):** `main` is current with the feature branch. Full suite **1,743 / 1,743
+> passing, 0 failing** across 246 test files (Node 26, Windows). Four model tiers are certified on the
+> r8 engine, and a hosted cloud mission runs through the same truth-layer turn as a local reply.
 
 ![Cipher desktop - 01 LOCAL tab](docs/screenshots/model-menu-open-1440x900.png)
 
@@ -76,7 +85,7 @@ Design rules enforced in code and tests:
 | The model is verified against its pinned SHA-256 before it is served | `src/models/artifact-identity.mjs`, `src/engine/certified-gate.mjs` |
 | Cloud credentials are read by name only; no value is logged or stored | `src/cloud/providers.mjs`, `src/cloud/transport.mjs` |
 | A route that cannot be read is named in the visible render | `src/ui/desktop/command-centre.js` and its contracts |
-| Nothing is claimed without evidence | `tests/` (1,727 tests) and `docs/` |
+| Nothing is claimed without evidence | `tests/` (1,743 tests) and `docs/` |
 
 ## Requirements
 
@@ -179,16 +188,17 @@ for both a person and their AI coding agent: how to fetch a GGUF, verify its has
 registry and roster, choose placement for your GPU/RAM, swap to it from the face, and what the
 engine will and will not admit.
 
-On the original machine (a 6 GB GTX 1060 with 16 GB RAM) the selectable roster has three certified
-tiers - a small resident (Gemma 4 E4B heretic), a small omni model (LFM3-Omni 2B) and an NPC/persona
-model (NVIDIA Nemotron 3.5 Bolt E4B, measured at ngl 40 / ctx 4096) - and the registry keeps
-the other on-disk models with their measured state. Listing a model is not a claim that it serves
-here; every entry says which of these it is:
+On the original machine (a 6 GB GTX 1060 with 16 GB RAM) the selectable roster has **four certified
+tiers**, each measured and signed off by the 4-probe battery (TOOL / CODE / AGENT / REFUSE) on the
+certified r8 engine - an uncensored resident (Gemma 4 E4B Heretic), a small omni model (LFM3-Omni
+2B), an NPC/persona model (NVIDIA Nemotron 3.5 Bolt E4B) and a planner/debugger (GLM 4.7 Flash REAP
+23B A3B) - and the registry keeps the other on-disk models with their measured state. Listing a model
+is not a claim that it serves here; every entry says which of these it is:
 
-| State | Models (on the original machine, 2026-12-22) |
+| State | Models (on the original machine, 2026-12-23) |
 |---|---|
-| **Serving on r8** (certified engine, llama.cpp b12969 all-family) | `cipher` Gemma 4 E4B heretic (resident); `cipher-omni` LFM3-Omni 2B (the live tier after the operator's persisted selection); `nemotron-3.5-bolt-e4b` NVIDIA Nemotron 3.5 Bolt E4B (certified 2026-12-23: 4/4 battery, ngl 40 / ctx 4096, chat turn live) |
-| **Admitted by the r8 engine, load-test pending** | `glm-4.7-flash-reap-23b-a3b` (deepseek2, 23B MoE), `swift-qwen4-35b-a3b` (qwen4exp, 35B MoE), `inkling-2-mini` (inkling2_loop, 26B MoE), `qwen4-35b-a3b` (qwen4exp, 2 shards) - arch admitted by r8, placement measurement pending |
+| **Certified tiers on r8** (llama.cpp b12969 all-family) | `cipher` Gemma 4 E4B Heretic - the uncensored resident (4/4, ngl 99 / ctx 8192); `cipher-omni` LFM3-Omni 2B - the eyes and ears (4/4, ngl 99 / ctx 8192); `nemotron-3.5-bolt-e4b` NVIDIA Nemotron 3.5 Bolt E4B - NPC/persona (4/4, ngl 40 / ctx 4096); `glm-4.7-flash-reap-23b-a3b` GLM 4.7 Flash REAP 23B A3B - planner/debugger (4/4, ngl 22 / ctx 4096) |
+| **Admitted by the r8 engine, load-test pending** | `swift-qwen4-35b-a3b` (qwen4exp, 35B MoE), `inkling-2-mini` (inkling2_loop, 26B MoE), `qwen4-35b-a3b` (qwen4exp, 2 shards) - arch admitted by r8, placement measurement pending |
 | **On disk, hardware-constrained (not yet served)** | `gemma4-26b-a4b-uncensored-heretic` (13.29 GB, 30 layers: RAM admission passed in a freed-memory window on 2026-12-22 but the load was not completed) |
 
 The **Covert Engine (r8)** is a separate local runtime maintained and built outside this repository
@@ -231,7 +241,7 @@ src/
                 integrations, sandbox, voice, workshop
 scripts/        operators scripts (service launcher, probes, acceptance harnesses, cipher.cmd)
 desktop-app/    CipherDesktop: WinForms + WebView2 shell
-tests/          1,727 node:test tests (245 test files)
+tests/          1,743 node:test tests (246 test files)
 docs/           design, publication notes, add-a-model guide, screenshots
 artifacts/      small JSON evidence records from past measurement runs
 ```
@@ -242,10 +252,12 @@ artifacts/      small JSON evidence records from past measurement runs
 npm test
 ```
 
-At the time of this release the full suite is **1,727 tests, 1,727 passing, 0 failing, 0 skipped**
-(Node 26, Windows; 245 test files). The suite exercises the HTTP surface, the authority and approval
+At the time of this release the full suite is **1,743 tests, 1,743 passing, 0 failing, 0 skipped**
+(Node 26, Windows; 246 test files). The suite exercises the HTTP surface, the authority and approval
 ledger, the model roster and artifact identity, the context contract, cloud gating and redaction,
-the face contracts, the terminal client, and more. (1,692 after the cloud transport change; +26 from `tests/terminal-client.test.mjs`; +9 from `tests/assets3d-bridge.test.mjs`.)
+the face contracts, the terminal client, the 3D asset bridge and the live heartbeat, and more.
+(The count moves with each verified change - the last green run is logged in the planning
+repository's `evidence/full-suite-20261223-post-fixes.log`.)
 
 Honest caveat for other machines: 60 of the 245 test files contain a path literal from the original
 operator machine (for example `E:\pc-manager` or `E:\CipherHome`) in executable code, and some
@@ -254,6 +266,35 @@ on another machine those paths need parameterising.
 
 A clean fresh-home smoke test (empty `CIPHER_HOME`, spare port) boots the daemon, serves the face,
 issues an operator token and lists the roster without any prior state.
+
+## Verification round - 2026-12-23
+
+A live pass over the desktop face and the terminal client against the running daemon found and fixed:
+
+- **The selected cloud model is shown as the active model.** Picking a cloud model in the MODEL menu
+  (or `/model cloud:<provider>:<model>` in the terminal) makes the pulse card read CLOUD / SELECTED
+  MODEL, the MODEL IDENTITY card name `cloud:<provider>/<model>`, and the composer and footer follow;
+  the terminal prompt reads `CLOUD · provider/model` and `--check`, `/models`, `/status` report it.
+  Switching back to a local tier clears it everywhere.
+- **A model swap shows progress.** `POST /api/models/swap` answers at once while the engine reloads;
+  the face now shows a progress bar (target tier, engine phase, elapsed seconds) until the daemon
+  reports READY, and the terminal client waits with the same live line instead of dropping back to the
+  prompt. The identity card re-reads once the new model is live.
+- **The heart beats while the model works.** A live turn beats at a steady working pace before the
+  first token and between chunks, quickens to the measured chunk rate while the reply streams, and
+  returns to flat when the turn closes. Cloud missions open the same truth-layer turn as local
+  replies, so the pulse beats for them too.
+- **The model's reasoning is readable.** With THINKING ON, the engine's declared reasoning summary
+  streams into the collapsible THINKING (SUMMARY) block in the face (readable while streaming), and
+  the terminal client collects it from the event lane and prints a THINKING block above the reply.
+- **Plain chat turns no longer stall on cloud reviews.** Delegation Mode used to send every chat
+  answer to the NVIDIA reviewer twice (~150 s each: a 301 s turn around a 7.8 s model call). Reviews
+  now run only for work turns (a named capability, a tool need or a mission). Measured after the
+  fix: 12-17 s wall for a thinking-on reply, including 61-93 streamed reasoning chunks.
+- **Composer wrap at 1280 px.** The composer controls wrap and the input shrinks, so SEND is
+  clickable at 1280x720 instead of being clipped under the right-hand column.
+- **Build and repo in the footer.** The face footer shows the version and build hash it is serving
+  and links to this repository.
 
 ## Status (what is built, what is not yet)
 

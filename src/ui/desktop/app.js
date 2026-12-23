@@ -95,14 +95,26 @@ function softBreak(node, value) {
   }
 }
 
+let lastCard = null;
 function paintCard(card) {
+  lastCard = card;
+  // A CLOUD MODEL PICKED IN THE MODEL MENU IS THE ACTIVE MODEL. The card's
+  // engine reading still describes the local engine; when a cloud model is
+  // selected the card names that model and says the local engine is standing by.
+  const pick = seam.cloudPick;
+  const cloudShown = pick && pick.model ? ('cloud:' + pick.provider + '/' + pick.model) : null;
   const badge = $('eng-text'); if (badge) badge.textContent = card.badge;
-  const model = $('ec-model'); if (model) softBreak(model, card.model);
-  const detail = $('ec-detail'); if (detail) detail.textContent = card.detail;
-  const dot = $('ec-dot'); if (dot) dot.className = card.tone === 'ok' ? 'dot' : (card.tone === 'warn' ? 'dot warn' : 'dot bad');
+  const model = $('ec-model'); if (model) softBreak(model, cloudShown || card.model);
+  const detail = $('ec-detail'); if (detail) detail.textContent = cloudShown ? ('cloud model selected - local engine: ' + card.model + ' (' + card.badge + ')') : card.detail;
+  const tone = cloudShown ? 'ok' : card.tone;
+  const dot = $('ec-dot'); if (dot) dot.className = tone === 'ok' ? 'dot' : (tone === 'warn' ? 'dot warn' : 'dot bad');
   const panel = $('engine-card'); if (panel && panel.dataset) panel.dataset.answered = card.answered ? 'true' : 'false';
   seam.engine = card;
 }
+// The model menu calls this after a pick so the identity card repaints now.
+seam.repaintCard = () => { if (lastCard) paintCard(lastCard); };
+// A model swap (or any engine change) asks the identity card for a fresh read.
+seam.refreshEngineCard = refreshEngine;
 
 async function refreshEngine() {
   const answer = await readJson('/api/engine');
@@ -344,6 +356,10 @@ function openLane() {
       if (frame.type === 'turn') {
         applyTurn({ live: frame.state === 'open', phase: frame.phase || null, outcome: frame.outcome || null });
         if (typeof seam.onTurn === 'function') seam.onTurn(frame);
+        // When the turn closes, re-read /api/turn and /api/engine now instead of
+        // waiting up to 5 s for the poll, so the token rate and FIRST TOKEN
+        // show the finished turn immediately.
+        if (frame.state === 'closed' && typeof seam.refreshEngine === 'function') seam.refreshEngine();
       }
       if (frame.type === 'model.delta' && typeof frame.text === 'string') {
         if (typeof seam.onDelta === 'function') seam.onDelta(frame);

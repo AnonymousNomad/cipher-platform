@@ -154,6 +154,8 @@ const handlers = {
       ['memory', `self ${memory.self ?? 0} · operator ${memory.operator ?? 0} · working ${memory.working ?? 0} · device ${memory.device ?? 0}`],
       ['open tasks', String(s.open_tasks ?? 0)],
     ];
+    const sel = readSelection();
+    if (sel.cloud) pairs.push(['selected', cloudLabel(sel.cloud) + '  (cloud model)']);
     if (en.ok && en.data) {
       const e = en.data;
       const eng = (e.system && e.system.engine) || {};
@@ -207,7 +209,12 @@ const handlers = {
       String(t.verification || ''),
       String(t.battery || '—'),
     ]);
+    const sel = readSelection();
+    const head = sel.cloud
+      ? [paint(mode, 'pink', strong(mode, '  ▶ SELECTED MODEL  ' + cloudLabel(sel.cloud))) + paint(mode, 'mute', '  (cloud · plain messages go to the cloud)  ·  local engine: ' + (m.live_tier || m.active_tier || '—')), '']
+      : [];
     const lines = [
+      ...head,
       ...box(mode, { title: 'ROSTER TIERS', lines: table(mode, { headers: ['tier', 'label', 'arch', 'state', 'verification', 'battery'], rows, colors: tiers.map((t) => (t.active ? 'pink' : null)) }), width, frame: 'blue', accent: 'pink' }),
       '',
       noteLine(mode, 'active: ' + (m.active_tier || '—') + ' (' + (m.active_label || '—') + ')  ·  live: ' + (m.live_tier || '—') + ' · ' + (m.live_model || '—') + ' · ctx ' + (m.live_ctx || '—')),
@@ -223,7 +230,7 @@ const handlers = {
       if (!r.ok) return { lines: [errLine(mode, 'models could not be read: ' + refusalText(r))] };
       const ready = (r.data.tiers || []).filter((t) => t.ready).map((t) => t.id);
       const sel = readSelection();
-      const cur = sel.cloud ? 'cloud: ' + cloudLabel(sel.cloud) : 'local tier: ' + (r.data.active_tier || '—');
+      const cur = sel.cloud ? ('cloud model ' + cloudLabel(sel.cloud)) : ('local tier: ' + (r.data.active_tier || '—'));
       return { lines: [noteLine(mode, 'usage: /model <tier-id>  |  /model cloud:<provider>:<model>  |  /model cloud:<provider>'), noteLine(mode, 'swappable tiers now: ' + (ready.join(', ') || 'none')), noteLine(mode, 'now using: ' + cur)] };
     }
     const target = parseModelTarget(raw);
@@ -265,7 +272,11 @@ const handlers = {
     if (!r.ok) return { lines: [errLine(mode, 'swap refused: ' + refusalText(r))] };
     clearSelection();
     const t = (r.data && r.data.tier) || {};
-    return { lines: [okLine(mode, 'swapping to ' + (t.id || id) + ' (' + (t.label || '') + ') — the engine is reloading; the daemon stays up.'), noteLine(mode, String((r.data && r.data.note) || ''))] };
+    return {
+      lines: [okLine(mode, 'swapping to ' + (t.id || id) + ' (' + (t.label || '') + ') — the engine is reloading; the daemon stays up.'), noteLine(mode, String((r.data && r.data.note) || ''))],
+      // The caller waits for the new model to be READY and shows progress.
+      awaiting: { tierId: t.id || id, label: t.label || t.id || id },
+    };
   },
   async cloud({ client, mode, width }) {
     const r = await client.get('/api/cloud/state', { timeoutMs: 60000 });

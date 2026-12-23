@@ -18,7 +18,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseModelTarget, readSelection, writeSelection, clearSelection, cloudLabel } from '../src/tui/selection.mjs';
 import { runCommand } from '../src/tui/commands.mjs';
-import { cloudMissionToTurn } from '../src/tui/main.mjs';
+import { cloudMissionToTurn, refreshContext, awaitSwapReady } from '../src/tui/main.mjs';
+import { promptLines } from '../src/tui/render.mjs';
 
 function withHome(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-tui-sel-'));
@@ -127,4 +128,51 @@ test('cloudMissionToTurn reports a refused / NOT_A_MODEL_RESULT mission as a fai
   assert.equal(turn.data.failure.kind, 'PROVIDER_TRANSPORT_FAILED');
   assert.equal(turn.data.failure.headline, 'read ECONNRESET');
   assert.match(turn.data.mark.summary, /NOT A MODEL RESULT/);
+});
+
+test('the prompt shows the selected cloud model and not the local tier', () => {
+  const [top] = promptLines('none', { cwd: 'E:\\pc-manager', tier: 'nvidia/qwen/qwen4-35b-a3b', engine: 'READY', width: 110, cloud: true });
+  assert.ok(top.includes('● CLOUD · nvidia/qwen/qwen4-35b-a3b'), 'the prompt names the cloud model');
+  assert.equal(top.includes('READY'), false, 'the local engine verdict is not shown as the active model');
+  const [local] = promptLines('none', { cwd: 'E:\\pc-manager', tier: 'Gemma 4 E4B Heretic', engine: 'READY', width: 110 });
+  assert.ok(local.includes('● READY · Gemma 4 E4B Heretic'));
+});
+
+test('refreshContext keeps the cloud selection separate from the local engine reading', async (t) => {
+  withHome(t);
+  writeSelection({ cloud: { provider: 'nvidia', model: 'qwen/qwen4-35b-a3b' } });
+  const c = fakeClient(({ pathName }) => pathName === '/api/engine'
+    ? { ok: true, status: 200, data: { ready: true, system: { engine: { model: 'Gemma.gguf', arch_family: 'gemma4', lifecycle: 'READY' }, config: { ctx_len: 8192, model_path: 'E:/m/Gemma.gguf' } } } }
+    : { ok: true, status: 200, data: { active_tier: 'cipher', active_label: 'Gemma 4 E4B Heretic', live_tier: 'cipher', tiers: [{ id: 'cipher', label: 'Gemma 4 E4B Heretic', ready: true }] } });
+  const ctx = { client: c };
+  const e = await refreshContext(ctx);
+  assert.equal(e.status, 'READY');
+  assert.equal(e.tier, 'cipher');
+  assert.equal(e.model, 'Gemma 4 E4B Heretic');
+  assert.deepEqual(e.cloud, { provider: 'nvidia', model: 'qwen/qwen4-35b-a3b' });
+});
+
+test('awaitSwapReady polls until the new tier is READY (and times out honestly)', async () => {
+  let probes = 0;
+  const client = {
+    get: async (p) => {
+      if (p === '/api/engine') {
+        probes += 1;
+        return probes < 3
+          ? { ok: true, data: { ready: false, system: { engine: { lifecycle: 'LOADING', model: 'Bolt.gguf' } } } }
+          : { ok: true, data: { ready: true, system: { engine: { lifecycle: 'READY', model: 'Bolt.gguf' } } } };
+      }
+      return { ok: true, data: { active_tier: 'bolt', live_tier: 'bolt', tiers: [{ id: 'bolt', file: 'E:/m/Bolt.gguf' }] } };
+    },
+  };
+  const ticks = [];
+  const res = await awaitSwapReady(client, { tierId: 'bolt', label: 'Bolt' }, { intervalMs: 5, timeoutMs: 5000, onTick: (t) => ticks.push(t.phase) });
+  assert.equal(res.ready, true);
+  assert.equal(res.tierId, 'bolt');
+  assert.ok(ticks.length >= 2, 'progress was reported while the engine reloaded');
+  assert.equal(ticks[0], 'LOADING');
+  const stuck = { get: async (p) => p === '/api/engine' ? { ok: true, data: { ready: false, system: { engine: { lifecycle: 'LOADING' } } } } : { ok: true, data: { active_tier: 'bolt', live_tier: 'bolt', tiers: [{ id: 'bolt', file: 'E:/m/Bolt.gguf' }] } } };
+  const fail = await awaitSwapReady(stuck, { tierId: 'bolt', label: 'Bolt' }, { intervalMs: 5, timeoutMs: 30 });
+  assert.equal(fail.ready, false);
+  assert.equal(fail.reason, 'SWAP_TIMEOUT');
 });

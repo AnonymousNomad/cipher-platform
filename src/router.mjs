@@ -15,6 +15,7 @@ import { status as cyberSopStatus } from './integrations/cyber-sop.mjs';
 import { appendChatTurn, recentChatTurns } from './session.mjs';
 import { affordanceHistory } from './harness/conversation-affordances.mjs';
 import { runWithDelegation } from './harness/delegation-turn.mjs';
+import { classifyToolNeed } from './task-context.mjs';
 import { buildMarkFacts } from './mark.mjs';
 import {
   extractApplicationQuery, extractCliDiagnosticRequest, formatApplicationDiagnosis,
@@ -26,10 +27,25 @@ import { currentExecutionTrace, observedDecisionSummary, withExecutionTraceConte
 // model loaded. When a model adapter exists, free-form text falls through to it.
 const NL = String.fromCharCode(10);
 
+// DELEGATION CHECKPOINTS ARE FOR WORK TURNS. The cloud reviewer gates a turn
+// that can act on this machine (it names a capability, the request needs a
+// tool, or it is a mission). A plain question answered in prose is not a
+// checkpoint: reviewing every chat answer with a hosted model stalled each
+// turn for minutes (MEASURED 2026-12-23: 301 s wall for an 7.8 s model call).
+function delegationRelevant(raw, ctx = {}) {
+  if (ctx && typeof ctx.delegationRelevant === 'boolean') return ctx.delegationRelevant;
+  const text = String(raw || '');
+  if (!text) return false;
+  if (classifyToolNeed(text).needs_tool === true) return true;
+  if (namesLegalCapability(text)) return true;
+  if (/(development mission|MISSION\.md|isolated workspace)/i.test(text)) return true;
+  return false;
+}
+
 async function residentWithDelegation(raw, ctx) {
   return runWithDelegation({
     raw,
-    ctx,
+    ctx: { ...(ctx || {}), delegationRelevant: delegationRelevant(raw, ctx || {}) },
     run: (runCtx) => residentTurn(raw, {
       ...runCtx,
       turns: Array.isArray(runCtx.turns) ? runCtx.turns : affordanceHistory(4),

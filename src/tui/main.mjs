@@ -112,30 +112,30 @@ export async function refreshContext(ctx) {
     const e = en.data;
     const eng = (e.system && e.system.engine) || {};
     const cfg = (e.system && e.system.config) || {};
-    let tier = '';
-    let model = '';
     const sel = readSelection();
-    ctx.cloud = sel.cloud || null;
-    if (mo.ok && mo.data) {
-      tier = String(mo.data.live_tier || mo.data.active_tier || '');
-      const label = (mo.data.tiers || []).find((t) => t.id === mo.data.active_tier) || (mo.data.tiers || []).find((t) => t.id === mo.data.live_tier);
-      model = String(mo.data.active_label || (label && label.label) || eng.model || '');
-      ctx.tiers = (mo.data.tiers || []).filter((t) => t.ready).map((t) => t.id);
-    }
+    ctx.cloud = sel && sel.cloud && sel.cloud.model ? sel.cloud : null;
+    const engineRow = mo.ok && mo.data
+      ? ((mo.data.tiers || []).find((t) => t.id === mo.data.active_tier) || (mo.data.tiers || []).find((t) => t.id === mo.data.live_tier) || null)
+      : null;
+    const localTier = mo.ok && mo.data ? String(mo.data.live_tier || mo.data.active_tier || '') : '';
+    const localLabel = mo.ok && mo.data ? String(mo.data.active_label || (engineRow && engineRow.label) || eng.model || '') : String(eng.model || '');
+    if (mo.ok && mo.data) ctx.tiers = (mo.data.tiers || []).filter((t) => t.ready).map((t) => t.id);
+    // The local engine's reading and the selected model are separate facts:
+    // `tier`/`model` describe the local engine (what /status and /models
+    // report), and `cloud` is the model plain messages actually go to.
     ctx.engine = {
       status: e.ready ? 'READY' : (e.reachable === false ? 'OFFLINE' : 'NOT READY'),
       ready: e.ready === true,
-      tier: tier || model,
-      tierId: tier,
-      model: model || eng.model || '',
+      tier: localTier || localLabel,
+      tierId: localTier,
+      model: localLabel,
+      engineModel: eng.model || '',
       ctx: String(cfg.ctx_len ?? ''),
       lifecycle: eng.lifecycle || '',
       arch: eng.arch_family || '',
       reason: e.reason || null,
+      cloud: ctx.cloud,
     };
-    if (ctx.cloud) {
-      ctx.engine = { ...ctx.engine, tier: cloudLabel(ctx.cloud), model: 'cloud:' + ctx.cloud.provider + '/' + ctx.cloud.model, cloud: ctx.cloud };
-    }
   } catch (error) {
     ctx.engine = { ...ctx.engine, status: 'OFFLINE', ready: false, reason: String(error && error.message ? error.message : error) };
   }
@@ -160,26 +160,41 @@ function statusLine(mode, phase) {
 export async function sendTurn(ctx, text, { onStatus = null } = {}) {
   const { client, mode, stream } = ctx;
   const phase = { phase: null, tokens: null, tps: null, ttft_ms: null, startedAt: Date.now() };
+  const reasoning = { summary: '' };
+  let closed = false;
   let events = null;
   let ticker = null;
   const tty = !!(stream && stream.isTTY);
   const paintStatus = () => { if (tty && typeof stream.write === 'function') stream.write('\r\x1b[2K' + statusLine(mode, phase)); };
-  if (tty) {
-    events = openEvents(client, (frame) => {
-      if (frame && frame.type === 'turn') {
-        if (frame.state === 'open') {
-          if (frame.phase !== undefined) phase.phase = frame.phase;
-          if (frame.tokens != null) phase.tokens = frame.tokens;
-          if (frame.tps != null) phase.tps = frame.tps;
-          if (frame.ttft_ms != null) phase.ttft_ms = frame.ttft_ms;
-        } else if (frame.state === 'closed') { phase.phase = 'closed'; }
-      }
-      if (frame && frame.type === 'model.delta' && typeof frame.text === 'string') { phase.phase = 'decode'; if (phase.tokens == null) phase.tokens = 0; }
+  // THE EVENT LANE is opened for every turn (not only TTY): it carries the
+  // model's user-facing reasoning summary and the live phases. A failed lane
+  // never breaks the turn - the response body is still the reply.
+  if (client && client.token && client.baseUrl && typeof openEvents === 'function') {
+    try {
+      events = openEvents(client, (frame) => {
+        if (frame && frame.type === 'turn') {
+          if (frame.state === 'open') {
+            if (frame.phase !== undefined) phase.phase = frame.phase;
+            if (frame.tokens != null) phase.tokens = frame.tokens;
+            if (frame.tps != null) phase.tps = frame.tps;
+            if (frame.ttft_ms != null) phase.ttft_ms = frame.ttft_ms;
+          } else if (frame.state === 'closed') { phase.phase = 'closed'; closed = true; }
+        }
+        if (frame && frame.type === 'model.delta' && typeof frame.text === 'string') { phase.phase = 'decode'; if (phase.tokens == null) phase.tokens = 0; }
+        if (frame && frame.type === 'execution.trace' && frame.event && typeof frame.event === 'object') {
+          const kind = String(frame.event.kind || '');
+          const data = frame.event.data && typeof frame.event.data === 'object' ? frame.event.data : {};
+          if (kind === 'model.reasoning_summary.delta' && typeof data.text === 'string' && data.text) reasoning.summary += data.text;
+          if (kind === 'model.reasoning_summary.completed' && typeof data.text === 'string' && data.text) reasoning.summary = data.text;
+        }
+        paintStatus();
+      });
+    } catch { events = null; }
+    if (tty) {
       paintStatus();
-    });
-    paintStatus();
-    ticker = setInterval(paintStatus, 1000);
-    if (ticker.unref) ticker.unref();
+      ticker = setInterval(paintStatus, 1000);
+      if (ticker.unref) ticker.unref();
+    }
   }
   let res;
   const sel = (ctx && ctx.cloud) || readSelection().cloud || null;
@@ -189,10 +204,20 @@ export async function sendTurn(ctx, text, { onStatus = null } = {}) {
   } else {
     res = await client.post('/api/chat', { message: text }, { timeoutMs: TURN_TIMEOUT_MS });
   }
+  // Give the event lane a moment to deliver its last frames (the reasoning
+  // summary and the closed turn) before it is shut off. Bounded: a dead lane
+  // cannot hang a turn.
+  if (events && !closed) {
+    const until = Date.now() + 400;
+    while (!closed && Date.now() < until) await new Promise((r) => setTimeout(r, 25));
+  }
   if (ticker) clearInterval(ticker);
   if (events) events.close();
   if (tty && typeof stream.write === 'function') stream.write('\r\x1b[2K');
   if (typeof onStatus === 'function') onStatus(null);
+  if (res && res.ok && res.data && typeof res.data === 'object' && reasoning.summary && !res.data.reasoning_summary) {
+    res = { ...res, data: { ...res.data, reasoning_summary: reasoning.summary } };
+  }
   return res;
 }
 
@@ -242,6 +267,13 @@ export function renderTurn(mode, body, width = DEFAULT_WIDTH) {
     const f = body.failure;
     panel.push(paint(mode, 'bad', 'failure: ' + String(f.kind || f.code || 'FAILED') + (f.headline ? ' — ' + f.headline : '')));
   }
+  // THE REASONING SUMMARY the engine streams on its declared summary channel.
+  // Readable above the answer, exactly like the desktop face's THINKING block.
+  const thinking = typeof body.reasoning_summary === 'string' ? body.reasoning_summary.trim() : '';
+  if (thinking) {
+    lines.push(...box(mode, { title: 'THINKING · summary channel', lines: wrap(thinking, inner), width, frame: 'purple', accent: 'pink' }));
+    lines.push('');
+  }
   lines.push(...box(mode, { title, lines: panel, width, frame: tone, accent: tone === 'bad' ? 'bad' : 'pink' }));
   // The footer is the turn's own reading. Nothing is invented for a missing field.
   const foot = [];
@@ -258,6 +290,71 @@ export function renderTurn(mode, body, width = DEFAULT_WIDTH) {
     for (const qt of (body.delivery.queued_turns || [])) lines.push('  ' + paint(mode, 'purple', 'queued → ') + paint(mode, 'ink', String(qt.reply || qt.state || '').slice(0, width - 14)));
   }
   return lines;
+}
+
+// WAIT FOR A MODEL SWAP. The swap route answers at once and the engine reloads
+// in the background; this polls the daemon's own reading until the new tier is
+// loaded and READY (or the wait runs out) and reports progress while it does.
+export async function awaitSwapReady(client, awaiting, { timeoutMs = 10 * 60 * 1000, intervalMs = 1000, onTick = null, now = () => Date.now() } = {}) {
+  const started = now();
+  const tierId = String((awaiting && awaiting.tierId) || '');
+  const label = String((awaiting && awaiting.label) || tierId || 'tier');
+  // Referenced timer: the caller is waiting for this probe loop to finish.
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  let last = { phase: 'reloading', model: '', tierId, label };
+  let probes = 0;
+  while (now() - started <= timeoutMs) {
+    const [en, mo] = await Promise.all([
+      client.get('/api/engine', { timeoutMs: 8000 }),
+      client.get('/api/models', { timeoutMs: 8000 }),
+    ]);
+    const e = en && en.ok && en.data ? en.data : null;
+    const m = mo && mo.ok && mo.data ? mo.data : null;
+    const eng = (e && e.system && e.system.engine) || {};
+    const cfg = (e && e.system && e.system.config) || {};
+    const row = m && Array.isArray(m.tiers) ? m.tiers.find((t) => t.id === tierId) : null;
+    const wantBase = row && row.file ? String(row.file).replace(/^.*[\\/]/, '') : '';
+    const loadedName = String(eng.model || '');
+    const loadedPath = String(cfg.model_path || '');
+    const activeTier = String((m && (m.live_tier || m.active_tier)) || '');
+    const modelMatches = !wantBase || loadedName === wantBase || loadedPath.toLowerCase().endsWith(wantBase.toLowerCase());
+    last = {
+      tierId, label,
+      phase: !e ? 'unreachable' : (e.ready === true ? 'READY' : String(eng.lifecycle || 'reloading')),
+      model: loadedName,
+      loadMs: Number.isFinite(eng.load_ms) ? eng.load_ms : null,
+      elapsedMs: now() - started,
+    };
+    if (typeof onTick === 'function') onTick(last);
+    if (e && e.ready === true && (!tierId || activeTier === tierId) && modelMatches) {
+      return { ready: true, elapsedMs: now() - started, tierId, label, model: loadedName };
+    }
+    probes += 1;
+    if (probes > 2000) break;
+    await sleep(intervalMs);
+  }
+  return { ready: false, reason: 'SWAP_TIMEOUT', elapsedMs: now() - started, tierId, label, last };
+}
+
+// Print the swap wait on the terminal: a single live line while it runs (TTY),
+// then the outcome. Never claims READY before the daemon reported it.
+export async function reportSwap(ctx, awaiting, opts = {}) {
+  const stream = (ctx && ctx.stream) || process.stdout;
+  const mode = (ctx && ctx.mode) || 'none';
+  const tty = !!(stream && stream.isTTY);
+  const label = String((awaiting && awaiting.label) || (awaiting && awaiting.tierId) || 'tier');
+  const res = await awaitSwapReady(ctx.client, awaiting, {
+    ...opts,
+    onTick: (t) => {
+      if (!tty) return;
+      const bits = ['  ◈ swapping → ' + label, (t.elapsedMs / 1000).toFixed(0) + 's', t.phase + (t.model ? ' · ' + t.model : '')];
+      stream.write('\r\x1b[2K' + paint(mode, 'mute', bits.join('  ·  ')));
+    },
+  });
+  if (tty) stream.write('\r\x1b[2K');
+  if (res.ready) write(stream, paint(mode, 'ok', '  ✓ engine READY on ' + label + ' after ' + (res.elapsedMs / 1000).toFixed(1) + 's'));
+  else write(stream, paint(mode, 'bad', '  ✗ the swap did not finish: ' + String(res.reason || 'timeout') + ' after ' + (res.elapsedMs / 1000).toFixed(0) + 's'));
+  return res;
 }
 
 // ---- interactive terminal -------------------------------------------------------
@@ -316,9 +413,12 @@ export async function interactive({ client, mode: startMode, ctx }) {
 
   const setPrompt = () => {
     const e = ctx.engine || {};
+    const cloud = e.cloud && e.cloud.model ? e.cloud : null;
     const [top, bottom] = promptLines(mode, {
       cwd: process.cwd(), user: 'operator', host: 'cipher',
-      tier: e.tier || '', engine: e.status || 'UNKNOWN', width: widthOf(stream),
+      tier: cloud ? (cloud.provider + '/' + cloud.model) : (e.tier || ''),
+      engine: e.status || 'UNKNOWN', width: widthOf(stream),
+      cloud: Boolean(cloud),
     });
     rl.setPrompt('\n' + top + '\n' + bottom);
   };
@@ -331,11 +431,14 @@ export async function interactive({ client, mode: startMode, ctx }) {
     }
     await refreshContext(ctx);
     const e = ctx.engine;
+    const cloud = e.cloud && e.cloud.model ? e.cloud : null;
     const lines = [
       (e.status === 'READY' ? paint(mode, 'ok', '  ● daemon online') : paint(mode, 'bad', '  ● daemon ' + (e.status || 'offline'))),
-      (e.status === 'READY'
-        ? paint(mode, 'mute', '    serving ') + paint(mode, 'pink', e.model || '—') + paint(mode, 'mute', (e.arch ? ' · ' + e.arch : '') + (e.ctx ? ' · ctx ' + e.ctx : '') + (e.lifecycle ? ' · ' + e.lifecycle : ''))
-        : paint(mode, 'mute', '    ' + (e.reason === 'UNREACHABLE' ? 'start it with scripts\\cipher-service.cmd, or check the port.' : String(e.reason || 'no reading')))),
+      (cloud
+        ? paint(mode, 'mute', '    selected ') + paint(mode, 'pink', cloudLabel(cloud)) + paint(mode, 'mute', '  ·  local engine ' + (e.status === 'READY' ? 'serving ' : '') + (e.engineModel || e.model || '—') + (e.arch ? ' · ' + e.arch : '') + (e.ctx ? ' · ctx ' + e.ctx : ''))
+        : (e.status === 'READY'
+          ? paint(mode, 'mute', '    serving ') + paint(mode, 'pink', e.model || '—') + paint(mode, 'mute', (e.arch ? ' · ' + e.arch : '') + (e.ctx ? ' · ctx ' + e.ctx : '') + (e.lifecycle ? ' · ' + e.lifecycle : ''))
+          : paint(mode, 'mute', '    ' + (e.reason === 'UNREACHABLE' ? 'start it with scripts\\cipher-service.cmd, or check the port.' : String(e.reason || 'no reading'))))),
       paint(mode, 'mute', '    ') + paint(mode, 'blue', '/help') + paint(mode, 'mute', ' lists commands  ·  ') + paint(mode, 'blue', 'Tab') + paint(mode, 'mute', ' completes  ·  ') + paint(mode, 'blue', '/exit') + paint(mode, 'mute', ' leaves'),
     ];
     write(stream, lines.join('\n'));
@@ -359,6 +462,10 @@ export async function interactive({ client, mode: startMode, ctx }) {
       if (!parsed.known) { write(stream, paint(mode, 'bad', '  ✗ unknown command /' + parsed.name + ' — type /help')); return; }
       const out = await runCommand(parsed, { client, mode, ctx, width });
       for (const l of out.lines) write(stream, l);
+      if (out.awaiting) await reportSwap(ctx, out.awaiting);
+      // A model switch changes what the prompt line must say: re-read the
+      // daemon instead of leaving the previous model on screen.
+      if (name === 'model' || name === 'thinking' || name === 'cloud') await refreshContext(ctx);
       return;
     }
     // A plain message goes to the running model.
@@ -432,7 +539,11 @@ async function main(argv = process.argv.slice(2)) {
   if (args.check) {
     await refreshContext(ctx);
     const e = ctx.engine;
-    write(process.stdout, paint(mode, 'blue', 'daemon ') + paint(mode, e.status === 'READY' ? 'ok' : 'warn', e.status || 'UNKNOWN') + paint(mode, 'mute', '  ·  ') + (e.model ? paint(mode, 'pink', e.model) : paint(mode, 'bad', 'no model')) + paint(mode, 'mute', (e.arch ? ' · ' + e.arch : '') + (e.ctx ? ' · ctx ' + e.ctx : '')));
+    const cloud = e.cloud && e.cloud.model ? e.cloud : null;
+    const modelText = cloud
+      ? paint(mode, 'pink', cloudLabel(cloud)) + paint(mode, 'mute', ' (selected)  ·  local engine ' + (e.engineModel || e.model || 'no model'))
+      : (e.model ? paint(mode, 'pink', e.model) : paint(mode, 'bad', 'no model'));
+    write(process.stdout, paint(mode, 'blue', 'daemon ') + paint(mode, e.status === 'READY' ? 'ok' : 'warn', e.status || 'UNKNOWN') + paint(mode, 'mute', '  ·  ') + modelText + paint(mode, 'mute', (e.arch ? ' · ' + e.arch : '') + (e.ctx ? ' · ctx ' + e.ctx : '')));
     return e.ready ? 0 : 1;
   }
 
@@ -445,6 +556,10 @@ async function main(argv = process.argv.slice(2)) {
       if (parsed.type === 'command' && !parsed.known) { write(process.stderr, 'unknown command /' + parsed.name); return 2; }
       const out = await runCommand(parsed, { client, mode, ctx, width });
       for (const l of out.lines) write(process.stdout, l);
+      if (out.awaiting) {
+        const res = await reportSwap(ctx, out.awaiting);
+        if (!res.ready) return 1;
+      }
       return 0;
     }
     const res = await sendTurn(ctx, text, { onStatus: null });
@@ -469,6 +584,10 @@ async function main(argv = process.argv.slice(2)) {
     if (parsed.type === 'command') {
       const out = await runCommand(parsed, { client, mode, ctx, width });
       for (const l of out.lines) write(process.stdout, l);
+      if (out.awaiting) {
+        const res = await reportSwap(ctx, out.awaiting);
+        if (!res.ready) return 1;
+      }
       return 0;
     }
     const res = await sendTurn(ctx, text, { onStatus: null });
