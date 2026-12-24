@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import os from 'node:os';
 import path from 'node:path';
 
 // PHASE 3B/3C CONTRACT - the harness service seam, the cipher-cloud route and
@@ -22,7 +23,7 @@ import path from 'node:path';
 // ISOLATED STATE. The broker and the service write receipts and task records.
 // The scratch home keeps the production CipherHome untouched.
 const STAMP = new Date().toISOString().replace(/[:.]/g, '-');
-process.env.CIPHER_HOME = path.join('L:/CipherScratch', 'cloud-parity-' + STAMP);
+process.env.CIPHER_HOME = path.join(os.tmpdir(), 'cloud-parity-' + STAMP);
 process.env.CIPHER_ACTOR_WORKER = process.env.CIPHER_ACTOR_WORKER || 'minimax';
 // The local fixture lane is the LOCAL counterpart in this gate. This is the
 // documented switch for that lane, not a bypass of a product gate.

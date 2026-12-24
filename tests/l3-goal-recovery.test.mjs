@@ -30,6 +30,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { liveSkipReason } from './isolation.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GOALS_URL = pathToFileURL(path.join(ROOT, 'src', 'goals.mjs')).href;
@@ -140,7 +141,7 @@ test('L3 S8: a dead engine is waited for with backoff, then the goal exhausts ho
   }
 });
 
-test('L3 S8: under the live resident a deterministically failing goal exhausts at the step budget, hook fired at every boundary', (t) => {
+test('L3 S8: under the live resident a deterministically failing goal exhausts at the step budget, hook fired at every boundary', { skip: liveSkipReason() }, (t) => {
   const script = `
     import fs from 'node:fs';
     import { pathToFileURL } from 'node:url';

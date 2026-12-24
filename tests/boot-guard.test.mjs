@@ -45,19 +45,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /* ------------------------------------------------------------------ pure */
 
 test('classifyProbeBody: the same home is an attach, a different home is not', () => {
-  assert.deepEqual(classifyProbeBody({ home: 'E:\\CipherHome' }, 'E:\\CipherHome'), {
+  assert.deepEqual(classifyProbeBody({ home: 'D:\\fixture\\home' }, 'D:\\fixture\\home'), {
     kind: 'same-home',
-    home: 'E:\\CipherHome',
+    home: 'D:\\fixture\\home',
   });
   // Windows paths compare case-insensitively.
-  assert.equal(classifyProbeBody({ home: 'e:\\cipherhome' }, 'E:\\CipherHome').kind, 'same-home');
-  assert.deepEqual(classifyProbeBody({ home: 'E:\\Other' }, 'E:\\CipherHome'), {
+  assert.equal(classifyProbeBody({ home: 'd:\\fixture\\home' }, 'D:\\fixture\\home').kind, 'same-home');
+  assert.deepEqual(classifyProbeBody({ home: 'E:\\Other' }, 'D:\\fixture\\home'), {
     kind: 'other',
     home: 'E:\\Other',
   });
   // An answer with no home is not Cipher answering at all.
-  assert.deepEqual(classifyProbeBody({}, 'E:\\CipherHome'), { kind: 'other', home: null });
-  assert.deepEqual(classifyProbeBody({ home: '' }, 'E:\\CipherHome'), { kind: 'other', home: null });
+  assert.deepEqual(classifyProbeBody({}, 'D:\\fixture\\home'), { kind: 'other', home: null });
+  assert.deepEqual(classifyProbeBody({ home: '' }, 'D:\\fixture\\home'), { kind: 'other', home: null });
 });
 
 test('probeBackend: a refused connection means nothing is listening', async () => {
@@ -95,10 +95,10 @@ test('probeBackend: a healthy incumbent for this home is identified', async () =
   const probe = await probeBackend({
     host: '127.0.0.1',
     port: 8741,
-    home: 'E:\\CipherHome',
+    home: 'D:\\fixture\\home',
     fetchImpl: async () => ({
       ok: true,
-      json: async () => ({ home: 'E:\\CipherHome' }),
+      json: async () => ({ home: 'D:\\fixture\\home' }),
     }),
   });
   assert.equal(probe.kind, 'same-home');
@@ -108,7 +108,7 @@ test('probeBackend: something that is not Cipher on the port is other, not absen
   const notCipher = await probeBackend({
     host: '127.0.0.1',
     port: 8741,
-    home: 'E:\\CipherHome',
+    home: 'D:\\fixture\\home',
     fetchImpl: async () => ({ ok: true, json: async () => { throw new Error('not json'); } }),
   });
   assert.equal(notCipher.kind, 'other');
@@ -117,16 +117,16 @@ test('probeBackend: something that is not Cipher on the port is other, not absen
   const notOk = await probeBackend({
     host: '127.0.0.1',
     port: 8741,
-    home: 'E:\\CipherHome',
+    home: 'D:\\fixture\\home',
     fetchImpl: async () => ({ ok: false, json: async () => ({}) }),
   });
   assert.equal(notOk.kind, 'other');
 });
 
 test('decideBoot: same-home attaches, none retries, other refuses', () => {
-  const base = { host: '127.0.0.1', port: 8741, home: 'E:\\CipherHome' };
+  const base = { host: '127.0.0.1', port: 8741, home: 'D:\\fixture\\home' };
 
-  const attach = decideBoot({ ...base, probe: { kind: 'same-home', home: 'E:\\CipherHome' } });
+  const attach = decideBoot({ ...base, probe: { kind: 'same-home', home: 'D:\\fixture\\home' } });
   assert.equal(attach.action, 'attach');
   assert.match(attach.message, /already serves this home/);
 

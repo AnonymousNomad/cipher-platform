@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { providerHealth, providerName } from '../src/engine/provider.mjs';
 import { readToken } from '../src/engine/covert-client.mjs';
 import { CERTIFIED_BUILD_ID } from '../src/engine/certified-identity.mjs';
+import { liveSkipReason } from './isolation.mjs';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ENGINE_URL = 'http://127.0.0.1:8788/v1/system';
@@ -65,7 +66,7 @@ async function withTransportRetry(fn, { attempts = 5, baseDelayMs = 400 } = {}) 
   throw new Error(`live engine unreachable after ${attempts} attempts: ${last?.message}`);
 }
 
-test('CIPHER-03: Cipher reports exactly what the live engine reports', async () => {
+test('CIPHER-03: Cipher reports exactly what the live engine reports', { skip: liveSkipReason() }, async () => {
   const token = readToken();
   assert.ok(token, 'the engine bearer token must be readable');
   await withTransportRetry(async () => {
@@ -84,7 +85,7 @@ test('CIPHER-03: Cipher reports exactly what the live engine reports', async () 
   });
 });
 
-test('CIPHER-03: the live engine is the in-process Covert Engine, not a retired server', async () => {
+test('CIPHER-03: the live engine is the in-process Covert Engine, not a retired server', { skip: liveSkipReason() }, async () => {
   const token = readToken();
   await withTransportRetry(async () => {
     const sys = await fetchSystem(token);

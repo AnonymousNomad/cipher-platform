@@ -16,6 +16,7 @@ const { ExecutionTrace } = await import('../src/execution-trace.mjs');
 const { createHarnessService } = await import('../src/harness/service.mjs');
 const { resetAffordanceSession } = await import('../src/harness/conversation-affordances.mjs');
 const router = await import('../src/router.mjs');
+import { liveSkipReason } from './isolation.mjs';
 
 const PROJECTION = { generated_at: '2026-12-12T00:00:00.000Z', sections: {}, text: 'PROJECTION' };
 
@@ -219,7 +220,7 @@ test('the actual named-capability router path attaches fixture reviews without s
   assert.ok(out.delegation.reviews.every((review) => review.delegation.honesty.network_egress === 'NONE'));
 });
 
-test('a plain conversation turn routed through the router consults no delegation reviewer', async () => {
+test('a plain conversation turn routed through the router consults no delegation reviewer', { skip: liveSkipReason() }, async () => {
   home('router-conversation');
   process.env.CIPHER_DELEGATION_MODE = 'ASK';
   let calls = 0;

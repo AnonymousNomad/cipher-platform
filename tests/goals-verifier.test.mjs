@@ -10,7 +10,7 @@
 // attempt is told what actually happened), and that a command the goal did
 // not allow is never run.
 
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,9 +23,12 @@ process.env.CIPHER_HOME = home;
 // workstation's storage-admission gate refuses a heavy run on a volume that
 // cannot afford it. On this machine C: is nearly full, so a workspace there
 // is refused - which is the gate working, not a bug. E: is the healthy
-// volume, so the probe lives there.
-const WORKSPACE_ROOT = 'E:\\CipherHome\\state';
-fs.mkdirSync(WORKSPACE_ROOT, { recursive: true });
+// volume, so the probe lives under its sanctioned scratch root, never the
+// live Cipher home.
+const SCRATCH_ROOT = 'E:\\CipherScratch';
+fs.mkdirSync(SCRATCH_ROOT, { recursive: true });
+const WORKSPACE_ROOT = fs.mkdtempSync(path.join(SCRATCH_ROOT, 'cipher-goals-verifier-'));
+after(() => fs.rmSync(WORKSPACE_ROOT, { recursive: true, force: true }));
 
 const goals = await import('../src/goals.mjs');
 

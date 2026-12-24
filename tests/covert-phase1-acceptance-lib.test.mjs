@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { PassThrough } from 'node:stream';
@@ -28,7 +29,7 @@ test('UI ledger accepts only the WebSocket counterpart of the facade origin', ()
 });
 
 test('repoSnapshot reads the index of a linked Git worktree', async t => {
-  const scratch = fs.mkdtempSync('L:/CipherScratch/covert-phase1-snapshot-test-');
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'covert-phase1-snapshot-test-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const main = path.join(scratch, 'main');
   const linked = path.join(scratch, 'linked');
@@ -56,7 +57,7 @@ test('repoSnapshot reads the index of a linked Git worktree', async t => {
 
 test('browserBundleIdentity binds the typed HTML entry to its exact module bytes', async t => {
   assert.equal(typeof acceptanceLib.browserBundleIdentity, 'function');
-  const scratch = fs.mkdtempSync('L:/CipherScratch/covert-phase1-bundle-test-');
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'covert-phase1-bundle-test-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const dist = path.join(scratch, 'browser', 'dist');
   fs.mkdirSync(path.join(dist, 'assets'), { recursive: true });
@@ -73,7 +74,7 @@ test('browserBundleIdentity binds the typed HTML entry to its exact module bytes
 });
 
 test('repoSnapshot records a tracked file deleted in the working tree instead of throwing', async t => {
-  const scratch = fs.mkdtempSync('L:/CipherScratch/covert-phase1-deleted-test-');
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'covert-phase1-deleted-test-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const root = path.join(scratch, 'repo');
   fs.mkdirSync(root, { recursive: true });
@@ -132,7 +133,7 @@ test('waitFor clears the deadline timer of every attempt', async () => {
 });
 
 test('attachChildLog ends the log stream so the acceptance process can exit', async t => {
-  const scratch = fs.mkdtempSync('L:/CipherScratch/covert-phase1-log-test-');
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'covert-phase1-log-test-'));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const file = path.join(scratch, 'covert-launch.log');
   const child = { stdout: new PassThrough(), stderr: new PassThrough() };
