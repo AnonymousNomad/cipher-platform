@@ -81,7 +81,7 @@
       <ol class="steps-row" id="cc-steps"><li class="empty">no plan read</li></ol>
     </section>
     <section class="card transcript" id="chat" aria-label="terminal transcript">
-      <h2><span>THINKING AND EXECUTION</span><code>/api/thinking - /api/events - /api/chat/history</code></h2>
+      <h2><span>THINKING AND EXECUTION</span><code>/api/thinking - /api/events - /api/chat/history - /api/session/affordances</code></h2>
       <div class="rail" aria-label="turn state">
         <span class="lx" id="st-idle">IDLE</span><span class="lx" id="st-work">WORKING</span><span class="lx" id="st-think">THINKING</span><span class="lx" id="st-done">DONE</span><span class="lx" id="st-error">ERROR</span>
         <span class="presence" id="presence-tag"><span id="presence-word"></span></span>
@@ -119,6 +119,11 @@
           <ul class="cc-model-list" id="cc-model-cloud"><li class="cc-model-empty">cloud catalogue not read</li></ul>
           <p class="note" id="cc-model-cloud-note"></p>
         </div>
+        <button type="button" class="btn" id="chat-compact" title="Compact the conversation on demand">COMPACT</button>
+        <span class="modes" role="group" aria-label="delivery while a turn is live">
+          <button type="button" class="mode" id="chat-steer" disabled title="No turn is live">STEER</button>
+          <button type="button" class="mode" id="chat-queue" disabled title="No turn is live">QUEUE</button>
+        </span>
         <button type="button" class="btn" id="chat-stop" disabled title="No turn is live">STOP</button>
         <button type="submit" class="btn send" id="chat-send">SEND</button>
       </form>

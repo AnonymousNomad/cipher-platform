@@ -504,6 +504,23 @@ function appendReasoningCard(log, reasoning) {
   return card;
 }
 
+// STEER AND QUEUE ARE BUSY-TURN CONTROLS. Enabled only while a turn is live,
+// disabled with the reason otherwise, like STOP: a control that cannot act
+// never looks live.
+function paintDelivery(live) {
+  const isLive = Boolean(live);
+  const steer = $('chat-steer');
+  if (steer) {
+    steer.disabled = !isLive;
+    steer.title = isLive ? 'Steer the live turn with this message' : 'No turn is live - SEND starts a new turn';
+  }
+  const queue = $('chat-queue');
+  if (queue) {
+    queue.disabled = !isLive;
+    queue.title = isLive ? 'Queue this message for after the live turn' : 'No turn is live - SEND starts a new turn';
+  }
+}
+
 // STOP IS ENABLED ONLY WHILE A TURN IS LIVE. The button has a real handler
 // (POST /api/chat/cancel) and never pretends a control exists that does nothing.
 function paintStop() {
@@ -512,6 +529,7 @@ function paintStop() {
   const live = Boolean(state.turn.live === true || state.sending === true);
   btn.disabled = !live;
   btn.title = live ? 'Cancel the live turn' : 'No turn is live';
+  paintDelivery(live);
 }
 
 async function cancelTurn() {
@@ -530,6 +548,153 @@ async function cancelTurn() {
     const log = $('chat-log');
     if (log) appendNote(log, 'The turn could not be cancelled: ' + String(error && error.message ? error.message : error) + '.');
   }
+}
+
+// A MESSAGE SENT WHILE A TURN IS LIVE MUST SAY WHICH IT IS. The daemon refuses
+// to guess (409 DELIVERY_MODE_REQUIRED_WHILE_A_TURN_IS_LIVE); the face offers
+// STEER (the running turn reads it before its next model call) and QUEUE (it
+// runs after the turn closes). A refusal is a refusal: the operator's text
+// stays in the composer and no operator line is painted as if it were sent.
+async function deliver(message, delivery) {
+  const input = $('chat-input');
+  const log = $('chat-log');
+  const headers = { 'content-type': 'application/json' };
+  if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
+  try {
+    const res = await fetch('/api/chat', { method: 'POST', headers, body: JSON.stringify({ message, delivery, mode: state.mode }) });
+    const text = await res.text();
+    let body = null;
+    try { body = JSON.parse(text); } catch { body = null; }
+    if (res.ok && body && body.ok !== false && (body.delivery === 'steer' || body.delivery === 'queued')) {
+      if (log) {
+        clearPlaceholder(log);
+        const op = el('div', 'tl op');
+        op.appendChild(el('div', 'who', '\u250C\u2500[operator@cipher]\u2500[~]'));
+        op.appendChild(el('div', 'say', '\u2514\u2500\u2500\u257C $ ' + message));
+        log.appendChild(op);
+        const detail = body.detail ? String(body.detail) : (body.delivery === 'steer' ? 'The message steers the running turn.' : 'The message is queued and will be delivered when the running turn closes.');
+        log.appendChild(el('div', 'turnfoot', '  delivery ' + body.delivery + ' accepted  ·  ' + detail));
+        scrollLogToEnd();
+      }
+      if (input) input.value = '';
+      return true;
+    }
+    // No turn was live after all: the daemon ran the message as an ordinary turn.
+    if (res.ok && body && (body.reply !== undefined || body.mark || body.state)) {
+      if (log) appendTurn(log, { ...body, reply: body.reply || '' });
+      if (input) input.value = '';
+      setState(body.failure ? 'error' : 'done');
+      await refreshAffordances();
+      return true;
+    }
+    const why = body && body.error
+      ? (body.detail ? String(body.error) + ' — ' + String(body.detail) : String(body.error))
+      : (body && body.detail ? String(body.detail) : 'HTTP ' + res.status);
+    if (log) appendNote(log, 'The message was refused: ' + why + '. The message was not sent.');
+    return false;
+  } catch (error) {
+    if (log) appendNote(log, 'The message could not be sent: ' + String(error && error.message ? error.message : error) + '.');
+    return false;
+  }
+}
+
+function steerOrQueue(delivery) {
+  const input = $('chat-input');
+  if (!input) return Promise.resolve(false);
+  const message = String(input.value || '').trim();
+  if (!message) return Promise.resolve(false);
+  return deliver(message, delivery);
+}
+
+// MANUAL COMPACT. The daemon refuses it while a turn is live and reports a
+// refusal; when it succeeds the face shows what was archived and the
+// checkpoint. Nothing is shown as compacted unless the receipt says so.
+async function compactSession() {
+  const log = $('chat-log');
+  const headers = { 'content-type': 'application/json' };
+  if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
+  try {
+    const res = await fetch('/api/session/compact', { method: 'POST', headers, body: JSON.stringify({ requestedBy: 'operator' }) });
+    const text = await res.text();
+    let body = null;
+    try { body = JSON.parse(text); } catch { body = null; }
+    const result = body && body.result && typeof body.result === 'object' ? body.result : null;
+    const ok = res.ok && body && body.ok !== false && result && result.ok !== false;
+    if (ok && result) {
+      const archivedItems = Array.isArray(result.archived)
+        ? result.archived.length
+        : (Number.isFinite(Number(result.archived)) ? Number(result.archived) : 0);
+      const convoCountRaw = result.conversation_archived_count != null
+        ? result.conversation_archived_count
+        : (Array.isArray(result.conversation_archived) ? result.conversation_archived.length : null);
+      const convoCount = Number.isFinite(Number(convoCountRaw)) ? Number(convoCountRaw) : 0;
+      const convoBytes = Number.isFinite(Number(result.conversation_archived_bytes)) ? Number(result.conversation_archived_bytes) : 0;
+      const checkpoint = result.checkpoint && result.checkpoint.id ? String(result.checkpoint.id) : '—';
+      let line = 'compacted · archived ' + archivedItems + ' items · checkpoint ' + checkpoint;
+      if (convoCount > 0) line += '  ·  conversation archived: ' + convoCount + ' archive(s), ' + convoBytes + ' bytes';
+      if (log) { appendNote(log, line + '.'); scrollLogToEnd(); }
+      return true;
+    }
+    const parts = [];
+    if (result && result.reason) parts.push(String(result.reason));
+    if (result && result.error) parts.push(String(result.error));
+    if (body && body.error) parts.push(String(body.error));
+    if (body && body.detail) parts.push(String(body.detail));
+    const why = parts.length ? parts.join(' — ') : (res.ok ? 'the route returned no receipt' : 'HTTP ' + res.status);
+    if (log) { appendNote(log, 'compact refused: ' + why + '.'); scrollLogToEnd(); }
+    return false;
+  } catch (error) {
+    if (log) { appendNote(log, 'compact refused: ' + String(error && error.message ? error.message : error) + '.'); scrollLogToEnd(); }
+    return false;
+  }
+}
+
+// THE AFFORDANCE RECEIPTS. After a turn closes the daemon's session affordances
+// report what happened to anything sent during it: a queued message delivered
+// after the turn, or a steer the turn never read (STEER_NOT_SEEN). The face
+// reads the route after the turn and prints only the closed turn's receipts,
+// once each.
+const affordanceSeen = { key: '' };
+
+function receiptLines(receipts) {
+  const list = Array.isArray(receipts) ? receipts : [];
+  let closedIdx = -1;
+  for (let i = list.length - 1; i >= 0; i -= 1) {
+    if (list[i] && String(list[i].kind) === 'TURN_CLOSED') { closedIdx = i; break; }
+  }
+  if (closedIdx < 0) return { lines: [], key: '' };
+  const closed = list[closedIdx] && typeof list[closedIdx] === 'object' ? list[closedIdx] : {};
+  const notSeen = [];
+  for (let i = closedIdx - 1; i >= 0; i -= 1) {
+    const r = list[i];
+    if (!r) continue;
+    if (String(r.kind) === 'STEER_NOT_SEEN') notSeen.unshift(r);
+    else if (String(r.kind) === 'TURN_CLOSED') break;
+  }
+  const lines = [];
+  for (const r of notSeen) {
+    const what = r.text ? ('"' + String(r.text) + '"') : String(r.id || '');
+    lines.push('steer NOT_SEEN  ·  ' + what + ' — the turn closed before the model read it');
+  }
+  const queuedDelivered = Number(closed.queued_delivered) || 0;
+  if (queuedDelivered > 0) {
+    lines.push('queued  ·  ' + queuedDelivered + ' message' + (queuedDelivered === 1 ? '' : 's') + ' delivered after the turn');
+  }
+  return { lines, key: JSON.stringify([closed, notSeen]) };
+}
+
+async function refreshAffordances() {
+  const answer = await readJson('/api/session/affordances');
+  if (!answer.ok || !answer.body || typeof answer.body !== 'object') return false;
+  const stateBody = answer.body.result && typeof answer.body.result === 'object' ? answer.body.result : answer.body;
+  const { lines, key } = receiptLines(stateBody.receipts);
+  if (!lines.length || !key || key === affordanceSeen.key) return false;
+  const log = $('chat-log');
+  if (!log) return false;
+  affordanceSeen.key = key;
+  for (const line of lines) log.appendChild(el('div', 'turnfoot', '  ' + line));
+  scrollLogToEnd();
+  return true;
 }
 
 function applyTurn(turn) {
@@ -673,6 +838,7 @@ function openLane() {
         // waiting up to 5 s for the poll, so the token rate and FIRST TOKEN
         // show the finished turn immediately.
         if (frame.state === 'closed' && typeof seam.refreshEngine === 'function') seam.refreshEngine();
+        if (frame.state === 'closed') refreshAffordances();
       }
       if (frame.type === 'model.delta' && typeof frame.text === 'string') {
         if (typeof seam.onDelta === 'function') seam.onDelta(frame);
@@ -705,9 +871,19 @@ function openLane() {
 
 async function send() {
   const input = $('chat-input');
-  if (!input || state.sending) return;
+  if (!input) return;
   const message = String(input.value || '').trim();
   if (!message) return;
+  // WHILE A TURN IS LIVE A PLAIN SEND STEERS IT, exactly as the terminal's
+  // plain text does; STEER and QUEUE choose explicitly. A cloud mission is a
+  // different route and is not steered through /api/chat.
+  const live = state.turn.live === true || state.sending === true;
+  const liveCloudPick = seam.cloudPick;
+  if (live && !(liveCloudPick && liveCloudPick.provider && liveCloudPick.model)) {
+    await deliver(message, 'steer');
+    return;
+  }
+  if (state.sending) return;
   resetReasoning();
   state.sending = true;
   paintStop();
@@ -773,6 +949,8 @@ async function send() {
       if (log) appendTurn(log, { ...body, reply: body.reply || streamed || '' });
       input.value = '';
       setState(body.failure ? 'error' : 'done');
+      // The turn is closed: read what happened to anything sent during it.
+      await refreshAffordances();
       // The reasoning record is read from /api/chat/history first, with the
       // POST body and the event lane as fallbacks (see settleTurnReasoning).
       await settleTurnReasoning(body, message);
@@ -794,9 +972,15 @@ async function send() {
 
 function bind() {
   const form = $('chat-form');
-  if (form) form.addEventListener('submit', (event) => { if (event && event.preventDefault) event.preventDefault(); send(); });
+  if (form) form.addEventListener('submit', (event) => { if (event && event.preventDefault) event.preventDefault(); return send(); });
   const stopBtn = $('chat-stop');
-  if (stopBtn) stopBtn.addEventListener('click', (event) => { if (event && event.preventDefault) event.preventDefault(); cancelTurn(); });
+  if (stopBtn) stopBtn.addEventListener('click', (event) => { if (event && event.preventDefault) event.preventDefault(); return cancelTurn(); });
+  const steerBtn = $('chat-steer');
+  if (steerBtn) steerBtn.addEventListener('click', (event) => { if (event && event.preventDefault) event.preventDefault(); return steerOrQueue('steer'); });
+  const queueBtn = $('chat-queue');
+  if (queueBtn) queueBtn.addEventListener('click', (event) => { if (event && event.preventDefault) event.preventDefault(); return steerOrQueue('queued'); });
+  const compactBtn = $('chat-compact');
+  if (compactBtn) compactBtn.addEventListener('click', (event) => { if (event && event.preventDefault) event.preventDefault(); return compactSession(); });
   const thinkingBtn = $('thinking-toggle');
   if (thinkingBtn) thinkingBtn.addEventListener('click', () => { toggleThinking(); });
   for (const mode of ['talk', 'plan', 'build']) {
@@ -826,5 +1010,8 @@ seam.applyTurn = applyTurn;
 seam.setState = setState;
 seam.send = send;
 seam.cancelTurn = cancelTurn;
+seam.deliver = deliver;
+seam.compactSession = compactSession;
+seam.refreshAffordances = refreshAffordances;
 seam.paintStop = paintStop;
 boot();
