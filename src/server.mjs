@@ -18,7 +18,7 @@ import * as goals from './goals.mjs';
 import * as modelSwap from './models/swap.mjs';
 import { seatProjection } from './models/seats.mjs';
 import * as godot from './workstation/caps/godot.mjs';
-import { pluginManager } from './plugins/manager.mjs';
+import { pluginManager, PLUGIN_CAPABILITY_POLICY } from './plugins/manager.mjs';
 import * as journal from './journal.mjs';
 import * as tasks from './tasks.mjs';
 import {
@@ -856,7 +856,7 @@ async function api(req, res, url, dependencies = {}) {
   if (p === '/api/plugins' && req.method === 'GET') {
     const mgr = pluginManager();
     await mgr.load();
-    return sendJson(res, 200, { plugins: mgr.list(), presets: mgr.presets() });
+    return sendJson(res, 200, { plugins: mgr.list(), presets: mgr.presets(), policy: PLUGIN_CAPABILITY_POLICY });
   }
   if (p === '/api/plugins/install' && req.method === 'POST') {
     const body = await opBody(req);

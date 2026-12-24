@@ -605,9 +605,11 @@ const handlers = {
     const r = await client.get('/api/plugins');
     if (!r.ok) return { lines: [errLine(mode, 'plugins could not be read: ' + refusalText(r))] };
     const list = (r.data && Array.isArray(r.data.plugins)) ? r.data.plugins : [];
-    if (!list.length) return { lines: [noteLine(mode, 'no plugins are installed.')] };
+    const policy = (r.data && typeof r.data.policy === 'string') ? r.data.policy : null;
+    const policyLine = policy ? [noteLine(mode, policy)] : [];
+    if (!list.length) return { lines: [noteLine(mode, 'no plugins are installed.'), ...policyLine] };
     const rows = list.map((p) => [String(p.id || ''), String(p.status || (p.enabled ? 'enabled' : 'off')), p.trusted ? 'trusted' : 'untrusted', String(p.capabilities || '')]);
-    return { lines: [...box(mode, { title: 'PLUGINS', lines: table(mode, { headers: ['id', 'status', 'trust', 'capabilities'], rows }), width, frame: 'blue', accent: 'purple' })] };
+    return { lines: [...box(mode, { title: 'PLUGINS', lines: table(mode, { headers: ['id', 'status', 'trust', 'capabilities'], rows }), width, frame: 'blue', accent: 'purple' }), ...policyLine] };
   },
 
   async mode({ args, client, mode, ctx }) {

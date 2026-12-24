@@ -456,12 +456,12 @@ const REGISTRY = {
   // operator, one at a time. It cannot carry a standing grant, so the model
   // can never grant a plugin permission.
   plugin_list: {
-    fn: () => plugins.pluginManager().list().then((list) => ({ ok: true, result: { plugins: list } })),
+    fn: () => plugins.pluginManager().list().then((list) => ({ ok: true, result: { plugins: list, policy: plugins.PLUGIN_CAPABILITY_POLICY } })),
     desc: 'List the installed plugins and whether each is trusted',
     class: 0,
   },
   plugin_presets: {
-    fn: () => plugins.pluginManager().presets().then((presets) => ({ ok: true, result: { presets } })),
+    fn: () => plugins.pluginManager().presets().then((presets) => ({ ok: true, result: { presets, policy: plugins.PLUGIN_CAPABILITY_POLICY } })),
     desc: 'List the plugin presets available to install',
     class: 0,
   },
