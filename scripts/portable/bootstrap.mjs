@@ -21,6 +21,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -204,6 +205,40 @@ function health(port) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+function resolvedHome(home) {
+  if (home) return path.resolve(home);
+  if (process.env.CIPHER_HOME) return path.resolve(process.env.CIPHER_HOME);
+  if (fs.existsSync('E:\\\\')) return 'E:\\\\CipherHome';
+  return path.join(process.env.LOCALAPPDATA || os.homedir(), 'Cipher');
+}
+
+async function waitForEngine({ port, homeDir, deadlineMs = 240000 }) {
+  const tokenFile = path.join(homeDir, 'state', 'http-auth', 'operator.token');
+  const deadline = Date.now() + deadlineMs;
+  while (Date.now() < deadline && !fs.existsSync(tokenFile)) await sleep(2000);
+  if (!fs.existsSync(tokenFile)) return { ready: false, reason: 'NO_OPERATOR_TOKEN' };
+  let cookie = null;
+  while (Date.now() < deadline) {
+    if (!cookie) {
+      try {
+        const token = fs.readFileSync(tokenFile, 'utf8').trim();
+        const s = await fetch('http://127.0.0.1:' + port + '/api/session/start', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}' });
+        cookie = (s.headers.getSetCookie?.() || []).map((c) => c.split(';')[0]).join('; ');
+        await s.json().catch(() => null);
+      } catch { cookie = null; }
+    }
+    if (cookie) {
+      try {
+        const r = await fetch('http://127.0.0.1:' + port + '/api/engine', { headers: { Cookie: cookie } });
+        const j = await r.json();
+        if (j && (j.ready === true || j.certified === true)) return { ready: true, certified: j.certified === true, model: j.system?.engine?.model ?? null };
+      } catch { /* keep waiting */ }
+    }
+    await sleep(3000);
+  }
+  return { ready: false, reason: 'ENGINE_NOT_READY_WITHIN_' + Math.round(deadlineMs / 1000) + 'S' };
+}
+
 function parseArgs(argv) {
   const a = { modelDir: null, home: null, port: null, noStart: false };
   for (let i = 0; i < argv.length; i++) {
@@ -314,7 +349,11 @@ export async function runBootstrap({ modelDir = null, home = null, port = null, 
       throw named('PORTABLE_DAEMON_NOT_READY', 'no /health after 300 s; read the launcher log in the Cipher home state directory (cipher-service.log / cipher-service.err.log)');
     }
   }
-  return { state, started: true, api, model_path: model.path, engine_exe: engine.exe };
+  // "Up" means the model can answer, not just that the daemon holds the port.
+  const engineReady = await waitForEngine({ port: chosenPort, homeDir: resolvedHome(home) });
+  if (engineReady.ready) log('engine READY' + (engineReady.model ? ': ' + engineReady.model : ''));
+  else log('WARNING: the engine is still loading (' + engineReady.reason + '); the face engine panel shows its state');
+  return { state, started: true, api, model_path: model.path, engine_exe: engine.exe, engine_ready: engineReady };
 }
 
 function isMain() {
@@ -330,7 +369,8 @@ if (isMain()) {
     console.log('[portable] Cipher is up: ' + r.api + '/');
     console.log('[portable] model: ' + r.model_path);
     console.log('[portable] engine: ' + r.engine_exe);
-    console.log('[portable] The first reply takes 20-90 s while the engine loads the model.');
+    if (r.engine_ready && r.engine_ready.ready) console.log('[portable] engine: READY' + (r.engine_ready.model ? ' (' + r.engine_ready.model + ')' : ''));
+    else console.log('[portable] WARNING: the engine is still loading (' + (r.engine_ready ? r.engine_ready.reason : 'unknown') + '). Open the face; its engine panel shows the state.');
     console.log('[portable] Terminal client: node src/tui/main.mjs');
     console.log('[portable] Next time: run bootstrap.cmd again (it is idempotent).');
   } catch (err) {
