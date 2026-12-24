@@ -26,6 +26,11 @@ import { compactStage1, COMPACTION_SCHEMA } from './compaction.mjs';
 
 export const AFFORDANCE_SCHEMA = 'cipher-harness-affordance/1';
 
+// A FORK IS A SNAPSHOT (owner decision 2026-12-23, WS-2 item 10). There is no
+// select, send-to or resume path for a fork yet, so every surface that reports
+// it says snapshot and the unit refuses to continue it.
+export const FORK_SNAPSHOT_LABEL = 'snapshot (not continuable)';
+
 export const DELIVERY = Object.freeze({
   IMMEDIATE: 'immediate',
   STEER: 'steer',
@@ -58,6 +63,7 @@ export function createSession({ id, items = [], checkpoint = null } = {}) {
 }
 
 export function startTurn(session) {
+  if (session.snapshot === true) return { ok: false, reason: 'SNAPSHOT_NOT_CONTINUABLE' };
   if (session.live) return { ok: false, reason: 'TURN_ALREADY_LIVE' };
   session.live = true;
   return { ok: true, reason: null };
@@ -87,6 +93,11 @@ export function closeTurn(session, { outcome = 'ok' } = {}) {
  */
 export function sendMessage(session, { text, mode = null, id = null } = {}) {
   if (typeof text !== 'string' || !text) throw new Error('MESSAGE_TEXT_REQUIRED');
+  // A SNAPSHOT CANNOT BE CONTINUED. A fork that looks like a live session but
+  // has no continuation path is the exact pretence WS-2 item 10 removes.
+  if (session.snapshot === true) {
+    return { ok: false, reason: 'SNAPSHOT_NOT_CONTINUABLE', detail: 'A fork is a snapshot of the conversation; it cannot be continued.' };
+  }
   const messageId = id || `msg-${session.items.length + session.queue.length + 1}`;
 
   if (!session.live) {
@@ -166,8 +177,17 @@ export function forkSession(session, { at = null, id = null } = {}) {
     items: session.items.slice(0, Math.max(0, cut)),
     checkpoint: session.checkpoint,
   });
+  // THE CHILD IS A SNAPSHOT, NOT A RESUMABLE SESSION.
+  child.snapshot = true;
+  child.continuable = false;
+  child.label = FORK_SNAPSHOT_LABEL;
+  child.kind = 'fork_snapshot';
   return {
     child,
+    kind: 'fork_snapshot',
+    snapshot: true,
+    continuable: false,
+    label: FORK_SNAPSHOT_LABEL,
     parent_digest_before: before,
     parent_digest_after: transcriptDigest(session.items),
     parent_unchanged: before === transcriptDigest(session.items),

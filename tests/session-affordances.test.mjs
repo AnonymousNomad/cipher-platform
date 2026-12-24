@@ -134,9 +134,19 @@ test('a fork starts from the parent and leaves the parent byte-identical', () =>
   assert.equal(r.child.items.length, 2, 'the child has the prefix and the first question only');
   assert.notEqual(r.child.id, s.id);
 
-  sendMessage(r.child, { text: 'only in the child' });
+  // WS-2 item 10 (owner decision 2026-12-23): a fork is a SNAPSHOT until a
+  // continuation path exists. Sending to it is refused and nothing moves.
+  assert.equal(r.snapshot, true);
+  assert.equal(r.continuable, false);
+  assert.match(String(r.label), /snapshot/i);
+  assert.equal(r.child.snapshot, true);
+  assert.equal(r.child.continuable, false);
+  const itemCount = r.child.items.length;
+  const refused = sendMessage(r.child, { text: 'only in the child' });
+  assert.equal(refused.ok, false, 'a snapshot fork cannot be continued');
+  assert.equal(refused.reason, 'SNAPSHOT_NOT_CONTINUABLE');
+  assert.equal(r.child.items.length, itemCount, 'the snapshot is unchanged');
   assert.equal(s.items.some((i) => i.text === 'only in the child'), false, 'the parent never sees the child turn');
-  assert.equal(r.child.items.some((i) => i.text === 'only in the child'), true);
 });
 
 test('a session refuses to exist without an identity', () => {

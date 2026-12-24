@@ -28,6 +28,21 @@ function reset() {
   affordances.resetAffordanceSession();
 }
 
+// WS-2 item 10: Side Chat now runs a real model turn through the governed
+// seam. Tests supply the module's caller-supplied model seam (`chat`) so no
+// engine is needed; the projection keeps the resident off live state.
+const SIDE_PROJECTION = { generated_at: '2026-12-23T00:00:00.000Z', sections: {}, text: 'PROJECTION' };
+function sideOptions(extra = {}) {
+  return {
+    projection: SIDE_PROJECTION,
+    actor: 'test',
+    maxTools: 1,
+    record: () => ({ id: 'stub' }),
+    chat: async () => ({ available: true, reply: 'the quiet reply', usage: { prompt_tokens: 4, completion_tokens: 3 } }),
+    ...extra,
+  };
+}
+
 test('with no turn live a message is delivered immediately', () => {
   reset();
   const r = affordances.deliverForTurn({ text: 'first question' });
@@ -94,13 +109,16 @@ test('a steer that the turn never read is reported as NOT SEEN, not as delivered
   affordances.endTurn({ outcome: 'ok', token: next });
 });
 
-test('a side chat does not touch the main transcript', () => {
+test('a side chat runs a model turn and does not touch the main transcript', async () => {
   reset();
   const before = affordances.affordanceState().transcript_sha256;
-  const r = affordances.sideChatFor({ text: 'a quiet aside' });
+  const r = await affordances.sideChatFor({ text: 'a quiet aside', ...sideOptions() });
   assert.equal(r.main_unchanged, true);
   assert.equal(r.side.parent, 'main');
-  assert.equal(r.side.items.length, 1);
+  // WS-2 item 10: the side transcript records the operator message AND the
+  // model reply, instead of one user item with no conversation.
+  assert.equal(r.reply, 'the quiet reply');
+  assert.equal(r.side.items.length, 2);
   assert.equal(affordances.affordanceState().transcript_sha256, before);
 });
 
@@ -113,9 +131,9 @@ test('a fork leaves the parent byte-identical and gives the child its own items'
   assert.equal(affordances.affordanceState().transcript_sha256, before);
 });
 
-test('side chats and forks survive a fresh process with no live turn resurrected', () => {
+test('side chats and forks survive a fresh process with no live turn resurrected', async () => {
   reset();
-  affordances.sideChatFor({ text: 'the aside survives' });
+  await affordances.sideChatFor({ text: 'the aside survives', ...sideOptions() });
   affordances.forkFor({ id: 'main-fork-proof' });
   const compacted = affordances.compactFor({ requestedBy: 'operator' });
   assert.equal(compacted.ok, true);
@@ -130,7 +148,7 @@ test('side chats and forks survive a fresh process with no live turn resurrected
   assert.equal(restored.live, false, 'a dead process leaves no live turn');
   assert.equal(restored.side_chats.length, 1);
   assert.equal(restored.side_chats[0].parent, 'main');
-  assert.equal(restored.side_chats[0].items, 1);
+  assert.equal(restored.side_chats[0].items, 2, 'the side transcript holds the question and the model reply');
   assert.equal(restored.forks.length, 1);
   assert.equal(restored.forks[0].id, 'main-fork-proof');
   assert.equal(restored.forks[0].parent, 'main');

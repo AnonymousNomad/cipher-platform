@@ -17,9 +17,23 @@ function freshState(extra = '') {
   return JSON.parse(r.stdout);
 }
 
-test('an interrupted queue and steer are dropped and recorded, never inherited', () => {
+// WS-2 item 10: Side Chat runs a real model turn, so the test awaits it and
+// supplies the caller-supplied model seam. The side conversation is what must
+// survive the interrupt.
+const SIDE_PROJECTION = { generated_at: '2026-12-23T00:00:00.000Z', sections: {}, text: 'PROJECTION' };
+function sideOptions() {
+  return {
+    projection: SIDE_PROJECTION,
+    actor: 'test',
+    maxTools: 1,
+    record: () => ({ id: 'stub' }),
+    chat: async () => ({ available: true, reply: 'the interrupted aside reply', usage: { prompt_tokens: 4, completion_tokens: 3 } }),
+  };
+}
+
+test('an interrupted queue and steer are dropped and recorded, never inherited', async () => {
   affordances.resetAffordanceSession();
-  affordances.sideChatFor({ text: 'child that must survive the interrupt' });
+  await affordances.sideChatFor({ text: 'child that must survive the interrupt', ...sideOptions() });
   affordances.forkFor({ id: 'main-fork-interrupted' });
   affordances.beginTurn();
   affordances.deliverForTurn({ text: 'queued before interruption', mode: affordances.DELIVERY.QUEUED });

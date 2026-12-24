@@ -29,10 +29,10 @@ import {
   startTurn,
   closeTurn,
   sendMessage,
-  sideChat,
   manualCompact,
   forkSession,
   transcriptDigest,
+  FORK_SNAPSHOT_LABEL,
   DELIVERY,
   AFFORDANCE_SCHEMA,
 } from './session-affordances.mjs';
@@ -41,7 +41,12 @@ import { homePath } from '../home.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { sanitizeTraceValue } from '../execution-trace.mjs';
+import { ExecutionTrace, sanitizeTraceValue, withExecutionTraceContext } from '../execution-trace.mjs';
+import { normalizeChatMode, DEFAULT_CHAT_MODE, chatModeContext } from '../chat-mode.mjs';
+import { providerGate } from '../engine/provider.mjs';
+import { residentTurn } from '../resident.mjs';
+import { buildMarkFacts } from '../mark.mjs';
+import { runWithDelegation } from './delegation-turn.mjs';
 
 export const CONVERSATION_AFFORDANCE_SCHEMA = 'cipher-harness-conversation-affordance/1';
 
@@ -180,8 +185,30 @@ export function affordanceState() {
     transcript_sha256: transcriptDigest(session.items),
     checkpoint: session.checkpoint,
     receipts: session.receipts.slice(-20),
-    side_chats: children.side_chats.map((s) => ({ id: s.id, parent: s.parent ?? session.id, items: s.items?.length ?? 0, transcript_sha256: transcriptDigest(s.items || []) })),
-    forks: children.forks.map((s) => ({ id: s.id, parent: s.parent ?? session.id, items: s.items?.length ?? 0, checkpoint: s.checkpoint ?? null, transcript_sha256: transcriptDigest(s.items || []) })),
+    side_chats: children.side_chats.map((s) => ({
+      id: s.id,
+      parent: s.parent ?? session.id,
+      kind: 'side_chat',
+      items: s.items?.length ?? 0,
+      model_turns: (s.items || []).filter((item) => item && item.kind === 'assistant').length,
+      mode: s.last_turn?.mode ?? s.mode ?? null,
+      state: s.last_turn?.state ?? s.state ?? null,
+      transcript_sha256: transcriptDigest(s.items || []),
+    })),
+    // FORK IS A SNAPSHOT (owner decision 2026-12-23). There is no select,
+    // send or resume path for a fork yet, so the state projection says so
+    // instead of presenting it as a session the operator can continue.
+    forks: children.forks.map((s) => ({
+      id: s.id,
+      parent: s.parent ?? session.id,
+      kind: 'fork_snapshot',
+      snapshot: true,
+      continuable: false,
+      label: FORK_SNAPSHOT_LABEL,
+      items: s.items?.length ?? 0,
+      checkpoint: s.checkpoint ?? null,
+      transcript_sha256: transcriptDigest(s.items || []),
+    })),
     delivery_modes: [DELIVERY.STEER, DELIVERY.QUEUED],
     default_mode_when_idle: DELIVERY.IMMEDIATE,
   };
@@ -261,14 +288,238 @@ export function pendingSteers() {
   return session.steers.map((s) => ({ id: s.id, text: s.text }));
 }
 
-/** A conversation beside the main one. The main transcript does not move. */
-export function sideChatFor({ text } = {}) {
+// THE SAME CERTIFIED-ENGINE ADMISSION THE MAIN TURN PATH USES (router.mjs
+// admitCertifiedEngine). A side chat enters the model, so it crosses the same
+// gate. A caller-supplied model seam is treated as not applicable exactly as on
+// the main path. This is what keeps Side Chat from becoming a gate bypass.
+async function admitSideEngine({ chat, trace } = {}) {
+  if (typeof chat === 'function') {
+    return {
+      gate: {
+        certified: null,
+        provider: 'caller-model-seam',
+        build_id_observed: null,
+        model_sha256_observed: null,
+        model_tie: null,
+        reason: 'CALLER_MODEL_SEAM',
+      },
+      seam: true,
+    };
+  }
+  const gate = await providerGate();
+  const gateIncomplete = gate.identity_check_incomplete === true;
+  if (!gate.certified) {
+    const refusal = {
+      intent: 'unrouted',
+      state: 'concerned',
+      engine_gate: {
+        certified: false,
+        provider: gate.provider ?? 'covert-engine',
+        reason: gate.reason,
+        identity_check_incomplete: gateIncomplete,
+        detail: gate.admission?.detail ?? gate.detail ?? null,
+        admission: gate.admission ?? null,
+      },
+      failure: {
+        kind: gateIncomplete ? 'ENGINE_BUSY' : 'ENGINE_UNAVAILABLE',
+        cause: [gateIncomplete
+          ? `the certified engine's identity check did not complete (${gate.reason}); nothing was evaluated`
+          : `the certified engine gate is not satisfied (${gate.reason})`],
+        observed: [gateIncomplete
+          ? 'the engine was not judged: the identity check did not finish, so this says nothing about the engine'
+          : 'the resident model was not reached; the turn was answered by the engine-down fallback'],
+        next: [gateIncomplete ? 'retry the turn' : 'start the certified engine, then retry'],
+      },
+      reply: gateIncomplete
+        ? 'My certified local model did not finish its identity check in time, so I have not asked it anything yet. Nothing was evaluated - retry the turn.'
+        : "I can't reach my certified local model right now, so I can only do the concrete things — device state, documents, notes, tasks. Say \"what can you do?\" for the list.",
+    };
+    return { refusal };
+  }
+  return { gate };
+}
+
+function engineGateReceipt(gate) {
+  return {
+    certified: gate.certified ?? null,
+    provider: gate.provider ?? 'covert-engine',
+    build_id: gate.build_id_observed ?? gate.build_id ?? gate.runtime ?? null,
+    model_sha256: gate.model_sha256_observed ?? gate.model_sha256 ?? null,
+    model_tie: gate.model_tie ?? null,
+    reason: gate.reason,
+  };
+}
+
+/** The side transcript as user/assistant pairs, never the main thread. */
+function sideTranscriptPairs(side) {
+  const pairs = [];
+  for (const item of (side.items || [])) {
+    if (!item) continue;
+    if (item.kind === 'user') pairs.push({ user: String(item.text ?? ''), assistant: '' });
+    else if (item.kind === 'assistant') {
+      if (!pairs.length) pairs.push({ user: '', assistant: String(item.text ?? '') });
+      else pairs[pairs.length - 1].assistant = String(item.text ?? '');
+    }
+  }
+  return pairs;
+}
+
+/**
+ * A conversation beside the main one. The main transcript does not move.
+ *
+ * A side message runs a REAL model turn through the same governed seam as a
+ * main turn: the certified-engine gate, the chat-mode narrowing, delegation and
+ * the resident. It runs on the side chat's OWN transcript (prior side turns
+ * only), never reads or writes the main thread, and returns the same receipt
+ * shape as a main turn.
+ */
+export async function sideChatFor({
+  text,
+  id = null,
+  chatMode = null,
+  chat = null,
+  projection = null,
+  legalTools,
+  actor = null,
+  record = null,
+  maxTools,
+  maxTokens,
+  timeoutMs,
+  turnTimeoutMs,
+  thinking,
+  identityState = null,
+  signal = null,
+} = {}) {
   syncFromThread();
-  const result = sideChat(session, { text });
-  children.side_chats.push(result.side);
-  children.side_chats = children.side_chats.slice(-32);
+  const mainBefore = transcriptDigest(session.items);
+  const message = String(text ?? '');
+  const sideId = id || `side-${session.id}`;
+  let side = children.side_chats.find((s) => s && s.id === sideId);
+  if (!side) {
+    side = {
+      schema: AFFORDANCE_SCHEMA,
+      id: sideId,
+      parent: session.id,
+      kind: 'side_chat',
+      items: [],
+      live: false,
+    };
+    children.side_chats.push(side);
+    children.side_chats = children.side_chats.slice(-32);
+  }
+  if (!Array.isArray(side.items)) side.items = [];
+  // Prior side turns only: the transcript the model sees is isolated.
+  const priorTurns = sideTranscriptPairs(side);
+  const userIndex = side.items.filter((item) => item && item.kind === 'user').length + 1;
+  side.items.push({ id: `side-${userIndex}-user`, kind: 'user', text: message });
+  // The aside is durable as soon as it is spoken; the turn below records the
+  // answer into the SAME side transcript. The main transcript is never written.
   persist();
-  return result;
+
+  const mode = normalizeChatMode(chatMode) || DEFAULT_CHAT_MODE;
+  const trace = new ExecutionTrace();
+  trace.add('turn.started', { status: 'accepted', side_chat: side.id });
+  trace.progress('Cipher accepted the side-chat request and is handing it to the resident.', {
+    stage: 'request-routing', status: 'running',
+  });
+
+  const baseCtx = {
+    projection,
+    actor,
+    record,
+    maxTools,
+    maxTokens,
+    timeoutMs,
+    turnTimeoutMs,
+    thinking,
+    identityState,
+    signal,
+    executionTrace: trace,
+    ...(typeof chat === 'function' ? { chat } : {}),
+  };
+  const cleaned = {};
+  for (const [key, value] of Object.entries(baseCtx)) {
+    if (value !== null && value !== undefined) cleaned[key] = value;
+  }
+  if (Array.isArray(legalTools)) cleaned.legalTools = legalTools;
+  const modeCtx = chatModeContext(cleaned, mode);
+
+  let out;
+  const admission = await admitSideEngine({ chat, trace });
+  if (admission.refusal) {
+    out = admission.refusal;
+  } else {
+    const { gate } = admission;
+    try {
+      out = await withExecutionTraceContext(trace, () => runWithDelegation({
+        raw: message,
+        ctx: modeCtx,
+        run: (runCtx) => residentTurn(message, {
+          ...runCtx,
+          // ISOLATED TRANSCRIPT: the resident sees the side conversation only.
+          turns: priorTurns,
+          // The side exchange never enters the resident's in-memory main history.
+          noRemember: true,
+        }),
+      }));
+    } catch (error) {
+      out = {
+        intent: 'model',
+        state: 'concerned',
+        reply: '',
+        failure: { kind: 'SIDE_TURN_FAILED', cause: String(error?.message ?? error).slice(0, 200) },
+      };
+    }
+    if (out && typeof out === 'object') {
+      out = { ...out, mode, engine_gate: engineGateReceipt(gate) };
+    }
+  }
+
+  const shaped = out && typeof out === 'object' ? out : { intent: 'model', state: 'concerned', reply: String(out ?? '') };
+  const replyText = String(shaped.reply ?? '');
+  if (replyText.trim()) {
+    const assistantIndex = side.items.filter((item) => item && item.kind === 'assistant').length + 1;
+    side.items.push({ id: `side-${assistantIndex}-assistant`, kind: 'assistant', text: replyText });
+  }
+  side.mode = shaped.mode ?? mode;
+  side.state = shaped.state ?? null;
+  side.last_turn = {
+    intent: shaped.intent ?? null,
+    state: shaped.state ?? null,
+    mode: side.mode,
+    engine_gate: shaped.engine_gate ? {
+      certified: shaped.engine_gate.certified ?? null,
+      provider: shaped.engine_gate.provider ?? null,
+      build_id: shaped.engine_gate.build_id ?? shaped.engine_gate.build_id_observed ?? null,
+      model_sha256: shaped.engine_gate.model_sha256 ?? shaped.engine_gate.model_sha256_observed ?? null,
+      model_tie: shaped.engine_gate.model_tie ?? null,
+      reason: shaped.engine_gate.reason ?? null,
+      identity_check_incomplete: shaped.engine_gate.identity_check_incomplete === true ? true : undefined,
+    } : null,
+    failure_kind: shaped.failure?.kind ?? null,
+  };
+  side.live = false;
+  if (!shaped.mark) {
+    try { shaped.mark = buildMarkFacts(shaped); } catch { /* a missing mark never fails a turn */ }
+  }
+  if (trace.status === 'active') {
+    trace.add('route.completed', {
+      intent: shaped.intent ?? 'unknown',
+      state: shaped.state ?? 'unknown',
+      hasFailure: Boolean(shaped.failure),
+      side_chat: side.id,
+    });
+    shaped.execution_trace = trace.complete({ status: shaped.failure ? 'completed-with-failure' : 'completed' });
+  }
+  persist();
+  const mainAfter = transcriptDigest(session.items);
+  return {
+    ...shaped,
+    side,
+    main_digest_before: mainBefore,
+    main_digest_after: mainAfter,
+    main_unchanged: mainBefore === mainAfter,
+  };
 }
 
 /**
@@ -423,15 +674,31 @@ export function affordanceHistory(limit = 4) {
   return pairs.slice(-n);
 }
 
-/** A child session from a point in the parent. The parent does not change. */
+/**
+ * A snapshot from a point in the parent. The parent does not change.
+ *
+ * FORK IS A SNAPSHOT (owner decision 2026-12-23): there is no select, send or
+ * resume path for a fork yet, so the result and the child say snapshot and the
+ * state projection reports it as not continuable.
+ */
 export function forkFor({ at = null, id = null } = {}) {
   syncFromThread();
   const result = forkSession(session, { at, id });
   result.child.parent = session.id;
+  result.child.snapshot = true;
+  result.child.continuable = false;
+  result.child.label = FORK_SNAPSHOT_LABEL;
+  result.child.kind = 'fork_snapshot';
   children.forks.push(result.child);
   children.forks = children.forks.slice(-32);
   persist();
-  return result;
+  return {
+    ...result,
+    kind: 'fork_snapshot',
+    snapshot: true,
+    continuable: false,
+    label: FORK_SNAPSHOT_LABEL,
+  };
 }
 
 /** Reset for tests. */
