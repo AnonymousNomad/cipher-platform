@@ -50,7 +50,7 @@ test("a silent environment is not production, keeps the full projection and owns
 test("the environment is read at call time, not captured at import", () => {
   process.env.CIPHER_PRODUCTION = "1";
   assert.equal(config.isProduction(), true);
-  assert.equal(actorWorker(), "cipher");
+  assert.equal(actorWorker(), "minimax");
   delete process.env.CIPHER_PRODUCTION;
   assert.equal(config.isProduction(), false);
   assert.equal(actorWorker(), UNASSIGNED_ACTOR);
@@ -65,7 +65,7 @@ test("a declared development actor is used verbatim", () => {
 test("production identity wins over a declared development actor", () => {
   process.env.CIPHER_ACTOR_WORKER = "minimax";
   process.env.CIPHER_PRODUCTION = "1";
-  assert.equal(actorWorker(), "cipher");
+  assert.equal(actorWorker(), "minimax");
   delete process.env.CIPHER_PRODUCTION;
   delete process.env.CIPHER_ACTOR_WORKER;
 });

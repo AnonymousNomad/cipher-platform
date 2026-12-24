@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { isProduction } from '../../config.mjs';
+import { actorWorker } from './assignment.mjs';
 
 // Worker Mesh — Cipher's view of the local worker coordination surface
 // (C:\NomadicLabs\WorkerHarness, the live root; see assignment.mjs for the
@@ -22,7 +24,12 @@ const STATE = path.join(MESH, 'team-state.json');
 const HEARTBEATS = path.join(MESH, 'heartbeats.json');
 const ACTIVITY = path.join(MESH, 'activity.jsonl');
 const HANDOFFS = path.join(HARNESS_ROOT, 'handoffs');
-const SELF_ID = 'cipher';
+// In production the mesh self id follows the production actor; outside
+// production it stays the registered 'cipher' worker id. Read at call time so
+// the environment stays the single source of the value (see config.mjs).
+function selfId() {
+  return isProduction() ? actorWorker() : 'cipher';
+}
 
 function readText(file) {
   const raw = fs.readFileSync(file, 'utf8');
@@ -92,7 +99,7 @@ export async function meshState({ activityLimit = 25 } = {}) {
     ts: new Date().toISOString(),
     availability: state ? 'AVAILABLE' : 'UNAVAILABLE',
     error: state ? null : `team-state.json unreadable at ${STATE}`,
-    self: SELF_ID,
+    self: selfId(),
     policy: state?.policy ?? null,
     operator: state?.operator ?? null,
     workers,
@@ -130,7 +137,7 @@ export async function selfReport({ kind = 'STATUS', text } = {}) {
       return v.toString(16);
     }),
     at: new Date().toISOString(),
-    workerId: SELF_ID,
+    workerId: selfId(),
     project: null,
     kind: k,
     text: body,

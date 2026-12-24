@@ -19,6 +19,7 @@ import * as storage from './storage.mjs';
 import * as godot from '../caps/godot.mjs';
 import * as delegation from '../../delegation/broker.mjs';
 import { CERTIFIED_BUILD_ID, CERTIFIED_BINARY_SHA256 } from '../../engine/certified-identity.mjs';
+import { actorWorker } from './assignment.mjs';
 
 // The Cipher Workstation Awareness Contract.
 //
@@ -186,18 +187,19 @@ export async function contract({ fresh = false } = {}) {
   };
 
   // ---- CURRENT PROJECT / AUTHORIZED ROOTS ---------------------------------
-  const cipherOwned = new Set(
+  const actor = actorWorker();
+  const actorOwned = new Set(
     (meshState?.assignments || [])
-      .filter((a) => String(a.status || '').toUpperCase() === 'ACTIVE' && String(a.owner || '').toLowerCase() === 'cipher')
+      .filter((a) => String(a.status || '').toUpperCase() === 'ACTIVE' && String(a.owner || '').toLowerCase() === actor.toLowerCase())
       .map((a) => String(a.project || '').toLowerCase()),
   );
-  const mutationRoots = [CIPHER_HOME, ...reg.projects.filter((p) => cipherOwned.has(path.basename(p).toLowerCase()))];
+  const mutationRoots = [CIPHER_HOME, ...reg.projects.filter((p) => actorOwned.has(path.basename(p).toLowerCase()))];
   const current_project = {
     availability: projects.length ? 'AVAILABLE' : 'UNAVAILABLE',
     working_directory: process.cwd(),
     observed_project_roots: reg.projects,
     mutation_authorized_roots: mutationRoots,
-    note: 'Observed registry scope is not ownership. Only CipherHome and projects with an ACTIVE owner=cipher assignment are mutation-authorized; the assignment gate and Authority still apply.',
+    note: 'Observed registry scope is not ownership. Only CipherHome and projects with an ACTIVE owner=' + actor + ' assignment are mutation-authorized; the assignment gate and Authority still apply.',
   };
 
   let delegationSummary = null;

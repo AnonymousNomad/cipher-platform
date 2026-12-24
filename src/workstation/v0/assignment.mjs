@@ -49,7 +49,7 @@ const PROJECT_INDEX = path.join(HARNESS_ROOT, 'PROJECT_INDEX.json');
 // The acting worker identity for project mutations.
 //
 // Three states, and the third is the point:
-//   production daemon          → always 'cipher' (CIPHER_PRODUCTION=1)
+//   production daemon          → always 'minimax' (CIPHER_PRODUCTION=1)
 //   declared development actor → CIPHER_ACTOR_WORKER, verbatim
 //   undeclared                 → UNASSIGNED_ACTOR, which owns nothing
 //
@@ -62,12 +62,12 @@ const PROJECT_INDEX = path.join(HARNESS_ROOT, 'PROJECT_INDEX.json');
 // with PROJECT_NOT_ASSIGNED until it declares itself.
 //
 // ACTOR IDENTITY != MODEL IDENTITY: the resident model is Cipher's brain.
-// 'cipher' is the workstation actor. The language model itself is never
+// 'minimax' is the workstation actor. The language model itself is never
 // granted project ownership.
 export const UNASSIGNED_ACTOR = 'unassigned';
 
 export function actorWorker() {
-  if (isProduction()) return 'cipher';
+  if (isProduction()) return 'minimax';
   return process.env.CIPHER_ACTOR_WORKER || UNASSIGNED_ACTOR;
 }
 

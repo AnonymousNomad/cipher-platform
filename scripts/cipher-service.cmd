@@ -82,14 +82,14 @@ if /I "%~1"=="--print-config" (
   exit /b 0
 )
 
-rem Production actor identity: the daemon acts as 'cipher', not 'glm-zcode'.
+rem Production actor identity: with CIPHER_PRODUCTION=1 the daemon acts as 'minimax'.
 rem A start that does NOT set CIPHER_PRODUCTION is UNASSIGNED (fail closed) and
 rem owns nothing in the Worker Mesh; it is not silently a development actor.
 rem CIPHER_HOME is deliberately NOT set here: when unset the daemon derives the
 rem same home (E:\CipherHome when E: exists, else %LOCALAPPDATA%\Cipher) and
 rem refuses a guarded home (profile root, drive root, system directory) at boot.
 rem ACTOR IDENTITY != MODEL IDENTITY: the Resident brain is LFM3 through Covert Engine;
-rem or Qwen (certified Covert engine); 'cipher' is always the actor.
+rem or Qwen (certified Covert engine); in production the actor is always 'minimax'.
 set CIPHER_PRODUCTION=1
 
 rem DELEGATION MODE is a DURABLE SETTING (CipherHome/state/delegation.json): off
