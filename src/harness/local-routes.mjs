@@ -34,6 +34,7 @@ import { createLocalCounterpart } from './counterpart.mjs';
 import { createProductionOwnComputer } from './production-own-computer.mjs';
 import { CIPHER_HOME } from '../config.mjs';
 import * as pending from '../pending.mjs';
+import { turnState } from '../engine/turn-state.mjs';
 
 export const LOCAL_ROUTE_SCHEMA = 'cipher-local-routes/1';
 
@@ -126,15 +127,31 @@ export const localRouteHandlers = {
     if (record.tier !== 'local') return { ok: false, error: 'LOCAL_TIER_MODEL_REQUIRED', detail: model };
     const delegations = Array.isArray(request.delegations) ? request.delegations : [];
     const provider = localRouteInternals.createProvider({ model, tools: SERVICE_TOOLS });
-    const result = await localService.runMission({
-      objective,
-      acceptance_criteria: acceptance,
-      model: { id: model, tier: 'local', execution: 'local', role: 'local_candidate', qualification_scope: 'LOCAL_TIER_CERTIFIED_ENGINE' },
-      tier: 'local',
-      execution: 'local',
-      provider,
-      delegations,
-    });
+    // A LOCAL MISSION IS A LIVE TURN, like a cloud mission: it opens the same
+    // truth-layer turn so the pulse beats and the face shows the live phase and
+    // measured token count while the local engine answers. Closed in a finally,
+    // so a refusal is a fault turn and never a turn left open.
+    const turnId = turnState.open({ source: 'local' });
+    turnState.setPhase('prefill', turnId);
+    turnState.markActivity(turnId, 'conversation');
+    let outcome = 'fault';
+    let result;
+    try {
+      result = await localService.runMission({
+        objective,
+        acceptance_criteria: acceptance,
+        model: { id: model, tier: 'local', execution: 'local', role: 'local_candidate', qualification_scope: 'LOCAL_TIER_CERTIFIED_ENGINE' },
+        tier: 'local',
+        execution: 'local',
+        provider,
+        delegations,
+      });
+      outcome = result.ok === true ? 'ok' : 'fault';
+      const total = Number(result?.honesty?.usage?.total);
+      if (Number.isFinite(total) && total > 0) turnState.addTokens(turnId, total);
+    } finally {
+      turnState.close(turnId, { outcome });
+    }
     return {
       ok: result.ok === true,
       run: result.run || null,

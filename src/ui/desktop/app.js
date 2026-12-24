@@ -7,7 +7,7 @@
 // MARKDOWN in the transcript: model replies are rendered (headings, lists,
 // code, bold, links) by a DOM-building renderer that never uses innerHTML.
 import { renderMarkdownInto, hasMarkdown } from './markdown.js';
-import { reasoningFromTurn, reasoningFromBody, cloudReasoning, headerInfo, stateText, noSummaryLine, foldOnFinish, logAtEnd, evidenceLine, failureLine, volumeLine, deliveryLines, cloudTurnFromMission } from './reasoning.js';
+import { reasoningFromTurn, reasoningFromBody, cloudReasoning, headerInfo, stateText, noSummaryLine, foldOnFinish, logAtEnd, evidenceLine, failureLine, volumeLine, deliveryLines, cloudTurnFromMission, normaliseTurnEvidence, usageLine, delegationLine, guardRefusalsLine } from './reasoning.js';
 
 const $ = (id) => document.getElementById(id);
 const RAIL = { idle: 'st-idle', working: 'st-work', thinking: 'st-think', done: 'st-done', error: 'st-error' };
@@ -730,8 +730,11 @@ function el(tag, cls, text) {
 function appendTurn(log, turn, options) {
   const withReasoning = Boolean(options && options.withReasoning);
   const who = turn && (turn.operator || turn.user);
-  const reply = turn && (turn.reply || turn.assistant || turn.text);
-  const mark = turn && turn.mark && typeof turn.mark === 'object' ? turn.mark : null;
+  // ONE TURN-EVIDENCE OBJECT: the local branch and the cloud branch both render
+  // the same fields through the shared normaliser (src/ui/desktop/reasoning.js).
+  const norm = normaliseTurnEvidence(turn);
+  const reply = norm.reply;
+  const mark = norm.mark;
   if (who) {
     const block = el('div', 'tl op');
     block.appendChild(el('div', 'who', '\u250C\u2500[operator@cipher]\u2500[~]'));
@@ -766,11 +769,16 @@ function appendTurn(log, turn, options) {
   // headline, and delivery for a queued turn. Nothing is invented.
   const foot = [];
   foot.push(mark && mark.summary ? String(mark.summary) : 'engine timings NOT MEASURED');
-  const evLine = evidenceLine(turn && turn.evidence);
+  const evLine = evidenceLine(norm.evidence);
   if (evLine) foot.push(evLine);
+  foot.push(usageLine(norm.usage));
+  const delLine = delegationLine(norm.delegation);
+  if (delLine) foot.push(delLine);
+  const guardLine = guardRefusalsLine(norm.guard_refusals);
+  if (guardLine) foot.push(guardLine);
   const stateName = turn && turn.state ? String(turn.state) : '';
   if (stateName && stateName !== 'idle') foot.push('state ' + stateName);
-  const failLine = failureLine(turn && turn.failure);
+  const failLine = failureLine(norm.failure);
   if (failLine) foot.push(failLine);
   const footLine = el('div', 'turnfoot', '  ' + foot.join('  ·  '));
   // The reasoning volume against its ceiling lives on the receipt line, visible

@@ -98,11 +98,78 @@ export function cloudReasoning(provider, model) {
 // THE TURN RECEIPT — the fields the daemon sends with a turn, rendered the same
 // way by the desktop face and the terminal. Nothing is invented for a field the
 // body does not carry.
+function plainObject(v) { return Boolean(v) && typeof v === 'object' && !Array.isArray(v); }
+function finiteOrNull(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+// The serving evidence line. A local turn carries the daemon's serving evidence
+// (status, match, reason). A cloud mission has no local serving model, so its
+// evidence is an explicit NOT APPLICABLE plus the provider honesty block — never
+// a fabricated local match. A body with no evidence at all stays unmeasured and
+// says so at the point of use.
 export function evidenceLine(evidence) {
   const ev = evidence && typeof evidence === 'object' ? evidence : null;
-  if (!ev) return '';
+  if (!ev) return 'serving evidence NOT MEASURED';
+  if (ev.status === 'NOT_APPLICABLE') {
+    const h = plainObject(ev.honesty) ? ev.honesty : {};
+    const bits = ['serving evidence NOT APPLICABLE', 'cloud mission'];
+    if (h.provider) bits.push('provider ' + String(h.provider));
+    if (h.model_result) bits.push(String(h.model_result));
+    if (h.real_model_gate) bits.push('gate ' + String(h.real_model_gate));
+    if (h.network_egress) bits.push('egress ' + String(h.network_egress));
+    if (h.credits_spent !== null && h.credits_spent !== undefined) bits.push('credits ' + String(h.credits_spent));
+    else if (h.cost_state) bits.push('cost ' + String(h.cost_state));
+    if (h.provider_refusal && h.provider_refusal.error) bits.push('refusal ' + String(h.provider_refusal.error));
+    return bits.join(' · ');
+  }
   if (ev.matches_serving_model === true) return 'serving evidence MATCHES';
   return 'serving evidence ' + String(ev.status || 'UNREAD') + (ev.reason ? ' · ' + String(ev.reason) : '');
+}
+
+// The token receipt. Local usage is { prompt_tokens, completion_tokens,
+// total_tokens }; a cloud meter reports { prompt, completion, total }. A value
+// the turn did not measure stays null and is printed NOT MEASURED here.
+export function usageLine(usage) {
+  const u = plainObject(usage) ? usage : null;
+  const p = u ? finiteOrNull(u.prompt_tokens) : null;
+  const c = u ? finiteOrNull(u.completion_tokens) : null;
+  const t = u ? finiteOrNull(u.total_tokens) : null;
+  if (p === null && c === null && t === null) return 'tokens NOT MEASURED';
+  if (p === null && c === null) return 'tokens total ' + t;
+  const pair = (p === null ? '?' : p) + '→' + (c === null ? '?' : c) + ' tok';
+  if (t === null) return 'tokens ' + pair + ' · total NOT MEASURED';
+  return 'tokens ' + pair + ' · total ' + t;
+}
+
+export function delegationLine(delegation) {
+  const d = plainObject(delegation) ? delegation : null;
+  if (!d) return '';
+  if (d.mode) {
+    const reviews = Array.isArray(d.reviews) ? d.reviews.length : 0;
+    return 'delegation ' + String(d.mode) + ' · ' + reviews + ' review' + (reviews === 1 ? '' : 's') + (d.reviewer ? ' · reviewer ' + String(d.reviewer) : '');
+  }
+  if (Array.isArray(d.receipts)) {
+    const n = d.receipts.length;
+    return 'delegation ' + n + ' receipt' + (n === 1 ? '' : 's');
+  }
+  return '';
+}
+
+// A local turn ran the guard and recorded its refusals (an empty array is a
+// measured zero). A cloud mission runs no guard, so it carries null and no line
+// is invented for it.
+export function guardRefusalsLine(guard_refusals) {
+  if (guard_refusals === null || guard_refusals === undefined) return '';
+  const list = Array.isArray(guard_refusals) ? guard_refusals : [];
+  if (!list.length) return 'guard refusals none';
+  const parts = list.map((r) => {
+    if (r && typeof r === 'object') return String(r.reason || r.kind || r.code || 'REFUSED') + (r.tool ? ' ' + String(r.tool) : '');
+    return String(r);
+  });
+  return 'guard refusals ' + parts.join(', ');
 }
 
 export function failureLine(failure) {
@@ -136,40 +203,140 @@ export function deliveryLines(delivery) {
   return out;
 }
 
-// A cloud mission body mapped to the one turn shape both clients render.
-// Honest fields only: a reply needs a REAL_MODEL_RESULT and non-empty text;
-// an empty or non-real answer is a failure, never an empty success.
-export function cloudTurnFromMission(body, pick = {}, transport = {}) {
-  const d = body && typeof body === 'object' ? body : {};
-  const run = d.run && typeof d.run === 'object' ? d.run : {};
-  const honesty = d.honesty && typeof d.honesty === 'object' ? d.honesty : {};
-  const provider = String((pick && pick.provider) || 'provider');
-  const model = String((pick && pick.model) || 'model');
+// ONE TURN-EVIDENCE OBJECT FOR BOTH TIERS.
+//
+// A local turn body from /api/chat and a cloud mission body from
+// /api/cloud/mission carry different fields, but both clients must show the
+// same evidence schema. This is the one normaliser: it returns exactly
+//   { reply, mark, evidence, usage, failure, delegation, guard_refusals }
+// for either body. Nothing is filled in: an unmeasured value stays null and
+// the renderer marks it NOT MEASURED at the point of use. The only explicit
+// constructed evidence is the cloud equivalent — NOT APPLICABLE plus the
+// provider honesty block — because a cloud mission has no local serving model.
+function usageShape(raw) {
+  const u = plainObject(raw) ? raw : null;
+  return {
+    prompt_tokens: u ? finiteOrNull(u.prompt_tokens !== undefined ? u.prompt_tokens : u.prompt) : null,
+    completion_tokens: u ? finiteOrNull(u.completion_tokens !== undefined ? u.completion_tokens : u.completion) : null,
+    total_tokens: u ? finiteOrNull(u.total_tokens !== undefined ? u.total_tokens : u.total) : null,
+  };
+}
+
+function isCloudMissionBody(d) {
+  if (!plainObject(d)) return false;
+  // A turn body that already names its reply/mark/evidence is a turn, not a
+  // raw mission envelope. The raw mission envelope has no reply and carries
+  // the harness run/honesty block.
+  if (d.reply !== undefined || d.text !== undefined) return false;
+  if (plainObject(d.evidence) || plainObject(d.mark)) return false;
+  if (!plainObject(d.honesty) && !plainObject(d.run)) return false;
+  const provider = plainObject(d.honesty) ? d.honesty.provider
+    : (plainObject(d.run) ? d.run.provider : null);
+  if (typeof provider === 'string' && provider.toLowerCase().startsWith('local:')) return false;
+  return true;
+}
+
+function normaliseLocalTurn(d) {
+  const data = plainObject(d.data) ? d.data : {};
+  const run = plainObject(d.run) ? d.run : {};
+  const reply = typeof d.reply === 'string' ? d.reply
+    : (typeof d.assistant === 'string' ? d.assistant
+      : (typeof d.text === 'string' ? d.text
+        : (typeof run.text === 'string' ? run.text : '')));
+  const mark = plainObject(d.mark) ? d.mark : null;
+  const evidence = plainObject(d.evidence) ? d.evidence : null;
+  const rawUsage = plainObject(d.usage) ? d.usage
+    : (mark && plainObject(mark.usage) ? mark.usage
+      : (plainObject(d.honesty) && plainObject(d.honesty.usage) ? d.honesty.usage : null));
+  const failure = plainObject(d.failure) ? d.failure : null;
+  const delegation = plainObject(d.delegation) ? d.delegation : null;
+  const guard_refusals = Array.isArray(d.guard_refusals)
+    ? d.guard_refusals
+    : (Array.isArray(data.guard_refusals) ? data.guard_refusals : null);
+  return { reply, mark, evidence, usage: usageShape(rawUsage), failure, delegation, guard_refusals };
+}
+
+function normaliseCloudMission(d, options = {}) {
+  const run = plainObject(d.run) ? d.run : {};
+  const honesty = plainObject(d.honesty) ? d.honesty : {};
+  const mission = plainObject(d.mission) ? d.mission : {};
+  const pick = plainObject(options.pick) ? options.pick : {};
+  const transport = plainObject(options.transport) ? options.transport : {};
+  const honestyProvider = typeof honesty.provider === 'string' ? honesty.provider : '';
+  const provider = String(pick.provider || honestyProvider.replace(/^cloud:/i, '') || 'provider');
+  const model = String(pick.model || honesty.executing_identity || honesty.requested_model || mission.model || 'model');
   const label = 'cloud:' + provider + '/' + model;
   const text = typeof run.text === 'string' && run.text.trim() ? run.text.trim() : '';
   const answered = run.model_result === 'REAL_MODEL_RESULT' && text.length > 0;
   const elapsedMs = run.started_at && run.finished_at ? Math.max(0, new Date(run.finished_at) - new Date(run.started_at)) : null;
-  const usage = (honesty.usage && typeof honesty.usage === 'object') ? honesty.usage : (run.usage || null);
-  const refusal = (d.mission && d.mission.error) || (honesty.provider_refusal && honesty.provider_refusal.error) || null;
-  const detail = (honesty.provider_refusal && honesty.provider_refusal.detail) || d.error || transport.error || '';
+  const usage = usageShape(plainObject(honesty.usage) ? honesty.usage : run.usage);
+  const refusal = (mission.error) || (plainObject(honesty.provider_refusal) && honesty.provider_refusal.error) || null;
+  const refusalDetail = (plainObject(honesty.provider_refusal) && honesty.provider_refusal.detail) || '';
+  const detail = refusalDetail || d.error || transport.error || '';
+  const mark = {
+    model: label,
+    summary: answered
+      ? [label, elapsedMs !== null ? (Math.round(elapsedMs / 100) / 10) + 's' : null, usage.total_tokens !== null ? usage.total_tokens + ' tok' : null].filter(Boolean).join(' · ')
+      : (label + ' · NOT A MODEL RESULT'),
+  };
+  const failure = answered ? null : {
+    kind: String(refusal || 'CLOUD_MISSION_FAILED'),
+    headline: String(detail || ''),
+  };
+  const evidence = {
+    status: 'NOT_APPLICABLE',
+    matches_serving_model: false,
+    reason: 'CLOUD_MISSION_NO_LOCAL_SERVING_MODEL',
+    honesty,
+  };
+  const delegation = Array.isArray(d.receipts) && d.receipts.length ? { receipts: d.receipts } : null;
+  return {
+    reply: answered ? text : ('NO MODEL ANSWER — ' + String(refusal || d.error || transport.error || 'unknown refusal') + ' · ' + String(refusalDetail)),
+    mark,
+    evidence,
+    usage,
+    failure,
+    delegation,
+    guard_refusals: null,
+  };
+}
+
+// Takes a local turn body or a cloud mission body and returns the one shape.
+// A cloud mission body is detected by its harness run/honesty envelope; an
+// already-derived cloud turn carries reply/evidence and passes through the
+// local path unchanged, so calling this twice is idempotent.
+export function normaliseTurnEvidence(input, options = {}) {
+  const d = plainObject(input) ? input : {};
+  if (isCloudMissionBody(d)) return normaliseCloudMission(d, options);
+  return normaliseLocalTurn(d);
+}
+
+// A cloud mission body mapped to the turn shape both clients render. Honest
+// fields only: a reply needs a REAL_MODEL_RESULT and non-empty text; an empty
+// or non-real answer is a failure, never an empty success. The normalised
+// evidence/usage/delegation fields ride along; failure is omitted when absent
+// so the terminal's existing "no failure" contract stays exact.
+export function cloudTurnFromMission(body, pick = {}, transport = {}) {
+  const d = body && typeof body === 'object' ? body : {};
+  const run = plainObject(d.run) ? d.run : {};
+  const honesty = plainObject(d.honesty) ? d.honesty : {};
+  const honestyProvider = typeof honesty.provider === 'string' ? honesty.provider : '';
+  const provider = String((pick && pick.provider) || honestyProvider.replace(/^cloud:/i, '') || 'provider');
+  const model = String((pick && pick.model) || honesty.executing_identity || honesty.requested_model || 'model');
+  const norm = normaliseCloudMission(d, { pick: { provider, model }, transport });
+  const answered = run.model_result === 'REAL_MODEL_RESULT' && typeof run.text === 'string' && run.text.trim().length > 0;
   const out = {
     intent: 'model',
     state: answered ? 'idle' : 'concerned',
-    reply: answered ? text : ('NO MODEL ANSWER — ' + String(refusal || d.error || transport.error || 'unknown refusal') + ' · ' + String((honesty.provider_refusal && honesty.provider_refusal.detail) || '')),
-    mark: {
-      model: label,
-      summary: answered
-        ? [label, elapsedMs !== null ? (Math.round(elapsedMs / 100) / 10) + 's' : null, usage && usage.total != null ? usage.total + ' tok' : null].filter(Boolean).join(' · ')
-        : (label + ' · NOT A MODEL RESULT'),
-    },
+    reply: norm.reply,
+    mark: norm.mark,
+    evidence: norm.evidence,
+    usage: norm.usage,
+    delegation: norm.delegation,
+    guard_refusals: norm.guard_refusals,
     cloud: { provider, model, run_id: run.run_id || null, model_result: run.model_result || null, honesty },
   };
-  if (!answered) {
-    out.failure = {
-      kind: String(refusal || 'CLOUD_MISSION_FAILED'),
-      headline: String((honesty.provider_refusal && honesty.provider_refusal.detail) || d.error || transport.error || ''),
-    };
-  }
+  if (norm.failure) out.failure = norm.failure;
   return out;
 }
 

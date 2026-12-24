@@ -32,7 +32,7 @@ import { box, hero, promptLines, wrap, kvLines, visibleLength, DEFAULT_WIDTH, re
 import { parseInput, suggest, runCommand, helpLines, COMMANDS, paletteFor } from './commands.mjs';
 import { createClient, openEvents, TURN_TIMEOUT_MS } from './client.mjs';
 import { readSelection, cloudLabel, readTurnMode, writeTurnMode, cycleTurnMode } from './selection.mjs';
-import { cloudTurnFromMission, evidenceLine, volumeLine } from '../ui/desktop/reasoning.js';
+import { cloudTurnFromMission, evidenceLine, volumeLine, normaliseTurnEvidence, usageLine, delegationLine, guardRefusalsLine } from '../ui/desktop/reasoning.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = readVersion();
@@ -262,17 +262,20 @@ export function cloudMissionToTurn(res, sel) {
 export function renderTurn(mode, body, width = DEFAULT_WIDTH) {
   const lines = [];
   if (!body || typeof body !== 'object') return [paint(mode, 'bad', '  ✗ the daemon returned no readable reply body.')];
-  const reply = String(body.reply ?? body.text ?? '');
-  const mark = body.mark && typeof body.mark === 'object' ? body.mark : null;
+  // ONE TURN-EVIDENCE OBJECT shared with the desktop face: a local turn body
+  // and a cloud mission body render the same evidence fields.
+  const norm = normaliseTurnEvidence(body);
+  const reply = String(norm.reply ?? '');
+  const mark = norm.mark && typeof norm.mark === 'object' ? norm.mark : null;
   const state = body.state || 'idle';
-  const tone = body.failure ? 'bad' : (state === 'concerned' ? 'warn' : 'blue');
+  const tone = norm.failure ? 'bad' : (state === 'concerned' ? 'warn' : 'blue');
   const title = 'CIPHER' + (mark && mark.model ? ' · ' + String(mark.model).replace(/\.gguf$/i, '') : '');
   const inner = width - 4;
   const wrapped = wrap(reply || '(the turn completed with no text)', inner);
   const panel = [...wrapped];
-  if (body.failure) {
+  if (norm.failure) {
     panel.push('');
-    const f = body.failure;
+    const f = norm.failure;
     panel.push(paint(mode, 'bad', 'failure: ' + String(f.kind || f.code || 'FAILED') + (f.headline ? ' — ' + f.headline : '')));
   }
   // THE REASONING SUMMARY the engine streams on its declared summary channel.
@@ -287,9 +290,14 @@ export function renderTurn(mode, body, width = DEFAULT_WIDTH) {
   const foot = [];
   if (mark && mark.summary) foot.push(mark.summary);
   else foot.push('engine timings NOT MEASURED');
-  const evLine = evidenceLine(body.evidence);
+  const evLine = evidenceLine(norm.evidence);
   if (evLine) foot.push(evLine);
   if (state && state !== 'idle') foot.push('state ' + state);
+  foot.push(usageLine(norm.usage));
+  const delLine = delegationLine(norm.delegation);
+  if (delLine) foot.push(delLine);
+  const guardLine = guardRefusalsLine(norm.guard_refusals);
+  if (guardLine) foot.push(guardLine);
   // THE REASONING VOLUME against its ceiling, from the turn-budget receipt
   // (sendTurn attaches /api/turn.ceiling); absent -> NOT MEASURED.
   foot.push(volumeLine(body.ceiling));
