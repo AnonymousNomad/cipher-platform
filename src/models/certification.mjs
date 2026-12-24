@@ -114,11 +114,6 @@ export function certifiedDigests() {
   return out;
 }
 
-export function certificationFor(tierId) {
-  const record = readRecord();
-  return record.tiers?.[tierId] ?? null;
-}
-
 /**
  * The raw record. The roster reads this so that a tier's VERIFICATION label
  * comes from the measurement that was actually recorded - never from a flag
@@ -128,7 +123,8 @@ export function readCertificationRecord() {
   return readRecord();
 }
 
-export function allCertifications() {
-  const record = readRecord();
-  return Object.values(record.tiers || {});
-}
+// REMOVED 2026-12-23 (WS-3 item 9): certificationFor() and allCertifications()
+// were exported and had zero callers. The per-tier lookup the roster needs is
+// verificationFromRecord() in roster.mjs (which reads the record through
+// readCertificationRecord), and the gate consumes certifiedDigests(). Keeping
+// a second, unused way to read the record only invites drift.

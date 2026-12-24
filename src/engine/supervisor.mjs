@@ -9,7 +9,8 @@ import { health } from './covert-client.mjs';
 import { privateDirectory } from '../http-credential.mjs';
 import { scrubSecretText } from '../execution-trace.mjs';
 import { CERTIFIED_BUILD_ID, CERTIFIED_BINARY_SHA256 } from './certified-identity.mjs';
-import { MODEL_REGISTRY } from '../models/registry.mjs';
+import { resetCertifiedEngineGate } from './certified-gate.mjs';
+import { ROSTER } from '../models/roster.mjs';
 
 // Engine supervisor.
 //
@@ -644,11 +645,17 @@ async function probeEngine() {
 /**
  * Does the roster name this artifact? This is the whole rule the start gate
  * applies, kept separate so it can be checked without starting anything.
+ *
+ * THE SELECTABLE ROSTER (ROSTER) IS THE GATE, NOT THE REGISTRY. The registry
+ * also keeps historical, rejected, research and organ records so they are not
+ * forgotten; those are not selectable tiers and must never satisfy the start
+ * gate. Checking the registry here let a model that is installed but not
+ * selectable pass (WS-3 item 9).
  */
 export function rosterKnowsModel(modelPath) {
   if (typeof modelPath !== 'string' || !modelPath.trim()) return false;
   const target = path.resolve(modelPath);
-  const named = MODEL_REGISTRY.some((r) => r.file && path.resolve(r.file) === target);
+  const named = ROSTER.some((r) => r.file && path.resolve(r.file) === target);
   if (!named) return false;
   // MEASURED 2026-12-08: the roster names 19 artifacts that are NOT on disk and
   // 2 whose size does not match the claim. A roster entry is therefore not
@@ -1189,6 +1196,11 @@ function terminateOwnedEngine(reason) {
  * a binding that was never applied is worse than not swapping at all.
  */
 export async function reloadEngine(patch = {}) {
+  // A reload replaces the listener binary, so any cached gate verdict
+  // describes the OLD process. Drop it BEFORE anything else - including a
+  // refused reload, where dropping it costs only one re-verification and can
+  // never certify on stale evidence (WS-3 item 9).
+  resetCertifiedEngineGate();
   const applied = applyBinding(patch);
   // Re-adopt first: the engine is detached and may have outlived a daemon
   // restart. The re-adoption proves the record against the live process, so

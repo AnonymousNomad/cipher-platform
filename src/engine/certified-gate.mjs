@@ -46,12 +46,17 @@ import { certifiedDigests } from '../models/certification.mjs';
 
 const PORT_PROBE_UNUSED = null;
 
-function sha256File(file, maxBytes = 64 * 1024 * 1024) {
+// THE WHOLE FILE IS HASHED. This used to stop at 64 MiB
+// (`end: maxBytes - 1`), so a listener binary larger than the cap was judged
+// on a prefix and a tampered tail would have passed. The certified binary is
+// 747,008 bytes today, so the cap was moot until it was not: the boundary of
+// the evidence is the end of the file, never a truncation limit.
+function sha256File(file) {
   return new Promise((resolve) => {
     let h;
     try {
       h = crypto.createHash('sha256');
-      const s = fs.createReadStream(file, { start: 0, end: maxBytes - 1 });
+      const s = fs.createReadStream(file);
       s.on('data', (c) => h.update(c));
       s.on('error', (e) => resolve({ ok: false, error: String(e?.message || e) }));
       s.on('end', () => resolve({ ok: true, sha256: h.digest('hex') }));

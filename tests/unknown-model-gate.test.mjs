@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const { rosterKnowsModel, currentBinding } = await import('../src/engine/supervisor.mjs');
+const { ROSTER } = await import('../src/models/roster.mjs');
 const { MODEL_REGISTRY } = await import('../src/models/registry.mjs');
 
 test('the shipped binding names a model the roster knows', () => {
@@ -28,24 +29,37 @@ test('a model the roster does not name is refused', () => {
   assert.equal(rosterKnowsModel(undefined), false);
 });
 
-test('a roster entry is known only when its file is actually on disk', () => {
-  const withFiles = MODEL_REGISTRY.filter((r) => typeof r.file === 'string' && r.file);
-  assert.ok(withFiles.length > 0, 'the roster names at least one artifact');
+// CHANGED 2026-12-23 (WS-3 item 9): the gate now consults the SELECTABLE
+// roster (ROSTER), not the registry. This test used to iterate MODEL_REGISTRY,
+// which let a registry-only artifact (historical / rejected / research
+// records) pass the start gate. It now iterates ROSTER, and the next test
+// pins the refusal of a registry-only model that exists on disk. The removed
+// "missing > 0" assertion described registry entries whose files were gone;
+// the selectable roster's five tiers all exist on disk, and "the name alone is
+// not evidence" is still enforced by the existsSync check for every entry.
+test('a selectable roster entry is known only when its file is actually on disk', () => {
+  assert.ok(ROSTER.length > 0, 'the selectable roster names at least one artifact');
 
   let present = 0;
-  let missing = 0;
-  for (const record of withFiles) {
-    const onDisk = fs.existsSync(record.file);
-    assert.equal(rosterKnowsModel(record.file), onDisk, record.id + ' must be known exactly when its file exists');
-    if (onDisk) present += 1; else missing += 1;
+  for (const tier of ROSTER) {
+    const onDisk = fs.existsSync(tier.file);
+    assert.equal(rosterKnowsModel(tier.file), onDisk, tier.id + ' must be known exactly when its file exists');
+    if (onDisk) present += 1;
   }
-  // MEASURED 2026-12-08: this roster carries entries whose files are gone.
   assert.ok(present > 0, 'at least one roster artifact is on disk');
-  assert.ok(missing > 0, 'the roster names artifacts that are not on disk, and the gate must not trust the name alone');
+});
+
+test('a registry-only model is refused: the selectable roster is the gate', () => {
+  const selectable = new Set(ROSTER.map((tier) => tier.id));
+  const registryOnly = MODEL_REGISTRY.filter((r) => !selectable.has(r.id) && typeof r.file === 'string' && r.file && fs.existsSync(r.file));
+  assert.ok(registryOnly.length > 0, 'fixture: the registry names artifacts on disk that are not selectable tiers');
+  for (const record of registryOnly) {
+    assert.equal(rosterKnowsModel(record.file), false, record.id + ' is not a selectable tier; the start gate must refuse it');
+  }
 });
 
 test('a different file in a known directory is NOT known', () => {
-  const first = MODEL_REGISTRY.find((r) => typeof r.file === 'string' && r.file);
+  const first = ROSTER.find((r) => typeof r.file === 'string' && r.file);
   const sibling = path.join(path.dirname(first.file), 'impostor.gguf');
   assert.equal(rosterKnowsModel(sibling), false, 'knowing a directory is not knowing an artifact');
 });
