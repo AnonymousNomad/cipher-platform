@@ -1,8 +1,11 @@
-// THE ENGINE PULSE CONTRACT (owner, 2026-12-18).
+// THE ENGINE PULSE CONTRACT (owner, 2026-12-18; amended 2026-12-24).
 //
 //   * flat at idle — nothing going on, nothing beats;
-//   * while the model produces output, the heart beats at the rhythm and the
-//     speed the tokens are arriving at — and stops when output stops;
+//   * A BEAT IS AN EVENT, NEVER A CLOCK: the heart beats only while output
+//     chunks arrive (reply or reasoning summary) or a tool starts or finishes;
+//     a live turn that is prefilling or waiting is flat;
+//   * while output arrives, beats are paced by the measured chunk rate, and
+//     the line is flat again once output stops;
 //   * the colour names the activity: working, replying, tool, searching,
 //     debugging, error.
 //
@@ -15,7 +18,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   createPulse, ecgPoints, flatPoints, beatIntervalMs, toolActivity,
-  PULSE, PULSE_WIDTH, PULSE_BASE_Y, OUTPUT_QUIET_MS, ERROR_HOLD_MS, BEAT_MIN_MS, BEAT_MAX_MS, BEAT_WORKING_MS,
+  PULSE, PULSE_WIDTH, PULSE_BASE_Y, OUTPUT_QUIET_MS, ERROR_HOLD_MS, BEAT_MIN_MS, BEAT_MAX_MS,
 } from '../src/ui/desktop/pulse.js';
 
 function clock(start = 0) {
@@ -34,19 +37,20 @@ test('idle is a flat line — nothing is going on, nothing beats', () => {
   assert.equal(pulse.step().points, flatPoints());
 });
 
-test('a live turn beats at the steady working pace even before output arrives, and idle is flat again after close', () => {
+test('a live turn with nothing moving is flat: a beat is an event, never a clock', () => {
   const c = clock(0);
   const pulse = createPulse({ now: c.now });
   pulse.onTurn({ state: 'open', phase: 'prefill', activity: 'conversation' });
-  const w = pulse.step();
-  assert.equal(w.activity, PULSE.WORKING);
-  assert.equal(w.points, flatPoints(), 'the first beat sits on the right edge and scrolls in');
-  c.advance(1200);
-  const alive = pulse.step();
-  assert.equal(alive.activity, PULSE.WORKING);
-  assert.notEqual(alive.points, flatPoints(), 'the heart is beating while the turn is live');
+  for (let i = 0; i < 50; i += 1) {
+    c.advance(200);
+    const w = pulse.step();
+    assert.equal(w.activity, PULSE.WORKING, 'the colour still names what the model is doing');
+    assert.equal(w.points, flatPoints(), 'nothing is moving and nothing is being output: the line stays flat');
+  }
+  assert.equal(pulse.state.beats.length, 0, 'a waiting turn produced no beat at all');
+  assert.equal(pulse.beating(), false);
   pulse.onTurn({ state: 'closed', outcome: 'ok' });
-  assert.equal(pulse.step().points, flatPoints(), 'a closed turn returns the line to flat');
+  assert.equal(pulse.step().points, flatPoints());
 });
 
 test('output chunks drive the beat, the beat interval follows the measured rate and is clamped', () => {
@@ -56,7 +60,7 @@ test('output chunks drive the beat, the beat interval follows the measured rate 
   assert.equal(beatIntervalMs(0.5), BEAT_MAX_MS, 'very slow output slows the beat, bounded');
 });
 
-test('the beat follows the measured chunk rate while streaming, stays alive between chunks, and stops at idle', () => {
+test('while output arrives the heart beats at the measured pace; when output stops the line is flat again', () => {
   const c = clock(0);
   const pulse = createPulse({ now: c.now });
   pulse.onTurn({ state: 'open', phase: 'decode', activity: 'conversation' });
@@ -70,19 +74,74 @@ test('the beat follows the measured chunk rate while streaming, stays alive betw
   }
   assert.equal(pulse.activity(), PULSE.REPLYING);
   assert.ok(beatingSteps > 0, 'beats are drawn while output is arriving');
-  // output stops, the turn is still live: the steady working beat continues
+  const beats = pulse.state.beats.length;
+  assert.ok(beats >= 9 && beats <= 11, 'two seconds at 20 chunks/s is ten legible beats, got ' + beats);
+  assert.equal(pulse.beating(), true);
+  // output stops, the turn is still live: nothing moves, so nothing beats.
   c.advance(OUTPUT_QUIET_MS + 300);
   const quiet = pulse.step();
   assert.equal(quiet.activity, PULSE.WORKING, 'after the quiet window the reply activity ends');
-  assert.ok(pulse.state.beats.length > 0, 'a live turn keeps beating while the model works');
-  c.advance(BEAT_WORKING_MS);
-  const between = pulse.step();
-  assert.notEqual(between.points, flatPoints(), 'the heart still beats between chunks');
-  // closed: idle and flat again
+  c.advance(5000);
+  const still = pulse.step();
+  assert.equal(still.points, flatPoints(), 'a live turn with no output is flat again');
+  assert.equal(pulse.state.beats.length, 0, 'the last beats scrolled out; no clock beat replaced them');
+  // a last burst of output, then the turn closes: the beats it earned scroll out.
+  c.advance(50); pulse.noteDelta();
+  c.advance(50); pulse.noteDelta();
   pulse.onTurn({ state: 'closed', outcome: 'ok' });
   assert.equal(pulse.activity(), PULSE.IDLE);
-  c.advance(100);
-  assert.equal(pulse.step().points, flatPoints(), 'no beats once the turn is closed');
+  c.advance(200);
+  assert.notEqual(pulse.step().points, flatPoints(), 'the beats just made are not wiped at close');
+  c.advance(5000);
+  assert.equal(pulse.step().points, flatPoints(), 'and they scroll out: an idle machine is flat');
+});
+
+test('a tool starting or finishing is something moving: it beats', () => {
+  const c = clock(0);
+  const pulse = createPulse({ now: c.now });
+  pulse.onTurn({ state: 'open', phase: null, activity: 'task' });
+  assert.equal(pulse.step().points, flatPoints());
+  pulse.onTrace({ kind: 'tool.execution.started', data: { tool: 'fs_read' } });
+  assert.equal(pulse.activity(), PULSE.TOOL);
+  c.advance(200);
+  assert.notEqual(pulse.step().points, flatPoints(), 'a tool starting beats');
+  assert.equal(pulse.beating(), true, 'a running tool is something moving');
+  c.advance(6000);
+  assert.equal(pulse.step().points, flatPoints(), 'a tool that reports nothing new does not beat on a clock');
+  pulse.onTrace({ kind: 'tool.execution.completed', data: { tool: 'fs_read', ok: true } });
+  c.advance(200);
+  assert.notEqual(pulse.step().points, flatPoints(), 'a tool finishing beats');
+  assert.equal(pulse.beating(), false, 'nothing is moving between tools');
+});
+
+test('a reasoning summary chunk is output and beats; an empty chunk is not output', () => {
+  const c = clock(0);
+  const pulse = createPulse({ now: c.now });
+  pulse.onTurn({ state: 'open', phase: 'decode', activity: 'conversation' });
+  pulse.onTrace({ kind: 'model.reasoning_summary.delta', data: { text: '' } });
+  c.advance(200);
+  assert.equal(pulse.step().points, flatPoints(), 'an empty chunk is not output');
+  assert.equal(pulse.state.beats.length, 0);
+  pulse.onTrace({ kind: 'model.reasoning_summary.delta', data: { text: 'Plan: ' } });
+  c.advance(200);
+  assert.notEqual(pulse.step().points, flatPoints(), 'a summary chunk beats exactly as a reply chunk does');
+  assert.equal(pulse.activity(), PULSE.REPLYING, 'a summary chunk is output');
+  c.advance(6000);
+  assert.equal(pulse.step().points, flatPoints());
+  pulse.onTrace({ kind: 'model.reasoning_summary.completed', data: { text: 'Plan: answer.' } });
+  c.advance(200);
+  assert.notEqual(pulse.step().points, flatPoints(), 'the completed summary is output too');
+});
+
+test('a late event after the turn closed adds no beat', () => {
+  const c = clock(0);
+  const pulse = createPulse({ now: c.now });
+  pulse.onTurn({ state: 'open', phase: 'decode' });
+  pulse.onTurn({ state: 'closed', outcome: 'ok' });
+  pulse.onTrace({ kind: 'tool.execution.completed', data: { tool: 'fs_read', ok: true } });
+  pulse.noteDelta();
+  c.advance(200);
+  assert.equal(pulse.step().points, flatPoints(), 'nothing beats outside a live turn');
 });
 
 test('a closed turn returns to idle; a faulted turn shows error for a moment then idle', () => {
@@ -144,6 +203,7 @@ test('the face wires the live pulse and no longer paints the static ready-only w
   const cc = fs.readFileSync(new URL('../src/ui/desktop/command-centre.js', import.meta.url), 'utf8');
   assert.ok(cc.includes("from './pulse.js'"));
   assert.equal(cc.includes('ECG_BEAT'), false, 'the static ready-only waveform must be gone');
+  assert.ok(cc.includes('pulse.beating'), 'the reduced-motion surface beats only while something moves');
   const app = fs.readFileSync(new URL('../src/ui/desktop/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes('seam.onDelta'), 'output chunks must reach the pulse');
   assert.ok(app.includes('seam.onTurn'), 'turn frames must reach the pulse');

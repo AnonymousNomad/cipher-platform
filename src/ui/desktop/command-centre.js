@@ -44,7 +44,8 @@ function paintPulse() {
   let view;
   if (pulseReduced) {
     const a = pulse.activity();
-    view = { activity: a, points: a === PULSE.IDLE ? flatPoints() : staticBeatPoints() };
+    const moving = typeof pulse.beating === 'function' ? pulse.beating() : false;
+    view = { activity: a, points: (a === PULSE.IDLE || !moving) ? flatPoints() : staticBeatPoints() };
   } else {
     view = pulse.step();
   }

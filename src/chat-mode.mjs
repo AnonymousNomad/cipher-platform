@@ -50,6 +50,7 @@ export function chatModeInstruction(mode) {
       '### MODE: TALK (binding)',
       'This turn is a conversation. Answer in prose from your own knowledge and the prompt above.',
       'Do not call tools. Do not output tool JSON.',
+      'If the request needs a capability (searching the web, reading or writing files, running anything, generating an image), say plainly that TALK mode forbids tools and that BUILD mode is needed, and do not answer as if the work had been done.',
     ].join('\n');
   }
   if (mode === 'plan') {

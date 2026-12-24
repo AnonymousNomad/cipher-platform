@@ -11,7 +11,24 @@ import { reasoningFromTurn, reasoningFromBody, cloudReasoning, headerInfo, state
 
 const $ = (id) => document.getElementById(id);
 const RAIL = { idle: 'st-idle', working: 'st-work', thinking: 'st-think', done: 'st-done', error: 'st-error' };
-const state = { csrf: null, mode: 'talk', sending: false, turn: { live: false, phase: null, outcome: null }, thinking: { read: false, enabled: null, available: null } };
+// THE FACE OPENS IN THE MODE THE DAEMON AND THE TERMINAL DEFAULT TO (BUILD) AND
+// REMEMBERS THE OPERATOR'S CHOICE, the way the terminal persists it. D215
+// shipped a TALK default here; the operator's own 2026-12-24 transcript shows
+// what a tool-less default costs ("search online" answered from general
+// knowledge). The choice stays one click away and the hint always says what
+// the mode permits.
+const MODE_KEY = 'cipher.face.mode';
+const MODE_VALUES = ['talk', 'plan', 'build'];
+function initialMode() {
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage) {
+      const saved = String(localStorage.getItem(MODE_KEY) || '').trim().toLowerCase();
+      if (MODE_VALUES.includes(saved)) return saved;
+    }
+  } catch { /* no storage: the default stands */ }
+  return 'build';
+}
+const state = { csrf: null, mode: initialMode(), sending: false, turn: { live: false, phase: null, outcome: null }, thinking: { read: false, enabled: null, available: null } };
 const seam = (globalThis.window.__cipherFace = globalThis.window.__cipherFace || {});
 
 // THE LIVE STREAMING BLOCK. The delta lane paints INTO this one block and the
@@ -419,21 +436,29 @@ function completeReasoning(text) {
   scrollLogToEnd();
 }
 
+// A finished turn KEEPS ITS REASONING READABLE (foldOnFinish): only a card with
+// nothing to read folds to its header, and a card the operator touched is left
+// exactly as they left it.
+function applyFinishFold(card, hasText) {
+  if (!card || !card.root) return;
+  if (card.operatorOpened === true || card.expanded === true) return;
+  card.root.open = !foldOnFinish({ operatorOpened: card.operatorOpened, expanded: card.expanded, hasText });
+}
+
 // The turn closed on the event lane. That closing is NOT the turn record: if
 // no summary has arrived yet, the POST body and /api/chat/history are still to
 // be read, so the card says so instead of asserting that none was returned.
-// A card the operator opened (or expanded) is never folded at finish.
 function finishReasoning() {
   const card = thinkState.liveCard;
   if (!card || !card.root || card.root.hidden) return;
-  const fold = foldOnFinish(card);
   if (card.textValue) {
     paintThinkCard(card, { meta: 'complete' });
-    if (fold) card.root.open = false;
+    applyFinishFold(card, true);
     return;
   }
+  // Nothing read yet: the card stays open and says so; settleTurnReasoning
+  // reads the record and decides the fold.
   paintThinkCard(card, { meta: 'summary not read yet' });
-  if (fold) card.root.open = false;
 }
 
 // The just-finished turn is found in /api/chat/history by its own run id (or
@@ -481,7 +506,7 @@ async function settleTurnReasoning(body, message) {
   card.thinking = text ? 'on' : null;
   card.settled = true;
   paintThinkCard(card, { meta: stateText(reasonState) });
-  if (foldOnFinish(card) && card.root) card.root.open = false;
+  applyFinishFold(card, Boolean(text));
   scrollLogToEnd();
 }
 
@@ -498,7 +523,7 @@ function appendReasoningCard(log, reasoning) {
   card.noSummary = !card.textValue;
   card.settled = true;
   card.root.hidden = false;
-  card.root.open = false;
+  applyFinishFold(card, Boolean(card.textValue));
   paintThinkCard(card, { meta: stateText(card.reasonState) });
   log.appendChild(card.root);
   return card;
@@ -576,13 +601,13 @@ async function deliver(message, delivery) {
         log.appendChild(el('div', 'turnfoot', '  delivery ' + body.delivery + ' accepted  ·  ' + detail));
         scrollLogToEnd();
       }
-      if (input) input.value = '';
+      if (input) clearComposer(input);
       return true;
     }
     // No turn was live after all: the daemon ran the message as an ordinary turn.
     if (res.ok && body && (body.reply !== undefined || body.mark || body.state)) {
       if (log) appendTurn(log, { ...body, reply: body.reply || '' });
-      if (input) input.value = '';
+      if (input) clearComposer(input);
       setState(body.failure ? 'error' : 'done');
       await refreshAffordances();
       return true;
@@ -908,6 +933,57 @@ function openLane() {
   }
 }
 
+// THE COMPOSER IS A GROWING MULTI-LINE FIELD. Its height follows the text, so
+// nothing the operator typed can scroll out of sight; the cap is CSS
+// (max-height + overflow), so a very long prompt scrolls inside the box.
+function growComposer(input) {
+  const node = input || $('chat-input');
+  if (!node || !node.style || typeof node.scrollHeight !== 'number') return;
+  node.style.height = 'auto';
+  node.style.height = node.scrollHeight + 'px';
+  // The border sits outside a border-box height: close the last pixels so the
+  // final line is never clipped (measured 2026-12-24: 153 needed, 151 shown).
+  if (typeof node.clientHeight === 'number' && node.scrollHeight > node.clientHeight) {
+    node.style.height = (node.scrollHeight + (node.scrollHeight - node.clientHeight)) + 'px';
+  }
+}
+
+function clearComposer(input) {
+  const node = input || $('chat-input');
+  if (!node) return;
+  node.value = '';
+  growComposer(node);
+}
+
+// THE MODE CHIPS ARE REAL (the daemon narrows the legal tools per mode) AND
+// THEY SAY SO. A chip that changes nothing visible reads as vanity, so the
+// current mode and what it permits are printed at the point of use.
+const MODE_HINT = {
+  talk: 'TALK · prose only — the model answers from the conversation and may not use tools.',
+  plan: 'PLAN · read-only — the model may inspect, then answers with a numbered plan. Nothing is changed.',
+  build: 'BUILD · full loop — the model may use tools; anything that changes the machine asks for approval.',
+};
+
+function paintModeHint() {
+  const hint = $('mode-hint');
+  if (hint) hint.textContent = 'MODE · ' + (MODE_HINT[state.mode] || MODE_HINT.talk);
+}
+
+function setMode(mode) {
+  if (!MODE_HINT[mode]) return;
+  state.mode = mode;
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage) localStorage.setItem(MODE_KEY, mode);
+  } catch { /* the choice is a convenience; the daemon validates every turn */ }
+  for (const other of ['talk', 'plan', 'build']) {
+    const button = $('mode-' + other);
+    if (!button) continue;
+    if (button.classList) button.classList.toggle('on', other === mode);
+    setAttr(button, 'aria-pressed', other === mode ? 'true' : 'false');
+  }
+  paintModeHint();
+}
+
 async function send() {
   const input = $('chat-input');
   if (!input) return;
@@ -961,7 +1037,7 @@ async function send() {
       const answeredCloud = cloudTurn.state === 'idle' && !cloudTurn.failure;
       if (log) appendTurn(log, cloudTurn);
       if (answeredCloud) {
-        input.value = '';
+        clearComposer(input);
         setState('done');
       } else {
         setState('error');
@@ -986,7 +1062,7 @@ async function send() {
       const streamed = liveText;
       removeLiveBlock();
       if (log) appendTurn(log, { ...body, reply: body.reply || streamed || '' });
-      input.value = '';
+      clearComposer(input);
       setState(body.failure ? 'error' : 'done');
       // The turn is closed: read what happened to anything sent during it.
       await refreshAffordances();
@@ -1014,6 +1090,18 @@ async function send() {
 function bind() {
   const form = $('chat-form');
   if (form) form.addEventListener('submit', (event) => { if (event && event.preventDefault) event.preventDefault(); return send(); });
+  const input = $('chat-input');
+  if (input && input.addEventListener) {
+    // Enter sends; Shift+Enter (or an input-method composition in progress)
+    // keeps the newline. The SEND button still submits the form.
+    input.addEventListener('keydown', (event) => {
+      if (!event || event.key !== 'Enter') return;
+      if (event.shiftKey === true || event.isComposing === true) return;
+      if (event.preventDefault) event.preventDefault();
+      return send();
+    });
+    input.addEventListener('input', () => growComposer(input));
+  }
   const stopBtn = $('chat-stop');
   if (stopBtn) stopBtn.addEventListener('click', (event) => { if (event && event.preventDefault) event.preventDefault(); return cancelTurn(); });
   const steerBtn = $('chat-steer');
@@ -1027,13 +1115,14 @@ function bind() {
   for (const mode of ['talk', 'plan', 'build']) {
     const node = $('mode-' + mode);
     if (node) node.addEventListener('click', () => {
-      state.mode = mode;
-      for (const other of ['talk', 'plan', 'build']) {
-        const button = $('mode-' + other);
-        if (button && button.classList) button.classList.toggle('on', other === mode);
-      }
+      setMode(mode);
+      // The field takes the caret back so Enter sends in the mode just chosen.
+      const field = $('chat-input');
+      if (field && typeof field.focus === 'function') field.focus();
     });
   }
+  // The chips and the hint show the mode the face actually starts in.
+  setMode(state.mode);
 }
 
 async function boot() {

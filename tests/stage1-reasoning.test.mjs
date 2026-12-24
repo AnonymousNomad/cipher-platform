@@ -176,11 +176,13 @@ test('the no-summary wording never asserts the old SSE-lane claim and names its 
   assert.equal(stateText('no-channel'), 'no reasoning channel');
 });
 
-test('card-state logic: a finished turn folds only a card the operator did not open', () => {
-  assert.equal(foldOnFinish({}), true);
-  assert.equal(foldOnFinish({ operatorOpened: true }), false);
+test('card-state logic: a finished turn keeps its reasoning readable and folds only a card with nothing to read', () => {
+  assert.equal(foldOnFinish({ hasText: true }), false, 'reasoning that was recorded stays readable');
+  assert.equal(foldOnFinish({}), true, 'a card with nothing to read folds to its header');
+  assert.equal(foldOnFinish({ hasText: false }), true);
+  assert.equal(foldOnFinish({ operatorOpened: true }), false, 'the operator decided: never overridden');
   assert.equal(foldOnFinish({ expanded: true }), false);
-  assert.equal(foldOnFinish({ operatorOpened: true, expanded: true }), false);
+  assert.equal(foldOnFinish({ operatorOpened: true, expanded: true, hasText: true }), false);
   assert.equal(foldOnFinish(undefined), true);
 });
 
@@ -306,7 +308,7 @@ test('history load renders one THINKING PROCESS card per turn, between the opera
   assert.equal(log.children[2].className, 'tl model');
   const first = cards[0];
   assert.equal(first.hidden, false);
-  assert.equal(first.open, false, 'a recorded card opens on click, not unfolded by default');
+  assert.equal(first.open, true, 'a recorded turn keeps its reasoning readable after a reload');
   const firstParts = first.children;
   const firstSummary = firstParts[0];
   const meta = firstSummary.children[2];
@@ -321,6 +323,7 @@ test('history load renders one THINKING PROCESS card per turn, between the opera
   assert.deepEqual(actions.children.map((b) => b.textContent), ['EXPAND FULL', 'COPY', '']);
   assert.equal(actions.children[1].disabled, false, 'COPY is live when there is reasoning text');
   const second = cards[1];
+  assert.equal(second.open, false, 'a card with nothing to read folds to its header');
   assert.equal(second.children[0].children[2].textContent, 'NOT REPORTED');
   assert.match(second.children[1].textContent, /No reasoning summary recorded for this turn/);
   assert.match(second.children[0].children[3].textContent, /0 ch · thinking NOT REPORTED/);
@@ -370,7 +373,7 @@ test('a new send keeps the previous turn card and reads the finished turn reason
   assert.equal(document.getElementById('think-text').textContent, secondText);
   assert.equal(document.getElementById('think-state').textContent, 'complete');
   assert.equal(document.getElementById('think-info').textContent, headerInfo({ model: MODEL, chars: secondText.length, thinking: 'on' }));
-  assert.equal(liveRoot.open, false, 'a card the operator never opened folds to its header');
+  assert.equal(liveRoot.open, true, 'the finished turn keeps its reasoning readable');
   assert.equal(calls.some((c) => c.path === '/api/chat/history' && c.method === 'GET' && posted), true, 'history was re-read after the turn');
 });
 

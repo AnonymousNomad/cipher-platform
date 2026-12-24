@@ -1,12 +1,17 @@
 // THE ENGINE PULSE — the heartbeat IS the output itself.
 //
-// Contract (owner, 2026-12-18; amended 2026-12-23 after the flat line was
-// reported as broken):
+// Contract (owner, 2026-12-18; amended 2026-12-23; amended again 2026-12-24
+// after he reported it beating with nothing moving):
 //   * FLAT at idle. No live turn -> nothing beats.
-//   * A LIVE TURN BEATS. Before the first token (prefill/thinking) and between
-//     output chunks the heart beats at a steady working pace, so the operator
-//     can always see the model is working; while output chunks arrive the
-//     beat quickens to their measured rate. A closed turn returns to flat.
+//   * A BEAT IS AN EVENT, NEVER A CLOCK. The heart beats only when something
+//     is moving or the model is outputting: an output chunk, a reasoning
+//     summary chunk, a tool starting or finishing. A live turn that is
+//     prefilling or waiting produces no beat at all.
+//   * While output chunks arrive, beats are paced by their measured arrival
+//     rate (clamped for legibility); when output stops, the last beats scroll
+//     out of the 4 s strip and the line is flat again. A closed turn adds no
+//     new beat, and its beats are not wiped: a reply that finished in a tenth
+//     of a second still leaves the beat it earned.
 //   * The colour names what the model is doing: working, replying, tool
 //     calling, searching, debugging, or a faulted turn.
 //
@@ -15,14 +20,12 @@
 //                     activity task|conversation|null, outcome)
 //   model.delta      (one output chunk arriving from the engine stream)
 //   execution.trace  (tool.execution.started/completed with the real tool name,
-//                     model.reasoning_summary.delta - the summary IS output)
+//                     model.reasoning_summary.delta/.completed - the summary
+//                     IS output)
 //
-// A beat is produced only while a turn is live. Its interval is derived from
-// the measured chunk arrival rate over the last second while streaming, and
-// falls back to the steady BEAT_WORKING_MS pace when no chunks are arriving.
-// The bounds exist for legibility and are named: BEAT_MIN_MS is the fastest
-// visible beat, BEAT_MAX_MS the slowest. Nothing here runs on a decorative
-// clock: an idle machine is always a flat line.
+// The pacing bounds exist for legibility and are named: BEAT_MIN_MS is the
+// fastest visible beat, BEAT_MAX_MS the slowest. Nothing here runs on a
+// decorative clock: a machine with nothing moving is always a flat line.
 
 export const PULSE = Object.freeze({
   IDLE: 'idle',
@@ -40,7 +43,6 @@ export const PULSE_BASE_Y = 34;
 export const PULSE_WINDOW_MS = 4000;   // the strip scrolls the last 4 s of output
 export const BEAT_MIN_MS = 200;        // fastest visible beat: 5 per second
 export const BEAT_MAX_MS = 1600;       // slowest: a very slow stream still beats
-export const BEAT_WORKING_MS = 900;    // a live turn with no chunks yet still beats at this steady pace
 export const OUTPUT_QUIET_MS = 1400;   // no chunk for this long => output stopped
 export const ERROR_HOLD_MS = 2600;
 
@@ -124,10 +126,24 @@ export function createPulse({ now = () => Date.now() } = {}) {
       if (frame.activity === 'task') s.task = true;
       s.outcome = null;
     } else if (frame.state === 'closed') {
+      // The turn is over: nothing new beats. The beats it earned are NOT
+      // wiped - they scroll out of the 4 s strip, so a reply that finished in
+      // a tenth of a second still leaves the beat the operator earned.
       s.live = false; s.phase = null; s.tool = null; s.task = false;
-      s.beats = []; s.lastBeatAt = 0;
       s.outcome = frame.outcome ? String(frame.outcome) : 'ok';
       s.outcomeAt = t;
+    }
+  }
+
+  // A beat is an event. The measured chunk rate paces it: a fast stream merges
+  // into legible beats, a slow one beats on every chunk, and an isolated event
+  // (a tool starting) beats at once.
+  function requestBeat(t) {
+    if (!s.live) return; // nothing beats outside a live turn
+    const interval = beatIntervalMs(s.deltas.length) ?? 0;
+    if (s.lastBeatAt === 0 || t - s.lastBeatAt >= interval) {
+      s.beats.push(t);
+      s.lastBeatAt = t;
     }
   }
 
@@ -136,6 +152,7 @@ export function createPulse({ now = () => Date.now() } = {}) {
     s.deltas.push(t);
     s.lastDeltaAt = t;
     prune(t);
+    requestBeat(t);
   }
 
   function onTrace(ev) {
@@ -145,9 +162,11 @@ export function createPulse({ now = () => Date.now() } = {}) {
     if (kind === 'tool.execution.started') {
       s.tool = String(data.tool || 'tool');
       s.task = true;
+      requestBeat(now()); // something is moving
     } else if (kind === 'tool.execution.completed') {
       s.tool = null;
-    } else if (kind === 'model.reasoning_summary.delta') {
+      requestBeat(now()); // something moved
+    } else if (kind === 'model.reasoning_summary.delta' || kind === 'model.reasoning_summary.completed') {
       // THE SUMMARY IS OUTPUT. The contract says the heart beats whenever output
       // chunks arrive, and the declared summary channel arrives as an
       // execution.trace frame rather than a model.delta one, so it drives the
@@ -166,7 +185,6 @@ export function createPulse({ now = () => Date.now() } = {}) {
       s.outcome = null;
     } else if (s.live) {
       s.live = false; s.phase = null; s.tool = null; s.task = false;
-      s.beats = []; s.lastBeatAt = 0;
       s.outcome = snap.outcome ? String(snap.outcome) : 'ok';
       s.outcomeAt = now();
     }
@@ -192,22 +210,14 @@ export function createPulse({ now = () => Date.now() } = {}) {
   function step() {
     const t = now();
     prune(t);
-    if (s.live) {
-      // A LIVE TURN BEATS. The heartbeat is what tells the operator the model
-      // is working: a steady working beat before and between output chunks,
-      // and a beat paced by the measured chunk rate while the reply streams.
-      // Only an idle machine (no live turn) is flat.
-      const interval = streaming() ? (beatIntervalMs(s.deltas.length) ?? BEAT_WORKING_MS) : BEAT_WORKING_MS;
-      if (s.lastBeatAt === 0 || t - s.lastBeatAt >= interval) {
-        s.beats.push(t);
-        s.lastBeatAt = t;
-      }
-    } else {
-      s.beats = [];
-      s.lastBeatAt = 0;
-    }
     return wave(t);
   }
 
-  return { onTurn, noteDelta, onTrace, syncTurn, step, wave, activity, streaming, state: s };
+  // Is something moving right now? The reduced-motion surface shows one static
+  // complex only while output or a tool is in flight.
+  function beating() {
+    return streaming() || s.tool !== null;
+  }
+
+  return { onTurn, noteDelta, onTrace, syncTurn, step, wave, activity, streaming, beating, state: s };
 }

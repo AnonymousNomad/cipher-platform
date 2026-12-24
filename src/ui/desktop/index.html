@@ -17,6 +17,7 @@
   <div class="top-right">
     <span class="chip" id="eng"><span class="chip-k">ENGINE</span><span class="chip-v" id="eng-text">NOT READ</span></span>
     <span class="pill">OPERATOR</span>
+    <a class="btn" href="/desktop/settings.html" id="cc-settings">SETTINGS</a>
   </div>
 </header>
 <div class="sub">
@@ -97,12 +98,16 @@
       </details>
       <div class="log" id="chat-log" aria-live="polite"><p class="note">transcript not read</p></div>
       <form class="composer" id="chat-form">
-        <span class="prompt" aria-hidden="true">&#x2514;&#x2500;&#x2500;&#x257C; $</span>
-        <input class="input" id="chat-input" type="text" autocomplete="off" aria-label="message" placeholder="Talk to Cipher. Enter sends.">
+        <div class="composer-field">
+          <span class="prompt" aria-hidden="true">&#x2514;&#x2500;&#x2500;&#x257C; $</span>
+          <textarea class="input" id="chat-input" rows="2" autocomplete="off" aria-label="message" placeholder="Talk to Cipher. Enter sends, Shift+Enter adds a line."></textarea>
+        </div>
+        <p class="mode-hint" id="mode-hint">MODE · BUILD · full loop — the model may use tools; anything that changes the machine asks for approval.</p>
         <span class="modes" role="group" aria-label="composer mode">
-          <button type="button" class="mode on" id="mode-talk">TALK</button>
-          <button type="button" class="mode" id="mode-plan">PLAN</button>
-          <button type="button" class="mode" id="mode-build">BUILD</button>
+          <span class="mode-label">MODE</span>
+          <button type="button" class="mode" id="mode-talk" aria-pressed="false" title="Talk: prose only, no tools">TALK</button>
+          <button type="button" class="mode" id="mode-plan" aria-pressed="false" title="Plan: read-only tools, answers with a plan">PLAN</button>
+          <button type="button" class="mode on" id="mode-build" aria-pressed="true" title="Build: full loop with tools and approvals">BUILD</button>
         </span>
         <span class="modes" role="group" aria-label="thinking preference">
           <button type="button" class="mode think" id="thinking-toggle" aria-pressed="false" disabled>THINKING NOT READ</button>
@@ -153,29 +158,6 @@
       <p class="ec-model"><span class="dot" id="ec-dot"></span><span id="ec-model">engine not answered</span></p>
       <p class="ec-detail" id="ec-detail">engine not answered</p>
     </section>
-    <section class="card edge-cyan" id="modelscope-panel">
-      <h2><span>GET A MODEL</span><code>/api/modelscope/search</code></h2>
-      <p class="note" id="ms-note">Search ModelScope for GGUF models. Tags are a hint only; the GGUF header is authoritative. Installs land on E: or L:, verify publisher SHA-256, and register UNCERTIFIED — they cannot serve.</p>
-      <form class="composer" id="ms-search-form">
-        <input class="input" id="ms-query" type="search" autocomplete="off" aria-label="ModelScope search query" placeholder="Search ModelScope GGUF models">
-        <button type="submit" class="btn" id="ms-search-btn">SEARCH</button>
-      </form>
-      <p class="note" id="ms-status">not read</p>
-      <ul class="list" id="ms-results"><li class="empty">no search run yet</li></ul>
-      <div id="ms-detail" hidden>
-        <dl class="kv">
-          <dt>MODEL</dt><dd id="ms-model-id">—</dd>
-          <dt>LICENCE</dt><dd id="ms-model-license">—</dd>
-          <dt>LISTING</dt><dd id="ms-listing">—</dd>
-        </dl>
-        <ul class="list" id="ms-quants"><li class="empty">quants not read</li></ul>
-        <div class="actions"><span class="btn-group">
-          <select class="modal-select" id="ms-drive" aria-label="install drive"><option value="E">E:</option><option value="L">L:</option></select>
-          <button type="button" class="btn" id="ms-install" disabled>INSTALL SELECTED</button>
-        </span></div>
-        <p class="note" id="ms-install-note"></p>
-      </div>
-    </section>
     <section class="card edge-cyan">
       <h2><span>LIVE METRICS</span><code>/api/workshop/telemetry</code></h2>
       <dl class="kv">
@@ -224,6 +206,5 @@
 <script type="module" src="/desktop/work.js"></script>
 <script type="module" src="/desktop/app.js"></script>
 <script type="module" src="/desktop/live-control.js"></script>
-<script type="module" src="/desktop/modelscope-panel.js"></script>
 </body>
 </html>

@@ -98,6 +98,15 @@ code,.num,.kv dd,.ec-detail,.ap-path,.prompt,.log{font-family:var(--mono)}
    mode group, thinking, model, SEND) are wider than the centre column; a
    single nowrap row pushed SEND under the right-hand column, unclickable. */
 .composer{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;border-top:1px solid var(--linesoft);padding-top:8px;flex:none;min-width:0}
+/* THE COMPOSER FIELD takes the whole row: the prompt glyph and a growing
+   multi-line box. A single-line input squeezed between the controls showed
+   about 140 px and scrolled the operator's own words out of sight
+   (owner, 2026-12-24). */
+.composer-field{flex:1 1 100%;display:flex;align-items:flex-start;gap:8px;min-width:0}
+.composer-field .prompt{padding-top:9px}
+#chat-input{flex:1 1 auto;width:100%;min-width:0;min-height:60px;max-height:38vh;resize:none;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--mono);padding:8px 10px}
+.mode-label{font:600 9px/1 var(--label);letter-spacing:.2em;color:var(--dim);align-self:center;margin-right:2px}
+.mode-hint{flex:1 1 100%;margin:0;font:10px/1.4 var(--mono);color:var(--mute)}
 .prompt{color:var(--ok);white-space:nowrap}
 .input{flex:1 1 170px;min-width:120px;background:#0f1317;border:1px solid var(--line);border-radius:3px;color:var(--ink);font:12px/1.4 var(--mono);padding:7px 9px}
 .modes{display:flex;gap:3px;flex-wrap:wrap;min-width:0}
@@ -132,8 +141,11 @@ code,.num,.kv dd,.ec-detail,.ap-path,.prompt,.log{font-family:var(--mono)}
 .pulse-label{display:block;font-size:9px;letter-spacing:.24em;color:var(--mute);margin-top:4px}
 .pulse-side .num{display:block;font-family:var(--mono);font-size:13px}
 .pulse-side .lbl{display:block;font-size:9px;letter-spacing:.18em;color:var(--mute);margin-top:2px}
-.ecg{display:block;width:100%;height:54px;margin:10px 0 6px;background:#0f1317;border:1px solid var(--linesoft);border-radius:3px}
-.ecg polyline{fill:none;stroke:var(--violet);stroke-width:1.6;stroke-linejoin:round}
+/* THE TRACE IS TRANSLUCENT (owner, 2026-12-24): the strip lets the card show
+   through and the line is drawn semi-transparent, so the pulse reads as a
+   trace over the panel instead of an opaque black block. */
+.ecg{display:block;width:100%;height:54px;margin:10px 0 6px;background:rgba(15,19,23,.28);border:1px solid rgba(255,255,255,.07);border-radius:3px}
+.ecg polyline{fill:none;stroke:var(--violet);stroke-width:1.6;stroke-linejoin:round;stroke-opacity:.62}
 .ecg[data-activity="idle"] polyline{stroke:var(--dim)}
 .ecg[data-activity="working"] polyline{stroke:var(--cyan);filter:drop-shadow(0 0 3px rgba(57,197,230,.5))}
 .ecg[data-activity="replying"] polyline{stroke:var(--violet);filter:drop-shadow(0 0 4px rgba(143,108,248,.65))}

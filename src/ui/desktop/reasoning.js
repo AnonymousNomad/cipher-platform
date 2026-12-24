@@ -385,10 +385,14 @@ export function noSummaryLine(state) {
   }
 }
 
-// A finished turn folds its card to the header UNLESS the operator opened it or
-// chose the expanded reader: what the operator opened stays open.
-export function foldOnFinish({ operatorOpened = false, expanded = false } = {}) {
-  return !(operatorOpened === true || expanded === true);
+// A finished turn KEEPS ITS REASONING READABLE. The card folds to its header
+// only when there is nothing to read (no summary text) and the operator never
+// touched it; a card the operator opened, closed or expanded is left exactly
+// as they left it. (Owner, 2026-12-24: "after the model replied the reasoning
+// traces went away. That's not right.")
+export function foldOnFinish({ operatorOpened = false, expanded = false, hasText = false } = {}) {
+  if (operatorOpened === true || expanded === true) return false;
+  return hasText !== true;
 }
 
 // The transcript follows new output only when it is already at the end; an

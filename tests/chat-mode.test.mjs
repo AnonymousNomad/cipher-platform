@@ -48,6 +48,7 @@ test('the mode context narrows tools and turns off the delegation reviewer for t
 
 test('the resident gets a binding instruction for talk and plan, and none for build', () => {
   assert.match(chatModeInstruction('talk'), /MODE: TALK/);
+  assert.match(chatModeInstruction('talk'), /TALK mode forbids tools and that BUILD mode is needed/, 'a request that needs a capability is named as blocked, never answered as if done');
   assert.match(chatModeInstruction('plan'), /MODE: PLAN/);
   assert.equal(chatModeInstruction('build'), null);
 });
