@@ -32,6 +32,7 @@ import { box, hero, promptLines, wrap, kvLines, visibleLength, DEFAULT_WIDTH, re
 import { parseInput, suggest, runCommand, helpLines, COMMANDS, paletteFor } from './commands.mjs';
 import { createClient, openEvents, TURN_TIMEOUT_MS } from './client.mjs';
 import { readSelection, cloudLabel, readTurnMode, writeTurnMode, cycleTurnMode } from './selection.mjs';
+import { cloudTurnFromMission, evidenceLine, volumeLine } from '../ui/desktop/reasoning.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const VERSION = readVersion();
@@ -232,6 +233,18 @@ export async function sendTurn(ctx, text, { onStatus = null } = {}) {
   if (res && res.ok && res.data && typeof res.data === 'object' && reasoning.summary && !res.data.reasoning_summary) {
     res = { ...res, data: { ...res.data, reasoning_summary: reasoning.summary } };
   }
+  // THE REASONING-VOLUME RECEIPT: /api/turn carries the last closed turn's
+  // turn-budget receipt (ceiling). Read it for the footer; when it is absent
+  // the footer says NOT MEASURED. A failed read never breaks the turn.
+  if (res && res.ok && res.data && typeof res.data === 'object' && client && typeof client.get === 'function') {
+    try {
+      const snap = await client.get('/api/turn', { timeoutMs: 5000 });
+      const ceiling = snap && snap.ok && snap.data && typeof snap.data === 'object' && snap.data.ceiling && typeof snap.data.ceiling === 'object'
+        ? snap.data.ceiling
+        : null;
+      res = { ...res, data: { ...res.data, ceiling } };
+    } catch { /* the receipt is an enhancement; the reply stands */ }
+  }
   return res;
 }
 
@@ -241,26 +254,7 @@ export async function sendTurn(ctx, text, { onStatus = null } = {}) {
 // failure, never as an empty success.
 export function cloudMissionToTurn(res, sel) {
   const d = (res && res.data && typeof res.data === 'object') ? res.data : {};
-  const run = d.run || {};
-  const honesty = d.honesty || {};
-  const label = 'cloud:' + sel.provider + '/' + sel.model;
-  const text = typeof run.text === 'string' && run.text.trim() ? run.text.trim() : '';
-  const answered = run.model_result === 'REAL_MODEL_RESULT' && text.length > 0;
-  const elapsedMs = run.started_at && run.finished_at ? Math.max(0, new Date(run.finished_at) - new Date(run.started_at)) : null;
-  const usage = (honesty.usage && typeof honesty.usage === 'object') ? honesty.usage : (run.usage || null);
-  const body = {
-    intent: 'model',
-    state: answered ? 'idle' : 'concerned',
-    reply: answered ? text : ('NO MODEL ANSWER — ' + String((d.mission && d.mission.error) || (honesty.provider_refusal && honesty.provider_refusal.error) || d.error || (res && res.error) || 'unknown refusal') + ' · ' + String((honesty.provider_refusal && honesty.provider_refusal.detail) || '')),
-    mark: {
-      model: label,
-      summary: answered
-        ? [label, elapsedMs !== null ? (Math.round(elapsedMs / 100) / 10) + 's' : null, usage && usage.total != null ? usage.total + ' tok' : null].filter(Boolean).join(' · ')
-        : (label + ' · NOT A MODEL RESULT'),
-    },
-    cloud: { provider: sel.provider, model: sel.model, run_id: run.run_id || null, model_result: run.model_result || null, honesty },
-  };
-  if (!answered) body.failure = { kind: String((d.mission && d.mission.error) || (honesty.provider_refusal && honesty.provider_refusal.error) || 'CLOUD_MISSION_FAILED'), headline: String((honesty.provider_refusal && honesty.provider_refusal.detail) || d.error || (res && res.error) || '') };
+  const body = cloudTurnFromMission(d, sel, { error: (res && res.error) || '' });
   return res && res.ok === false ? { ...res, data: body } : { ok: true, status: 200, data: body };
 }
 
@@ -293,12 +287,12 @@ export function renderTurn(mode, body, width = DEFAULT_WIDTH) {
   const foot = [];
   if (mark && mark.summary) foot.push(mark.summary);
   else foot.push('engine timings NOT MEASURED');
-  const ev = body.evidence && typeof body.evidence === 'object' ? body.evidence : null;
-  if (ev) {
-    if (ev.matches_serving_model === true) foot.push('serving evidence MATCHES');
-    else foot.push('serving evidence ' + String(ev.status || 'UNREAD') + (ev.reason ? ' · ' + String(ev.reason) : ''));
-  }
+  const evLine = evidenceLine(body.evidence);
+  if (evLine) foot.push(evLine);
   if (state && state !== 'idle') foot.push('state ' + state);
+  // THE REASONING VOLUME against its ceiling, from the turn-budget receipt
+  // (sendTurn attaches /api/turn.ceiling); absent -> NOT MEASURED.
+  foot.push(volumeLine(body.ceiling));
   lines.push('  ' + paint(mode, 'mute', foot.join('  ·  ')));
   if (body.delivery && (body.delivery.queued_delivered || (body.delivery.queued_turns || []).length)) {
     for (const qt of (body.delivery.queued_turns || [])) lines.push('  ' + paint(mode, 'purple', 'queued → ') + paint(mode, 'ink', String(qt.reply || qt.state || '').slice(0, width - 14)));

@@ -95,6 +95,84 @@ export function cloudReasoning(provider, model) {
   return { text: '', chars: 0, model: 'cloud:' + String(provider || 'provider') + '/' + String(model || 'model'), state: 'no-channel', capability: 'cloud-mission', thinking: 'not-reported', at: null };
 }
 
+// THE TURN RECEIPT — the fields the daemon sends with a turn, rendered the same
+// way by the desktop face and the terminal. Nothing is invented for a field the
+// body does not carry.
+export function evidenceLine(evidence) {
+  const ev = evidence && typeof evidence === 'object' ? evidence : null;
+  if (!ev) return '';
+  if (ev.matches_serving_model === true) return 'serving evidence MATCHES';
+  return 'serving evidence ' + String(ev.status || 'UNREAD') + (ev.reason ? ' · ' + String(ev.reason) : '');
+}
+
+export function failureLine(failure) {
+  const f = failure && typeof failure === 'object' ? failure : null;
+  if (!f) return '';
+  const kind = String(f.kind || f.code || 'FAILED');
+  const headline = f.headline ? String(f.headline) : '';
+  return 'failure: ' + kind + (headline ? ' — ' + headline : '');
+}
+
+// The reasoning-volume receipt (turn-budget accountTurn): how much of the
+// output ceiling went to thinking and how much to the answer. A missing or
+// partial receipt is NOT MEASURED - a number is never guessed.
+export function volumeLine(receipt) {
+  const r = receipt && typeof receipt === 'object' ? receipt : null;
+  const thinking = r ? Number(r.thinking_tokens) : NaN;
+  const ceiling = r ? Number(r.ceiling_tokens) : NaN;
+  const output = r ? Number(r.output_tokens) : NaN;
+  if (!r || !Number.isFinite(thinking) || !Number.isFinite(ceiling) || !Number.isFinite(output)) return 'thinking NOT MEASURED';
+  return 'thinking ' + Math.max(0, Math.floor(thinking)) + ' tok of ceiling ' + Math.max(0, Math.floor(ceiling)) + ' (output ' + Math.max(0, Math.floor(output)) + ')';
+}
+
+export function deliveryLines(delivery) {
+  const d = delivery && typeof delivery === 'object' ? delivery : null;
+  const out = [];
+  if (!d) return out;
+  for (const qt of (Array.isArray(d.queued_turns) ? d.queued_turns : [])) {
+    out.push('queued → ' + String((qt && (qt.reply || qt.state)) || ''));
+  }
+  if (!out.length && Number(d.queued_delivered) > 0) out.push('queued → ' + Number(d.queued_delivered) + ' delivered after the turn');
+  return out;
+}
+
+// A cloud mission body mapped to the one turn shape both clients render.
+// Honest fields only: a reply needs a REAL_MODEL_RESULT and non-empty text;
+// an empty or non-real answer is a failure, never an empty success.
+export function cloudTurnFromMission(body, pick = {}, transport = {}) {
+  const d = body && typeof body === 'object' ? body : {};
+  const run = d.run && typeof d.run === 'object' ? d.run : {};
+  const honesty = d.honesty && typeof d.honesty === 'object' ? d.honesty : {};
+  const provider = String((pick && pick.provider) || 'provider');
+  const model = String((pick && pick.model) || 'model');
+  const label = 'cloud:' + provider + '/' + model;
+  const text = typeof run.text === 'string' && run.text.trim() ? run.text.trim() : '';
+  const answered = run.model_result === 'REAL_MODEL_RESULT' && text.length > 0;
+  const elapsedMs = run.started_at && run.finished_at ? Math.max(0, new Date(run.finished_at) - new Date(run.started_at)) : null;
+  const usage = (honesty.usage && typeof honesty.usage === 'object') ? honesty.usage : (run.usage || null);
+  const refusal = (d.mission && d.mission.error) || (honesty.provider_refusal && honesty.provider_refusal.error) || null;
+  const detail = (honesty.provider_refusal && honesty.provider_refusal.detail) || d.error || transport.error || '';
+  const out = {
+    intent: 'model',
+    state: answered ? 'idle' : 'concerned',
+    reply: answered ? text : ('NO MODEL ANSWER — ' + String(refusal || d.error || transport.error || 'unknown refusal') + ' · ' + String((honesty.provider_refusal && honesty.provider_refusal.detail) || '')),
+    mark: {
+      model: label,
+      summary: answered
+        ? [label, elapsedMs !== null ? (Math.round(elapsedMs / 100) / 10) + 's' : null, usage && usage.total != null ? usage.total + ' tok' : null].filter(Boolean).join(' · ')
+        : (label + ' · NOT A MODEL RESULT'),
+    },
+    cloud: { provider, model, run_id: run.run_id || null, model_result: run.model_result || null, honesty },
+  };
+  if (!answered) {
+    out.failure = {
+      kind: String(refusal || 'CLOUD_MISSION_FAILED'),
+      headline: String((honesty.provider_refusal && honesty.provider_refusal.detail) || d.error || transport.error || ''),
+    };
+  }
+  return out;
+}
+
 // The header: model, character count, thinking state. Always all three.
 export function thinkingText(thinking) {
   switch (thinking) {

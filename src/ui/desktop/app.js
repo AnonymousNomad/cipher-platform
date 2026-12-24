@@ -7,7 +7,7 @@
 // MARKDOWN in the transcript: model replies are rendered (headings, lists,
 // code, bold, links) by a DOM-building renderer that never uses innerHTML.
 import { renderMarkdownInto, hasMarkdown } from './markdown.js';
-import { reasoningFromTurn, reasoningFromBody, cloudReasoning, headerInfo, stateText, noSummaryLine, foldOnFinish, logAtEnd } from './reasoning.js';
+import { reasoningFromTurn, reasoningFromBody, cloudReasoning, headerInfo, stateText, noSummaryLine, foldOnFinish, logAtEnd, evidenceLine, failureLine, volumeLine, deliveryLines, cloudTurnFromMission } from './reasoning.js';
 
 const $ = (id) => document.getElementById(id);
 const RAIL = { idle: 'st-idle', working: 'st-work', thinking: 'st-think', done: 'st-done', error: 'st-error' };
@@ -19,6 +19,8 @@ const seam = (globalThis.window.__cipherFace = globalThis.window.__cipherFace ||
 // trail of fragments beside the real answer.
 let liveBlock = null;
 let liveText = '';
+// The reasoning-volume node of the latest turn's receipt line (/api/turn.ceiling).
+let lastTurnVol = null;
 
 async function readJson(path) {
   try {
@@ -544,6 +546,13 @@ function applyTurn(turn) {
   // A turn that closed as a FAULT is the moment the brain may have gone, so the
   // engine is re-read at once instead of waiting for the next poll.
   if (!state.turn.live && state.turn.outcome === 'fault') refreshEngine();
+  // THE REASONING-VOLUME RECEIPT. /api/turn carries the last closed turn's
+  // turn-budget receipt; the latest turn's receipt line shows it against the
+  // ceiling. A snapshot with no receipt says NOT MEASURED - never a guessed
+  // number.
+  if (state.turn.live !== true && turn && typeof turn === 'object' && Object.prototype.hasOwnProperty.call(turn, 'ceiling') && lastTurnVol) {
+    lastTurnVol.textContent = '  ·  ' + volumeLine(turn.ceiling);
+  }
 }
 
 function el(tag, cls, text) {
@@ -557,6 +566,7 @@ function appendTurn(log, turn, options) {
   const withReasoning = Boolean(options && options.withReasoning);
   const who = turn && (turn.operator || turn.user);
   const reply = turn && (turn.reply || turn.assistant || turn.text);
+  const mark = turn && turn.mark && typeof turn.mark === 'object' ? turn.mark : null;
   if (who) {
     const block = el('div', 'tl op');
     block.appendChild(el('div', 'who', '\u250C\u2500[operator@cipher]\u2500[~]'));
@@ -568,7 +578,9 @@ function appendTurn(log, turn, options) {
   else if (withReasoning) appendReasoningCard(log, reasoningFromTurn(turn));
   if (reply) {
     const block = el('div', 'tl model');
-    const model = (turn && turn.model) || seam.model || 'cipher';
+    // THE MODEL THAT ANSWERED is the turn's own mark, not the engine poll or
+    // the model menu pick; history rows carry the mark too.
+    const model = (mark && mark.model) || (turn && turn.model) || seam.model || 'cipher';
     block.appendChild(el('div', 'who', '\u250C\u2500[cipher/' + model + ']'));
     const say = el('div', 'say', '\u2514\u2500\u2500\u257C $ ');
     // MARKDOWN: a reply that carries markdown syntax is rendered into a body
@@ -584,6 +596,26 @@ function appendTurn(log, turn, options) {
     block.appendChild(say);
     log.appendChild(block);
   }
+  // THE TURN RECEIPT — the same fields the terminal renderTurn prints:
+  // mark.summary, serving evidence status/reason, state, failure kind and
+  // headline, and delivery for a queued turn. Nothing is invented.
+  const foot = [];
+  foot.push(mark && mark.summary ? String(mark.summary) : 'engine timings NOT MEASURED');
+  const evLine = evidenceLine(turn && turn.evidence);
+  if (evLine) foot.push(evLine);
+  const stateName = turn && turn.state ? String(turn.state) : '';
+  if (stateName && stateName !== 'idle') foot.push('state ' + stateName);
+  const failLine = failureLine(turn && turn.failure);
+  if (failLine) foot.push(failLine);
+  const footLine = el('div', 'turnfoot', '  ' + foot.join('  ·  '));
+  // The reasoning volume against its ceiling lives on the receipt line, visible
+  // even when the THINKING PROCESS card is folded. applyTurn refreshes it from
+  // /api/turn once the turn's receipt exists; without one it says NOT MEASURED.
+  const vol = el('span', 'turnvol', '  ·  ' + volumeLine(turn && turn.ceiling));
+  footLine.appendChild(vol);
+  lastTurnVol = vol;
+  log.appendChild(footLine);
+  for (const q of deliveryLines(turn && turn.delivery)) log.appendChild(el('div', 'turnfoot', '  ' + q));
   scrollLogToEnd();
 }
 
@@ -706,16 +738,18 @@ async function send() {
       let body = null;
       try { body = JSON.parse(text); } catch { body = null; }
       removeLiveBlock();
-      if (res.ok && body && body.ok) {
-        const run = body.run || {};
-        const reply = run && run.text ? String(run.text) : '';
-        if (log) appendTurn(log, { reply: reply || '(the cloud mission completed with no text)', model: 'cloud:' + pick.provider + '/' + pick.model, reasoning: cloudReasoning(pick.provider, pick.model) });
+      // THE SAME MAPPING THE TERMINAL USES (cloudMissionToTurn): a reply needs
+      // a REAL_MODEL_RESULT and non-empty text; an empty or non-real answer is
+      // a failure with its kind and headline, never an empty success.
+      const cloudTurn = cloudTurnFromMission(body, pick, { error: body && body.error ? body.error : (res.ok ? '' : 'HTTP ' + res.status) });
+      cloudTurn.reasoning = cloudReasoning(pick.provider, pick.model);
+      const answeredCloud = cloudTurn.state === 'idle' && !cloudTurn.failure;
+      if (log) appendTurn(log, cloudTurn);
+      if (answeredCloud) {
         input.value = '';
         setState('done');
       } else {
-        if (log) appendNote(log, 'The cloud mission was refused: ' + (body && body.error ? body.error : 'HTTP ' + res.status) + '.');
         setState('error');
-        resetReasoning();
       }
       return;
     }
@@ -732,9 +766,11 @@ async function send() {
     try { body = JSON.parse(text); } catch { body = null; }
     if (res.ok && body) {
       // The completed turn is the truth and it REPLACES the streamed fragments.
+      // The daemon's own receipt (mark, evidence, state, failure, delivery) is
+      // passed through, not dropped: the face prints what the terminal prints.
       const streamed = liveText;
       removeLiveBlock();
-      if (log) appendTurn(log, { reply: body.reply || streamed || '' });
+      if (log) appendTurn(log, { ...body, reply: body.reply || streamed || '' });
       input.value = '';
       setState(body.failure ? 'error' : 'done');
       // The reasoning record is read from /api/chat/history first, with the
