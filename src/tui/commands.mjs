@@ -12,6 +12,7 @@ import { paint, strong } from './theme.mjs';
 import { readSelection, writeSelection, clearSelection, parseModelTarget, cloudLabel, readTurnMode, writeTurnMode, TUI_MODES } from './selection.mjs';
 import { box, kvLines, table, wrap, clipVisible, DEFAULT_WIDTH } from './render.mjs';
 import { reasoningFromTurn, shortModel, thinkingText } from '../ui/desktop/reasoning.js';
+import { receiptLines } from '../ui/desktop/live-receipt.js';
 
 export const COMMAND_GROUPS = Object.freeze({
   core: 'CORE', model: 'MODELS & CLOUD', work: 'WORK & APPROVAL', data: 'MEMORY & EVIDENCE', terminal: 'TERMINAL',
@@ -23,6 +24,7 @@ export const COMMANDS = [
   { name: 'help', group: 'core', args: '', summary: 'list the commands', shell: true },
   { name: 'status', group: 'core', args: '', summary: 'daemon status, identity and engine reading' },
   { name: 'engine', group: 'core', args: '', summary: 'engine health, serving model and dossier' },
+  { name: 'voice', group: 'core', args: '', summary: 'voice LIVE status and the latest spoken-turn stage timings' },
   { name: 'banner', group: 'terminal', args: '', summary: 'redraw the wordmark', shell: true },
   { name: 'theme', group: 'terminal', args: '[truecolor|256|none]', summary: 'how much colour the terminal uses', shell: true },
   { name: 'clear', group: 'terminal', args: '', summary: 'clear the screen', shell: true },
@@ -383,6 +385,27 @@ const handlers = {
     const r = await client.get('/api/thinking');
     if (!r.ok) return { lines: [errLine(mode, 'thinking could not be read: ' + refusalText(r))] };
     return { lines: [noteLine(mode, 'thinking ' + (r.data.enabled ? 'on' : 'off') + ' · available: ' + String(r.data.available))] };
+  },
+
+  async voice({ client, mode, width }) {
+    const r = await client.get('/api/voice/live');
+    if (!r.ok) return { lines: [errLine(mode, 'voice status could not be read: ' + refusalText(r))] };
+    const envelope = r.data && typeof r.data === 'object' ? r.data : {};
+    const status = envelope.result && typeof envelope.result === 'object' ? envelope.result : null;
+    if (!status || envelope.ok === false) return { lines: [errLine(mode, 'voice status was refused: ' + refusalText(r))] };
+    const head = noteLine(mode, 'LIVE ' + (status.on === true ? 'ON' : 'OFF')
+      + ' · qualified ' + String(status.qualified === true)
+      + (Array.isArray(status.missing) && status.missing.length ? ' · missing: ' + status.missing.join('; ') : ''));
+    const receipt = status.latest_turn;
+    if (!receipt || !Array.isArray(receipt.stages)) {
+      return { lines: [head, noteLine(mode, 'no voice turn receipt has been recorded yet.')] };
+    }
+    return {
+      lines: [
+        ...box(mode, { title: 'VOICE TURN RECEIPT', lines: receiptLines(receipt), width, frame: 'blue', accent: 'pink' }),
+        head,
+      ],
+    };
   },
 
   async approvals({ client, mode, width }) {

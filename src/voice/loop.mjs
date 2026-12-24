@@ -227,7 +227,11 @@ export async function submitText(text, { handleMessage } = {}) {
   if (handleMessage) {
     // Route through the existing governed pipeline
     // (assignment gate → Authority → preflight → handler)
-    chatResponse = await handleMessage(normalized);
+    // A VOICE TURN STAYS ON THIS MACHINE BY DEFAULT. The router's delegation
+    // gate reads ctx.delegationMode; passing OFF explicitly keeps the voice
+    // path network-free even when CIPHER_DELEGATION_MODE=D1/ASK is set for
+    // chat turns. The chat default itself is unchanged.
+    chatResponse = await handleMessage(normalized, { delegationMode: 'OFF' });
     if (chatResponse?.data?.workers) authoritativeState = { workers: chatResponse.data.workers };
   }
 

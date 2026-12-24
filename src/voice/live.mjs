@@ -15,6 +15,7 @@
 import { enableAlwaysReady, disableAlwaysReady, unmute, droidVoiceState, runtimeStatus, getSession } from './loop.mjs';
 import { startWakeListener, stopWakeListener, listenerStatus } from './wake-listener.mjs';
 import { organs } from '../engine/admission.mjs';
+import { latestVoiceReceipt } from './receipts.mjs';
 import * as ears from '../capabilities/audio.mjs';
 
 export const LIVE_SCHEMA = 'cipher-voice-live/1';
@@ -88,6 +89,9 @@ export async function liveStatus() {
     listener,
     admission: { admitted: audio.admitted, reason: audio.reason, note: audio.note },
     default_mode: 'PUSH_TO_TALK',
+    // The latest spoken-turn receipt (stages + timings, NOT RUN + reason where
+    // a stage did not run), so the face and the terminal read the same record.
+    latest_turn: latestVoiceReceipt(),
   };
 }
 

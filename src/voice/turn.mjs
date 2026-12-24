@@ -19,6 +19,7 @@
 import { submitText, droidVoiceState, operatorWake, operatorRelease } from './loop.mjs';
 import * as voice from '../capabilities/voice.mjs';
 import * as ears from '../capabilities/audio.mjs';
+import { recordVoiceReceipt } from './receipts.mjs';
 
 export const VOICE_TURN_SCHEMA = 'cipher-voice-turn/2';
 
@@ -88,7 +89,7 @@ export async function spokenTurn({ text, audio_file = null, captured = null, han
     const sttFailed = Boolean(stt) && stt.ok !== true;
     stages.push(notRun('THINK', 'there is no transcript to answer'));
     stages.push(notRun('TTS', 'the turn produced no answer to speak'));
-    return {
+    const receipt = {
       schema: VOICE_TURN_SCHEMA,
       ok: false,
       error: sttFailed ? (stt.error ?? 'STT_FAILED') : 'TEXT_REQUIRED',
@@ -106,6 +107,9 @@ export async function spokenTurn({ text, audio_file = null, captured = null, han
       spoken: null,
       session: droidVoiceState(),
     };
+    // THE RECEIPT IS RECORDED THROUGH THE PRODUCT'S OWN EVIDENCE LEDGER.
+    recordVoiceReceipt(receipt);
+    return receipt;
   }
 
   const session_before = operatorWake();
@@ -140,7 +144,7 @@ export async function spokenTurn({ text, audio_file = null, captured = null, han
 
   const session_after = operatorRelease();
 
-  return {
+  const receipt = {
     schema: VOICE_TURN_SCHEMA,
     ok: result.ok === true,
     // THE RECEIPT NAMES ITS OWN FAILURE. Without this the bus reported the
@@ -161,4 +165,6 @@ export async function spokenTurn({ text, audio_file = null, captured = null, han
     session: droidVoiceState(),
     session_entry: { before: session_before, after: session_after },
   };
+  recordVoiceReceipt(receipt);
+  return receipt;
 }
