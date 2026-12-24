@@ -27,7 +27,7 @@ process.env.CIPHER_HOME = TMP_HOME;
 const { buildProjection } = await import('../src/resident.mjs');
 const { normalizeToolIntent } = await import('../src/resident-projection.mjs');
 const { listCapabilities } = await import('../src/workstation/index.mjs');
-const { TASK_PROFILES, CORE_CAPABILITIES } = await import('../src/task-context.mjs');
+const { TASK_PROFILES, CORE_CAPABILITIES, buildTaskPlan } = await import('../src/task-context.mjs');
 
 const AUTHORITY = listCapabilities().map((c) => ({ name: c.name, class: c.class }));
 const AUTHORITY_NAMES = new Set(AUTHORITY.map((t) => t.name));
@@ -164,15 +164,24 @@ test('R1 WIRING: the AUTHORITY set is not narrowed — no execution bypass, no n
   assert.equal(normalizeToolIntent({ tool: 'not_a_real_capability', args: {} }, legalTools).ok, false);
 });
 
-test('R1 WIRING: every capability in the universe is reachable from some task profile', () => {
+test('R1 WIRING: every capability in the universe is reachable from some task profile, and MCP tools by the dynamic rule', () => {
   const covered = new Set([...CORE_CAPABILITIES]);
   for (const p of Object.values(TASK_PROFILES)) for (const c of p.capabilities) covered.add(c);
-  const orphaned = AUTHORITY.filter((t) => !covered.has(t.name));
+  const dynamic = (name) => String(name).startsWith('mcp__');
+  const orphaned = AUTHORITY.filter((t) => !covered.has(t.name) && !dynamic(t.name));
   assert.deepEqual(
     orphaned.map((t) => t.name),
     [],
     'a capability no profile surfaces can never be shown to the model',
   );
+  // The dynamic rule is proved here, not promised: a tool no profile names is
+  // still surfaced, with the server's own argument signature.
+  const plan = buildTaskPlan({
+    message: 'look it up on the internet',
+    legalTools: [{ name: 'mcp__demo__search', class: 0, desc: '[MCP demo] search args (query: string)' }],
+  });
+  assert.ok(plan.selection.names.includes('mcp__demo__search'), 'an MCP tool is surfaced without a static profile');
+  assert.match(plan.tool_block, /mcp__demo__search - \[MCP demo\] search args \(query: string\)/);
 });
 
 test('R1 WIRING: PROJECT STATE is compact and keeps every project visible', async () => {

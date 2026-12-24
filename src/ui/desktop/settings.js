@@ -121,6 +121,121 @@ async function loadCloud() {
   if (!slots.length) item(list, 'no slots read', true);
 }
 
+// SUBAGENTS - the operator's control surface over background agents. Every
+// value is read from the route; a refusal is shown as a refusal.
+async function loadSubagents() {
+  const note = $('set-sub-note');
+  const r = await readJson('/api/subagents/settings');
+  if (!r.ok || !r.body) { put(note, 'the subagent settings could not be read: HTTP ' + r.status); return null; }
+  const s = r.body;
+  state.subagents = s;
+  put($('set-sub-on'), s.enabled ? 'ON' : 'OFF');
+  put($('set-sub-conc'), Number.isFinite(Number(s.concurrency)) ? String(s.concurrency) + ' at once' : 'NOT READ');
+  put($('set-sub-allowed'), Array.isArray(s.allowed_roles) && s.allowed_roles.length ? s.allowed_roles.join(', ') : 'none - nothing may be spawned');
+  put($('set-sub-runtime'), Number(s.max_runtime_ms) > 0 ? Math.round(Number(s.max_runtime_ms) / 60000) + ' min' : 'no limit');
+  put($('set-sub-source'), s.source || 'NOT READ');
+  const list = $('set-sub-roles');
+  if (list) {
+    list.textContent = '';
+    const roles = s.roles && typeof s.roles === 'object' ? s.roles : {};
+    const names = Object.keys(roles);
+    for (const name of names) {
+      const role = roles[name] || {};
+      item(list, name + ' · class ' + (Array.isArray(role.classes) ? role.classes.join('+') : '?') + ' · ' + (role.note || 'no note'));
+    }
+    if (!names.length) item(list, 'no roles read', true);
+  }
+  for (const role of ['explore', 'worker', 'verifier']) {
+    const btn = $('set-sub-allow-' + role);
+    if (btn) btn.setAttribute('aria-pressed', String(Array.isArray(s.allowed_roles) && s.allowed_roles.includes(role)));
+  }
+  put(note, String(s.notice || ''));
+  return s;
+}
+
+async function setSubagents(patch, label) {
+  const r = await postJson('/api/subagents/settings', patch);
+  if (!r.ok) {
+    put($('set-sub-note'), label + ' was refused: HTTP ' + r.status + (r.body && r.body.error ? ' ' + r.body.error : ''));
+    return;
+  }
+  await loadSubagents();
+  put($('set-sub-note'), label + ' applied.');
+}
+
+async function toggleAllowedRole(role) {
+  const s = state.subagents || await loadSubagents();
+  if (!s) return;
+  const current = Array.isArray(s.allowed_roles) ? s.allowed_roles : [];
+  const next = current.includes(role) ? current.filter((r) => r !== role) : [...current, role];
+  await setSubagents({ allowed_roles: next }, (next.includes(role) ? 'Role allowed: ' : 'Role refused: ') + role);
+}
+
+async function bumpConcurrency(delta) {
+  const s = state.subagents || await loadSubagents();
+  if (!s) return;
+  const next = Math.max(1, Math.min(16, (Number(s.concurrency) || 2) + delta));
+  await setSubagents({ concurrency: next }, 'Concurrency ' + next);
+}
+
+// MCP SERVERS - the operator's own servers, their tools and their state. A
+// refusal is shown as a refusal; nothing is added without the operator.
+function mcpRow(list, text, name, empty) {
+  const li = document.createElement('li');
+  if (empty) li.className = 'empty';
+  li.textContent = text;
+  if (name) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn';
+    btn.textContent = 'REMOVE';
+    btn.addEventListener('click', () => mcpAction('/api/mcp/remove', { name }, 'Remove ' + name));
+    li.appendChild(btn);
+  }
+  list.appendChild(li);
+}
+
+async function loadMcp() {
+  const list = $('set-mcp');
+  const note = $('set-mcp-note');
+  if (!list) return;
+  list.textContent = '';
+  mcpRow(list, 'reading the servers...', null, true);
+  const r = await readJson('/api/mcp');
+  list.textContent = '';
+  if (!r.ok || !r.body) { mcpRow(list, 'the MCP state could not be read: HTTP ' + r.status, null, true); return; }
+  const servers = Array.isArray(r.body.servers) ? r.body.servers : [];
+  for (const s of servers) {
+    const tools = Array.isArray(s.tools) ? s.tools : [];
+    mcpRow(list, s.name + ' · ' + s.type + ' · ' + String(s.state).toUpperCase() + (s.error ? ' · ' + s.error : '') + ' · ' + tools.length + ' tool' + (tools.length === 1 ? '' : 's'), s.name, false);
+    for (const t of tools) mcpRow(list, '    ' + t.capability + ' ' + t.signature + ' · class ' + (t.readOnly ? '0' : '1'), null, false);
+  }
+  if (!servers.length) mcpRow(list, 'no server configured - add one below', null, true);
+  put(note, String(r.body.note || ''));
+}
+
+async function mcpAction(path, body, label) {
+  const r = await postJson(path, body || {});
+  if (!r.ok) {
+    put($('set-mcp-note'), label + ' was refused: HTTP ' + r.status + (r.body && r.body.error ? ' ' + r.body.error : '') + (r.body && r.body.detail ? ' - ' + r.body.detail : ''));
+    return;
+  }
+  await loadMcp();
+  put($('set-mcp-note'), label + ' applied.');
+}
+
+function bindMcp() {
+  $('set-mcp-form')?.addEventListener('submit', (event) => {
+    if (event && event.preventDefault) event.preventDefault();
+    const name = ($('set-mcp-name')?.value || '').trim();
+    const command = ($('set-mcp-command')?.value || '').trim();
+    const args = ($('set-mcp-args')?.value || '').trim();
+    if (!name || !command) { put($('set-mcp-note'), 'a server needs a name and a command.'); return; }
+    return mcpAction('/api/mcp/server', { name, server: { command, args: args ? args.split(/\s+/) : [] } }, 'Server ' + name);
+  });
+  $('set-mcp-reload')?.addEventListener('click', () => mcpAction('/api/mcp/reload', {}, 'Reload'));
+}
+
 function showSource(which) {
   const ms = $('set-src-modelscope');
   const hf = $('set-src-huggingface');
@@ -140,6 +255,17 @@ function bind() {
   $('set-adv-disable')?.addEventListener('click', () => setAdvisor({ enabled: false }, 'Advisor off'));
   $('set-adv-regular')?.addEventListener('click', () => setAdvisor({ review_mode: 'regular' }, 'Regular reviews'));
   $('set-adv-asked')?.addEventListener('click', () => setAdvisor({ review_mode: 'when_asked' }, 'When the main model asks'));
+  $('set-sub-enable')?.addEventListener('click', () => setSubagents({ enabled: true }, 'Subagents on'));
+  $('set-sub-disable')?.addEventListener('click', () => setSubagents({ enabled: false }, 'Subagents off'));
+  $('set-sub-conc-up')?.addEventListener('click', () => bumpConcurrency(1));
+  $('set-sub-conc-down')?.addEventListener('click', () => bumpConcurrency(-1));
+  for (const role of ['explore', 'worker', 'verifier']) {
+    $('set-sub-allow-' + role)?.addEventListener('click', () => toggleAllowedRole(role));
+  }
+  for (const [id, ms, label] of [['set-sub-rt-15', 900000, '15 minute limit'], ['set-sub-rt-30', 1800000, '30 minute limit'], ['set-sub-rt-60', 3600000, '1 hour limit'], ['set-sub-rt-0', 0, 'No runtime limit']]) {
+    $(id)?.addEventListener('click', () => setSubagents({ max_runtime_ms: ms }, label));
+  }
+  bindMcp();
 }
 
 async function boot() {
@@ -151,7 +277,7 @@ async function boot() {
   } catch (err) {
     put($('hf-status'), 'the Hugging Face panel could not start: ' + String(err && err.message ? err.message : err));
   }
-  await Promise.all([loadAdvisor(), loadCloud()]);
+  await Promise.all([loadAdvisor(), loadCloud(), loadSubagents(), loadMcp()]);
 }
 
 boot();

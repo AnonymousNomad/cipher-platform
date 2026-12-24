@@ -451,13 +451,19 @@ export function projectionSectionsFor({ taskClass = 'general', message = '', pro
  */
 export function selectCapabilities({ taskClass = 'general', legalTools = [], message = '' } = {}) {
   const authority = (legalTools || [])
-    .map((t) => (typeof t === 'string' ? { name: t, class: 1 } : { name: t?.name, class: t?.class ?? 1 }))
+    .map((t) => (typeof t === 'string'
+      ? { name: t, class: 1 }
+      : { name: t?.name, class: t?.class ?? 1, desc: typeof t?.desc === 'string' ? t.desc : undefined }))
     .filter((t) => t.name);
   const authorityNames = new Set(authority.map((t) => t.name));
   const profile = TASK_PROFILES[taskClass] || TASK_PROFILES.general;
 
   const wanted = new Set([...profile.capabilities, ...CORE_CAPABILITIES]);
   for (const n of explicitlyNamedTools(message, authorityNames)) wanted.add(n);
+  // MCP TOOLS ARE DYNAMIC: no static profile can name them, so every tool an
+  // operator-configured server offers is surfaced - the operator chose the
+  // server. The description carries the server's own argument signature.
+  for (const t of authority) if (String(t.name).startsWith('mcp__')) wanted.add(t.name);
 
   const selected = authority.filter((t) => wanted.has(t.name));
 
@@ -650,6 +656,13 @@ export function renderToolBlock(selection, { writeRoots = [], readRoots = [], ne
       'THIS REQUEST POINTS AT LIVE STATE OR AN EXTERNAL SOURCE. Look it up with the capabilities above before you '
       + 'answer. If a call is refused, say what was refused and what you could not find - never answer as if you had seen it.',
     );
+  }
+  // An MCP tool's arguments are the SERVER's own; the signature travels with
+  // the description so the model calls it with what the server declared.
+  const mcpTools = selection.tools.filter((t) => String(t.name).startsWith('mcp__'));
+  if (mcpTools.length) {
+    lines.push('MCP TOOLS (operator-configured servers; call with exactly the arguments shown):');
+    for (const t of mcpTools) lines.push('  ' + t.name + (t.desc ? ' - ' + t.desc : ''));
   }
   // The scope of the home read, stated as a fact about the capability rather
   // than as an instruction, so it cannot be quoted back as a rule.

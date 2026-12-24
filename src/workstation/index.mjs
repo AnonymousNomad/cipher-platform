@@ -709,8 +709,11 @@ const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME
   // src/harness/subagents.mjs; src/subagents-runtime.mjs binds the resident-turn
   // runner with the role's tools. Dynamic import keeps the module graph acyclic.
   subagent_spawn: {
-    fn: async (a) => (await import('../subagents-runtime.mjs')).subagents().spawn(a || {}),
-    desc: 'Spawn a background subagent task (role: explore|worker|verifier, objective, acceptance_criteria[], scope?:{paths})',
+    // The operator's Settings are enforced in spawnSubagent: a disabled switch
+    // or a role outside the allow-list is refused by name, and a spawn that
+    // names no role gets the configured default.
+    fn: async (a) => (await import('../subagents-runtime.mjs')).spawnSubagent(a || {}),
+    desc: 'Spawn a background subagent task (role?: explore|worker|verifier - the operator default when omitted, objective, acceptance_criteria[], scope?:{paths})',
     class: 1,
   },
   subagent_list: { fn: async () => (await import('../subagents-runtime.mjs')).subagents().list(), desc: 'List background subagent tasks (newest first)', class: 0 },
@@ -721,8 +724,29 @@ const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME
   subagent_stop: { fn: async (a) => (await import('../subagents-runtime.mjs')).subagents().stop(a && a.id), desc: 'Stop (cancel) a queued or running subagent task (id)', class: 1 },
 };
 
+// DYNAMIC CAPABILITIES - the extension point for tools that are discovered at
+// runtime (MCP servers). An entry is only a NAME, a description and an
+// authority class: the assignment gate, Authority, the execution trace and the
+// receipt decide every call exactly as they do for a built-in capability.
+const DYNAMIC = new Map();
+
+export function registerDynamicCapability(name, cap) {
+  if (typeof name !== 'string' || !/^mcp__[A-Za-z0-9_.-]{1,80}__[A-Za-z0-9_-]{1,80}$/.test(name)) return false;
+  if (!cap || typeof cap.fn !== 'function' || ![0, 1, 2].includes(cap.class)) return false;
+  DYNAMIC.set(name, { fn: cap.fn, desc: String(cap.desc || ''), class: cap.class });
+  return true;
+}
+
+export function unregisterDynamicCapabilities(prefix) {
+  let removed = 0;
+  for (const key of [...DYNAMIC.keys()]) {
+    if (key.startsWith(String(prefix))) { DYNAMIC.delete(key); removed += 1; }
+  }
+  return removed;
+}
+
 export function listCapabilities() {
-  return Object.entries(REGISTRY).map(([name, c]) => ({ name, desc: c.desc, class: c.class }));
+  return [...Object.entries(REGISTRY), ...DYNAMIC.entries()].map(([name, c]) => ({ name, desc: c.desc, class: c.class }));
 }
 
 // Authority/Admission projection (read-only; never mutates the ledger).
@@ -731,7 +755,7 @@ function snapshotAuthority() {
 }
 
 async function invokeCapability(name, args = {}, { operatorApproved = false } = {}) {
-  const cap = REGISTRY[name];
+  const cap = REGISTRY[name] || DYNAMIC.get(name);
   if (!cap) return { ok: false, error: 'UNKNOWN_CAPABILITY', name };
 
   // The OPERATOR entry point may authorise a storage-risky run.

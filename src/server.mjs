@@ -46,7 +46,9 @@ import { matchAssets3DRoute, assets3dRouteHandlers } from './assets3d/routes.mjs
 import { matchModelScopeRoute, modelscopeRouteHandlers, modelscopeReplyFor } from './modelscope/routes.mjs';
 import { matchHuggingFaceRoute, huggingfaceRouteHandlers, huggingfaceReplyFor } from './huggingface/routes.mjs';
 import { routeReplyFor } from './route-refusals.mjs';
-import { subagents } from './subagents-runtime.mjs';
+import { subagents, spawnSubagent } from './subagents-runtime.mjs';
+import { subagentState, writeSettings as writeSubagentSettings } from './harness/subagent-settings.mjs';
+import { mcpState, refresh as mcpRefresh, addServer as mcpAddServer, removeServer as mcpRemoveServer, startMcp } from './mcp/runtime.mjs';
 import { projectExecution, createApprovalExecutionGuard, SEAM_APPROVAL_SURFACE } from './harness/pending-approval.mjs';
 import { createIdempotencyLedger } from './harness/idempotency.mjs';
 import * as authority from './authority.mjs';
@@ -1144,7 +1146,7 @@ async function api(req, res, url, dependencies = {}) {
   }
   if (p === '/api/subagents/spawn' && req.method === 'POST') {
     const body = await opBody(req);
-    return sendJson(res, 200, await subagents().spawn(body || {}));
+    return sendJson(res, 200, await spawnSubagent(body || {}));
   }
   if (p === '/api/subagents/status' && req.method === 'GET') {
     requireOperator(req);
@@ -1166,6 +1168,50 @@ async function api(req, res, url, dependencies = {}) {
   if (p === '/api/subagents/send' && req.method === 'POST') {
     const body = await opBody(req);
     return sendJson(res, 200, await subagents().send(body && body.id, { message: body && body.message }));
+  }
+  // SUBAGENT SETTINGS - the operator's durable control surface. A setting is a
+  // choice, not a launch flag; the running service takes a new concurrency at
+  // once. Only these keys are accepted; anything else is refused by name.
+  if (p === '/api/subagents/settings' && req.method === 'GET') {
+    requireOperator(req);
+    return sendJson(res, 200, subagentState());
+  }
+  if (p === '/api/subagents/settings' && req.method === 'POST') {
+    const body = await opBody(req);
+    const allowed = new Set(['enabled', 'concurrency', 'default_role', 'allowed_roles', 'max_runtime_ms']);
+    if (Object.keys(body).some((key) => !allowed.has(key))) throw new HttpError(400, 'INVALID_SUBAGENT_SETTINGS_REQUEST');
+    const next = writeSubagentSettings(body);
+    subagents().setConcurrency(next.concurrency);
+    return sendJson(res, 200, subagentState());
+  }
+
+  // MCP - the operator's own servers. Cipher adds no server on its own: only
+  // these operator routes write CIPHER_HOME/mcp.json, and a server that cannot
+  // start is reported with its reason.
+  if (p === '/api/mcp' && req.method === 'GET') {
+    requireOperator(req);
+    return sendJson(res, 200, mcpState());
+  }
+  if (p === '/api/mcp/reload' && req.method === 'POST') {
+    await opBody(req);
+    const result = await mcpRefresh();
+    return sendJson(res, result.ok ? 200 : 400, result.ok ? { ok: true, ...mcpState() } : { ok: false, error: result.error });
+  }
+  if (p === '/api/mcp/server' && req.method === 'POST') {
+    const body = await opBody(req);
+    const name = body && body.name ? String(body.name) : '';
+    const written = mcpAddServer(name, body && body.server);
+    if (!written.ok) return sendJson(res, 400, { ok: false, error: written.error, detail: written.detail || null });
+    await mcpRefresh();
+    return sendJson(res, 200, { ok: true, ...mcpState() });
+  }
+  if (p === '/api/mcp/remove' && req.method === 'POST') {
+    const body = await opBody(req);
+    const name = body && body.name ? String(body.name) : '';
+    const written = mcpRemoveServer(name);
+    if (!written.ok) return sendJson(res, 400, { ok: false, error: written.error, detail: written.detail || null });
+    await mcpRefresh();
+    return sendJson(res, 200, { ok: true, ...mcpState() });
   }
 
   if (p === '/api/engine' && req.method === 'GET') {
@@ -1864,6 +1910,9 @@ export function createServer(options = {}) {
   // its work and never exit. Closing the server now stops the probe; readSignals()
   // restarts it on demand, so a second server in the same process heals itself.
   server.on('close', () => { stopTelemetry(); });
+  // The operator's MCP servers connect in the background, so a slow or broken
+  // server never delays the daemon; every child is closed when the process exits.
+  if (options.mcp !== false) startMcp();
   return server;
 }
 

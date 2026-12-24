@@ -60,7 +60,7 @@ export function createSubagentService(options = {}) {
   if (!dir) throw new Error('SUBAGENT_DIR_REQUIRED');
   const runner = options.runner;
   if (typeof runner !== 'function') throw new Error('SUBAGENT_RUNNER_REQUIRED');
-  const concurrency = Math.max(1, Math.min(16, Number(options.concurrency) || Number(process.env.CIPHER_SUBAGENT_CONCURRENCY) || 2));
+  let concurrency = Math.max(1, Math.min(16, Number(options.concurrency) || Number(process.env.CIPHER_SUBAGENT_CONCURRENCY) || 2));
   const now = typeof options.now === 'function' ? options.now : nowIso;
   const newId = typeof options.newId === 'function' ? options.newId : () => 'sub-' + crypto.randomUUID();
   // The single resident engine refuses a concurrent turn with ENGINE_BUSY.
@@ -359,5 +359,20 @@ export function createSubagentService(options = {}) {
     for (const entry of active.values()) { try { entry.controller.abort(); } catch { /* ignore */ } }
   }
 
-  return { dir, concurrency, recovered, spawn, list, status, output, stop, send, wait, start, onEvent, close };
+  // The operator's Settings change the slot count while the service runs: the
+  // next drain reads the new value, so a freed slot can start a queued task at
+  // once and no restart is needed.
+  function setConcurrency(next) {
+    const n = Number(next);
+    if (!Number.isFinite(n) || n < 1) return concurrency;
+    concurrency = Math.max(1, Math.min(16, Math.floor(n)));
+    kick();
+    return concurrency;
+  }
+
+  return {
+    dir,
+    get concurrency() { return concurrency; },
+    recovered, spawn, list, status, output, stop, send, wait, start, onEvent, close, setConcurrency,
+  };
 }

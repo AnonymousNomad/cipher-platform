@@ -112,6 +112,50 @@
       </span></div>
       <p class="note" id="set-adv-note"></p>
     </section>
+    <section class="card edge-violet" id="settings-subagents">
+      <h2><span>SUBAGENTS</span><code>/api/subagents/settings</code></h2>
+      <dl class="kv">
+        <dt>SWITCH</dt><dd id="set-sub-on">NOT READ</dd>
+        <dt>CONCURRENCY</dt><dd id="set-sub-conc">NOT READ</dd>
+        <dt>ALLOWED ROLES</dt><dd id="set-sub-allowed">NOT READ</dd>
+        <dt>MAX RUNTIME</dt><dd id="set-sub-runtime">NOT READ</dd>
+        <dt>SOURCE</dt><dd id="set-sub-source">NOT READ</dd>
+      </dl>
+      <div class="actions"><span class="btn-group">
+        <button type="button" class="btn" id="set-sub-enable">ON</button>
+        <button type="button" class="btn" id="set-sub-disable">OFF</button>
+      </span>
+      <span class="btn-group" role="group" aria-label="concurrency">
+        <button type="button" class="btn" id="set-sub-conc-down">FEWER</button>
+        <button type="button" class="btn" id="set-sub-conc-up">MORE</button>
+      </span></div>
+      <div class="actions"><span class="btn-group" role="group" aria-label="roles the model may spawn">
+        <button type="button" class="btn" id="set-sub-allow-explore" aria-pressed="false">EXPLORE</button>
+        <button type="button" class="btn" id="set-sub-allow-worker" aria-pressed="false">WORKER</button>
+        <button type="button" class="btn" id="set-sub-allow-verifier" aria-pressed="false">VERIFIER</button>
+      </span>
+      <span class="btn-group" role="group" aria-label="maximum runtime">
+        <button type="button" class="btn" id="set-sub-rt-15">15 MIN</button>
+        <button type="button" class="btn" id="set-sub-rt-30">30 MIN</button>
+        <button type="button" class="btn" id="set-sub-rt-60">1 HOUR</button>
+        <button type="button" class="btn" id="set-sub-rt-0">NO LIMIT</button>
+      </span></div>
+      <ul class="list" id="set-sub-roles"><li class="empty">roles not read</li></ul>
+      <p class="note" id="set-sub-note"></p>
+    </section>
+    <section class="card edge-violet" id="settings-mcp">
+      <h2><span>MCP SERVERS</span><code>/api/mcp</code></h2>
+      <ul class="list" id="set-mcp"><li class="empty">servers not read</li></ul>
+      <p class="note" id="set-mcp-note"></p>
+      <form class="composer" id="set-mcp-form">
+        <input class="input" id="set-mcp-name" type="text" autocomplete="off" aria-label="server name" placeholder="name (letters, digits, . _ -)">
+        <input class="input" id="set-mcp-command" type="text" autocomplete="off" aria-label="command" placeholder="command, e.g. node">
+        <input class="input" id="set-mcp-args" type="text" autocomplete="off" aria-label="arguments" placeholder="arguments, space separated">
+        <button type="submit" class="btn" id="set-mcp-add">ADD</button>
+        <button type="button" class="btn" id="set-mcp-reload">RELOAD</button>
+      </form>
+      <p class="note">An MCP server is a program you choose to run. Its tools are class 1 (approval on every call) unless the server itself declares a tool read-only. Cipher never adds a server on its own. For environment variables, edit <code>mcp.json</code> in your Cipher home.</p>
+    </section>
     <section class="card edge-cyan" id="settings-cloud">
       <h2><span>CLOUD ENDPOINTS</span><code>/api/cloud/state</code></h2>
       <ul class="list" id="set-cloud"><li class="empty">projection not read</li></ul>

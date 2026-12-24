@@ -27,7 +27,7 @@ export function legalToolsForMode(mode) {
     // read-only capabilities only: class 0 never asks for authority and cannot change state by class.
     return listCapabilities()
       .filter((c) => Number(c.class) === 0)
-      .map((c) => ({ name: c.name, class: c.class }));
+      .map((c) => ({ name: c.name, class: c.class, desc: c.desc }));
   }
   return null;
 }
