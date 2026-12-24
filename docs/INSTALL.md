@@ -111,3 +111,43 @@ An optional second model that reviews the conversation at checkpoints. Off by de
 ```
 
 The main model is never switched. See `src/harness/delegation-settings.mjs` for the durable shape.
+
+## 6. Settings: models, Advisor and cloud endpoints
+
+Everything that is not the conversation lives in **Settings** - the SETTINGS button in the top bar
+of both tabs, or `/desktop/settings.html`. The main face stays the instrument wall and the
+transcript.
+
+- **MODELS / STORE** - two catalogue sources behind one toggle: **ModelScope** and **Hugging Face**.
+  Search, open a repository, read its licence and file list with the publisher's SHA-256 and a fit
+  verdict, then install one file to E: or L:. An install is hash-verified and registered
+  **UNCERTIFIED**; it cannot serve until it passes the certification battery.
+- **MODELS / INSTALLED** - the roster tiers with their state and battery, and what else is on disk
+  but not in the roster.
+- **ADVISOR** - the Delegation Mode switch, review mode and consultation timeout.
+- **CLOUD ENDPOINTS** - which provider slots exist, whether each key is present, and where to
+  enable a slot.
+
+## 7. Cloud models: give Cipher a key
+
+Cipher never stores a key. A cloud slot reads its key from an environment variable **by name**, in
+the environment that launches the daemon:
+
+| Slot | Variable | Endpoint |
+|---|---|---|
+| MiniMax | `CIPHER_CLOUD_MINIMAX_KEY` | https://api.minimax.io/v1 |
+| NVIDIA NIM | `CIPHER_CLOUD_NVIDIA_KEY` | https://integrate.api.nvidia.com/v1 |
+| AMD Token Lab | `CIPHER_CLOUD_AMD_PLAN_KEY` | https://api.tokenlab.amd.com/v1 |
+
+Set the variable in Windows' own Environment Variables dialog (Start, type "environment variables",
+User variables) so the value never appears in a command line or your shell history, then start
+Cipher again - a running daemon does not see a variable set after it started.
+
+Then, in **02 CLOUD**: type the slot id, set a ceiling, press ENABLE, then DISCOVER. A slot with no
+ceiling cannot be enabled, and an unknown slot is refused by name.
+
+Any other OpenAI-compatible endpoint works through the same shape: point a slot's base URL at it
+with `CIPHER_CLOUD_<SLOT>_BASE_URL` (for example
+`CIPHER_CLOUD_NVIDIA_BASE_URL=https://api.openai.com/v1`) and that slot will discover and serve
+that provider's models. The slot keeps its own display name, so name the override for what it
+really points at.

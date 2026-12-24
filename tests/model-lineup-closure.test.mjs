@@ -18,7 +18,7 @@ process.env.CIPHER_HOME = home;
 const { CONSIDERED, rosterView } = await import(pathToFileURL('E:/pc-manager/src/models/roster.mjs').href);
 const { registryEntry, registryView } = await import(pathToFileURL('E:/pc-manager/src/models/registry.mjs').href);
 
-test('every roster tier is either on disk at its pinned size or honestly NOT READY — and the roster is the THREE measured models', () => {
+test('every roster tier is either on disk at its pinned size or honestly NOT READY — and the roster is the measured models', () => {
   // ROSTER CUT 2026-12-21 (D191, owner): the three MODEL_FILE_MISSING tiers
   // (gemma4-12b-hauhaucs, cipher-forge, cipher-forge-distill) were removed
   // from the roster - their artifacts were deleted by D178, so they were dead
@@ -28,7 +28,12 @@ test('every roster tier is either on disk at its pinned size or honestly NOT REA
   // r8 load test (READY at ngl 40 / ctx 4096, chat HTTP 200 in 410 ms).
   // GLM ADD 2026-12-23: glm-4.7-flash-reap-23b-a3b loaded READY on r8 at ngl 23 / ctx 2048 (chat pong).
   // GEMMA 26B-A4B ADD 2026-12-23: gemma4-26b-a4b (UD-Q3_K_XL) loaded READY on r8 at ngl 11 / ctx 4096 / batch 128 / ubatch 64 (chat HTTP 200 in 21.1 s).
-  assert.deepEqual(tiers.map((t) => t.id), ['cipher', 'cipher-omni', 'nemotron-3.5-bolt-e4b', 'glm-4.7-flash-reap-23b-a3b', 'gemma4-26b-a4b']);
+  // LFM25 Q8 ADD 2026-12-24 (operator instruction: every model on disk that can run here is
+  // admitted): lfm25-2.6b-uncensored-q8 joined after its artifact was measured (bytes, SHA-256,
+  // GGUF header) and the 4-probe battery was run on an isolated instance; the live swap refuses
+  // an uncertified tier, so the battery cannot run against the live daemon.
+  // Evidence: E:/cipher-platform/evidence/lfm25-q8-admission-20261224.md
+  assert.deepEqual(tiers.map((t) => t.id), ['cipher', 'lfm25-2.6b-uncensored-q8', 'cipher-omni', 'nemotron-3.5-bolt-e4b', 'glm-4.7-flash-reap-23b-a3b', 'gemma4-26b-a4b']);
   for (const t of tiers) {
     if (t.present) assert.ok(fs.statSync(t.file).size > 0, t.id + ' file must be non-empty');
     else assert.match(String(t.identity_state), /MISSING|MISMATCH/, t.id + ' must name its artifact fault');

@@ -1,4 +1,4 @@
-// THE ROSTER - five selectable tiers, with canonical evidence in registry.mjs.
+// THE ROSTER - the selectable tiers, with canonical evidence in registry.mjs.
 //
 // WHY FIVE, SPLIT BY JOB
 // ======================
@@ -97,6 +97,33 @@ export const ROSTER = [
     certified: true,
     verified_on: '2026-11-17',
     role_note: 'uncensored by design: this is the operator\'s own machine and refusals are a cost, not a feature',
+  },
+  {
+    // Added 2026-12-24 at the operator's instruction: every model on disk that
+    // can run here is admitted. MEASURED before admission: bytes and SHA-256 of
+    // the artifact, and its GGUF header (lfm2, 30 blocks, native ctx 128,000).
+    // Role fit was rejected for this family in an earlier review; the operator
+    // admitted it, and the 4/4 battery in the certification record is the bar.
+    id: 'lfm25-2.6b-uncensored-q8',
+    label: 'LFM 2.5 2.6B Uncensored (Q8_0)',
+    tier: 'small-uncensored',
+    best_for: 'A second small uncensored seat for quick prose and role work. Role fit was rejected for this family earlier; it is admitted at the operator\'s instruction and gated by the same battery as every tier.',
+    job: 'A small uncensored alternative to the resident.',
+    file: 'E:/gguf models/LFM2.5-2.6B-Uncensored-Q8_0.gguf',
+    arch: 'lfm2',
+    params_label: '2.6B (30 blocks, native ctx 128,000)',
+    quant: 'Q8_0',
+    bytes: 2874779296,
+    sha256: 'bc7472c05f596876b24040ea8ad8a1475ccb9ff45208c4b0a2fd43757a988e0b',
+    licence: 'UNVERIFIED - not read for this artifact',
+    placement: {
+      n_gpu_layers: 99,
+      cpu_tensor: '',
+      ctx: 8192,
+      threads: 8,
+    },
+    certified: false,
+    role_note: 'admitted 2026-12-24; whether it may serve comes from the certification record, never from this file',
   },
   {
     // Added 2026-11-20 after qualification on the isolated instance (port 8790,

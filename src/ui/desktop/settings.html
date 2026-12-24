@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cipher Field Unit - Settings</title>
+<link rel="icon" href="/desktop/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/desktop/design-instrument.css">
+<link rel="stylesheet" href="/desktop/design-cloud-ui.css">
+</head>
+<body>
+<div class="app">
+  <header class="top ps-head">
+    <div class="brand"><span class="orb" aria-hidden="true"></span><span class="word">CIPHER</span><span class="unit">FIELD UNIT</span></div>
+    <nav class="tabs" aria-label="surfaces">
+      <a class="tab" href="/desktop/index.html"><i>01</i>LOCAL</a>
+      <a class="tab" href="/desktop/cloud.html"><i>02</i>CLOUD</a>
+      <a class="tab on" href="/desktop/settings.html" aria-current="page"><i>SETTINGS</i></a>
+    </nav>
+    <div class="top-right"><span class="pill">OPERATOR</span></div>
+  </header>
+  <main class="inner">
+    <section class="card edge-cyan" id="settings-models">
+      <h2><span>MODELS</span><code>/api/models · /api/modelscope/*</code></h2>
+      <div class="actions" role="group" aria-label="model catalogue views">
+        <span class="btn-group">
+          <button type="button" class="btn" id="set-tab-store" aria-pressed="true">STORE</button>
+          <button type="button" class="btn" id="set-tab-installed" aria-pressed="false">INSTALLED</button>
+        </span>
+      </div>
+      <div id="set-store">
+        <div class="actions" role="group" aria-label="model source">
+          <span class="btn-group">
+            <button type="button" class="btn" id="set-src-ms" aria-pressed="true">MODELSCOPE</button>
+            <button type="button" class="btn" id="set-src-hf" aria-pressed="false">HUGGING FACE</button>
+          </span>
+        </div>
+        <div id="set-src-modelscope">
+        <section class="card edge-cyan" id="modelscope-panel">
+          <h2><span>GET A MODEL</span><code>/api/modelscope/search</code></h2>
+          <p class="note" id="ms-note">Search ModelScope for GGUF models. Tags are a hint only; the GGUF header is authoritative. Installs land on E: or L:, verify publisher SHA-256, and register UNCERTIFIED — they cannot serve.</p>
+          <form class="composer" id="ms-search-form">
+            <input class="input" id="ms-query" type="search" autocomplete="off" aria-label="ModelScope search query" placeholder="Search ModelScope GGUF models">
+            <button type="submit" class="btn" id="ms-search-btn">SEARCH</button>
+          </form>
+          <p class="note" id="ms-status">not read</p>
+          <ul class="list" id="ms-results"><li class="empty">no search run yet</li></ul>
+          <div id="ms-detail" hidden>
+            <dl class="kv">
+              <dt>MODEL</dt><dd id="ms-model-id">—</dd>
+              <dt>LICENCE</dt><dd id="ms-model-license">—</dd>
+              <dt>LISTING</dt><dd id="ms-listing">—</dd>
+            </dl>
+            <ul class="list" id="ms-quants"><li class="empty">quants not read</li></ul>
+            <div class="actions"><span class="btn-group">
+              <select class="modal-select" id="ms-drive" aria-label="install drive"><option value="E">E:</option><option value="L">L:</option></select>
+              <button type="button" class="btn" id="ms-install" disabled>INSTALL SELECTED</button>
+            </span></div>
+            <p class="note" id="ms-install-note"></p>
+          </div>
+        </section>
+        </div>
+        <div id="set-src-huggingface" hidden>
+          <section class="card edge-cyan" id="hf-panel">
+            <h2><span>GET A MODEL FROM HUGGING FACE</span><code>/api/hf/search</code></h2>
+            <p class="note" id="hf-note">Search Hugging Face for GGUF models. Anonymous reads only - no token is sent. Installs land on E: or L:, verify the publisher's LFS SHA-256, and register UNCERTIFIED - they cannot serve.</p>
+            <form class="composer" id="hf-search-form">
+              <input class="input" id="hf-query" type="search" autocomplete="off" aria-label="Hugging Face search query" placeholder="Search Hugging Face GGUF models">
+              <button type="submit" class="btn" id="hf-search-btn">SEARCH</button>
+            </form>
+            <p class="note" id="hf-status">not read</p>
+            <ul class="list" id="hf-results"><li class="empty">no search run yet</li></ul>
+            <div id="hf-detail" hidden>
+              <dl class="kv">
+                <dt>MODEL</dt><dd id="hf-model-id">-</dd>
+                <dt>LICENCE</dt><dd id="hf-license">-</dd>
+                <dt>LISTING</dt><dd id="hf-listing">-</dd>
+              </dl>
+              <ul class="list" id="hf-files"><li class="empty">files not read</li></ul>
+              <div class="actions"><span class="btn-group">
+                <select class="modal-select" id="hf-drive" aria-label="install drive"><option value="E">E:</option><option value="L">L:</option></select>
+                <button type="button" class="btn" id="hf-install" disabled>INSTALL SELECTED</button>
+              </span></div>
+              <p class="note" id="hf-install-note"></p>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div id="set-installed" hidden>
+        <p class="note">ROSTER TIERS</p>
+        <ul class="list" id="set-tiers"><li class="empty">lineup not read</li></ul>
+        <p class="note">ON DISK — NOT IN THE ROSTER</p>
+        <ul class="list" id="set-ondisk"><li class="empty">nothing else on disk</li></ul>
+        <p class="note" id="set-installed-note"></p>
+      </div>
+    </section>
+    <section class="card edge-violet" id="settings-advisor">
+      <h2><span>ADVISOR</span><code>/api/delegation/settings</code></h2>
+      <dl class="kv">
+        <dt>SWITCH</dt><dd id="set-adv-on">NOT READ</dd>
+        <dt>REVIEW MODE</dt><dd id="set-adv-mode">NOT READ</dd>
+        <dt>TIMEOUT</dt><dd id="set-adv-timeout">NOT READ</dd>
+        <dt>DEFAULT ADVISOR</dt><dd id="set-adv-model">NOT READ</dd>
+        <dt>EFFORT</dt><dd id="set-adv-effort">NOT READ</dd>
+        <dt>CONTEXT</dt><dd id="set-adv-context">NOT READ</dd>
+      </dl>
+      <div class="actions"><span class="btn-group">
+        <button type="button" class="btn" id="set-adv-enable">ON</button>
+        <button type="button" class="btn" id="set-adv-disable">OFF</button>
+        <button type="button" class="btn" id="set-adv-regular">REGULAR</button>
+        <button type="button" class="btn" id="set-adv-asked">WHEN ASKED</button>
+      </span></div>
+      <p class="note" id="set-adv-note"></p>
+    </section>
+    <section class="card edge-cyan" id="settings-cloud">
+      <h2><span>CLOUD ENDPOINTS</span><code>/api/cloud/state</code></h2>
+      <ul class="list" id="set-cloud"><li class="empty">projection not read</li></ul>
+      <p class="note" id="set-cloud-note">A key is read from an environment variable by NAME only; Cipher never stores one. Enable a slot and set its ceiling in 02 CLOUD.</p>
+      <div class="actions"><a class="btn" href="/desktop/cloud.html">OPEN 02 CLOUD</a></div>
+    </section>
+  </main>
+</div>
+<script type="module" src="/desktop/modelscope-panel.js"></script>
+<script type="module" src="/desktop/settings.js"></script>
+</body>
+</html>

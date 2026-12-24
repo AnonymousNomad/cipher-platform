@@ -14,14 +14,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { helixWindow } from '../memory/helix-adapter.mjs';
 
 export const MEMORY_LAYERS_SCHEMA = 'cipher-memory-layers/1';
 
 /**
- * The layers this machine actually has, measured from the live Cipher home:
- * working memory, the session log and the episodic journal. The SEMANTIC layer
- * has no declared source - `research/` is empty and `memory/helix/` has not
- * been assessed - so it is reported absent rather than invented.
+ * The file-backed layers this machine actually has, measured from the live
+ * Cipher home: working memory, the session log and the episodic journal. The
+ * SEMANTIC layer is sourced separately from the Helix sidecar
+ * (`memory/helix/events.jsonl`) and is declared only when that sidecar holds
+ * at least one event inside the working window; otherwise it is reported
+ * absent rather than invented.
  */
 export const DEFAULT_MEMORY_LAYERS = Object.freeze([
   { id: 'memory.working', kind: 'memory-working', rel: path.join('memory', 'working.jsonl'), read_class: 'read' },
@@ -30,6 +33,17 @@ export const DEFAULT_MEMORY_LAYERS = Object.freeze([
 ]);
 
 export const ABSENT_MEMORY_LAYERS = Object.freeze(['memory.semantic']);
+
+// THE SEMANTIC LAYER is declared from the Helix sidecar ONLY when that sidecar
+// exists and holds at least one event inside the working window. The read is
+// bounded twice, and both bounds are fixed here: at most the last
+// SEMANTIC_SIDECAR_SCAN_LINES lines of the sidecar are inspected, and at most
+// the SEMANTIC_SIDECAR_MAX_EVENTS most recent in-window events back the
+// declaration and the projection. A missing or empty sidecar (or one whose
+// events are all older than the window) leaves the layer ABSENT.
+export const SEMANTIC_HELIX_REL = path.join('memory', 'helix', 'events.jsonl');
+export const SEMANTIC_SIDECAR_MAX_EVENTS = 200;
+export const SEMANTIC_SIDECAR_SCAN_LINES = 2000;
 
 function sha256(text) {
   return createHash('sha256').update(String(text), 'utf8').digest('hex');
@@ -66,7 +80,42 @@ function readEntries(target, limit) {
  * `grant` must name who approved it; a layer with no grant is refused rather
  * than declared and then silently omitted at projection time.
  */
-export function declareMemoryLayers(contract, { home, grant = null, layers = DEFAULT_MEMORY_LAYERS, now = () => new Date().toISOString() } = {}) {
+function readHelixWindowEvents(file, cutoffMs, { maxEvents = SEMANTIC_SIDECAR_MAX_EVENTS, scanLines = SEMANTIC_SIDECAR_SCAN_LINES } = {}) {
+  let lines = [];
+  try { lines = fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean); } catch { lines = []; }
+  const scanLimit = Math.max(1, Math.floor(Number(scanLines) || SEMANTIC_SIDECAR_SCAN_LINES));
+  const eventLimit = Math.max(1, Math.floor(Number(maxEvents) || SEMANTIC_SIDECAR_MAX_EVENTS));
+  const scanned = lines.slice(-scanLimit);
+  const inWindow = [];
+  for (const line of scanned) {
+    let event = null;
+    try { event = JSON.parse(line); } catch { event = null; }
+    if (!event || event.timestamp_ms === null || event.timestamp_ms === undefined || event.timestamp_ms === '') continue;
+    const ts = Number(event.timestamp_ms);
+    if (!Number.isFinite(ts) || ts < cutoffMs) continue;
+    inWindow.push({ line, event });
+  }
+  const selected = inWindow.slice(-eventLimit);
+  return {
+    lines_total: lines.length,
+    lines_scanned: scanned.length,
+    in_window: inWindow.length,
+    selected,
+    truncated: inWindow.length > eventLimit,
+  };
+}
+
+function assessSemanticSidecar(home, { nowMs = Date.now(), windowDays } = {}) {
+  const file = path.join(home, SEMANTIC_HELIX_REL);
+  const window = helixWindow({ now: nowMs, windowDays });
+  if (!fs.existsSync(file)) {
+    return { present: false, file, window, lines_total: 0, lines_scanned: 0, in_window: 0, selected: [], truncated: false };
+  }
+  const read = readHelixWindowEvents(file, window.cutoff_ms);
+  return { present: true, file, window, ...read };
+}
+
+export function declareMemoryLayers(contract, { home, grant = null, layers = DEFAULT_MEMORY_LAYERS, now = () => new Date().toISOString(), windowDays } = {}) {
   if (!contract || typeof contract.declare !== 'function') throw new Error('MEMORY_CONTRACT_REQUIRED');
   if (typeof home !== 'string' || !home) throw new Error('MEMORY_HOME_REQUIRED');
   if (!grant || typeof grant.approved_by !== 'string' || !grant.approved_by) {
@@ -90,12 +139,64 @@ export function declareMemoryLayers(contract, { home, grant = null, layers = DEF
     });
     declared.push({ id: layer.id, kind: layer.kind, root });
   }
+
+  // The semantic layer is sourced from the Helix sidecar, never invented.
+  // A layer with no sidecar, or only out-of-window events, stays in
+  // undeclared_by_design and reports its reason in `semantic`.
+  const semanticHandledByCaller = layers.some((l) => l.id === 'memory.semantic');
+  let semantic = null;
+  let semanticDeclared = false;
+  let semanticReason = null;
+  if (!semanticHandledByCaller) {
+    const declaredAt = now();
+    const refMs = Date.parse(declaredAt);
+    semantic = assessSemanticSidecar(home, { nowMs: Number.isFinite(refMs) ? refMs : Date.now(), windowDays });
+    if (!semantic.present) {
+      semanticReason = 'NO_SOURCE_ON_THIS_MACHINE';
+    } else if (!semantic.selected.length) {
+      semanticReason = 'NO_IN_WINDOW_EVENTS';
+    } else {
+      contract.declare({
+        id: 'memory.semantic',
+        kind: 'memory-semantic',
+        scope: {
+          root: semantic.file,
+          max_events: SEMANTIC_SIDECAR_MAX_EVENTS,
+          window_days: semantic.window.days,
+          cutoff_ms: semantic.window.cutoff_ms,
+        },
+        read_class: 'read',
+        grant: { approved_by: grant.approved_by, expires_at: grant.expires_at ?? null, granted_at: declaredAt },
+      });
+      declared.push({
+        id: 'memory.semantic',
+        kind: 'memory-semantic',
+        root: semantic.file,
+        window_days: semantic.window.days,
+        in_window: semantic.in_window,
+        events_read: semantic.selected.length,
+        max_events: SEMANTIC_SIDECAR_MAX_EVENTS,
+        truncated: semantic.truncated,
+      });
+      semanticDeclared = true;
+    }
+  }
+
   return {
     schema: MEMORY_LAYERS_SCHEMA,
     declared,
     absent,
     // A layer this machine has no source for is named, never quietly dropped.
-    undeclared_by_design: ABSENT_MEMORY_LAYERS.slice(),
+    undeclared_by_design: semanticDeclared ? [] : ABSENT_MEMORY_LAYERS.slice(),
+    semantic: {
+      declared: semanticDeclared,
+      source: semantic ? semantic.file : null,
+      window_days: semantic ? semantic.window.days : null,
+      in_window: semantic ? semantic.in_window : null,
+      events_read: semantic ? semantic.selected.length : null,
+      max_events: SEMANTIC_SIDECAR_MAX_EVENTS,
+      reason: semanticDeclared ? null : semanticReason,
+    },
   };
 }
 
@@ -152,5 +253,39 @@ export function memoryLayerFetchers({ limit = 20 } = {}) {
       };
     };
   }
+  // The semantic layer answers only from the declared Helix window, bounded
+  // by both the declaration's max_events and this fetcher's limit.
+  fetchers['memory.semantic'] = async (source) => {
+    const scope = source && source.scope ? source.scope : {};
+    const file = scope.root;
+    if (!file || !fs.existsSync(file)) {
+      return { ok: false, reason: 'SOURCE_MISSING', entries: [] };
+    }
+    const cutoff = Number.isFinite(Number(scope.cutoff_ms)) ? Number(scope.cutoff_ms) : helixWindow({}).cutoff_ms;
+    const maxEvents = Number(scope.max_events) > 0
+      ? Math.min(Math.floor(Number(scope.max_events)), SEMANTIC_SIDECAR_MAX_EVENTS)
+      : SEMANTIC_SIDECAR_MAX_EVENTS;
+    const read = readHelixWindowEvents(file, cutoff, { maxEvents, scanLines: SEMANTIC_SIDECAR_SCAN_LINES });
+    const entries = read.selected.slice(-Math.max(1, limit)).map(({ line, event }) => ({
+      at: new Date(Number(event.timestamp_ms)).toISOString(),
+      source: file,
+      sha256: sha256(line),
+      text: typeof event.payload === 'string' ? event.payload : line,
+      id: event.id ?? null,
+      namespace: event.namespace ?? null,
+      subject: event.subject ?? null,
+      kind: event.kind ?? null,
+      verified: Boolean(event.verified),
+    }));
+    return {
+      ok: true,
+      layer: 'memory.semantic',
+      scope: file,
+      window_days: Number.isFinite(Number(scope.window_days)) ? Number(scope.window_days) : null,
+      entry_count: entries.length,
+      truncated: read.in_window > entries.length || read.truncated,
+      entries,
+    };
+  };
   return fetchers;
 }

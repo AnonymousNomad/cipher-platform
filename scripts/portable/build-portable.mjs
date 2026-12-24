@@ -137,6 +137,17 @@ export async function buildPortable({ outDir, engineDir, noNode = false, nodeZip
       fs.copyFileSync(path.join(engine, entry.name), path.join(engOut, entry.name));
       engineBytes += fs.statSync(path.join(engine, entry.name)).size;
     }
+    // THE LICENCE THAT BELONGS WITH libomp.dll. The upstream llama.cpp build
+    // installs LICENSE-LLVM-OpenMP beside it; the engine runtime directory does
+    // not carry it, so the artifact takes the repository copy whose SHA-256 was
+    // verified against the official release asset. Shipping the DLL without it
+    // is refused by name.
+    if (fs.existsSync(path.join(engOut, 'libomp.dll'))) {
+      const libompLicence = path.join(ROOT, 'licenses', 'LICENSE-LLVM-OpenMP');
+      if (!fs.existsSync(libompLicence)) fail('LIBOMP_LICENCE_MISSING', 'libomp.dll ships only with licenses/LICENSE-LLVM-OpenMP beside it');
+      fs.copyFileSync(libompLicence, path.join(engOut, 'LICENSE-LLVM-OpenMP'));
+      engineBytes += fs.statSync(libompLicence).size;
+    }
     log('engine runtime copied: ' + engineBytes + ' bytes');
 
     // --- portable Node ---

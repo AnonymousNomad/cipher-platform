@@ -44,6 +44,7 @@ import { matchCloudRoute, cloudRouteHandlers, cloudService } from './cloud/route
 import { matchLocalRoute, localRouteHandlers, localService } from './harness/local-routes.mjs';
 import { matchAssets3DRoute, assets3dRouteHandlers } from './assets3d/routes.mjs';
 import { matchModelScopeRoute, modelscopeRouteHandlers, modelscopeReplyFor } from './modelscope/routes.mjs';
+import { matchHuggingFaceRoute, huggingfaceRouteHandlers, huggingfaceReplyFor } from './huggingface/routes.mjs';
 import { routeReplyFor } from './route-refusals.mjs';
 import { subagents } from './subagents-runtime.mjs';
 import { projectExecution, createApprovalExecutionGuard, SEAM_APPROVAL_SURFACE } from './harness/pending-approval.mjs';
@@ -1118,6 +1119,19 @@ async function api(req, res, url, dependencies = {}) {
       ? await handler({ req, q })
       : await handler({ req, q, body: await opBody(req) });
     const reply = modelscopeReplyFor(payload);
+    return sendJson(res, reply.status, reply.body);
+  }
+
+  // HUGGING FACE - the second catalogue source. Same rules: operator routes,
+  // anonymous reads, installs registered UNCERTIFIED and never served.
+  const huggingfaceRoute = matchHuggingFaceRoute(p, req.method);
+  if (huggingfaceRoute) {
+    const handler = huggingfaceRouteHandlers[huggingfaceRoute.id];
+    if (!handler) throw new HttpError(404, 'HUGGINGFACE_ROUTE_UNBOUND');
+    const payload = req.method === 'GET'
+      ? await handler({ req, q })
+      : await handler({ req, q, body: await opBody(req) });
+    const reply = huggingfaceReplyFor(payload);
     return sendJson(res, reply.status, reply.body);
   }
 

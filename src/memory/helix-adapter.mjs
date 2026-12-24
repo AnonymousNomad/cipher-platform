@@ -18,7 +18,45 @@ export const HELIX_EVENT_FORMAT = 'covert-helix-event/1';
 
 const DIR = () => homePath('memory', 'helix');
 const EVENTS = () => path.join(DIR(), 'events.jsonl');
+
 const STATE = () => path.join(DIR(), 'state.json');
+
+// THE WORKING WINDOW. Memory Helix gives the models a bounded working memory:
+// recall() sees only events inside the last 30 days by default. The window is
+// overridable with CIPHER_HELIX_WINDOW_DAYS or a per-call windowDays, and a
+// caller that needs older material can pass includeExpired: true. Events
+// outside the window are never dropped from events.jsonl - status() reports
+// them as outside.
+export const HELIX_DEFAULT_WINDOW_DAYS = 30;
+const DAY_MS = 86400000;
+
+export function helixWindow({ now = Date.now(), windowDays } = {}) {
+  let days = windowDays;
+  let source = 'explicit';
+  if (days === undefined || days === null) {
+    const raw = process.env.CIPHER_HELIX_WINDOW_DAYS;
+    const parsed = raw === undefined || raw === '' ? NaN : Number(raw);
+    if (Number.isFinite(parsed) && parsed > 0) { days = parsed; source = 'env'; }
+    else { days = HELIX_DEFAULT_WINDOW_DAYS; source = 'default'; }
+  }
+  days = Number(days);
+  if (!Number.isFinite(days) || days <= 0) { days = HELIX_DEFAULT_WINDOW_DAYS; source = 'default'; }
+  const at = Number(now);
+  const reference = Number.isFinite(at) ? at : Date.now();
+  return { days, source, now: reference, cutoff_ms: reference - days * DAY_MS };
+}
+
+function timestampOf(event) {
+  const raw = event?.timestamp_ms;
+  if (raw === null || raw === undefined || raw === '') return null;
+  const ts = Number(raw);
+  return Number.isFinite(ts) ? ts : null;
+}
+
+function withinWindow(event, cutoffMs) {
+  const ts = timestampOf(event);
+  return ts !== null && ts >= cutoffMs;
+}
 
 const NAMESPACE = {
   self: 'user',
@@ -201,10 +239,15 @@ function retractedMatcher() {
   return (e) => (e.memory_id && ids.has(e.memory_id)) || payloads.has(String(e.payload ?? ''));
 }
 
-export function recall(query, { k = 6, budgetTokens = 600, scope = null, now = Date.now() } = {}) {
+export function recall(query, { k = 6, budgetTokens = 600, scope = null, now = Date.now(), windowDays, includeExpired = false } = {}) {
+  const window = helixWindow({ now, windowDays });
+  const windowMeta = { days: window.days, source: window.source, cutoff_ms: window.cutoff_ms, include_expired: Boolean(includeExpired) };
   const terms = tokenize(query);
-  if (!terms.length) return { schema: HELIX_SCHEMA, query, hits: [], selected: [], rejected: [], tokens_est: 0, budget_tokens: budgetTokens, note: 'empty query' };
-  const events = foldEvents(readJsonl(EVENTS(), 5000));
+  if (!terms.length) return { schema: HELIX_SCHEMA, query, hits: [], selected: [], rejected: [], tokens_est: 0, budget_tokens: budgetTokens, window: windowMeta, note: 'empty query' };
+  const folded = foldEvents(readJsonl(EVENTS(), 5000));
+  // Supersession is folded over the whole record, then the working window
+  // decides what is eligible. The file itself is never rewritten.
+  const events = includeExpired ? folded : folded.filter((e) => withinWindow(e, window.cutoff_ms));
   const isRetracted = retractedMatcher();
   const scoped = (scope ? events.filter((e) => scope.includes(e.namespace)) : events)
     .filter((e) => !isRetracted(e));
@@ -233,15 +276,23 @@ export function recall(query, { k = 6, budgetTokens = 600, scope = null, now = D
     tokens += est;
     selected.push({ id: hit.id, namespace: hit.namespace, subject: hit.subject, kind: hit.kind, text: hit.payload, score: hit.score, confidence: hit.confidence, verified: hit.verified, source: hit.provenance?.source || null, age_ms: hit.age_ms, superseded: hit._superseded, why: `keyword overlap + recency${hit.verified ? ' + verified' : ''}${hit._superseded ? ' (demoted: stale)' : ''}` });
   }
-  return { schema: HELIX_SCHEMA, query, hits: scored.length, selected, rejected, tokens_est: tokens, budget_tokens: budgetTokens, sidecar: EVENTS() };
+  return { schema: HELIX_SCHEMA, query, hits: scored.length, selected, rejected, tokens_est: tokens, budget_tokens: budgetTokens, window: windowMeta, sidecar: EVENTS() };
 }
 
-export function status() {
+export function status({ now = Date.now(), windowDays } = {}) {
   const state = loadState();
   const events = readJsonl(EVENTS(), 5000);
   const folded = foldEvents(events);
   const active = folded.filter((e) => !e._superseded);
   const hidden = folded.filter((e) => retractedMatcher()(e)).length;
+  const window = helixWindow({ now, windowDays });
+  const inside = events.filter((e) => withinWindow(e, window.cutoff_ms));
+  const stamps = events.map(timestampOf).filter((t) => t !== null);
+  const insideStamps = inside.map(timestampOf).filter((t) => t !== null);
+  const oldest = stamps.length ? stamps.reduce((a, b) => Math.min(a, b)) : null;
+  const newest = stamps.length ? stamps.reduce((a, b) => Math.max(a, b)) : null;
+  const inWindowOldest = insideStamps.length ? insideStamps.reduce((a, b) => Math.min(a, b)) : null;
+  const inWindowNewest = insideStamps.length ? insideStamps.reduce((a, b) => Math.max(a, b)) : null;
   return {
     schema: HELIX_SCHEMA,
     mode: 'SIDECAR_MIRROR_NOT_PRIMARY',
@@ -252,8 +303,21 @@ export function status() {
     hidden_retracted: hidden,
     mirrored_memories: Object.keys(state.mirrored || {}).length,
     last_sync: state.last_sync || null,
+    window: {
+      days: window.days,
+      source: window.source,
+      cutoff_ms: window.cutoff_ms,
+      in_window: inside.length,
+      outside_window: events.length - inside.length,
+      oldest_timestamp_ms: oldest,
+      newest_timestamp_ms: newest,
+      oldest_at: oldest === null ? null : new Date(oldest).toISOString(),
+      newest_at: newest === null ? null : new Date(newest).toISOString(),
+      in_window_oldest_timestamp_ms: inWindowOldest,
+      in_window_newest_timestamp_ms: inWindowNewest,
+    },
     path: EVENTS(),
-    note: 'This adapter mirrors Cipher memory into the Helix event shape and provides bounded recall. It does not replace the working memory path and does not call the Covert Engine.',
+    note: 'This adapter mirrors Cipher memory into the Helix event shape and provides bounded recall. It does not replace the working memory path and does not call the Covert Engine. recall() applies the working window; status() reports events inside and outside it.',
   };
 }
 

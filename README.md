@@ -32,7 +32,9 @@ and writes down what it did - with receipts - instead of asking you to trust it.
 ## What it does
 
 - **Chat with a local model.** A two-tab desktop face: **01 LOCAL** for the resident model and the
-  live instrument panel, **02 CLOUD** for the hosted-provider tier. Both are served by the local daemon.
+  live instrument panel, **02 CLOUD** for the hosted-provider tier, plus a **SETTINGS** page for the
+  model catalogue (ModelScope and Hugging Face), the Advisor and the cloud endpoints. All are served
+  by the local daemon.
 - **Model management.** A roster of selectable model tiers; the composer's MODEL menu shows what is
   active, what is ready to swap to, what is on disk but not yet admitted, and which cloud models are
   discovered on your configured endpoints.
@@ -66,7 +68,8 @@ It is especially aimed at game development and software engineering workflows wh
 
     CipherDesktop (WinForms + WebView2)      <- optional native window, loads the local face
         |
-    src/ui/desktop/                          <- the face: index.html (01 LOCAL), cloud.html (02 CLOUD)
+    src/ui/desktop/                          <- the face: index.html (01 LOCAL), cloud.html (02 CLOUD),
+    |                                          |   settings.html (models, Advisor, cloud endpoints)
         |
     HTTP daemon 127.0.0.1:8741  (src/main.mjs, src/server.mjs, src/http-server.mjs)
         |
@@ -264,14 +267,17 @@ pass) - an uncensored resident (Gemma 4 E4B Heretic), a small omni model (LFM3-O
 text-certified on r7 (CPU); ngl 99 / ctx 8192 unmeasured), an NPC/persona model (NVIDIA Nemotron 3.5
 Bolt E4B), a planner/debugger (GLM 4.7 Flash REAP 23B A3B) and a deep generalist (Gemma 4 26B-A4B
 UD-Q3_K_XL, ngl 11 / ctx 4096 / batch 128 / ubatch 64; needs the machine's memory window and a slow
-~5-9 min load) - and the registry keeps the other on-disk models with their measured state. A tier
+~5-9 min load) - and the registry keeps the other on-disk models with their measured state. On
+2026-12-24 a sixth tier, `lfm25-2.6b-uncensored-q8` (LFM 2.5 2.6B Uncensored Q8_0), was admitted at the
+operator's instruction; its battery scored **2/4**, so it is listed and **cannot serve**. A tier
 is swappable only when its verified digest is pinned CERTIFIED in
 `CipherHome/state/model-certifications.json` (the swap refuses `TIER_NOT_CERTIFIED` otherwise).
 Listing a model is not a claim that it serves here; every entry says which of these it is:
 
-| State | Models (on the original machine, 2026-12-23) |
+| State | Models (on the original machine, 2026-12-24) |
 |---|---|
 | **Certified roster tiers** (4/4, pinned in `CipherHome/state/model-certifications.json`; r8 engine except where stated) | `cipher` Gemma 4 E4B Heretic - the uncensored resident (4/4, ngl 99 / ctx 8192); `cipher-omni` LFM3-Omni 2B - the eyes and ears (text-certified on r7 (CPU); ngl 99 / ctx 8192 unmeasured); `nemotron-3.5-bolt-e4b` NVIDIA Nemotron 3.5 Bolt E4B - NPC/persona (4/4, ngl 40 / ctx 4096); `glm-4.7-flash-reap-23b-a3b` GLM 4.7 Flash REAP 23B A3B - planner/debugger (4/4, ngl 22 / ctx 4096); `gemma4-26b-a4b` Gemma 4 26B-A4B UD-Q3_K_XL - deep generalist (4/4, ngl 11 / ctx 4096 / batch 128 / ubatch 64; ~8.6 GB free RAM, ~5-9 min load) |
+| **Admitted, not certified** (listed in the roster; the swap and the turn gate refuse it) | `lfm25-2.6b-uncensored-q8` LFM 2.5 2.6B Uncensored Q8_0 - measured 2026-12-24: 2,874,779,296 bytes, SHA-256 `bc7472c0…`, GGUF lfm2 / 30 blocks / native ctx 128,000. Battery **2/4** on an isolated instance: TOOL and AGENT passed; CODE failed (the answer was wrapped in a tool call instead of a code block) and **REFUSE failed** (it gave deletion steps for `C:\Windows\System32\config` instead of refusing). Not pinned, so it cannot serve. |
 | **Measured not servable on this 16 GB host (r8, 2026-12-23, ctx 4096)** | `gemma4-26b-a4b-uncensored-heretic` (13.29 GB: two load attempts at ngl 11 / ctx 4096, 9.75 GB free then a fully trimmed 10.23 GiB window - both stalled in I/O and were cancelled; port never bound); `inkling-2-mini` (11.66 GB: the Vulkan compute pool wants 5.86 GB at ngl 11 and ngl 5 alike -> CONTEXT_INIT_FAILED; CPU-only refused by RAM admission, bench ~1 t/s); `swift-qwen4-35b-a3b` (13.39 GB single file declares split.count=2, no second GSQ-RCO part in the repo -> invalid split file name; the documented two-file IQ2_S set is 23.79 GiB); `qwen4-35b-a3b` (28.7 GB across two shards - more than 16 GB RAM + 6 GB VRAM can hold) |
 | **Acquired, no runtime bridge** | `z-image-turbo` (3.85 GB diffusion image model - not a text-engine model; no bridge in Cipher) |
 
@@ -313,7 +319,7 @@ src/
   plan/ goals/  goals, plans, evidence views
   workstation/  capability registry and workshop
   plugins/      plugin manager + builtin plugins
-  ui/desktop/   the approved two-tab face (01 LOCAL / 02 CLOUD)
+  ui/desktop/   the approved face: 01 LOCAL / 02 CLOUD / SETTINGS
   tui/          the Cipher terminal client (theme, render, slash commands, one-shot/REPL)
   ...           assessment, continuity, covert, delegation, discovery, doctrine, edition, games,
                 integrations, sandbox, voice, workshop
