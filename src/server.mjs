@@ -49,6 +49,7 @@ import { routeReplyFor } from './route-refusals.mjs';
 import { subagents, spawnSubagent } from './subagents-runtime.mjs';
 import { subagentState, writeSettings as writeSubagentSettings } from './harness/subagent-settings.mjs';
 import { mcpState, refresh as mcpRefresh, addServer as mcpAddServer, removeServer as mcpRemoveServer, startMcp } from './mcp/runtime.mjs';
+import { sopState } from './harness/sops.mjs';
 import { projectExecution, createApprovalExecutionGuard, SEAM_APPROVAL_SURFACE } from './harness/pending-approval.mjs';
 import { createIdempotencyLedger } from './harness/idempotency.mjs';
 import * as authority from './authority.mjs';
@@ -1212,6 +1213,13 @@ async function api(req, res, url, dependencies = {}) {
     if (!written.ok) return sendJson(res, 400, { ok: false, error: written.error, detail: written.detail || null });
     await mcpRefresh();
     return sendJson(res, 200, { ok: true, ...mcpState() });
+  }
+
+  // STANDARD OPERATING PROCEDURES - read-only: the operator authors them as
+  // Markdown files in CIPHER_HOME/sops, and they load by context.
+  if (p === '/api/sops' && req.method === 'GET') {
+    requireOperator(req);
+    return sendJson(res, 200, sopState());
   }
 
   if (p === '/api/engine' && req.method === 'GET') {

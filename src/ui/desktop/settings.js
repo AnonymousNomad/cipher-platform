@@ -236,6 +236,31 @@ function bindMcp() {
   $('set-mcp-reload')?.addEventListener('click', () => mcpAction('/api/mcp/reload', {}, 'Reload'));
 }
 
+// STANDARD OPERATING PROCEDURES - read-only: the operator authors them as
+// Markdown files in the sops folder of the Cipher home.
+async function loadSops() {
+  const list = $('set-sops');
+  const note = $('set-sops-note');
+  if (!list) return;
+  list.textContent = '';
+  item(list, 'reading the procedures...', true);
+  const r = await readJson('/api/sops');
+  list.textContent = '';
+  if (!r.ok || !r.body) { item(list, 'the procedures could not be read: HTTP ' + r.status, true); return; }
+  const sops = Array.isArray(r.body.sops) ? r.body.sops : [];
+  for (const s of sops) {
+    const when = s.when || {};
+    const parts = [];
+    if (Array.isArray(when.task_class) && when.task_class.length) parts.push('task ' + when.task_class.join('/'));
+    if (Array.isArray(when.tools) && when.tools.length) parts.push('tools ' + when.tools.join(', '));
+    if (Array.isArray(when.keywords) && when.keywords.length) parts.push('keywords ' + when.keywords.join(', '));
+    item(list, (s.title || s.id) + ' · ' + (parts.length ? parts.join(' · ') : 'never loads') + ' · ' + (s.chars || 0) + ' ch');
+  }
+  if (!sops.length) item(list, 'no procedure in the sops folder', true);
+  for (const skipped of (Array.isArray(r.body.skipped) ? r.body.skipped : [])) item(list, 'skipped ' + skipped.file + ' · ' + skipped.reason, true);
+  put(note, String(r.body.note || '') + ' Folder: ' + String(r.body.dir || 'not read'));
+}
+
 function showSource(which) {
   const ms = $('set-src-modelscope');
   const hf = $('set-src-huggingface');
@@ -277,7 +302,7 @@ async function boot() {
   } catch (err) {
     put($('hf-status'), 'the Hugging Face panel could not start: ' + String(err && err.message ? err.message : err));
   }
-  await Promise.all([loadAdvisor(), loadCloud(), loadSubagents(), loadMcp()]);
+  await Promise.all([loadAdvisor(), loadCloud(), loadSubagents(), loadMcp(), loadSops()]);
 }
 
 boot();

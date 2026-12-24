@@ -18,8 +18,8 @@ import {
   mentionedPaths,
   parseJsonWithWindowsPaths,
 } from './resident-intent.mjs';
-import { buildTaskPlan, projectionSectionsFor, classifyToolNeed } from './task-context.mjs';
-import { accountTurn, callOutputLimit, shouldCompact } from './harness/turn-budget.mjs';
+import { buildTaskPlan, projectionSectionsFor, classifyToolNeed, classifyTask } from './task-context.mjs';
+import { readSops, matchSops, renderSops } from './harness/sops.mjs';import { accountTurn, callOutputLimit, shouldCompact } from './harness/turn-budget.mjs';
 import { calibrationFactor, estimatePrompt, readPromptCalibration, writePromptCalibration } from './harness/prompt-estimate.mjs';
 import { shouldCheckpoint } from './harness/compaction.mjs';
 import { effectiveWindowPolicy } from './harness/window-policy.mjs';
@@ -40,6 +40,7 @@ import { turnState } from './engine/turn-state.mjs';
 import * as authority from './authority.mjs';
 import * as memory from './memory.mjs';
 import { openPending } from './pending.mjs';
+import { COMPUTER_TOOLS } from './harness/computer-tools.mjs';
 import * as tasks from './tasks.mjs';
 import { loadIdentity, personalityPrompt } from './identity.mjs';
 import { createIdentityChain, projectIdentity } from './harness/identity-chain.mjs';
@@ -614,6 +615,33 @@ const ARG_HINTS = {
   terminal_execute: '{"env":"windows|wsl","argv":["..."],"cwd":"<absolute path>"}',
 };
 
+// COMPUTER USE: the argument shapes come from the SAME declaration the cloud
+// seam uses (harness/computer-tools.mjs), so the local model is never shown a
+// bare name for a tool that needs coordinates, a handle or a process id.
+function hintFromSchema(schema) {
+  const props = schema && schema.properties && typeof schema.properties === 'object' ? schema.properties : {};
+  const required = new Set(Array.isArray(schema && schema.required) ? schema.required : []);
+  const parts = Object.entries(props).map(([key, spec]) => {
+    const type = spec && spec.type;
+    const mark = required.has(key) ? '' : '?';
+    if (type === 'number' || type === 'integer') return '"' + key + '"' + mark + ':<number>';
+    if (type === 'boolean') return '"' + key + '"' + mark + ':<true|false>';
+    if (type === 'array') return '"' + key + '"' + mark + ':[...]';
+    if (type === 'object') return '"' + key + '"' + mark + ':{...}';
+    return '"' + key + '"' + mark + ':"<' + String((spec && spec.description) || 'string').slice(0, 60) + '>"';
+  });
+  return '{' + parts.join(',') + '}';
+}
+for (const tool of COMPUTER_TOOLS) {
+  if (!ARG_HINTS[tool.id]) ARG_HINTS[tool.id] = hintFromSchema(tool.arguments);
+}
+
+// What the prompt shows for one capability's arguments, or null when none.
+export function argumentHint(name) {
+  const hint = ARG_HINTS[String(name || '')];
+  return typeof hint === 'string' && hint ? hint : null;
+}
+
 const MAX_RESULT_CHARS = 4000;
 const MAX_ARGS_CHARS = 8000;
 
@@ -1120,6 +1148,22 @@ export async function buildProjection(message, overrides = {}) {
     }
   }
 
+  // STANDARD OPERATING PROCEDURES - operator-authored guidance that loads
+  // automatically when the context matches it: a tool in the selection, a
+  // keyword in the message, or the task class. It is text, never authority.
+  const matchedSops = matchSops(readSops().sops, {
+    taskClass: taskPlan.task.task_class,
+    toolNames: taskPlan.selection.names,
+    message,
+  });
+  if (matchedSops.length) {
+    const sopText = renderSops(matchedSops);
+    projection.text = projection.text.includes('\n### TRUTH PRECEDENCE')
+      ? projection.text.replace('\n### TRUTH PRECEDENCE', '\n' + sopText + '\n### TRUTH PRECEDENCE')
+      : projection.text + '\n' + sopText;
+    projection.sections['### STANDARD OPERATING PROCEDURES (binding for this task)'] = sopText;
+  }
+
   // The CONTENTS of the Cipher home, as a measured listing.
 //
 // MEASURED (R3o, live Qwen3.5-4B, frozen v5 suite): the prompt named the home
@@ -1549,9 +1593,61 @@ export function sanitizeToolArgs(args) {
   return out;
 }
 
-function compactEnvelope(inv) {
+const ASSIGNMENT_REFUSALS = new Set([
+  'PROJECT_NOT_ASSIGNED', 'PATH_OUTSIDE_ASSIGNED_SCOPE', 'ASSIGNMENT_CONFLICT',
+  'MESH_STATE_UNAVAILABLE', 'PATH_EXCLUDED_BY_OPERATOR', 'PROJECT_SCOPE_UNRESOLVED',
+]);
+
+// THE RECOVERY CONTRACT. A tool result the model reads must say what happened
+// and what to do next: a refusal without a next step invites a retry loop, and
+// a retry loop is how a turn burns its budget.
+function nextActionsFor(name, error) {
+  const tool = String(name || 'the tool');
+  const code = String(error || '').toUpperCase();
+  if (code === 'AUTHORITY_REQUIRED') {
+    return [
+      'Ask the operator to approve ' + tool + ' and wait for the decision.',
+      'Do not call ' + tool + ' again in this turn.',
+      'If the operator declines, stop and say what could not be done.',
+    ];
+  }
+  if (code === 'UNKNOWN_CAPABILITY') {
+    return [
+      'Name a capability from the task tool list exactly.',
+      'Do not invent a capability name.',
+      'If none fits, stop and say what you could not do.',
+    ];
+  }
+  if (ASSIGNMENT_REFUSALS.has(code)) {
+    return [
+      'The project gate refused this target; only the operator can change ownership.',
+      'Do not retry the same target.',
+      'Report the refusal with the project name.',
+    ];
+  }
+  return [
+    'Read the error and decide whether a different argument would fix it.',
+    'Retry at most once with the corrected argument.',
+    'If it fails again, stop and report the error.',
+  ];
+}
+
+function artifactsOf(inv) {
+  const out = [];
+  const result = inv && inv.result && typeof inv.result === 'object' ? inv.result : null;
+  for (const key of ['path', 'file', 'receipt_id', 'id', 'artifact']) {
+    const value = result ? result[key] : undefined;
+    if (typeof value === 'string' && value.trim() && out.length < 5) out.push(value.trim());
+  }
+  if (typeof inv?.receipt_id === 'string' && inv.receipt_id && !out.includes(inv.receipt_id)) out.push(inv.receipt_id);
+  return out;
+}
+
+export function compactEnvelope(inv) {
+  const ok = inv?.ok === true;
   const base = {
-    ok: inv?.ok === true,
+    ok,
+    status: ok ? 'success' : 'error',
     name: inv?.name ?? null,
     error: inv?.error ?? null,
     authority: inv?.authority ?? null,
@@ -1560,8 +1656,19 @@ function compactEnvelope(inv) {
     receipt_id: inv?.receipt_id ?? null,
     timing_ms: inv?.timing_ms ?? null,
   };
+  if (!ok) {
+    const detail = inv?.detail != null ? String(inv.detail).slice(0, 160) : '';
+    base.summary = String(inv?.name || 'the tool') + ' did not run: ' + String(inv?.error || 'UNKNOWN') + (detail ? ' - ' + detail : '');
+    base.next_actions = nextActionsFor(inv?.name, inv?.error);
+  } else {
+    const artifacts = artifactsOf(inv);
+    if (artifacts.length) base.artifacts = artifacts;
+  }
   if (inv?.admission != null) base.admission = inv.admission;
   if (inv?.detail != null) base.detail = String(inv.detail).slice(0, 600);
+  // SHAPE LAW: a failure carries no result key at all - not even an undefined
+  // one - so nothing downstream can read a result out of a refusal.
+  if (!ok) return base;
   // Process inspection returns hundreds of rows with ws_mb, cpu_s and paths.
   // The model needs the top five by working set, not a truncated JSON preview
   // that invites field mixing. The full result remains available to callers.
@@ -1697,7 +1804,14 @@ async function residentTurnInner(message, opts = {}) {
   const chatMode = typeof opts.chatMode === 'string' ? opts.chatMode : null;
   const toolNeedBase = classifyToolNeed(raw);
   const toolNeed = chatMode === 'talk' ? { ...toolNeedBase, needs_tool: false } : toolNeedBase;
-  const maxTools = Math.max(1, Math.min(8, Number(opts.maxTools) || (missionMode ? 8 : 4)));
+  // The shipped budget the acceptance instrument reads from this file
+  // (mission 8, normal 4). It stays in this exact shape on purpose.
+  const shippedMaxTools = Math.max(1, Math.min(8, Number(opts.maxTools) || (missionMode ? 8 : 4)));
+  // A GUI TURN IS LONG BY NATURE: launch, wait, look, click, type, verify.
+  // Four tools is a conversation budget; a desktop action gets twelve. An
+  // explicit opts.maxTools still wins, so no caller loses its own budget.
+  const guiTurn = classifyTask(raw).task_class === 'vision';
+  const maxTools = guiTurn && !Number(opts.maxTools) ? Math.max(shippedMaxTools, 12) : shippedMaxTools;
   const maxTokens = Math.max(64, Math.min(1600, Number(opts.maxTokens) || 1024));
   const perCallMs = Math.max(5000, Math.min(240000, Number(opts.timeoutMs) || 150000));
   const turnStarted = Date.now();
