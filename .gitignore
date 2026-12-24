@@ -16,3 +16,7 @@ desktop-app/obj/
 # Run artifacts: captured home directories and test-generated tokens are never committed
 **/engine-token
 artifacts/role-coding-v2-*/home/
+
+# Build stamp written at release/install time (scripts/write-build-json.mjs).
+# Never tracked: the tracked-tree hash it records must not include itself.
+BUILD.json
