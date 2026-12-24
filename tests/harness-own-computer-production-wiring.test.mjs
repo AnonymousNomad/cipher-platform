@@ -246,15 +246,30 @@ test('L11 - the local service binds it: a local mission projects the six own-com
 });
 
 test('L12 - GUARD: the cloud seam is unchanged - a remote mission still runs and is handed no machine', async () => {
+  // 2026-12-23 (WS-5 item 6): a provider-less remote mission is now refused
+  // PROVIDER_REQUIRED by name. The no-machine guarantee is still proved through
+  // the same cloudService on the explicit fixture lane (input.fixture), and the
+  // refusal must not be the own-computer guard.
   const cloud = await import(pathToFileURL(path.join(SRC, 'cloud', 'routes.mjs')).href);
+  const refused = await cloud.cloudService.runMission({
+    objective: 'prove the cloud tier still refuses a provider-less mission',
+    acceptance_criteria: ['the mission is refused by name'],
+    model: { id: 'wiring-cloud', tier: 'cloud', execution: 'remote' },
+    plan: [{ tool: 'context_observe', args: {} }],
+  });
+  assert.equal(refused.ok, false);
+  assert.equal(refused.error, 'PROVIDER_REQUIRED');
+  assert.notEqual(refused.error, 'OWN_COMPUTER_REQUIRES_LOCAL_EXECUTION');
   const result = await cloud.cloudService.runMission({
     objective: 'prove the cloud tier still runs after the local wiring',
     acceptance_criteria: ['the mission runs and the context carries no machine'],
     model: { id: 'wiring-cloud', tier: 'cloud', execution: 'remote' },
     plan: [{ tool: 'context_observe', args: {} }],
+    fixture: true,
   });
   assert.notEqual(result.error, 'OWN_COMPUTER_REQUIRES_LOCAL_EXECUTION');
   assert.equal(result.ok, true, JSON.stringify(result.error || null));
+  assert.equal(result.honesty.model_result, 'NOT_A_MODEL_RESULT');
   const observe = result.run.calls.find((call) => call.tool_id === 'context_observe');
   assert.deepEqual(observe.result.sources.map((s) => s.id), ['session']);
 });

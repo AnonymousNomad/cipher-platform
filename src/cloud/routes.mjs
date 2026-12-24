@@ -20,7 +20,6 @@ import { createIdempotencyLedger } from '../harness/idempotency.mjs';
 import { createIdentityChain } from '../harness/identity-chain.mjs';
 import { createLongitudinalStore } from '../harness/longitudinal.mjs';
 import { EvidenceWriter } from '../harness/evidence.mjs';
-import { modelRegistryView } from '../harness/model-adapters.mjs';
 import { CIPHER_HOME } from '../config.mjs';
 import * as workstation from '../workstation/index.mjs';
 import { slotById, credentialState } from './providers.mjs';
@@ -194,6 +193,11 @@ export const cloudRouteHandlers = {
     if (!model) return { ok: false, error: 'MODEL_REQUIRED' };
     const delegations = Array.isArray(request.delegations) ? request.delegations : [];
     const providerId = String(request.provider || '').trim();
+    // A CLOUD MISSION MUST NAME ITS PROVIDER. Without one this route used to
+    // fall through to the deterministic fixture and could answer ok:true with
+    // NOT_A_MODEL_RESULT as though a hosted model had replied. The fixture is a
+    // test instrument, never a production answer; refuse by name.
+    if (!providerId) return { ok: false, error: 'PROVIDER_REQUIRED', detail: 'a cloud mission requires a provider slot' };
 
     // A NAMED PROVIDER IS A REAL CLOUD CALL. It passes the gate and runs a
     // real model, so the receipt carries what the provider actually did.
@@ -250,40 +254,5 @@ export const cloudRouteHandlers = {
         error: result.ok === true ? null : (result.error || 'MISSION_FAILED'),
       };
     }
-
-    // THE CLOUD ROUTE RUNS CLOUD-TIER MODELS, AND ONLY CLOUD-TIER MODELS.
-    // A local model id on this route would be a silent tier swap.
-    const record = modelRegistryView().find((entry) => entry.id === model);
-    if (!record) return { ok: false, error: 'MODEL_NOT_REGISTERED', detail: model };
-    if (record.tier !== 'cloud') return { ok: false, error: 'CLOUD_TIER_MODEL_REQUIRED', detail: model };
-    const turnId = turnState.open({ source: 'cloud' });
-    turnState.setPhase('prefill', turnId);
-    turnState.markActivity(turnId, 'conversation');
-    let outcome = 'fault';
-    let result;
-    try {
-      result = await cloudService.runMission({
-        objective,
-        acceptance_criteria: acceptance,
-        model,
-        tier: 'cloud',
-        execution: 'remote',
-        delegations,
-      });
-      outcome = result.ok === true ? 'ok' : 'fault';
-      const total = Number(result?.honesty?.usage?.total);
-      if (Number.isFinite(total) && total > 0) turnState.addTokens(turnId, total);
-    } finally {
-      turnState.close(turnId, { outcome });
-    }
-    return {
-      ok: result.ok === true,
-      run: result.run || null,
-      receipts: result.receipts || [],
-      mission: result.mission || null,
-      honesty: result.honesty || null,
-      longitudinal: result.longitudinal,
-      error: result.ok === true ? null : (result.error || 'MISSION_FAILED'),
-    };
   },
 };

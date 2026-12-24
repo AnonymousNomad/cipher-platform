@@ -44,6 +44,13 @@ export const ASSET_MODELS = [
   },
 ];
 
+// MEASURED VRAM FLOOR FOR mc_resolution ABOVE 128. The GTX 1060 6 GB (reported
+// 6144 MB) measured CUDA OOM at mc_resolution 256; 128 is the measured
+// placement (~5 GB). No larger card was measured, so >128 requires at least
+// 8 GB reported and is refused by name below that.
+export const MC_RESOLUTION_ABOVE_128_MIN_VRAM_MB = 8192;
+export const MC_RESOLUTION_VRAM_REFUSAL = 'MC_RESOLUTION_VRAM_INSUFFICIENT';
+
 export const ASSETS3D_ROUTES = [
   { id: 'assets3d-state', path: '/api/assets3d/state', method: 'GET', auth: 'OPERATOR', description: 'The local 3D asset generator: models, runtime readiness (GPU, venv, weights) and recent receipts.' },
   { id: 'assets3d-generate', path: '/api/assets3d/generate', method: 'POST', auth: 'OPERATOR', description: 'Generate one 3D mesh from one image on the local GPU (TripoSR). Body: {model?, image, output_name?, mc_resolution?, chunk_size?, bake_texture?, texture_resolution?}.' },
@@ -78,7 +85,12 @@ function probePython(cfg) {
     let done = false;
     const finish = (v) => { if (!done) { done = true; resolve(v); } };
     if (!exists(cfg.python)) return finish({ ok: false, error: 'PYTHON_MISSING', detail: cfg.python });
-    const child = spawn(cfg.python, ['-c', 'import torch, json; d={"torch": torch.__version__, "cuda": bool(torch.cuda.is_available())}; d["gpu"] = torch.cuda.get_device_name(0) if d["cuda"] else None; d["vram_mb"] = int(torch.cuda.get_device_properties(0).total_memory/1048576) if d["cuda"] else None; print(json.dumps(d))'], { cwd: cfg.repo, windowsHide: true, env: { ...process.env }, stdio: ['ignore', 'pipe', 'pipe'] });
+    let child;
+    try {
+      child = spawn(cfg.python, ['-c', 'import torch, json; d={"torch": torch.__version__, "cuda": bool(torch.cuda.is_available())}; d["gpu"] = torch.cuda.get_device_name(0) if d["cuda"] else None; d["vram_mb"] = int(torch.cuda.get_device_properties(0).total_memory/1048576) if d["cuda"] else None; print(json.dumps(d))'], { cwd: cfg.repo, windowsHide: true, env: { ...process.env }, stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (e) {
+      return finish({ ok: false, error: 'SPAWN_FAILED', detail: String(e.message || e) });
+    }
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
     const timer = setTimeout(() => { try { child.kill(); } catch {} finish({ ok: false, error: 'PROBE_TIMEOUT' }); }, 60000);
@@ -93,11 +105,33 @@ function probePython(cfg) {
   });
 }
 
-export async function assets3dState() {
+// ONE WEIGHTS PREDICATE FOR STATE AND GENERATE. TripoSR loads config.yaml from
+// the weights directory; state used to count model.ckpt OR config.yaml, so a
+// weights dir with only model.ckpt read ready:true and then refused WEIGHTS_MISSING.
+export function weightsPresent(cfg) {
+  return exists(path.join(cfg.weights, 'config.yaml'));
+}
+
+// THE STATE PROBE IS CACHED PER PROCESS, keyed by the configured python and
+// repo; each call otherwise spawns Python and pays a torch import. Pass
+// refresh:true (or ?refresh=1 on the GET route) for a fresh measurement.
+let _probeCache = null;
+export function resetAssets3dProbeCache() {
+  _probeCache = null;
+}
+async function probeCached(cfg, { refresh = false, probe = probePython } = {}) {
+  const key = cfg.python + '|' + cfg.repo;
+  if (!refresh && _probeCache && _probeCache.key === key) return _probeCache.value;
+  const value = await probe(cfg);
+  _probeCache = { key, value };
+  return value;
+}
+
+export async function assets3dState({ refresh = false, probe = probePython } = {}) {
   const cfg = assets3dConfig();
-  const weightsOk = exists(path.join(cfg.weights, 'model.ckpt')) || exists(path.join(cfg.weights, 'config.yaml'));
+  const weightsOk = weightsPresent(cfg);
   const repoOk = exists(path.join(cfg.repo, 'run.py'));
-  const py = await probePython(cfg);
+  const py = await probeCached(cfg, { refresh, probe });
   const gpu = py.ok && py.cuda === true
     ? { available: true, name: py.gpu, vram_mb: py.vram_mb, cuda: py.cuda }
     : { available: false, cuda: false, error: py.error || 'CUDA_UNAVAILABLE' };
@@ -128,7 +162,7 @@ function safeFileName(name) {
 }
 
 // Run one generation. Resolves with the route payload; never throws.
-export async function generateAsset3D(body = {}, { run = (cmd, args, opts) => spawnRun(cmd, args, opts) } = {}) {
+export async function generateAsset3D(body = {}, { run = (cmd, args, opts) => spawnRun(cmd, args, opts), probe = probePython } = {}) {
   const request = body && typeof body === 'object' ? body : {};
   const modelId = String(request.model || 'triposr').trim();
   const model = ASSET_MODELS.find((m) => m.id === modelId);
@@ -138,11 +172,30 @@ export async function generateAsset3D(body = {}, { run = (cmd, args, opts) => sp
   if (!exists(image)) return { ok: false, error: 'IMAGE_NOT_FOUND', detail: image };
   const cfg = assets3dConfig();
   if (!exists(path.join(cfg.repo, 'run.py'))) return { ok: false, error: 'REPO_MISSING', detail: cfg.repo };
-  if (!exists(path.join(cfg.weights, 'config.yaml'))) return { ok: false, error: 'WEIGHTS_MISSING', detail: cfg.weights };
+  if (!weightsPresent(cfg)) return { ok: false, error: 'WEIGHTS_MISSING', detail: cfg.weights };
   if (!exists(cfg.python)) return { ok: false, error: 'PYTHON_MISSING', detail: cfg.python };
 
   const mcResolution = Math.max(64, Math.min(256, Number(request.mc_resolution) || model.default_mc_resolution));
   const chunkSize = Math.max(1024, Math.min(16384, Number(request.chunk_size) || model.default_chunk_size));
+  // 256 OOMS ON THE 6 GB CARD. Refuse above the measured 128 placement when the
+  // measured (reported) VRAM is below the need for a larger marching-cubes grid.
+  if (mcResolution > 128) {
+    let py = null;
+    try { py = await probeCached(cfg, { probe }); } catch { py = null; }
+    const vramMb = py && py.ok === true && py.cuda === true ? Number(py.vram_mb) : NaN;
+    if (Number.isFinite(vramMb) && vramMb > 0 && vramMb < MC_RESOLUTION_ABOVE_128_MIN_VRAM_MB) {
+      return {
+        ok: false,
+        error: MC_RESOLUTION_VRAM_REFUSAL,
+        detail: {
+          requested_mc_resolution: mcResolution,
+          reported_vram_mb: vramMb,
+          required_vram_mb: MC_RESOLUTION_ABOVE_128_MIN_VRAM_MB,
+          measured: 'mc_resolution 256 raised CUDA OOM on the 6144 MB GTX 1060; mc_resolution 128 is the measured placement',
+        },
+      };
+    }
+  }
   const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '-' + Math.random().toString(36).slice(2, 6);
   const outName = safeFileName(request.output_name || path.basename(image, path.extname(image)) + '-' + stamp);
   const outDir = path.join(cfg.outputs, outName.replace(/\.(obj|glb)$/i, ''));
@@ -231,6 +284,9 @@ export function spawnRun(cmd, args, { cwd, env, timeoutMs, logFile } = {}) {
 }
 
 export const assets3dRouteHandlers = {
-  'assets3d-state': async () => assets3dState(),
+  'assets3d-state': async ({ q } = {}) => {
+    const raw = q && typeof q.get === 'function' ? q.get('refresh') : (q && q.refresh);
+    return assets3dState({ refresh: raw === '1' || raw === true });
+  },
   'assets3d-generate': async ({ body }) => generateAsset3D(body),
 };

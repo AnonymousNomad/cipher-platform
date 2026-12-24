@@ -131,23 +131,29 @@ export function selectCloudReviewTarget({ slotId = null, model = null, env = pro
     if (!chosen) return { ok: false, reason: 'MODEL_NOT_DISCOVERED', detail: 'EMPTY_CATALOGUE' };
     return { ok: true, slot, slotState, model: chosen, discovery };
   }
-  // No slot named: the declared slot order is the order of preference.
-  for (const slot of cloudProviderSlots()) {
-    const slotState = state.slots[slot.id];
-    if (!slotState || slotState.enabled !== true) continue;
-    if (!credentialState(slot, env).present) continue;
-    const discovery = latestDiscovery(receiptsFile, slot.id);
-    const models = discovery && Array.isArray(discovery.models) ? discovery.models : [];
-    if (!models.length) continue;
-    const chosen = model
-      ? (models.includes(model) ? model : null)
-      : (DELEGATION_MODEL_PREFERENCE.find((id) => models.includes(id)) || models[0] || null);
-    if (!chosen) continue;
-    return { ok: true, slot, slotState, model: chosen, discovery };
-  }
-  return model
-    ? { ok: false, reason: 'MODEL_NOT_DISCOVERED', detail: model }
-    : { ok: false, reason: 'NO_CLOUD_DELEGATION_TARGET' };
+  // NO SLOT NAMED IS A REFUSAL BY NAME. Selecting the first ready slot would
+  // send the whole conversation to a cloud model the operator never chose.
+  return {
+    ok: false,
+    reason: 'DELEGATION_SLOT_REQUIRED',
+    detail: model ? String(model) : null,
+  };
+}
+
+// EFFORT AND CONTEXT ARE EXPLICIT OR NOT_SET. A value the operator did not
+// configure is reported as NOT_SET in the request to the transport and in the
+// receipt, never silently defaulted.
+function reviewerSetting(value) {
+  if (value === null || value === undefined) return null;
+  const text = String(value).trim();
+  if (!text || text === 'NOT_SET') return null;
+  return text;
+}
+
+function reviewerMaxTokens(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : null;
 }
 
 // THE CLOUD PROMPT BUDGET. The conversation is the reviewer's question, so
@@ -257,12 +263,30 @@ export function parseCloudVerdict(text) {
 async function runCloudPrompt({
   prompt, objective, acceptance,
   slotId = null, model = null, service = null, createTransport = null,
+  effort = null, context = null, maxTokens = null,
 } = {}) {
   const target = selectCloudReviewTarget({ slotId, model });
   if (!target.ok) return { ok: false, error: target.reason, detail: target.detail ?? null };
   const { slot, slotState, model: modelId } = target;
   const { receiptsFile, ratesFile } = cloudPaths();
-  const transport = (typeof createTransport === 'function' ? createTransport : createCloudTransport)({ slot });
+  const effortSet = reviewerSetting(effort);
+  const contextSet = reviewerSetting(context);
+  const maxTokensSet = reviewerMaxTokens(maxTokens);
+  const effortValue = effortSet === null ? 'NOT_SET' : effortSet;
+  const contextValue = contextSet === null ? 'NOT_SET' : contextSet;
+  const rawTransport = (typeof createTransport === 'function' ? createTransport : createCloudTransport)({ slot });
+  // THE REVIEWER'S OWN SETTINGS TRAVEL WITH THE CALL. When configured they are
+  // sent to the transport; when not, the transport call and the receipt say
+  // NOT_SET instead of claiming a default nobody configured.
+  const transport = {
+    chat: (args = {}) => {
+      const payload = { ...(args && typeof args === 'object' ? args : {}), effort: effortValue, context: contextValue };
+      if (maxTokensSet !== null) payload.max_tokens = maxTokensSet;
+      return rawTransport.chat(payload);
+    },
+    egress: () => (typeof rawTransport.egress === 'function' ? rawTransport.egress() : { state: 'NONE', host: null }),
+    base_url: () => (typeof rawTransport.base_url === 'function' ? rawTransport.base_url() : null),
+  };
   const meter = createMeter({
     model: modelId,
     unit: slot.billing_unit,
@@ -310,7 +334,13 @@ async function runCloudPrompt({
   if (!result || result.ok !== true) {
     return { ok: false, error: (result && result.error) ? result.error : 'CLOUD_DELEGATION_FAILED', result };
   }
-  return { ok: true, result, slot, modelId };
+  return {
+    ok: true, result, slot, modelId,
+    effort: effortValue, context: contextValue,
+    effort_state: effortSet === null ? 'NOT_SET' : 'SET',
+    context_state: contextSet === null ? 'NOT_SET' : 'SET',
+    max_tokens: maxTokensSet,
+  };
 }
 
 export function createCloudDelegationReviewer({
@@ -318,14 +348,21 @@ export function createCloudDelegationReviewer({
   model = null,
   service = null,
   createTransport = null,
+  effort = null,
+  context = null,
+  maxTokens = null,
   now = () => new Date().toISOString(),
 } = {}) {
   const reviewer = async function cloudDelegationReview(request) {
     const prompt = buildCloudReviewPrompt(request);
+    const asked = request && request.reviewer && typeof request.reviewer === 'object' ? request.reviewer : {};
     const run = await runCloudPrompt({
       prompt, objective: REVIEW_OBJECTIVE, acceptance: REVIEW_ACCEPTANCE,
       slotId: slotId ?? process.env.CIPHER_DELEGATION_SLOT ?? null,
       model: model ?? process.env.CIPHER_DELEGATION_MODEL ?? null,
+      effort: reviewerSetting(asked.effort) ?? reviewerSetting(effort ?? process.env.CIPHER_DELEGATION_EFFORT ?? null),
+      context: reviewerSetting(asked.context) ?? reviewerSetting(context ?? process.env.CIPHER_DELEGATION_CONTEXT ?? null),
+      maxTokens: maxTokens ?? process.env.CIPHER_DELEGATION_MAX_TOKENS ?? null,
       service, createTransport,
     });
     if (!run.ok) throw new Error(run.error);
@@ -343,6 +380,11 @@ export function createCloudDelegationReviewer({
         run_id: result.run && result.run.run_id ? result.run.run_id : null,
         usage: result.honesty ? result.honesty.usage : null,
         network_egress: result.honesty ? result.honesty.network_egress : null,
+        reviewer_effort: run.effort,
+        reviewer_context: run.context,
+        reviewer_effort_state: run.effort_state,
+        reviewer_context_state: run.context_state,
+        max_tokens: run.max_tokens,
         deferred_at: now(),
       },
       delegation: result,
@@ -361,6 +403,9 @@ export async function askCloudDelegation({
   model = null,
   service = null,
   createTransport = null,
+  effort = null,
+  context = null,
+  maxTokens = null,
 } = {}) {
   const q = String(question === undefined || question === null ? '' : question).trim();
   if (!q) return { ok: false, error: 'QUESTION_REQUIRED' };
@@ -369,6 +414,9 @@ export async function askCloudDelegation({
     prompt, objective: CLOUD_ASK_OBJECTIVE, acceptance: CLOUD_ASK_ACCEPTANCE,
     slotId: slotId ?? process.env.CIPHER_DELEGATION_SLOT ?? null,
     model: model ?? process.env.CIPHER_DELEGATION_MODEL ?? null,
+    effort: effort ?? process.env.CIPHER_DELEGATION_EFFORT ?? null,
+    context: context ?? process.env.CIPHER_DELEGATION_CONTEXT ?? null,
+    maxTokens: maxTokens ?? process.env.CIPHER_DELEGATION_MAX_TOKENS ?? null,
     service, createTransport,
   });
   if (!run.ok) return { ok: false, error: run.error, detail: run.detail ?? null };
@@ -386,5 +434,10 @@ export async function askCloudDelegation({
     egress_host: result.honesty ? result.honesty.egress_host : null,
     model_result: result.honesty ? result.honesty.model_result : null,
     real_model_gate: result.honesty ? result.honesty.real_model_gate : null,
+    reviewer_effort: run.effort,
+    reviewer_context: run.context,
+    reviewer_effort_state: run.effort_state,
+    reviewer_context_state: run.context_state,
+    max_tokens: run.max_tokens,
   };
 }

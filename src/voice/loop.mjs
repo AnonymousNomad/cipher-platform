@@ -102,10 +102,14 @@ export function resetSession() {
 }
 
 // Enable Always-Ready Voice Mode (operator action, never automatic).
-export async function enableAlwaysReady() {
+export async function enableAlwaysReady({ runtimes = null } = {}) {
   const s = getSession();
-  const rt = await detectRuntimes();
+  const rt = runtimes || await detectRuntimes();
   s.mode = 'CONVERSATION';
+  // AN EXPLICIT TURN-ON CLEARS THE MUTE A PREVIOUS TURN-OFF LEFT BEHIND.
+  // disableAlwaysReady() sets muted=true; without clearing it here, LIVE
+  // off->on armed the session and every later wake turn failed MUTED.
+  s.muted = false;
   s.stt_available = rt.ffmpeg_whisper.available || rt.whisper_server.available;
   s.kws_available = rt.sherpa_onnx_kws.available;
   s.vad_available = rt.silero_vad.available;

@@ -175,17 +175,33 @@ test('a malformed tool call is refused rather than executed', async () => {
 });
 
 test('the fixture path is unchanged: no egress, zero credits, gate NOT_RUN', async () => {
+  // 2026-12-23 (WS-5 item 6): a provider-less cloud mission is now refused by
+  // name (PROVIDER_REQUIRED); the deterministic fixture is a test instrument
+  // behind an explicit switch. The refusal is asserted first and the
+  // no-egress/zero-credit guarantee is proved through that explicit fixture lane.
   const receipts = [];
   const service = createHarnessService({
     receipts: { write: (record) => { receipts.push(record); return record; }, read: () => receipts.slice() },
   });
-  const result = await service.runMission({
+  const refused = await service.runMission({
     objective: OBJECTIVE,
     acceptance_criteria: CRITERIA,
     model: 'minimax-m3.1-flash',
     tier: 'cloud',
     execution: 'remote',
   });
+  assert.equal(refused.ok, false);
+  assert.equal(refused.error, 'PROVIDER_REQUIRED');
+  assert.equal(refused.honesty ?? null, null, 'no honesty block is produced for a refused mission');
+  const result = await service.runMission({
+    objective: OBJECTIVE,
+    acceptance_criteria: CRITERIA,
+    model: 'minimax-m3.1-flash',
+    tier: 'cloud',
+    execution: 'remote',
+    fixture: true,
+  });
+  assert.equal(result.ok, true, JSON.stringify(result.error || null));
   assert.equal(result.honesty.model_result, 'NOT_A_MODEL_RESULT');
   assert.equal(result.honesty.real_model_gate, 'NOT_RUN');
   assert.equal(result.honesty.network_egress, 'NONE');

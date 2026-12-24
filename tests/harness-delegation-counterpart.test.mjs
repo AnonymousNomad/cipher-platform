@@ -27,6 +27,19 @@ import assert from 'node:assert/strict';
 
 const { createHarnessService } = await import('../src/harness/service.mjs');
 
+// 2026-12-23 (WS-5 item 6): a provider-less cloud mission and a provider-less
+// cloud subtask are now refused with PROVIDER_REQUIRED. A test that exercises
+// the deterministic fixture lane sets the explicit test switch; every
+// guarantee it asserted before (schema, cost, identity, no egress) is unchanged.
+const FIXTURE_ENV = 'CIPHER_DELEGATION_FIXTURE';
+async function withFixtureSwitch(fn) {
+  const saved = process.env[FIXTURE_ENV];
+  process.env[FIXTURE_ENV] = '1';
+  try { return await fn(); } finally {
+    if (saved === undefined) delete process.env[FIXTURE_ENV]; else process.env[FIXTURE_ENV] = saved;
+  }
+}
+
 // A route-layer-shaped counterpart. The seam reads only these fields, and
 // the route layer is the only thing allowed to name one.
 function routeFor(overrides = {}) {
@@ -135,12 +148,12 @@ test('the other direction: a cloud mission hands a bounded subtask to the local 
     }),
     counterpart: async () => ({ ok: true, provider: local }),
   });
-  const result = await service.runMission(delegating({
+  const result = await withFixtureSwitch(() => service.runMission(delegating({
     model: 'minimax-m3.1-flash',
     tier: 'cloud',
     execution: 'remote',
     delegations: [{ tier: 'local', objective: 'a bounded local subtask', acceptance_criteria: ['the local subtask ran'] }],
-  }));
+  })));
   const receipt = result.receipts[0];
   assert.equal(receipt.from.tier, 'cloud');
   assert.equal(receipt.to.tier, 'local');
@@ -159,12 +172,12 @@ test('both directions carry one schema', async () => {
     counterpart: async () => ({ ok: true, provider: stubProvider({ id: 'local:covert-engine' }) }),
   });
   const a = (await toCloud.runMission(delegating())).receipts[0];
-  const b = (await toLocal.runMission(delegating({
+  const b = (await withFixtureSwitch(() => toLocal.runMission(delegating({
     model: 'minimax-m3.1-flash',
     tier: 'cloud',
     execution: 'remote',
     delegations: [{ tier: 'local', objective: 'a bounded local subtask', acceptance_criteria: ['the local subtask ran'] }],
-  }))).receipts[0];
+  })))).receipts[0];
   assert.equal(a.schema, 'cipher-delegation-receipt/1');
   assert.equal(a.schema, b.schema);
   assert.deepEqual(Object.keys(a).sort(), Object.keys(b).sort());
@@ -189,17 +202,23 @@ test('a route that declares it is not a real model keeps its fixture lane', asyn
     resolveRoute: async () => routeFor({ real_model: false, model_result: 'NOT_A_MODEL_RESULT' }),
     counterpart: async () => ({ ok: false, error: 'COUNTERPART_TIER_MISMATCH' }),
   });
-  const result = await service.runMission(delegating());
+  const result = await withFixtureSwitch(() => service.runMission(delegating()));
   const receipt = result.receipts[0];
   assert.equal(receipt.policy_decision, 'ALLOW', 'the fixture is exactly what that route publishes');
   assert.equal(receipt.provider, 'FIXTURE');
   assert.equal(receipt.real_model_gate, 'NOT_RUN');
+  assert.equal(receipt.network_egress, 'NONE');
+  assert.equal(receipt.credits_spent, 0);
 });
 
 test('with no counterpart factory the fixture runs and the receipt says so', async () => {
+  // 2026-12-23 (WS-5 item 6): the fixture subtask needs the explicit test
+  // switch; also assert the policy decision so the test cannot pass on the
+  // refusal receipt's FIXTURE defaults without the subtask having run.
   const service = createHarnessService({ resolveRoute: async () => routeFor({ real_model: false, model_result: 'NOT_A_MODEL_RESULT' }) });
-  const result = await service.runMission(delegating());
+  const result = await withFixtureSwitch(() => service.runMission(delegating()));
   const receipt = result.receipts[0];
+  assert.equal(receipt.policy_decision, 'ALLOW', 'the fixture lane actually ran the subtask');
   assert.equal(receipt.provider, 'FIXTURE');
   assert.equal(receipt.model_result, 'NOT_A_MODEL_RESULT');
   assert.equal(receipt.real_model_gate, 'NOT_RUN');
@@ -209,7 +228,7 @@ test('with no counterpart factory the fixture runs and the receipt says so', asy
 
 test('the subtask record names the identity that ran, not the route model', async () => {
   const service = createHarnessService({ resolveRoute: async () => routeFor({ real_model: false, model_result: 'NOT_A_MODEL_RESULT' }) });
-  const result = await service.runMission(delegating());
+  const result = await withFixtureSwitch(() => service.runMission(delegating()));
   const receipt = result.receipts[0];
   assert.equal(receipt.evidence.model_id, 'fixture/cloud-tier', 'the child run must name the identity that ran');
   assert.equal(receipt.evidence.requested_model_id, 'stub/cloud-counterpart', 'and the route model as what was requested');

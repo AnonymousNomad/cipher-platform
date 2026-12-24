@@ -12,7 +12,7 @@
 // stays closed. Admission's own note is reported verbatim beside the verdict,
 // so the operator reads the product's position and not a paraphrase of it.
 
-import { enableAlwaysReady, disableAlwaysReady, droidVoiceState, runtimeStatus, getSession } from './loop.mjs';
+import { enableAlwaysReady, disableAlwaysReady, unmute, droidVoiceState, runtimeStatus, getSession } from './loop.mjs';
 import { startWakeListener, stopWakeListener, listenerStatus } from './wake-listener.mjs';
 import { organs } from '../engine/admission.mjs';
 import * as ears from '../capabilities/audio.mjs';
@@ -147,17 +147,25 @@ process.once('exit', () => {
   try { stopWakeListener(); ears.cancelListening(); } catch { /* already gone */ }
 });
 
-export async function setLive(on) {
+// The injected dependencies are a measurement seam for tests: the production
+// path passes none and uses the real status, enable, start and stop functions.
+export async function setLive(on, deps = {}) {
+  const statusOf = deps.status || liveStatus;
+  const enable = deps.enable || enableAlwaysReady;
+  const start = deps.start || startListening;
+  const stop = deps.stop || stopWakeListener;
   if (!on) {
     disableAlwaysReady();
-    stopWakeListener();
-    return { ok: true, ...(await liveStatus()) };
+    stop();
+    return { ok: true, ...(await statusOf()) };
   }
-  const status = await liveStatus();
+  const status = await statusOf();
   if (!status.qualified) {
     return { ok: false, error: 'LIVE_NOT_QUALIFIED', missing: status.missing, ...status };
   }
-  await enableAlwaysReady();
-  startListening();
-  return { ok: true, ...(await liveStatus()) };
+  await enable();
+  // A TURN-ON ALWAYS ARMS AN UNMUTED SESSION, whatever ended the previous one.
+  unmute();
+  start();
+  return { ok: true, ...(await statusOf()) };
 }

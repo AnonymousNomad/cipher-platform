@@ -11,8 +11,11 @@
 //   2. THE ADVISOR SEES THE WHOLE CONVERSATION. A projection is not a review.
 //      If the reviewer cannot see everything, it is a second opinion about a
 //      summary.
-//   3. THE ADVISOR HAS ITS OWN EFFORT AND ITS OWN CONTEXT. Borrowing the main
-//      model's settings would make the review a mirror of the work it reviews.
+//   3. THE ADVISOR'S EFFORT AND CONTEXT ARE EXPLICIT OR REPORTED NOT_SET. When
+//      a caller configures them they travel in the reviewer request; when it
+//      does not, the request and receipt say NOT_SET. They are never defaulted
+//      from the main model, and no capability is claimed that a reviewer does
+//      not implement.
 //
 // This module never calls a model itself: the reviewer is injected, so the
 // caller decides which model answers and the review stays testable.
@@ -58,12 +61,15 @@ export async function consultAdvisor({
     return { schema: ADVISOR_SCHEMA, ok: false, reason: 'ADVISOR_CONVERSATION_REQUIRED', trigger, verdict: null, receipt: null };
   }
 
-  // The advisor's own settings. They are never defaulted from the main model.
+  // The advisor's own settings. They are never defaulted from the main model;
+  // unconfigured values are reported as NOT_SET rather than claimed as applied.
+  const effortValue = effort === null || effort === undefined ? 'NOT_SET' : effort;
+  const contextValue = context === null || context === undefined ? 'NOT_SET' : context;
   const request = {
     schema: ADVISOR_SCHEMA,
     trigger,
     main_model: mainModel,
-    reviewer: { effort, context },
+    reviewer: { effort: effortValue, context: contextValue },
     // THE WHOLE CONVERSATION, in order, unprojected.
     conversation: conversation.map((item) => ({ ...item })),
     conversation_items: conversation.length,
@@ -91,6 +97,14 @@ export async function consultAdvisor({
     };
   }
 
+  // A FIXTURE VERDICT IS NOT A MODEL REVIEW. A reviewer that declares itself a
+  // fixture is tagged fixture / NO_MODEL in the record and its receipt kind is
+  // never ADVISOR_REVIEW.
+  const fixture = answer.fixture === true
+    || (answer.notes !== null && typeof answer.notes === 'object' && answer.notes.fixture === true);
+  const reviewerModel = fixture ? 'NO_MODEL' : (answer.model ?? null);
+  const recordKind = fixture ? 'FIXTURE_VERDICT_NOT_A_MODEL' : 'ADVISOR_REVIEW';
+
   return {
     schema: ADVISOR_SCHEMA,
     ok: true,
@@ -101,16 +115,21 @@ export async function consultAdvisor({
     // THE MAIN MODEL IS UNCHANGED. This is the property the whole mechanism
     // exists to protect.
     main_model: mainModel,
-    reviewer: { effort, context },
+    reviewer: { effort, context, effort_state: effortValue === 'NOT_SET' ? 'NOT_SET' : 'SET', context_state: contextValue === 'NOT_SET' ? 'NOT_SET' : 'SET', fixture, model: reviewerModel },
+    fixture,
+    model: reviewerModel,
+    kind: recordKind,
     conversation_items: conversation.length,
     delegation: answer.delegation ?? null,
     receipt: {
-      kind: 'ADVISOR_REVIEW',
+      kind: recordKind,
       at: now(),
       trigger,
       main_model: mainModel,
-      reviewer_effort: effort,
-      reviewer_context: context,
+      reviewer_effort: effortValue,
+      reviewer_context: contextValue,
+      reviewer_model: reviewerModel,
+      fixture,
       verdict: answer.verdict,
       conversation_items: conversation.length,
       delegation: answer.delegation ?? null,

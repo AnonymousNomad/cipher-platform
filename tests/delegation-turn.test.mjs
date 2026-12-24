@@ -61,23 +61,31 @@ test('D1 uses the no-egress fixture before acting and when work is believed done
   home('d1');
   process.env.CIPHER_DELEGATION_MODE = 'ASK';
   const events = [];
+  // 2026-12-23 (WS-2 item 9 / WS-5 item 4): the fixture runs only under an
+  // explicit test switch and its verdict is tagged fixture/no-model; the
+  // no-egress, zero-credit and unchanged-main-model guarantees still hold.
   const out = await runWithDelegation({
     raw: 'finish the bounded task',
-    ctx: { mainModel: 'local-test-model' },
+    ctx: { mainModel: 'local-test-model', delegationFixture: true },
     run: async () => {
       events.push('main');
       return { intent: 'model', state: 'observant', reply: 'done', data: { failure: null } };
     },
   });
   assert.deepEqual(events, ['main']);
+  assert.equal(out.delegation.reviewer, 'fixture');
   assert.deepEqual(out.delegation.reviews.map((review) => review.trigger), ['before_acting', 'work_believed_done']);
   assert.equal(out.delegation.main_model_unchanged, true);
   for (const review of out.delegation.reviews) {
     assert.equal(review.ok, true);
     assert.equal(review.verdict, 'FIXTURE_VERDICT');
+    assert.equal(review.fixture, true, 'the fixture verdict must be tagged fixture');
+    assert.equal(review.model, 'NO_MODEL');
+    assert.equal(review.receipt.kind, 'FIXTURE_VERDICT_NOT_A_MODEL');
     assert.equal(review.main_model, 'local-test-model');
     assert.equal(review.delegation.honesty.real_model_gate, 'NOT_RUN');
     assert.equal(review.delegation.honesty.network_egress, 'NONE');
+    assert.equal(review.delegation.honesty.credits_spent, 0);
     assert.equal(review.receipt.delegation.honesty.model_result, 'NOT_A_MODEL_RESULT');
   }
 });
@@ -208,16 +216,28 @@ test('stuck and reviewer failures are receipts, not a fake review or a second ma
 test('the actual named-capability router path attaches fixture reviews without switching the main model', async () => {
   home('router');
   process.env.CIPHER_DELEGATION_MODE = 'ASK';
-  const message = 'fs_read: answer with one short plain sentence.';
-  assert.equal(router.namesLegalCapability(message), 'fs_read');
-  const out = await router.handleMessage(message, residentOptions({
-    mainModel: 'local-main',
-    chat: async () => ({ available: true, reply: 'done', usage: { prompt_tokens: 10, completion_tokens: 2 } }),
-  }));
-  assert.equal(out.intent, 'model');
-  assert.equal(out.delegation.main_model_unchanged, true);
-  assert.deepEqual(out.delegation.reviews.map((review) => review.trigger), ['before_acting', 'work_believed_done']);
-  assert.ok(out.delegation.reviews.every((review) => review.delegation.honesty.network_egress === 'NONE'));
+  // 2026-12-23 (WS-2 item 9 / WS-5 item 4): the fixture lane runs only under
+  // the explicit test switch; the attached reviews are tagged fixture/no-model
+  // while the no-egress, zero-credit and unchanged-main-model checks stay.
+  const savedFixture = process.env.CIPHER_DELEGATION_FIXTURE;
+  process.env.CIPHER_DELEGATION_FIXTURE = '1';
+  try {
+    const message = 'fs_read: answer with one short plain sentence.';
+    assert.equal(router.namesLegalCapability(message), 'fs_read');
+    const out = await router.handleMessage(message, residentOptions({
+      mainModel: 'local-main',
+      chat: async () => ({ available: true, reply: 'done', usage: { prompt_tokens: 10, completion_tokens: 2 } }),
+    }));
+    assert.equal(out.intent, 'model');
+    assert.equal(out.delegation.reviewer, 'fixture');
+    assert.equal(out.delegation.main_model_unchanged, true);
+    assert.deepEqual(out.delegation.reviews.map((review) => review.trigger), ['before_acting', 'work_believed_done']);
+    assert.ok(out.delegation.reviews.every((review) => review.fixture === true && review.model === 'NO_MODEL'));
+    assert.ok(out.delegation.reviews.every((review) => review.delegation.honesty.network_egress === 'NONE'));
+    assert.ok(out.delegation.reviews.every((review) => review.delegation.honesty.credits_spent === 0));
+  } finally {
+    if (savedFixture === undefined) delete process.env.CIPHER_DELEGATION_FIXTURE; else process.env.CIPHER_DELEGATION_FIXTURE = savedFixture;
+  }
 });
 
 test('a plain conversation turn routed through the router consults no delegation reviewer', { skip: liveSkipReason() }, async () => {

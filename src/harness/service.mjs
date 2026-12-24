@@ -692,6 +692,16 @@ export function createHarnessService(options = {}) {
       }
     }
     const plan = Array.isArray(input.plan) && input.plan.length ? input.plan : SERVICE_DEFAULT_PLAN;
+    // A PROVIDER-LESS CLOUD MISSION MUST NOT RUN THE FIXTURE. The deterministic
+    // provider declares NOT_A_MODEL_RESULT; run under a cloud mission it would
+    // look like a reply. It stays a test instrument only, behind the explicit
+    // test switch (input.fixture or CIPHER_DELEGATION_FIXTURE / CIPHER_HARNESS_FIXTURE).
+    const fixtureAllowed = input.fixture === true
+      || process.env.CIPHER_DELEGATION_FIXTURE === '1'
+      || process.env.CIPHER_HARNESS_FIXTURE === '1';
+    if (!input.provider && model.tier === 'cloud' && !fixtureAllowed) {
+      return { ok: false, error: 'PROVIDER_REQUIRED', detail: 'a cloud mission requires a provider; the deterministic fixture is a test instrument' };
+    }
     const provider = input.provider || createFixtureProvider(plan);
     // THE REQUESTED MODEL AND THE EXECUTING IDENTITY ARE DIFFERENT THINGS.
     // A hosted candidate may be requested while a fixture is what runs; the

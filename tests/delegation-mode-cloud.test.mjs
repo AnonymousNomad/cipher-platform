@@ -86,9 +86,31 @@ test('an enabled cloud slot turns D1 into the hosted reviewer: whole conversatio
 
   appendChatTurn({ operator: 'SENSITIVE_OPERATOR_SENTENCE_441', reply: 'SENSITIVE_REPLY_SENTENCE_442' });
 
-  const out = await runWithDelegation({
+  // 2026-12-23 (WS-5 item 4 / WS-2 item 9): the reviewer no longer auto-selects
+  // the first ready cloud slot. With no slot named the review is refused by
+  // name and the transport is never called; naming the slot explicitly is what
+  // selects the hosted reviewer below.
+  delete process.env.CIPHER_DELEGATION_SLOT;
+  delete process.env.CIPHER_DELEGATION_MODEL;
+  const callsBefore = seen.chatCalls;
+  const unnamed = await runWithDelegation({
     raw: 'continue the task',
     ctx: { mainModel: 'local-test-model' },
+    run: async () => ({ intent: 'model', state: 'observant', reply: 'done', data: { failure: null } }),
+  });
+  assert.equal(unnamed.delegation.reviewer, 'no-reviewer', 'no slot named means a refusal, never a ready-slot pick');
+  assert.ok(unnamed.delegation.reviews.length >= 1);
+  for (const review of unnamed.delegation.reviews) {
+    assert.equal(review.ok, false);
+    assert.equal(review.verdict, null);
+    assert.equal(review.reason, 'ADVISOR_REVIEW_FAILED');
+    assert.match(String(review.error), /DELEGATION_REVIEWER_NOT_CONFIGURED/);
+  }
+  assert.equal(seen.chatCalls, callsBefore, 'a refusal takes no cloud transport call');
+
+  const out = await runWithDelegation({
+    raw: 'continue the task',
+    ctx: { mainModel: 'local-test-model', delegationSlot: 'nvidia' },
     run: async () => ({ intent: 'model', state: 'observant', reply: 'done', data: { failure: null } }),
   });
 
