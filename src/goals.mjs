@@ -190,6 +190,40 @@ export function stopGoal(id, { reason = 'stopped by operator' } = {}) {
   return saveGoal(goal);
 }
 
+// PAUSE is not a second stop. The loop ends at the NEXT attempt boundary with
+// status `paused` (a model call already in flight finishes first), the approved
+// plan stays executable, and the existing run entry point resumes the goal.
+// Only a goal that is actually running can be paused.
+export function pauseGoal(id, { reason = 'paused by operator' } = {}) {
+  const goal = getGoal(id);
+  if (!goal) { const e = new Error('GOAL_NOT_FOUND'); e.code = 'GOAL_NOT_FOUND'; throw e; }
+  if (goal.status !== 'running') { const e = new Error('GOAL_NOT_RUNNING'); e.code = 'GOAL_NOT_RUNNING'; throw e; }
+  goal.status = 'paused';
+  goal.stopped_reason = reason;
+  goal.stops = (goal.stops || 0) + 1;
+  goal.paused_at = now();
+  return saveGoal(goal);
+}
+
+// An operator stop or pause can land while an attempt is in flight. The loop
+// holds its own copy of the goal, so before it persists progress it carries the
+// newer operator request forward instead of writing the stale status over it.
+function carryOperatorAction(goal, goalId) {
+  const current = getGoal(goalId);
+  if (goal.status !== 'done' && current && (current.status === 'stopped' || current.status === 'paused')
+    && (current.stops || 0) !== (goal.stops || 0)) {
+    goal.status = current.status;
+    goal.stopped_reason = current.stopped_reason || goal.stopped_reason;
+    goal.stops = current.stops;
+  }
+  return goal;
+}
+
+function saveProgress(goal, goalId) {
+  carryOperatorAction(goal, goalId);
+  return saveGoal(goal);
+}
+
 /* ---------------- acceptance: verified, never claimed ---------------- */
 
 function safeInside(root, target) {
@@ -727,11 +761,13 @@ export async function runGoal(goalId, { onProgress = null, chat = undefined, inv
   let steps = 0;
 
   while (true) {
-    // the operator can stop it at any attempt boundary
+    // the operator can stop or pause it at any attempt boundary
     const current = getGoal(goalId);
-    if (!current || current.status === 'stopped' || current.stops !== goal.stops) {
-      goal.status = 'stopped';
-      goal.stopped_reason = current?.stopped_reason || 'stopped by operator';
+    if (!current || current.status === 'stopped' || current.status === 'paused' || current.stops !== goal.stops) {
+      const paused = current?.status === 'paused';
+      goal.status = paused ? 'paused' : 'stopped';
+      goal.stopped_reason = current?.stopped_reason || (paused ? 'paused by operator' : 'stopped by operator');
+      if (current && current.stops !== undefined) goal.stops = current.stops;
       break;
     }
     try {
@@ -906,7 +942,7 @@ export async function runGoal(goalId, { onProgress = null, chat = undefined, inv
         appendAttempt(goal, attempt);
         steps += 1;
         markStepVerified(goal, activeStepIndex, activeStep.id);
-        saveGoal(goal);
+        saveProgress(goal, goalId);
         if (onProgress) { try { onProgress(goal); } catch { /* progress must never break the loop */ } }
         continue;
       }
@@ -982,7 +1018,7 @@ export async function runGoal(goalId, { onProgress = null, chat = undefined, inv
       attempt.execution_trace = trace.complete({ status: 'failed' });
       appendAttempt(goal, attempt);
       steps += 1;
-      saveGoal(goal);
+      saveProgress(goal, goalId);
       continue;
     }
 
@@ -1002,7 +1038,7 @@ export async function runGoal(goalId, { onProgress = null, chat = undefined, inv
       attempt.pending_id = out?.failure?.pending_id ?? out?.pending_id ?? null;
       attempt.execution_trace = out?.execution_trace || trace.complete({ status: 'completed-with-failure' });
       appendAttempt(goal, attempt);
-      saveGoal(goal);
+      saveProgress(goal, goalId);
       if (onProgress) { try { onProgress(goal); } catch { /* progress must never break the loop */ } }
       if (defers > (budget.max_defers ?? 12)) {
         goal.status = 'exhausted';
@@ -1054,13 +1090,18 @@ export async function runGoal(goalId, { onProgress = null, chat = undefined, inv
     appendAttempt(goal, attempt);
     steps += 1;
     if (allVerified) markStepVerified(goal, activeStepIndex, activeStep.id);
-    saveGoal(goal);
+    saveProgress(goal, goalId);
     if (onProgress) { try { onProgress(goal); } catch { /* progress must never break the loop */ } }
   }
 
-  if (goal.status !== 'done') markPlanBlocked(goal.plan_binding);
-  goal.finished_at = now();
-  goal.duration_ms = Date.now() - started;
+  carryOperatorAction(goal, goalId);
+  // A PAUSED goal is not finished: the approved plan stays executable so the
+  // run route can resume it. Only a stop, exhaustion or block ends the plan.
+  if (goal.status !== 'done' && goal.status !== 'paused') markPlanBlocked(goal.plan_binding);
+  if (goal.status !== 'paused') {
+    goal.finished_at = now();
+    goal.duration_ms = Date.now() - started;
+  }
   goal.tool_calls = toolCalls;
   return saveGoal(goal);
 }

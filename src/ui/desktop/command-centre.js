@@ -133,12 +133,16 @@ function paintGoals(answer) {
   if (!answer.ok) {
     const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'route not served'; list.appendChild(li);
     text('cc-goals-note', 'The goals route could not be read, so this panel shows nothing it cannot prove.');
+    state.goal = null;
+    paintGoalControls(null);
     return;
   }
   const goals = answer.body && Array.isArray(answer.body.goals) ? answer.body.goals : [];
   if (!goals.length) {
     const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'NONE RECORDED'; list.appendChild(li);
     text('cc-goals-note', 'No goal is on record on this machine.');
+    state.goal = null;
+    paintGoalControls(null);
     return;
   }
   for (const goal of goals.slice(0, 4)) {
@@ -153,6 +157,62 @@ function paintGoals(answer) {
   text('cc-objective-title', String(first.objective || first.title || 'objective not reported'));
   text('cc-objective-meta', 'PROJECT ' + String(first.workspace || 'not reported') + ' - EGRESS NOT MEASURED');
   text('cc-foot-goal', 'GOAL ' + String(first.id || 'NOT READ'));
+  state.goal = first;
+  paintGoalControls(first);
+}
+
+// THE OBJECTIVE CARD'S CONTROLS ACT ON THE GOAL THE CARD SHOWS.
+// STOP posts /api/goals/<id>/stop while the goal is running. PAUSE posts
+// /api/goals/<id>/pause and becomes RESUME (the existing run route) while the
+// goal is paused. A pause takes effect at the NEXT attempt boundary - a model
+// call already in flight finishes first - and the card says so. Both controls
+// are disabled whenever their action would do nothing.
+function paintGoalControls(goal) {
+  const pause = $('cc-pause');
+  const stop = $('cc-stop');
+  const status = goal ? String(goal.status || goal.state || 'unknown') : '';
+  const running = status === 'running';
+  const paused = status === 'paused';
+  if (pause) {
+    pause.textContent = paused ? 'RESUME' : 'PAUSE';
+    pause.disabled = !(running || paused);
+  }
+  if (stop) stop.disabled = !running;
+  let note;
+  if (!goal) note = 'No goal is on record, so PAUSE and STOP have nothing to act on.';
+  else if (running) note = 'RUNNING - PAUSE takes effect at the next attempt boundary; a model call already in flight finishes first. STOP stops this goal and it is not resumable as a pause.';
+  else if (paused) note = 'PAUSED - the loop ended at an attempt boundary. RESUME continues this goal through the existing run route; a pause never kills a model call mid-flight.';
+  else note = 'Status ' + status.toUpperCase() + ' - PAUSE and STOP are disabled because this goal is not running.';
+  text('cc-objective-note', note);
+}
+
+async function goalControl(action) {
+  const goal = state.goal;
+  if (!goal || !goal.id) return;
+  const status = String(goal.status || goal.state || '');
+  let route = null;
+  if (action === 'pause') {
+    if (status !== 'running' && status !== 'paused') return;
+    route = '/api/goals/' + encodeURIComponent(goal.id) + (status === 'paused' ? '/run' : '/pause');
+  } else if (action === 'stop') {
+    if (status !== 'running') return;
+    route = '/api/goals/' + encodeURIComponent(goal.id) + '/stop';
+  }
+  if (!route) return;
+  const headers = { 'content-type': 'application/json' };
+  if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
+  let refusal = '';
+  try {
+    const res = await fetch(route, { method: 'POST', headers, body: '{}' });
+    const body = await res.json().catch(() => null);
+    if (!(res.ok && body && body.goal)) {
+      refusal = 'The ' + action + ' was refused: ' + String((body && (body.error || body.detail)) || ('HTTP ' + res.status)) + '.';
+    }
+  } catch (error) {
+    refusal = 'The ' + action + ' could not be sent: ' + String(error && error.message ? error.message : error) + '.';
+  }
+  paintGoals(await readJson('/api/goals'));
+  if (refusal) text('cc-objective-note', refusal);
 }
 
 function paintPlan(answer) {
@@ -640,6 +700,8 @@ function bind() {
   const deny = $('cc-deny'); if (deny) deny.addEventListener('click', () => decide('denied'));
   const delegateAnswer = $('cc-delegate-answer'); if (delegateAnswer) delegateAnswer.addEventListener('click', () => answerDelegation('answered'));
   const delegateDeny = $('cc-delegate-deny'); if (delegateDeny) delegateDeny.addEventListener('click', () => answerDelegation('denied'));
+  const goalPause = $('cc-pause'); if (goalPause) goalPause.addEventListener('click', () => goalControl('pause'));
+  const goalStop = $('cc-stop'); if (goalStop) goalStop.addEventListener('click', () => goalControl('stop'));
   const modelBtn = $('cc-model-btn');
   const modelMenu = $('cc-model-menu');
   if (modelBtn && modelMenu) {

@@ -808,6 +808,23 @@ async function api(req, res, url, dependencies = {}) {
       return sendJson(res, 404, { error: e.code || 'GOAL_NOT_FOUND' });
     }
   }
+  // PAUSE - a running goal ends at the NEXT attempt boundary with status
+  // 'paused'; a model call already in flight finishes first. The existing /run
+  // route resumes it. Operator-gated like the other goal mutations.
+  if (p.startsWith('/api/goals/') && p.endsWith('/pause') && req.method === 'POST') {
+    const id = decodeURIComponent(p.slice('/api/goals/'.length, -'/pause'.length));
+    try {
+      await opBody(req);
+      const goal = goals.pauseGoal(id, { reason: 'paused by operator' });
+      bus.publish({ type: 'goal', goal_id: id, phase: 'paused' });
+      return sendJson(res, 200, { goal, pause_boundary: 'next attempt' });
+    } catch (e) {
+      if (e instanceof HttpError) return sendJson(res, e.status, { error: e.code });
+      if (e.code === 'GOAL_NOT_FOUND') return sendJson(res, 404, { error: e.code });
+      if (e.code === 'GOAL_NOT_RUNNING') return sendJson(res, 409, { error: e.code });
+      return sendJson(res, 400, { error: e.code || 'GOAL_PAUSE_FAILED', message: safeDetail(e) });
+    }
+  }
   if (p.startsWith('/api/goals/') && p.endsWith('/run') && req.method === 'POST') {
     const id = decodeURIComponent(p.slice('/api/goals/'.length, -'/run'.length));
     await opBody(req);
