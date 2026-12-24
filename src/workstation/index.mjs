@@ -357,7 +357,7 @@ const REGISTRY = {
   browser_fetch: { fn: (a) => browser.fetchPage(a || {}), desc: 'Fetch and read a web page as text', class: 0 },
   browser_links: { fn: (a) => browser.links(a || {}), desc: 'Extract links from a page', class: 0 },
   browser_summarize_current: { fn: () => browser.summarizeCurrent(), desc: 'Summarize the current live tab (needs CDP)', class: 0 },
-  web_search: { fn: async (a) => (await import('../capabilities/web-search.mjs')).search(a || {}), desc: 'Search the web (keyless HTML endpoints) and return the result titles, URLs and snippets as text to the model', class: 0 },
+  web_search: { fn: async (a) => (await import('../capabilities/web-search.mjs')).search(a || {}), desc: 'Search the web; returns titles, URLs and snippets', class: 0 },
 
   // ---- REAL BROWSER CONTROL ------------------------------------------------
   //

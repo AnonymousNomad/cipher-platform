@@ -913,6 +913,9 @@ export async function buildProjection(message, overrides = {}) {
   const hintNames = [
     'device_state', 'workstation_contract', 'workstation_toolchain', 'git_status',
     'worker_mesh_state', 'fs_read',
+    // The one search tool that RETURNS results; the hint says so in the 52
+    // characters the hint block shows.
+    'web_search',
     // MEASURED (R3o, live Qwen3.5-4B): the read capabilities had an ARGUMENT
     // example but no SCOPE, so the model saw "doc_read: args {...}" beside
     // "fs_read: args {...} — Read a file or list a folder inside the Cipher
@@ -1304,7 +1307,8 @@ function homeContentsLine() {
     }
   }
 
-  return { projection, legalTools, actor };
+  // taskTools is the SELECTION the tool block shows: what the model may call.
+  return { projection, legalTools, actor, taskTools: taskPlan.selection.names };
 }
 
 // ---- tool-intent parsing ---------------------------------------------------
@@ -2908,6 +2912,24 @@ async function residentTurnInner(message, opts = {}) {
       recordGuardRefusal(refusal);
       messages.push({ role: 'assistant', content: r.reply });
       messages.push({ role: 'user', content: `TOOL RESULT (${proposedPlanTool}): ${JSON.stringify({ ok: false, ...refusal })}` });
+      continue;
+    }
+    // THE MODEL MAY ONLY CALL WHAT IT WAS SHOWN. The task view is the
+    // selection (which already contains any capability the operator named). A
+    // name the model invented outside the view is refused with the view's
+    // names. MEASURED LIVE 2026-12-24: shown web_search, the model invented
+    // browser_search - legal, but an action needing approval - and the turn
+    // died on a refusal instead of searching.
+    if (parsed.kind === 'tool' && proposedPlanTool && Array.isArray(ctx.taskTools) && ctx.taskTools.length
+      && !ctx.taskTools.includes(proposedPlanTool)) {
+      const refusal = {
+        tool: proposedPlanTool,
+        error: 'TOOL_NOT_IN_TASK_VIEW',
+        detail: proposedPlanTool + ' is not in this task\'s tool view. Use one of: ' + ctx.taskTools.slice(0, 14).join(', ') + '.',
+      };
+      recordGuardRefusal(refusal);
+      messages.push({ role: 'assistant', content: r.reply });
+      messages.push({ role: 'user', content: 'TOOL RESULT (' + proposedPlanTool + '): ' + JSON.stringify({ ok: false, ...refusal, next_actions: ['Call one of the tools in the task view.', 'Do not invent a capability name.', 'If none fits, stop and say what you could not do.'] }) });
       continue;
     }
     if (Array.isArray(opts.trace)) {

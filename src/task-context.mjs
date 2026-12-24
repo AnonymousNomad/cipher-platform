@@ -43,7 +43,7 @@ export const TASK_PROFILES = {
       'web_search',
       'browser_status', 'browser_fetch', 'browser_links', 'browser_summarize_current',
       'doc_find', 'doc_read', 'memory_retrieve', 'helix_recall', 'authority_state',
-      'browser_open', 'browser_search', 'doc_create', 'fs_write', 'workspace_write',
+      'browser_open', 'doc_create', 'fs_write', 'workspace_write',
       'memory_add', 'journal_write', 'mission_receipt',
       // The plugin surface: the free local extension ecosystem.
       'plugin_list', 'plugin_presets', 'plugin_install', 'plugin_scaffold', 'plugin_execute',
@@ -113,7 +113,12 @@ export const TASK_PROFILES = {
       // from general knowledge (operator, 2026-12-24).
       'web_search',
       'browser_status', 'browser_fetch', 'browser_links', 'browser_summarize_current',
-      'browser_open', 'browser_search', 'browser_show',
+      // browser_search is NOT here: it opens a search page in the operator's
+      // browser and hands the model nothing back, so showing it beside
+      // web_search made the model choose the one that cannot answer (measured
+      // live 2026-12-24: "search online" called browser_search and was refused
+      // for approval). It stays legal and lives with the desktop actions.
+      'browser_open', 'browser_show',
       // The REAL browser controls: open a page in a controlled session, click
       // it, type into it, read the rendered DOM, collect the console and
       // network evidence, and photograph the result. This is what proves a
@@ -214,6 +219,13 @@ export const TASK_PROFILES = {
     capabilities: [
       'device_state', 'fs_read', 'memory_retrieve', 'task_list', 'doc_find',
       'web_search', 'browser_fetch', 'git_status', 'worker_mesh_state', 'authority_state',
+      // browser_search opens a search PAGE in the operator's visible browser and
+      // hands the model nothing back. It is kept out of the web and research
+      // views, where showing it beside web_search made the model choose the one
+      // that cannot answer (measured live 2026-12-24), and out of the vision
+      // view, which the R1 contract pins. It stays reachable here, and the
+      // operator naming it still surfaces it.
+      'browser_search',
       'memory_add', 'journal_write', 'task_add', 'doc_create', 'fs_write', 'mission_receipt', 'cloud_ask',
       // The CipherHome workspace conveniences live HERE, at the END of the
       // list, and not in the files profile.

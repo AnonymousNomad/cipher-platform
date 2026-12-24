@@ -54,3 +54,14 @@ test('the existing shape law still holds: result only on success, truncation kep
   assert.equal(big.result_truncated, true);
   assert.equal(typeof big.result_preview, 'string');
 });
+
+test('the task view for a web request shows the search tool that returns results, and not the one that opens a browser', async () => {
+  const { buildProjection } = await import('../src/resident.mjs');
+  const { projection, taskTools } = await buildProjection('search online for the price of a blue ball');
+  assert.ok(Array.isArray(taskTools) && taskTools.length > 0, 'the projection names the tools the model may call');
+  assert.ok(taskTools.includes('web_search'), 'the search tool that returns results is in the view');
+  assert.equal(taskTools.includes('browser_search'), false, 'the action that only opens a search page is not');
+  assert.equal(/browser_search/.test(String(projection.text || '')), false, 'and it is named nowhere in the prompt');
+  const nonWeb = await buildProjection('read the file notes.txt');
+  assert.equal((nonWeb.taskTools || []).includes('browser_search'), false);
+});
