@@ -55,7 +55,7 @@ $CLI  = 'E:\pc-manager\src\tui\main.mjs'
 
 The **`-p ... --json`** form is the cleanest for an agent: JSON on stdout with `reply`, `mark`
 (`summary`, tok/s, tokens, ttft), `state`, `evidence`, `execution_trace`, and `reasoning_summary`
-when thinking returned one. A refusal is `ok:false` / `failure.kind` — never an empty success.
+when the client received the reasoning stream — the daemon's `/api/chat` body never carries it, so a missed stream means no summary and never an invented one. A refusal is `ok:false` / `failure.kind` — never an empty success.
 The client reads the operator token from `E:\CipherHome\state\http-auth\operator.token` and only
 puts it in an Authorization header (never prints it).
 
@@ -127,10 +127,10 @@ daemon's certified gate re-checks the serving digest on every turn.
 
 - **A plain question is fast**: ~10–20 s wall on E4B with thinking on (includes a streamed reasoning
   summary). The **THINKING PROCESS** card appears in the face in purple with green writing; in the
-  terminal the live status line shows `thinking process N ch`, and `--json` carries `reasoning_summary`.
+  terminal the live status line shows `thinking process N ch`, and `--json` carries the reasoning summary the client received from the stream.
 - **A work turn** (one that names a capability, needs a tool, or is a mission) can trigger a
-  Delegation Mode cloud review; that can add minutes. That is the design (reviewer gate), not a hang.
-- **One turn at a time**: the local engine is single-flight. A concurrent request is refused with
+  Delegation Mode cloud review; that can add minutes. That is the design (reviewer gate), not a hang. The reviewer is a real cloud slot when one is configured; the fixture reviewer exists only under an explicit test switch, and a voice turn never delegates.
+- **One turn at a time**: the local engine is single-flight; while a turn is live plain text steers it and `/queue` queues the next one. A concurrent request is refused with
   `ENGINE_BUSY` ("another inference request is in flight") — wait for the live turn to finish
   (`GET /api/turn` → `live:false`).
 - **Approvals**: class-1 actions open a pending record. `/approvals` lists them; `/approve <id>`
