@@ -46,7 +46,7 @@ import { createIdentityChain, projectIdentity } from './harness/identity-chain.m
 import { homePath } from './home.mjs';
 import { operatingProfilePrompt } from './operating-profile.mjs';
 import { thinkingEnabled } from './thinking.mjs';
-import { compactResidentMessages, protectedMessageIndexes } from './harness/compaction-adapter.mjs';
+import { compactResidentMessages, protectedMessageIndexes, validateMessagePairingChange, findPairedToolCallIndex } from './harness/compaction-adapter.mjs';
 import { bus } from './events.mjs';
 import { escalationInstruction } from './models/escalation.mjs';
 import { buildMarkFacts } from './mark.mjs';
@@ -2291,10 +2291,14 @@ async function residentTurnInner(message, opts = {}) {
     let compaction = null;
     if (compactionWanted && CIPHER_HOME) {
       try {
-        const compacted = compactResidentMessages({ messages, archiveDir: path.join(CIPHER_HOME, 'state', 'compaction') });
-        compaction = { ran: true, archived: compacted.archived.length, changed: Boolean(compacted.changed) };
+        const compacted = compactResidentMessages({
+          messages,
+          archiveDir: path.join(CIPHER_HOME, 'state', 'compaction'),
+          latestUserRequest: raw,
+          apply: (next) => { messages.splice(0, messages.length, ...next); },
+        });
+        compaction = { ran: true, archived: compacted.archived.length, changed: Boolean(compacted.changed), backstop_appended: Boolean(compacted.backstop_appended) };
         if (compacted.changed) {
-          for (let i = 0; i < messages.length; i += 1) messages[i] = compacted.messages[i];
           trace('progress.update', { message: 'Compaction archived ' + compacted.archived.length + ' tool output(s) behind a path receipt.', stage: 'compaction', status: 'completed' });
         }
       } catch (error) {
@@ -2329,10 +2333,32 @@ async function residentTurnInner(message, opts = {}) {
         for (const i of idx) if (String(messages[i].content).length > String(messages[worst].content).length) worst = i;
         const body = String(messages[worst].content);
         if (body.length > 400) {
-          messages[worst] = { ...messages[worst], content: body.slice(0, 400) + ' ...[trimmed ' + (body.length - 400) + ' chars]' };
+          const nextContent = body.slice(0, 400) + ' ...[trimmed ' + (body.length - 400) + ' chars]';
+          const candidate = messages.map((m, i) => (i === worst ? { ...m, content: nextContent } : m));
+          validateMessagePairingChange(messages, candidate);
+          messages[worst] = candidate[worst];
           trimmed.push({ kind: 'tool_result_trimmed', chars: body.length - 400 });
         } else {
-          messages.splice(worst, 1);
+          // WS-10: dropping a result must not leave an orphan tool call. Drop
+          // the paired call too when the pair cannot be split; refuse the trim
+          // otherwise. The pairing check runs BEFORE the splice.
+          let appliedDrop = false;
+          try {
+            const candidate = messages.filter((_, i) => i !== worst);
+            validateMessagePairingChange(messages, candidate);
+            messages.splice(0, messages.length, ...candidate);
+            appliedDrop = true;
+          } catch (error) {
+            if (!error || error.code !== 'COMPACTION_TOOL_PAIRING_ORPHAN') throw error;
+            const callIndex = findPairedToolCallIndex(messages, worst);
+            if (callIndex !== null && callIndex !== worst) {
+              const candidate = messages.filter((_, i) => i !== worst && i !== callIndex);
+              validateMessagePairingChange(messages, candidate);
+              messages.splice(0, messages.length, ...candidate);
+              appliedDrop = true;
+            }
+          }
+          if (!appliedDrop) break;
           trimmed.push({ kind: 'tool_result_dropped' });
         }
       } else if (messages.length > 2) {
@@ -2348,8 +2374,21 @@ async function residentTurnInner(message, opts = {}) {
         // block cannot call a tool, and a turn that cannot call a tool is not a
         // shorter turn - it is a broken one. (Measured 2026-12-10: the fit path
         // was live on an ORDINARY turn, so this is a real path, not a theory.)
+        // WS-10: a block may only be dropped when the derived history keeps
+        // tool calls and results paired. Validate BEFORE choosing/removing.
+        const safeToRemove = new Set();
+        for (let i = 1; i < messages.length - 1; i++) {
+          if (protectedIndexes.has(i)) continue;
+          try {
+            validateMessagePairingChange(messages, messages.filter((_, index) => index !== i));
+            safeToRemove.add(i);
+          } catch (error) {
+            if (!error || error.code !== 'COMPACTION_TOOL_PAIRING_ORPHAN') throw error;
+          }
+        }
         const injected = messages
           .map((m, i) => (i > 0 && i < messages.length - 1
+            && safeToRemove.has(i)
             && !protectedIndexes.has(i)
             && /PROJECT STATE|MEMORY|CAPABILITIES|LIVE STATE|WORKSPACE|MACHINE/.test(String(m.content))
             && !/CAPABILITIES/.test(String(m.content))
@@ -2366,6 +2405,7 @@ async function residentTurnInner(message, opts = {}) {
           for (let i = 1; i < messages.length - 1; i++) {
             // COMPACTION'S PROTECTION PREDICATE: never drop a protected item.
             if (protectedIndexes.has(i)) continue;
+            if (!safeToRemove.has(i)) continue;
             if (/CAPABILITIES/.test(String(messages[i].content))) continue;
             // A manual-Compact receipt is CONTROL STATE. Dropping it leaves
             // a stale receipt heading with no archive path or extractive index.
@@ -2375,7 +2415,9 @@ async function residentTurnInner(message, opts = {}) {
           if (worst === -1) break;
         }
         const dropped = String(messages[worst].content).length;
-        messages.splice(worst, 1);
+        const droppedCandidate = messages.filter((_, index) => index !== worst);
+        validateMessagePairingChange(messages, droppedCandidate);
+        messages.splice(0, messages.length, ...droppedCandidate);
         trimmed.push({ kind: 'largest_block_dropped', chars: dropped });
       } else break;
       promptEstimate = approxTokens(messages);
