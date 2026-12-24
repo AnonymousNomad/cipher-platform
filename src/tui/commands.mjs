@@ -47,6 +47,7 @@ export const COMMANDS = [
   { name: 'side', group: 'work', args: '<text>', summary: 'open a side chat beside the main conversation' },
   { name: 'steer', group: 'work', args: '<text>', summary: 'steer a turn that is running' },
   { name: 'queue', group: 'work', args: '<text>', summary: 'queue a message for after the running turn' },
+  { name: 'stop', group: 'work', args: '', summary: 'cancel the turn that is running' },
   { name: 'exit', group: 'terminal', args: '', summary: 'leave the terminal', aliases: ['quit', 'q'], shell: true },
 ];
 
@@ -606,6 +607,18 @@ const handlers = {
 
   async steer({ args, client, mode }) { return sendDelivery(args, 'steer', client, mode); },
   async queue({ args, client, mode }) { return sendDelivery(args, 'queued', client, mode); },
+
+  async stop({ client, mode }) {
+    const r = await client.post('/api/chat/cancel', {});
+    const data = r && r.data && typeof r.data === 'object' ? r.data : {};
+    if (r && r.ok) {
+      return { lines: [okLine(mode, 'cancel requested' + (data.token ? ' for ' + data.token : '') + ' — the turn ends as CANCELLED')] };
+    }
+    if ((r && r.status === 409) || data.error === 'NO_LIVE_TURN' || (r && r.error === 'NO_LIVE_TURN')) {
+      return { lines: [noteLine(mode, 'no live turn to cancel')] };
+    }
+    return { lines: [errLine(mode, 'cancel refused: ' + refusalText(r))] };
+  },
 };
 
 // A message during a live turn must say whether it STEERS that turn or is

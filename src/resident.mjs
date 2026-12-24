@@ -1957,6 +1957,38 @@ async function residentTurnInner(message, opts = {}) {
     return { ...reply, mark };
   };
 
+  // THE TURN CAN BE CANCELLED. The operator's cancel route aborts the turn
+  // signal, which reaches the model call; a cancelled turn ends as an honest
+  // CANCELLED failure, never as a completed answer with a partial reply.
+  const turnSignal = opts.signal || null;
+  const signalAborted = () => Boolean(turnSignal && turnSignal.aborted === true);
+  const cancelledTurn = (r = null) => {
+    const partialReasoning = typeof r?.reasoning_summary === 'string' && r.reasoning_summary.trim()
+      ? r.reasoning_summary.trim()
+      : null;
+    const failure = {
+      kind: 'CANCELLED',
+      cause: ['the operator cancelled the turn before a complete answer was produced'],
+      observed: [
+        `${timings.model_calls.length} model call(s) completed this turn`,
+        `${toolCalls.length} tool call(s) executed`,
+        partialReasoning ? `reasoning observed before cancellation: ${partialReasoning.length} characters` : null,
+      ].filter(Boolean),
+      next: ['ask again when ready'],
+    };
+    return finish({
+      state: 'concerned',
+      reply: failureReply(
+        'CANCELLED',
+        'The turn was cancelled before it finished. No partial answer is being presented as complete.',
+        failure,
+      ),
+      engine: lastEngine,
+      failure,
+      cancelled: true,
+    });
+  };
+
   // Corrections consume model calls, not tool executions. A multi-tool request
   // must be able to recover from a malformed first attempt and still call both
   // explicit tools; tool execution remains capped by maxTools.
@@ -2072,6 +2104,7 @@ async function residentTurnInner(message, opts = {}) {
   };
 
   for (let step = 0; step <= maxSteps; step++) {
+    if (signalAborted()) return cancelledTurn();
     // A STEER REACHES THE RUNNING TURN. The operator's message is put into the
     // conversation here, between model calls, so the model reads it in the turn
     // it was already running. A steer that arrives after the turn's last model
@@ -2193,9 +2226,13 @@ async function residentTurnInner(message, opts = {}) {
             timeoutMs: Math.min(perCallMs, Math.max(1000, deadline - Date.now())),
             stream: false,
             thinking: requestThinking,
+            ...(turnSignal ? { signal: turnSignal } : {}),
           });
         } catch {
           coldPromptCount.reason = 'COLD_COUNT_CALL_ERROR';
+        }
+        if (signalAborted() || countResult?.reason === 'CANCELLED' || countResult?.cancelled === true) {
+          return cancelledTurn(countResult);
         }
         const countedPrompt = countResult?.usage?.prompt_tokens;
         const countedCompletion = countResult?.usage?.completion_tokens;
@@ -2405,6 +2442,7 @@ async function residentTurnInner(message, opts = {}) {
       thinking: requestThinking,
       onDelta,
       onReasoningSummary,
+      ...(turnSignal ? { signal: turnSignal } : {}),
     });
     if (turnId) {
       // Back to null: the turn is live but the engine is not the thing
@@ -2550,6 +2588,9 @@ async function residentTurnInner(message, opts = {}) {
         engine: lastEngine,
         failure: { kind: 'THINKING_INCOMPLETE', observed: ['The engine did not return complete reasoning and a usable final answer.'], next: ['Switch to Instant or retry with an appropriate output budget.'] },
       });
+    }
+    if (r?.reason === 'CANCELLED' || r?.cancelled === true || signalAborted()) {
+      return cancelledTurn(r);
     }
     if (!r || !r.available) {
       const reason = r?.reason || 'unavailable';

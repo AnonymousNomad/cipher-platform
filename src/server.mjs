@@ -70,6 +70,7 @@ import { draftGoalPlan } from './plan/draft.mjs';
 import { bindApprovedPlan } from './plan/goal-binding.mjs';
 import { createCovertStatusService } from './covert/status.mjs';
 import { PairingGrants, PAIRING_REFUSALS, pairingPayload } from './pairing.mjs';
+import { createTurnCancelRegistry } from './turn-cancel-registry.mjs';
 
 // THE GENERIC APPROVAL SURFACE USES THE SAME GUARD AS THE HARNESS SEAM. One
 // durable claim keyed by the record, checked against the same record result and
@@ -1564,6 +1565,27 @@ async function api(req, res, url, dependencies = {}) {
     return sendJson(res, 200, { available: true, address, forwarded: true, expires: issued.expires, qr });
   }
 
+  if (p === '/api/chat/cancel' && req.method === 'POST') {
+    const body = await opBody(req);
+    const token = typeof body?.token === 'string' && body.token.trim()
+      ? body.token.trim()
+      : (typeof body?.turn_token === 'string' && body.turn_token.trim() ? body.turn_token.trim() : null);
+    const result = dependencies.turnCancel.cancel({ token });
+    if (!result.ok) {
+      return sendJson(res, result.status || 409, {
+        error: result.error || 'NO_LIVE_TURN',
+        detail: result.detail || null,
+        live: result.live ?? dependencies.turnCancel.size(),
+      });
+    }
+    return sendJson(res, 200, {
+      ok: true,
+      cancelled: true,
+      token: result.token,
+      remaining: result.remaining,
+    });
+  }
+
   if (p === '/api/chat' && req.method === 'POST') {
     const body = await readBody(req);
     // ONE VALIDATOR FOR /api/chat, shared with the transport gate: a new body
@@ -1603,11 +1625,19 @@ async function api(req, res, url, dependencies = {}) {
       stage: 'request-routing', status: 'running',
     });
     const turnToken = conversationAffordances.beginTurn().token;
+    const turnController = new AbortController();
+    dependencies.turnCancel.register(turnToken, turnController, { operator: true });
     let out;
     let closed = null;
     try {
-      out = await handleMessage(message, { executionTrace: trace, turnToken, chatMode: chatMode || undefined });
+      out = await handleMessage(message, {
+        executionTrace: trace,
+        turnToken,
+        chatMode: chatMode || undefined,
+        signal: turnController.signal,
+      });
     } finally {
+      dependencies.turnCancel.finish(turnToken);
       // The turn is over. Anything queued is delivered now - after the turn,
       // never during it - and a steer the model never read is reported.
       closed = conversationAffordances.endTurn({ outcome: out && out.failure ? 'fault' : 'ok', token: turnToken });
@@ -1627,10 +1657,18 @@ async function api(req, res, url, dependencies = {}) {
       const queuedTrace = new ExecutionTrace({ publish: (event) => bus.publish(event) });
       queuedTrace.add('turn.started', { status: 'accepted', delivery: 'queued', id: queued.id });
       const queuedToken = conversationAffordances.beginTurn().token;
+      const queuedController = new AbortController();
+      dependencies.turnCancel.register(queuedToken, queuedController, { operator: true });
       let queuedOut = null;
       try {
-        queuedOut = await handleMessage(queued.text, { executionTrace: queuedTrace, turnToken: queuedToken, chatMode: chatMode || undefined });
+        queuedOut = await handleMessage(queued.text, {
+          executionTrace: queuedTrace,
+          turnToken: queuedToken,
+          chatMode: chatMode || undefined,
+          signal: queuedController.signal,
+        });
       } finally {
+        dependencies.turnCancel.finish(queuedToken);
         conversationAffordances.endTurn({ outcome: queuedOut && queuedOut.failure ? 'fault' : 'ok', token: queuedToken });
       }
       queuedTurns.push({
@@ -1695,9 +1733,10 @@ async function api(req, res, url, dependencies = {}) {
   return sendJson(res, 404, { error: 'NOT_FOUND', path: p });
 }
 
-export function createCovertOperatorApi({ covertStatus = createCovertStatusService(), pairingGrants = null } = {}) {
+export function createCovertOperatorApi({ covertStatus = createCovertStatusService(), pairingGrants = null, turnCancel = createTurnCancelRegistry() } = {}) {
   if (!covertStatus || typeof covertStatus.getStatus !== 'function') throw new TypeError('INVALID_COVERT_STATUS_SERVICE');
-  return (req, res, url) => api(req, res, url, { covertStatus, pairingGrants });
+  if (!turnCancel || typeof turnCancel.cancel !== 'function') throw new TypeError('INVALID_TURN_CANCEL_REGISTRY');
+  return (req, res, url) => api(req, res, url, { covertStatus, pairingGrants, turnCancel });
 }
 
 export function createServer(options = {}) {

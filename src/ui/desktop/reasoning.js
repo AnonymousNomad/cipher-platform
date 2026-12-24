@@ -32,6 +32,11 @@ export function reasoningFromTurn(turn) {
   let completed = null;
   let deltas = '';
   let capEvent = null;
+  let cancelled = false;
+  const failedKind = t.failure && typeof t.failure === 'object'
+    ? String(t.failure.kind || t.failure.code || '').toUpperCase()
+    : '';
+  if (failedKind === 'CANCELLED') cancelled = true;
   for (const ev of events) {
     if (!ev || typeof ev !== 'object') continue;
     const kind = String(ev.kind || '');
@@ -39,6 +44,7 @@ export function reasoningFromTurn(turn) {
     if (kind === 'model.reasoning_summary.completed' && typeof data.text === 'string') completed = data.text;
     else if (kind === 'model.reasoning_summary.delta' && typeof data.text === 'string') deltas += data.text;
     else if (kind === 'model.reasoning_capability') capEvent = data;
+    else if (kind === 'route.completed' && (data.cancelled === true || String(data.failureKind || '').toUpperCase() === 'CANCELLED')) cancelled = true;
   }
   const text = (completed !== null && completed.trim() ? completed : deltas).trim();
   const block = traceObj && traceObj.reasoning && typeof traceObj.reasoning === 'object' ? traceObj.reasoning : null;
@@ -54,7 +60,8 @@ export function reasoningFromTurn(turn) {
   const model = (typeof traceModel === 'string' && traceModel.trim()) ? traceModel.trim()
     : ((typeof markModel === 'string' && markModel.trim()) ? markModel.trim() : '');
   let state;
-  if (text) state = 'recorded';
+  if (cancelled) state = 'cancelled';
+  else if (text) state = 'recorded';
   else if (capability === 'private-reasoning-suppressed') state = 'suppressed';
   else if (capability.indexOf('declared-summary-channel') === 0) state = 'empty';
   else state = 'not-reported';
@@ -66,14 +73,19 @@ export function reasoningFromTurn(turn) {
 // execution trace directly. Used only when history has not (yet) answered.
 export function reasoningFromBody(body) {
   const b = body && typeof body === 'object' ? body : {};
+  const failedKind = b.failure && typeof b.failure === 'object'
+    ? String(b.failure.kind || b.failure.code || '').toUpperCase()
+    : '';
+  const cancelled = failedKind === 'CANCELLED';
   if (typeof b.reasoning_summary === 'string' && b.reasoning_summary.trim()) {
     const text = b.reasoning_summary.trim();
-    const carried = reasoningFromTurn({ execution_trace: b.execution_trace, mark: b.mark, ts: b.ts });
-    return { text, chars: text.length, model: carried.model, state: 'recorded', capability: 'body.reasoning_summary', thinking: 'on', at: carried.at, source: 'body.reasoning_summary' };
+    const carried = reasoningFromTurn({ execution_trace: b.execution_trace, mark: b.mark, ts: b.ts, failure: b.failure });
+    return { text, chars: text.length, model: carried.model, state: cancelled ? 'cancelled' : 'recorded', capability: 'body.reasoning_summary', thinking: 'on', at: carried.at, source: 'body.reasoning_summary' };
   }
-  const carried = reasoningFromTurn({ execution_trace: b.execution_trace, mark: b.mark, ts: b.ts });
+  const carried = reasoningFromTurn({ execution_trace: b.execution_trace, mark: b.mark, ts: b.ts, failure: b.failure });
   // A body that carried an execution trace at all is a record, even when it
   // holds no reasoning event: state 'not-reported' is then a fact about it.
+  if (cancelled) carried.state = 'cancelled';
   if (b.execution_trace && !carried.capability) carried.capability = 'execution_trace';
   return { ...carried, source: 'body.execution_trace' };
 }
@@ -107,6 +119,7 @@ export function stateText(state) {
     case 'empty': return 'no summary';
     case 'suppressed': return 'summary suppressed';
     case 'no-channel': return 'no reasoning channel';
+    case 'cancelled': return 'cancelled';
     case 'not-read': return 'NOT READ';
     default: return 'NOT REPORTED';
   }
@@ -121,6 +134,7 @@ export function noSummaryLine(state) {
     case 'empty': return 'No reasoning summary recorded for this turn — the summary channel was declared and carried no text.';
     case 'suppressed': return 'No reasoning summary recorded for this turn — the model reasoned privately; summaries are suppressed (summary-only disclosure).';
     case 'no-channel': return 'No reasoning channel — cloud missions carry no reasoning summary (NOT REPORTED).';
+    case 'cancelled': return 'No reasoning summary recorded for this turn — the turn was cancelled before completion.';
     case 'not-read': return 'No reasoning summary read yet — the turn record could not be read back (NOT READ).';
     default: return 'No reasoning summary recorded for this turn — the turn carries no reasoning trace (NOT REPORTED).';
   }

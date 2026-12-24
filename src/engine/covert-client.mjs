@@ -250,52 +250,81 @@ async function chatStreamingRequest(body, tk, ctrl, onDelta, onReasoningSummary,
   let assembled = '';
   let reasoningSummary = '';
   let final = null;
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += decoder.decode(value, { stream: true });
-    let idx;
-    while ((idx = buf.indexOf('\n\n')) !== -1) {
-      const block = buf.slice(0, idx).trim();
-      buf = buf.slice(idx + 2);
-      if (!block.startsWith('data:')) continue;
-      const payload = block.slice(5).trim();
-      if (!payload || payload === '[DONE]') continue;
-      let j;
-      try {
-        j = JSON.parse(payload);
-      } catch {
-        continue;
+  const abortErrorWithReasoning = () => {
+    const err = new Error('request was cancelled');
+    err.name = 'AbortError';
+    if (reasoningSummary) err.reasoning_summary = reasoningSummary;
+    return err;
+  };
+  const abortIfCancelled = async () => {
+    if (!ctrl.signal.aborted) return;
+    try { await reader.cancel(); } catch { /* the connection is already closing */ }
+    throw abortErrorWithReasoning();
+  };
+  try {
+    for (;;) {
+      await abortIfCancelled();
+      const { value, done } = await reader.read();
+      if (ctrl.signal.aborted) {
+        try { await reader.cancel(); } catch { /* already closed */ }
+        throw abortErrorWithReasoning();
       }
-      if (j?.error) {
-        return {
-          ok: false,
-          retryable: false,
-          reason: j.error.code || 'ENGINE_ERROR',
-          error: j.error.message || String(j.error),
-          status: res.status,
-        };
-      }
-      const delta = j?.choices?.[0]?.delta?.content;
-      if (typeof delta === 'string' && delta.length > 0) {
-        assembled += delta;
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf('\n\n')) !== -1) {
+        const block = buf.slice(0, idx).trim();
+        buf = buf.slice(idx + 2);
+        if (!block.startsWith('data:')) continue;
+        const payload = block.slice(5).trim();
+        if (!payload || payload === '[DONE]') continue;
+        let j;
         try {
-          onDelta?.(delta, assembled);
+          j = JSON.parse(payload);
         } catch {
-          // A consumer that throws must not break the stream.
+          continue;
         }
+        if (j?.error) {
+          return {
+            ok: false,
+            retryable: false,
+            reason: j.error.code || 'ENGINE_ERROR',
+            error: j.error.message || String(j.error),
+            status: res.status,
+          };
+        }
+        const delta = j?.choices?.[0]?.delta?.content;
+        if (typeof delta === 'string' && delta.length > 0) {
+          assembled += delta;
+          try {
+            onDelta?.(delta, assembled);
+          } catch {
+            // A consumer that throws must not break the stream.
+          }
+        }
+        // Only a separately named, explicitly advertised summary channel is
+        // eligible for the user-facing trace. Raw `reasoning_content` remains
+        // private and is never forwarded to the UI.
+        const summaryDelta = j?.choices?.[0]?.delta?.reasoning_summary;
+        if (typeof summaryDelta === 'string' && summaryDelta.length > 0) {
+          reasoningSummary += summaryDelta;
+          try { onReasoningSummary?.(summaryDelta, reasoningSummary); }
+          catch { /* observers must not affect model execution */ }
+        }
+        if (typeof j?.content === 'string') final = j;
       }
-      // Only a separately named, explicitly advertised summary channel is
-      // eligible for the user-facing trace. Raw `reasoning_content` remains
-      // private and is never forwarded to the UI.
-      const summaryDelta = j?.choices?.[0]?.delta?.reasoning_summary;
-      if (typeof summaryDelta === 'string' && summaryDelta.length > 0) {
-        reasoningSummary += summaryDelta;
-        try { onReasoningSummary?.(summaryDelta, reasoningSummary); }
-        catch { /* observers must not affect model execution */ }
-      }
-      if (typeof j?.content === 'string') final = j;
     }
+    await abortIfCancelled();
+  } catch (err) {
+    if (err?.name === 'AbortError' || ctrl.signal.aborted) {
+      try { await reader.cancel(); } catch { /* already closed */ }
+      if (err?.name === 'AbortError') {
+        if (!err.reasoning_summary && reasoningSummary) err.reasoning_summary = reasoningSummary;
+        throw err;
+      }
+      throw abortErrorWithReasoning();
+    }
+    throw err;
   }
 
   // The Engine's final chunk carries the authoritative answer and a parity
@@ -327,6 +356,15 @@ async function chatStreamingRequest(body, tk, ctrl, onDelta, onReasoningSummary,
   return { ok: true, json, streamed: true, assembled };
 }
 
+function cancelledResult(reasoningSummary = null, declaredReasoningSummary = false) {
+  const out = { available: false, reason: 'CANCELLED', cancelled: true, error: 'request was cancelled', status: 0 };
+  if (reasoningSummary) {
+    out.reasoning_summary = reasoningSummary;
+    out.reasoning_summary_supported = declaredReasoningSummary === true;
+  }
+  return out;
+}
+
 export async function chatB5({
   message,
   messages,
@@ -347,15 +385,16 @@ export async function chatB5({
   if (!tk) {
     return { available: false, reason: 'NO_TOKEN', error: 'Engine bearer token missing', status: 0 };
   }
+  if (externalSignal?.aborted) return cancelledResult();
   const ctrl = new AbortController();
   const abortFromCaller = () => ctrl.abort(externalSignal?.reason);
   if (externalSignal?.aborted) abortFromCaller();
   else externalSignal?.addEventListener('abort', abortFromCaller, { once: true });
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  let declaredReasoningSummary = false;
   try {
     const body = {};
     if (typeof thinking !== 'boolean') return { available: false, reason: 'INVALID_THINKING_PARAMETER', status: 0 };
-    let declaredReasoningSummary = false;
     let thinkingCapabilities = null;
     if (thinking) {
       const capability = await get('/v1/system', { token: tk, timeoutMs: Math.min(timeoutMs, 5000), endpoint });
@@ -366,6 +405,7 @@ export async function chatB5({
       declaredReasoningSummary = thinkingCapabilities.reasoning_summary === true;
       body.thinking = true;
     }
+    if (externalSignal?.aborted) return cancelledResult();
     if (Array.isArray(messages) && messages.length > 0) {
       body.messages = messages;
     } else if (typeof message === 'string' && message.length > 0) {
@@ -415,6 +455,7 @@ export async function chatB5({
           : await engineCapabilities(endpoint))
       : {};
     declaredReasoningSummary ||= declaredCapabilities.reasoning_summary === true;
+    if (externalSignal?.aborted) return cancelledResult();
     if (
       stream
       && declaredCapabilities.streaming === true
@@ -553,9 +594,13 @@ export async function chatB5({
     };
   } catch (err) {
     if (err?.name === 'AbortError') {
-      return externalSignal?.aborted
-        ? { available: false, reason: 'CANCELLED', error: 'request was cancelled', status: 0 }
-        : { available: false, reason: 'TIMEOUT', error: 'request timed out', status: 0 };
+      if (externalSignal?.aborted) {
+        return cancelledResult(
+          typeof err?.reasoning_summary === 'string' ? err.reasoning_summary : null,
+          declaredReasoningSummary,
+        );
+      }
+      return { available: false, reason: 'TIMEOUT', error: 'request timed out', status: 0 };
     }
     return { available: false, reason: 'UNREACHABLE', error: scrubSecretText(String(err?.message || err)), status: 0 };
   } finally {

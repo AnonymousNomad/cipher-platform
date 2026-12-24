@@ -98,6 +98,14 @@ export function createContext({ client, mode, width, stream = process.stdout }) 
   return ctx;
 }
 
+// What Esc means in the composer: an open palette closes first and ONLY the
+// palette; otherwise a live turn is cancelled; otherwise nothing.
+export function escapeIntent({ paletteOpen = false, turnLive = false } = {}) {
+  if (paletteOpen) return 'close-palette';
+  if (turnLive) return 'cancel-turn';
+  return 'none';
+}
+
 function widthOf(stream) { return Math.max(40, Math.min(160, (stream && stream.columns) || DEFAULT_WIDTH)); }
 
 // Refresh the status the prompt line shows: daemon reachable, engine READY,
@@ -451,13 +459,43 @@ export async function interactive({ client, mode: startMode, ctx }) {
     if (col > 0) stream.write('\x1b[' + col + 'C');
     pal.rows = rows;
   };
+  // ONE CANCEL POST AT A TIME: Esc and /stop both reach the same daemon route.
+  let cancelling = false;
+  const cancelLiveTurn = async () => {
+    if (cancelling) return;
+    cancelling = true;
+    try {
+      const r = await client.post('/api/chat/cancel', {});
+      const data = r && r.data && typeof r.data === 'object' ? r.data : {};
+      if (r && r.ok) {
+        write(stream, paint(mode, 'warn', '  cancelling the live turn — it ends as CANCELLED.'));
+      } else if ((r && r.status === 409) || data.error === 'NO_LIVE_TURN' || (r && r.error === 'NO_LIVE_TURN')) {
+        write(stream, paint(mode, 'mute', '  no live turn to cancel.'));
+      } else {
+        write(stream, paint(mode, 'bad', '  ✕ cancel refused: ' + String((r && (r.error || data.detail)) || 'unknown')));
+      }
+    } catch (error) {
+      write(stream, paint(mode, 'bad', '  ✕ cancel failed: ' + String(error && error.message ? error.message : error)));
+    } finally {
+      cancelling = false;
+    }
+  };
   // readline handles keypress BEFORE a listener added after createInterface.
   // So on Enter readline has already emitted 'line' (intercepted there); on
   // Up/Down it already moved history/cursor (we undo that and move the
   // highlight instead); on Tab its completer already ran (we override).
   const onKeypress = (_str, key) => {
-    if (!process.stdin.isTTY || busy) return;
+    if (!process.stdin.isTTY) return;
     const name = key && key.name;
+    if (name === 'escape') {
+      // Esc closes an OPEN palette first and ONLY the palette; otherwise a
+      // live turn is cancelled through the daemon route.
+      const intent = escapeIntent({ paletteOpen: pal.active, turnLive: busy });
+      if (intent === 'close-palette') { pal.suppressedLine = rl.line; hidePal(); drawComposer(); }
+      else if (intent === 'cancel-turn') cancelLiveTurn().catch(() => {});
+      return;
+    }
+    if (busy) return;
     if (name === 'return' || name === 'enter') return;
     if (key && key.ctrl && name === 'p') {
       // Ctrl+P opens the command palette from anywhere in the composer (opencode).
@@ -475,10 +513,6 @@ export async function interactive({ client, mode: startMode, ctx }) {
       ctx.turnMode = turnMode;
       setPrompt();
       drawComposer(true);
-      return;
-    }
-    if (name === 'escape') {
-      if (pal.active) { pal.suppressedLine = rl.line; hidePal(); drawComposer(); }
       return;
     }
     if (name === 'tab') {
@@ -621,6 +655,11 @@ export async function interactive({ client, mode: startMode, ctx }) {
         // /queue <text> waits for after it; /steer <text> says it explicitly.
         // Other commands cannot run while the turn holds the composer.
         const parsedNow = parseInput(line);
+        if (parsedNow.type === 'command' && parsedNow.name === 'stop') {
+          const out = await runCommand(parsedNow, { client, mode, ctx, width });
+          for (const l of out.lines) write(stream, l);
+          return;
+        }
         let delivery = null;
         let text = '';
         if (parsedNow.type === 'command' && parsedNow.name === 'steer') { delivery = 'steer'; text = parsedNow.args; }

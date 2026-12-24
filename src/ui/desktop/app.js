@@ -462,6 +462,7 @@ async function settleTurnReasoning(body, message) {
   const sseText = card.textValue && card.textValue.trim() ? card.textValue.trim() : '';
   const record = await readTurnRecord(body, message);
   const hist = record.matched;
+  const wasCancelled = (hist && hist.state === 'cancelled') || (fromBody && fromBody.state === 'cancelled');
   let text = '';
   let reasonState = 'not-read';
   if (hist && hist.text) { text = hist.text; reasonState = 'recorded'; }
@@ -469,6 +470,7 @@ async function settleTurnReasoning(body, message) {
   else if (fromBody && fromBody.text) { text = fromBody.text; reasonState = 'recorded'; }
   else if (hist && hist.state && hist.state !== 'recorded') reasonState = hist.state;
   else if (fromBody && fromBody.capability && fromBody.state && fromBody.state !== 'recorded') reasonState = fromBody.state;
+  if (wasCancelled) reasonState = 'cancelled';
   card.textValue = text;
   card.reasonState = reasonState;
   card.noSummary = !text;
@@ -500,10 +502,39 @@ function appendReasoningCard(log, reasoning) {
   return card;
 }
 
+// STOP IS ENABLED ONLY WHILE A TURN IS LIVE. The button has a real handler
+// (POST /api/chat/cancel) and never pretends a control exists that does nothing.
+function paintStop() {
+  const btn = $('chat-stop');
+  if (!btn) return;
+  const live = Boolean(state.turn.live === true || state.sending === true);
+  btn.disabled = !live;
+  btn.title = live ? 'Cancel the live turn' : 'No turn is live';
+}
+
+async function cancelTurn() {
+  const headers = { 'content-type': 'application/json' };
+  if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
+  try {
+    const res = await fetch('/api/chat/cancel', { method: 'POST', headers, body: JSON.stringify({}) });
+    const text = await res.text();
+    let body = null;
+    try { body = JSON.parse(text); } catch { body = null; }
+    if (!res.ok) {
+      const log = $('chat-log');
+      if (log) appendNote(log, 'The turn could not be cancelled: ' + (body && (body.detail || body.error) ? (body.detail || body.error) : 'HTTP ' + res.status) + '.');
+    }
+  } catch (error) {
+    const log = $('chat-log');
+    if (log) appendNote(log, 'The turn could not be cancelled: ' + String(error && error.message ? error.message : error) + '.');
+  }
+}
+
 function applyTurn(turn) {
   state.turn = turn && typeof turn === 'object' ? turn : { live: false, phase: null, outcome: null };
   if (state.turn.live) setState(state.turn.phase === 'prefill' ? 'thinking' : 'working');
   else setState(state.turn.outcome === 'fault' ? 'error' : 'idle');
+  paintStop();
   // LIVE IS CLAIMED ONLY WHILE A TURN IS OPEN. An empty word and an unlit tag
   // are the states when nothing is running; there is no "idle LIVE".
   const word = $('presence-word');
@@ -647,6 +678,7 @@ async function send() {
   if (!message) return;
   resetReasoning();
   state.sending = true;
+  paintStop();
   setState('working');
   const log = $('chat-log');
   // The operator's own line is painted when the message is sent, so the
@@ -704,7 +736,7 @@ async function send() {
       removeLiveBlock();
       if (log) appendTurn(log, { reply: body.reply || streamed || '' });
       input.value = '';
-      setState('done');
+      setState(body.failure ? 'error' : 'done');
       // The reasoning record is read from /api/chat/history first, with the
       // POST body and the event lane as fallbacks (see settleTurnReasoning).
       await settleTurnReasoning(body, message);
@@ -720,12 +752,15 @@ async function send() {
     resetReasoning();
   } finally {
     state.sending = false;
+    paintStop();
   }
 }
 
 function bind() {
   const form = $('chat-form');
   if (form) form.addEventListener('submit', (event) => { if (event && event.preventDefault) event.preventDefault(); send(); });
+  const stopBtn = $('chat-stop');
+  if (stopBtn) stopBtn.addEventListener('click', (event) => { if (event && event.preventDefault) event.preventDefault(); cancelTurn(); });
   const thinkingBtn = $('thinking-toggle');
   if (thinkingBtn) thinkingBtn.addEventListener('click', () => { toggleThinking(); });
   for (const mode of ['talk', 'plan', 'build']) {
@@ -754,4 +789,6 @@ async function boot() {
 seam.applyTurn = applyTurn;
 seam.setState = setState;
 seam.send = send;
+seam.cancelTurn = cancelTurn;
+seam.paintStop = paintStop;
 boot();

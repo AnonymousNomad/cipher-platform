@@ -141,7 +141,9 @@ test('every command is unique, grouped and has a summary; suggestions are prefix
     assert.ok(['core', 'model', 'work', 'data', 'terminal'].includes(c.group), c.name + ' group');
   }
   assert.deepEqual(suggest('mo'), ['models', 'model', 'mode']);
-  assert.deepEqual(suggest('st'), ['status', 'steer']);
+  // /stop joined the commands on 2026-12-23 (turn cancellation), so the prefix
+  // match for 'st' now carries it too.
+  assert.deepEqual(suggest('st'), ['status', 'steer', 'stop']);
   assert.deepEqual(suggest('/stat'), ['status']);
 });
 

@@ -49,6 +49,7 @@ async function residentWithDelegation(raw, ctx) {
     ctx: { ...(ctx || {}), delegationRelevant: delegationRelevant(raw, ctx || {}) },
     run: (runCtx) => residentTurn(raw, {
       ...runCtx,
+      ...(ctx && ctx.signal ? { signal: ctx.signal } : {}),
       turns: Array.isArray(runCtx.turns) ? runCtx.turns : affordanceHistory(4),
     }),
   });
@@ -1296,6 +1297,8 @@ export async function handleMessage(message, ctx = {}) {
       intent: out?.intent ?? 'unknown',
       state: out?.state ?? 'unknown',
       hasFailure: Boolean(out?.failure),
+      failureKind: out?.failure?.kind ?? null,
+      cancelled: out?.failure?.kind === 'CANCELLED',
     });
     const summary = observedDecisionSummary({ intent: out?.intent || 'unknown', events: executionTrace.events });
     executionTrace.setDecisionSummary(summary);
