@@ -27,6 +27,7 @@
     "start": "node src/main.mjs",
     "status": "node src/main.mjs --status",
     "tui": "node src/tui/main.mjs",
+    "pretest": "node scripts/prune-test-scratch.mjs",
     "test": "node --test --import ./tests/isolation.mjs \"tests/**/*.test.mjs\"",
     "test:offline": "node tests/isolation.mjs --offline"
   }

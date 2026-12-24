@@ -24,6 +24,10 @@ function walk(dir, out = []) {
   return out;
 }
 
+// PRUNE THE TEST SCRATCH EARLIER RUNS LEFT BEHIND. The script always exits 0,
+// so hygiene can never refuse a push.
+spawnSync(NODE, [path.join(ROOT, 'scripts', 'prune-test-scratch.mjs')], { cwd: ROOT, stdio: 'inherit' });
+
 const files = [...walk(path.join(ROOT, 'src')), ...walk(path.join(ROOT, 'tests'))];
 let bad = 0;
 for (const file of files) {
