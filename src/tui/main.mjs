@@ -28,7 +28,7 @@ import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { CIPHER_HOME } from '../config.mjs';
 import { detectColor, paint, strong, BANNER_WIDTH } from './theme.mjs';
-import { box, hero, promptLines, wrap, kvLines, visibleLength, DEFAULT_WIDTH, renderPalette, movePalette, PALETTE_MAX_ROWS } from './render.mjs';
+import { box, hero, promptLines, wrap, kvLines, visibleLength, DEFAULT_WIDTH, renderPalette, movePalette, PALETTE_MAX_ROWS, composerLayout, eraseComposerFrame, renderComposerFrame, composerNeedsRedraw, paletteHistoryNav, resizeComposerPlan, ctrlPEnter, ctrlPEscape } from './render.mjs';
 import { parseInput, suggest, runCommand, helpLines, COMMANDS, paletteFor } from './commands.mjs';
 import { createClient, openEvents, TURN_TIMEOUT_MS } from './client.mjs';
 import { readSelection, cloudLabel, readTurnMode, writeTurnMode, cycleTurnMode } from './selection.mjs';
@@ -107,7 +107,46 @@ export function escapeIntent({ paletteOpen = false, turnLive = false } = {}) {
   return 'none';
 }
 
-function widthOf(stream) { return Math.max(40, Math.min(160, (stream && stream.columns) || DEFAULT_WIDTH)); }
+function columnsOf(stream) {
+  const c = Number(stream && stream.columns);
+  return Number.isFinite(c) && c >= 1 ? Math.max(1, Math.min(160, Math.floor(c))) : DEFAULT_WIDTH;
+}
+function widthOf(stream) { return columnsOf(stream); }
+
+// A pasted block arrives as several 'line' events in one chunk. Buffer the
+// synchronous batch and submit it as ONE message (joined with newlines) instead
+// of tearing it into a first turn plus steer posts. A single Enter is one line
+// and submits exactly as before.
+export function createLineBuffer({ schedule = (fn) => queueMicrotask(fn), submit = () => {} } = {}) {
+  let pending = [];
+  let scheduled = false;
+  const flush = () => {
+    if (!pending.length) return;
+    const lines = pending;
+    pending = [];
+    scheduled = false;
+    submit(lines);
+  };
+  return {
+    push(line) {
+      pending.push(String(line ?? ''));
+      if (!scheduled) {
+        scheduled = true;
+        schedule(() => {
+          if (!scheduled || !pending.length) return;
+          flush();
+        });
+      }
+    },
+    flush() { flush(); },
+    pendingCount: () => pending.length,
+  };
+}
+
+export function joinPastedLines(lines) {
+  const list = Array.isArray(lines) ? lines : [lines];
+  return list.map((l) => String(l ?? '')).join('\n');
+}
 
 // Refresh the status the prompt line shows: daemon reachable, engine READY,
 // live tier and model. Never throws; an unreachable daemon is a state.
@@ -407,7 +446,15 @@ export async function interactive({ client, mode: startMode, ctx }) {
   ctx.turnMode = turnMode;
 
   const redraw = () => { width = widthOf(stream); ctx.width = width; ctx.mode = mode; };
-  const onResize = () => { redraw(); if (!busy) rl.prompt(true); };
+  const onResize = () => {
+    redraw();
+    const plan = resizeComposerPlan({ busy, tty: !!process.stdin.isTTY });
+    if (plan.mode !== 'rebuild') return;
+    pal.rows = 0;
+    setPrompt();
+    syncPal();
+    drawComposer(true);
+  };
   if (stream.on) stream.on('resize', onResize);
 
   const rl = readline.createInterface({ input: process.stdin, output: stream, terminal: !!process.stdin.isTTY, historySize: 300, removeHistoryDuplicates: true });
@@ -421,7 +468,7 @@ export async function interactive({ client, mode: startMode, ctx }) {
   let bottomPromptVisible = 0;
   let promptTopText = '';
   let promptBottomText = '';
-  const pal = { active: false, items: [], kind: null, query: '', sel: 0, off: 0, rows: 0, line: '', snapshotLine: '', snapshotCursor: 0, suppressedLine: null };
+  const pal = { active: false, items: [], kind: null, query: '', sel: 0, off: 0, rows: 0, blockHeight: 0, cursorRow: 1, line: '', snapshotLine: '', snapshotCursor: 0, suppressedLine: null, savedLine: null, savedCursor: 0 };
   const palSig = (p) => p.kind + '|' + p.items.map((i) => i.value).join('\n');
   const hidePal = () => { pal.active = false; pal.items = []; pal.kind = null; pal.query = ''; };
   const syncPal = () => {
@@ -439,27 +486,43 @@ export async function interactive({ client, mode: startMode, ctx }) {
   };
   // Repaint WITHOUT rl.prompt(true): the prompt string starts with a newline
   // ('\n' + top + '\n' + bottom), and re-emitting it would leave the old top
-  // row behind and push the block down one row per keystroke. Instead step up to
-  // the top prompt row, clear from there down, and draw top / bottom / line /
-  // menu ourselves, then put the cursor back where it was in the line.
-  const drawComposer = (force = false) => {
+  // row behind and push the block down one row per keystroke. The row math
+  // lives in render.mjs (composerLayout / renderComposerFrame): step up from
+  // the cursor's current wrapped row to the top prompt row, clear from there
+  // down (which also erases the menu rows), draw top / bottom / line / menu at
+  // the terminal width, then put the cursor back on its display cell.
+  const drawComposer = (force = false, eraseRowsOverride = null) => {
     if (!process.stdin.isTTY) return;
     const want = pal.active && pal.items.length > 0;
     if (!want && pal.rows === 0 && !force) return;
-    stream.write('\x1b[1A\r\x1b[J');
-    stream.write(promptTopText + '\n' + promptBottomText + rl.line);
-    const back = rl.line.length - rl.cursor;
-    if (back > 0) stream.write('\x1b[' + back + 'D');
+    const cols = columnsOf(stream);
+    const layoutNow = composerLayout({ line: rl.line || '', cursor: rl.cursor || 0, columns: cols, promptCol: bottomPromptVisible });
+    const upRows = Number.isFinite(eraseRowsOverride) ? eraseRowsOverride : layoutNow.cursorRow;
+    stream.write(eraseComposerFrame({ upRows }));
+    const paletteLines = want
+      ? renderPalette(mode, { items: pal.items }, { selected: pal.sel, offset: pal.off, maxRows: PALETTE_MAX_ROWS, width: cols })
+      : [];
+    const frame = renderComposerFrame({
+      promptTop: promptTopText, promptBottom: promptBottomText,
+      line: rl.line || '', cursor: rl.cursor || 0,
+      columns: cols, paletteLines,
+    });
+    stream.write(frame.writes);
+    pal.rows = frame.paletteRows;
+    pal.blockHeight = frame.blockHeight;
+    pal.cursorRow = frame.layout.cursorRow;
+  };
+  // Erase the composer block from the cursor's row back to the prompt top and
+  // clear everything below it (the menu included). Used before the Ctrl+C
+  // farewell so the farewell never paints over menu rows.
+  const clearComposer = () => {
+    if (!process.stdin.isTTY) return;
+    const cols = columnsOf(stream);
+    const layoutNow = composerLayout({ line: rl.line || '', cursor: rl.cursor || 0, columns: cols, promptCol: bottomPromptVisible });
+    stream.write(eraseComposerFrame({ upRows: layoutNow.cursorRow }));
     pal.rows = 0;
-    if (!want) return;
-    const lines = renderPalette(mode, { items: pal.items }, { selected: pal.sel, offset: pal.off, maxRows: PALETTE_MAX_ROWS, width: widthOf(stream) });
-    if (!lines.length) return;
-    stream.write('\n' + lines.join('\n'));
-    const rows = lines.length;
-    stream.write('\x1b[' + rows + 'A\r');
-    const col = bottomPromptVisible + rl.cursor;
-    if (col > 0) stream.write('\x1b[' + col + 'C');
-    pal.rows = rows;
+    pal.blockHeight = 0;
+    pal.cursorRow = 1;
   };
   // ONE CANCEL POST AT A TIME: Esc and /stop both reach the same daemon route.
   let cancelling = false;
@@ -491,18 +554,35 @@ export async function interactive({ client, mode: startMode, ctx }) {
     const name = key && key.name;
     if (name === 'escape') {
       // Esc closes an OPEN palette first and ONLY the palette; otherwise a
-      // live turn is cancelled through the daemon route.
+      // live turn is cancelled through the daemon route. A Ctrl+P draft is
+      // restored instead of being discarded.
       const intent = escapeIntent({ paletteOpen: pal.active, turnLive: busy });
-      if (intent === 'close-palette') { pal.suppressedLine = rl.line; hidePal(); drawComposer(); }
-      else if (intent === 'cancel-turn') cancelLiveTurn().catch(() => {});
+      if (intent === 'close-palette') {
+        const restored = ctrlPEscape({
+          savedLine: pal.savedLine, savedCursor: pal.savedCursor,
+          currentLine: rl.line, currentCursor: rl.cursor,
+        });
+        pal.savedLine = null; pal.savedCursor = 0;
+        if (restored.restored) {
+          rl.line = restored.line; rl.cursor = restored.cursor;
+          pal.suppressedLine = null;
+        } else {
+          pal.suppressedLine = restored.suppressedLine;
+        }
+        hidePal();
+        drawComposer();
+      } else if (intent === 'cancel-turn') cancelLiveTurn().catch(() => {});
       return;
     }
     if (busy) return;
     if (name === 'return' || name === 'enter') return;
     if (key && key.ctrl && name === 'p') {
-      // Ctrl+P opens the command palette from anywhere in the composer (opencode).
-      rl.line = '/';
-      rl.cursor = 1;
+      // Ctrl+P opens the command palette from anywhere in the composer (opencode),
+      // saving the typed draft so Esc puts it back.
+      const opened = ctrlPEnter({ line: rl.line, cursor: rl.cursor, savedLine: pal.savedLine, savedCursor: pal.savedCursor });
+      pal.savedLine = opened.savedLine; pal.savedCursor = opened.savedCursor;
+      pal.suppressedLine = null;
+      rl.line = opened.line; rl.cursor = opened.cursor;
       syncPal();
       drawComposer();
       return;
@@ -522,6 +602,7 @@ export async function interactive({ client, mode: startMode, ctx }) {
         const item = pal.items[pal.sel] || pal.items[0];
         rl.line = String(item.value);
         rl.cursor = rl.line.length;
+        pal.savedLine = null; pal.savedCursor = 0;
       }
       syncPal();
       drawComposer();
@@ -529,18 +610,29 @@ export async function interactive({ client, mode: startMode, ctx }) {
     }
     if (name === 'up' || name === 'down') {
       if (pal.active) {
-        rl.line = pal.snapshotLine;
-        rl.cursor = pal.snapshotCursor;
-        const next = movePalette(pal.sel, pal.off, name === 'down' ? 1 : -1, pal.items.length, PALETTE_MAX_ROWS);
-        pal.sel = next.sel; pal.off = next.off;
-        drawComposer();
+        const step = paletteHistoryNav({
+          key: name,
+          recalledLine: rl.line || '', recalledCursor: rl.cursor || 0,
+          snapshotLine: pal.snapshotLine, snapshotCursor: pal.snapshotCursor,
+          selected: pal.sel, offset: pal.off, count: pal.items.length, maxRows: PALETTE_MAX_ROWS,
+          columns: columnsOf(stream), promptCol: bottomPromptVisible,
+        });
+        rl.line = step.line; rl.cursor = step.cursor;
+        pal.sel = step.selected; pal.off = step.offset;
+        drawComposer(false, step.eraseRows);
         return;
       }
       syncPal();
       drawComposer();
       return;
     }
-    if (rl.line !== pal.line) { syncPal(); drawComposer(); }
+    // Edit keys (Left/Right/Home/End/Delete/Backspace) do not change rl.line;
+    // while the menu rows are on screen any key must repaint through the
+    // composer so readline's own refresh cannot desynchronise the geometry.
+    if (composerNeedsRedraw({ paletteRows: pal.rows, lineChanged: rl.line !== pal.line })) {
+      syncPal();
+      drawComposer();
+    }
   };
   process.stdin.on('keypress', onKeypress);
 
@@ -642,16 +734,22 @@ export async function interactive({ client, mode: startMode, ctx }) {
 
   return new Promise((resolve) => {
     if (process.stdin.isTTY) rl.prompt();
-    rl.on('line', async (line) => {
+    // A pasted block arrives as several 'line' events in one synchronous chunk;
+    // buffer them and submit ONE message (joined by newlines) instead of a
+    // first turn plus steer posts. A normal Enter flushes one line.
+    const processLines = async (lines) => {
+      const multi = Array.isArray(lines) && lines.length > 1;
+      let line = multi ? joinPastedLines(lines) : String((lines && lines[0]) || '');
       // The menu sat below the prompt line; clear it before anything prints.
-      if (process.stdin.isTTY && pal.rows > 0) { stream.write('\x1b[J'); pal.rows = 0; }
+      if (process.stdin.isTTY && pal.rows > 0) { stream.write('\x1b[J'); pal.rows = 0; pal.blockHeight = 0; pal.cursorRow = 1; }
       // Enter runs the highlighted palette item (readline emits 'line' before our keypress listener).
-      if (pal.active && pal.items.length && !busy) {
+      if (!multi && pal.active && pal.items.length && !busy) {
         const item = pal.items[pal.sel] || pal.items[0];
         if (item) line = String(item.value);
       }
       hidePal();
       pal.suppressedLine = null; pal.line = ''; pal.snapshotLine = ''; pal.snapshotCursor = 0;
+      pal.savedLine = null; pal.savedCursor = 0;
       if (busy) {
         // OPENCODE PATTERN while a turn is live: plain text STEERS the turn and
         // /queue <text> waits for after it; /steer <text> says it explicitly.
@@ -684,8 +782,19 @@ export async function interactive({ client, mode: startMode, ctx }) {
       try { await handle(line); } catch (error) { write(stream, paint(mode, 'bad', '  ✗ ' + String(error && error.message ? error.message : error))); }
       busy = false;
       if (running) { setPrompt(); rl.prompt(); }
+    };
+    const lineBuffer = createLineBuffer({
+      submit: (lines) => {
+        processLines(lines).catch((error) => {
+          write(stream, paint(mode, 'bad', '  ✗ ' + String(error && error.message ? error.message : error)));
+        });
+      },
     });
+    rl.on('line', (line) => { lineBuffer.push(line); });
     rl.on('SIGINT', () => {
+      // Ctrl+C with the menu open: clear the composer block before the farewell
+      // so the farewell never paints over the menu rows.
+      if (process.stdin.isTTY && (pal.rows > 0 || pal.active)) clearComposer();
       if (busy) {
         write(stream, '');
         write(stream, paint(mode, 'warn', '  the daemon keeps working on the turn even if you leave; its reply will be in /history.'));

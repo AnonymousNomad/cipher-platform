@@ -827,6 +827,20 @@ async function refreshTurn() {
   applyTurn(answer.ok ? answer.body : null);
 }
 
+// Read the just-closed turn's reasoning-volume receipt without touching the
+// turn state. The POST /api/chat body carries no ceiling; /api/turn does, and
+// the latest receipt line updates as soon as the turn closes instead of
+// waiting for the next 5 s poll. Absent receipt -> NOT MEASURED, never a zero.
+async function refreshTurnReceipt() {
+  const answer = await readJson('/api/turn');
+  const body = answer.ok && answer.body && typeof answer.body === 'object' ? answer.body : null;
+  if (!body || body.live === true) return false;
+  if (!Object.prototype.hasOwnProperty.call(body, 'ceiling')) return false;
+  if (!lastTurnVol) return false;
+  lastTurnVol.textContent = '  ·  ' + volumeLine(body.ceiling);
+  return true;
+}
+
 function openLane() {
   if (typeof EventSource !== 'function') return;
   try {
@@ -962,6 +976,8 @@ async function send() {
       // The reasoning record is read from /api/chat/history first, with the
       // POST body and the event lane as fallbacks (see settleTurnReasoning).
       await settleTurnReasoning(body, message);
+      // The turn's own ceiling receipt is now on /api/turn; show it at once.
+      await refreshTurnReceipt();
     } else {
       removeLiveBlock();
       if (log) appendNote(log, 'The turn was refused: ' + (body && body.error ? body.error : 'HTTP ' + res.status) + '.');
