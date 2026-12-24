@@ -220,7 +220,8 @@ export function beginTurn() {
 
 /**
  * The turn closed. Anything queued is delivered now - after the turn, never
- * during it - and the delivery is recorded.
+ * during it - and the delivery is recorded. Any steer the model never read is
+ * recorded as STEER_NOT_SEEN and cleared; the next turn sees none of it.
  */
 export function endTurn({ outcome = 'ok', token = null } = {}) {
   // A turn that does not hold the token does not close the session. A stale
@@ -231,7 +232,7 @@ export function endTurn({ outcome = 'ok', token = null } = {}) {
   const result = closeTurn(session, { outcome });
   session.owner = null;
   persist();
-  return { ...result, delivered: result.delivered || [] };
+  return { ...result, delivered: result.delivered || [], steers_not_seen: result.not_seen || [] };
 }
 
 /**
@@ -252,7 +253,10 @@ export function takePendingSteers(token = null) {
   return steers.map((s) => ({ id: s.id, text: s.text }));
 }
 
-/** Steers that arrived but were never read by a model. */
+/**
+ * Steers awaiting the running turn's next read. Leftovers are reported as
+ * STEER_NOT_SEEN and cleared when the turn ends, so this is empty between turns.
+ */
 export function pendingSteers() {
   return session.steers.map((s) => ({ id: s.id, text: s.text }));
 }

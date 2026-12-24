@@ -70,8 +70,15 @@ export function closeTurn(session, { outcome = 'ok' } = {}) {
   for (const message of delivered) {
     session.items.push({ id: message.id, kind: 'user', text: message.text, delivered_after_turn: true });
   }
-  session.receipts.push({ kind: 'TURN_CLOSED', outcome, queued_delivered: delivered.length });
-  return { ok: true, outcome, delivered };
+  // A STEER THE TURN NEVER READ IS NOT A STEER. Leftover steers are recorded
+  // as NOT_SEEN and cleared, so they cannot leak into the next turn.
+  const notSeen = session.steers.slice();
+  session.steers = [];
+  for (const steer of notSeen) {
+    session.receipts.push({ kind: 'STEER_NOT_SEEN', id: steer.id, text: steer.text, outcome });
+  }
+  session.receipts.push({ kind: 'TURN_CLOSED', outcome, queued_delivered: delivered.length, steers_not_seen: notSeen.length });
+  return { ok: true, outcome, delivered, not_seen: notSeen };
 }
 
 /**

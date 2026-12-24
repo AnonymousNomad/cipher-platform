@@ -82,8 +82,16 @@ test('a steer that the turn never read is reported as NOT SEEN, not as delivered
   affordances.beginTurn();
   affordances.deliverForTurn({ text: 'too late to be read', mode: DELIVERY.STEER });
   // The turn ends without another model call.
-  affordances.endTurn({ outcome: 'ok' });
-  assert.equal(affordances.pendingSteers().length, 1);
+  const closed = affordances.endTurn({ outcome: 'ok' });
+  // It is DROPPED from the pending set and recorded NOT_SEEN: an unread steer
+  // must never leak into the next turn.
+  assert.equal(affordances.pendingSteers().length, 0);
+  assert.equal(closed.steers_not_seen.length, 1);
+  assert.ok(affordances.affordanceState().receipts.some((r) => r.kind === 'STEER_NOT_SEEN'));
+  // The next turn sees none of it.
+  const next = affordances.beginTurn().token;
+  assert.equal(affordances.takePendingSteers(next).length, 0);
+  affordances.endTurn({ outcome: 'ok', token: next });
 });
 
 test('a side chat does not touch the main transcript', () => {
