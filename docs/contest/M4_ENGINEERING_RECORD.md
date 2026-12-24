@@ -170,5 +170,5 @@ At the record commit `5b152ef` the full suite was 1,690/1,690. Two later commits
 | `m4-review-attempt2-20261222.json` | 3,869 | `c33021a3608128273a6fbb1fce09ca43dd94cc3428c3655c0d054429f4c78b23` |
 | `m4-review-attempt3-20261222.json` | 3,870 | `baab78a9d91d00db0642371b539b2514c196288843a0a6230ad055cbc3fd0bfa` |
 
-No credential value appears in any file. `key_sha256` in a receipt is a SHA-256 of the identity
+No credential value appears in any file. `identity_sha256` in a receipt is a SHA-256 of the identity
 record (provider, model, endpoint, date) — see `src/harness/model-identity.mjs` — not of a key.

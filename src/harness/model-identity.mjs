@@ -42,5 +42,5 @@ export function buildModelIdentity({ kind, parts = {}, at = null } = {}) {
     return { ok: false, error: 'MODEL_IDENTITY_INCOMPLETE', detail: { missing, at: at ?? null } };
   }
   const identity = { schema: MODEL_IDENTITY_SCHEMA, kind, ...clean, date: when.toISOString().slice(0, 10) };
-  return { ok: true, identity: { ...identity, key_sha256: modelIdentityKey(identity) } };
+  return { ok: true, identity: { ...identity, identity_sha256: modelIdentityKey(identity) } };
 }

@@ -16,7 +16,7 @@ test('a cloud identity is provider + model + endpoint + date', () => {
   assert.equal(r.ok, true);
   assert.equal(r.identity.kind, 'cloud');
   assert.equal(r.identity.date, '2026-12-08');
-  assert.match(r.identity.key_sha256, /^[a-f0-9]{64}$/);
+  assert.match(r.identity.identity_sha256, /^[a-f0-9]{64}$/);
 });
 
 test('the same tuple on the same day is one identity; a new endpoint or day is not', () => {
@@ -24,9 +24,9 @@ test('the same tuple on the same day is one identity; a new endpoint or day is n
   const b = cloudModelIdentity({ provider: 'nvidia', model: 'm', endpoint: 'https://integrate.api.nvidia.com/v1', at: '2026-12-08T23:00:00Z' });
   const c = cloudModelIdentity({ provider: 'nvidia', model: 'm', endpoint: 'http://127.0.0.1:17865/v1', at: '2026-12-08T01:00:00Z' });
   const d = cloudModelIdentity({ provider: 'nvidia', model: 'm', endpoint: 'https://integrate.api.nvidia.com/v1', at: '2026-12-09T01:00:00Z' });
-  assert.equal(a.identity.key_sha256, b.identity.key_sha256);
-  assert.notEqual(a.identity.key_sha256, c.identity.key_sha256);
-  assert.notEqual(a.identity.key_sha256, d.identity.key_sha256);
+  assert.equal(a.identity.identity_sha256, b.identity.identity_sha256);
+  assert.notEqual(a.identity.identity_sha256, c.identity.identity_sha256);
+  assert.notEqual(a.identity.identity_sha256, d.identity.identity_sha256);
 });
 
 test('a missing part refuses the identity and names it', () => {
