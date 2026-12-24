@@ -39,6 +39,7 @@ import * as delegation from './delegation/broker.mjs';
 import { isLocalHelper } from './delegation/local-helper.mjs';
 import * as dshAdapter from './delegation/dsh-adapter.mjs';
 import { projectState as projectDshState } from './delegation/dsh-session.mjs';
+import { writeSettings, delegationState, REVIEW_MODES, DEFAULT_SCOPE } from './harness/delegation-settings.mjs';
 import { matchCloudRoute, cloudRouteHandlers, cloudService } from './cloud/routes.mjs';
 import { matchLocalRoute, localRouteHandlers, localService } from './harness/local-routes.mjs';
 import { matchAssets3DRoute, assets3dRouteHandlers } from './assets3d/routes.mjs';
@@ -369,6 +370,49 @@ async function api(req, res, url, dependencies = {}) {
   if (p === '/api/delegation/continuity' && req.method === 'GET') {
     return sendJson(res, 200, delegation.readOnlySnapshot());
   }
+  // DELEGATION MODE SETTINGS - the Advisor shape. A setting is a durable choice,
+  // not a launch flag. Nothing here reads, stores or returns a credential: a
+  // slot is named, a key never is.
+  if (p === '/api/delegation/settings' && req.method === 'GET') {
+    return sendJson(res, 200, delegationState());
+  }
+  if (p === '/api/delegation/settings' && req.method === 'POST') {
+    const body = await opBody(req);
+    const allowed = new Set(['enabled', 'review_mode', 'timeout_ms', 'default_slot', 'default_model', 'scope', 'advisor', 'effort', 'context']);
+    if (Object.keys(body).some((key) => !allowed.has(key))) throw new HttpError(400, 'INVALID_DELEGATION_SETTINGS_REQUEST');
+    const patch = {};
+    const global = {};
+    if ('enabled' in body) {
+      const raw = body.enabled;
+      const text = String(raw).toLowerCase();
+      const known = raw === true || raw === false || ['on', 'off', 'true', 'false', '1', '0'].includes(text);
+      if (!known) throw new HttpError(400, 'INVALID_DELEGATION_ENABLED');
+      global.enabled = raw === true || ['on', 'true', '1'].includes(text);
+    }
+    if ('default_slot' in body) global.default_slot = body.default_slot === null ? null : String(body.default_slot);
+    if ('default_model' in body) global.default_model = body.default_model === null ? null : String(body.default_model);
+    if (Object.keys(global).length) patch.global = global;
+    if ('review_mode' in body) {
+      if (!REVIEW_MODES.includes(String(body.review_mode))) throw new HttpError(400, 'INVALID_DELEGATION_REVIEW_MODE');
+      patch.review_mode = String(body.review_mode);
+    }
+    if ('timeout_ms' in body) {
+      const ms = Number(body.timeout_ms);
+      if (!Number.isFinite(ms) || ms <= 0) throw new HttpError(400, 'INVALID_DELEGATION_TIMEOUT');
+      patch.timeout_ms = ms;
+    }
+    if ('advisor' in body || 'effort' in body || 'context' in body) {
+      const scope = String(body.scope || DEFAULT_SCOPE);
+      const conversation = {};
+      if ('advisor' in body) conversation.advisor = body.advisor;
+      if ('effort' in body) conversation.effort = body.effort;
+      if ('context' in body) conversation.context = body.context;
+      patch.conversations = { [scope]: conversation };
+    }
+    writeSettings(patch);
+    return sendJson(res, 200, delegationState());
+  }
+
   if (p.startsWith('/api/delegation/') && req.method === 'GET') {
     const id = decodeURIComponent(p.slice('/api/delegation/'.length));
     return sendJson(res, 200, await delegation.status(id));

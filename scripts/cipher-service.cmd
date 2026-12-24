@@ -92,11 +92,10 @@ rem ACTOR IDENTITY != MODEL IDENTITY: the Resident brain is LFM3 through Covert 
 rem or Qwen (certified Covert engine); 'cipher' is always the actor.
 set CIPHER_PRODUCTION=1
 
-rem DELEGATION MODE (owner confirmed 2026-12-18): D1 ASK on, cloud_ask granted;
-rem delegation is aimed at the NVIDIA slot (free trial, qwen/qwen4-35b-a3b)
-rem instead of the paid minimax platform key.
-set CIPHER_DELEGATION_MODE=ASK
-set CIPHER_DELEGATION_SLOT=nvidia
+rem DELEGATION MODE is a DURABLE SETTING (CipherHome/state/delegation.json): off
+rem by default, changed with /advisor or POST /api/delegation/settings. This
+rem launcher deliberately sets NO CIPHER_DELEGATION_* variable - an environment
+rem value here would override the operator's own choice on every boot.
 
 rem CLOUD TRANSPORT DEADLINE (owner, 2026-12-22): the 60 s default killed a live
 rem NVIDIA qwen/qwen4-35b-a3b thinking mission at exactly 60 s (PROVIDER_TIMEOUT,

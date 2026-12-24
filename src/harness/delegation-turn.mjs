@@ -19,16 +19,12 @@ import { allChatTurns } from '../session.mjs';
 import { providerName, providerSupervisorState } from '../engine/provider.mjs';
 import { sanitizeTraceValue } from '../execution-trace.mjs';
 import { createCloudDelegationReviewer, selectCloudReviewTarget } from './cloud-delegation-reviewer.mjs';
+import { resolveDelegation } from './delegation-settings.mjs';
 
 export const DELEGATION_TURN_SCHEMA = 'cipher-delegation-turn/1';
 
-function modeFor(ctx) {
-  const raw = ctx.delegationMode ?? process.env.CIPHER_DELEGATION_MODE ?? 'OFF';
-  const mode = String(raw).trim().toUpperCase();
-  if (mode === 'D0' || mode === 'OFF' || mode === '0') return 'OFF';
-  if (mode === 'D1' || mode === 'ASK' || mode === '1') return 'ASK';
-  return mode;
-}
+// THE MODE IS RESOLVED BY delegation-settings.mjs: an explicit ctx value, then
+// an explicit environment variable, then the durable setting, then OFF.
 
 function mainModelFor(ctx) {
   return ctx.mainModel || providerSupervisorState()?.model || providerName();
@@ -148,7 +144,8 @@ export function defaultDelegationReviewer(ctx) {
 /** Run one resident turn with D0/D1 review policy around it. */
 export async function runWithDelegation({ raw = '', ctx = {}, run } = {}) {
   if (typeof run !== 'function') throw new Error('DELEGATION_RESIDENT_RUN_REQUIRED');
-  const mode = modeFor(ctx);
+  const resolved = resolveDelegation({ ctx });
+  const mode = resolved.mode;
   if (mode === 'OFF') return run(ctx);
   // A PLAIN CONVERSATION TURN IS NOT A DELEGATION CHECKPOINT. The router marks
   // each turn with `delegationRelevant` (a named capability, a tool need or a
@@ -167,7 +164,14 @@ export async function runWithDelegation({ raw = '', ctx = {}, run } = {}) {
 
   const reviews = [];
   const seen = new Set();
-  const { reviewer, reviewerKind } = defaultDelegationReviewer(ctx);
+  // The advisor the durable setting names (or the ctx/env override) is the one
+  // that answers. Nothing is auto-selected when none is named.
+  const { reviewer, reviewerKind } = defaultDelegationReviewer({
+    ...ctx,
+    delegationSlot: ctx.delegationSlot ?? resolved.slot,
+    delegationModel: ctx.delegationModel ?? resolved.model,
+  });
+  const regular = resolved.review_mode === 'regular';
   const review = async (trigger, out = null, details = null) => {
     if (trigger !== ADVISOR_TRIGGERS.BEFORE_CHANGING_APPROACH && seen.has(trigger)) return;
     seen.add(trigger);
@@ -176,13 +180,16 @@ export async function runWithDelegation({ raw = '', ctx = {}, run } = {}) {
       conversation: conversationFor(raw, ctx, out, details),
       mainModel: mainBefore,
       reviewer,
-      effort: ctx.delegationEffort ?? null,
-      context: ctx.delegationContext ?? null,
+      effort: resolved.effort,
+      context: resolved.context,
+      timeoutMs: resolved.timeout_ms,
     });
     reviews.push(result);
   };
 
-  await review(ADVISOR_TRIGGERS.BEFORE_ACTING);
+  // REGULAR: the harness consults at the checkpoints. WHEN_ASKED: only the main
+  // model's own request (onDelegationTrigger) reaches the advisor.
+  if (regular) await review(ADVISOR_TRIGGERS.BEFORE_ACTING);
   let out;
   try {
     out = await run({
@@ -190,11 +197,13 @@ export async function runWithDelegation({ raw = '', ctx = {}, run } = {}) {
       onDelegationTrigger: async (trigger, details) => review(trigger, null, details),
     });
   } catch (error) {
-    await review(ADVISOR_TRIGGERS.STUCK, null, { error: String(error?.message ?? error) });
+    if (regular) await review(ADVISOR_TRIGGERS.STUCK, null, { error: String(error?.message ?? error) });
     throw error;
   }
-  if (out?.failure || out?.data?.failure) await review(ADVISOR_TRIGGERS.STUCK, out);
-  if (!out?.failure && !out?.data?.failure) await review(ADVISOR_TRIGGERS.WORK_BELIEVED_DONE, out);
+  if (regular) {
+    if (out?.failure || out?.data?.failure) await review(ADVISOR_TRIGGERS.STUCK, out);
+    else await review(ADVISOR_TRIGGERS.WORK_BELIEVED_DONE, out);
+  }
   return {
     ...out,
     delegation: {
@@ -203,6 +212,10 @@ export async function runWithDelegation({ raw = '', ctx = {}, run } = {}) {
       main_model: mainBefore,
       main_model_unchanged: mainModelFor(ctx) === mainBefore,
       reviewer: reviewerKind,
+      review_mode: resolved.review_mode,
+      timeout_ms: resolved.timeout_ms,
+      scope: resolved.scope,
+      settings_source: resolved.source,
       reviews,
     },
   };

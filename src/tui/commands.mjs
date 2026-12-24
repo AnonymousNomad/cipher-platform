@@ -36,6 +36,7 @@ export const COMMANDS = [
   { name: 'asset3d', group: 'model', args: '[generate <image> [--bake]]', summary: 'local 3D asset generator (TripoSR): readiness or generate a mesh from an image' },
   { name: 'thinking', group: 'model', args: '[on|off]', summary: 'read or set the thinking preference' },
   { name: 'mode', group: 'model', args: '[talk|plan|build]', summary: 'composer mode: talk (no tools) · plan (read-only) · build (tools + approvals)' },
+  { name: 'advisor', group: 'model', args: '[on|off|status|regular|when-asked|timeout <seconds>]', summary: 'Delegation Mode: the advisor switch, review mode and consultation timeout' },
   { name: 'approvals', group: 'work', args: '', summary: 'pending approvals and questions' },
   { name: 'approve', group: 'work', args: '<id> [text]', summary: 'approve a pending record (and run it)' },
   { name: 'deny', group: 'work', args: '<id> [reason]', summary: 'deny a pending record' },
@@ -100,6 +101,14 @@ export function argumentOptions(cmd, ctx = {}) {
     { arg: 'talk', value: '/mode talk', label: 'talk', summary: 'prose only: no tools, no reviewer' },
     { arg: 'plan', value: '/mode plan', label: 'plan', summary: 'read-only inspection; answers with a plan' },
     { arg: 'build', value: '/mode build', label: 'build', summary: 'tools + approval ledger (default)' },
+  ];
+  if (name === 'advisor') return [
+    { arg: 'status', value: '/advisor status', label: 'status', summary: 'the switch, review mode, timeout and default advisor' },
+    { arg: 'on', value: '/advisor on', label: 'on', summary: 'turn the global switch on (the whole conversation goes to the advisor)' },
+    { arg: 'off', value: '/advisor off', label: 'off', summary: 'turn the global switch off' },
+    { arg: 'regular', value: '/advisor regular', label: 'regular', summary: 'the advisor reviews at the four checkpoints' },
+    { arg: 'when-asked', value: '/advisor when-asked', label: 'when-asked', summary: 'the advisor reviews only when the main model asks' },
+    { arg: 'timeout', value: '/advisor timeout ', label: 'timeout <seconds>', summary: 'a consultation slower than this is skipped and the turn continues' },
   ];
   if (name === 'model') {
     const tiers = Array.isArray(ctx.tiers) ? ctx.tiers : [];
@@ -269,6 +278,43 @@ const handlers = {
       ['turns', (e.turns && (e.turns.live ? 'live' + (e.turns.phase ? ' · ' + e.turns.phase : '') : 'idle')) || '—'],
     ];
     return { lines: [...box(mode, { title: 'ENGINE', lines: kvLines(mode, pairs), width, frame: 'blue', accent: 'purple' })] };
+  },
+
+  async advisor({ args, client, mode, width }) {
+    const raw = String(args || '').trim().toLowerCase();
+    if (!raw || raw === 'status') {
+      const r = await client.get('/api/delegation/settings', { timeoutMs: 30000 });
+      if (!r.ok) return { lines: [errLine(mode, 'delegation settings could not be read: ' + refusalText(r))] };
+      const d = r.data || {};
+      const pairs = [
+        ['switch', d.enabled ? 'ON' : 'OFF'],
+        ['source', d.source || '—'],
+        ['review mode', d.review_mode || '—'],
+        ['timeout', d.timeout_ms ? Math.round(d.timeout_ms / 1000) + ' s — a slower consultation is skipped' : '—'],
+        ['default advisor', (d.default_slot || 'none named') + (d.default_model ? ' · ' + d.default_model : '')],
+        ['effort', d.effort || 'NOT_SET'],
+        ['context', d.context || 'NOT_SET'],
+      ];
+      const lines = [...box(mode, { title: 'DELEGATION MODE', lines: kvLines(mode, pairs), width, frame: 'blue', accent: 'pink' })];
+      if (d.enabled) lines.push('', noteLine(mode, d.notice || ''));
+      return { lines };
+    }
+    let body = null;
+    if (raw === 'on' || raw === 'off') body = { enabled: raw === 'on' };
+    else if (raw === 'regular' || raw === 'when-asked') body = { review_mode: raw === 'when-asked' ? 'when_asked' : 'regular' };
+    else if (raw.startsWith('timeout')) {
+      const seconds = Number(raw.slice('timeout'.length).trim());
+      if (!Number.isFinite(seconds) || seconds <= 0) return { lines: [errLine(mode, 'usage: /advisor timeout <seconds>')] };
+      body = { timeout_ms: Math.round(seconds * 1000) };
+    } else {
+      return { lines: [errLine(mode, 'usage: /advisor [on|off|status|regular|when-asked|timeout <seconds>]')] };
+    }
+    const r = await client.post('/api/delegation/settings', body, { timeoutMs: 30000 });
+    if (!r.ok) return { lines: [errLine(mode, 'the setting was refused: ' + refusalText(r))] };
+    const d = r.data || {};
+    const lines = [okLine(mode, 'delegation mode: ' + (d.enabled ? 'ON' : 'OFF') + ' · ' + (d.review_mode || '—') + ' · timeout ' + Math.round((d.timeout_ms || 0) / 1000) + ' s')];
+    if (d.enabled) lines.push(noteLine(mode, d.notice || ''));
+    return { lines };
   },
 
   async models({ client, mode, width }) {

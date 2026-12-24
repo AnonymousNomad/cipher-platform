@@ -46,6 +46,7 @@ export async function consultAdvisor({
   reviewer = null,
   effort = null,
   context = null,
+  timeoutMs = null,
   now = () => new Date().toISOString(),
 } = {}) {
   if (!VALID.has(trigger)) {
@@ -77,10 +78,61 @@ export async function consultAdvisor({
 
   let answer = null;
   let error = null;
+  let timedOut = false;
   try {
-    answer = await reviewer(request);
+    const call = Promise.resolve().then(() => reviewer(request));
+    if (Number.isFinite(timeoutMs) && timeoutMs > 0) {
+      let timer = null;
+      const guard = new Promise((resolve) => {
+        timer = setTimeout(() => resolve({ __advisor_timeout: true }), timeoutMs);
+        if (timer && typeof timer.unref === 'function') timer.unref();
+      });
+      const raced = await Promise.race([call, guard]);
+      if (timer) clearTimeout(timer);
+      if (raced && raced.__advisor_timeout === true) timedOut = true;
+      else answer = raced;
+      // A consultation that answers late never becomes a second verdict, and
+      // its failure never becomes an unhandled rejection.
+      call.then(() => {}, () => {});
+    } else {
+      answer = await call;
+    }
   } catch (err) {
     error = String(err && err.message ? err.message : err);
+  }
+
+  // A CONSULTATION THAT DID NOT ANSWER IN TIME IS SKIPPED, NEVER PASSED. The
+  // main model continues on its own judgement and the record says what happened.
+  if (timedOut) {
+    return {
+      schema: ADVISOR_SCHEMA,
+      ok: false,
+      reason: 'ADVISOR_TIMEOUT_SKIPPED',
+      error: null,
+      trigger,
+      verdict: null,
+      main_model: mainModel,
+      reviewer: { effort, context, effort_state: effortValue === 'NOT_SET' ? 'NOT_SET' : 'SET', context_state: contextValue === 'NOT_SET' ? 'NOT_SET' : 'SET', fixture: false, model: null },
+      fixture: false,
+      model: null,
+      kind: 'ADVISOR_SKIPPED_TIMEOUT',
+      conversation_items: conversation.length,
+      delegation: null,
+      receipt: {
+        kind: 'ADVISOR_SKIPPED_TIMEOUT',
+        at: now(),
+        trigger,
+        main_model: mainModel,
+        reviewer_effort: effortValue,
+        reviewer_context: contextValue,
+        reviewer_model: null,
+        fixture: false,
+        verdict: null,
+        conversation_items: conversation.length,
+        timeout_ms: timeoutMs,
+        delegation: null,
+      },
+    };
   }
 
   if (error || !answer || typeof answer.verdict !== 'string' || !answer.verdict) {
