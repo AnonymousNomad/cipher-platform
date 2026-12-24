@@ -153,6 +153,29 @@
       <p class="ec-model"><span class="dot" id="ec-dot"></span><span id="ec-model">engine not answered</span></p>
       <p class="ec-detail" id="ec-detail">engine not answered</p>
     </section>
+    <section class="card edge-cyan" id="modelscope-panel">
+      <h2><span>GET A MODEL</span><code>/api/modelscope/search</code></h2>
+      <p class="note" id="ms-note">Search ModelScope for GGUF models. Tags are a hint only; the GGUF header is authoritative. Installs land on E: or L:, verify publisher SHA-256, and register UNCERTIFIED — they cannot serve.</p>
+      <form class="composer" id="ms-search-form">
+        <input class="input" id="ms-query" type="search" autocomplete="off" aria-label="ModelScope search query" placeholder="Search ModelScope GGUF models">
+        <button type="submit" class="btn" id="ms-search-btn">SEARCH</button>
+      </form>
+      <p class="note" id="ms-status">not read</p>
+      <ul class="list" id="ms-results"><li class="empty">no search run yet</li></ul>
+      <div id="ms-detail" hidden>
+        <dl class="kv">
+          <dt>MODEL</dt><dd id="ms-model-id">—</dd>
+          <dt>LICENCE</dt><dd id="ms-model-license">—</dd>
+          <dt>LISTING</dt><dd id="ms-listing">—</dd>
+        </dl>
+        <ul class="list" id="ms-quants"><li class="empty">quants not read</li></ul>
+        <div class="actions"><span class="btn-group">
+          <select class="modal-select" id="ms-drive" aria-label="install drive"><option value="E">E:</option><option value="L">L:</option></select>
+          <button type="button" class="btn" id="ms-install" disabled>INSTALL SELECTED</button>
+        </span></div>
+        <p class="note" id="ms-install-note"></p>
+      </div>
+    </section>
     <section class="card edge-cyan">
       <h2><span>LIVE METRICS</span><code>/api/workshop/telemetry</code></h2>
       <dl class="kv">
@@ -201,5 +224,6 @@
 <script type="module" src="/desktop/work.js"></script>
 <script type="module" src="/desktop/app.js"></script>
 <script type="module" src="/desktop/live-control.js"></script>
+<script type="module" src="/desktop/modelscope-panel.js"></script>
 </body>
 </html>

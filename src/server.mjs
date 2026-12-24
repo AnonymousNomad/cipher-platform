@@ -42,6 +42,7 @@ import { projectState as projectDshState } from './delegation/dsh-session.mjs';
 import { matchCloudRoute, cloudRouteHandlers, cloudService } from './cloud/routes.mjs';
 import { matchLocalRoute, localRouteHandlers, localService } from './harness/local-routes.mjs';
 import { matchAssets3DRoute, assets3dRouteHandlers } from './assets3d/routes.mjs';
+import { matchModelScopeRoute, modelscopeRouteHandlers, modelscopeReplyFor } from './modelscope/routes.mjs';
 import { routeReplyFor } from './route-refusals.mjs';
 import { subagents } from './subagents-runtime.mjs';
 import { projectExecution, createApprovalExecutionGuard, SEAM_APPROVAL_SURFACE } from './harness/pending-approval.mjs';
@@ -1059,6 +1060,20 @@ async function api(req, res, url, dependencies = {}) {
       ? await handler({ req, q })
       : await handler({ req, q, body: await opBody(req) });
     const reply = routeReplyFor(payload);
+    return sendJson(res, reply.status, reply.body);
+  }
+
+  // MODELSCOPE - anonymous public browser and installer. Operator routes on the
+  // same session and CSRF rules as the rest of the surface; the installer
+  // registers UNCERTIFIED models on E: or L: and never serves anything.
+  const modelscopeRoute = matchModelScopeRoute(p, req.method);
+  if (modelscopeRoute) {
+    const handler = modelscopeRouteHandlers[modelscopeRoute.id];
+    if (!handler) throw new HttpError(404, 'MODELSCOPE_ROUTE_UNBOUND');
+    const payload = req.method === 'GET'
+      ? await handler({ req, q })
+      : await handler({ req, q, body: await opBody(req) });
+    const reply = modelscopeReplyFor(payload);
     return sendJson(res, reply.status, reply.body);
   }
 

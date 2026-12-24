@@ -13,6 +13,7 @@ import { readSelection, writeSelection, clearSelection, parseModelTarget, cloudL
 import { box, kvLines, table, wrap, clipVisible, DEFAULT_WIDTH } from './render.mjs';
 import { reasoningFromTurn, shortModel, thinkingText } from '../ui/desktop/reasoning.js';
 import { receiptLines } from '../ui/desktop/live-receipt.js';
+import { formatBytes } from '../modelscope/compatibility.mjs';
 
 export const COMMAND_GROUPS = Object.freeze({
   core: 'CORE', model: 'MODELS & CLOUD', work: 'WORK & APPROVAL', data: 'MEMORY & EVIDENCE', terminal: 'TERMINAL',
@@ -31,6 +32,7 @@ export const COMMANDS = [
   { name: 'models', group: 'model', args: '', summary: 'roster tiers, on-disk models and the active one' },
   { name: 'model', group: 'model', args: '<tier-id> | cloud:<provider>:<model>', summary: 'swap the live local tier, or select a cloud model for plain messages' },
   { name: 'cloud', group: 'model', args: '', summary: 'cloud provider slots, ceilings and catalogues' },
+  { name: 'modelscope', group: 'model', args: '[<query> | show <owner>/<repo> | install <owner>/<repo> <quant> <E|L>]', summary: 'ModelScope GGUF browser and installer (installs UNCERTIFIED; cannot serve)' },
   { name: 'asset3d', group: 'model', args: '[generate <image> [--bake]]', summary: 'local 3D asset generator (TripoSR): readiness or generate a mesh from an image' },
   { name: 'thinking', group: 'model', args: '[on|off]', summary: 'read or set the thinking preference' },
   { name: 'mode', group: 'model', args: '[talk|plan|build]', summary: 'composer mode: talk (no tools) · plan (read-only) · build (tools + approvals)' },
@@ -372,6 +374,67 @@ const handlers = {
     ];
     for (const d of disc) lines.push(noteLine(mode, (d.provider || '?') + ': ' + (d.count ?? (d.models || []).length) + ' models · ' + (d.state || '—') + (d.at ? ' · ' + String(d.at).slice(0, 16).replace('T', ' ') : '')));
     if (c.honesty) lines.push(noteLine(mode, 'latest: ' + (c.honesty.provider || '—') + ' · ' + (c.honesty.model_result || '—') + ' · cost ' + (c.honesty.cost_state || '—')));
+    return { lines };
+  },
+
+  async modelscope({ args, client, mode, width }) {
+    const raw = String(args || '').trim();
+    const parts = raw.split(/\s+/).filter(Boolean);
+    const sub = (parts[0] || '').toLowerCase();
+    if (sub === 'show') {
+      const ref = parts[1] || '';
+      const [owner, ...rest] = ref.split('/');
+      const repo = rest.join('/');
+      if (!owner || !repo) return { lines: [errLine(mode, 'usage: /modelscope show <owner>/<repo>')] };
+      const r = await client.get('/api/modelscope/model?owner=' + encodeURIComponent(owner) + '&repo=' + encodeURIComponent(repo), { timeoutMs: 60000 });
+      if (!r.ok) return { lines: [errLine(mode, 'ModelScope model could not be read: ' + refusalText(r))] };
+      const d = r.data || {};
+      if (d.ok === false) return { lines: [errLine(mode, 'ModelScope refused: ' + String(d.error || 'unknown') + (d.detail ? ' — ' + d.detail : ''))] };
+      const m = d.model || {};
+      const lines = [];
+      lines.push(paint(mode, 'pink', strong(mode, '  ' + (m.id || ref))) + paint(mode, 'mute', '  ·  ' + (m.license || 'licence not stated') + '  ·  ' + String(m.downloads ?? 0) + ' downloads  ·  arch hint ' + (m.model_type || 'none')));
+      if (m.description) for (const l of wrap(String(m.description), Math.max(40, (width || 84) - 8))) lines.push(paint(mode, 'ink', '  ' + l));
+      if (d.listing && d.listing.truncated) lines.push(errLine(mode, 'listing truncated at 3000 entries — no quant can be built from a partial tree'));
+      for (const q of (d.quants || [])) {
+        lines.push('');
+        lines.push(paint(mode, 'blue', String(q.key)) + paint(mode, 'mute', '  ' + formatBytes(q.total_bytes) + '  ' + String(q.kind || '') + (q.shards ? ' (' + q.shards + ' shards)' : '')));
+        lines.push(paint(mode, q.verdict === 'FITS' ? 'ok' : 'bad', '  ' + String(q.verdict_line || q.verdict || '')));
+        lines.push(noteLine(mode, 'install: /modelscope install ' + (m.id || ref) + ' ' + q.key + ' E'));
+      }
+      if (!(d.quants || []).length && !(d.listing && d.listing.truncated)) lines.push(noteLine(mode, 'no GGUF quants listed'));
+      return { lines };
+    }
+    if (sub === 'install') {
+      const ref = parts[1] || '';
+      const quant = parts[2] || '';
+      const drive = parts[3] || '';
+      const [owner, ...rest] = ref.split('/');
+      const repo = rest.join('/');
+      if (!owner || !repo || !quant || !drive) return { lines: [errLine(mode, 'usage: /modelscope install <owner>/<repo> <quant> <E|L>')] };
+      const r = await client.post('/api/modelscope/install', { owner, repo, quant, drive }, { timeoutMs: 3600000 });
+      if (!r.ok) return { lines: [errLine(mode, 'install refused: ' + refusalText(r))] };
+      const d = r.data || {};
+      if (d.ok === false) return { lines: [errLine(mode, 'install refused: ' + String(d.error || 'unknown') + (d.verdict_line ? ' — ' + d.verdict_line : (d.detail ? ' — ' + d.detail : '')))] };
+      const inst = d.installed || {};
+      return { lines: [
+        okLine(mode, 'installed ' + (inst.id || (ref + ' ' + quant)) + ' to ' + (inst.directory || '—')),
+        noteLine(mode, 'registered UNCERTIFIED — cannot serve until the certification battery passes (servable: ' + String(inst.servable === true) + ')'),
+      ] };
+    }
+    const query = raw;
+    const r = await client.get('/api/modelscope/search?q=' + encodeURIComponent(query), { timeoutMs: 60000 });
+    if (!r.ok) return { lines: [errLine(mode, 'ModelScope search failed: ' + refusalText(r))] };
+    const d = r.data || {};
+    if (d.ok === false) return { lines: [errLine(mode, 'ModelScope search refused: ' + String(d.error || 'unknown') + (d.detail ? ' — ' + d.detail : ''))] };
+    const models = Array.isArray(d.models) ? d.models : [];
+    if (!models.length) return { lines: [noteLine(mode, 'no ModelScope GGUF models matched ' + (query ? JSON.stringify(query) : '(empty query)'))] };
+    const lines = [];
+    for (const m of models.slice(0, 12)) {
+      const mark = m.recommended ? '★ ' : '  ';
+      lines.push(paint(mode, m.recommended ? 'pink' : 'blue', mark + String(m.id || '?')) + paint(mode, m.verdict === 'FITS' ? 'ok' : 'bad', '  ' + String(m.verdict || '—')) + paint(mode, 'mute', '  ·  ' + String(m.downloads ?? 0) + ' downloads'));
+      lines.push(paint(mode, 'mute', '     ' + String(m.verdict_line || '') + (m.recommendation_reason ? '  ·  ' + m.recommendation_reason : '')));
+    }
+    lines.push('', noteLine(mode, '/modelscope show <owner>/<repo> to inspect quants  ·  /modelscope install <owner>/<repo> <quant> <E|L>'));
     return { lines };
   },
 
