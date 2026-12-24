@@ -178,13 +178,16 @@ test('/modelscope is a registered TUI command with search, show and install subc
   assert.match(bad.lines.join('\n'), /usage/i);
 });
 
-test('the desktop panel module exists with pure helpers and index.html mounts its markup and script', async () => {
+test('the desktop panel module exists with pure helpers and settings.html mounts its markup and script', async () => {
   const panel = await import('../src/ui/desktop/modelscope-panel.js');
   assert.equal(typeof panel.createModelScopePanel, 'function');
   assert.equal(typeof panel.verdictClass, 'function');
   assert.equal(panel.verdictClass('FITS'), 'ok');
   assert.equal(panel.verdictClass('GATED'), 'bad');
-  const html = fs.readFileSync(path.join(ROOT, 'src', 'ui', 'desktop', 'index.html'), 'utf8');
+  // RETARGETED 2026-12-24 (operator: "we're trying to cram too much stuff into
+  // one user interface"): ModelScope left the main face for Settings, so the
+  // panel markup and its script are mounted by settings.html.
+  const html = fs.readFileSync(path.join(ROOT, 'src', 'ui', 'desktop', 'settings.html'), 'utf8');
   assert.match(html, /id="modelscope-panel"/);
   assert.match(html, /src="\/desktop\/modelscope-panel\.js"/);
   assert.match(html, /id="ms-query"/);

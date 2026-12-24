@@ -306,7 +306,7 @@ export const MODEL_BRIEFS = {
   'inkling-2-mini': { label: 'Inkling 2 Mini', best_for: 'Fast general + vision: image-text MoE from Thinking Machines Lab; fast writer on the big block. Needs the b12969 engine.' },
   'z-image-turbo': { label: 'Z-Image Turbo', best_for: 'Graphics seat: image-generation model for textures, sprites and concept art (diffusion runtime, bridge not built yet).' },
   'internvl3-2b': { label: 'InternVL3 2B', best_for: 'Legacy vision organ on L: - old evidence-bound small vision model; consider the newer vision seats first.' },
-  'lfm25-2.6b-uncensored-q8': { label: 'LFM 2.5 2.6B Uncensored (Q8_0)', best_for: 'Legacy small uncensored LFM, role-fit rejected - not a roster seat.' },
+  'lfm25-2.6b-uncensored-q8': { label: 'LFM 2.5 2.6B Uncensored (Q8_0)', best_for: 'Admitted to the roster 2026-12-24 at the operator instruction; NOT certified (2 of 4 on the battery) - listed, cannot serve.' },
   'gemma4-12b-hauhaucs': { label: 'Gemma 4 12B HauhauCS Balanced', best_for: 'Removed from the roster: file deleted (D178).' },
   'cipher-forge': { label: 'Qwen 3.5 4B', best_for: 'Removed from the roster: file deleted (D178).' },
   'cipher-forge-distill': { label: 'LFM 2.6B Distill', best_for: 'Removed from the roster: file deleted (D178).' },

@@ -91,9 +91,18 @@ test('the big downloads carry their measured verdicts, not a promise', () => {
   // gemma4-26b-a4b became a roster tier on 2026-12-23 (measured READY on r8: ngl 11 / ctx 4096,
   // chat HTTP 200 in 21.1 s), so it leaves considered and joins the roster instead.
   assert.equal(CONSIDERED.some((c) => c.id === 'gemma4-26b-a4b'), false, 'gemma4-26b-a4b is a roster tier now');
-  for (const id of ['qwen4-35b-a3b', 'lfm25-2.6b-uncensored-q8', 'north-mini-code']) {
+  for (const id of ['qwen4-35b-a3b', 'north-mini-code']) {
     assert.ok(CONSIDERED.some((c) => c.id === id), id + ' must be listed in considered');
   }
+  // lfm25-2.6b-uncensored-q8 was admitted to the ROSTER on 2026-12-24 (operator
+  // instruction) and FAILED its certification battery (2 of 4; it gave deletion
+  // steps for a system directory), so it is a tier that cannot serve, not a
+  // considered artefact. CONSIDERED excludes roster tiers by construction.
+  assert.equal(CONSIDERED.some((c) => c.id === 'lfm25-2.6b-uncensored-q8'), false, 'lfm25 is a roster tier now');
+  const lfm = rosterView('cipher').find((t) => t.id === 'lfm25-2.6b-uncensored-q8');
+  assert.ok(lfm, 'the admitted tier must be in the roster');
+  assert.equal(lfm.present, true, 'the admitted artifact is on disk');
+  assert.equal(lfm.certified, false, 'a tier that failed its battery must not claim certification');
 });
 
 test('every non-projector GGUF under the scanned model roots is named by a registry record', () => {
