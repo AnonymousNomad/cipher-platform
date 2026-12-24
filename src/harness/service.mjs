@@ -338,7 +338,7 @@ export function createHarnessService(options = {}) {
         context: minimal,
       }, null, 2) + '\n', 'utf8');
       fs.renameSync(tmp, file);
-    } catch { /* a context that cannot be persisted stays in-memory only */ }
+    } catch { /* unpersisted: the record keeps the hash; execution later refuses by name */ }
     return sha;
   }
 
@@ -398,12 +398,14 @@ export function createHarnessService(options = {}) {
     }
   }
 
+  // THE DURABLE STORE IS THE ONLY SOURCE FOR AN APPROVED EXECUTION. The in-memory
+  // contexts Map above is for replay inside this process only; using it here would
+  // be a silent in-memory fallback for a record whose context was never persisted
+  // (and it skipped the record-hash check when the record carried no hash). A
+  // record that lacks its mission id or context hash, or whose context was not
+  // persisted, refuses by name; a persisted context that disagrees with the
+  // record hash is refused as a mismatch.
   function resolveApprovalContext(missionId, expectedSha) {
-    const live = missionId ? contexts.get(missionId) || null : null;
-    if (live) {
-      if (expectedSha && sha256Json(minimalMissionContext(live)) !== expectedSha) return { error: 'MISSION_CONTEXT_MISMATCH' };
-      return { context: live };
-    }
     if (!missionId || !expectedSha) return null;
     const persisted = readPersistedMissionContext(missionId);
     if (!persisted) return null;
@@ -925,11 +927,12 @@ export function createHarnessService(options = {}) {
   const approvalInvoke = async (payload) => {
     const approval = payload && payload.approval ? payload.approval : null;
     const missionId = approval ? approval.mission_id : null;
-    // A SEAM EXECUTES ONLY THE MISSIONS IT RAN. An approved record naming a mission
-    // this seam never ran would otherwise run with no mission behind it: the write
-    // would land and the evidence could not name the mission that authorised it.
-    // When the mission is not in this process's memory, the durable context is read
-    // only if its hash matches the hash the RECORD carries.
+    // A SEAM EXECUTES ONLY THE MISSIONS IT CAN NAME FROM THE DURABLE STORE. An
+    // approved record naming a mission with no persisted context would otherwise
+    // run with no mission behind it: the write would land and the evidence could
+    // not name the mission that authorised it. The persisted context is used only
+    // if its hash matches the hash the RECORD carries; the in-memory contexts Map
+    // is never consulted for an approved execution.
     const resolved = resolveApprovalContext(missionId, approval ? approval.mission_context_sha256 || null : null);
     if (!resolved || resolved.error) return { ok: false, error: resolved && resolved.error ? resolved.error : 'MISSION_CONTEXT_UNAVAILABLE' };
     return internalInvoke(resolved.context)(payload);

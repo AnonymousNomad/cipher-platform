@@ -323,7 +323,9 @@ test('L15 - an approved write into a project another worker owns is refused by t
   const pending = await import(pathToFileURL(path.join(SRC, 'pending.mjs')).href);
   const bridgeMod = await import(pathToFileURL(path.join(HARNESS, 'pending-approval.mjs')).href);
   const ownComputer = withProject(OTHER, () => mod.createProductionOwnComputer());
-  const service = createHarnessService({ ownComputer, pending });
+  // Approval execution resolves its context only from the durable store, as the
+  // production seams do (local-routes binds CIPHER_HOME/state/missions).
+  const service = createHarnessService({ ownComputer, pending, missionJournalDir: path.join(HOME, 'state', 'missions') });
   const target = path.join(OTHER, 'target.txt');
   const { executed } = await askThenApprove(service, pending, {
     objective: 'propose a write into a project another worker owns',

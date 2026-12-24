@@ -131,7 +131,13 @@ function makeTarget() {
 }
 
 function makeService({ dir, bus, ledger }) {
-  const options = { ownComputer: { bus, root: dir, roots: [dir], checkpointRoot: path.join(dir, 'checkpoints') } };
+  // The approval execution context now resolves ONLY from the durable store
+  // (production seams bind this directory); an in-memory context is never a
+  // silent fallback, so this harness binds a scratch mission directory too.
+  const options = {
+    ownComputer: { bus, root: dir, roots: [dir], checkpointRoot: path.join(dir, 'checkpoints') },
+    missionJournalDir: path.join(process.env.CIPHER_HOME, 'state', 'missions'),
+  };
   if (ledger) options.pending = ledger;
   return createHarnessService(options);
 }
