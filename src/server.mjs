@@ -42,6 +42,7 @@ import { projectState as projectDshState } from './delegation/dsh-session.mjs';
 import { matchCloudRoute, cloudRouteHandlers, cloudService } from './cloud/routes.mjs';
 import { matchLocalRoute, localRouteHandlers, localService } from './harness/local-routes.mjs';
 import { matchAssets3DRoute, assets3dRouteHandlers } from './assets3d/routes.mjs';
+import { routeReplyFor } from './route-refusals.mjs';
 import { subagents } from './subagents-runtime.mjs';
 import { projectExecution, createApprovalExecutionGuard, SEAM_APPROVAL_SURFACE } from './harness/pending-approval.mjs';
 import { createIdempotencyLedger } from './harness/idempotency.mjs';
@@ -1028,7 +1029,8 @@ async function api(req, res, url, dependencies = {}) {
     const payload = req.method === 'GET'
       ? await handler({ req, q })
       : await handler({ req, q, body: await opBody(req) });
-    return sendJson(res, 200, payload);
+    const reply = routeReplyFor(payload);
+    return sendJson(res, reply.status, reply.body);
   }
 
   // CIPHER / LOCAL - the local tier's own entry point, on the same seam and
@@ -1042,7 +1044,8 @@ async function api(req, res, url, dependencies = {}) {
     const payload = req.method === 'GET'
       ? await handler({ req, q })
       : await handler({ req, q, body: await opBody(req) });
-    return sendJson(res, 200, payload);
+    const reply = routeReplyFor(payload);
+    return sendJson(res, reply.status, reply.body);
   }
 
   // ASSET 3D - the local image-to-3D bridge, on its own table: it is a
@@ -1055,7 +1058,8 @@ async function api(req, res, url, dependencies = {}) {
     const payload = req.method === 'GET'
       ? await handler({ req, q })
       : await handler({ req, q, body: await opBody(req) });
-    return sendJson(res, 200, payload);
+    const reply = routeReplyFor(payload);
+    return sendJson(res, reply.status, reply.body);
   }
 
   // SUBAGENTS - background task agents (R1). Operator-authenticated routes over

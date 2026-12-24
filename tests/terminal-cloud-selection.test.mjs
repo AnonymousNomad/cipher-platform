@@ -119,9 +119,13 @@ test('cloudMissionToTurn maps a real cloud answer to a reply with the provider/m
 });
 
 test('cloudMissionToTurn reports a refused / NOT_A_MODEL_RESULT mission as a failure, never an empty success', () => {
-  const res = { ok: true, status: 200, data: { ok: false, run: { text: '', model_result: 'NOT_A_MODEL_RESULT', run_id: 'harness-run-y' }, honesty: { provider_refusal: { error: 'PROVIDER_TRANSPORT_FAILED', detail: 'read ECONNRESET' }, usage: { total: 0 } }, mission: { state: 'FAILED', error: 'PROVIDER_TRANSPORT_FAILED' } } };
+  // 2026-12-23 (WS-1 item 3): the cloud route wrapper now answers the mapped
+  // refusal status (503 for PROVIDER_TRANSPORT_FAILED) instead of 200 with
+  // ok:false. The terminal client carries the refusal body and reports failure.
+  const res = { ok: false, status: 503, error: 'PROVIDER_TRANSPORT_FAILED', data: { ok: false, run: { text: '', model_result: 'NOT_A_MODEL_RESULT', run_id: 'harness-run-y' }, honesty: { provider_refusal: { error: 'PROVIDER_TRANSPORT_FAILED', detail: 'read ECONNRESET' }, usage: { total: 0 } }, mission: { state: 'FAILED', error: 'PROVIDER_TRANSPORT_FAILED' } } };
   const turn = cloudMissionToTurn(res, { provider: 'nvidia', model: 'qwen/qwen4-35b-a3b' });
-  assert.equal(turn.ok, true, 'the HTTP call itself succeeded; the body carries the refusal');
+  assert.equal(turn.ok, false, 'a refusal status is carried through, not read as success');
+  assert.equal(turn.status, 503);
   assert.equal(turn.data.state, 'concerned');
   assert.match(turn.data.reply, /NO MODEL ANSWER/);
   assert.match(turn.data.reply, /PROVIDER_TRANSPORT_FAILED/);
