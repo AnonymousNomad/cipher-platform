@@ -20,3 +20,7 @@ artifacts/role-coding-v2-*/home/
 # Build stamp written at release/install time (scripts/write-build-json.mjs).
 # Never tracked: the tracked-tree hash it records must not include itself.
 BUILD.json
+
+# Portable artifact build output (scripts/portable/build-portable.mjs) and its state
+artifacts/portable/
+portable.state.json
