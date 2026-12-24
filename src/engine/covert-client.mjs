@@ -250,6 +250,7 @@ async function chatStreamingRequest(body, tk, ctrl, onDelta, onReasoningSummary,
   let assembled = '';
   let reasoningSummary = '';
   let final = null;
+  let streamFinishReason = null;
   const abortErrorWithReasoning = () => {
     const err = new Error('request was cancelled');
     err.name = 'AbortError';
@@ -293,6 +294,8 @@ async function chatStreamingRequest(body, tk, ctrl, onDelta, onReasoningSummary,
             status: res.status,
           };
         }
+        const chunkFinish = j?.choices?.[0]?.finish_reason;
+        if (typeof chunkFinish === 'string' && chunkFinish.length > 0) streamFinishReason = chunkFinish;
         const delta = j?.choices?.[0]?.delta?.content;
         if (typeof delta === 'string' && delta.length > 0) {
           assembled += delta;
@@ -345,11 +348,16 @@ async function chatStreamingRequest(body, tk, ctrl, onDelta, onReasoningSummary,
       ? { reasoning_content: finalReasoning, reasoning_summary: finalReasoning }
       : {}),
   };
+  // A STREAM THAT ENDED WITHOUT ITS FINAL AUTHORITATIVE CHUNK WAS CUT SHORT.
+  // It is not a completed answer with a `stop` finish reason.
+  const streamTruncated = final === null;
+  const finishReason = final?.choices?.[0]?.finish_reason ?? streamFinishReason ?? (streamTruncated ? null : 'stop');
   const json = {
     ...(final || {}),
-    choices: [{ index: 0, message, finish_reason: final?.choices?.[0]?.finish_reason ?? 'stop' }],
+    choices: [{ index: 0, message, finish_reason: finishReason }],
     content: reply,
     parity,
+    stream_truncated: streamTruncated,
     ...(thinkingRequested || finalReasoning ? { reasoning_summary: finalReasoning } : {}),
     ...(typeof final?.thinking_complete === 'boolean' ? { thinking_complete: final.thinking_complete } : {}),
   };
@@ -591,6 +599,11 @@ export async function chatB5({
       parity: j?.parity ?? null,
       reasoning_parity: j?.reasoning_parity ?? null,
       thinking_complete: typeof j?.thinking_complete === 'boolean' ? j.thinking_complete : null,
+      // THE OUTPUT LIMIT WAS HIT: a `length` finish reason or a stream that
+      // ended before its final answer chunk is a fragment, not an answer.
+      finish_reason: j?.choices?.[0]?.finish_reason ?? null,
+      stream_truncated: j?.stream_truncated === true,
+      truncated: (j?.choices?.[0]?.finish_reason ?? null) === 'length' || j?.stream_truncated === true,
     };
   } catch (err) {
     if (err?.name === 'AbortError') {

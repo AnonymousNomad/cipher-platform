@@ -87,3 +87,59 @@ export function outputAllowance({ ceilingTokens, thinkingTokens = 0 } = {}) {
     reason: remaining === 0 ? 'THINKING_CONSUMED_THE_CEILING' : null,
   };
 }
+
+/**
+ * THE SAFE FLOOR FOR ONE CALL. The B5 wire contract's own default completion
+ * budget is 256 tokens; below that a reply is a fragment, not an answer. A
+ * window policy whose reserve or remaining room falls under the floor must not
+ * cut a legitimate reply short, so the limit is raised to the floor while the
+ * room left in the engine's window still holds it.
+ */
+export const OUTPUT_FLOOR_TOKENS = 256;
+
+/**
+ * The per-call output ceiling, computed BEFORE generation.
+ *
+ * The turn's prompt estimate and the window policy decide how much output the
+ * window can hold: the smallest of the caller's own output ceiling
+ * (outputCeilingTokens), the window's output reserve and the room left inside
+ * the engine window after the prompt and a small safety margin.
+ * outputAllowance then charges any thinking already spent against that ceiling
+ * (none before the call) and gives the answer what remains. The limit passed
+ * to the engine is the floor or the allowance, whichever is larger, never
+ * above the caller's ceiling and never above the remaining room.
+ */
+export function callOutputLimit({
+  outputCeilingTokens,
+  promptTokens = 0,
+  windowPolicy,
+  thinkingTokens = 0,
+  reserveMarginTokens = 64,
+  floorTokens = OUTPUT_FLOOR_TOKENS,
+} = {}) {
+  const requested = Math.floor(Number(outputCeilingTokens));
+  if (!Number.isFinite(requested) || requested <= 0) throw new Error('CEILING_REQUIRED');
+  const prompt = Math.max(0, Math.floor(Number(promptTokens) || 0));
+  const maximum = Math.floor(Number(windowPolicy?.maximumTokens));
+  if (!Number.isFinite(maximum) || maximum <= 0) throw new Error('WINDOW_MAXIMUM_REQUIRED');
+  const reserve = Math.floor(Number(windowPolicy?.outputReserveTokens));
+  if (!Number.isFinite(reserve) || reserve <= 0) throw new Error('OUTPUT_RESERVE_REQUIRED');
+  const margin = Math.max(0, Math.floor(Number(reserveMarginTokens) || 0));
+  const floor = Math.max(1, Math.floor(Number(floorTokens) || 0));
+  const remainingRoom = Math.max(0, maximum - prompt - margin);
+  const ceiling = Math.max(0, Math.min(requested, reserve, remainingRoom));
+  const allowance = outputAllowance({ ceilingTokens: Math.max(1, ceiling), thinkingTokens });
+  const target = Math.max(floor, allowance.allowance_tokens);
+  const limitTokens = Math.max(0, Math.min(requested, remainingRoom, target));
+  return {
+    schema: TURN_BUDGET_SCHEMA,
+    output_ceiling_tokens: requested,
+    ceiling_tokens: ceiling,
+    remaining_room_tokens: remainingRoom,
+    output_reserve_tokens: reserve,
+    floor_tokens: floor,
+    output_allowance: allowance,
+    allowance_tokens: allowance.allowance_tokens,
+    limit_tokens: limitTokens,
+  };
+}

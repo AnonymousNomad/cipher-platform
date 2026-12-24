@@ -19,7 +19,7 @@ import {
   parseJsonWithWindowsPaths,
 } from './resident-intent.mjs';
 import { buildTaskPlan, projectionSectionsFor, classifyToolNeed } from './task-context.mjs';
-import { accountTurn, shouldCompact } from './harness/turn-budget.mjs';
+import { accountTurn, callOutputLimit, shouldCompact } from './harness/turn-budget.mjs';
 import { calibrationFactor, estimatePrompt, readPromptCalibration, writePromptCalibration } from './harness/prompt-estimate.mjs';
 import { shouldCheckpoint } from './harness/compaction.mjs';
 import { effectiveWindowPolicy } from './harness/window-policy.mjs';
@@ -1612,6 +1612,7 @@ const FAILURE_KINDS = [
   'MISSION_NOT_VERIFIED',
   'MISSION_RECEIPT_MISSING',
   'CLAIM_NOT_BACKED_BY_EVIDENCE',
+  'OUTPUT_LIMIT_REACHED',
 ];
 
 export function failureReply(kind, headline, { cause = [], observed = [], next = [] } = {}) {
@@ -1639,6 +1640,16 @@ export function isEngineBusy(result) {
   if (reason === 'ENGINE_BUSY' || reason === 'HTTP_503' || reason === 'HTTP_429') return true;
   const status = Number(result?.status);
   return status === 503 || status === 429;
+}
+
+// WAS THIS REPLY CUT BY THE OUTPUT LIMIT? The engine says so with a `length`
+// finish reason; the client also marks a stream that ended before its final
+// authoritative chunk. Either way the text is a fragment, not an answer.
+export function outputLimitReached(result) {
+  if (!result || typeof result !== 'object') return false;
+  if (result.truncated === true || result.stream_truncated === true) return true;
+  const finishReason = result.finish_reason ?? result.raw?.choices?.[0]?.finish_reason ?? null;
+  return finishReason === 'length';
 }
 
 // ---- the turn --------------------------------------------------------------
@@ -2377,7 +2388,6 @@ async function residentTurnInner(message, opts = {}) {
       });
     }
     const estimatedPrompt = promptEstimate || (prevPrompt ? prevPrompt + prevCompletion + 400 : 0);
-    const available = ctxLimit - estimatedPrompt - 64;
     // THE OUTPUT CEILING IS THE POLICY'S RESERVE. A quarter of the window is
     // for the answer, and what is left of the engine's window bounds it too.
     // THINKING SHARES THE CEILING WITH THE ANSWER. MEASURED 2026-12-18: at a
@@ -2389,7 +2399,17 @@ async function residentTurnInner(message, opts = {}) {
     const outputCeiling = requestThinking
       ? Math.max(maxTokens, windowPolicy.outputReserveTokens)
       : maxTokens;
-    const callMaxTokens = Math.max(64, Math.min(outputCeiling, available, windowPolicy.outputReserveTokens));
+    // THE PER-CALL CEILING IS COMPUTED BEFORE GENERATION, with outputAllowance,
+    // from the turn's prompt estimate and the window policy: the window's
+    // output reserve, the caller's ceiling and the room left in the engine
+    // window bound it, a safe floor keeps a small window from cutting a
+    // legitimate reply short, and the remaining room is never exceeded.
+    const outputLimit = callOutputLimit({
+      outputCeilingTokens: outputCeiling,
+      promptTokens: estimatedPrompt,
+      windowPolicy,
+    });
+    const callMaxTokens = outputLimit.limit_tokens;
     // R3s: ask the Engine to stream, and publish what arrives.
     //
     // The Engine answers a streamed request with the same bytes as a
@@ -2486,6 +2506,10 @@ async function residentTurnInner(message, opts = {}) {
         ceilingTokens: callMaxTokens,
       });
       receipt.thinking_tokens_source = 'estimated from the thinking text; the engine reports no thinking token count';
+      // THE CEILING COMPUTED BEFORE GENERATION, kept on the receipt: the
+      // outputAllowance result, the safe floor and the limit the engine got.
+      receipt.output_allowance = outputLimit;
+      receipt.output_limit_tokens = callMaxTokens;
       // THE WINDOW POLICY IS STATED ON THE TURN. The operator can see the
       // default the platform runs at, the point at which context starts to
       // rot, and what the platform actually did about it.
@@ -2623,6 +2647,46 @@ async function residentTurnInner(message, opts = {}) {
             : `I could not complete that: the certified model did not answer (${reason}).`,
           failure,
         ),
+        engine: lastEngine,
+        failure,
+      });
+    }
+    if (outputLimitReached(r)) {
+      // A REPLY CUT BY THE LIMIT IS NOT AN ANSWER. Report the ceiling and what
+      // was produced; never publish the fragment as a complete reply.
+      const produced = String(r.reply ?? '');
+      const producedTokens = Number.isFinite(Number(r?.usage?.completion_tokens))
+        ? Number(r.usage.completion_tokens)
+        : null;
+      const finishReason = r?.finish_reason ?? r?.raw?.choices?.[0]?.finish_reason ?? null;
+      const cause = r?.stream_truncated === true && finishReason !== 'length'
+        ? [`the engine stream ended before its final answer chunk (output limit ${callMaxTokens} token(s))`]
+        : [`the engine stopped the reply at its output limit (ceiling ${callMaxTokens} token(s))`];
+      const failure = {
+        kind: 'OUTPUT_LIMIT_REACHED',
+        cause,
+        observed: [
+          `finish_reason: ${finishReason ?? 'stream_truncated'}`,
+          `${produced.length} char(s) produced`,
+          `${producedTokens === null ? 'unknown' : producedTokens} completion token(s) reported`,
+          `ceiling: ${callMaxTokens} token(s)`,
+        ],
+        next: ['retry with a higher output budget or ask for a shorter answer; the partial text was not presented as a complete answer'],
+        ceiling_tokens: callMaxTokens,
+        finish_reason: finishReason,
+        produced_chars: produced.length,
+        produced_tokens: producedTokens,
+        produced_excerpt: produced.slice(0, 280),
+      };
+      trace('model.output_limit_reached', {
+        step,
+        ceiling_tokens: callMaxTokens,
+        finish_reason: finishReason,
+        produced_chars: produced.length,
+      });
+      return finish({
+        state: 'concerned',
+        reply: failureReply('OUTPUT_LIMIT_REACHED', `The reply was cut off at the ${callMaxTokens}-token output ceiling before it finished, so it is not presented as an answer.`, failure),
         engine: lastEngine,
         failure,
       });
