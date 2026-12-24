@@ -188,7 +188,7 @@
   {
     "id": "computer-use",
     "name": "Computer Use",
-    "description": "Drive the real desktop (windows, mouse, keyboard, screen); while active the four screen edges pulse neon hot pink and a banner reads 'Cipher is using your computer'.",
+    "description": "Advertises the platform's computer-use capabilities; it does not drive the desktop itself - computer_* actions are platform capabilities run by the workstation registry under the authority ledger, and while one is active the four screen edges pulse neon hot pink with the banner 'Cipher is using your computer'.",
     "capabilities": [
       "ui.view",
       "command.register"

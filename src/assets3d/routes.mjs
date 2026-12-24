@@ -47,9 +47,13 @@ export const ASSET_MODELS = [
 // MEASURED VRAM FLOOR FOR mc_resolution ABOVE 128. The GTX 1060 6 GB (reported
 // 6144 MB) measured CUDA OOM at mc_resolution 256; 128 is the measured
 // placement (~5 GB). No larger card was measured, so >128 requires at least
-// 8 GB reported and is refused by name below that.
+// 8 GB REPORTED and is refused by name below that. When the probe cannot
+// report usable VRAM the card cannot be verified, so >128 is refused too
+// (MC_RESOLUTION_VRAM_UNREPORTED) instead of being silently clamped and run
+// into an out-of-memory failure.
 export const MC_RESOLUTION_ABOVE_128_MIN_VRAM_MB = 8192;
 export const MC_RESOLUTION_VRAM_REFUSAL = 'MC_RESOLUTION_VRAM_INSUFFICIENT';
+export const MC_RESOLUTION_VRAM_UNREPORTED = 'MC_RESOLUTION_VRAM_UNREPORTED';
 
 export const ASSETS3D_ROUTES = [
   { id: 'assets3d-state', path: '/api/assets3d/state', method: 'GET', auth: 'OPERATOR', description: 'The local 3D asset generator: models, runtime readiness (GPU, venv, weights) and recent receipts.' },
@@ -113,8 +117,11 @@ export function weightsPresent(cfg) {
 }
 
 // THE STATE PROBE IS CACHED PER PROCESS, keyed by the configured python and
-// repo; each call otherwise spawns Python and pays a torch import. Pass
-// refresh:true (or ?refresh=1 on the GET route) for a fresh measurement.
+// repo; each call otherwise spawns Python and pays a torch import. The cache
+// is invalidated ONLY by resetAssets3dProbeCache(); refresh:true (or
+// ?refresh=1 on the GET route); or a change to CIPHER_ASSET3D_PYTHON /
+// CIPHER_ASSET3D_REPO, which changes the cache key. Weights presence is NOT
+// cached: it is a cheap stat on config.yaml, read fresh on every call.
 let _probeCache = null;
 export function resetAssets3dProbeCache() {
   _probeCache = null;
@@ -175,23 +182,42 @@ export async function generateAsset3D(body = {}, { run = (cmd, args, opts) => sp
   if (!weightsPresent(cfg)) return { ok: false, error: 'WEIGHTS_MISSING', detail: cfg.weights };
   if (!exists(cfg.python)) return { ok: false, error: 'PYTHON_MISSING', detail: cfg.python };
 
-  const mcResolution = Math.max(64, Math.min(256, Number(request.mc_resolution) || model.default_mc_resolution));
+  const rawMc = Number(request.mc_resolution);
+  const requestedMc = Number.isFinite(rawMc) && rawMc > 0 ? rawMc : model.default_mc_resolution;
+  const mcResolution = Math.max(64, Math.min(256, requestedMc));
   const chunkSize = Math.max(1024, Math.min(16384, Number(request.chunk_size) || model.default_chunk_size));
-  // 256 OOMS ON THE 6 GB CARD. Refuse above the measured 128 placement when the
-  // measured (reported) VRAM is below the need for a larger marching-cubes grid.
+  // 256 OOMS ON THE 6 GB CARD. Above the measured 128 placement the reported
+  // VRAM must clear the measured need; a card that cannot be verified is
+  // refused by name rather than silently clamped into an OOM failure. The
+  // caller's request is preserved in the refusal detail.
   if (mcResolution > 128) {
     let py = null;
     try { py = await probeCached(cfg, { probe }); } catch { py = null; }
     const vramMb = py && py.ok === true && py.cuda === true ? Number(py.vram_mb) : NaN;
-    if (Number.isFinite(vramMb) && vramMb > 0 && vramMb < MC_RESOLUTION_ABOVE_128_MIN_VRAM_MB) {
+    const measured = 'mc_resolution 256 raised CUDA OOM on the 6144 MB GTX 1060; mc_resolution 128 is the measured placement';
+    if (!Number.isFinite(vramMb) || vramMb <= 0) {
+      return {
+        ok: false,
+        error: MC_RESOLUTION_VRAM_UNREPORTED,
+        detail: {
+          requested_mc_resolution: requestedMc,
+          effective_mc_resolution: mcResolution,
+          reported_vram_mb: null,
+          required_vram_mb: MC_RESOLUTION_ABOVE_128_MIN_VRAM_MB,
+          measured,
+        },
+      };
+    }
+    if (vramMb < MC_RESOLUTION_ABOVE_128_MIN_VRAM_MB) {
       return {
         ok: false,
         error: MC_RESOLUTION_VRAM_REFUSAL,
         detail: {
-          requested_mc_resolution: mcResolution,
+          requested_mc_resolution: requestedMc,
+          effective_mc_resolution: mcResolution,
           reported_vram_mb: vramMb,
           required_vram_mb: MC_RESOLUTION_ABOVE_128_MIN_VRAM_MB,
-          measured: 'mc_resolution 256 raised CUDA OOM on the 6144 MB GTX 1060; mc_resolution 128 is the measured placement',
+          measured,
         },
       };
     }

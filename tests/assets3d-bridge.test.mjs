@@ -165,13 +165,23 @@ test('generate clamps the placement into the measured safe window', async (t) =>
   const img = path.join(root, 'pic.png');
   fs.writeFileSync(img, 'fakepng');
   let seen = null;
-  const fakeRun = async (cmd, args) => { seen = args; return { ok: false, error: 'RUN_FAILED', code: 1, tail: 'boom' }; };
-  const r = await generateAsset3D({ image: img, mc_resolution: 9999, chunk_size: 1 }, { run: fakeRun });
+  let calls = 0;
+  const fakeRun = async (cmd, args) => { calls += 1; seen = args; return { ok: false, error: 'RUN_FAILED', code: 1, tail: 'boom' }; };
+  const r = await generateAsset3D({ image: img, mc_resolution: 1, chunk_size: 1 }, { run: fakeRun });
   assert.equal(r.ok, false);
   assert.equal(r.error, 'RUN_FAILED');
-  assert.equal(seen[seen.indexOf('--mc-resolution') + 1], '256', 'mc-resolution is clamped to the 256 ceiling');
+  assert.equal(seen[seen.indexOf('--mc-resolution') + 1], '64', 'mc-resolution is clamped to the 64 floor');
   assert.equal(seen[seen.indexOf('--chunk-size') + 1], '1024', 'chunk size is clamped to the 1024 floor');
   assert.equal(r.receipt.error, 'RUN_FAILED');
+  assert.equal(calls, 1);
+  // WS-5 item 7: above 128 is no longer silently clamped to 256 and run. With
+  // no usable VRAM reported the placement is refused by name before the run.
+  const unverifiable = async () => ({ ok: false, error: 'PROBE_TIMEOUT' });
+  const high = await generateAsset3D({ image: img, mc_resolution: 9999 }, { run: fakeRun, probe: unverifiable });
+  assert.equal(high.ok, false);
+  assert.equal(high.error, 'MC_RESOLUTION_VRAM_UNREPORTED');
+  assert.equal(high.detail.requested_mc_resolution, 9999);
+  assert.equal(calls, 1, 'the refused placement never spawns the torch run');
 });
 
 test('spawnRun reports a non-zero exit as RUN_FAILED and never leaves the child running', async (t) => {

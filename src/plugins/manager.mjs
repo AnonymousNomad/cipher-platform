@@ -15,16 +15,21 @@
 //      FROM THAT DECLARATION, so a plugin can never get more than it asked
 //      for - and asking for more than Cipher grants is refused.
 //   2. The sandbox is Node's PERMISSION MODEL: the child process starts
-//      with --permission and is given --allow-fs-read / --allow-fs-write /
-//      --allow-child-process / --allow-net ONLY where the declaration and
-//      the operator's grant allow. Everything else is ERR_ACCESS_DENIED.
+//      with --permission (Node.js 22.5 or newer; the flag is checked at
+//      runtime) and is given --allow-fs-read / --allow-fs-write /
+//      --allow-child-process ONLY where the declaration and the operator's
+//      grant allow. Everything else is ERR_ACCESS_DENIED.
 //      MEASURED: a plugin attempting to write outside its granted roots is
 //      refused by the runtime, not by a check the plugin could skip.
 //   3. The plugin's entry point is resolved inside its own directory. A
 //      manifest whose entry escapes it is REJECTED, not repaired.
 //   4. Trust is a separate, explicit operator decision, persisted atomically.
-//   5. A plugin that asks for network access beyond localhost, or for a
-//      capability Cipher does not offer, is REFUSED.
+//   5. There is NO network/egress capability and NO credential capability,
+//      by design. Node's --allow-net (Node 26+) is all-or-nothing and cannot
+//      be restricted to loopback, so "network.localhost" is NOT offered: a
+//      manifest that asks for it, or for any capability Cipher does not
+//      offer, is REFUSED by name. The child is handed only PATH in its
+//      environment: no Cipher home, settings or credentials.
 //
 // The plugin's entry point is a child process. It receives one JSON object
 // on stdin and must answer with one JSON object on stdout. It has no access
@@ -40,18 +45,27 @@ import { resolveWithinRegisteredRoots } from '../containment.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 // The capabilities a plugin may declare. A capability outside this set is a
-// refusal, not a warning.
+// refusal, not a warning. There is deliberately NO network capability:
+// Node's --allow-net is not host-scoped, so "network.localhost" could not be
+// enforced honestly and is not offered.
 export const PLUGIN_CAPABILITIES = new Set([
   'workspace.read',
   'workspace.write',
   'terminal.run',
   'ui.view',
   'command.register',
-  'network.localhost',
 ]);
 
 // The plugin API version this loader understands.
 export const PLUGIN_API_VERSION = '1';
+
+// The sandbox's Node floor: --permission exists from Node.js 22.5; execute()
+// checks the running binary for the flag rather than trusting the version.
+export const PLUGIN_NODE_FLOOR = '22.5';
+
+// Stated beside the plugin list (README, /api/plugins, /plugins) so the
+// absence of network/egress and credentials is a contract, not an omission.
+export const PLUGIN_CAPABILITY_POLICY = 'Plugins have no network or egress capability and no credential capability by design. A plugin may declare only workspace.read, workspace.write, terminal.run, ui.view and command.register; trust is an explicit operator decision and the child runs under Node\'s --permission model with only the flags its declaration needs and only PATH in its environment.';
 
 const ID = /^[a-z0-9][a-z0-9._-]{1,63}$/;
 const MANIFEST_NAMES = ['cipher-plugin.json', 'aide-plugin.json'];
@@ -110,8 +124,10 @@ export class PluginManager {
     }
     if (!manifest.name || !manifest.version) throw new Error('plugin name and version are required');
     const capabilities = manifest.capabilities || [];
-    if (!Array.isArray(capabilities) || capabilities.some((c) => !PLUGIN_CAPABILITIES.has(c))) {
-      throw new Error('plugin requests an unsupported capability');
+    if (!Array.isArray(capabilities)) throw new Error('plugin capabilities must be an array');
+    const unsupported = capabilities.find((c) => !PLUGIN_CAPABILITIES.has(c));
+    if (unsupported !== undefined) {
+      throw new Error('plugin requests an unsupported capability: ' + unsupported + ' (plugins have no network, egress or credential capability)');
     }
     if (manifest.entry && (manifest.entry.includes('..') || path.isAbsolute(manifest.entry))) {
       throw new Error('plugin entry escaped its directory');
@@ -247,7 +263,7 @@ export class PluginManager {
     if (plugin.trusted !== true) throw new Error('plugin trust is required before execution');
     if (!plugin.entry) throw new Error('plugin has no entrypoint');
     if (!process.allowedNodeEnvironmentFlags?.has('--permission')) {
-      throw new Error('plugin execution requires Node.js with the Permission Model (Node 20+)');
+      throw new Error('plugin execution requires Node.js ' + PLUGIN_NODE_FLOOR + '+ with the Permission Model (--permission)');
     }
     const pluginDir = path.join(this.pluginsDir, plugin.folder);
     const entry = path.resolve(pluginDir, plugin.entry);
@@ -264,20 +280,18 @@ export class PluginManager {
         args.push(`--allow-fs-write=${target}`);
       } else if (capability === 'terminal.run') {
         args.push('--allow-child-process');
-      } else if (capability === 'network.localhost') {
-        if (!process.allowedNodeEnvironmentFlags.has('--allow-net')) {
-          throw new Error('plugin capability network.localhost requires a runtime that supports --allow-net (use Node 26+)');
-        }
-        args.push('--allow-net');
       }
       // ui.view and command.register need no runtime grant: they are about
       // what the plugin contributes to the surface, not what it may touch.
+      // There is deliberately no network branch: network.localhost is not a
+      // capability (see PLUGIN_CAPABILITY_POLICY).
     }
     args.push('--no-addons', entry);
 
     return new Promise((resolve, reject) => {
       const child = spawn(process.execPath, args, {
         cwd: pluginDir,
+        // ONLY PATH: no Cipher home, settings, API keys or other credentials.
         env: { PATH: process.env.PATH },
         stdio: ['pipe', 'pipe', 'pipe'],
         windowsHide: true,
