@@ -112,10 +112,10 @@ export async function desktopState() {
   const file = path.join(dir, 'desktop-' + Date.now() + '.png');
   return run('desktop_state', { path: file }, 30000);
 }
-export async function displayList() { return run('display_list', {}); }
-export async function windowList() { return run('window_list', {}); }
+export async function displayList() { signalOverlay(); return run('display_list', {}); }
+export async function windowList() { signalOverlay(); return run('window_list', {}); }
 export async function windowSetFrame(a = {}) { signalOverlay(); return run('window_set_frame', a); }
-export async function appList() { return run('app_list', {}); }
+export async function appList() { signalOverlay(); return run('app_list', {}); }
 export async function appLaunch(a = {}) { signalOverlay(); return run('app_launch', a); }
 export async function appActivate(a = {}) {
   // ACTIVATE_TARGET_REQUIRED with guidance: the D158 live run showed a model
@@ -144,7 +144,7 @@ export async function key(a = {}) {
   if (!n.ok) return { ok: false, op: 'key', error: n.error, detail: n.detail };
   signalOverlay(); return run('key', { ...a, keys: n.keys });
 }
-export async function verifyState(a = {}) { return run('verify_state', a); }
+export async function verifyState(a = {}) { signalOverlay(); return run('verify_state', a); }
 
 // APP STATE - the model's eyes on a window (Phase A.3, MCode's shape, our own
 // code). computer_app_state reads the window's structured UIA tree and keeps

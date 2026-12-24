@@ -93,6 +93,25 @@ test('desktop_state captures the screen to a png', async () => {
   assert.ok(fs.existsSync(r.path));
 });
 
+test('every computer-use call touches the overlay signal, including the read-only ones', async () => {
+  // The file's own contract says every computer-use call touches the signal, and
+  // the owner's rule is that the pulse shows whenever Cipher uses the computer.
+  // The four read-only calls did not signal before 2026-12-23.
+  const sig = path.join(process.env.CIPHER_HOME, 'state', 'computer-use-overlay.signal');
+  const calls = [
+    ['display_list', () => computer.displayList()],
+    ['window_list', () => computer.windowList()],
+    ['app_list', () => computer.appList()],
+    ['verify_state', () => computer.verifyState({ title: 'NEVER_A_WINDOW_TITLE_XYZ_913', timeoutMs: 200 })],
+  ];
+  for (const [name, call] of calls) {
+    const before = fs.existsSync(sig) ? fs.statSync(sig).mtimeMs : 0;
+    await call();
+    assert.ok(fs.existsSync(sig), name + ' left no overlay signal');
+    const after = fs.statSync(sig).mtimeMs;
+    assert.ok(after > before, name + ' did not touch the overlay signal');
+  }
+});
 test('signalOverlay writes the overlay signal file', () => {
   computer.signalOverlay();
   const sig = path.join(process.env.CIPHER_HOME, 'state', 'computer-use-overlay.signal');
