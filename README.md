@@ -11,11 +11,12 @@ Cipher is a persistent AI collaborator that lives on your computer. It runs loca
 inference engine, keeps durable memory and a journal, executes real work through an authority ledger,
 and writes down what it did - with receipts - instead of asking you to trust it.
 
-> **Repo status (2026-12-23):** `main` is current with the feature branch. The full suite is green
+> **Repo status (2026-12-24):** `main` is current with the feature branch, and every push goes through a pre-push gate that runs the whole suite. The full suite is green
 > on the latest run (Node 26, Windows) - the count and the run log are in the planning repository's
 > latest `evidence/full-suite-*.log`. Five roster tiers are certified (4/4); `cipher` and `cipher-omni` were measured before the r8 cutover and their r8 battery has not been re-run; `cipher-omni` is
 > text-certified on r7 (CPU); ngl 99 / ctx 8192 unmeasured. A hosted cloud mission runs through the
-> same truth-layer turn as a local reply.
+> same truth-layer turn as a local reply. A clean install from a tracked-files checkout passes its own
+> gate, and `/health` reports `BUILD.json`.
 
 ![Cipher desktop - 01 LOCAL tab](docs/screenshots/model-menu-open-1440x900.png)
 
@@ -221,6 +222,22 @@ are refused unless `CIPHER_ALLOW_CERT_OVERRIDES=1` is set by a test. The product
 settings, delegation mode and timeout; its config block at the top defines every path and port and
 honours environment overrides for the external engine/model/dossier paths.
 
+### ModelScope: find a model that fits this machine, and install it
+
+Cipher ships no weights except the resident you choose to keep. Everything else is fetched on demand
+from [ModelScope](https://modelscope.cn) - anonymously, with no account and no SDK.
+
+- `/modelscope <query>` searches GGUF repositories, `/modelscope show <owner>/<repo>` lists the files
+  with their sizes and the publisher's SHA-256, and `/modelscope install <owner>/<repo> <quant> <drive>`
+  installs one. The face has a panel for the same three things.
+- Every result carries a verdict, most decisive first: **GATED**, **NO PUBLISHER HASH**, **INCOMPLETE
+  SPLIT** (a shard whose partner is missing is not a model), **ARCHITECTURE NOT ADMITTED**, **TOO
+  LARGE** (against the measured resident ceiling) or **FITS** - and one is marked RECOMMENDED with its
+  reason.
+- Installing verifies every file against the publisher hash before it is registered, refuses C:, and
+  registers the model **UNCERTIFIED**. It cannot serve until it has passed the certification battery.
+- Nothing is downloaded without your explicit action, and nothing is ever served uncertified.
+
 ## The model is optional - and yours
 
 Cipher has no bundled model. To let Cipher think, it runs **the Covert Engine**, a separate local
@@ -353,13 +370,33 @@ A live pass over the desktop face and the terminal client against the running da
 - **Build and repo in the footer.** The face footer shows the version and build hash it is serving
   and names this repository (plain text - the face's link law allows only same-origin anchors).
 
+## Verification round - 2026-12-24
+
+- **A clean install from a checkout.** A gate copies exactly the tracked files of a commit, writes
+  `BUILD.json` into the copy, boots it on a spare port with its own temporary home, and checks
+  `/health` (which answers with the `BUILD.json` commit), the self-written operator token, the senses
+  route and LIVE reporting off - then proves both ports are closed and no process is left. 9 of 9.
+- **Both hosted slots answered live through the daemon's own routes.** `DeepSeek-Flash` on the MiniMax
+  endpoint in 3.1 s (2,075 tokens) and `qwen/qwen4-35b-a3b` on NVIDIA in 128.2 s (1,929 tokens) - the
+  Qwen4 that does not fit this laptop, working through the cloud slot.
+- **A real console found what the suite could not.** The terminal palette was driven in a real Windows
+  Terminal console and captured frame by frame: open, filter, arrow, Tab fill, Esc close with no row
+  left behind, and a resize without tearing are proven. The same proof found that **Tab in the palette
+  ended the client** - Node's legacy readline calls `completer(line, callback)` and ignores the return
+  value, so a one-argument completer never resumed stdin and the event loop drained. Fixed, with a
+  fake-TTY test that fails before it.
+- **The chat modes were proven live.** `yolo` answers 400; `talk` and `plan` answer without writing the
+  file they were asked to write; `build` answers; pending 0.
+
 ## Status (what is built, what is not yet)
 
-Shipped and verified in the live system: the daemon and face, the Cipher terminal client (`cipher`),
-composer model menu (swap, on-disk list, cloud pick), cloud adapter with four declared provider slots, three configured,
-approval ledger and authority classes, computer use end to end, subagents (explore/worker/verifier),
-context compaction (loss-aware, archive tool outputs), local voice capability rails (whisper.cpp ASR,
-Piper TTS, sherpa KWS), and an Apache-2.0 test-green tree.
+Shipped and verified: the daemon and face, the Cipher terminal client (`cipher`), the composer model
+menu (swap, on-disk list, cloud pick), the cloud adapter (four declared provider slots, three configured),
+the approval ledger and authority classes, subagents (explore / worker / verifier), Side Chat as a real
+conversation with Fork labelled a snapshot, context compaction (loss-aware archiving, host backstops,
+tool-pairing validation, a durable lock), the voice rails (whisper.cpp ASR, Piper TTS, sherpa KWS) with
+per-stage timings shown and voice pinned off the cloud, the ModelScope browser and installer, a
+clean-install gate keyed to the tracked tree, and a pre-push gate that runs the whole suite.
 
 Known gaps - planned, not hidden: a packaged installer for the desktop app; MCP server support;
 scheduled tasks / cron; image attachments and LaTeX in chat (Markdown text is rendered); semantic summarisation compaction;
@@ -367,7 +404,9 @@ session dispatch to other conversations; a skills catalogue; and CIRA, an operat
 harness designed but not built (design study in the planning repository). See `docs/` for design
 records and the audit trail.
 
-Known limitations, stated plainly: the engine's resource admission gates **system RAM**
+Known limitations, stated plainly: a daemon-driven end-to-end computer-use capture (a real turn that
+calls a computer tool, captured on an unlocked desktop) is still open; the engine's resource admission
+gates **system RAM**
 (host-resident tensors + state estimate + 512 MiB reserve). It does **not** yet gate Vulkan VRAM
 or the compute-graph scratch, so a model that passes RAM admission can still fail later on the
 card. Cloud calls through the daemon's transport use the `CIPHER_CLOUD_TRANSPORT_TIMEOUT_MS`
