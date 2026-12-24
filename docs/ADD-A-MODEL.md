@@ -73,7 +73,7 @@ them from here by `id`.
 ## 4. Check the architecture is admitted by the engine
 
 Read `general.architecture` from the GGUF header (first bytes of the file; or ask the engine to try to
-load it). The certified r7 engine admits:
+load it). The certified **r8** engine (llama.cpp b12969, live since 2026-12-22) admits:
 
 | family | examples |
 |---|---|
@@ -82,10 +82,11 @@ load it). The certified r7 engine admits:
 | `lfm2` | LFM 2.x |
 | `qwen2` | Qwen2 / Qwen2.5 |
 | `qwen35` | Qwen 3.5 |
+| `qwen4exp` | Qwen 4 (35B-A3B and friends) |
+| `deepseek2` | DeepSeek 2-family MoE |
+| `inkling2_loop` | Inkling 2 |
 
-Anything else is refused with **`MODEL_UNSUPPORTED: architecture <name>`** when you try to chat. Newer
-architectures (e.g. `qwen4exp`, `deepseek2`, `inkling2_loop`) need an engine build whose gate
-lists them. The live list is reported by the engine: `GET /api/engine` -> `system.supported_families`.
+Anything else is refused with **`MODEL_UNSUPPORTED: architecture <name>`** when you try to chat. An architecture outside that list is refused; a newer engine build is what adds one. The live list is reported by the engine: `GET /api/engine` -> `system.supported_families`.
 
 ## 5. Choose a placement (GPU + CPU offload)
 
@@ -182,8 +183,9 @@ It is marked `UNVERIFIED` in the menu until a certification record exists for it
 
 A model split into several GGUF shards (`...-00001-of-00002.gguf` ...) can be declared with an
 `additional_files` array in the registry record (see the `qwen4-35b-a3b` record for the exact
-shape). The current r7 engine takes a single `--model` path; check the engine build you run supports
-multipart GGUFs before relying on shards.
+shape). The r8 engine resolves a split GGUF by its shard naming (`<n>-of-<N>`): every shard must be
+present, and a shard whose partner is missing fails with `invalid split file name`. Never serve a
+weights half on its own - that is not the model (measured 2026-12-23 on the Swift Qwen4 file).
 
 ## 9. Troubleshooting
 
