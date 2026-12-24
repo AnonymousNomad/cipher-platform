@@ -228,7 +228,7 @@ async function decide(decision) {
   const headers = { 'content-type': 'application/json' };
   if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
   try {
-    const res = await fetch('/api/pending/decide', { method: 'POST', headers, body: JSON.stringify({ id: rec.id, decision, by: 'operator' }) });
+    const res = await fetch('/api/pending/decide', { method: 'POST', headers, body: JSON.stringify({ id: rec.id, decision }) });
     if (!res.ok) {
       text('cc-approval-note', 'The decision was refused: HTTP ' + res.status + '.');
       return;
@@ -304,7 +304,7 @@ async function answerDelegation(decision) {
   if (!state.delegatePending) return;
   const headers = { 'content-type': 'application/json' };
   if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
-  const body = { id: state.delegatePending, decision, by: 'operator' };
+  const body = { id: state.delegatePending, decision };
   if (decision === 'answered') {
     const select = $('cc-delegate-model');
     body.answer = select ? String(select.value || '') : '';

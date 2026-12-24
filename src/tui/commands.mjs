@@ -409,7 +409,7 @@ const handlers = {
     const id = parts[0];
     const extra = parts.slice(1).join(' ');
     if (!id) return { lines: [errLine(mode, 'usage: /approve <id>')] };
-    const dec = await client.post('/api/pending/decide', { id, decision: 'approved', by: 'operator' });
+    const dec = await client.post('/api/pending/decide', { id, decision: 'approved' });
     if (!dec.ok) return { lines: [errLine(mode, 'the decision was refused: ' + refusalText(dec))] };
     const rec = (dec.data && dec.data.pending) || {};
     if (rec.kind === 'approval' && rec.capability) {
@@ -423,7 +423,7 @@ const handlers = {
     }
     if (rec.kind === 'question') {
       const answer = extra || 'answered';
-      const ans = await client.post('/api/pending/decide', { id, decision: 'answered', by: 'operator', answer });
+      const ans = await client.post('/api/pending/decide', { id, decision: 'answered', answer });
       if (!ans.ok) return { lines: [errLine(mode, 'answer refused: ' + refusalText(ans))] };
       return { lines: [okLine(mode, 'answered ' + id + ': ' + answer)] };
     }
@@ -433,7 +433,7 @@ const handlers = {
   async deny({ args, client, mode }) {
     const [id, ...rest] = String(args || '').trim().split(/\s+/);
     if (!id) return { lines: [errLine(mode, 'usage: /deny <id> [reason]')] };
-    const r = await client.post('/api/pending/decide', { id, decision: 'denied', by: 'operator', reason: rest.join(' ') || null });
+    const r = await client.post('/api/pending/decide', { id, decision: 'denied', reason: rest.join(' ') || null });
     if (!r.ok) return { lines: [errLine(mode, 'the decision was refused: ' + refusalText(r))] };
     return { lines: [okLine(mode, 'denied ' + id)] };
   },

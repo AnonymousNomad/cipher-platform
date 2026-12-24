@@ -53,13 +53,13 @@ import { readSignals, stopTelemetry, topProcesses } from './workshop/telemetry.m
 import { refreshDroidState, recordDroidAction, setDroidPresence } from './droid/bridge.mjs';
 import { droidSupervisorState, startDroid, stopDroid } from './droid/supervisor.mjs';
 import { recentEvidence, record } from './evidence.mjs';
-import { HttpAccess, HttpError, requireOperator, readJsonBody } from './http-access.mjs';
+import { HttpAccess, HttpError, requireOperator, readJsonBody, requestPrincipal } from './http-access.mjs';
 import { ensureHttpToken } from './http-credential.mjs';
 import { operatingProfile, setOperatingProfile } from './operating-profile.mjs';
 import { thinkingEnabled, setThinking } from './thinking.mjs';
 import { health as thinkingEngineHealth } from './engine/covert-client.mjs';
 import { turnState } from './engine/turn-state.mjs';
-import { createAuthenticatedServer } from './http-server.mjs';
+import { createAuthenticatedServer, validateChatRequest } from './http-server.mjs';
 import { describeServingModel, noteServingDigest, lastServingDigest } from './harness/dossier.mjs';
 import { createPermissionStore } from './harness/onboarding.mjs';
 import { homePath } from './home.mjs';
@@ -131,6 +131,15 @@ async function opBody(req, extra = {}) {
 }
 
 const readBody = readJsonBody;
+
+// THE AUTHOR OF AN OPERATOR ACTION IS THE AUTHENTICATED PRINCIPAL, NEVER A
+// BODY FIELD. The subject of the principal bound to this request is what the
+// ledger records; a caller cannot name itself in the record.
+function principalSubject(req) {
+  const subject = requestPrincipal(req)?.subject;
+  if (typeof subject !== 'string' || !subject) throw new HttpError(403, 'OPERATOR_REQUIRED');
+  return subject;
+}
 
 // The remembered probe permissions. The onboarding gate refuses to probe
 // without one; this file is where the operator's decisions live.
@@ -472,7 +481,7 @@ async function api(req, res, url, dependencies = {}) {
   }
   if (p === '/api/models/swap' && req.method === 'POST') {
     const body = await opBody(req);
-    const result = await modelSwap.swapToTier(body?.tier_id || body?.id, { actor: body?.actor || 'operator' });
+    const result = await modelSwap.swapToTier(body?.tier_id || body?.id, { actor: principalSubject(req) });
     if (!result.ok) {
       return sendJson(res, 400, { ok: false, error: result.error, detail: result.detail ?? null });
     }
@@ -568,11 +577,11 @@ async function api(req, res, url, dependencies = {}) {
     });
   }
   if (p === '/api/pending/decide' && req.method === 'POST') {
-    const body = await readBody(req);
+    const body = await opBody(req);
     let rec;
     try {
       rec = pending.decidePending(body?.id, {
-        decision: body?.decision, by: body?.by || 'operator',
+        decision: body?.decision, by: principalSubject(req),
         reason: body?.reason ?? null, answer: body?.answer ?? null,
       });
     } catch (error) {
@@ -909,11 +918,11 @@ async function api(req, res, url, dependencies = {}) {
   // Withdraw a memory. Append-only: the bytes stay in the file and retrieval
   // drops the record, so no prompt can recall it again.
   if (p === '/api/memory/retract' && req.method === 'POST') {
-    const body = await readBody(req);
+    const body = await opBody(req);
     const out = memory.retract(body?.memory_id || body?.id, {
       form: body?.form || null,
       reason: body?.reason || null,
-      actor: body?.actor || null,
+      actor: principalSubject(req),
     });
     const code = out.ok ? 200 : (out.error === 'NOT_FOUND' ? 404 : 400);
     return sendJson(res, code, out);
@@ -1556,14 +1565,12 @@ async function api(req, res, url, dependencies = {}) {
   }
 
   if (p === '/api/chat' && req.method === 'POST') {
-    const { message, delivery, mode: modeField } = await readBody(req);
-    // THE COMPOSER MODE (talk / plan / build): validated here so an unknown value
-    // is a named 400, never silently treated as build.
-    let chatMode = null;
-    if (modeField !== undefined && modeField !== null) {
-      chatMode = normalizeChatMode(modeField);
-      if (!chatMode) return sendJson(res, 400, { error: 'INVALID_MODE', allowed: [...CHAT_MODES], detail: 'mode must be talk, plan or build' });
-    }
+    const body = await readBody(req);
+    // ONE VALIDATOR FOR /api/chat, shared with the transport gate: a new body
+    // key is added in validateChatRequest once and both call sites agree.
+    const validated = validateChatRequest(body);
+    if (!validated.ok) return sendJson(res, validated.status, { error: validated.code, ...validated.extra });
+    const { message, delivery, mode: chatMode } = validated;
     // STEER VERSUS QUEUE. While a turn is live, an incoming message must say
     // which it is. The platform does not choose for the operator: a message
     // that reached the wrong place is worse than a message that waited.
@@ -1608,7 +1615,7 @@ async function api(req, res, url, dependencies = {}) {
         out.delivery = {
           queued_delivered: closed.delivered.length,
           queued: closed.delivered.map((d) => ({ id: d.id, delivered_after_turn: true })),
-          steers_not_seen: conversationAffordances.pendingSteers().length,
+          steers_not_seen: closed.steers_not_seen.length,
         };
       }
     }

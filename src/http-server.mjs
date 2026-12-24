@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { HttpAccess, HttpError, AUTH_PROTOCOL, bindPrincipal, requireOperator, validateOrigin, readJsonBody } from './http-access.mjs';
 import { PAIRING_REFUSALS } from './pairing.mjs';
+import { CHAT_MODES, normalizeChatMode } from './chat-mode.mjs';
 import { BUILD, VERSION } from './config.mjs';
 
 function json(res, status, body) {
@@ -45,6 +46,29 @@ function isSameDeviceDocument(req, host, port) {
   return new Set([
     `${host}:${port}`, `127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`,
   ]).has(requested);
+}
+
+export const CHAT_MESSAGE_MAX_LENGTH = 32000;
+
+// ONE VALIDATOR FOR /api/chat. The transport gate below and the operator route
+// in server.mjs both call this, so the accepted body keys and the error codes
+// are declared once. A message is required; delivery is optional (steer |
+// queued) and mode is optional (talk | plan | build).
+export function validateChatRequest(body) {
+  const value = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+  if (Object.keys(value).some(k => k !== 'message' && k !== 'delivery' && k !== 'mode') || typeof value.message !== 'string' ||
+      !value.message.trim() || value.message.length > CHAT_MESSAGE_MAX_LENGTH) {
+    return { ok: false, status: 400, code: 'INVALID_MESSAGE', extra: {} };
+  }
+  if (value.delivery !== undefined && value.delivery !== null && value.delivery !== 'steer' && value.delivery !== 'queued') {
+    return { ok: false, status: 400, code: 'INVALID_DELIVERY_MODE', extra: {} };
+  }
+  let mode = null;
+  if (value.mode !== undefined && value.mode !== null) {
+    mode = normalizeChatMode(value.mode);
+    if (!mode) return { ok: false, status: 400, code: 'INVALID_MODE', extra: { allowed: [...CHAT_MODES], detail: 'mode must be talk, plan or build' } };
+  }
+  return { ok: true, message: value.message, delivery: value.delivery ?? null, mode };
 }
 
 // The existing Cipher HTTP service uses this single entry gate. Guests never
@@ -117,6 +141,11 @@ let operatorTurnsActive = 0;
       if (!principal && pairingGrants && url.pathname === '/api/session/start' && req.method === 'POST') {
         const presented = /^Bearer ([a-f0-9]{64})$/.exec(String(req.headers.authorization || ''));
         if (presented) {
+          // TRANSPORT VALIDATION BEFORE REDEMPTION: a wrong content type,
+          // malformed JSON or a non-empty body is refused while the single-use
+          // grant is still live (the empty-object law is re-checked below).
+          const body = await readJsonBody(req);
+          if (Object.keys(body).length) throw new HttpError(400, 'INVALID_SESSION_REQUEST');
           try { pairingGrants.redeem(presented[1]); }
           catch (error) {
             // Recognise the module's OWN declared codes and re-throw anything
@@ -187,18 +216,11 @@ let operatorTurnsActive = 0;
       requireOperator(req);
       if (url.pathname === '/api/chat' && req.method === 'POST') {
         const body = await readJsonBody(req);
-        // THE DELIVERY MODE IS PART OF THE OPERATOR'S MESSAGE. While a turn is
-        // live the operator says whether the message steers that turn or waits
-        // for it; the platform refuses to guess. The GUEST path above stays
-        // message-only, because a guest cannot steer the operator's turn.
-        if (Object.keys(body).some(k => k !== 'message' && k !== 'delivery' && k !== 'mode') || typeof body.message !== 'string' ||
-            !body.message.trim() || body.message.length > 32000) throw new HttpError(400, 'INVALID_MESSAGE');
-        if (body.delivery !== undefined && body.delivery !== null && body.delivery !== 'steer' && body.delivery !== 'queued') {
-          throw new HttpError(400, 'INVALID_DELIVERY_MODE');
-        }
-        if (body.mode !== undefined && body.mode !== null && !['talk', 'plan', 'build'].includes(String(body.mode).trim().toLowerCase())) {
-          throw new HttpError(400, 'INVALID_MODE');
-        }
+        // ONE VALIDATOR FOR /api/chat (validateChatRequest): the operator route
+        // calls the same function, so a new body key is added once. The GUEST
+        // path above stays message-only: a guest cannot steer the operator's turn.
+        const validated = validateChatRequest(body);
+        if (!validated.ok) throw new HttpError(validated.status, validated.code);
         if (operatorTurnsActive >= OPERATOR_TURN_CAPACITY) {
           res.setHeader('Retry-After', '2');
           throw new HttpError(429, 'TURN_CAPACITY');
