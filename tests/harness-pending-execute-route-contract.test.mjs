@@ -94,6 +94,10 @@ async function ask(service, tier, target) {
     acceptance_criteria: ['the matrix asked and a record exists'],
     model: { id: 'route-' + tier, tier, execution: tier === 'cloud' ? 'remote' : 'local' },
     plan: [{ tool: 'file_write', args: { files: [target], text: CANARY, test_command: 'node --test t.test.mjs' } }],
+    // 2026-12-23: a provider-less cloud mission is refused (the deterministic
+    // fixture is a test instrument). This contract's subject is WHICH seam owns
+    // the record, so the cloud ask declares the fixture explicitly.
+    ...(tier === 'cloud' ? { fixture: true } : {}),
   });
   const rows = out.run && out.run.calls ? out.run.calls : [];
   const rec = pending.listPending({ status: 'open', limit: 50 }).find((r) => r.run_id === (out.run && out.run.run_id));
