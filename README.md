@@ -13,7 +13,7 @@ and writes down what it did - with receipts - instead of asking you to trust it.
 
 > **Repo status (2026-12-23):** `main` is current with the feature branch. The full suite is green
 > on the latest run (Node 26, Windows) - the count and the run log are in the planning repository's
-> latest `evidence/full-suite-*.log`. Five roster tiers are certified (4/4); `cipher-omni` is
+> latest `evidence/full-suite-*.log`. Five roster tiers are certified (4/4); `cipher` and `cipher-omni` were measured before the r8 cutover and their r8 battery has not been re-run; `cipher-omni` is
 > text-certified on r7 (CPU); ngl 99 / ctx 8192 unmeasured. A hosted cloud mission runs through the
 > same truth-layer turn as a local reply.
 
@@ -152,7 +152,7 @@ cipher --check              reachability + engine reading, exit 0/1
 ```
 
 `/help` lists every command: `/status /engine /models /model /cloud /thinking /approvals /approve
-/deny /tasks /task /goals /history /memory /evidence /plugins /compact /fork /side /steer /queue`.
+/deny /tasks /task /goals /history /memory /evidence /plugins /compact /fork /side /steer /queue /mode /voice /asset3d /banner /theme /clear /exit`.
 A plain message goes to the live model through `POST /api/chat` and the reply is printed with the
 turn's own measured mark (tok/s, tokens, ttft) — `NOT MEASURED` when the turn recorded none. The
 client reads the operator token from CipherHome and only ever places it in an Authorization header;
@@ -175,8 +175,28 @@ A separate Python/PyTorch bridge (not the Covert Engine) turns one image into a 
 `/api/assets3d/state` reports repo, weights, Python/torch and GPU honestly; `/api/assets3d/generate` runs TripoSR
 (`E:/asset3d`, torch 2.8.0+cu126 for Pascal) and records an `asset3d.generate` receipt. Terminal:
 `/asset3d` and `/asset3d generate <image> [--bake] [--res N]`. Measured placement on the 6 GB GTX 1060:
-mc-resolution 128 / chunk 4096 (256 raises CUDA OOM); one chair mesh in 40.7 s. Tests:
-`tests/assets3d-bridge.test.mjs`.
+mc-resolution 128 / chunk 4096 (256 raises CUDA OOM); one chair mesh in 40.7 s. One weights predicate
+(`config.yaml`) governs both state and generate; the runtime probe is cached per process (invalidated
+by `resetAssets3dProbeCache()`, `refresh`/`?refresh=1`, or a changed configured Python/repo path);
+`mc_resolution` above 128 is refused by name (`MC_RESOLUTION_VRAM_INSUFFICIENT` when reported VRAM is
+below the measured 8192 MB need, `MC_RESOLUTION_VRAM_UNREPORTED` when VRAM cannot be verified) rather
+than silently clamped into an OOM failure. Tests: `tests/assets3d-bridge.test.mjs`,
+`tests/assets3d-honesty.test.mjs`, `tests/ws5-assets-plugins.test.mjs`.
+
+### Plugins: local extension surface with no network or credential capability
+
+`/plugins` lists installed plugins and trust state (`GET /api/plugins` also returns the preset
+catalogue). Plugins have **no network or egress capability and no credential capability by design**:
+the only capabilities a manifest may declare are `workspace.read`, `workspace.write`,
+`terminal.run`, `ui.view` and `command.register`; `network.localhost` is refused like any other
+unsupported capability (Node's `--allow-net`, Node 26+, is all-or-nothing and cannot be scoped to
+loopback, so it is not used). The sandbox requires operator trust per plugin and runs the child under
+Node's `--permission` model (Node.js 22.5 or newer), adding only the flags the declaration needs
+(`--allow-fs-read`, `--allow-fs-write`, `--allow-child-process`) and handing it only `PATH` in its
+environment. The built-in `computer-use` plugin only advertises the platform's computer-use
+capability surface; it does not drive the desktop itself - `computer_*` actions are platform
+capabilities run by the workstation registry under the authority ledger.
+Tests: `tests/ws5-assets-plugins.test.mjs`.
 
 Configuration is environment-driven; nothing is required to boot:
 
@@ -336,7 +356,7 @@ A live pass over the desktop face and the terminal client against the running da
 ## Status (what is built, what is not yet)
 
 Shipped and verified in the live system: the daemon and face, the Cipher terminal client (`cipher`),
-composer model menu (swap, on-disk list, cloud pick), cloud adapter with three provider slots,
+composer model menu (swap, on-disk list, cloud pick), cloud adapter with four declared provider slots, three configured,
 approval ledger and authority classes, computer use end to end, subagents (explore/worker/verifier),
 context compaction (loss-aware, archive tool outputs), local voice capability rails (whisper.cpp ASR,
 Piper TTS, sherpa KWS), and an Apache-2.0 test-green tree.
