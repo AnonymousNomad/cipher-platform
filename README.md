@@ -107,6 +107,14 @@ Design rules enforced in code and tests:
 
 ## Quick start
 
+**Portable ZIP (app, engine and Node in one archive).** Extract `cipher-portable-<version>.zip`
+and run `bootstrap.cmd --model-dir D:\\CipherModels` (a non-C: drive with about 6 GB free). It
+verifies the bundled engine against its certification record, obtains the default model and checks
+its SHA-256, starts the daemon and waits until the engine is READY. Then open
+http://127.0.0.1:8741/. Details and refusals: [docs/INSTALL.md](docs/INSTALL.md).
+
+**From source.**
+
 ```powershell
 git clone https://github.com/AnonymousNomad/cipher-platform.git
 cd cipher-platform
