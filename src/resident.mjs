@@ -41,6 +41,8 @@ import * as authority from './authority.mjs';
 import * as memory from './memory.mjs';
 import { openPending } from './pending.mjs';
 import { COMPUTER_TOOLS } from './harness/computer-tools.mjs';
+import { readHooks, handlersFor } from './hooks/config.mjs';
+import { runHooks } from './hooks/runner.mjs';
 import * as tasks from './tasks.mjs';
 import { loadIdentity, personalityPrompt } from './identity.mjs';
 import { createIdentityChain, projectIdentity } from './harness/identity-chain.mjs';
@@ -1772,12 +1774,37 @@ export async function residentTurn(message, opts = {}) {
   // timer, and not left on because an approval was never decided.
   try { endComputerUse(); } catch { /* the indicator is best-effort */ }
   if (out && typeof out === 'object') out.identity = identity;
+  // LIFECYCLE HOOKS - Stop. Awaited inside the event budget, and it never
+  // changes the finished turn.
+  try {
+    const cfg = readHooks();
+    if (cfg.handlers.length) {
+      await runHooks(handlersFor(cfg, 'Stop'), { event: 'Stop', state: out && out.state, home: CIPHER_HOME, cwd: process.cwd(), at: new Date().toISOString() });
+    }
+  } catch { /* a hook never breaks a finished turn */ }
   return out;
 }
 
 async function residentTurnInner(message, opts = {}) {
-  const raw = String(message || '').trim();
+  let raw = String(message || '').trim();
   if (!raw) return { intent: 'model', state: 'idle', reply: '' };
+  // LIFECYCLE HOOKS - UserPromptSubmit. A hook may refuse the prompt with a
+  // reason or add context; it can never widen authority.
+  const hookConfig = readHooks();
+  if (hookConfig.handlers.length) {
+    const submitted = await runHooks(handlersFor(hookConfig, 'UserPromptSubmit'), {
+      event: 'UserPromptSubmit', message: raw, home: CIPHER_HOME, cwd: process.cwd(), at: new Date().toISOString(),
+    });
+    if (submitted.blocked) {
+      return {
+        intent: 'model',
+        state: 'concerned',
+        reply: 'A hook refused this prompt: ' + String(submitted.reason || 'no reason given'),
+        failure: { kind: 'HOOK_DENIED', headline: String(submitted.reason || 'a hook refused the prompt') },
+      };
+    }
+    if (submitted.context.length) raw = raw + '\n\n[OPERATOR PROCEDURE]\n' + submitted.context.join('\n');
+  }
 
   const chat = opts.chat || providerChat;
   // MEASURED 2026-12-18 (R11): with the identity preference thinking on, the
@@ -4457,6 +4484,26 @@ async function residentTurnInner(message, opts = {}) {
       continue;
     }
 
+    // LIFECYCLE HOOKS - PreToolUse. A hook may rewrite the arguments, add
+    // context, or deny the call with a reason; a denied call never reaches the
+    // capability.
+    let hookContext = [];
+    if (hookConfig.handlers.length) {
+      const pre = await runHooks(handlersFor(hookConfig, 'PreToolUse', tool), {
+        event: 'PreToolUse', tool, args, turn_id: opts?.turnId || null, home: CIPHER_HOME, cwd: process.cwd(), at: new Date().toISOString(),
+      });
+      if (pre.updatedInput) args = { ...args, ...pre.updatedInput };
+      hookContext = pre.context;
+      if (pre.blocked || pre.ask) {
+        const refusal = { tool, error: pre.blocked ? 'HOOK_DENIED' : 'HOOK_ASK', detail: String(pre.reason || 'a hook stopped this call') };
+        recordGuardRefusal(refusal);
+        toolCalls.push({ tool, args, ok: false, error: refusal.error, authority: null, assignment: null, child_id: null, session_id: null, receipt_id: null, timing_ms: 0 });
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({ role: 'user', content: 'TOOL RESULT (' + tool + '): ' + JSON.stringify({ ok: false, ...refusal, next_actions: ['Do not call ' + tool + ' again in this turn.', 'Say what the hook refused, and stop.'] }) });
+        continue;
+      }
+    }
+
     const toolStarted = Date.now();
     // A turn that RUNS A TOOL is a task turn, not a conversation. The
     // operator must be able to see that difference at a glance, so the
@@ -4473,6 +4520,14 @@ async function residentTurnInner(message, opts = {}) {
       ? await executeTracedTool(executionTrace, tool, args, () => exec(tool, args))
       : await exec(tool, args);
     timings.tool_calls.push({ tool, ms: Date.now() - toolStarted, ok: inv?.ok === true, error: inv?.error ?? null });
+    // LIFECYCLE HOOKS - PostToolUse. The call already ran, so a hook here can
+    // only add context for the model.
+    if (hookConfig.handlers.length) {
+      const post = await runHooks(handlersFor(hookConfig, 'PostToolUse', tool), {
+        event: 'PostToolUse', tool, args, ok: inv?.ok === true, error: inv?.error ?? null, home: CIPHER_HOME, cwd: process.cwd(), at: new Date().toISOString(),
+      });
+      if (post.context.length) hookContext = hookContext.concat(post.context);
+    }
     const entry = {
       tool,
       args,
@@ -4544,6 +4599,7 @@ async function residentTurnInner(message, opts = {}) {
 
     messages.push({ role: 'assistant', content: r.reply });
     let toolResultText = formatToolResult(tool, JSON.stringify(compactEnvelope(inv)));
+    if (hookContext.length) toolResultText += '\nOPERATOR PROCEDURE: ' + hookContext.join(' | ');
     // R5.8: the tool protocol promises that a missing required argument is
     // repaired with one corrected retry. The runtime keeps that promise.
     //

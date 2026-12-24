@@ -261,6 +261,25 @@ async function loadSops() {
   put(note, String(r.body.note || '') + ' Folder: ' + String(r.body.dir || 'not read'));
 }
 
+// LIFECYCLE HOOKS - read-only: the operator authors them in hooks.json.
+async function loadHooks() {
+  const list = $('set-hooks');
+  const note = $('set-hooks-note');
+  if (!list) return;
+  list.textContent = '';
+  item(list, 'reading the hooks...', true);
+  const r = await readJson('/api/hooks');
+  list.textContent = '';
+  if (!r.ok || !r.body) { item(list, 'the hooks could not be read: HTTP ' + r.status, true); return; }
+  const handlers = Array.isArray(r.body.handlers) ? r.body.handlers : [];
+  for (const h of handlers) {
+    item(list, h.event + ' · ' + (Array.isArray(h.match) ? h.match.join(', ') : '*') + ' · ' + h.command + ' · ' + h.timeout_s + ' s');
+  }
+  if (!handlers.length) item(list, 'no hook in hooks.json', true);
+  for (const skipped of (Array.isArray(r.body.skipped) ? r.body.skipped : [])) item(list, 'skipped ' + (skipped.event || '?') + ' · ' + skipped.reason, true);
+  put(note, String(r.body.notice || '') + ' File: ' + String(r.body.path || 'not read'));
+}
+
 function showSource(which) {
   const ms = $('set-src-modelscope');
   const hf = $('set-src-huggingface');
@@ -302,7 +321,7 @@ async function boot() {
   } catch (err) {
     put($('hf-status'), 'the Hugging Face panel could not start: ' + String(err && err.message ? err.message : err));
   }
-  await Promise.all([loadAdvisor(), loadCloud(), loadSubagents(), loadMcp(), loadSops()]);
+  await Promise.all([loadAdvisor(), loadCloud(), loadSubagents(), loadMcp(), loadSops(), loadHooks()]);
 }
 
 boot();

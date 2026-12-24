@@ -50,6 +50,8 @@ import { subagents, spawnSubagent } from './subagents-runtime.mjs';
 import { subagentState, writeSettings as writeSubagentSettings } from './harness/subagent-settings.mjs';
 import { mcpState, refresh as mcpRefresh, addServer as mcpAddServer, removeServer as mcpRemoveServer, startMcp } from './mcp/runtime.mjs';
 import { sopState } from './harness/sops.mjs';
+import { readHooks, handlersFor, hooksState } from './hooks/config.mjs';
+import { runHooks } from './hooks/runner.mjs';
 import { projectExecution, createApprovalExecutionGuard, SEAM_APPROVAL_SURFACE } from './harness/pending-approval.mjs';
 import { createIdempotencyLedger } from './harness/idempotency.mjs';
 import * as authority from './authority.mjs';
@@ -1222,6 +1224,12 @@ async function api(req, res, url, dependencies = {}) {
     return sendJson(res, 200, sopState());
   }
 
+  // LIFECYCLE HOOKS - read-only: the operator authors them in hooks.json.
+  if (p === '/api/hooks' && req.method === 'GET') {
+    requireOperator(req);
+    return sendJson(res, 200, hooksState());
+  }
+
   if (p === '/api/engine' && req.method === 'GET') {
     const turn = turnState.snapshot();
     // A probe that aborts while this turn is live is a BUSY engine, not an
@@ -1921,6 +1929,14 @@ export function createServer(options = {}) {
   // The operator's MCP servers connect in the background, so a slow or broken
   // server never delays the daemon; every child is closed when the process exits.
   if (options.mcp !== false) startMcp();
+  // LIFECYCLE HOOKS - SessionStart, once, at boot. Fire-and-forget: a hook
+  // never delays the daemon.
+  try {
+    const cfg = readHooks();
+    if (cfg.handlers.length) {
+      runHooks(handlersFor(cfg, 'SessionStart'), { event: 'SessionStart', home: CIPHER_HOME, cwd: process.cwd(), at: new Date().toISOString() }).catch(() => {});
+    }
+  } catch { /* a hook never breaks boot */ }
   return server;
 }
 

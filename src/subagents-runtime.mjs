@@ -14,6 +14,9 @@ import { homePath } from './home.mjs';
 import { createSubagentService } from './harness/subagents.mjs';
 import { createResidentSubagentRunner } from './harness/subagent-runner.mjs';
 import { resolveSubagents, SUBAGENT_ROLES } from './harness/subagent-settings.mjs';
+import { readHooks, handlersFor } from './hooks/config.mjs';
+import { runHooks } from './hooks/runner.mjs';
+import { CIPHER_HOME } from './config.mjs';
 import { residentTurn } from './resident.mjs';
 import { invoke, listCapabilities } from './workstation/index.mjs';
 
@@ -29,6 +32,19 @@ export function subagents() {
   });
   // A daemon that just started picks up QUEUED tasks that survived the restart.
   singleton.start();
+  // LIFECYCLE HOOKS - SubagentStart and SubagentStop, from the service's own
+  // events. Fire-and-forget: a hook never delays or breaks a task.
+  singleton.onEvent((line) => {
+    const type = line && line.type;
+    const event = type === 'subagent.started' ? 'SubagentStart'
+      : (type === 'subagent.completed' || type === 'subagent.failed' || type === 'subagent.cancelled') ? 'SubagentStop' : null;
+    if (!event) return;
+    const cfg = readHooks();
+    if (!cfg.handlers.length) return;
+    runHooks(handlersFor(cfg, event), {
+      event, task_id: line.task_id || null, role: line.role || null, home: CIPHER_HOME, at: new Date().toISOString(),
+    }).catch(() => { /* a hook never breaks a task */ });
+  });
   return singleton;
 }
 
