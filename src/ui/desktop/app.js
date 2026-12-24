@@ -727,6 +727,19 @@ function el(tag, cls, text) {
   return node;
 }
 
+// THE IDENTITY LINE reads cipher/<model actually serving>. The model is the
+// serving identity the receipt records (mark.model, then turn.model), never
+// the actor repeated as the model: no reported model says NOT REPORTED.
+const MODEL_NOT_REPORTED = 'model NOT REPORTED';
+function identityModel(value) {
+  const name = typeof value === 'string' ? value.trim() : '';
+  if (!name || name.toLowerCase() === 'cipher') return MODEL_NOT_REPORTED;
+  return name;
+}
+function identityWho(value) {
+  return '\u250C\u2500[cipher/' + identityModel(value) + ']';
+}
+
 function appendTurn(log, turn, options) {
   const withReasoning = Boolean(options && options.withReasoning);
   const who = turn && (turn.operator || turn.user);
@@ -746,10 +759,11 @@ function appendTurn(log, turn, options) {
   else if (withReasoning) appendReasoningCard(log, reasoningFromTurn(turn));
   if (reply) {
     const block = el('div', 'tl model');
-    // THE MODEL THAT ANSWERED is the turn's own mark, not the engine poll or
-    // the model menu pick; history rows carry the mark too.
-    const model = (mark && mark.model) || (turn && turn.model) || seam.model || 'cipher';
-    block.appendChild(el('div', 'who', '\u250C\u2500[cipher/' + model + ']'));
+    // THE MODEL THAT ANSWERED is the turn's own receipt, not the engine poll or
+    // the model menu pick; history rows carry the mark too. No reported model
+    // says model NOT REPORTED instead of repeating the actor as cipher/cipher.
+    const model = (mark && mark.model) || (turn && turn.model) || '';
+    block.appendChild(el('div', 'who', identityWho(model)));
     const say = el('div', 'say', '\u2514\u2500\u2500\u257C $ ');
     // MARKDOWN: a reply that carries markdown syntax is rendered into a body
     // span; a plain reply stays exactly one text node (what it always was).
@@ -869,7 +883,10 @@ function openLane() {
         clearPlaceholder(log);
         if (!liveBlock) {
           liveBlock = el('div', 'tl model');
-          liveBlock.appendChild(el('div', 'who', '\u250C\u2500[cipher/' + (seam.model || 'cipher') + ']'));
+          // A streaming delta carries no turn receipt yet; the completed turn
+          // replaces this line with its own mark.model. The engine card and the
+          // model menu are not the serving receipt, so until then it is honest.
+          liveBlock.appendChild(el('div', 'who', identityWho('')));
           liveBlock.appendChild(el('div', 'say', ''));
           log.appendChild(liveBlock);
         }

@@ -4,7 +4,7 @@
 // desktop face, then made our own: neon blue/purple/pink on the dark plate,
 // box-drawn frames, and a prompt that reads
 //
-//   ┌──[operator@cipher]-[~/pc-manager]────────────── ● READY
+//   ┌──[cipher/<model>]-[~/pc-manager]─────────────── ● READY
 //   └─$ message here
 //
 // Every function is pure (no I/O) and returns strings or arrays of strings,
@@ -124,15 +124,30 @@ export function hero(mode, { width = DEFAULT_WIDTH, version = '', build = '', ti
   return lines;
 }
 
+// THE IDENTITY LINE names the ACTOR and the MODEL, cipher/<model actually
+// serving>. When the daemon has reported no model the line says so plainly
+// instead of repeating the actor as cipher/cipher; a model record that merely
+// repeats the actor is not a model identity either.
+export const ACTOR = 'cipher';
+export const MODEL_NOT_REPORTED = 'model NOT REPORTED';
+
+export function modelText(model, actor = ACTOR) {
+  const name = typeof model === 'string' ? model.trim() : '';
+  if (!name || name.toLowerCase() === String(actor).toLowerCase()) return MODEL_NOT_REPORTED;
+  return name;
+}
+
+export function identityLabel(model, actor = ACTOR) {
+  return String(actor) + '/' + modelText(model, actor);
+}
+
 // The prompt: Parrot's two-line box shape, recoloured and restyled for Cipher.
-//   ┌──[operator@cipher]-[~/pc-manager]──────────── ● READY
+//   ┌──[cipher/<model>]-[~/pc-manager]──────────── ● READY
 //   └─$ 
-export function promptLines(mode, { cwd = '~', user = 'operator', host = 'cipher', tier = '', engine = 'READY', width = DEFAULT_WIDTH, cloud = false, turnMode = '' } = {}) {
+export function promptLines(mode, { cwd = '~', tier = '', engine = 'READY', width = DEFAULT_WIDTH, cloud = false, turnMode = '', model = '' } = {}) {
   const w = Math.max(MIN_WIDTH, Math.min(width, 160));
   const base = String(cwd || '~').replace(/\\/g, '/');
   const short = base.length > 34 ? '…' + base.slice(-33) : base;
-  const leftPlain = '┌──[' + user + '@' + host + ']-[' + short + ']';
-  const left = paint(mode, 'blue', '┌──') + paint(mode, 'pink', '[' + user + '@' + host + ']') + paint(mode, 'dim', '-') + paint(mode, 'purple', '[' + short + ']');
   // A selected cloud model is what the prompt shows while it is chosen; the
   // local engine reading is not the model the next message goes to.
   const stateText = cloud ? ('CLOUD · ' + (tier || 'model')) : ((engine || 'OFFLINE') + (tier ? ' · ' + tier : ''));
@@ -140,7 +155,19 @@ export function promptLines(mode, { cwd = '~', user = 'operator', host = 'cipher
   const tag = String(turnMode || '').toUpperCase();
   const modeColor = turnMode === 'plan' ? 'warn' : (turnMode === 'talk' ? 'purple' : 'blue');
   const state = paint(mode, stateColor, '● ' + stateText) + (tag ? paint(mode, 'dim', ' · ') + paint(mode, modeColor, tag) : '');
-  const used = visibleLength(leftPlain) + 1 + visibleLength('● ' + stateText) + (tag ? 3 + tag.length : 0);
+  // The right-hand tag keeps the row width; a long model name is clipped to
+  // the room the identity label has left.
+  const rightPlain = '● ' + stateText + (tag ? ' · ' + tag : '');
+  let identity = identityLabel(model);
+  const budget = w - 2 - 1 - visibleLength(rightPlain) - 8 - visibleLength(short);
+  if (visibleLength(identity) > budget) {
+    const prefix = ACTOR + '/';
+    const nameBudget = budget - visibleLength(prefix);
+    identity = nameBudget > 1 ? prefix + clipVisible(modelText(model), nameBudget) : clipVisible(identity, Math.max(0, budget));
+  }
+  const leftPlain = '┌──[' + identity + ']-[' + short + ']';
+  const left = paint(mode, 'blue', '┌──') + paint(mode, 'pink', '[' + identity + ']') + paint(mode, 'dim', '-') + paint(mode, 'purple', '[' + short + ']');
+  const used = visibleLength(leftPlain) + 1 + visibleLength(rightPlain);
   const fill = Math.max(2, w - used);
   const top = left + paint(mode, 'dim', '─'.repeat(fill)) + ' ' + state;
   const bottom = paint(mode, 'blue', '└─') + paint(mode, 'pink', '$') + ' ';

@@ -89,8 +89,10 @@ test('the box has corners on every line and keeps content inside', () => {
 });
 
 test('the prompt is the two-line box shape: frame line with state, then the dollar line', () => {
-  const [top, bottom] = promptLines('none', { cwd: 'E:\\pc-manager', tier: 'LFM3-Omni 2B', engine: 'READY', width: 80 });
-  assert.match(top, /^┌──\[operator@cipher\]-\[E:\/pc-manager\]/);
+  // WS4 (2026-12-23): the identity line reads ACTOR / MODEL, cipher/<serving
+  // model>, not operator@cipher; the state tag shape is unchanged.
+  const [top, bottom] = promptLines('none', { cwd: 'E:\\pc-manager', tier: 'LFM3-Omni 2B', engine: 'READY', width: 80, model: 'LFM3-Omni-2B.gguf' });
+  assert.match(top, /^┌──\[cipher\/LFM3-Omni-2B\.gguf\]-\[E:\/pc-manager\]/);
   assert.ok(top.includes('● READY · LFM3-Omni 2B'));
   assert.equal(visibleLength(top), 80);
   assert.equal(bottom, '└─$ ');

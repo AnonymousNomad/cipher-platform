@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { CIPHER_HOME } from '../config.mjs';
 import { detectColor, paint, strong, BANNER_WIDTH } from './theme.mjs';
 import { box, hero, promptLines, wrap, kvLines, visibleLength, DEFAULT_WIDTH, renderPalette, movePalette, PALETTE_MAX_ROWS, composerLayout, eraseComposerFrame, renderComposerFrame, composerNeedsRedraw, paletteHistoryNav, resizeComposerPlan, ctrlPEnter, ctrlPEscape } from './render.mjs';
-import { parseInput, suggest, runCommand, helpLines, COMMANDS, paletteFor } from './commands.mjs';
+import { parseInput, runCommand, helpLines, COMMANDS, paletteFor } from './commands.mjs';
 import { createClient, openEvents, TURN_TIMEOUT_MS } from './client.mjs';
 import { readSelection, cloudLabel, readTurnMode, writeTurnMode, cycleTurnMode } from './selection.mjs';
 import { cloudTurnFromMission, evidenceLine, volumeLine, normaliseTurnEvidence, usageLine, delegationLine, guardRefusalsLine } from '../ui/desktop/reasoning.js';
@@ -155,7 +155,7 @@ export async function refreshContext(ctx) {
   try {
     const [en, mo] = await Promise.all([client.get('/api/engine', { timeoutMs: 8000 }), client.get('/api/models', { timeoutMs: 8000 })]);
     if (!en.ok || !en.data) {
-      ctx.engine = { status: 'OFFLINE', tier: ctx.engine.tier || '', model: ctx.engine.model || '', ctx: ctx.engine.ctx || '', ready: false, reason: en.error || ('HTTP ' + en.status) };
+      ctx.engine = { status: 'OFFLINE', tier: ctx.engine.tier || '', model: ctx.engine.model || '', servingModel: '', ctx: ctx.engine.ctx || '', ready: false, reason: en.error || ('HTTP ' + en.status) };
       return ctx.engine;
     }
     const e = en.data;
@@ -168,6 +168,12 @@ export async function refreshContext(ctx) {
       : null;
     const localTier = mo.ok && mo.data ? String(mo.data.live_tier || mo.data.active_tier || '') : '';
     const localLabel = mo.ok && mo.data ? String(mo.data.active_label || (engineRow && engineRow.label) || eng.model || '') : String(eng.model || '');
+    // THE SERVING IDENTITY the identity line names: the model the daemon
+    // reports as loaded and serving (the same model the turn receipt's mark
+    // carries), never the tier label or a menu pick.
+    const servingModel = (mo.ok && mo.data && typeof mo.data.live_model === 'string' && mo.data.live_model.trim())
+      ? mo.data.live_model.trim()
+      : String(eng.model || '').trim();
     if (mo.ok && mo.data) ctx.tiers = (mo.data.tiers || []).filter((t) => t.ready).map((t) => t.id);
     if (mo.ok && mo.data) ctx.tierList = (mo.data.tiers || []).filter((t) => t.ready).map((t) => ({ id: t.id, label: t.label || t.id }));
     // The local engine's reading and the selected model are separate facts:
@@ -179,6 +185,7 @@ export async function refreshContext(ctx) {
       tier: localTier || localLabel,
       tierId: localTier,
       model: localLabel,
+      servingModel,
       engineModel: eng.model || '',
       ctx: String(cfg.ctx_len ?? ''),
       lifecycle: eng.lifecycle || '',
@@ -190,6 +197,17 @@ export async function refreshContext(ctx) {
     ctx.engine = { ...ctx.engine, status: 'OFFLINE', ready: false, reason: String(error && error.message ? error.message : error) };
   }
   return ctx.engine;
+}
+
+// THE IDENTITY MODEL the prompt names as cipher/<model>: the cloud model when
+// one is selected (the same cloud:provider/model label the turn receipt's mark
+// carries), otherwise the local model the daemon reports serving. When the
+// daemon has reported none this is empty and the prompt says NOT REPORTED.
+export function promptModel(engine) {
+  const e = engine && typeof engine === 'object' ? engine : {};
+  const cloud = e.cloud && e.cloud.model ? e.cloud : null;
+  if (cloud) return 'cloud:' + String(cloud.provider || '') + '/' + String(cloud.model);
+  return typeof e.servingModel === 'string' ? e.servingModel.trim() : '';
 }
 
 // ---- one turn -----------------------------------------------------------------
@@ -636,27 +654,25 @@ export async function interactive({ client, mode: startMode, ctx }) {
   };
   process.stdin.on('keypress', onKeypress);
 
-  // Tab completion: command names after a leading '/', tier ids after /model.
-  rl.completer = (line) => {
-    const text = String(line || '');
-    if (text.startsWith('/')) {
-      const parts = text.split(/\s+/);
-      if (parts.length > 1 && parts[0] === '/model') {
-        const pool = ctx.tiers || [];
-        const hits = pool.filter((t) => t.startsWith(parts[1] || ''));
-        return [hits.length ? hits : pool, parts[1] || ''];
-      }
-      const hits = suggest(text.slice(1));
-      return [hits, text];
-    }
-    return [[], text];
+  // Tab completion: the composer's own keypress handler above fills the
+  // palette selection and repaints. node:readline's legacy Interface calls
+  // completer(line, callback) and keeps stdin paused until that callback runs;
+  // a one-argument completer that only returns a value never calls it, so Tab
+  // leaves stdin paused and the process exits when the event loop drains.
+  // Return no hits (readline must not rewrite the line or refresh the prompt
+  // under the palette) and always invoke the callback so readline resumes.
+  rl.completer = (line, callback) => {
+    const value = [[], String(line || '')];
+    if (typeof callback === 'function') callback(null, value);
+    return value;
   };
 
   const setPrompt = () => {
     const e = ctx.engine || {};
     const cloud = e.cloud && e.cloud.model ? e.cloud : null;
     const [top, bottom] = promptLines(mode, {
-      cwd: process.cwd(), user: 'operator', host: 'cipher',
+      cwd: process.cwd(),
+      model: promptModel(e),
       tier: cloud ? (cloud.provider + '/' + cloud.model) : (e.tier || ''),
       engine: e.status || 'UNKNOWN', width: widthOf(stream),
       cloud: Boolean(cloud), turnMode,
