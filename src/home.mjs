@@ -21,9 +21,20 @@ export const HOME_DIRS = [
 ];
 
 export function ensureHome() {
-  fs.mkdirSync(CIPHER_HOME, { recursive: true });
-  for (const dir of HOME_DIRS) {
-    fs.mkdirSync(path.join(CIPHER_HOME, dir), { recursive: true });
+  try {
+    fs.mkdirSync(CIPHER_HOME, { recursive: true });
+    for (const dir of HOME_DIRS) {
+      fs.mkdirSync(path.join(CIPHER_HOME, dir), { recursive: true });
+    }
+  } catch (cause) {
+    const error = new Error(
+      'CIPHER_HOME_UNAVAILABLE: cannot create Cipher home at ' + CIPHER_HOME + ' - ' +
+      (cause && cause.message ? cause.message : String(cause)) +
+      '. Set CIPHER_HOME to a writable directory Cipher may own.'
+    );
+    error.code = 'CIPHER_HOME_UNAVAILABLE';
+    error.cause = cause;
+    throw error;
   }
   return CIPHER_HOME;
 }

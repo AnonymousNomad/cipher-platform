@@ -2,7 +2,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Tests: latest evidence log](https://img.shields.io/badge/tests-latest%20evidence%20log-brightgreen.svg)](#tests-and-verification)
-[![Node.js >= 20](https://img.shields.io/badge/node-%E2%89%A520-339933.svg)](package.json)
+[![Node.js >= 22.5](https://img.shields.io/badge/node-%E2%89%A522.5-339933.svg)](package.json)
 [![Platform: Windows | Node.js](https://img.shields.io/badge/platform-Windows%20%7C%20Node.js-lightgrey.svg)](#requirements)
 
 **A local-first, evidence-governed AI agent runtime for one machine and its owner.**
@@ -93,8 +93,10 @@ Design rules enforced in code and tests:
 
 - **Windows 10/11 x64** (the desktop app and computer-use layer are Windows-native; the daemon is
   Node.js and largely portable).
-- **Node.js 20 or newer** (developed on Node 26).
-- **A Cipher home directory** - by default `E:\CipherHome` on the original machine. Set
+- **Node.js 22.5 or newer** (developed on Node 26; maintenance scripts use `node:sqlite`).
+- **A Cipher home directory** - derived on first run: `E:\CipherHome` when drive E: exists and
+  is writable (the original machine), otherwise `%LOCALAPPDATA%\Cipher`. If neither is writable,
+  boot fails with the named error `CIPHER_HOME_UNAVAILABLE` and asks for `CIPHER_HOME`. Set
   `CIPHER_HOME` to any directory Cipher may own (not your profile root or a drive root - the
   boot guard refuses those).
 - **Optional: the Covert Engine.** The local model runtime. The repository does not ship the
@@ -111,8 +113,21 @@ npm start                     # starts the daemon on http://127.0.0.1:8741
 ```
 
 Then open **http://127.0.0.1:8741/** in a browser, or run `scripts\launch.ps1` to open the face in
-its own app window. On first boot Cipher creates its home directory (identity, memory, journal,
-tasks, and `state/` with the operator token) and prints the URL and its engine state.
+its own app window. On first boot Cipher derives its home directory (see Requirements), creates it
+(identity, memory, journal, tasks, and `state/` with the operator token), and prints the URL, its
+security surface (home, port, production/edition flags, pin sources) and its engine state. Set
+`CIPHER_PORT` to a spare port if 8741 is taken; the launcher and desktop app honour it.
+
+The production launcher is `scripts\cipher-service.cmd` (idempotent, detached). It derives the
+repo root from its own location and resolves Node as `%CIPHER_NODE%`, then `node` on PATH, then the
+known `E:\nodejs` install. Run `scripts\cipher-service.cmd --print-config` to print the derived
+node/repo/home/port values without starting anything.
+
+**Crash recovery is not active out of the box.** A 5-minute `\Cipher-Watchdog` scheduled task is
+the recovery route, and nothing in the repository registers it automatically. `scripts\register-tasks.ps1`
+creates or repairs `\Cipher` (AtLogOn) and `\Cipher-Watchdog` against this checkout's
+`scripts\cipher-service.cmd`; it is a machine-state change and must be run only with the owner's
+named go.
 
 Useful commands:
 
@@ -167,16 +182,24 @@ Configuration is environment-driven; nothing is required to boot:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `CIPHER_HOME` | `E:\CipherHome` | Durable Cipher data root |
-| `CIPHER_HOST` / `CIPHER_PORT` | `127.0.0.1` / `8741` | Daemon bind (loopback only) |
+| `CIPHER_HOME` | `E:\CipherHome` if E: is writable, else `%LOCALAPPDATA%\Cipher` | Durable Cipher data root (refused if guarded; named error if neither is writable) |
+| `CIPHER_HOST` / `CIPHER_PORT` | `127.0.0.1` / `8741` | Daemon bind (loopback only); the launcher, desktop app and `launch.ps1` honour `CIPHER_PORT` |
+| `CIPHER_NODE` | unset | Node executable used by `scripts\cipher-service.cmd` (then PATH, then the known E: install) |
+| `CIPHER_PRODUCTION` / `CIPHER_LEAN_PROJECTION` | unset (fail closed) | Set to `1` by the production launcher; unset means not production |
+| `CIPHER_EDITION` | `operator` (or `state/edition.json`) | `operator` or `barry` only; any other value is refused with `CIPHER_EDITION_INVALID` |
+| `CIPHER_SILENT_ORIGINS` | empty (disabled) | **Unvalidated; any non-empty value silently widens session granting, so a non-empty value is refused at boot** |
+| `CIPHER_SAME_DEVICE_BOOTSTRAP` | on | Same-device browser navigation gets an operator session; `0` disables |
+| `CIPHER_DELEGATION_MODE` / `CIPHER_DELEGATION_SLOT` | `OFF` / unset (launcher sets `ASK` / `nvidia`) | Cloud review of work turns |
 | `COVERT_PORT` | `8788` | Engine loopback port |
 | `CIPHER_MISSION_ROOT` | `C:/CipherMissions` | Isolated workspace root for missions |
 | `COVERT_ENGINE_EXE` | `E:\covert-engine-r8\covert-engine.exe` | Engine executable |
 | `COVERT_ENGINE_MODEL` | the Gemma 4 E4B GGUF path | Resident model path |
 
-The production launcher `scripts\cipher-service.cmd` starts the daemon detached with the resident
-model pin and placement settings; read it for the full set of engine variables (context, batch,
-GPU layers, pinned host tensor).
+`COVERT_CERTIFIED_BUILD_ID` and `COVERT_CERTIFIED_BINARY_SHA256` override the written engine pins and
+are refused unless `CIPHER_ALLOW_CERT_OVERRIDES=1` is set by a test. The production launcher
+`scripts\cipher-service.cmd` starts the daemon detached with the resident model pin, placement
+settings, delegation mode and timeout; its config block at the top defines every path and port and
+honours environment overrides for the external engine/model/dossier paths.
 
 ## The model is optional - and yours
 
@@ -226,7 +249,9 @@ dotnet build -c Release
 desktop-app\bin\Release\net10.0-windows\CipherDesktop.exe
 ```
 
-The build outputs (`bin/`, `obj/`) are git-ignored; source files and the icon are in the repository.
+The build outputs (`bin/`, `obj/`) are git-ignored; source files, the icon and `packages.lock.json`
+(pinned `Microsoft.Web.WebView2 1.0.4402.50`) are in the repository. On this machine the default
+NuGet cache is a dangling junction, so set `NUGET_PACKAGES` to a working folder before building.
 There is no installer yet - see *Status* below.
 
 ## Repository layout

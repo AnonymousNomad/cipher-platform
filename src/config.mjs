@@ -31,7 +31,50 @@ export const SRC = here;
 // contract and its tests address it through config.
 export { unsafeCipherHomeReason };
 
-const CIPHER_HOME_REQUESTED = process.env.CIPHER_HOME || 'E:\\CipherHome';
+// Default home derivation (WS-7 item 1). A fresh machine may have no E: drive:
+// the original machine's default E:\CipherHome is not a universal constant.
+// Order: an explicit CIPHER_HOME is always honoured; otherwise E:\CipherHome
+// when E: exists and is writable; otherwise %LOCALAPPDATA%\Cipher. If neither
+// candidate is writable the boot fails with a named error instead of an ENOENT
+// from mkdir. On the original machine E: exists, so the home stays E:\CipherHome.
+function homeWritable(dir) {
+  try {
+    let probe = dir;
+    while (!fs.existsSync(probe)) {
+      const parent = path.dirname(probe);
+      if (parent === probe) return false;
+      probe = parent;
+    }
+    if (!fs.statSync(probe).isDirectory()) return false;
+    fs.accessSync(probe, fs.constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function deriveCipherHome({
+  env = process.env,
+  existsSync = fs.existsSync,
+  isWritable = homeWritable,
+} = {}) {
+  if (env.CIPHER_HOME) return env.CIPHER_HOME;
+  const localAppData = env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
+  const candidates = [];
+  if (existsSync('E:' + path.sep)) candidates.push('E:' + path.sep + 'CipherHome');
+  candidates.push(path.join(localAppData, 'Cipher'));
+  for (const candidate of candidates) {
+    if (isWritable(candidate)) return candidate;
+  }
+  const error = new Error(
+    'CIPHER_HOME_UNAVAILABLE: no default Cipher home is writable (tried ' + candidates.join(', ') +
+    '). Set CIPHER_HOME to a directory Cipher may own.'
+  );
+  error.code = 'CIPHER_HOME_UNAVAILABLE';
+  throw error;
+}
+
+const CIPHER_HOME_REQUESTED = deriveCipherHome();
 const CIPHER_HOME_UNSAFE_REASON = unsafeCipherHomeReason(CIPHER_HOME_REQUESTED);
 if (CIPHER_HOME_UNSAFE_REASON) {
   const error = new Error(
@@ -44,6 +87,39 @@ if (CIPHER_HOME_UNSAFE_REASON) {
 }
 
 export const CIPHER_HOME = CIPHER_HOME_REQUESTED;
+
+// SECURITY ENVIRONMENT SURFACE (WS-7 item 8).
+//
+// CIPHER_SILENT_ORIGINS lists origins that are granted a session on any
+// request carrying that Origin header. The value is UNVALIDATED and ANY
+// non-empty value silently widens session granting, so it is kept empty and a
+// non-empty value is REFUSED at boot.
+const SILENT_ORIGINS_REQUESTED = String(process.env.CIPHER_SILENT_ORIGINS ?? '').trim();
+if (SILENT_ORIGINS_REQUESTED) {
+  const error = new Error(
+    'CIPHER_SILENT_ORIGINS_DISABLED: CIPHER_SILENT_ORIGINS is unvalidated and disabled; ' +
+    'a non-empty value would silently widen session granting. Leave it unset or empty.'
+  );
+  error.code = 'CIPHER_SILENT_ORIGINS_DISABLED';
+  throw error;
+}
+
+// COVERT_CERTIFIED_BUILD_ID and COVERT_CERTIFIED_BINARY_SHA256 override the
+// WRITTEN engine certification pins in src/engine/certified-identity.mjs,
+// which bypasses the certified gate. They are refused unless an explicit test
+// flag (CIPHER_ALLOW_CERT_OVERRIDES=1) is set by a test.
+const CERT_PIN_OVERRIDES = ['COVERT_CERTIFIED_BUILD_ID', 'COVERT_CERTIFIED_BINARY_SHA256'];
+const ALLOW_CERT_OVERRIDES = process.env.CIPHER_ALLOW_CERT_OVERRIDES === '1';
+for (const name of CERT_PIN_OVERRIDES) {
+  if (!ALLOW_CERT_OVERRIDES && process.env[name]) {
+    const error = new Error(
+      'CERT_PIN_OVERRIDE_REFUSED: ' + name + ' overrides the written certification pin and is refused; ' +
+      'unset it, or set CIPHER_ALLOW_CERT_OVERRIDES=1 only in a test.'
+    );
+    error.code = 'CERT_PIN_OVERRIDE_REFUSED';
+    throw error;
+  }
+}
 
 // Isolated mission workspaces must live on a verified HEALTHY volume. This is
 // deliberately separate from CipherHome: durable Cipher state stays on E:,
@@ -62,15 +138,26 @@ function readEditionMarker() {
     return null;
   }
 }
-const REQUESTED_EDITION = String(process.env.CIPHER_EDITION || readEditionMarker() || 'operator').toLowerCase();
+const EDITION_FROM_ENV = String(process.env.CIPHER_EDITION || '').trim().toLowerCase();
+const EDITION_FROM_MARKER = readEditionMarker();
+const REQUESTED_EDITION = EDITION_FROM_ENV || EDITION_FROM_MARKER || 'operator';
+if (!['operator', 'barry'].includes(REQUESTED_EDITION)) {
+  const source = EDITION_FROM_ENV ? 'CIPHER_EDITION' : path.join(CIPHER_HOME, 'state', 'edition.json');
+  const error = new Error(
+    'CIPHER_EDITION_INVALID: ' + source + ' names edition "' + REQUESTED_EDITION +
+    '"; only operator or barry is valid. Refusing to fall back silently.'
+  );
+  error.code = 'CIPHER_EDITION_INVALID';
+  throw error;
+}
 // Production identity and the lean projection are ENV-AUTHORITATIVE and FAIL
 // CLOSED. A daemon that does not declare CIPHER_PRODUCTION=1 is not production
 // (actor = CIPHER_ACTOR_WORKER, or UNASSIGNED_ACTOR when nothing is declared),
 // and one that does not declare CIPHER_LEAN_PROJECTION=1 keeps the full
 // projection. The service launcher
-// (scripts/cipher-service.cmd) and the desktop face
-// (desktop/CipherDesktop/MainForm.cs) set both explicitly, so production is
-// unaffected by what the code does when the environment is silent.
+// (scripts/cipher-service.cmd) sets both explicitly and the desktop app
+// inherits them through that launcher, so production is unaffected by what the
+// code does when the environment is silent.
 //
 // MEASURED 2026-12-03: these were exported as module-level constants defaulting
 // to '1' and no file in the repository imported them, while actorWorker(),
@@ -89,7 +176,7 @@ export function isLeanProjection() {
   return process.env.CIPHER_LEAN_PROJECTION === '1';
 }
 
-export const CIPHER_EDITION = ['operator', 'barry'].includes(REQUESTED_EDITION) ? REQUESTED_EDITION : 'operator';
+export const CIPHER_EDITION = REQUESTED_EDITION;
 export const CIPHER_COLLABORATOR_ID =
   process.env.CIPHER_COLLABORATOR_ID || (CIPHER_EDITION === 'barry' ? 'barry' : 'operator');
 
@@ -178,3 +265,33 @@ if (buildId === 'unknown') {
   }
 }
 export const BUILD = buildId;
+
+// Security-relevant boot surface. Names and flags only; no credential value is
+// ever printed. Reported once when the daemon entry itself boots (never from
+// --stop/--status, tests or library imports).
+export function securitySurface() {
+  const sameDeviceOff = /^(0|false|no|off)$/i.test(String(process.env.CIPHER_SAME_DEVICE_BOOTSTRAP ?? '1'));
+  return {
+    home: CIPHER_HOME,
+    host: HOST,
+    port: PORT,
+    production: isProduction(),
+    lean_projection: isLeanProjection(),
+    edition: CIPHER_EDITION,
+    same_device_bootstrap: sameDeviceOff ? 'off' : 'on',
+    silent_origins: 'disabled/empty (unvalidated; non-empty refused at boot)',
+    delegation_mode: process.env.CIPHER_DELEGATION_MODE || 'OFF',
+    delegation_slot: process.env.CIPHER_DELEGATION_SLOT || null,
+    model_sha256_pin: process.env.CIPHER_MODEL_SHA256 ? 'env' : 'written',
+    cert_build_id_pin: process.env.COVERT_CERTIFIED_BUILD_ID ? 'env (test flag)' : 'written',
+    cert_binary_sha256_pin: process.env.COVERT_CERTIFIED_BINARY_SHA256 ? 'env (test flag)' : 'written',
+    build: BUILD,
+  };
+}
+
+const ENTRY = process.argv[1] ? path.resolve(process.argv[1]).toLowerCase() : '';
+const DAEMON_BOOT = ENTRY === path.join(SRC, 'main.mjs').toLowerCase()
+  && !process.argv.includes('--stop') && !process.argv.includes('--status');
+if (DAEMON_BOOT) {
+  console.log('[cipher] security: ' + JSON.stringify(securitySurface()));
+}

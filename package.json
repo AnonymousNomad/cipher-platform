@@ -18,7 +18,7 @@
     "sovereign-ai"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22.5"
   },
   "bin": {
     "cipher-tui": "src/tui/main.mjs"

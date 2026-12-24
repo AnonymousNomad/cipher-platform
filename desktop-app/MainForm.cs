@@ -13,10 +13,37 @@ namespace CipherDesktop;
 // (scripts/cipher-service.cmd) and waits, then loads the Cipher face.
 public sealed class MainForm : Form
 {
-    private const string BaseUrl = "http://127.0.0.1:8741";
-    private const string HealthUrl = BaseUrl + "/health";
-    private const string FaceUrl = BaseUrl + "/desktop/index.html";
-    private static readonly string Launcher = Path.Combine("E:\\", "pc-manager", "scripts", "cipher-service.cmd");
+    // Derived from CIPHER_PORT (default 8741) and from the repository checkout
+    // that holds this project: no machine path or port is baked in.
+    private static readonly int Port = ResolvePort();
+    private static readonly string BaseUrl = "http://127.0.0.1:" + Port;
+    private static readonly string HealthUrl = BaseUrl + "/health";
+    private static readonly string FaceUrl = BaseUrl + "/desktop/index.html";
+    private static readonly string Launcher = ResolveLauncher();
+
+    private static int ResolvePort()
+    {
+        var raw = Environment.GetEnvironmentVariable("CIPHER_PORT");
+        return int.TryParse(raw, out var port) && port > 0 && port < 65536 ? port : 8741;
+    }
+
+    // scripts\cipher-service.cmd lives at the repository root above
+    // desktop-app\bin\...; CIPHER_ROOT may name that root explicitly.
+    private static string ResolveLauncher()
+    {
+        var envRoot = Environment.GetEnvironmentVariable("CIPHER_ROOT");
+        if (!string.IsNullOrWhiteSpace(envRoot))
+        {
+            var configured = Path.Combine(envRoot, "scripts", "cipher-service.cmd");
+            if (File.Exists(configured)) return configured;
+        }
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+        {
+            var candidate = Path.Combine(dir.FullName, "scripts", "cipher-service.cmd");
+            if (File.Exists(candidate)) return candidate;
+        }
+        return null;
+    }
 
     private static readonly HttpClient Http = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
 
@@ -73,13 +100,15 @@ public sealed class MainForm : Form
 
     private void StartLauncher()
     {
+        if (Launcher == null) return;
         try
         {
+            var scriptsDir = Path.GetDirectoryName(Launcher);
             var psi = new ProcessStartInfo
             {
                 FileName = "cmd.exe",
                 Arguments = "/c \"" + Launcher + "\"",
-                WorkingDirectory = Path.GetDirectoryName(Launcher),
+                WorkingDirectory = Path.GetDirectoryName(scriptsDir) ?? scriptsDir,
                 CreateNoWindow = true,
                 UseShellExecute = false,
                 WindowStyle = ProcessWindowStyle.Hidden,
@@ -119,7 +148,9 @@ public sealed class MainForm : Form
         }
         if (!healthy)
         {
-            _status.Text = "Cipher daemon did not answer on 127.0.0.1:8741.\r\nStart it with scripts\\cipher-service.cmd and reopen the app.";
+            _status.Text = Launcher == null
+                ? "Cipher daemon did not answer on 127.0.0.1:" + Port + ".\r\nscripts\\cipher-service.cmd was not found relative to this app; set CIPHER_ROOT or run it from the repo."
+                : "Cipher daemon did not answer on 127.0.0.1:" + Port + ".\r\nStart it with scripts\\cipher-service.cmd and reopen the app.";
             return;
         }
 

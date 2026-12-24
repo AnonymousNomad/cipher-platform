@@ -1,11 +1,15 @@
-# Open Cipher's face in its own app window, using the installed launcher.
+# Open Cipher's face in its own app window, using the repo launcher.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $port = if ($env:CIPHER_PORT) { $env:CIPHER_PORT } else { 8741 }
+# The launcher probes the same port: pass the resolved port through explicitly
+# so a CIPHER_PORT override reaches cipher-service.cmd. CIPHER_HOME (if set)
+# is inherited the same way.
+$env:CIPHER_PORT = "$port"
 $url = "http://127.0.0.1:$port/desktop/index.html"
 
-# The installed launcher is idempotent: a healthy daemon is left alone, a
-# missing one is started detached. Never spawn a second node directly.
+# The launcher (scripts/cipher-service.cmd) is idempotent: a healthy daemon is
+# left alone, a missing one is started detached. Never spawn a second node.
 & (Join-Path $root 'scripts' 'cipher-service.cmd')
 
 $healthy = $false
