@@ -114,7 +114,7 @@ const REGISTRY = {
         current = pendingMod.getPending(rec.id);
       }
       if (!current || current.status === 'open') {
-        try { pendingMod.decidePending(rec.id, { decision: 'expired', by: 'cipher', reason: 'OPERATOR_DID_NOT_ANSWER' }); } catch { /* already decided */ }
+        try { pendingMod.decidePending(rec.id, { decision: 'expired', by: assignmentGate.actorWorker(), reason: 'OPERATOR_DID_NOT_ANSWER' }); } catch { /* already decided */ }
         return { ok: false, error: 'DELEGATION_ASK_TIMEOUT', pending_id: rec.id };
       }
       if (current.status !== 'answered' && current.status !== 'approved') {
@@ -357,6 +357,7 @@ const REGISTRY = {
   browser_fetch: { fn: (a) => browser.fetchPage(a || {}), desc: 'Fetch and read a web page as text', class: 0 },
   browser_links: { fn: (a) => browser.links(a || {}), desc: 'Extract links from a page', class: 0 },
   browser_summarize_current: { fn: () => browser.summarizeCurrent(), desc: 'Summarize the current live tab (needs CDP)', class: 0 },
+  web_search: { fn: async (a) => (await import('../capabilities/web-search.mjs')).search(a || {}), desc: 'Search the web (keyless HTML endpoints) and return the result titles, URLs and snippets as text to the model', class: 0 },
 
   // ---- REAL BROWSER CONTROL ------------------------------------------------
   //

@@ -38,6 +38,9 @@ export const TASK_PROFILES = {
       // with doc_read, which the operator's request never named, and listed a
       // folder with workspace_list.
       'fs_read',
+      // web_search returns the results as TEXT; browser_search only opens a
+      // search in the operator's browser and gives the model nothing back.
+      'web_search',
       'browser_status', 'browser_fetch', 'browser_links', 'browser_summarize_current',
       'doc_find', 'doc_read', 'memory_retrieve', 'helix_recall', 'authority_state',
       'browser_open', 'browser_search', 'doc_create', 'fs_write', 'workspace_write',
@@ -104,6 +107,11 @@ export const TASK_PROFILES = {
   web: {
     label: 'web',
     capabilities: [
+      // web_search leads: it is the only web capability that RETURNS results to
+      // the model. browser_search opens a search in the operator's browser and
+      // hands nothing back, which is why "search online" used to be answered
+      // from general knowledge (operator, 2026-12-24).
+      'web_search',
       'browser_status', 'browser_fetch', 'browser_links', 'browser_summarize_current',
       'browser_open', 'browser_search', 'browser_show',
       // The REAL browser controls: open a page in a controlled session, click
@@ -205,7 +213,7 @@ export const TASK_PROFILES = {
     label: 'general assistance',
     capabilities: [
       'device_state', 'fs_read', 'memory_retrieve', 'task_list', 'doc_find',
-      'browser_fetch', 'git_status', 'worker_mesh_state', 'authority_state',
+      'web_search', 'browser_fetch', 'git_status', 'worker_mesh_state', 'authority_state',
       'memory_add', 'journal_write', 'task_add', 'doc_create', 'fs_write', 'mission_receipt', 'cloud_ask',
       // The CipherHome workspace conveniences live HERE, at the END of the
       // list, and not in the files profile.
