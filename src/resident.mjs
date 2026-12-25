@@ -224,6 +224,11 @@ const MISSING_ARG_ERRORS = {
   // error code the repair turn did not know, so the bounded repair never fired
   // and the turn died on a file that was sitting in the operator's own home.
   FILE_REQUIRED: 'path',
+  // MEASURED (2026-12-24, live gemma-4-E4B): "search online" called web_search
+  // with no arguments and was answered INVALID_QUERY, an error code the repair
+  // did not know, so the bounded repair never fired and the turn ended with no
+  // tool call at all.
+  INVALID_QUERY: 'query',
 };
 
 // The operator-facing answer must never BE the harness. A reply that quotes
@@ -551,6 +556,11 @@ const ARG_HINTS = {
   workstation_contract: '{}',
   worker_mesh_state: '{}',
   storage_health: '{}',
+  // MEASURED (2026-12-24, live gemma-4-E4B): web_search had no hint and no
+  // schema, so the model was never shown its call shape and called it with no
+  // arguments. The shape is stated here, and the repair below knows its error.
+  web_search: '{"query":"<what to search for>"}',
+  why_is_this_running: '{"port":8741}',
   git_status: '{"repo":"<absolute path>"}',
   git_diff: '{"repo":"<absolute path>","path":"<optional>"}',
   git_log: '{"repo":"<absolute path>","n":3}',

@@ -463,6 +463,29 @@ test('R5.8: the argument repair is offered ONCE per tool', async () => {
   assert.equal(repairs.length, 1, 'the repair is offered exactly once for the tool');
 });
 
+test('R5.8: web_search called with no query is REPAIRABLE and its shape is named', async () => {
+  const answer = 'The search returned the current gold price.';
+  const chat = scriptChat([
+    toolCall('web_search', {}),
+    toolCall('web_search', { query: 'price of gold' }),
+    answer,
+  ]);
+  const exec = scriptExec((name, args) => (
+    args.query ? { ok: true, result: { text: 'Gold: 2,650 USD/oz' } } : { ok: false, error: 'INVALID_QUERY' }
+  ));
+
+  const out = await residentTurn('search the web for the price of gold', opts({
+    chat, invoke: exec, maxTools: 3, legalTools: [...LEGAL, { name: 'web_search', class: 0 }],
+  }));
+
+  assert.equal(out.reply, answer, 'the operator gets the answer');
+  assert.equal(exec.calls.length, 2, 'the refused call is repaired, not abandoned');
+  assert.deepEqual(exec.calls[1].args, { query: 'price of gold' }, 'the retry carries the corrected argument');
+  const repair = chat.msgs[1].filter((m) => m.role === 'user' && /REQUIRED ARGUMENT MISSING/.test(String(m.content || ''))).pop();
+  assert.ok(repair, 'the runtime names the missing argument');
+  assert.match(String(repair.content), /"query"/, 'the runtime states the known call shape');
+});
+
 test('R5.8: the harness is not the operator answer - a reply that quotes the tool protocol is asked for the answer', async () => {
   const leaky = 'Given the tool-protocol: "A tool outside the legal universe cannot be executed." '
     + 'The build most likely fails because the repository is dirty and has no owner.';
