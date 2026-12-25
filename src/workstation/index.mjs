@@ -1,4 +1,5 @@
 import path from 'node:path';
+import fs from 'node:fs';
 import * as device from './caps/device-state.mjs';import * as documents from './caps/documents.mjs';
 import * as workspace from './caps/workspace.mjs';
 import * as scratchpad from './caps/scratchpad.mjs';
@@ -48,6 +49,55 @@ import * as toolchain from './v0/toolchain.mjs';
 import * as storage from './v0/storage.mjs';
 import * as receipt from './v0/receipt.mjs';
 import { snapshot } from './v0/snapshot.mjs';
+import * as v0pty from '../terminal/pty-sessions.mjs';
+import * as v0jobs from '../terminal/jobs.mjs';
+
+// THE MODEL'S PERSISTENT TERMINAL (slice 3). Every call passes owner:'model':
+// operator sessions live behind an owner wall in the same registry and answer
+// SESSION_NOT_FOUND here. The model's own shells persist across tool calls
+// until it closes them, and terminal_list only ever shows its own sessions.
+async function modelTerminalRead(sessionId, { after = 0, maxChars, waitMs = 0 } = {}) {
+  const wait = Math.max(0, Math.min(3000, Number(waitMs) || 0));
+  const deadline = Date.now() + wait;
+  for (;;) {
+    const r = v0pty.readSession(sessionId, { owner: 'model', after, maxChars });
+    if (!r.ok) return { ...r, session_id: sessionId ?? null };
+    if (r.chunks.length > 0 || Date.now() >= deadline || !r.alive) {
+      return {
+        ok: true,
+        session_id: sessionId,
+        text: r.chunks.map((c) => c.text).join(''),
+        cursor: r.cursor,
+        alive: r.alive,
+        exit_code: r.exit_code,
+      };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 80));
+  }
+}
+
+async function modelTerminalOpen(a = {}) {
+  const shell = a.shell || 'pwsh';
+  if (!v0pty.SHELLS.includes(shell)) return { ok: false, error: 'UNKNOWN_SHELL', shells: [...v0pty.SHELLS] };
+  const exe = shell === 'cmd' ? 'cmd.exe' : shell === 'powershell' ? 'powershell.exe' : 'pwsh.exe';
+  const dir = a.cwd === undefined || a.cwd === null ? process.cwd() : String(a.cwd);
+  try { if (!fs.statSync(dir).isDirectory()) return { ok: false, error: 'INVALID_CWD', cwd: dir }; } catch { return { ok: false, error: 'INVALID_CWD', cwd: dir }; }
+  // The same storage-admission matrix that gates terminal_execute gates the
+  // model's PTY: an interactive shell is not a way around a degraded volume's
+  // restrictions. Operator approval arrives as args.approval (invokeOperatorApproved).
+  const admission = await storage.terminalPreflight({ cwd: dir, argv: [exe], env: 'windows', approval: !!a.approval });
+  if (!admission.allowed) return { ok: false, error: 'STORAGE_RESTRICTED', storage_preflight: admission };
+  const r = v0pty.openSession({ owner: 'model', shell, cwd: dir, cols: a.cols, rows: a.rows });
+  return r.ok ? { ...r, session_id: r.id } : r;
+}
+
+async function modelTerminalSend(a = {}) {
+  const id = a.session_id;
+  const data = String(a.text ?? '') + (a.enter === false ? '' : '\r');
+  const wrote = v0pty.writeSession(id, { owner: 'model', data });
+  if (!wrote.ok) return { ...wrote, session_id: id ?? null };
+  return modelTerminalRead(id, { after: a.after, maxChars: a.maxChars, waitMs: a.wait_ms === undefined ? 350 : a.wait_ms });
+}
 
 // A registry maps capability names to deterministic functions. The model does
 // not need to know how Windows works: it asks the workstation for a capability
@@ -659,6 +709,23 @@ const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME
 
   terminal_execute: { fn: (a) => v0term.execute(a || {}), desc: 'Run an argv vector in Windows / PowerShell / WSL (never a shell string)', class: 1 },
   terminal_environments: { fn: () => v0term.environments(), desc: 'Which terminal environments are recognized (windows + WSL)', class: 0 },
+  // THE MODEL'S PERSISTENT TERMINAL (slice 3): a real ConPTY shell the model can
+  // drive across tool calls. Owner is always 'model' inside the session manager,
+  // so the operator's YOURS sessions answer SESSION_NOT_FOUND here.
+  terminal_open: { fn: (a) => modelTerminalOpen(a || {}), desc: 'Open a persistent terminal session you can drive across tool calls', class: 1 },
+  terminal_send: { fn: (a) => modelTerminalSend(a || {}), desc: 'Type text into your terminal session and read the output that followed', class: 1 },
+  terminal_read: { fn: (a) => modelTerminalRead(a?.session_id, { after: a?.after, maxChars: a?.maxChars, waitMs: a?.wait_ms }), desc: 'Read new output from your terminal session after a cursor', class: 0 },
+  terminal_signal: { fn: (a) => v0pty.signalSession(a?.session_id, { owner: 'model', name: a?.name || 'ctrl-c' }), desc: 'Send a console signal (ctrl-c / ctrl-d / ctrl-z) to your terminal session', class: 1 },
+  terminal_close: { fn: (a) => v0pty.closeSession(a?.session_id, { owner: 'model' }), desc: 'Close your terminal session and end its shell', class: 1 },
+  terminal_list: { fn: () => ({ ok: true, sessions: v0pty.listSessions('model') }), desc: "List your open terminal sessions (never the operator's)", class: 0 },
+  // BACKGROUND JOBS (slice 3): long-running commands started with job_start and
+  // polled with job_read / job_status, stopped with job_stop. Output is bounded
+  // in memory (tail + log path when cut) and recorded as a terminal run on exit.
+  job_start: { fn: (a) => v0jobs.startJob({ argv: a?.argv, cwd: a?.cwd, env: a?.env || 'windows', timeoutMs: a?.timeoutMs, approval: !!a?.approval }), desc: 'Start a long-running command in the background; returns a job_id at once', class: 1 },
+  job_status: { fn: (a) => v0jobs.statusJob(a?.job_id), desc: 'Status, exit code and log path of a background job', class: 0 },
+  job_read: { fn: (a) => v0jobs.readJobText(a?.job_id, { after: a?.after, maxChars: a?.maxChars }), desc: 'Read new output from a background job after a cursor; says missed + log when cut', class: 0 },
+  job_stop: { fn: (a) => v0jobs.stopJob(a?.job_id), desc: 'Stop a background job and its child processes', class: 1 },
+  job_list: { fn: () => v0jobs.listJobs(), desc: 'List background jobs, running and finished', class: 0 },
 
   project_detect: { fn: (a) => v0git.detectProject(a || {}), desc: 'Infer build/test system from marker files', class: 0 },
   git_status: { fn: (a) => v0git.status(a || {}), desc: 'Real repo HEAD/branch/status/remote', class: 0 },
@@ -785,7 +852,7 @@ async function invokeCapability(name, args = {}, { operatorApproved = false } = 
   // operator's own (degraded) project volume was still refused by the storage
   // gate even though Authority had approved it - the approval could not reach
   // the gate that needed it.
-  const STORAGE_APPROVED_CAPABILITIES = new Set(['build_execute', 'test_execute', 'terminal_execute']);
+  const STORAGE_APPROVED_CAPABILITIES = new Set(['build_execute', 'test_execute', 'terminal_execute', 'terminal_open', 'job_start']);
   const effectiveArgs = (
     operatorApproved
     && STORAGE_APPROVED_CAPABILITIES.has(name)

@@ -27,8 +27,12 @@ export function recordTerminalRun(entry = {}) {
     const out = String(entry.stdout ?? '');
     const err = String(entry.stderr ?? '');
     const combined = out + (err ? (out ? '\n' : '') + '--- stderr ---\n' + err : '');
+    // A caller that already owns a full log (a background job) names it here;
+    // otherwise the combined tail is written to a run log like before.
     let log = null;
-    if (combined.length) {
+    if (typeof entry.log === 'string' && entry.log) {
+      log = entry.log;
+    } else if (combined.length) {
       try { fs.writeFileSync(path.join(d, 'logs', id + '.log'), combined, 'utf8'); log = 'state/terminal/logs/' + id + '.log'; } catch { log = null; }
     }
     const lines = readLines();
@@ -42,7 +46,7 @@ export function recordTerminalRun(entry = {}) {
       ms: typeof entry.ms === 'number' ? entry.ms : null,
       timed_out: entry.timed_out === true,
       error: entry.error ? String(entry.error) : null,
-      out_bytes: combined.length, out_tail: tail(combined, TAIL_CHARS), truncated: combined.length > TAIL_CHARS, log,
+      out_bytes: typeof entry.out_bytes === 'number' ? entry.out_bytes : combined.length, out_tail: tail(combined, TAIL_CHARS), truncated: entry.truncated === true || combined.length > TAIL_CHARS, log,
     };
     lines.push(JSON.stringify(run));
     let keep = lines;

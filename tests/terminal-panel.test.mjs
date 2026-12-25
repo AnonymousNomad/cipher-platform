@@ -12,7 +12,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execute } from '../src/workstation/v0/terminal.mjs';
 import { recordTerminalRun, listTerminalRuns, MAX_RUN_LINES, TAIL_CHARS } from '../src/workstation/v0/terminal-runs.mjs';
-import { TERMINAL_THEME, xtermTheme, runBlock, createTerminalFeed } from '../src/ui/desktop/terminal-panel.js';
+import { TERMINAL_THEME, xtermTheme, runBlock, createTerminalFeed, createYoursView } from '../src/ui/desktop/terminal-panel.js';
 import { PALETTE } from '../src/tui/theme.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -141,4 +141,89 @@ test('the face carries the right-rail tabs, the terminal view, xterm css and the
   const css = fs.readFileSync(path.join(REPO, 'src', 'ui', 'desktop', 'design-instrument.css'), 'utf8');
   assert.match(css, /\.rail-tabs\{/);
   assert.match(css, /\.term-view\{/);
+});
+
+test('the YOURS view opens, types into, follows and closes the operator session', async () => {
+  const writes = [];
+  let onDataCb = null;
+  class FakeTerminal {
+    constructor(opts) { this.opts = opts; this.cols = 100; this.rows = 30; }
+    open() {}
+    reset() { writes.push('RESET'); }
+    write(s) { writes.push(s); }
+    resize(c, r) { this.cols = c; this.rows = r; }
+    onData(cb) { onDataCb = cb; }
+  }
+  const calls = [];
+  const json = (o) => ({ status: 200, json: async () => o });
+  const fetchImpl = async (url, opts) => {
+    const u = String(url);
+    const method = (opts && opts.method) || 'GET';
+    calls.push({ u, method, body: opts && opts.body ? JSON.parse(opts.body) : null, headers: opts && opts.headers ? opts.headers : null });
+    if (u === '/api/session' && method === 'GET') return json({ ok: true, csrf: 'csrf-test-token' });
+    if (u === '/api/terminals' && method === 'GET') return json({ ok: true, sessions: [{ id: 'pty-a', shell: 'pwsh', cwd: 'E:/x', alive: true, cols: 100, rows: 30 }] });
+    if (u === '/api/terminals' && method === 'POST') return json({ ok: true, id: 'pty-b', shell: 'pwsh', cwd: 'E:/x', cols: 100, rows: 30 });
+    const outMatch = /^\/api\/terminals\/(pty-[ab])\/output\?after=(\d+)$/.exec(u);
+    if (outMatch) {
+      const after = Number(outMatch[2]);
+      const text = outMatch[1] === 'pty-a' ? 'WELCOME-A' : 'WELCOME-B';
+      if (after === 0) return json({ ok: true, chunks: [{ seq: 1, text }], cursor: 1, alive: true, exit_code: null });
+      return json({ ok: true, chunks: [], cursor: 1, alive: true, exit_code: null });
+    }
+    if (/\/input$/.test(u)) return json({ ok: true, bytes: 3 });
+    if (/\/signal$/.test(u)) return json({ ok: true, signal: 'ctrl-c' });
+    if (/\/resize$/.test(u)) return json({ ok: true, cols: 90, rows: 25 });
+    if (/\/close$/.test(u)) return json({ ok: true, closed: 'pty-b' });
+    return json({ ok: false, error: 'UNEXPECTED ' + method + ' ' + u });
+  };
+  const lists = [];
+  const notes = [];
+  const yours = createYoursView({ fetchImpl, TerminalCtor: FakeTerminal, root: { clientWidth: 330, clientHeight: 520 }, setTimer: () => 7, clearTimer: () => {}, onList: (s, c) => lists.push([s.length, c]), onNote: (x) => notes.push(x) });
+  yours.show();
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  assert.equal(yours.state.current, 'pty-a', 'show() attaches to the existing operator session');
+  assert.ok(lists.length > 0, 'the list renders');
+  assert.equal(yours.terminal().opts.disableStdin, false, 'YOURS accepts input');
+  assert.equal(typeof yours.terminal().opts.linkHandler.activate, 'function', 'links stay inert');
+  assert.equal(yours.terminal().opts.linkHandler.activate(), undefined);
+  assert.ok(writes.includes('WELCOME-A'), 'existing buffer is drawn: ' + JSON.stringify(writes));
+  onDataCb('echo hi');
+  onDataCb('\r');
+  await new Promise((r) => setImmediate(r));
+  await new Promise((r) => setImmediate(r));
+  const inputs = calls.filter((c) => /\/api\/terminals\/pty-a\/input$/.test(c.u));
+  assert.ok(inputs.length >= 1, 'keystrokes reach the input route');
+  assert.equal(inputs.map((c) => c.body.data).join(''), 'echo hi\r', 'input is forwarded in order');
+  assert.equal(inputs[0].headers['x-cipher-csrf'], 'csrf-test-token', 'writes carry the session CSRF header');
+  const opened = await yours.newTerminal();
+  assert.equal(opened.ok, true);
+  assert.equal(yours.state.current, 'pty-b');
+  assert.ok(writes.includes('WELCOME-B'), 'new session banner is drawn');
+  const post = calls.find((c) => c.u === '/api/terminals' && c.method === 'POST');
+  assert.equal(post.body.shell, 'pwsh');
+  await yours.resize(90, 25);
+  assert.ok(calls.some((c) => /\/api\/terminals\/pty-b\/resize$/.test(c.u) && c.body.cols === 90 && c.body.rows === 25));
+  await yours.ctrlC();
+  assert.ok(calls.some((c) => /\/api\/terminals\/pty-b\/signal$/.test(c.u) && c.body.name === 'ctrl-c'));
+  const closed = await yours.closeCurrent();
+  assert.equal(closed.ok, true);
+  assert.ok(calls.some((c) => /\/api\/terminals\/pty-b\/close$/.test(c.u)));
+  assert.equal(yours.state.current, null);
+  yours.hide();
+  assert.equal(yours.state.visible, false);
+});
+
+test('the face carries the AGENT | YOURS sub-tabs and the YOURS controls', () => {
+  const html = fs.readFileSync(path.join(REPO, 'src', 'ui', 'desktop', 'index.html'), 'utf8');
+  for (const id of ['term-sub-agent', 'term-sub-yours', 'term-pane-agent', 'term-pane-yours', 'yours-new', 'yours-list', 'yours-ctrlc', 'yours-close', 'yours-view']) {
+    assert.match(html, new RegExp('id="' + id + '"'), id);
+  }
+  assert.match(html, /id="term-pane-yours" hidden/, 'YOURS starts hidden behind AGENT');
+  const css = fs.readFileSync(path.join(REPO, 'src', 'ui', 'desktop', 'design-instrument.css'), 'utf8');
+  assert.match(css, /\.term-subtabs\{/);
+  assert.match(css, /\.yours-view\{/);
+  const js = fs.readFileSync(path.join(REPO, 'src', 'ui', 'desktop', 'terminal-panel.js'), 'utf8');
+  assert.match(js, /export function createYoursView/);
+  assert.match(js, /cipher\.termSub/);
 });

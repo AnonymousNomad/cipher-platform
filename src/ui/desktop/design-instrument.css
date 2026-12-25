@@ -234,3 +234,12 @@ code,.num,.kv dd,.ec-detail,.ap-path,.prompt,.log{font-family:var(--mono)}
 .term-view{height:560px;background:var(--plate);border:1px solid var(--linesoft);border-radius:3px;overflow:hidden}
 .term-view .xterm{padding:6px}
 
+
+/* YOURS (slice 3): the operator's own PTY sessions - input-enabled xterm. */
+.term-subtabs{display:flex;gap:4px;margin:8px 0 4px}
+#term-pane-agent[hidden],#term-pane-yours[hidden]{display:none}
+.yours-bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0}
+.yours-list{display:flex;flex-wrap:wrap;gap:4px}
+.yours-session{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yours-view{height:520px}
+.yours-view .xterm{padding:6px}

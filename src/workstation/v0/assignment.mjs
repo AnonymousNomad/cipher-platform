@@ -168,6 +168,10 @@ const TIERS = {
     fs_patch: ['mutation', 'path'],
     fs_create: ['mutation', 'path'],
   terminal_execute: ['mutation', 'cwd+argv'],
+  // The model's persistent terminal opens with the SAME ownership question as a
+  // one-shot command: its cwd decides the project scope (fail closed if absent).
+  terminal_open: ['mutation', 'dir'],
+  job_start: ['mutation', 'dir'],
   git_commit: ['mutation', 'repo'],
     git_branch: ['mutation', 'repo'],
     git_checkout: ['mutation', 'repo'],

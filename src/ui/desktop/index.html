@@ -195,8 +195,24 @@
     </div>
     <section class="card edge-cyan" id="rail-terminal" hidden>
       <h2><span>TERMINAL</span><code>/api/terminal/runs</code></h2>
-      <p class="note" id="term-note">The model's terminal runs, newest last. This panel follows; it never types.</p>
-      <div class="term-view" id="term-view"></div>
+      <div class="term-subtabs" role="group" aria-label="terminal views">
+        <button type="button" class="rail-tab-btn on" id="term-sub-agent" aria-pressed="true">AGENT</button>
+        <button type="button" class="rail-tab-btn" id="term-sub-yours" aria-pressed="false">YOURS</button>
+      </div>
+      <div id="term-pane-agent">
+        <p class="note" id="term-note">The model's terminal runs, newest last. This panel follows; it never types.</p>
+        <div class="term-view" id="term-view"></div>
+      </div>
+      <div id="term-pane-yours" hidden>
+        <div class="yours-bar">
+          <button type="button" class="rail-tab-btn" id="yours-new">NEW TERMINAL</button>
+          <span class="yours-list" id="yours-list" role="group" aria-label="your terminal sessions"></span>
+          <button type="button" class="rail-tab-btn" id="yours-ctrlc" title="Send Ctrl+C to the selected terminal">^C</button>
+          <button type="button" class="rail-tab-btn" id="yours-close" title="Close the selected terminal">CLOSE</button>
+        </div>
+        <p class="note" id="yours-note">Your own sessions. The model never sees them.</p>
+        <div class="term-view yours-view" id="yours-view"></div>
+      </div>
     </section>
   </aside>
 </main>

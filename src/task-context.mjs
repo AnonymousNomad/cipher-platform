@@ -269,6 +269,13 @@ export const TASK_PROFILES = {
       // model at all. The read is class 0 and the three that act are class 1,
       // so naming one still needs the operator's approval on that call.
       'conversation_affordances', 'conversation_side_chat', 'conversation_compact', 'conversation_fork',
+      // THE TERMINALS (slice 3): the model's persistent PTY and its background
+      // jobs. They sit in the catch-all profile for the same R1 WIRING reason as
+      // the conversation affordances: every capability must be reachable from
+      // SOME profile. They are NOT yet placed in the code profile's primary
+      // surface - opt-in by name until measured live.
+      'terminal_open', 'terminal_send', 'terminal_read', 'terminal_signal', 'terminal_close', 'terminal_list',
+      'job_start', 'job_status', 'job_read', 'job_stop', 'job_list',
     ],
     context: ['device', 'workspace'],
     projection: ['registry', 'assessment', 'model_profile'],

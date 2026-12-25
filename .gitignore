@@ -24,3 +24,7 @@ BUILD.json
 # Portable artifact build output (scripts/portable/build-portable.mjs) and its state
 artifacts/portable/
 portable.state.json
+
+# cipher-pty ConPTY helper build outputs - source only is committed
+tools/cipher-pty/bin/
+tools/cipher-pty/obj/

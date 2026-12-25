@@ -66,6 +66,7 @@ import { refreshDroidState, recordDroidAction, setDroidPresence } from './droid/
 import { droidSupervisorState, startDroid, stopDroid } from './droid/supervisor.mjs';
 import { recentEvidence, record } from './evidence.mjs';
 import { listTerminalRuns } from './workstation/v0/terminal-runs.mjs';
+import { openSession, listSessions, readSession, writeSession, resizeSession, signalSession, closeSession } from './terminal/pty-sessions.mjs';
 import { HttpAccess, HttpError, requireOperator, readJsonBody, requestPrincipal } from './http-access.mjs';
 import { ensureHttpToken } from './http-credential.mjs';
 import { operatingProfile, setOperatingProfile } from './operating-profile.mjs';
@@ -1020,6 +1021,54 @@ async function api(req, res, url, dependencies = {}) {
   // TERMINAL panel follows. Operator-only through the API wrapper; read-only.
   if (p === '/api/terminal/runs' && req.method === 'GET') {
     return sendJson(res, 200, listTerminalRuns({ after: Number(q.get('after')) || 0, limit: Number(q.get('limit')) || 50 }));
+  }
+  // THE TERMINALS (slice 3): the operator's own PTY sessions (the YOURS view).
+  // Operator-only through the API wrapper. They live in the pty-sessions
+  // registry behind an owner wall: the model's capabilities never enumerate
+  // this list, and every id here answers the model SESSION_NOT_FOUND.
+  if (p === '/api/terminals' && req.method === 'GET') {
+    requireOperator(req);
+    return sendJson(res, 200, { ok: true, sessions: listSessions('operator') });
+  }
+  if (p === '/api/terminals' && req.method === 'POST') {
+    const body = await opBody(req);
+    const opened = openSession({ owner: 'operator', shell: body.shell || 'pwsh', cwd: body.cwd, cols: body.cols, rows: body.rows });
+    if (opened.ok) {
+      try { record('operator-terminal-session', { action: 'open', id: opened.id, shell: opened.shell, cwd: opened.cwd }); } catch { /* ledger best-effort */ }
+    }
+    return sendJson(res, 200, opened);
+  }
+  if (p.startsWith('/api/terminals/')) {
+    requireOperator(req);
+    const rest = p.slice('/api/terminals/'.length);
+    const slash = rest.indexOf('/');
+    let id = slash < 0 ? rest : rest.slice(0, slash);
+    try { id = decodeURIComponent(id); } catch { /* keep the raw segment */ }
+    const verb = slash < 0 ? '' : rest.slice(slash + 1);
+    if (verb === 'output' && req.method === 'GET') {
+      const maxRaw = Number(q.get('maxChars'));
+      return sendJson(res, 200, readSession(id, { owner: 'operator', after: Number(q.get('after')) || 0, maxChars: Number.isFinite(maxRaw) && maxRaw > 0 ? maxRaw : undefined }));
+    }
+    if (verb === 'input' && req.method === 'POST') {
+      const body = await opBody(req);
+      return sendJson(res, 200, writeSession(id, { owner: 'operator', data: body.data }));
+    }
+    if (verb === 'resize' && req.method === 'POST') {
+      const body = await opBody(req);
+      return sendJson(res, 200, resizeSession(id, { owner: 'operator', cols: body.cols, rows: body.rows }));
+    }
+    if (verb === 'signal' && req.method === 'POST') {
+      const body = await opBody(req);
+      return sendJson(res, 200, signalSession(id, { owner: 'operator', name: body.name || 'ctrl-c' }));
+    }
+    if (verb === 'close' && req.method === 'POST') {
+      await opBody(req);
+      const closed = await closeSession(id, { owner: 'operator' });
+      if (closed.ok) {
+        try { record('operator-terminal-session', { action: 'close', id }); } catch { /* ledger best-effort */ }
+      }
+      return sendJson(res, 200, closed);
+    }
   }
   if (p === '/api/scratchpad' && req.method === 'GET') {
     return sendJson(res, 200, await invoke('scratchpad_list'));

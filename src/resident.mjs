@@ -655,6 +655,17 @@ const ARG_HINTS = {
   doc_create: '{"name":"...","content":"..."}',
   scratchpad_append: '{"name":"notes.md","text":"..."}',
   terminal_execute: '{"env":"windows|wsl","argv":["..."],"cwd":"<absolute path>"}',
+  terminal_open: '{"shell":"pwsh|powershell|cmd","cwd":"<absolute path in your assigned scope>","cols":100,"rows":30}',
+  terminal_send: '{"session_id":"pty-...","text":"<what to type>","enter":true,"after":0}',
+  terminal_read: '{"session_id":"pty-...","after":0,"wait_ms":0}',
+  terminal_signal: '{"session_id":"pty-...","name":"ctrl-c"}',
+  terminal_close: '{"session_id":"pty-..."}',
+  terminal_list: '{}',
+  job_start: '{"argv":["..."],"cwd":"<absolute path in your assigned scope>"}',
+  job_status: '{"job_id":"job-..."}',
+  job_read: '{"job_id":"job-...","after":0}',
+  job_stop: '{"job_id":"job-..."}',
+  job_list: '{}',
 };
 
 // COMPUTER USE: the argument shapes come from the SAME declaration the cloud
