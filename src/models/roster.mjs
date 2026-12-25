@@ -77,6 +77,14 @@ export const ROSTER = [
     placement: {
       n_gpu_layers: 99,
       cpu_tensor: 'per_layer_token_embd.weight',
+      // MEASURED 2026-12-24: 16,384 fits (ready in 6.1 s, 4,434 MiB of the
+      // 6,144 MiB card, prefill 404 tokens per second, decode 29.8) and it
+      // removes the CONTEXT_EXCEEDED that killed a search turn at 8,192
+      // (prompt 7,369 plus 1,536 reserved). It is not adopted yet: on the live
+      // daemon the resident answered price questions without calling the
+      // search tool (the turn mark recorded no tool call) at 16,384 AND again
+      // at 8,192 afterwards, so the window is not shown to be the cause. The
+      // certified 8,192 stays; the overflow is fixed by the reply allowance.
       ctx: 8192,
       threads: 8,
       // R6: the model is sliding-window, so its KV is window-sized. With the

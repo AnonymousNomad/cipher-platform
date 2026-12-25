@@ -2269,6 +2269,7 @@ async function residentTurnInner(message, opts = {}) {
     messages.push({ role: 'user', content: `${reason}\n\n${answerNowInstruction(raw)}` });
   };
 
+  const loopBaseCount = messages.length;
   for (let step = 0; step <= maxSteps; step++) {
     if (signalAborted()) return cancelledTurn();
     // A STEER REACHES THE RUNNING TURN. The operator's message is put into the
@@ -2584,7 +2585,16 @@ async function residentTurnInner(message, opts = {}) {
         status: 'completed',
       });
     }
-    const estimatedPrompt = promptEstimate || (prevPrompt ? prevPrompt + prevCompletion + 400 : 0);
+    // THE ENGINE'S OWN COUNT ANCHORS THE ESTIMATE. The calibrated character
+    // estimate is a guess about a prompt's shape; the engine counts every call
+    // it answers, so the previous call's MEASURED prompt plus the messages
+    // appended since is the honest base for this call. MEASURED 2026-12-24: a
+    // search turn was refused with CONTEXT_EXCEEDED (prompt 7,369 plus 1,536
+    // reserved) because the calibrated estimate under-stated the prompt.
+    const appendedRaw = messages.slice(loopBaseCount)
+      .reduce((n, m) => n + Math.ceil(String(m?.content || '').length / 3) + 4, 0);
+    const measuredBase = prevPrompt > 0 ? prevPrompt + appendedRaw : 0;
+    const estimatedPrompt = Math.max(promptEstimate || 0, measuredBase);
     // THE OUTPUT CEILING IS THE POLICY'S RESERVE. A quarter of the window is
     // for the answer, and what is left of the engine's window bounds it too.
     // THINKING SHARES THE CEILING WITH THE ANSWER. MEASURED 2026-12-18: at a
@@ -2606,7 +2616,12 @@ async function residentTurnInner(message, opts = {}) {
       promptTokens: estimatedPrompt,
       windowPolicy,
     });
-    const callMaxTokens = outputLimit.limit_tokens;
+    // THE ENGINE'S OWN CONTRACT CAPS THE REPLY. Its wire contract accepts
+    // max_tokens in 1..=2048 and refuses anything else by name. MEASURED
+    // 2026-12-24: at a 16,384 window the policy's reserve is a quarter of
+    // 12,288 (3,072), and the first turn was refused with INVALID_MAX_TOKENS.
+    // The ceiling is the smaller of the policy and the engine.
+    const callMaxTokens = Math.max(1, Math.min(2048, Math.floor(Number(outputLimit.limit_tokens) || 1)));
     // R3s: ask the Engine to stream, and publish what arrives.
     //
     // The Engine answers a streamed request with the same bytes as a

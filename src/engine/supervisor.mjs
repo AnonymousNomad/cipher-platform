@@ -98,6 +98,11 @@ export const ENGINE_LLAMA_DLL =
 export const ENGINE_SWA_FULL =
   String(process.env.COVERT_ENGINE_SWA_FULL || 'false').toLowerCase() === 'true';
 
+// MEASURED 2026-12-24: 16,384 fits the card and removes the CONTEXT_EXCEEDED
+// that killed a search turn at 8,192. It is not adopted yet: the resident
+// answered price questions without calling the search tool at 16,384 and again
+// at 8,192 afterwards, so the window is not shown to be the cause. The
+// certified 8,192 stays; the overflow is fixed by the reply allowance.
 export const ENGINE_CTX = String(process.env.COVERT_ENGINE_CTX || '8192');
 
 // The LOGICAL batch and the micro-batch. These size the COMPUTE buffer, which

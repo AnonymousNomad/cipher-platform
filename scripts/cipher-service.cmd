@@ -152,6 +152,9 @@ rem overflows the 6 GB card; pinning that one tensor to the host leaves
 rem 3.02 GB in VRAM and the model fits. The admission gate charges the
 rem host-resident part, so the gate and the loader cannot disagree.
 if not defined COVERT_ENGINE_CPU_TENSOR set "COVERT_ENGINE_CPU_TENSOR=per_layer_token_embd.weight"
+rem MEASURED 2026-12-24: 16,384 fits the card and removes the CONTEXT_EXCEEDED
+rem of a search turn at 8,192; it is not adopted yet because the resident
+rem answered price questions without calling the search tool at both windows.
 if not defined COVERT_ENGINE_CTX set "COVERT_ENGINE_CTX=8192"
 
 rem Keep the legal tool universe and critical argument hints inside the 8192

@@ -258,3 +258,18 @@ test('execution trace persists with the conversation in an isolated CipherHome',
     fs.rmSync(tempHome, { recursive: true, force: true });
   }
 });
+
+test('a flood of reasoning deltas never evicts a tool or model event', () => {
+  const trace = new ExecutionTrace({ id: 'delta-flood', publish: () => {} });
+  trace.add('turn.started', { status: 'accepted' });
+  trace.add('model.call.started', { step: 0 });
+  trace.add('tool.execution.started', { tool: 'web_search' });
+  trace.add('tool.execution.completed', { tool: 'web_search', ok: true });
+  for (let i = 0; i < 400; i++) trace.add('model.reasoning_summary.delta', { text: 'thinking ' + i });
+  const snap = trace.snapshot();
+  const kinds = snap.events.map((e) => e.kind);
+  assert.ok(kinds.includes('tool.execution.started'), 'the tool start survives the flood');
+  assert.ok(kinds.includes('tool.execution.completed'), 'the tool completion survives the flood');
+  assert.ok(kinds.includes('model.call.started'), 'the model call survives the flood');
+  assert.ok(snap.droppedEventCount > 0, 'the drop is counted, never hidden');
+});

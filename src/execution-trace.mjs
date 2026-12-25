@@ -183,7 +183,15 @@ export class ExecutionTrace {
   add(kind, data = {}) {
     if (this.status !== 'active') return null;
     if (this.events.length >= MAX_EVENTS) {
-      this.events.shift();
+      // A FLOOD OF DELTAS MUST NEVER EVICT A STRUCTURAL EVENT. MEASURED
+      // 2026-12-24: a turn with 400+ reasoning deltas kept only its last 64
+      // events, so its tool.execution.* and model.call.started events were
+      // gone and the decision summary said no tool result was recorded. The
+      // oldest delta is dropped first; a structural event is dropped only when
+      // no delta is left.
+      const deltaIndex = this.events.findIndex((e) => String(e.kind).endsWith('.delta'));
+      if (deltaIndex >= 0) this.events.splice(deltaIndex, 1);
+      else this.events.shift();
       this.droppedEventCount += 1;
     }
     const binding = this.planStep || (String(kind).startsWith('tool.execution') ? { step_id: 'UNPLANNED' } : {});
@@ -255,7 +263,10 @@ export class ExecutionTrace {
     }, { maxDepth: MAX_DEPTH + 4, maxCollection: MAX_EVENTS });
     let snapshot = build();
     while (Buffer.byteLength(JSON.stringify(snapshot), 'utf8') > MAX_TRACE_BYTES && events.length > 4) {
-      events.splice(1, 1);
+      // The same rule as add(): a delta goes before a structural event.
+      const deltaIndex = events.findIndex((e, i) => i > 0 && String(e.kind).endsWith('.delta'));
+      if (deltaIndex > 0) events.splice(deltaIndex, 1);
+      else events.splice(1, 1);
       dropped += 1;
       snapshot = build();
     }
