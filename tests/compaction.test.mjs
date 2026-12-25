@@ -135,3 +135,16 @@ test('the budget refuses to be invented', () => {
   assert.throws(() => compactionBudget({ windowTokens: 0 }), /COMPACTION_WINDOW_REQUIRED/);
   assert.throws(() => compactStage1({ items: [] }), /COMPACTION_ARCHIVE_DIR_REQUIRED/);
 });
+test('an archive writer that refuses every name fails with a named error instead of spinning', () => {
+  const dir = archiveDir();
+  let attempts = 0;
+  assert.throws(
+    () => compactStage1({
+      items: items(),
+      archiveDir: dir,
+      writeFile: () => { attempts += 1; const error = new Error('EEXIST'); error.code = 'EEXIST'; throw error; },
+    }),
+    (error) => error?.code === 'COMPACTION_ARCHIVE_NAME_EXHAUSTED',
+  );
+  assert.ok(attempts >= 10 && attempts <= 100, 'the writer is retried a bounded number of times: ' + attempts);
+});

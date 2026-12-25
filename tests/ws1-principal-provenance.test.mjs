@@ -176,3 +176,15 @@ test('a caller with no operator principal is refused by the swap and retract rou
     );
   }
 });
+test('a caller with no operator principal is refused by the authority grant and revoke routes', async () => {
+  const api = createCovertOperatorApi();
+  for (const route of ['/api/authority/grant', '/api/authority/revoke']) {
+    const { res } = fakeResponse();
+    const req = fakeRequest(route, '{"name":"terminal_execute"}');
+    await assert.rejects(
+      () => api(req, res, new URL('http://127.0.0.1' + route)),
+      (error) => error?.status === 403 && error?.code === 'OPERATOR_REQUIRED',
+      route,
+    );
+  }
+});

@@ -286,6 +286,9 @@ function compactStage1Core({
       const safeId = sanitizeArchiveId(item.id || 'tool-output');
       let file = path.join(archiveDir, `${safeId}.txt`);
       let attempt = 1;
+      // A writer that refuses EVERY name must not spin forever: the archive is a
+      // receipt, and a receipt that can never land is a named failure.
+      const ATTEMPT_CAP = 50;
       for (;;) {
         try {
           writeFile(file, text);
@@ -294,6 +297,11 @@ function compactStage1Core({
           // Exclusive create: a later turn never overwrites an earlier archive.
           if (!error || error.code !== 'EEXIST') throw error;
           attempt += 1;
+          if (attempt > ATTEMPT_CAP) {
+            const exhausted = new Error('COMPACTION_ARCHIVE_NAME_EXHAUSTED');
+            exhausted.code = 'COMPACTION_ARCHIVE_NAME_EXHAUSTED';
+            throw exhausted;
+          }
           file = path.join(archiveDir, `${safeId}-${attempt}.txt`);
         }
       }

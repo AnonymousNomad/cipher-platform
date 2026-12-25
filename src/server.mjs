@@ -1636,7 +1636,9 @@ async function api(req, res, url, dependencies = {}) {
     return sendJson(res, 200, { ok: removed, key: body.key ?? null });
   }
   if (p === '/api/authority/grant' && req.method === 'POST') {
-    const body = await readBody(req);
+    // AN OPERATOR-INTENT ROUTE. Only the authenticated operator may record a
+    // standing grant; a guest session must never be able to grant itself power.
+    const body = await opBody(req);
     const capability = listCapabilities().find(c => c.name === body.name);
     if (!capability || Object.keys(body).some(k => !['name', 'scope', 'note'].includes(k)) ||
       (body.note !== undefined && (typeof body.note !== 'string' || body.note.length > 500))) throw new HttpError(400, 'INVALID_GRANT');
@@ -1644,7 +1646,8 @@ async function api(req, res, url, dependencies = {}) {
     return sendJson(res, 200, authority.grant(body.name, { scope: 'standing', by: 'operator', note: body.note }));
   }
   if (p === '/api/authority/revoke' && req.method === 'POST') {
-    const body = await readBody(req);
+    // AN OPERATOR-INTENT ROUTE, like the grant beside it.
+    const body = await opBody(req);
     if (typeof body.name !== 'string' || !/^[a-z][a-z0-9_]{1,79}$/.test(body.name) ||
       Object.keys(body).some(k => !['name', 'scope'].includes(k)) ||
       (body.scope !== undefined && body.scope !== 'standing')) throw new HttpError(400, 'INVALID_REVOKE');
