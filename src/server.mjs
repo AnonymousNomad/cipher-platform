@@ -53,6 +53,7 @@ import { sopState } from './harness/sops.mjs';
 import { readHooks, handlersFor, hooksState } from './hooks/config.mjs';
 import { runHooks } from './hooks/runner.mjs';
 import { projectExecution, createApprovalExecutionGuard, SEAM_APPROVAL_SURFACE } from './harness/pending-approval.mjs';
+import * as skillsMount from './skills/mount.mjs';
 import { createIdempotencyLedger } from './harness/idempotency.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
@@ -1634,6 +1635,23 @@ async function api(req, res, url, dependencies = {}) {
     const body = await opBody(req);
     const removed = dossierPermissionStore().revoke(String(body.key || ''));
     return sendJson(res, 200, { ok: removed, key: body.key ?? null });
+  }
+  // ---- the skill mount ------------------------------------------------------
+  // Every skill the mount can see is listed; a body is returned only for bytes
+  // the operator reviewed. Recording a review is an operator action.
+  if (p === '/api/skills' && req.method === 'GET') {
+    const skills = skillsMount.listMountedSkills({ query: q.get('q') });
+    return sendJson(res, 200, { count: skills.length, roots: skillsMount.configuredRoots(), skills });
+  }
+  if (p === '/api/skills/review' && req.method === 'POST') {
+    const body = await opBody(req);
+    const result = skillsMount.reviewMountedSkill({
+      name: body?.name ?? null,
+      root: body?.root ?? null,
+      by: principalSubject(req) || 'operator',
+      note: body?.note ?? null,
+    });
+    return sendJson(res, result.ok ? 200 : 404, result);
   }
   if (p === '/api/authority/grant' && req.method === 'POST') {
     // AN OPERATOR-INTENT ROUTE. Only the authenticated operator may record a

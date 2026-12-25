@@ -692,6 +692,11 @@ const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME
   application_inspect: { fn: (a) => inspectApplication(a?.name), desc: 'Read-only Windows application registration, process state, and bounded recent launch-error signatures; never launches or changes the app', class: 0 },
   port_inspect: { fn: () => v0runtime.ports(), desc: 'Listening TCP ports', class: 0 },
   why_is_this_running: { fn: (a) => whyRunning.whyIsThisRunning(a || {}), desc: 'Why a process or port is running, and whether Cipher started it (give pid, port or name)', class: 0 },
+  // THE SKILL MOUNT, read-only. A skill body reaches a model only for bytes the
+  // operator reviewed (src/skills/mount.mjs). The module is imported on demand
+  // so a mount that is never used costs nothing at startup.
+  skill_search: { fn: async (a) => (await import('../skills/mount.mjs')).searchSkills(a || {}), desc: 'Find installed skills by keyword; returns reviewed skills only', class: 0 },
+  skill_read: { fn: async (a) => (await import('../skills/mount.mjs')).readMountedSkill(a || {}), desc: 'Read one reviewed skill by name (from skill_search)', class: 0 },
   engine_inspect: { fn: () => v0runtime.engine(), desc: 'Covert Engine runtime truth from /v1/system only', class: 0 },
   authority_state: { fn: () => snapshotAuthority(), desc: 'Authority/Admission projection (grants/denials/pending)', class: 0 },
 

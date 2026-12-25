@@ -219,6 +219,8 @@ export const TASK_PROFILES = {
     capabilities: [
       'device_state', 'fs_read', 'memory_retrieve', 'task_list', 'doc_find',
       'web_search', 'browser_fetch', 'git_status', 'worker_mesh_state', 'authority_state', 'why_is_this_running',
+      // The skill mount: find an installed skill, then read the reviewed one.
+      'skill_search', 'skill_read',
       // browser_search opens a search PAGE in the operator's visible browser and
       // hands the model nothing back. It is kept out of the web and research
       // views, where showing it beside web_search made the model choose the one

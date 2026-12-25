@@ -563,6 +563,8 @@ const ARG_HINTS = {
   // arguments. The shape is stated here, and the repair below knows its error.
   web_search: '{"query":"<what to search for>"}',
   why_is_this_running: '{"port":8741}',
+  skill_search: '{"query":"<what the task needs>"}',
+  skill_read: '{"name":"<the skill name from skill_search>"}',
   git_status: '{"repo":"<absolute path>"}',
   git_diff: '{"repo":"<absolute path>","path":"<optional>"}',
   git_log: '{"repo":"<absolute path>","n":3}',
