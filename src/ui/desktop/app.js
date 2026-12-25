@@ -984,6 +984,57 @@ function setMode(mode) {
   paintModeHint();
 }
 
+// DID THE DAEMON ACCEPT THE TURN WHOSE CONNECTION JUST DROPPED? live while it
+// is still running, finished when the last recorded turn is this message, null
+// when nothing can be proven - and nothing is claimed.
+// readJson answers { ok, status, body }: the BODY is the daemon answer, and a
+// helper that reads the wrapper instead of the body proves nothing.
+async function turnWasAccepted(message) {
+  const wanted = String(message || '').trim();
+  try {
+    const answer = await readJson('/api/turn');
+    const turn = answer && answer.ok ? answer.body : null;
+    if (turn && turn.live === true) return 'live';
+  } catch { /* the daemon is unreachable: fall through to the history */ }
+  try {
+    const last = await lastHistoryTurn();
+    if (last && String(last.operator || '').trim() === wanted) return 'finished';
+  } catch { /* no history: nothing can be proven */ }
+  return null;
+}
+
+async function lastHistoryTurn() {
+  try {
+    const answer = await readJson('/api/chat/history');
+    const history = answer && answer.ok ? answer.body : null;
+    const turns = history && Array.isArray(history.turns) ? history.turns : [];
+    return turns[turns.length - 1] || null;
+  } catch { return null; }
+}
+
+// A TURN WHOSE CONNECTION DROPPED KEEPS RUNNING ON THE DAEMON. Watch it to the
+// end and paint the finished turn, so the operator is never left with an error
+// note and no reply.
+async function recoverDroppedTurn(log) {
+  const deadline = Date.now() + 600000;
+  for (;;) {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    let turn = null;
+    try {
+      const answer = await readJson('/api/turn');
+      turn = answer && answer.ok ? answer.body : null;
+    } catch { turn = null; }
+    if (turn && turn.live === true) {
+      if (Date.now() > deadline) return;
+      continue;
+    }
+    const last = await lastHistoryTurn();
+    if (log && last) appendTurn(log, last);
+    setState('done');
+    try { await refreshAffordances(); await refreshTurnReceipt(); } catch { /* best effort */ }
+    return;
+  }
+}
 async function send() {
   const input = $('chat-input');
   if (!input) return;
@@ -1078,9 +1129,31 @@ async function send() {
       resetReasoning();
     }
   } catch (error) {
-    if (log) appendNote(log, 'The turn could not be sent: ' + String(error && error.message ? error.message : error) + '.');
-    setState('error');
-    resetReasoning();
+    // A DROPPED CONNECTION IS NOT A REFUSED TURN. The daemon may still be
+    // running the turn, or may have finished it while the reply was in flight.
+    // Read the daemon before telling the operator that nothing was sent, and
+    // never leave a message that WAS sent in the composer, where one more click
+    // would run it a second time.
+    const detail = String(error && error.message ? error.message : error);
+    const accepted = await turnWasAccepted(message);
+    if (accepted === 'live') {
+      if (log) appendNote(log, 'The connection dropped while the turn was running (' + detail + '). The daemon is still running it. The composer was cleared because the message WAS sent; the finished turn is painted here when the daemon reports it.');
+      clearComposer(input);
+      setState('working');
+      void recoverDroppedTurn(log);
+    } else if (accepted === 'finished') {
+      if (log) appendNote(log, 'The connection dropped (' + detail + ') after the daemon had accepted the turn. The composer was cleared because the message WAS sent; the finished turn is shown below.');
+      clearComposer(input);
+      const last = await lastHistoryTurn();
+      if (log && last) appendTurn(log, last);
+      setState('done');
+      await refreshAffordances();
+      await refreshTurnReceipt();
+    } else {
+      if (log) appendNote(log, 'The turn could not be sent: ' + detail + '. Nothing was run and the message is still in the composer.');
+      setState('error');
+      resetReasoning();
+    }
   } finally {
     state.sending = false;
     paintStop();
