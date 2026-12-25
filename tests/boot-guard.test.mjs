@@ -295,6 +295,11 @@ test('R4a: a second daemon for the same home attaches instead of colliding', asy
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: '{}',
   }).catch(() => {});
-  for (let i = 0; i < 40 && fs.existsSync(lockPath); i++) await sleep(100);
+  // MEASURED 2026-12-24: under the full suite on this host (a spinning data
+  // disk, other sessions running) the owner's shutdown had not removed the lock
+  // after 4 s and the test failed on the machine, not on the product; alone it
+  // passes. The property is "the owner removes its own lock", not how fast a
+  // loaded disk lets it finish, so the wait is bounded by a budget.
+  for (let i = 0; i < 300 && fs.existsSync(lockPath); i++) await sleep(100);
   assert.equal(fs.existsSync(lockPath), false, 'the owner removes the lock it owns');
 });

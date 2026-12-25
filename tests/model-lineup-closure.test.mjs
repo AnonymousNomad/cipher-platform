@@ -118,7 +118,11 @@ test('every non-projector GGUF under the scanned model roots is named by a regis
     }
   };
   for (const root of roots) walk(root, 0);
-  assert.ok(found.length >= 9, 'the scan must find the downloaded GGUF set, found ' + found.length);
+  // 2026-12-24: the operator approved deleting four model sets this host cannot
+  // serve (qwen4-35b-a3b, swift-qwen4-35b-a3b, inkling-2-mini, z-image-turbo:
+  // six GGUF files). The scan now finds the eight that remain, and every one of
+  // them must still be named by a registry record below.
+  assert.ok(found.length >= 8, 'the scan must find the downloaded GGUF set, found ' + found.length);
   const text = JSON.stringify(registryView());
   for (const f of found) {
     assert.ok(text.includes(f), 'downloaded model not on the registry: ' + f);
