@@ -51,6 +51,9 @@ function opts(extra = {}) {
     actor: 'test',
     maxTools: 2,
     record: () => ({ id: 'stub' }),
+    // This suite proves the record OPENS for the operator; the bounded-wait resume
+    // is covered by resident-approval-resume.test.mjs. Keep this turn fast.
+    approvalWaitMs: 0,
     ...extra,
   };
 }

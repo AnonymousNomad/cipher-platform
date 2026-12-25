@@ -1,6 +1,6 @@
 import path from 'node:path';
 import fs from 'node:fs';
-import { listCapabilities, invoke } from './workstation/index.mjs';
+import { listCapabilities, invoke, invokeOperatorApproved } from './workstation/index.mjs';
 import { chatModeInstruction } from './chat-mode.mjs';
 import { endComputerUse } from './capabilities/computer.mjs';
 import { scrubSecretText, currentExecutionTrace, executeTracedTool } from './execution-trace.mjs';
@@ -37,7 +37,9 @@ import { providerChat, providerName, providerSupervisorState } from './engine/pr
 import { turnState } from './engine/turn-state.mjs';
 import * as authority from './authority.mjs';
 import * as memory from './memory.mjs';
-import { openPending } from './pending.mjs';
+import { openPending, getPending, recordResult } from './pending.mjs';
+import { createApprovalExecutionGuard, waitForPendingDecision, APPROVAL_WAIT_MAX_MS } from './harness/pending-approval.mjs';
+import { createIdempotencyLedger } from './harness/idempotency.mjs';
 import { COMPUTER_TOOLS } from './harness/computer-tools.mjs';
 import { validateToolArgs, repairInstruction } from './harness/arg-repair.mjs';
 import { readHooks, handlersFor } from './hooks/config.mjs';
@@ -1684,6 +1686,19 @@ async function residentTurnInner(message, opts = {}) {
   const turnStarted = Date.now();
   const timings = { projection_ms: null, model_calls: [], tool_calls: [], total_ms: null };
   const turnBudgetMs = Math.max(10000, Math.min(420000, Number(opts.turnTimeoutMs) || 300000));
+  // RANKED CHANGE #5: THE APPROVAL WAIT. After opening an approval record the
+  // turn waits a BOUNDED time for the operator's decision: default 120 s,
+  // overridable through opts.approvalWaitMs or CIPHER_APPROVAL_WAIT_TIMEOUT_MS,
+  // capped at APPROVAL_WAIT_MAX_MS (never unbounded); 0 disables the wait.
+  const approvalWaitRaw = opts.approvalWaitMs !== undefined
+    ? Number(opts.approvalWaitMs)
+    : (process.env.CIPHER_APPROVAL_WAIT_TIMEOUT_MS !== undefined && process.env.CIPHER_APPROVAL_WAIT_TIMEOUT_MS !== ''
+      ? Number(process.env.CIPHER_APPROVAL_WAIT_TIMEOUT_MS)
+      : NaN);
+  const approvalWaitMs = Number.isFinite(approvalWaitRaw) && approvalWaitRaw >= 0
+    ? Math.min(approvalWaitRaw, APPROVAL_WAIT_MAX_MS)
+    : Math.min(120000, APPROVAL_WAIT_MAX_MS);
+  const approvalPollMs = Math.max(10, Math.min(1000, Number(opts.approvalPollMs) || 100));
   let deadline = null;
   const turns = Array.isArray(opts.turns) ? opts.turns : conversationTurns;
   const history = Array.isArray(opts.history) ? opts.history.slice(-8) : boundedHistory(turns, raw);
@@ -1764,6 +1779,8 @@ async function residentTurnInner(message, opts = {}) {
   const toolCalls = [];
   // Which tools already have an open approval request in THIS turn.
   const approvalsOpened = new Map();
+  // Pending-id -> { tool, decision, ok } for records whose bounded wait resolved.
+  const approvalOutcomes = new Map();
   // R5.9: the tool budget bounds WORK, and a call that was rejected before it
   // executed did no work.
   //
@@ -1944,15 +1961,31 @@ async function residentTurnInner(message, opts = {}) {
     // approval waiting for them. The turn does not simply stop - it says so,
     // and it carries the request ids so the surface can show them.
     if (approvalsOpened.size) {
-      const names = [...approvalsOpened.keys()].join(', ');
-      data.pending_approvals = [...approvalsOpened.entries()].map(([tool, id]) => ({ tool, id }));
+      const entries = [...approvalsOpened.entries()].map(([tool, id]) => ({
+        tool,
+        id,
+        decision: approvalOutcomes.get(id) ? approvalOutcomes.get(id).decision : 'open',
+      }));
+      data.pending_approvals = entries;
       // R5.8: when the refusal IS the answer, the reply is left EXACTLY as the
-      // model gave it. The approval request is still open and still shown in
-      // WAITING ON YOU - an affordance, not a rewritten answer.
+      // model gave it. A request that is STILL OPEN is an affordance, never a
+      // promise that approving it continues this turn: the turn already ended.
       const refusalIsTheAnswer = denialIsTheAnswer();
       const text = String(reply.reply || '');
-      if (!refusalIsTheAnswer && !/\bapprov/i.test(text)) {
-        reply.reply = `${text}\n\nI need your approval to run ${names}. The request is open in WAITING ON YOU with the exact arguments - approve it there and the work continues.`;
+      const unresolved = entries.filter((e) => e.decision === 'open');
+      if (unresolved.length) {
+        if (!refusalIsTheAnswer && !/\bapprov/i.test(text)) {
+          const names = unresolved.map((e) => e.tool).join(', ');
+          const ids = unresolved.map((e) => e.id).join(', ');
+          reply.reply = `${text}\n\nI need your approval to run ${names}. The request is open in WAITING ON YOU with the exact arguments (request ${ids}); this turn ended without running ${names}.`;
+        }
+      } else {
+        // A DENIAL IS REPORTED WITH ITS PENDING_ID. The model's reply may not
+        // name the record; the surface still needs the id to point at it.
+        const denied = entries.filter((e) => e.decision === 'denied' && !text.includes(e.id));
+        if (denied.length) {
+          reply.reply = `${text}\n\nApproval request ${denied.map((e) => e.id).join(', ')} was denied; ${denied.map((e) => e.tool).join(', ')} was not executed.`;
+        }
       }
     }
     const mark = buildMarkFacts(reply);
@@ -1990,6 +2023,178 @@ async function residentTurnInner(message, opts = {}) {
       failure,
       cancelled: true,
     });
+  };
+
+  // ---- RANKED CHANGE #5: AN APPROVAL RESUMES THE TURN ----------------------
+  //
+  // MEASURED 2026-12-24 (harness comparison, item 5): opening an approval record
+  // ended the turn with a message saying approving it would continue the work -
+  // it never did. After openPending the turn now waits a BOUNDED time on the
+  // live record (never blocking the event loop, cancellable through the turn
+  // signal, and never past the turn deadline):
+  //   approved -> execute the record at most once through the shared guard (or
+  //               fold the result an operator surface already recorded), push
+  //               it as a TOOL RESULT, continue the loop;
+  //   denied   -> push a TOOL RESULT carrying the denial and the pending_id,
+  //               continue (nothing is executed);
+  //   timeout  -> end the turn truthfully naming the pending_id.
+  const approvedInvokeTool = typeof opts.invokeApproved === 'function'
+    ? (name, args, callCtx) => opts.invokeApproved(name, args, callCtx)
+    : (typeof opts.invoke === 'function'
+      ? (name, args, callCtx) => opts.invoke(name, args, callCtx)
+      : (name, args) => invokeOperatorApproved(name, args));
+  let approvalGuard = null;
+  const approvalExecutionGuard = () => {
+    if (approvalGuard) return approvalGuard;
+    let idempotency = null;
+    try { idempotency = createIdempotencyLedger({ dir: path.join(CIPHER_HOME, 'state', 'idempotency') }); } catch { idempotency = null; }
+    approvalGuard = createApprovalExecutionGuard({ getPending, recordResult, idempotency });
+    return approvalGuard;
+  };
+  const executeApprovedRecord = async (id) => {
+    // AN ALREADY-RECORDED RESULT IS FOLDED, NEVER RE-RUN. The operator's own
+    // execute route may have run this record while the turn was waiting.
+    let fresh = null;
+    try { fresh = getPending(id); } catch { fresh = null; }
+    if (fresh && fresh.result_at) {
+      return { ok: !!(fresh.result && fresh.result.ok === true), already: true, envelope: fresh.result ?? null };
+    }
+    let out;
+    try {
+      out = await approvalExecutionGuard().executeApproved({ id, invokeTool: approvedInvokeTool });
+    } catch (err) {
+      return { ok: false, already: false, error: String(err && err.message ? err.message : err), envelope: null };
+    }
+    if (out && out.status === 200) {
+      return { ok: !!(out.result && out.result.ok === true), already: false, envelope: out.result ?? null };
+    }
+    const lostRace = Boolean(out && ['PENDING_ALREADY_EXECUTED', 'PENDING_ALREADY_CLAIMED', 'PENDING_EXECUTION_IN_FLIGHT'].includes(out.error));
+    if (lostRace) {
+      // Another executor (in this process or another one) owns this record.
+      // Wait boundedly for ITS recorded result and fold it; never invoke again.
+      const raceBudget = Math.max(100, Math.min(30000, deadline - Date.now() - 500));
+      const fold = await waitForPendingDecision({ id, getPending, timeoutMs: raceBudget, intervalMs: approvalPollMs, signal: turnSignal });
+      if (fold && fold.resolved && fold.status === 'approved' && fold.executed) {
+        return { ok: fold.ok === true, already: true, envelope: fold.result ?? null };
+      }
+      return { ok: false, already: false, error: out.error, envelope: fold && fold.result ? fold.result : null };
+    }
+    return { ok: false, already: false, error: out && out.error ? out.error : 'APPROVAL_EXECUTION_FAILED', envelope: null };
+  };
+  const settleOpenedApproval = async ({ rec, tool, entry, replyText }) => {
+    const pendingId = rec.id;
+    const waitBudgetMs = Math.max(1, Math.min(approvalWaitMs, deadline - Date.now() - 500));
+    const wait = await waitForPendingDecision({
+      id: pendingId, getPending, timeoutMs: waitBudgetMs, intervalMs: approvalPollMs, signal: turnSignal,
+    });
+    if (wait && wait.aborted) return { action: 'cancelled' };
+    const pushAssistant = () => messages.push({ role: 'assistant', content: replyText });
+    if (!wait || !wait.resolved) {
+      const state = wait && wait.status ? String(wait.status) : 'open';
+      const seconds = Math.max(1, Math.round(waitBudgetMs / 1000));
+      const failure = {
+        kind: 'APPROVAL_WAIT_TIMEOUT',
+        headline: `I opened approval request ${pendingId} for ${tool}, but no decision arrived within ${seconds} s. The turn did not continue and that call was not executed.`,
+        cause: [`approval request ${pendingId} was still ${state} when the bounded wait expired`],
+        observed: [
+          `${tool} was refused with AUTHORITY_REQUIRED in this turn`,
+          `approval request ${pendingId} was opened with the exact proposed arguments`,
+          `the bounded wait ended after ${waitBudgetMs} ms`,
+        ],
+        next: [`decide approval request ${pendingId} in WAITING ON YOU; this turn ended without continuing`],
+        pending_id: pendingId,
+        capability: tool,
+      };
+      return {
+        action: 'finish',
+        finishArgs: {
+          state: 'concerned',
+          reply: failureReply('APPROVAL_WAIT_TIMEOUT', failure.headline, failure),
+          engine: lastEngine,
+          failure,
+          pending_id: pendingId,
+        },
+      };
+    }
+    if (wait.status === 'denied') {
+      approvalOutcomes.set(pendingId, { tool, decision: 'denied' });
+      entry.pending_id = pendingId;
+      entry.approval_decision = 'denied';
+      trace('tool.execution.blocked', { tool, error: 'APPROVAL_DENIED', pending_id: pendingId });
+      try {
+        recordTool('resident_tool', {
+          tool, ok: entry.ok, error: entry.error, authority: entry.authority, assignment: entry.assignment,
+          receipt_id: entry.receipt_id, actor: ctx.actor, run_id: lastEngine?.run_id, pending_id: pendingId,
+        });
+      } catch { /* evidence is best-effort */ }
+      const denied = {
+        ok: false,
+        error: 'APPROVAL_DENIED',
+        pending_id: pendingId,
+        detail: `The operator denied approval request ${pendingId} for ${tool}; nothing was executed.`,
+      };
+      pushAssistant();
+      messages.push({ role: 'user', content: formatToolResult(tool, JSON.stringify(denied)) });
+      budgetConsumed += 1;
+      return { action: 'continue' };
+    }
+    if (wait.status === 'approved') {
+      entry.pending_id = pendingId;
+      entry.approval_decision = 'approved';
+      const applied = await executeApprovedRecord(pendingId);
+      const envelope = applied && applied.envelope && typeof applied.envelope === 'object' && !Array.isArray(applied.envelope)
+        ? applied.envelope
+        : { ok: false, name: tool, error: (applied && applied.error) || 'APPROVAL_EXECUTION_FAILED' };
+      const ok = envelope.ok === true;
+      const error = ok ? null : String(envelope.error || (applied && applied.error) || 'APPROVAL_EXECUTION_FAILED');
+      const approvedEntry = {
+        tool,
+        args: entry.args,
+        ok,
+        error,
+        authority: envelope.authority ?? null,
+        assignment: envelope.assignment ?? null,
+        child_id: envelope.result?.task?.id ?? envelope.task?.id ?? null,
+        session_id: envelope.result?.task?.session_id ?? envelope.task?.session_id ?? null,
+        receipt_id: envelope.receipt_id ?? null,
+        timing_ms: envelope.timing_ms ?? null,
+        approved: true,
+        pending_id: pendingId,
+      };
+      toolCalls.push(approvedEntry);
+      approvalOutcomes.set(pendingId, { tool, decision: 'approved', executed: true, ok });
+      trace('tool.execution.approved', { tool, pending_id: pendingId, ok });
+      try {
+        recordTool('resident_tool', {
+          tool, ok, error, authority: approvedEntry.authority, assignment: approvedEntry.assignment,
+          receipt_id: approvedEntry.receipt_id, actor: ctx.actor, run_id: lastEngine?.run_id, pending_id: pendingId,
+        });
+      } catch { /* evidence is best-effort */ }
+      pushAssistant();
+      messages.push({ role: 'user', content: formatToolResult(tool, JSON.stringify(compactEnvelope({ ...envelope, name: envelope.name ?? tool }))) });
+      budgetConsumed += 1;
+      return { action: 'continue' };
+    }
+    // expired / answered: the record closed without an approval decision.
+    approvalOutcomes.set(pendingId, { tool, decision: String(wait.status || 'closed') });
+    entry.pending_id = pendingId;
+    entry.approval_decision = String(wait.status || 'closed');
+    try {
+      recordTool('resident_tool', {
+        tool, ok: entry.ok, error: entry.error, authority: entry.authority, assignment: entry.assignment,
+        receipt_id: entry.receipt_id, actor: ctx.actor, run_id: lastEngine?.run_id, pending_id: pendingId,
+      });
+    } catch { /* evidence is best-effort */ }
+    const closed = {
+      ok: false,
+      error: 'APPROVAL_NOT_GRANTED',
+      pending_id: pendingId,
+      detail: `Approval request ${pendingId} ended with status ${wait.status}; ${tool} was not executed.`,
+    };
+    pushAssistant();
+    messages.push({ role: 'user', content: formatToolResult(tool, JSON.stringify(closed)) });
+    budgetConsumed += 1;
+    return { action: 'continue' };
   };
 
   // Corrections consume model calls, not tool executions. A multi-tool request
@@ -4063,10 +4268,11 @@ async function residentTurnInner(message, opts = {}) {
       // actually made with, so approving it runs exactly what was proposed
       // and nothing else.
       const blocked = toolCalls.find((c) => c.error && GOVERNANCE_TOOL_ERROR.test(String(c.error)));
-      if (blocked) {
+      if (blocked && !approvalsOpened.has(blocked.tool)) {
+        let openedRec = null;
         try {
           const summary = describeToolArgs(blocked.args);
-          const rec = openPending({
+          openedRec = openPending({
             kind: 'approval',
             question: `Approve ${blocked.tool}?`,
             capability: blocked.tool,
@@ -4075,28 +4281,46 @@ async function residentTurnInner(message, opts = {}) {
             reason: 'AUTHORITY_REQUIRED',
             context: { run_id: opts?.run_id ?? null, tool: blocked.tool, error: String(blocked.error || '') },
           });
-          const failure = {
-            kind: 'AUTHORITY_REQUIRED',
-            headline: `I need your approval to run ${blocked.tool}.`,
-            cause: [`no Authority grant covers ${blocked.tool}`],
-            observed: [`${blocked.tool} was refused in this turn`, `approval request ${rec.id} is open`],
-            next: ['approve the request in WAITING ON YOU and the work continues', `the request carries: ${summary}`],
-            pending_id: rec.id,
-            capability: blocked.tool,
-          };
-          return finish({
-            state: 'concerned',
-            reply: failureReply(
-              'AUTHORITY_REQUIRED',
-              `I need your approval to run ${blocked.tool}. I have opened the request in WAITING ON YOU with the exact arguments (${summary}) - approve it there and the work continues. Nothing was executed yet.`,
-              failure,
-            ),
-            engine: lastEngine,
-            failure,
-            pending_id: rec.id,
-          });
+          approvalsOpened.set(blocked.tool, openedRec.id);
         } catch {
           /* If the queue cannot record it, fall through to the plain refusal. */
+        }
+        // AN APPROVAL RESUMES THE TURN (ranked change #5): the same bounded
+        // wait as the in-loop open path. Approved -> execute once and continue;
+        // denied -> TOOL RESULT with the pending_id and continue; timeout ->
+        // end truthfully naming the pending_id.
+        if (openedRec && openedRec.id && approvalWaitMs > 0) {
+          const settled = await settleOpenedApproval({ rec: openedRec, tool: blocked.tool, entry: blocked, replyText: r.reply });
+          if (settled.action === 'cancelled') return cancelledTurn();
+          if (settled.action === 'finish') return finish(settled.finishArgs);
+          if (settled.action === 'continue') continue;
+        }
+        if (openedRec && openedRec.id) {
+          try {
+            const summary = describeToolArgs(blocked.args);
+            const failure = {
+              kind: 'AUTHORITY_REQUIRED',
+              headline: `I need your approval to run ${blocked.tool}.`,
+              cause: [`no Authority grant covers ${blocked.tool}`],
+              observed: [`${blocked.tool} was refused in this turn`, `approval request ${openedRec.id} is open`],
+              next: [`decide approval request ${openedRec.id} in WAITING ON YOU; this turn ended without running ${blocked.tool}`, `the request carries: ${summary}`],
+              pending_id: openedRec.id,
+              capability: blocked.tool,
+            };
+            return finish({
+              state: 'concerned',
+              reply: failureReply(
+                'AUTHORITY_REQUIRED',
+                `I need your approval to run ${blocked.tool}. I have opened request ${openedRec.id} in WAITING ON YOU with the exact arguments (${summary}); this turn ended without running it. Nothing was executed yet.`,
+                failure,
+              ),
+              engine: lastEngine,
+              failure,
+              pending_id: openedRec.id,
+            });
+          } catch {
+            /* fall through to the plain refusal */
+          }
         }
       }
       if (recoveryAllowed()) {
@@ -4527,9 +4751,10 @@ async function residentTurnInner(message, opts = {}) {
       const desktopAction = typeof tool === 'string' && tool.startsWith('computer_') && toolClass === 1 && DESKTOP_ACTION_RE.test(raw);
       const needed = requestedTools.includes(tool) || mentioned || desktopAction;
       if (needed) {
+        let openedRec = null;
         try {
           const summary = describeToolArgs(entry.args);
-          const rec = openPending({
+          openedRec = openPending({
             kind: 'approval',
             question: `Approve ${tool}?`,
             capability: tool,
@@ -4538,12 +4763,20 @@ async function residentTurnInner(message, opts = {}) {
             reason: 'AUTHORITY_REQUIRED',
             context: { tool, error: String(entry.error || '') },
           });
-          approvalsOpened.set(tool, rec.id);
+          approvalsOpened.set(tool, openedRec.id);
           currentExecutionTrace()?.progress(`Opened an approval request for ${tool}. The operator can approve it in WAITING ON YOU.`, {
             stage: 'authority-approval',
           });
         } catch {
           /* If the queue cannot record it, the refusal still reports honestly. */
+        }
+        // AN APPROVAL RESUMES THE TURN (ranked change #5). The turn waits a
+        // bounded time on the record it just opened; see settleOpenedApproval.
+        if (openedRec && openedRec.id && approvalWaitMs > 0) {
+          const settled = await settleOpenedApproval({ rec: openedRec, tool, entry, replyText: r.reply });
+          if (settled.action === 'cancelled') return cancelledTurn();
+          if (settled.action === 'finish') return finish(settled.finishArgs);
+          if (settled.action === 'continue') continue;
         }
       }
     }

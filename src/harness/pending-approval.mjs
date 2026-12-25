@@ -25,6 +25,9 @@ import { idempotencyKey } from './idempotency.mjs';
 
 export const SEAM_APPROVAL_SCHEMA = 'cipher-harness-seam-approval/1';
 export const SEAM_APPROVAL_SURFACE = 'harness-seam';
+// THE HARD CEILING FOR ANY APPROVAL WAIT. A wait is always bounded: no caller
+// can ask for an unbounded poll of a pending record.
+export const APPROVAL_WAIT_MAX_MS = 600000;
 
 // THE ARGUMENTS ARE STORED AS JSON, SO THE HASH THE OPERATOR APPROVES IS THE HASH
 // OF WHAT THE LEDGER HOLDS. An in-memory object may carry undefined values that
@@ -145,6 +148,86 @@ export function createSeamApprovalBridge({ openPending, getPending, recordResult
   }
 
   return { openForAsk, executeApproved, approvalFor, schema: SEAM_APPROVAL_SCHEMA };
+}
+
+// THE BOUNDED, CANCELLABLE WAIT FOR ONE PENDING RECORD (ranked change #5).
+//
+// MEASURED 2026-12-24 (harness comparison, item 5): a turn that opened an
+// approval record ENDED while telling the operator that approving it would
+// continue the work - it did not. This wait is the missing bridge: it polls
+// the live record without blocking the event loop, stops the moment the record
+// is decided, on the caller's abort signal, or at a hard deadline. It NEVER
+// waits past APPROVAL_WAIT_MAX_MS, and a missing/invalid bound falls back to
+// the default, so no caller can ask for an unbounded wait.
+function boundedSleep(ms, signal) {
+  return new Promise((resolve) => {
+    if (signal && signal.aborted === true) { resolve(); return; }
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (signal && typeof signal.removeEventListener === 'function') {
+        try { signal.removeEventListener('abort', onAbort); } catch { /* non-abort signal */ }
+      }
+      resolve();
+    };
+    const onAbort = () => finish();
+    const timer = setTimeout(finish, Math.max(1, Number(ms) || 1));
+    if (signal && typeof signal.addEventListener === 'function') {
+      try { signal.addEventListener('abort', onAbort, { once: true }); } catch { /* non-abort signal */ }
+    }
+  });
+}
+
+export async function waitForPendingDecision({ id, getPending, timeoutMs = 120000, intervalMs = 100, signal = null } = {}) {
+  if (typeof getPending !== 'function') throw new Error('SEAM_APPROVAL_GET_REQUIRED');
+  if (!id) return { resolved: false, timeout: false, aborted: false, error: 'PENDING_ID_REQUIRED', pending_id: null };
+  const requested = Number(timeoutMs);
+  const boundMs = Number.isFinite(requested) && requested >= 0
+    ? Math.min(requested, APPROVAL_WAIT_MAX_MS)
+    : Math.min(120000, APPROVAL_WAIT_MAX_MS);
+  const pollMs = Math.max(5, Math.min(1000, Number(intervalMs) || 100));
+  const deadline = Date.now() + boundMs;
+  for (;;) {
+    let rec = null;
+    try { rec = getPending(id) || null; } catch { rec = null; }
+    if (rec && rec.status === 'denied') {
+      return {
+        resolved: true, timeout: false, aborted: false, status: 'denied',
+        executed: false, ok: false, result: null, pending_id: id,
+        decided_by: rec.decided_by || null, decided_at: rec.decided_at || null,
+      };
+    }
+    if (rec && rec.status === 'approved') {
+      // APPROVED IS A DECISION, NOT NECESSARILY AN EXECUTION. The record may
+      // already carry its result (executed by the operator's execute route) or
+      // not yet (the caller executes it at most once through the shared guard).
+      return {
+        resolved: true, timeout: false, aborted: false, status: 'approved',
+        executed: Boolean(rec.result_at),
+        ok: Boolean(rec.result_at && rec.result && rec.result.ok === true),
+        result: rec.result_at ? (rec.result ?? null) : null,
+        pending_id: id,
+        decided_by: rec.decided_by || null, decided_at: rec.decided_at || null,
+      };
+    }
+    if (rec && (rec.status === 'expired' || rec.status === 'answered')) {
+      return {
+        resolved: true, timeout: false, aborted: false, status: rec.status,
+        executed: false, ok: false, result: null, pending_id: id,
+        decided_by: rec.decided_by || null, decided_at: rec.decided_at || null,
+      };
+    }
+    if (signal && signal.aborted === true) {
+      return { resolved: false, timeout: false, aborted: true, status: rec && rec.status ? rec.status : null, pending_id: id };
+    }
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      return { resolved: false, timeout: true, aborted: false, status: rec && rec.status ? rec.status : null, pending_id: id };
+    }
+    await boundedSleep(Math.min(pollMs, remaining), signal);
+  }
 }
 
 // THE BOUND APPROVAL FOR ONE RECORD. Shared by both approval surfaces: the
