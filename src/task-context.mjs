@@ -134,7 +134,7 @@ export const TASK_PROFILES = {
     label: 'workstation / device state',
     capabilities: [
       'device_state', 'application_inspect', 'cli_inspect', 'workstation_toolchain', 'workstation_snapshot', 'workstation_env',
-      'workstation_hardware', 'process_inspect', 'port_inspect', 'storage_health',
+      'workstation_hardware', 'process_inspect', 'port_inspect', 'why_is_this_running', 'storage_health',
       'storage_admission', 'engine_inspect', 'authority_state',
       'workstation_contract', 'workstation_capabilities', 'workstation_toolbus_reconcile',
     ],
@@ -218,7 +218,7 @@ export const TASK_PROFILES = {
     label: 'general assistance',
     capabilities: [
       'device_state', 'fs_read', 'memory_retrieve', 'task_list', 'doc_find',
-      'web_search', 'browser_fetch', 'git_status', 'worker_mesh_state', 'authority_state',
+      'web_search', 'browser_fetch', 'git_status', 'worker_mesh_state', 'authority_state', 'why_is_this_running',
       // browser_search opens a search PAGE in the operator's visible browser and
       // hands the model nothing back. It is kept out of the web and research
       // views, where showing it beside web_search made the model choose the one

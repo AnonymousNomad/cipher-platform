@@ -21,6 +21,7 @@ import { currentExecutionTrace, executeTracedTool, withExecutionTraceContext } f
 import { CIPHER_HOME, CIPHER_MISSION_ROOT } from '../config.mjs';
 import * as browser from '../capabilities/browser.mjs';
 import * as browserdev from '../capabilities/browser-dev.mjs';
+import * as whyRunning from '../capabilities/why-running.mjs';
 import * as plugins from '../plugins/manager.mjs';
 import { organs, tts } from '../engine/admission.mjs';
 import * as authority from '../authority.mjs';
@@ -690,6 +691,7 @@ const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME
   process_inspect: { fn: () => v0runtime.processes(), desc: 'Top processes by working set (real list)', class: 0 },
   application_inspect: { fn: (a) => inspectApplication(a?.name), desc: 'Read-only Windows application registration, process state, and bounded recent launch-error signatures; never launches or changes the app', class: 0 },
   port_inspect: { fn: () => v0runtime.ports(), desc: 'Listening TCP ports', class: 0 },
+  why_is_this_running: { fn: (a) => whyRunning.whyIsThisRunning(a || {}), desc: 'Why a process or port is running, and whether Cipher started it (give pid, port or name)', class: 0 },
   engine_inspect: { fn: () => v0runtime.engine(), desc: 'Covert Engine runtime truth from /v1/system only', class: 0 },
   authority_state: { fn: () => snapshotAuthority(), desc: 'Authority/Admission projection (grants/denials/pending)', class: 0 },
 

@@ -280,6 +280,7 @@ export function observedDecisionSummary({ intent = 'unknown', events = [] } = {}
     fs_read: 'read the source evidence',
     fs_list: 'locate files within the authorized scope',
     process_inspect: 'measure running processes',
+    why_is_this_running: 'explain why a process or port is running',
     memory_status: 'check available memory',
     disk_status: 'check storage availability',
     test_execute: 'test the requested behavior',
