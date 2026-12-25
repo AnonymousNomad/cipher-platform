@@ -4,10 +4,8 @@ import { listCapabilities, invoke } from './workstation/index.mjs';
 import { chatModeInstruction } from './chat-mode.mjs';
 import { endComputerUse } from './capabilities/computer.mjs';
 import { scrubSecretText, currentExecutionTrace, executeTracedTool } from './execution-trace.mjs';
-import { buildResidentProjection, normalizeToolIntent, renderIdentitySection, IDENTITY_SECTION_TITLE } from './resident-projection.mjs';
+import { buildResidentProjection, renderIdentitySection, IDENTITY_SECTION_TITLE } from './resident-projection.mjs';
 import {
-  firstBalancedObject,
-  recoverEmbeddedIntent,
   declaresNextAction,
   unmeasuredExistenceClaim,
   unmeasuredSizeClaim,
@@ -16,8 +14,8 @@ import {
   unmeasuredContentClaim,
   deniesInScopeCapability,
   mentionedPaths,
-  parseJsonWithWindowsPaths,
 } from './resident-intent.mjs';
+import { normalizeToolMessage, parseXmlToolCall, familyForModel } from './harness/tool-format.mjs';
 import { buildTaskPlan, projectionSectionsFor, classifyToolNeed, classifyTask } from './task-context.mjs';
 import { readSops, matchSops, renderSops } from './harness/sops.mjs';import { accountTurn, callOutputLimit, shouldCompact } from './harness/turn-budget.mjs';
 import { calibrationFactor, estimatePrompt, readPromptCalibration, writePromptCalibration } from './harness/prompt-estimate.mjs';
@@ -1377,222 +1375,35 @@ export function stripCodeFence(text) {
   return m ? m[1] : raw;
 }
 
-// LFM3's native template renders tool calls as XML:
-//   <tool_call><function=name><parameter=arg>value</parameter></function></tool_call>
-// Accept it as a model-specific formatting adapter. The parsed intent still
-// goes through normalizeToolIntent, so only legal capabilities can execute.
-export function parseXmlToolCall(text) {
-  const raw = String(text ?? '');
-  let m = raw.match(/<tool_call>\s*<function=([A-Za-z0-9_]+)>([\s\S]*?)<\/function>\s*<\/tool_call>/i);
-  let tool = m?.[1] || null;
-  let body = m?.[2] || '';
-  if (!tool) {
-    const m2 = raw.match(/<tool_call>\s*<function\s+name=["']([A-Za-z0-9_]+)["']\s*>([\s\S]*?)<\/function>\s*<\/tool_call>/i);
-    tool = m2?.[1] || null;
-    body = m2?.[2] || '';
-  }
-  if (!tool) return null;
-  const args = {};
-  const re = /<parameter=([A-Za-z0-9_]+)>\s*([\s\S]*?)\s*<\/parameter>/gi;
-  let p;
-  while ((p = re.exec(body))) {
-    let v = p[2].trim();
-    try { v = JSON.parse(v); } catch { /* keep the raw string */ }
-    args[p[1]] = v;
-  }
-  return { tool, args };
-}
+// The tool-call wire parser now lives in src/harness/tool-format.mjs: one
+// registry of per-family adapters (default, fenced-json, openai-function,
+// xml-tool-call). parseToolMessage keeps its historic contract for every
+// existing caller, including the local model provider seam.
+export { parseXmlToolCall };
 
-/**
- * Classify a model reply as a final answer or a tool intent.
- * Strict by design: tool execution only happens when the reply begins with one
- * JSON object (optionally fenced) that looks like a capability call, or one
- * LFM3-style <tool_call> block. A leading tool intent may be followed by prose;
- * that prose is discarded and is never treated as a tool result. A second,
- * different tool intent still fails closed.
- */
-export function parseToolMessage(reply, legal = []) {
-  const raw = String(reply ?? '').trim();
-  if (!raw) return { kind: 'answer', text: '' };
-  const cleaned = stripThinking(raw);
-  const xml = parseXmlToolCall(cleaned);
-  if (xml) return { kind: 'tool', normalized: normalizeToolIntent(xml, legal), parsed: xml };
-
-  let candidate = cleaned;
-  // A JSON tool call WRAPPED in <tool_call> tags.
-  //
-  // MEASURED (R3o, live Qwen3.5-4B, frozen v5 suite): the model emitted a
-  // well-formed <tool_call>{"tool":"fs_read","args":{"path":"fixtures/
-  // broken-build/package.json"}}</tool_call> AFTER a prose preamble. The reply did not
-  // BEGIN with "{", so the strict parser classified the whole turn as an
-  // answer - and the operator received the model's preamble, a refusal to
-  // read the very file it had just tried to read, followed by a raw
-  // tool-call blob. The tool intent was correct and was thrown away.
-  //
-  // The tag is an EXPLICIT DELIMITER, so the intent inside it is unambiguous:
-  // the tagged JSON becomes the candidate and falls through to exactly the
-  // same parsing, normalisation and fail-closed rules as a leading JSON
-  // object. Prose still cannot introduce an undeclared tool call - the call
-  // must be inside the tag - and only a LEGAL capability can execute.
-  const tagged = cleaned.match(/<tool_call>([\s\S]*?)<\/tool_call>/i);
-  if (tagged) {
-    const body = tagged[1].trim();
-    const inner = body.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-    const innerText = inner ? inner[1].trim() : body;
-    if (!innerText.startsWith('{')) return { kind: 'answer', text: cleaned };
-    // The rest of the reply must not carry a SECOND, different tool intent.
-    // That fails closed here exactly as it does for a leading JSON object.
-    const outside = cleaned.slice(0, tagged.index) + cleaned.slice(tagged.index + tagged[0].length);
-    const outsideObj = firstBalancedObject(outside);
-    if (outsideObj) {
-      let obj = null;
-      try { obj = parseJsonWithWindowsPaths(outsideObj.text); } catch { obj = null; }
-      if (obj && normalizeToolIntent(obj, legal).ok) {
-        return { kind: 'tool', normalized: { ok: false, reason: 'MULTIPLE_TOOL_INTENTS', detail: 'more than one distinct tool intent in one reply' } };
-      }
-    }
-    candidate = innerText;
-  } else {
-    const fence = cleaned.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-    if (fence) candidate = fence[1].trim();
-    // A tool call written as a FENCED JSON block WITH PROSE AROUND IT.
-    //
-    // MEASURED (live engine, direct /v1/chat): the model returns
-    //   ```json
-    //   {"tool":"fs_write","args":{...}}
-    //   ```
-    // followed by a paragraph explaining the call. The fence regex above
-    // is anchored with ^ and $, so it only matched a fence that was the
-    // ENTIRE reply. A correct, legal call wrapped in a fence and followed
-    // by an explanation was therefore classified as an ANSWER and thrown
-    // away - the turn then failed with NO_TOOL_RESULT and the file was
-    // never written. The fence is an explicit delimiter, exactly like the
-    // <tool_call> tag above, so the intent inside it is unambiguous.
-    if (!candidate.startsWith('{')) {
-      const anyFence = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
-      if (anyFence) {
-        const inner = anyFence[1].trim();
-        if (inner.startsWith('{')) {
-          let obj = null;
-          try { obj = parseJsonWithWindowsPaths(inner); } catch { obj = null; }
-          if (obj && normalizeToolIntent(obj, legal).ok) {
-            // the rest of the reply must not carry a SECOND, different intent
-            const outside = cleaned.slice(0, anyFence.index) + cleaned.slice(anyFence.index + anyFence[0].length);
-            const outsideObj = firstBalancedObject(outside);
-            if (outsideObj) {
-              let other = null;
-              try { other = parseJsonWithWindowsPaths(outsideObj.text); } catch { other = null; }
-              if (other && normalizeToolIntent(other, legal).ok) {
-                return { kind: 'tool', normalized: { ok: false, reason: 'MULTIPLE_TOOL_INTENTS', detail: 'more than one distinct tool intent in one reply' } };
-              }
-            }
-            return { kind: 'tool', normalized: normalizeToolIntent(obj, legal), parsed: obj };
-          }
-        }
-      }
-    }
-    if (!candidate.startsWith('{')) {
-      // R3p: THE RESIDENT DISCARDED WHAT THE MODEL SAID IT WOULD DO.
-      //
-      // MEASURED (live Qwen3.5-4B through the certified Covert Engine, frozen
-      // v5 suite, transcripts captured verbatim in src/resident-intent.mjs):
-      // the model emitted a CORRECT, well-formed tool call AFTER prose - in
-      // two of the cases after a preamble that even explained what it was
-      // about to do ("Let me attempt to read them using the `fs_read` tool"),
-      // and in one case as a call declared in the sentence itself ("Call
-      // `fs_read` with `{"path":"..."}`"). The reply did not BEGIN with "{",
-      // so the strict parser classified the whole turn as an answer and the
-      // operator received a refusal followed by raw tool-call blobs.
-      //
-      // The intent and the arguments were RIGHT. The runtime threw them away.
-      //
-      // The recovery is deliberately conservative and lives in
-      // src/resident-intent.mjs: the model's own words must COMMIT to the
-      // action immediately before the call, and must not NEGATE it. A reply
-      // that refuses the capability is still a refusal, and prose is still
-      // never a tool result.
-      const recovered = recoverEmbeddedIntent(cleaned, legal);
-      if (recovered) return recovered;
-      return { kind: 'answer', text: cleaned };
-    }
+export function parseToolMessage(reply, legal = [], options = {}) {
+  const family = options && typeof options === 'object' ? options.family ?? null : null;
+  const result = normalizeToolMessage(reply, { family, legal });
+  if (result.kind === 'answer') return { kind: 'answer', text: result.text };
+  if (result.kind === 'tool') {
+    const out = { kind: 'tool', normalized: result.normalized };
+    if (result.parsed !== undefined) out.parsed = result.parsed;
+    if (result.legacy_adapter) out.adapter = result.legacy_adapter;
+    else if (result.adapter && result.adapter !== 'default') out.adapter = result.adapter;
+    return out;
   }
-
-  const found = firstBalancedObject(candidate);
-  if (!found) {
-    if (/^\{\s*"(?:tool|[a-z][a-z0-9_]*)"\s*:/.test(candidate)) {
-      return { kind: 'tool', normalized: { ok: false, reason: 'INTENT_INCOMPLETE', detail: 'tool JSON was cut off or malformed' } };
-    }
-    return { kind: 'answer', text: raw };
-  }
-
-  let parsed;
-  try {
-    parsed = parseJsonWithWindowsPaths(found.text);
-  } catch {
-    return { kind: 'tool', normalized: { ok: false, reason: 'INTENT_MALFORMED', detail: 'JSON parse failed' } };
-  }
-  const keys = Object.keys(parsed).filter((k) => k !== 'args');
-  const singleObjectKey = keys.length === 1 && parsed[keys[0]] && typeof parsed[keys[0]] === 'object';
-  const looksLikeTool = typeof parsed.tool === 'string' || singleObjectKey;
-  // LFM3 sometimes emits the fs_write arguments without the tool wrapper:
-  // {"path":"<absolute path>","text":"..."} or {"path":...,"content":...}.
-  // That shape is unambiguous and only accepted when fs_write is legal.
-  const fsWriteLegal = legal.some((t) => (t?.name ?? t) === 'fs_write');
-  const bareFsWrite = fsWriteLegal
-    && !('tool' in parsed)
-    && typeof parsed.path === 'string'
-    && path.isAbsolute(parsed.path)
-    && (typeof parsed.text === 'string' || typeof parsed.content === 'string');
-  if (bareFsWrite) {
-    return {
-      kind: 'tool',
-      normalized: { ok: true, tool: 'fs_write', args: parsed, source: 'args-without-tool' },
-      parsed,
-      adapter: 'fs_write_args_without_tool',
-    };
-  }
-  if (!looksLikeTool) return { kind: 'answer', text: raw };
-
-  // LFM3 often appends prose (and sometimes a made-up result object) after a
-  // correct leading tool-call object. The leading object is the intent; the
-  // trailing text is never treated as a result. A second, different tool call
-  // still fails closed, and a second object that is not tool-shaped is ignored.
-  let rest = candidate
-    .slice(found.end)
-    .replace(/<\/?think>/gi, '')
-    .replace(/<\|thinking\|>|<\/\|thinking\|>/gi, '')
-    .trim();
-  let trailing = null;
-  if (rest) {
-    let cursor = rest;
-    while (cursor) {
-      const next = firstBalancedObject(cursor);
-      if (!next) break;
-      let obj = null;
-      try { obj = parseJsonWithWindowsPaths(next.text); } catch { obj = null; }
-      if (obj) {
-        const objIsTool = normalizeToolIntent(obj, legal).ok;
-        if (objIsTool) {
-          if (JSON.stringify(obj) === JSON.stringify(parsed)) {
-            cursor = cursor.slice(next.end).trim();
-            continue;
-          }
-          return { kind: 'tool', normalized: { ok: false, reason: 'MULTIPLE_TOOL_INTENTS', detail: 'more than one distinct tool intent in one reply' } };
-        }
-      }
-      cursor = cursor.slice(next.end).trim();
-    }
-    trailing = rest;
-  }
-
-  return {
-    kind: 'tool',
-    normalized: normalizeToolIntent(parsed, legal),
-    parsed,
-    ...(trailing ? { adapter: 'leading_tool_with_trailing_text' } : {}),
+  const normalized = result.normalized ?? {
+    ok: false,
+    reason: result.reason || 'INTENT_MALFORMED',
+    ...(result.detail ? { detail: result.detail } : {}),
+    ...(result.proposed !== undefined ? { proposed: result.proposed } : {}),
+    ...(result.hallucination ? { hallucination: true } : {}),
   };
+  const out = { kind: 'tool', normalized };
+  if (result.parsed !== undefined) out.parsed = result.parsed;
+  if (result.adapter && result.adapter !== 'default') out.adapter = result.adapter;
+  return out;
 }
-
 // The model may propose any args object. It may never propose permission.
 export function sanitizeToolArgs(args) {
   if (!args || typeof args !== 'object' || Array.isArray(args)) return {};
@@ -2784,7 +2595,7 @@ async function residentTurnInner(message, opts = {}) {
       prompt_tokens: r?.usage?.prompt_tokens ?? null,
       completion_tokens: r?.usage?.completion_tokens ?? null,
     });
-    const parsedForTrace = parseToolMessage(r?.reply ?? '', ctx.legalTools);
+    const parsedForTrace = parseToolMessage(r?.reply ?? '', ctx.legalTools, { family: familyForModel(r?.engine?.model?.file_name ?? r?.engine?.model?.name ?? null) });
     trace('model.call.completed', {
       step,
       available: r?.available === true,
@@ -2933,7 +2744,7 @@ async function residentTurnInner(message, opts = {}) {
       provider: r.provider ?? r.engine?.provider ?? null,
     };
 
-    const parsed = parseToolMessage(r.reply, ctx.legalTools);
+    const parsed = parseToolMessage(r.reply, ctx.legalTools, { family: familyForModel(r?.engine?.model?.file_name ?? r?.engine?.model?.name ?? null) });
     const proposedPlanTool = parsed.kind === 'tool'
       ? parsed.normalized?.tool ?? parsed.normalized?.proposed ?? null
       : null;
