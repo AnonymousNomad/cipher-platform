@@ -100,7 +100,10 @@ test('every sidecar seat carries a placement that was measured', () => {
     // 2026-12-23 (plan WS-3 item 5): forge-split and deep-split left the table because
   // their registry artifacts are DECLARED_ARTIFACT_MISSING_DO_NOT_SERVE. The rule
   // itself is asserted by the next test; the floor here is the remaining team.
-  assert.ok(SIDECARS.length >= 3, 'the team has seats');
+  // coder-split and distill-cpu left the table on 2026-12-25 with the same
+  // reason: their artifacts are deleted and no client configures them. The
+  // remaining sidecar team is the omni seat.
+  assert.ok(SIDECARS.length >= 1, 'the team has seats');
   for (const seat of SIDECARS) {
     assert.ok(seat.placement, seat.id + ' has a placement');
     assert.equal(typeof seat.placement.n_gpu_layers, 'number', seat.id + ' states its offload');
@@ -210,11 +213,10 @@ test('with nothing configured the router refuses a sidecar job and names every s
 test('the router picks the measured preference for a job', () => {
   clearSeatEnv();
   configure('omni-gpu', 8791);
-  configure('coder-split', 8792);
   const code = selectSeat({ job: 'code' });
   assert.equal(code.ok, true);
-  assert.equal(code.seat.id, 'coder-split', 'the coding seat leads code');
-  assert.equal(code.endpoint.port, 8792);
+  assert.equal(code.seat.id, 'omni-gpu', 'the only sidecar that may serve code is the omni seat, and it says it is a draft seat');
+  assert.equal(code.endpoint.port, 8791);
   const assistant = selectSeat({ job: 'assistant' });
   assert.equal(assistant.ok, true);
   assert.equal(assistant.seat.id, 'omni-gpu', 'the omni seat leads assistant work');
@@ -223,13 +225,12 @@ test('the router picks the measured preference for a job', () => {
 test('the router refuses an autonomous request to any sidecar seat', () => {
   clearSeatEnv();
   configure('omni-gpu', 8791);
-  configure('coder-split', 8792);
   const result = selectSeat({ job: 'code', autonomous: true });
   assert.equal(result.ok, false);
   assert.equal(result.error, 'NO_SEAT_FOR_JOB');
-  const coder = result.considered.find((entry) => entry.seat === 'coder-split');
-  assert.equal(coder.reason, 'NOT_AN_AUTONOMOUS_BRAIN');
-  assert.ok(coder.detail.includes('EMPTY_REPLY_NO_RECOVERY'), 'it names the real reason');
+  const omni = result.considered.find((entry) => entry.seat === 'omni-gpu');
+  assert.equal(omni.reason, 'NOT_AN_AUTONOMOUS_BRAIN');
+  assert.ok(omni.detail.includes('CERTIFICATION_SCOPE_CPU_PLACEMENT_ONLY'), 'it names the real reason');
 });
 
 test('the production lane names the resident seat and the configured engine', () => {
@@ -244,9 +245,10 @@ test('the production lane names the resident seat and the configured engine', ()
 test('seatsForJob is an ordered projection, not a decision', () => {
   clearSeatEnv();
   const code = seatsForJob('code');
-    // forge-split left the table on 2026-12-23: its artifact is deleted and the
-  // registry marks it DECLARED_ARTIFACT_MISSING_DO_NOT_SERVE (plan WS-3 item 5).
-  assert.deepEqual(code.map((entry) => entry.seat), ['coder-split', 'omni-gpu']);
+    // forge-split left the table on 2026-12-23 and coder-split on 2026-12-25,
+    // both for the same reason: the artifact is deleted and the registry marks
+    // it DECLARED_ARTIFACT_MISSING_DO_NOT_SERVE.
+  assert.deepEqual(code.map((entry) => entry.seat), ['omni-gpu']);
   assert.ok(seatsForJob('nonsense').length === 0);
 });
 

@@ -240,8 +240,8 @@ test('a job picks the measured preference, and refuses when nothing is configure
   assert.equal(refused.error, 'LOCAL_HELPER_NO_SEAT_FOR_JOB');
   assert.equal(refused.considered.length, SIDECARS.length, 'every sidecar seat was considered');
 
-  configure('coder-split', 8792);
-  const seat = seatEntry('coder-split');
+  configure('omni-gpu', 8791);
+  const seat = seatEntry('omni-gpu');
   const stub = stubFetch((url) => {
     if (url.endsWith('/v1/system')) return json(systemBody(seat.identity.sha256));
     if (url.endsWith('/v1/chat')) {
@@ -256,9 +256,9 @@ test('a job picks the measured preference, and refuses when nothing is configure
     const result = await runLocalHelper(task({ job: 'code' }), { resident: fakeResident({}) });
     assert.equal(result.ok, true, result.error || '');
     assert.equal(result.text, 'CODE_SEAT_OK');
-    assert.equal(result.attribution.seat, 'coder-split');
+    assert.equal(result.attribution.seat, 'omni-gpu');
     for (const call of stub.calls) {
-      assert.ok(call.url.startsWith('http://127.0.0.1:8792/'), 'the coding seat answered: ' + call.url);
+      assert.ok(call.url.startsWith('http://127.0.0.1:8791/'), 'the seat answered: ' + call.url);
     }
   } finally { stub.restore(); }
 });

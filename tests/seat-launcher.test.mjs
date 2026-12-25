@@ -21,7 +21,7 @@ const { seatEntry, seatEndpoint, seatEnvKey } = await import('../src/models/seat
 const { ENGINE_PORT, PORT } = await import('../src/config.mjs');
 const { CERTIFIED_ENGINE_EXE, ENGINE_LLAMA_DLL } = await import('../src/engine/supervisor.mjs');
 
-const SEAT = 'distill-cpu';
+const SEAT = 'omni-gpu';
 const SEAT_PORT = 8793;
 const CLOCK = { value: 1_700_000_000_000 };
 
@@ -89,7 +89,7 @@ function makeDeps(over = {}) {
     },
     seatHealth: async () => ({
       ok: true,
-      identity: { registry_id: 'cipher-forge-distill', model_loaded: true, session_phase: 'READY', matches: true },
+      identity: { registry_id: 'cipher-omni', model_loaded: true, session_phase: 'READY', matches: true },
     }),
     verifyOwnership: () => ({ ok: true, image: 'covert-engine.exe', created_at: 'CREATED_AT_FIXTURE' }),
     ensureEngineToken: () => ({ ok: true, created: true, reason: 'TOKEN_PROVISIONED' }),

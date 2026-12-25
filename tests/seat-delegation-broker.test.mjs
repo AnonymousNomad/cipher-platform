@@ -33,12 +33,12 @@ const seatOutcome = (text = 'SEAT_ANSWER') => ({
     resident_role: 'parent_verifier',
     shared_model: false,
     independent_model: true,
-    seat: 'distill-cpu',
-    seat_label: 'CPU sidecar',
+    seat: 'omni-gpu',
+    seat_label: 'GPU seat',
     registry_id: 'lfm3-omni-2b',
     model_file: 'LFM3-Omni-2B-Q4_K_M.gguf',
   },
-  engine: { build_id: 'seat-test-build', model_label: 'seat-test-model', seat: 'distill-cpu' },
+  engine: { build_id: 'seat-test-build', model_label: 'seat-test-model', seat: 'omni-gpu' },
   timings: { total_ms: 3 },
   tool_calls: [],
 });
@@ -73,19 +73,19 @@ async function until(predicate, what) {
 
 test('a named seat reaches the model call, and the record says a separate model answered', async () => {
   let received = null;
-  const created = await broker.createLocalHelper(baseRequest({ seat: 'distill-cpu' }), {
+  const created = await broker.createLocalHelper(baseRequest({ seat: 'omni-gpu' }), {
     runHelper: async (task) => { received = task; return seatOutcome(); },
   });
   assert.equal(created.ok, true, created.error || '');
-  assert.equal(created.task.seat, 'distill-cpu');
+  assert.equal(created.task.seat, 'omni-gpu');
   assert.equal(created.task.job, null);
 
   const done = await settle(created.task.id);
   assert.equal(done.status, 'COMPLETE');
   assert.equal(done.dispatch_status, 'LOCAL_ADVISORY_RESULT_RECEIVED');
-  assert.equal(received.seat, 'distill-cpu', 'the seat named at creation is the seat handed to the model');
+  assert.equal(received.seat, 'omni-gpu', 'the seat named at creation is the seat handed to the model');
   assert.equal(received.job, null);
-  assert.equal(done.history.some((entry) => entry.event === 'LOCAL_CONTEXT_STARTED' && entry.detail?.seat === 'distill-cpu'), true);
+  assert.equal(done.history.some((entry) => entry.event === 'LOCAL_CONTEXT_STARTED' && entry.detail?.seat === 'omni-gpu'), true);
   assert.equal(done.verification.attribution.independent_model, true);
   assert.match(done.verification.note, /INDEPENDENT-MODEL/);
 
@@ -93,10 +93,10 @@ test('a named seat reaches the model call, and the record says a separate model 
   // separate model answered; the task's own attribution must say the same.
   assert.equal(done.attribution.independent_model, true, 'the task record must not claim the resident answered');
   assert.equal(done.attribution.shared_model, false);
-  assert.equal(done.attribution.seat, 'distill-cpu');
+  assert.equal(done.attribution.seat, 'omni-gpu');
 
   const view = broker.localHelperTaskView(done);
-  assert.equal(view.seat, 'distill-cpu');
+  assert.equal(view.seat, 'omni-gpu');
   assert.equal(view.job, null);
 });
 
@@ -106,7 +106,7 @@ test('a seat may only be named on a local helper, and seat and job must be text'
     specialist: 'cipher-cloud-fixture',
     objective: 'Do the thing.',
     acceptance_criteria: ['It is done.'],
-    seat: 'distill-cpu',
+    seat: 'omni-gpu',
   }, { runHelper });
   assert.deepEqual(external, { ok: false, error: 'SEAT_REQUIRES_LOCAL_HELPER' });
 
@@ -166,7 +166,7 @@ test('cancelling a running seat turn stops the inference, not just the record', 
   let seenSignal = null;
   let release = () => {};
   const inFlight = new Promise((resolve) => { release = resolve; });
-  const created = await broker.createLocalHelper(baseRequest({ seat: 'distill-cpu' }), {
+  const created = await broker.createLocalHelper(baseRequest({ seat: 'omni-gpu' }), {
     runHelper: async (_task, { signal }) => {
       seenSignal = signal;
       await inFlight;
@@ -198,7 +198,7 @@ test('a shutdown cancel stops a running seat turn too', async () => {
   let seenSignal = null;
   let release = () => {};
   const inFlight = new Promise((resolve) => { release = resolve; });
-  const created = await broker.createLocalHelper(baseRequest({ seat: 'distill-cpu' }), {
+  const created = await broker.createLocalHelper(baseRequest({ seat: 'omni-gpu' }), {
     runHelper: async (_task, { signal }) => {
       seenSignal = signal;
       await inFlight;

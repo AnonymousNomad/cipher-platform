@@ -22,9 +22,9 @@ process.env.CIPHER_MISSION_ROOT = path.join(HOME, 'missions');
 process.env.COVERT_HOST = '127.0.0.1';
 process.env.COVERT_PORT = String(FAKE_ENGINE_PORT);
 process.env.COVERT_TOKEN_FILE = ENGINE_TOKEN;
-process.env.CIPHER_SEAT_DISTILL_CPU_HOST = '127.0.0.1';
-process.env.CIPHER_SEAT_DISTILL_CPU_PORT = String(SEAT_PORT);
-process.env.CIPHER_SEAT_DISTILL_CPU_TOKEN_FILE = SEAT_TOKEN;
+process.env.CIPHER_SEAT_OMNI_GPU_HOST = '127.0.0.1';
+process.env.CIPHER_SEAT_OMNI_GPU_PORT = String(SEAT_PORT);
+process.env.CIPHER_SEAT_OMNI_GPU_TOKEN_FILE = SEAT_TOKEN;
 
 fs.writeFileSync(ENGINE_TOKEN, 'x'.repeat(32), 'utf8');
 fs.writeFileSync(SEAT_TOKEN, 'y'.repeat(32), 'utf8');
@@ -33,7 +33,7 @@ const { seatChat } = await import('../src/engine/seat-client.mjs?seat-identity-t
 const { seatEntry } = await import('../src/models/seats.mjs');
 const { runLocalHelper } = await import('../src/delegation/local-helper.mjs');
 
-const SEAT = seatEntry('distill-cpu');
+const SEAT = seatEntry('omni-gpu');
 const RESIDENT = seatEntry('resident');
 
 let systemBody = null;
@@ -70,7 +70,7 @@ test('a sidecar seat whose engine reports no digest is refused, and no chat requ
   const result = await seatChat(SEAT, { message: 'ping' });
   assert.equal(result.available, false);
   assert.equal(result.reason, 'SEAT_MODEL_IDENTITY_UNPROVEN');
-  assert.equal(result.seat, 'distill-cpu');
+  assert.equal(result.seat, 'omni-gpu');
   assert.equal(chatCalls().length, 0, 'the gate must refuse before any chat request');
 });
 
@@ -109,7 +109,7 @@ test('the delegation lane refuses an unproven sidecar seat before any model call
     context: '',
     acceptance_criteria: ['Exactly one sentence, no code block.'],
     constraints: ['No code.'],
-    seat: 'distill-cpu',
+    seat: 'omni-gpu',
   }, {});
   assert.equal(result.ok, false);
   assert.equal(result.error, 'LOCAL_HELPER_SEAT_IDENTITY_UNPROVEN');

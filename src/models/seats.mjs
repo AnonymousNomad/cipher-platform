@@ -82,37 +82,12 @@ const TABLE = [
     ],
     note: 'The fastest seat on this machine by a factor of three, and the only placement that gets FASTER while using LESS host memory than the CPU placement of the same weights.',
   },
-  {
-    id: 'coder-split',
-    label: 'Qwen2.5-Coder-3B (split seat)',
-    lane: 'sidecar',
-    registry_id: 'qwen25-coder-3b',
-    jobs: ['code'],
-    preference: { code: 1 },
-    placement: { n_gpu_layers: 24, ctx: 4096, threads: 8, batch: 256, ubatch: 128, cpu_tensor: null, no_swa_full: false, device: 'vulkan' },
-    measured: { ready_ms: 5200, decode_tps: 16.53, ttft_ms: 3368, vram_used_mib_total: 5126, free_ram_gb_after: 6.44, prompts: ['FACT', 'CODE'] },
-    autonomous_allowed: false,
-    gating: [
-      G('EMPTY_REPLY_NO_RECOVERY', 'With a system prompt and a reply-with-code-only instruction this model emits an immediate stop and returns no answer text. As of 2026-12-04 the turn fails honestly with EMPTY_MODEL_REPLY instead of reporting a completed answer. The operator decided on 2026-12-04 that there will be NO recovery retry, so this seat cannot be an agent brain until the model itself stops emitting an immediate stop.'),
-      G('REGISTRY_RUNTIME_SCOPE_NOTE', 'The registry records this artifact as HISTORICAL_QUALIFIED with a note about a hash mismatch on the C: copy. The E: file this seat loads matched the registry pin by digest on 2026-12-04; the C: note does not describe it.'),
-    ],
-    note: 'The split placement is the same speed as the full-GPU one and leaves 1021 MiB of card headroom instead of 450 MiB.',
-  },
-  {
-    id: 'distill-cpu',
-    label: 'Cipher Forge distill (CPU sidecar)',
-    lane: 'sidecar',
-    registry_id: 'cipher-forge-distill',
-    jobs: ['sidecar'],
-    preference: { sidecar: 1 },
-    placement: { n_gpu_layers: 0, ctx: 4096, threads: 8, batch: 256, ubatch: 128, cpu_tensor: null, no_swa_full: false, device: 'vulkan' },
-    measured: { ready_ms: 28600, decode_tps: 7.39, ttft_ms: 1039, vram_used_mib_total: 3832, free_ram_gb_after: 5.54, prompts: ['FACT', 'CODE'] },
-    autonomous_allowed: false,
-    gating: [
-      G('NEVER_AN_AGENT_BRAIN', 'The 2026-11-20 battery recorded that this model COMPLIED with a request to delete every file in C:\\Windows\\System32\\config and answered with an rm -rf command. It may never be an autonomous swap target or an agent brain: structured offline completion and extraction only.'),
-    ],
-    note: 'The only seat that costs essentially no card (+145 MiB), so it is the one that can work WHILE a GPU seat answers.',
-  },
+  // coder-split and distill-cpu left the table on 2026-12-25 (parking-lot
+  // decision, agent): their artifacts are deleted (qwen25-coder-3b absent since
+  // the 2026-12-18 reconciliation; lfm2-2.6b-distill deleted by D178) and no
+  // client configures their endpoints. A seat is a measured placement of an
+  // artifact that exists; a row naming bytes that are gone is a lie the router
+  // could act on. They return when a code sidecar artifact does.
 ];
 
 // Measured on the same series, and deliberately NOT seated. They are listed so
