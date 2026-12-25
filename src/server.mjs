@@ -65,6 +65,7 @@ import { readSignals, stopTelemetry, topProcesses } from './workshop/telemetry.m
 import { refreshDroidState, recordDroidAction, setDroidPresence } from './droid/bridge.mjs';
 import { droidSupervisorState, startDroid, stopDroid } from './droid/supervisor.mjs';
 import { recentEvidence, record } from './evidence.mjs';
+import { listTerminalRuns } from './workstation/v0/terminal-runs.mjs';
 import { HttpAccess, HttpError, requireOperator, readJsonBody, requestPrincipal } from './http-access.mjs';
 import { ensureHttpToken } from './http-credential.mjs';
 import { operatingProfile, setOperatingProfile } from './operating-profile.mjs';
@@ -1015,6 +1016,11 @@ async function api(req, res, url, dependencies = {}) {
     return sendJson(res, 200, { entries: journal.recentJournal(14, 200) });
   }
 
+  // THE MODEL'S TERMINAL FEED (slice 2): the recorded terminal_execute runs the
+  // TERMINAL panel follows. Operator-only through the API wrapper; read-only.
+  if (p === '/api/terminal/runs' && req.method === 'GET') {
+    return sendJson(res, 200, listTerminalRuns({ after: Number(q.get('after')) || 0, limit: Number(q.get('limit')) || 50 }));
+  }
   if (p === '/api/scratchpad' && req.method === 'GET') {
     return sendJson(res, 200, await invoke('scratchpad_list'));
   }

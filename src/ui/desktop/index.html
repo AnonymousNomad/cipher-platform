@@ -6,6 +6,7 @@
 <title>Cipher Field Unit - 01 LOCAL</title>
 <link rel="icon" href="/desktop/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/desktop/design-instrument.css">
+<link rel="stylesheet" href="/desktop/vendor/xterm/xterm.css">
 </head>
 <body>
 <header class="top">
@@ -138,6 +139,11 @@
     </section>
   </section>
   <aside class="col right" aria-label="engine pulse, model identity, live metrics, approval, memory">
+    <div class="rail-tabs" role="group" aria-label="right rail">
+      <button type="button" class="rail-tab-btn on" id="rail-tab-status" aria-pressed="true">STATUS</button>
+      <button type="button" class="rail-tab-btn" id="rail-tab-terminal" aria-pressed="false">TERMINAL</button>
+    </div>
+    <div id="rail-status">
     <section class="card pulse edge-violet">
       <h2><span>ENGINE PULSE</span><code>/api/engine</code></h2>
       <div class="pulse-row">
@@ -186,6 +192,12 @@
       <ul class="list" id="cc-subagents"><li class="empty">subagent tasks not read</li></ul>
       <p class="note" id="cc-subagents-note">Subagent tasks not read.</p>
     </section>
+    </div>
+    <section class="card edge-cyan" id="rail-terminal" hidden>
+      <h2><span>TERMINAL</span><code>/api/terminal/runs</code></h2>
+      <p class="note" id="term-note">The model's terminal runs, newest last. This panel follows; it never types.</p>
+      <div class="term-view" id="term-view"></div>
+    </section>
   </aside>
 </main>
 <div class="modal" id="cc-delegate-modal" hidden role="dialog" aria-modal="true" aria-labelledby="cc-delegate-title">
@@ -206,5 +218,6 @@
 <script type="module" src="/desktop/work.js"></script>
 <script type="module" src="/desktop/app.js"></script>
 <script type="module" src="/desktop/live-control.js"></script>
+<script type="module" src="/desktop/terminal-panel.js"></script>
 </body>
 </html>

@@ -29,6 +29,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -126,7 +127,13 @@ test('an API response cannot be sniffed into a document with a weaker policy', a
 function uiFiles(dir = UI, found = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) uiFiles(full, found);
+    if (entry.isDirectory()) {
+      // Vendored third-party packages are exempt from the text scan and audited
+      // instead: the bytes are pinned by sha256 in their VENDOR.md and the one
+      // outbound path (xterm OSC 8 hyperlinks) is overridden inert by the panel.
+      if (entry.name === 'vendor') continue;
+      uiFiles(full, found);
+    }
     else if (/\.(js|mjs|html|css|svg)$/i.test(entry.name)) found.push(full);
   }
   return found;
@@ -149,6 +156,17 @@ test('no UI file opens a new browsing context by script', () => {
   const offenders = uiFiles().filter((file) => /window\.open\s*\(/.test(fs.readFileSync(file, 'utf8')));
   assert.deepEqual(offenders.map((f) => path.relative(REPO, f)), [],
     'window.open navigates off-origin and no CSP directive governs it');
+});
+
+test('vendored UI packages are hash-pinned and their one outbound path is inert', () => {
+  const dir = path.join(UI, 'desktop', 'vendor', 'xterm');
+  const manifest = fs.readFileSync(path.join(dir, 'VENDOR.md'), 'utf8');
+  const bytes = fs.readFileSync(path.join(dir, 'xterm.mjs'));
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  assert.ok(manifest.includes(hash), 'the vendored xterm.mjs matches its recorded sha256');
+  assert.ok(manifest.includes('window.open'), 'the manifest names the window.open in the vendored build');
+  const panel = fs.readFileSync(path.join(UI, 'desktop', 'terminal-panel.js'), 'utf8');
+  assert.match(panel, /linkHandler:\s*\{\s*activate\s*\(\)\s*\{[^}]*\}/, 'the panel overrides the OSC 8 link handler with an inert one');
 });
 
 /* ------------------------- the link law, at the face level (retarget) ------- */

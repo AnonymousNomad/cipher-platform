@@ -225,3 +225,12 @@ code,.num,.kv dd,.ec-detail,.ap-path,.prompt,.log{font-family:var(--mono)}
 #cc-model-label{display:inline-block;vertical-align:bottom;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .caret{margin-left:6px;color:var(--violet)}
 
+/* RIGHT-RAIL TABS + THE TERMINAL PANEL (slice 2). The composer stays the one place to type. */
+.rail-tabs{display:flex;gap:4px}
+.rail-tab-btn{font:600 9px/1 var(--label);letter-spacing:.2em;color:var(--mute);background:transparent;border:1px solid var(--linesoft);border-radius:2px;padding:6px 8px;cursor:pointer}
+.rail-tab-btn.on{color:var(--ink);border-color:var(--pink)}
+#rail-status{display:flex;flex-direction:column;gap:10px}
+#rail-status[hidden],#rail-terminal[hidden]{display:none}
+.term-view{height:560px;background:var(--plate);border:1px solid var(--linesoft);border-radius:3px;overflow:hidden}
+.term-view .xterm{padding:6px}
+

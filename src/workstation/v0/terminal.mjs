@@ -1,6 +1,7 @@
 import { exec } from './proc.mjs';
 import { terminalPreflight } from './storage.mjs';
 import { runInAppContainerAsync } from '../../sandbox/appcontainer.mjs';
+import { recordTerminalRun } from './terminal-runs.mjs';
 
 // Terminal execution — the ONE place Cipher runs shell commands. Two envs under
 // the SAME workstation identity:
@@ -45,7 +46,7 @@ export function environments() {
 // Returns { env, kind, argv, code, stdout, stderr, timedOut, error, ms, layer }.
 // layer is 'host' or 'appcontainer'; with the sandbox the result also carries
 // a sandbox block naming the container SID, the capabilities and the grants.
-export async function execute({ env = 'windows', argv, timeoutMs = 30000, cwd, approval = false, sandbox = null } = {}) {
+async function executeUnrecorded({ env = 'windows', argv, timeoutMs = 30000, cwd, approval = false, sandbox = null } = {}) {
   const meta = ENVS[env];
   if (!meta) {
     return { env, kind: null, argv: null, code: -1, stdout: '', stderr: '', timedOut: false, error: 'UNKNOWN_ENV', ms: 0, layer: 'host' };
@@ -138,4 +139,16 @@ async function executeInSandbox({ env, meta, argv, file, finalArgv, timeoutMs, c
       launcher_stdout_before_json: run.launcher_stdout_before_json ?? '',
     },
   };
+}
+
+// THE RECORDED DOOR. Callers keep calling execute(); the wrapper records the run
+// for the TERMINAL panel's feed and returns the result untouched.
+export async function execute(args = {}) {
+  const r = await executeUnrecorded(args);
+  if (r && r.spawned !== false) {
+    try {
+      recordTerminalRun({ argv: r.argv || args.argv || [], env: args.env, cwd: args.cwd, layer: r.layer, code: r.code, ms: r.ms, timed_out: r.timedOut === true, error: r.error || null, stdout: r.stdout || '', stderr: r.stderr || '' });
+    } catch { /* a ledger failure never changes the result */ }
+  }
+  return r;
 }
