@@ -385,3 +385,35 @@ test('the desktop panel exports a controller that binds the hf-* element ids', a
   const required = ['hf-query', 'hf-status', 'hf-results', 'hf-detail', 'hf-model-id', 'hf-license', 'hf-listing', 'hf-files', 'hf-drive', 'hf-install-note'];
   for (const id of required) assert.ok(elements.has(id), id + ' is part of the bound panel contract');
 });
+test('a download that stops delivering bytes fails fast, names the stall, and stays resumable', async () => {
+  const body = Buffer.from('weights that stop arriving');
+  const publisherHash = sha(body);
+  const owner = 'o';
+  const repo = 'stall';
+  const root = path.join(TMP, 'root-stall');
+  const fetchImpl = async (url) => {
+    const u = new URL(String(url));
+    if (u.pathname === '/api/models/' + owner + '/' + repo) {
+      return jsonResponse({ id: owner + '/' + repo, gated: false, private: false, tags: ['license:mit'] });
+    }
+    if (u.pathname === '/api/models/' + owner + '/' + repo + '/tree/main') {
+      return jsonResponse([{ type: 'file', path: 'model.gguf', size: body.length, lfs: { oid: publisherHash, size: body.length } }]);
+    }
+    if (u.pathname === '/' + owner + '/' + repo + '/resolve/main/model.gguf') {
+      return {
+        status: 200,
+        ok: true,
+        headers: headersOf({ 'content-type': 'application/octet-stream', 'content-length': String(body.length) }),
+        body: (async function* () { yield body.subarray(0, 4); await new Promise(() => {}); })(),
+        async arrayBuffer() { return body; },
+        async text() { return body.toString('utf8'); },
+      };
+    }
+    throw new Error('unexpected url ' + url);
+  };
+  const r = await installModel({ owner, repo, file: 'model.gguf', drive: 'E', fetchImpl, roots: { E: root }, stallTimeoutMs: 120 });
+  assert.equal(r.ok, false);
+  assert.equal(r.error, 'HF_DOWNLOAD_INTERRUPTED');
+  assert.match(String(r.detail), /HF_DOWNLOAD_STALLED/);
+  assert.equal(r.resumable, true);
+});

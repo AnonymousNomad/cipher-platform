@@ -145,12 +145,32 @@ async function fetchFollowing(url, headers, fetchImpl, maxHops = 5) {
   throw error;
 }
 
-async function pumpBody(res, fd, onChunk) {
+// A CDN CONNECTION THAT STOPS DELIVERING BYTES MUST NOT HANG THE INSTALL
+// FOREVER. Measured 2026-12-24: the product installer sat on a stalled Hugging
+// Face stream with nothing written and no refusal, so the operator would watch
+// "download in progress" indefinitely. No chunk within stallMs is a named,
+// resumable failure.
+function withStallTimeout(promise, stallMs) {
+  if (!Number.isFinite(stallMs) || stallMs <= 0) return promise;
+  let timer = null;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        const error = new Error('HF_DOWNLOAD_STALLED: no bytes received within ' + stallMs + ' ms');
+        error.code = 'HF_DOWNLOAD_STALLED';
+        reject(error);
+      }, stallMs);
+    }),
+  ]).finally(() => { if (timer) clearTimeout(timer); });
+}
+
+async function pumpBody(res, fd, onChunk, stallMs = 60000) {
   const body = res && res.body;
   if (body && typeof body.getReader === 'function') {
     const reader = body.getReader();
     for (;;) {
-      const step = await reader.read();
+      const step = await withStallTimeout(reader.read(), stallMs);
       if (step.done) break;
       if (step.value) {
         const buf = Buffer.from(step.value);
@@ -161,7 +181,11 @@ async function pumpBody(res, fd, onChunk) {
     return;
   }
   if (body && typeof body[Symbol.asyncIterator] === 'function') {
-    for await (const value of body) {
+    const iterator = body[Symbol.asyncIterator]();
+    for (;;) {
+      const step = await withStallTimeout(iterator.next(), stallMs);
+      if (step.done) break;
+      const value = step.value;
       if (value === undefined || value === null) continue;
       const buf = Buffer.isBuffer(value) ? value : Buffer.from(value);
       fs.writeSync(fd, buf);
@@ -170,7 +194,7 @@ async function pumpBody(res, fd, onChunk) {
     return;
   }
   if (res && typeof res.arrayBuffer === 'function') {
-    const buf = Buffer.from(await res.arrayBuffer());
+    const buf = Buffer.from(await withStallTimeout(res.arrayBuffer(), stallMs));
     if (buf.length) { fs.writeSync(fd, buf); onChunk(buf.length); }
     return;
   }
@@ -191,6 +215,9 @@ export async function installModel({
   onProgress = null,
   roots = DEFAULT_HF_ROOTS,
   stateDir = null,
+  // No bytes for this long is a stall, not a slow line: the install fails
+  // resumably instead of hanging.
+  stallTimeoutMs = 60000,
 } = {}) {
   const target = resolveHfTarget({ drive, owner, repo, file, roots });
   if (!target.ok) return { ...target, registered: false };
@@ -326,7 +353,7 @@ export async function installModel({
       }
     };
     try {
-      await pumpBody(res, fd, onChunk);
+      await pumpBody(res, fd, onChunk, stallTimeoutMs);
     } catch (error) {
       try { fs.closeSync(fd); } catch { /* ignore */ }
       return fail('HF_DOWNLOAD_INTERRUPTED', {
