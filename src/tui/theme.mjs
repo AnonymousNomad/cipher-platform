@@ -1,28 +1,31 @@
 // THE CIPHER TERMINAL - theme.
 //
 // Inspired by the Parrot OS two-line box prompt (a green frame, a bold-blue
-// user/host, `┌─[user@host]─[dir]` over `└──╼ $`) and built into Cipher's own
-// three-neon palette (neon blue, pink and green on a charcoal plate). The
-// palette and the letterforms are Cipher's own; nothing is copied from another
-// terminal's config.
+// user/host, `┌──(user@host)-[dir]` over `└─$`) and by Cipher's own desktop
+// palette (neon cyan, violet and pink on a dark plate). The palette and the
+// letterforms are Cipher's own; nothing is copied from another terminal's
+// config.
 //
 // Colour is a capability, not an assumption: truecolor where the terminal
 // advertises it, 256-colour otherwise, and NO escape sequences at all when
 // the output is not a TTY, NO_COLOR is set, or the caller forces none.
 
 export const PALETTE = Object.freeze({
-  blue: '#39c5e6',   // neon blue  - structure and the machine's working: frames, prompt, paths, reasoning
-  pink: '#ff4fb8',   // neon pink  - Cipher's voice and attention: wordmark end, highlights, the prompt mark
-  green: '#3dff8f',  // neon green - the operator's voice and OK: ready, success
-  ink: '#b9c3cd',
-  mute: '#7c8794',
+  blue: '#39c5e6',   // neon blue  - structure: frames, borders, the prompt arrow
+  pink: '#ff4fb8',   // neon pink  - identity: the wordmark, cipher, highlights
+  purple: '#8f6cf8', // neon purple - paths, rails, metadata
+  mint: '#3fd0b0',
+  ink: '#c8d0d8',
+  mute: '#78838f',
   dim: '#4d5762',
-  bad: '#ff5566',
+  ok: '#3fb950',
+  warn: '#d9a441',
+  bad: '#e5484d',
   white: '#e8f2f8',
 });
 
-// The gradient flow across the wordmark: neon blue -> neon pink.
-const FLOW = [PALETTE.blue, PALETTE.pink];
+// The gradient flow across the wordmark: neon blue -> neon purple -> neon pink.
+const FLOW = [PALETTE.blue, PALETTE.purple, PALETTE.pink];
 
 export function hexToRgb(hex) {
   const h = String(hex || '').replace('#', '');
@@ -129,6 +132,6 @@ export function bannerLines(mode = 'truecolor') {
 
 // Narrow-terminal fallback: the letters on one line, each in a flow colour.
 export function compactBanner(mode = 'truecolor') {
-  const colors = ['blue', 'pink', 'blue', 'pink', 'blue', 'pink'];
+  const colors = ['blue', 'purple', 'pink', 'blue', 'purple', 'pink'];
   return WORDMARK.split('').map((ch, i) => paint(mode, colors[i], strong(mode, ch))).join(paint(mode, 'dim', ' · '));
 }

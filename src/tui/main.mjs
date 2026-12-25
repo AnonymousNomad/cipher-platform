@@ -8,7 +8,7 @@
 //
 // DESIGN NOTES
 // ------------
-// * The look is ours: a neon blue/pink/green CIPHER wordmark, box-drawn
+// * The look is ours: a neon blue/purple/pink CIPHER wordmark, box-drawn
 //   frames and a two-line prompt shaped by the Parrot OS prompt recipe and
 //   recoloured to the Cipher desktop palette (theme.mjs).
 // * The client is THIN. A message goes to POST /api/chat; the reply printed is
@@ -325,7 +325,7 @@ export function renderTurn(mode, body, width = DEFAULT_WIDTH) {
   const reply = String(norm.reply ?? '');
   const mark = norm.mark && typeof norm.mark === 'object' ? norm.mark : null;
   const state = body.state || 'idle';
-  const tone = norm.failure ? 'bad' : (state === 'concerned' ? 'pink' : 'blue');
+  const tone = norm.failure ? 'bad' : (state === 'concerned' ? 'warn' : 'blue');
   const title = 'CIPHER' + (mark && mark.model ? ' · ' + String(mark.model).replace(/\.gguf$/i, '') : '');
   const inner = width - 4;
   const wrapped = wrap(reply || '(the turn completed with no text)', inner);
@@ -339,7 +339,7 @@ export function renderTurn(mode, body, width = DEFAULT_WIDTH) {
   // Readable above the answer, exactly like the desktop face's THINKING block.
   const thinking = typeof body.reasoning_summary === 'string' ? body.reasoning_summary.trim() : '';
   if (thinking) {
-    lines.push(...box(mode, { title: 'THINKING PROCESS', lines: wrap(thinking, inner), width, frame: 'blue', accent: 'pink' }));
+    lines.push(...box(mode, { title: 'THINKING PROCESS', lines: wrap(thinking, inner), width, frame: 'purple', accent: 'pink' }));
     lines.push('');
   }
   lines.push(...box(mode, { title, lines: panel, width, frame: tone, accent: tone === 'bad' ? 'bad' : 'pink' }));
@@ -360,7 +360,7 @@ export function renderTurn(mode, body, width = DEFAULT_WIDTH) {
   foot.push(volumeLine(body.ceiling));
   lines.push('  ' + paint(mode, 'mute', foot.join('  ·  ')));
   if (body.delivery && (body.delivery.queued_delivered || (body.delivery.queued_turns || []).length)) {
-    for (const qt of (body.delivery.queued_turns || [])) lines.push('  ' + paint(mode, 'blue', 'queued → ') + paint(mode, 'ink', String(qt.reply || qt.state || '').slice(0, width - 14)));
+    for (const qt of (body.delivery.queued_turns || [])) lines.push('  ' + paint(mode, 'purple', 'queued → ') + paint(mode, 'ink', String(qt.reply || qt.state || '').slice(0, width - 14)));
   }
   return lines;
 }
@@ -425,7 +425,7 @@ export async function reportSwap(ctx, awaiting, opts = {}) {
     },
   });
   if (tty) stream.write('\r\x1b[2K');
-  if (res.ready) write(stream, paint(mode, 'green', '  ✓ engine READY on ' + label + ' after ' + (res.elapsedMs / 1000).toFixed(1) + 's'));
+  if (res.ready) write(stream, paint(mode, 'ok', '  ✓ engine READY on ' + label + ' after ' + (res.elapsedMs / 1000).toFixed(1) + 's'));
   else write(stream, paint(mode, 'bad', '  ✗ the swap did not finish: ' + String(res.reason || 'timeout') + ' after ' + (res.elapsedMs / 1000).toFixed(0) + 's'));
   return res;
 }
@@ -551,7 +551,7 @@ export async function interactive({ client, mode: startMode, ctx }) {
       const r = await client.post('/api/chat/cancel', {});
       const data = r && r.data && typeof r.data === 'object' ? r.data : {};
       if (r && r.ok) {
-        write(stream, paint(mode, 'pink', '  cancelling the live turn — it ends as CANCELLED.'));
+        write(stream, paint(mode, 'warn', '  cancelling the live turn — it ends as CANCELLED.'));
       } else if ((r && r.status === 409) || data.error === 'NO_LIVE_TURN' || (r && r.error === 'NO_LIVE_TURN')) {
         write(stream, paint(mode, 'mute', '  no live turn to cancel.'));
       } else {
@@ -693,7 +693,7 @@ export async function interactive({ client, mode: startMode, ctx }) {
     const e = ctx.engine;
     const cloud = e.cloud && e.cloud.model ? e.cloud : null;
     const lines = [
-      (e.status === 'READY' ? paint(mode, 'green', '  ● daemon online') : paint(mode, 'bad', '  ● daemon ' + (e.status || 'offline'))),
+      (e.status === 'READY' ? paint(mode, 'ok', '  ● daemon online') : paint(mode, 'bad', '  ● daemon ' + (e.status || 'offline'))),
       (cloud
         ? paint(mode, 'mute', '    selected ') + paint(mode, 'pink', cloudLabel(cloud)) + paint(mode, 'mute', '  ·  local engine ' + (e.status === 'READY' ? 'serving ' : '') + (e.engineModel || e.model || '—') + (e.arch ? ' · ' + e.arch : '') + (e.ctx ? ' · ctx ' + e.ctx : ''))
         : (e.status === 'READY'
@@ -715,7 +715,7 @@ export async function interactive({ client, mode: startMode, ctx }) {
       if (name === 'banner') { redraw(); for (const l of hero(mode, { width, version: VERSION })) write(stream, l); return; }
       if (name === 'theme') {
         const want = String(parsed.args || '').trim();
-        if (['truecolor', '256', 'none'].includes(want)) { mode = want; ctx.mode = mode; write(stream, paint(mode, 'green', '  ✓ colour mode ' + mode)); }
+        if (['truecolor', '256', 'none'].includes(want)) { mode = want; ctx.mode = mode; write(stream, paint(mode, 'ok', '  ✓ colour mode ' + mode)); }
         else write(stream, paint(mode, 'mute', '  colour mode ' + mode + '  ·  usage: /theme truecolor|256|none'));
         return;
       }
@@ -784,13 +784,13 @@ export async function interactive({ client, mode: startMode, ctx }) {
         if (delivery && text) {
           const sent = await client.post('/api/chat', { message: text, delivery });
           if (sent && sent.ok) {
-            write(stream, paint(mode, 'green', '  ✓ ' + (delivery === 'steer' ? 'steering the live turn' : 'queued for after the turn') + ': ' + text.slice(0, 90)));
+            write(stream, paint(mode, 'ok', '  ✓ ' + (delivery === 'steer' ? 'steering the live turn' : 'queued for after the turn') + ': ' + text.slice(0, 90)));
           } else {
             const why = String((sent && (sent.error || (sent.data && sent.data.detail))) || 'unknown');
             write(stream, paint(mode, 'bad', '  ✗ delivery refused: ' + why));
           }
         } else if (parsedNow.type !== 'empty') {
-          write(stream, paint(mode, 'pink', '  still working — plain text or /steer <text> steers the live turn, /queue <text> waits for it.'));
+          write(stream, paint(mode, 'warn', '  still working — plain text or /steer <text> steers the live turn, /queue <text> waits for it.'));
         }
         return;
       }
@@ -813,7 +813,7 @@ export async function interactive({ client, mode: startMode, ctx }) {
       if (process.stdin.isTTY && (pal.rows > 0 || pal.active)) clearComposer();
       if (busy) {
         write(stream, '');
-        write(stream, paint(mode, 'pink', '  the daemon keeps working on the turn even if you leave; its reply will be in /history.'));
+        write(stream, paint(mode, 'warn', '  the daemon keeps working on the turn even if you leave; its reply will be in /history.'));
       }
       write(stream, '');
       running = false;
@@ -858,7 +858,7 @@ async function main(argv = process.argv.slice(2)) {
     const modelText = cloud
       ? paint(mode, 'pink', cloudLabel(cloud)) + paint(mode, 'mute', ' (selected)  ·  local engine ' + (e.engineModel || e.model || 'no model'))
       : (e.model ? paint(mode, 'pink', e.model) : paint(mode, 'bad', 'no model'));
-    write(process.stdout, paint(mode, 'blue', 'daemon ') + paint(mode, e.status === 'READY' ? 'green' : 'pink', e.status || 'UNKNOWN') + paint(mode, 'mute', '  ·  ') + modelText + paint(mode, 'mute', (e.arch ? ' · ' + e.arch : '') + (e.ctx ? ' · ctx ' + e.ctx : '')));
+    write(process.stdout, paint(mode, 'blue', 'daemon ') + paint(mode, e.status === 'READY' ? 'ok' : 'warn', e.status || 'UNKNOWN') + paint(mode, 'mute', '  ·  ') + modelText + paint(mode, 'mute', (e.arch ? ' · ' + e.arch : '') + (e.ctx ? ' · ctx ' + e.ctx : '')));
     return e.ready ? 0 : 1;
   }
 

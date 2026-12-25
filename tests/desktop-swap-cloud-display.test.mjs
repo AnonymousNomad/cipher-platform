@@ -44,17 +44,17 @@ test('the face names the build it serves and the public repo', () => {
   assert.match(cc, /'BUILD ' \+ String\(status\.body\.version/);
 });
 
-test('the THINKING PROCESS card is blue with pale blue writing, appears when a prompt is sent and reads the summary channel', () => {
+test('the THINKING PROCESS card is purple with green writing, appears when a prompt is sent and reads the summary channel', () => {
   const html = read('index.html');
   const app = read('app.js');
   const css = read('design-instrument.css');
   assert.match(html, /<details class="think" id="think-block" hidden>/);
   assert.match(html, /class="think-title">THINKING PROCESS</);
   assert.match(html, /id="think-flow"/);
-  // blue card, pale blue writing - visibly different from the reply (the purple card retired)
-  assert.match(css, /\.think\{[^}]*border:1px solid var\(--blue\)/);
-  assert.match(css, /\.think-text\{[^}]*color:var\(--blue-soft\)/);
-  assert.match(css, /\.think-flow\{[^}]*color:var\(--blue\)/);
+  // purple card, green writing - visibly different from the reply
+  assert.match(css, /\.think\{[^}]*background:linear-gradient\([^)]*rgba\(88,60,176/);
+  assert.match(css, /\.think-text\{[^}]*color:#7df0b8/);
+  assert.match(css, /\.think-flow\{[^}]*color:#6ff0b4/);
   assert.match(app, /model\.reasoning_summary\.delta/);
   assert.match(app, /function beginReasoning\(\)/);
   assert.match(app, /thinking process/i);

@@ -156,7 +156,7 @@ export function paletteFor(line, ctx = {}) {
 }
 
 function errLine(mode, text) { return paint(mode, 'bad', '  ✗ ' + text); }
-function okLine(mode, text) { return paint(mode, 'green', '  ✓ ' + text); }
+function okLine(mode, text) { return paint(mode, 'ok', '  ✓ ' + text); }
 function noteLine(mode, text) { return paint(mode, 'mute', '  · ' + text); }
 
 function refusalText(res) {
@@ -277,7 +277,7 @@ const handlers = {
       ['dossier', (dossier.status || '—') + (dossier.matches_serving_model === true ? ' · matches' : (dossier.reason ? ' · ' + dossier.reason : ''))],
       ['turns', (e.turns && (e.turns.live ? 'live' + (e.turns.phase ? ' · ' + e.turns.phase : '') : 'idle')) || '—'],
     ];
-    return { lines: [...box(mode, { title: 'ENGINE', lines: kvLines(mode, pairs), width, frame: 'blue', accent: 'pink' })] };
+    return { lines: [...box(mode, { title: 'ENGINE', lines: kvLines(mode, pairs), width, frame: 'blue', accent: 'purple' })] };
   },
 
   async advisor({ args, client, mode, width }) {
@@ -415,7 +415,7 @@ const handlers = {
     const slim = rows.map((r) => [r[0], r[1], r[2], r[3], String(r[4]).replace(/_/g, ' ')]);
     const disc = Array.isArray(c.discovery) ? c.discovery : [];
     const lines = [
-      ...box(mode, { title: 'CLOUD SLOTS', lines: table(mode, { headers: ['slot', 'on', 'key', 'ceiling', 'billing'], rows: slim }), width, frame: 'blue', accent: 'pink' }),
+      ...box(mode, { title: 'CLOUD SLOTS', lines: table(mode, { headers: ['slot', 'on', 'key', 'ceiling', 'billing'], rows: slim }), width, frame: 'blue', accent: 'purple' }),
       '',
     ];
     for (const d of disc) lines.push(noteLine(mode, (d.provider || '?') + ': ' + (d.count ?? (d.models || []).length) + ' models · ' + (d.state || '—') + (d.at ? ' · ' + String(d.at).slice(0, 16).replace('T', ' ') : '')));
@@ -444,7 +444,7 @@ const handlers = {
       for (const q of (d.quants || [])) {
         lines.push('');
         lines.push(paint(mode, 'blue', String(q.key)) + paint(mode, 'mute', '  ' + formatBytes(q.total_bytes) + '  ' + String(q.kind || '') + (q.shards ? ' (' + q.shards + ' shards)' : '')));
-        lines.push(paint(mode, q.verdict === 'FITS' ? 'green' : 'bad', '  ' + String(q.verdict_line || q.verdict || '')));
+        lines.push(paint(mode, q.verdict === 'FITS' ? 'ok' : 'bad', '  ' + String(q.verdict_line || q.verdict || '')));
         lines.push(noteLine(mode, 'install: /modelscope install ' + (m.id || ref) + ' ' + q.key + ' E'));
       }
       if (!(d.quants || []).length && !(d.listing && d.listing.truncated)) lines.push(noteLine(mode, 'no GGUF quants listed'));
@@ -477,7 +477,7 @@ const handlers = {
     const lines = [];
     for (const m of models.slice(0, 12)) {
       const mark = m.recommended ? '★ ' : '  ';
-      lines.push(paint(mode, m.recommended ? 'pink' : 'blue', mark + String(m.id || '?')) + paint(mode, m.verdict === 'FITS' ? 'green' : 'bad', '  ' + String(m.verdict || '—')) + paint(mode, 'mute', '  ·  ' + String(m.downloads ?? 0) + ' downloads'));
+      lines.push(paint(mode, m.recommended ? 'pink' : 'blue', mark + String(m.id || '?')) + paint(mode, m.verdict === 'FITS' ? 'ok' : 'bad', '  ' + String(m.verdict || '—')) + paint(mode, 'mute', '  ·  ' + String(m.downloads ?? 0) + ' downloads'));
       lines.push(paint(mode, 'mute', '     ' + String(m.verdict_line || '') + (m.recommendation_reason ? '  ·  ' + m.recommendation_reason : '')));
     }
     lines.push('', noteLine(mode, '/modelscope show <owner>/<repo> to inspect quants  ·  /modelscope install <owner>/<repo> <quant> <E|L>'));
@@ -577,7 +577,7 @@ const handlers = {
     const tasks = (r.data && Array.isArray(r.data.tasks)) ? r.data.tasks : [];
     if (!tasks.length) return { lines: [noteLine(mode, 'no subagent tasks are on record.')] };
     const rows = tasks.slice(-15).map((t) => [String(t.id || '').slice(0, 18), String(t.role || ''), String(t.status || ''), String(t.objective || '').slice(0, 44)]);
-    return { lines: [...box(mode, { title: 'SUBAGENT TASKS', lines: table(mode, { headers: ['id', 'role', 'status', 'objective'], rows }), width, frame: 'blue', accent: 'pink' }), '', noteLine(mode, 'concurrency ' + (r.data.concurrency ?? '—') + ' · recovered ' + (r.data.recovered ?? '—'))] };
+    return { lines: [...box(mode, { title: 'SUBAGENT TASKS', lines: table(mode, { headers: ['id', 'role', 'status', 'objective'], rows }), width, frame: 'blue', accent: 'purple' }), '', noteLine(mode, 'concurrency ' + (r.data.concurrency ?? '—') + ' · recovered ' + (r.data.recovered ?? '—'))] };
   },
 
   async task({ args, client, mode }) {
@@ -596,7 +596,7 @@ const handlers = {
     const goals = (r.data && Array.isArray(r.data.goals)) ? r.data.goals : [];
     if (!goals.length) return { lines: [noteLine(mode, 'no goals are on record.')] };
     const rows = goals.slice(-12).map((g) => [String(g.id || '').slice(0, 16), String(g.status || g.state || '—'), String(g.title || g.objective || '').slice(0, 56)]);
-    return { lines: [...box(mode, { title: 'GOALS (' + (r.data.count ?? goals.length) + ')', lines: table(mode, { headers: ['id', 'state', 'title'], rows }), width, frame: 'blue', accent: 'pink' })] };
+    return { lines: [...box(mode, { title: 'GOALS (' + (r.data.count ?? goals.length) + ')', lines: table(mode, { headers: ['id', 'state', 'title'], rows }), width, frame: 'blue', accent: 'purple' })] };
   },
 
   async history({ args, client, mode, width }) {
@@ -614,10 +614,10 @@ const handlers = {
       const reasoning = reasoningFromTurn(t);
       if (reasoning.text) {
         const head = (shortModel(reasoning.model || '') || 'model NOT REPORTED') + ' · ' + reasoning.chars + ' ch · ' + thinkingText(reasoning.thinking);
-        lines.push(paint(mode, 'blue', '  thinking  ') + paint(mode, 'dim', clipVisible(head, width - 12)));
-        for (const l of wrap(reasoning.text, width - 14)) lines.push(paint(mode, 'blue', '  thinking  ') + paint(mode, 'blue', l));
+        lines.push(paint(mode, 'purple', '  thinking  ') + paint(mode, 'dim', clipVisible(head, width - 12)));
+        for (const l of wrap(reasoning.text, width - 14)) lines.push(paint(mode, 'purple', '  thinking  ') + paint(mode, 'mint', l));
       } else {
-        lines.push(paint(mode, 'blue', '  thinking  ') + paint(mode, 'mute', 'no reasoning summary recorded'));
+        lines.push(paint(mode, 'purple', '  thinking  ') + paint(mode, 'mute', 'no reasoning summary recorded'));
       }
       for (const l of wrap(String(t.reply || '(no reply)'), width - 8)) lines.push(paint(mode, 'mute', '  cipher    ') + l);
       if (t.mark && t.mark.summary) lines.push(paint(mode, 'dim', clipVisible('            ' + t.mark.summary, width)));
@@ -633,7 +633,7 @@ const handlers = {
     const recs = (r.data && Array.isArray(r.data.records)) ? r.data.records : [];
     if (!recs.length) return { lines: [noteLine(mode, q ? 'no memory matches "' + q + '".' : 'no memory records.')] };
     const rows = recs.slice(0, 12).map((x) => [String(x.namespace || '—'), String(x.type || '—'), String(x.content || '').replace(/\s+/g, ' ').slice(0, Math.max(24, width - 44))]);
-    return { lines: [...box(mode, { title: 'MEMORY' + (q ? ' · ' + q : '') + ' (' + (r.data.count ?? recs.length) + ' of ' + (r.data.count ?? recs.length) + ')', lines: table(mode, { headers: ['namespace', 'type', 'content'], rows }), width, frame: 'blue', accent: 'pink' })] };
+    return { lines: [...box(mode, { title: 'MEMORY' + (q ? ' · ' + q : '') + ' (' + (r.data.count ?? recs.length) + ' of ' + (r.data.count ?? recs.length) + ')', lines: table(mode, { headers: ['namespace', 'type', 'content'], rows }), width, frame: 'blue', accent: 'purple' })] };
   },
 
   async evidence({ args, client, mode, width }) {
@@ -644,7 +644,7 @@ const handlers = {
     if (!recs.length) return { lines: [noteLine(mode, 'no receipts are on record.')] };
     // /api/evidence returns its receipts newest-first; the newest n are the head.
     const rows = recs.slice(0, n).map((x) => [String(x.at || '').slice(0, 19).replace('T', ' '), String(x.verdict || '—'), String(x.capability || x.mission || '—'), String(x.receipt_id || x.id || '').slice(0, 12)]);
-    return { lines: [...box(mode, { title: 'RECEIPTS (latest ' + rows.length + ')', lines: table(mode, { headers: ['at', 'verdict', 'capability', 'receipt'], rows }), width, frame: 'blue', accent: 'pink' })] };
+    return { lines: [...box(mode, { title: 'RECEIPTS (latest ' + rows.length + ')', lines: table(mode, { headers: ['at', 'verdict', 'capability', 'receipt'], rows }), width, frame: 'blue', accent: 'purple' })] };
   },
 
   async plugins({ client, mode, width }) {
@@ -655,7 +655,7 @@ const handlers = {
     const policyLine = policy ? [noteLine(mode, policy)] : [];
     if (!list.length) return { lines: [noteLine(mode, 'no plugins are installed.'), ...policyLine] };
     const rows = list.map((p) => [String(p.id || ''), String(p.status || (p.enabled ? 'enabled' : 'off')), p.trusted ? 'trusted' : 'untrusted', String(p.capabilities || '')]);
-    return { lines: [...box(mode, { title: 'PLUGINS', lines: table(mode, { headers: ['id', 'status', 'trust', 'capabilities'], rows }), width, frame: 'blue', accent: 'pink' }), ...policyLine] };
+    return { lines: [...box(mode, { title: 'PLUGINS', lines: table(mode, { headers: ['id', 'status', 'trust', 'capabilities'], rows }), width, frame: 'blue', accent: 'purple' }), ...policyLine] };
   },
 
   async mode({ args, client, mode, ctx }) {
@@ -690,7 +690,7 @@ const handlers = {
       ];
       const lines = [
         ...box(mode, { title: 'LOCAL 3D GENERATOR', lines: kvLines(mode, pairs), width, frame: 'blue', accent: 'pink' }),
-        ...box(mode, { title: 'MODELS', lines: table(mode, { headers: ['id', 'task', 'output', 'measured placement'], rows }), width, frame: 'blue', accent: 'pink' }),
+        ...box(mode, { title: 'MODELS', lines: table(mode, { headers: ['id', 'task', 'output', 'measured placement'], rows }), width, frame: 'blue', accent: 'purple' }),
         noteLine(mode, 'generate: /asset3d generate <image-path> [--bake] [--res 128]'),
         noteLine(mode, 'separate Python/PyTorch runtime on E:/asset3d — not the Covert Engine text tier.'),
       ];

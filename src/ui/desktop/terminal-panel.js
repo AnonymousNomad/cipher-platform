@@ -9,8 +9,8 @@
 export const TERMINAL_PANEL_SCHEMA = 'cipher-terminal-panel/1';
 
 export const TERMINAL_THEME = Object.freeze({
-  plate: '#101317', blue: '#39c5e6', pink: '#ff4fb8', green: '#3dff8f', blueSoft: '#9fdcff',
-  ink: '#b9c3cd', dim: '#4d5762', bad: '#ff5566', line: '#27303a',
+  plate: '#13171b', blue: '#39c5e6', pink: '#ff4fb8', green: '#3fb950', blueSoft: '#b9d7e8',
+  ink: '#c8d0d8', dim: '#4d5762', bad: '#e5484d', line: '#252c34',
 });
 
 export function xtermTheme(theme = TERMINAL_THEME) {

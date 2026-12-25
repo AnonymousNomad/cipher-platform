@@ -64,8 +64,8 @@ test('runBlock renders a box-lead header with exit, duration, layer, argv and ou
   assert.match(cut, /\[tail shown: 9000 bytes total · full log state\/terminal\/logs\/run-1\.log\]/);
   const raw = runBlock({ argv: ['x'], cwd: 'E:/p', code: 1, ms: 1, out_tail: '' });
   assert.match(raw, /\x1b\[38;2;57;197;230m┌─\[/);
-  assert.match(raw, /\x1b\[38;2;61;255;143mterminal/);
-  assert.match(raw, /\x1b\[38;2;255;85;102mexit 1/);
+  assert.match(raw, /\x1b\[38;2;63;185;80mterminal/);
+  assert.match(raw, /\x1b\[38;2;229;72;77mexit 1/);
 });
 
 test('the terminal theme comes from the one palette and the face tokens', () => {
@@ -74,21 +74,30 @@ test('the terminal theme comes from the one palette and the face tokens', () => 
   const token = (name) => { const m = new RegExp('--' + name + ':\\s*([^;]+);').exec(root); return m ? m[1].trim().toLowerCase() : null; };
   const palette = new Map(Object.entries(PALETTE).map(([k, v]) => [v.toLowerCase(), k]));
   assert.equal(TERMINAL_THEME.plate, token('plate'));
-  assert.equal(TERMINAL_THEME.plate, '#101317');
+  assert.equal(TERMINAL_THEME.plate, '#13171b');
   assert.equal(TERMINAL_THEME.line, token('line'));
-  assert.equal(TERMINAL_THEME.blueSoft, token('blue-soft'));
-  assert.equal(TERMINAL_THEME.blue, token('blue'));
-  assert.equal(TERMINAL_THEME.pink, token('pink'));
-  assert.equal(TERMINAL_THEME.green, token('green'));
+  assert.equal(TERMINAL_THEME.blue, token('cyan'));
+  assert.equal(TERMINAL_THEME.blue, PALETTE.blue);
+  assert.equal(TERMINAL_THEME.pink, PALETTE.pink);
+  assert.equal(TERMINAL_THEME.green, token('ok'));
+  assert.equal(TERMINAL_THEME.green, PALETTE.ok);
   assert.equal(TERMINAL_THEME.ink, token('ink'));
+  assert.equal(TERMINAL_THEME.ink, PALETTE.ink);
   assert.equal(TERMINAL_THEME.dim, token('dim'));
+  assert.equal(TERMINAL_THEME.dim, PALETTE.dim);
   assert.equal(TERMINAL_THEME.bad, token('bad'));
-  for (const [k, v] of Object.entries(TERMINAL_THEME)) assert.equal(palette.has(v.toLowerCase()) || [token('plate'), token('line'), token('blue-soft')].includes(v), true, k + ' ' + v + ' must come from the shared palette or a face token');
-  const t = xtermTheme();
-  assert.equal(t.background, '#101317');
-  assert.equal(t.foreground, PALETTE.ink);
-  assert.equal(t.green, PALETTE.green);
-  assert.equal(t.red, PALETTE.bad);
+  assert.equal(TERMINAL_THEME.bad, PALETTE.bad);
+  // blueSoft is the face's light code colour, a literal in the slate stylesheet.
+  assert.equal(TERMINAL_THEME.blueSoft, '#b9d7e8');
+  assert.equal(css.toLowerCase().includes(TERMINAL_THEME.blueSoft), true, 'the light code colour exists in the face stylesheet');
+  for (const [k, v] of Object.entries(TERMINAL_THEME)) {
+    assert.equal(palette.has(v.toLowerCase()) || [token('plate'), token('line'), '#b9d7e8'].includes(v.toLowerCase()), true, k + ' ' + v + ' must come from the shared palette or a face literal');
+  }
+  const th = xtermTheme();
+  assert.equal(th.background, '#13171b');
+  assert.equal(th.foreground, PALETTE.ink);
+  assert.equal(th.green, PALETTE.ok);
+  assert.equal(th.red, PALETTE.bad);
 });
 
 test('the feed appends only new runs, advances after to the last returned seq, and resets on open', async () => {

@@ -1,11 +1,11 @@
 // THE CIPHER TERMINAL - rendering.
 //
 // Layout is inspired by the Parrot OS two-line box prompt and by Cipher's own
-// desktop face, then made our own: neon blue, pink and green on the charcoal plate,
+// desktop face, then made our own: neon blue/purple/pink on the dark plate,
 // box-drawn frames, and a prompt that reads
 //
-//   ┌─[cipher/<model>]─[~/pc-manager]─────────────── ● READY
-//   └──╼ $ message here
+//   ┌──[cipher/<model>]-[~/pc-manager]─────────────── ● READY
+//   └─$ message here
 //
 // Every function is pure (no I/O) and returns strings or arrays of strings,
 // so the look is testable without a terminal.
@@ -112,14 +112,14 @@ export function hero(mode, { width = DEFAULT_WIDTH, version = '', build = '', ti
     });
     lines.push(...rows);
   } else {
-    lines.push(' ' + WORDMARK.split('').map((ch, i) => paint(mode, ['blue', 'pink', 'blue', 'pink', 'blue', 'pink'][i], strong(mode, ch))).join(paint(mode, 'dim', ' · ')));
+    lines.push(' ' + WORDMARK.split('').map((ch, i) => paint(mode, ['blue', 'purple', 'pink', 'blue', 'purple', 'pink'][i], strong(mode, ch))).join(paint(mode, 'dim', ' · ')));
   }
   lines.push('');
   const bits = [];
-  if (version) bits.push(paint(mode, 'blue', 'v' + version));
+  if (version) bits.push(paint(mode, 'purple', 'v' + version));
   if (build) bits.push(paint(mode, 'mute', 'build ' + build));
   if (tier) bits.push(paint(mode, 'pink', tier));
-  if (engine) bits.push(paint(mode, engine === 'READY' ? 'green' : 'pink', engine));
+  if (engine) bits.push(paint(mode, engine === 'READY' ? 'mint' : 'warn', engine));
   if (bits.length) lines.push(' ' + bits.join(paint(mode, 'dim', '  ·  ')));
   return lines;
 }
@@ -142,8 +142,8 @@ export function identityLabel(model, actor = ACTOR) {
 }
 
 // The prompt: Parrot's two-line box shape, recoloured and restyled for Cipher.
-//   ┌─[cipher/<model>]─[~/pc-manager]──────────── ● READY
-//   └──╼ $ 
+//   ┌──[cipher/<model>]-[~/pc-manager]──────────── ● READY
+//   └─$ 
 export function promptLines(mode, { cwd = '~', tier = '', engine = 'READY', width = DEFAULT_WIDTH, cloud = false, turnMode = '', model = '' } = {}) {
   const w = Math.max(MIN_WIDTH, Math.min(width, 160));
   const base = String(cwd || '~').replace(/\\/g, '/');
@@ -151,9 +151,9 @@ export function promptLines(mode, { cwd = '~', tier = '', engine = 'READY', widt
   // A selected cloud model is what the prompt shows while it is chosen; the
   // local engine reading is not the model the next message goes to.
   const stateText = cloud ? ('CLOUD · ' + (tier || 'model')) : ((engine || 'OFFLINE') + (tier ? ' · ' + tier : ''));
-  const stateColor = cloud ? 'pink' : (engine === 'READY' ? 'green' : (engine === 'OFFLINE' || engine === 'UNREACHABLE' ? 'bad' : 'pink'));
+  const stateColor = cloud ? 'purple' : (engine === 'READY' ? 'mint' : (engine === 'OFFLINE' || engine === 'UNREACHABLE' ? 'bad' : 'warn'));
   const tag = String(turnMode || '').toUpperCase();
-  const modeColor = turnMode === 'plan' ? 'pink' : 'blue';
+  const modeColor = turnMode === 'plan' ? 'warn' : (turnMode === 'talk' ? 'purple' : 'blue');
   const state = paint(mode, stateColor, '● ' + stateText) + (tag ? paint(mode, 'dim', ' · ') + paint(mode, modeColor, tag) : '');
   // The right-hand tag keeps the row width; a long model name is clipped to
   // the room the identity label has left.
@@ -165,12 +165,12 @@ export function promptLines(mode, { cwd = '~', tier = '', engine = 'READY', widt
     const nameBudget = budget - visibleLength(prefix);
     identity = nameBudget > 1 ? prefix + clipVisible(modelText(model), nameBudget) : clipVisible(identity, Math.max(0, budget));
   }
-  const leftPlain = '┌─[' + identity + ']─[' + short + ']';
-  const left = paint(mode, 'blue', '┌─') + paint(mode, 'green', '[' + identity + ']') + paint(mode, 'dim', '─') + paint(mode, 'blue', '[' + short + ']');
+  const leftPlain = '┌──[' + identity + ']-[' + short + ']';
+  const left = paint(mode, 'blue', '┌──') + paint(mode, 'pink', '[' + identity + ']') + paint(mode, 'dim', '-') + paint(mode, 'purple', '[' + short + ']');
   const used = visibleLength(leftPlain) + 1 + visibleLength(rightPlain);
   const fill = Math.max(2, w - used);
   const top = left + paint(mode, 'dim', '─'.repeat(fill)) + ' ' + state;
-  const bottom = paint(mode, 'blue', '└─') + paint(mode, 'blue', '─') + paint(mode, 'pink', '╼') + ' ' + paint(mode, 'pink', '$') + ' ';
+  const bottom = paint(mode, 'blue', '└─') + paint(mode, 'pink', '$') + ' ';
   return [top, bottom];
 }
 

@@ -22,7 +22,7 @@ const promptModel = (...args) => tuiMain.promptModel(...args);
 
 test('terminal: the prompt identity reads cipher/<model> and keeps the READY tag', () => {
   const [top] = promptLines('none', { cwd: 'E:\\pc-manager', tier: 'LFM3-Omni 2B', engine: 'READY', width: 80, model: 'LFM3-Omni-2B.gguf' });
-  assert.match(top, /^┌─\[cipher\/LFM3-Omni-2B\.gguf\]─\[E:\/pc-manager\]/);
+  assert.match(top, /^┌──\[cipher\/LFM3-Omni-2B\.gguf\]-\[E:\/pc-manager\]/);
   assert.ok(top.includes('● READY · LFM3-Omni 2B'), 'the READY tag shape is unchanged');
   assert.equal(top.includes('cipher/cipher'), false);
   assert.equal(visibleLength(top), 80);
