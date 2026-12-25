@@ -237,6 +237,20 @@ const MISSING_ARG_ERRORS = {
   PROMPT_REQUIRED: 'prompt',
 };
 
+// What an approval will DO where the effect is not obvious from the capability
+// name. The operator reads this on the approval card, so a side effect is never
+// a surprise discovered afterwards. MEASURED 2026-12-25: a 1024x1024 Z-Image
+// generation takes 459 s on this host and cannot run beside the resident, so
+// the capability pauses it and resumes it.
+const APPROVAL_SIDE_EFFECTS = {
+  image_generate: 'This pauses the resident engine while the image is generated (about eight minutes on this host) and resumes it afterwards.',
+};
+
+function approvalQuestion(tool) {
+  const note = APPROVAL_SIDE_EFFECTS[String(tool || '')];
+  return 'Approve ' + tool + '?' + (note ? ' ' + note : '');
+}
+
 // The operator-facing answer must never BE the harness. A reply that quotes
 // the rules it was given is not an answer to the operator's task, even when it
 // also contains a real diagnosis next to the quotation.
@@ -4417,7 +4431,7 @@ async function residentTurnInner(message, opts = {}) {
           }
           openedRec = openPending({
             kind: 'approval',
-            question: `Approve ${blocked.tool}?`,
+            question: approvalQuestion(blocked.tool),
             capability: blocked.tool,
             args: blocked.args,
             args_summary: summary,
@@ -4926,7 +4940,7 @@ async function residentTurnInner(message, opts = {}) {
           } else {
             openedRec = openPending({
               kind: 'approval',
-              question: `Approve ${tool}?`,
+              question: approvalQuestion(tool),
               capability: tool,
               args: entry.args,
               args_summary: summary,

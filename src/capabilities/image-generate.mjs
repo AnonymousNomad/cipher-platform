@@ -14,15 +14,24 @@
 //   * one generation at a time: the card is shared with the resident engine.
 //   * a missing runtime, a missing component or a bad argument is refused with
 //     a named error. Nothing is fabricated.
+//   * THE CARD LEASE. MEASURED 2026-12-25 on this host: the Z-Image stack is
+//     6.39 GB of weights managed from host RAM against a 6.14 GB card, and the
+//     resident holds about 3.9 GB of the card and most of the free RAM. The
+//     two cannot run at the same time in 16 GB. A generation that cannot fit
+//     beside the resident PAUSES it, runs, and RESUMES it - and says so in the
+//     result. A resume that fails is reported as a failure of the whole call,
+//     because the platform's brain is down.
 //
 // The runtime record lives at <CIPHER_HOME>/state/image-runtime.json and is
 // written by configure() only after every component is found on disk.
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import net from 'node:net';
 import { spawn } from 'node:child_process';
 import { randomInt } from 'node:crypto';
-import { CIPHER_HOME } from '../config.mjs';
+import { CIPHER_HOME, ENGINE_HOST, ENGINE_PORT, ENGINE_TOKEN_FILE } from '../config.mjs';
 
 export const IMAGE_RUNTIME_SCHEMA = 'cipher-image-runtime/1';
 
@@ -37,6 +46,11 @@ const MAX_SEED = 2147483647;
 const DEFAULT_SIDE = 1024;
 const DEFAULT_STEPS = 8;
 const DEFAULT_CFG = 1.0;
+// The lease: host RAM the managed weights need beyond their own bytes, and how
+// long a pause or a resume may take before the call says so.
+const LEASE_RAM_RESERVE_BYTES = 1024 * 1024 * 1024;
+const LEASE_PAUSE_TIMEOUT_MS = 60000;
+const LEASE_RESUME_TIMEOUT_MS = 300000;
 
 const COMPONENT_ROLES = ['diffusion_model', 'llm', 'vae'];
 
@@ -100,8 +114,160 @@ function defaultsOf(config) {
   };
 }
 
-// Read-only: what is configured and what is actually on disk. Never spawns.
-export function status(args = {}, deps = {}) {
+// ---- THE CARD LEASE --------------------------------------------------------
+
+function portAccepts(port) {
+  return new Promise((resolve) => {
+    const sock = net.connect({ host: ENGINE_HOST, port: Number(port) });
+    const done = (value) => { try { sock.destroy(); } catch { /* gone */ } resolve(value); };
+    sock.setTimeout(1500);
+    sock.on('connect', () => done(true));
+    sock.on('error', () => done(false));
+    sock.on('timeout', () => done(false));
+  });
+}
+
+// The live engine supervisor, as this capability sees it. A test injects its
+// own; nothing here reaches a real engine when one is supplied.
+async function defaultSupervisor() {
+  const sup = await import('../engine/supervisor.mjs');
+  return {
+    state: () => sup.supervisorState(),
+    // The engine's own truth: session_phase is ACTIVE while a request is in
+    // flight. A lease never interrupts one, and an unreadable answer counts as
+    // busy - a pause on a guess is worse than a refusal.
+    busy: async () => {
+      try {
+        const token = fs.readFileSync(ENGINE_TOKEN_FILE, 'utf8').trim();
+        const res = await fetch('http://' + ENGINE_HOST + ':' + ENGINE_PORT + '/v1/system', {
+          headers: { Authorization: 'Bearer ' + token },
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!res.ok) return true;
+        const j = await res.json();
+        return String((j && j.engine && j.engine.session_phase) || '') !== 'READY';
+      } catch {
+        return true;
+      }
+    },
+    pause: () => sup.stopSupervisor(),
+    resume: () => { sup.startSupervisor(); },
+  };
+}
+
+// Can the stack run BESIDE the resident? The managed weights live in host RAM,
+// so the question is host RAM, measured - never assumed.
+export function cardNeed(config, deps = {}) {
+  const free = typeof deps.freeRamBytes === 'number' ? deps.freeRamBytes : os.freemem();
+  let weights = 0;
+  for (const role of COMPONENT_ROLES) {
+    const fact = fileFact(config[role]);
+    weights += fact.exists && fact.bytes ? fact.bytes : 0;
+  }
+  const required = weights + LEASE_RAM_RESERVE_BYTES;
+  return { needs_lease: free < required, free_bytes: free, weights_bytes: weights, required_bytes: required };
+}
+
+const defaultSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function waitFor(predicate, timeoutMs, sleep = defaultSleep) {
+  const started = Date.now();
+  for (;;) {
+    if (await predicate()) return { ok: true, ms: Date.now() - started };
+    if (Date.now() - started >= timeoutMs) return { ok: false, ms: Date.now() - started };
+    await sleep(500);
+  }
+}
+
+// Take the card if the run cannot fit beside the resident. Returns
+// { ok: true, report, release } or { ok: false, refusal }.
+async function acquireCard(config, deps) {
+  const report = { paused_resident: false, resumed: null, pause_ms: null, resume_ms: null, reason: null, detail: null };
+  const need = cardNeed(config, deps);
+  if (!need.needs_lease) return { ok: true, report, release: async () => report };
+
+  const supervisor = deps.supervisor || (await defaultSupervisor());
+  let state = null;
+  try { state = supervisor.state(); } catch { state = null; }
+  if (!state || state.running !== true) {
+    report.reason = 'RESIDENT_NOT_RUNNING';
+    return { ok: true, report, release: async () => report };
+  }
+  if (config.pause_resident === false) {
+    return {
+      ok: false,
+      refusal: {
+        ok: false,
+        error: 'IMAGE_RUNTIME_NEEDS_THE_CARD',
+        detail: 'the resident holds the card and ' + Math.round(need.required_bytes / 1048576) + ' MiB of host RAM are needed; this record forbids pausing the resident',
+        card_need: need,
+      },
+    };
+  }
+  if (await supervisor.busy()) {
+    return {
+      ok: false,
+      refusal: {
+        ok: false,
+        error: 'IMAGE_RUNTIME_ENGINE_BUSY',
+        detail: 'the resident is answering a request; a lease never interrupts one',
+        card_need: need,
+      },
+    };
+  }
+  const accepts = typeof deps.portAccepts === 'function' ? deps.portAccepts : portAccepts;
+  const pauseTimeoutMs = Number(deps.pauseTimeoutMs) > 0 ? Number(deps.pauseTimeoutMs) : LEASE_PAUSE_TIMEOUT_MS;
+  const resumeTimeoutMs = Number(deps.resumeTimeoutMs) > 0 ? Number(deps.resumeTimeoutMs) : LEASE_RESUME_TIMEOUT_MS;
+  const pausedAt = Date.now();
+  let paused = null;
+  try { paused = supervisor.pause(); } catch (err) { paused = { ok: false, reason: String(err && err.message ? err.message : err) }; }
+  // The card is free when the supervisor says the engine is stopped AND the
+  // engine's port no longer answers.
+  const closed = await waitFor(async () => {
+    let s = null;
+    try { s = supervisor.state(); } catch { s = null; }
+    if (s && s.running === true) return false;
+    return !(await accepts(ENGINE_PORT));
+  }, pauseTimeoutMs, deps.sleep);
+  if (!closed.ok) {
+    // The engine is still holding the port. Put it back and refuse: a run
+    // beside a live resident is the thing this lease exists to prevent.
+    try { supervisor.resume(); } catch { /* reported by the state below */ }
+    return {
+      ok: false,
+      refusal: {
+        ok: false,
+        error: 'IMAGE_RUNTIME_LEASE_FAILED',
+        detail: 'the resident did not release the card within ' + Math.round(pauseTimeoutMs / 1000) + ' s; it was asked to resume',
+        card_need: need,
+      },
+    };
+  }
+  report.paused_resident = true;
+  report.pause_ms = Date.now() - pausedAt;
+  report.reason = 'RESIDENT_PAUSED_FOR_THE_CARD';
+  report.detail = paused && paused.reason ? String(paused.reason) : null;
+
+  const release = async () => {
+    const resumedAt = Date.now();
+    let resumed = null;
+    try { resumed = supervisor.resume(); } catch (err) { resumed = { ok: false, reason: String(err && err.message ? err.message : err) }; }
+    const ready = await waitFor(async () => {
+      let s = null;
+      try { s = supervisor.state(); } catch { s = null; }
+      return !!(s && s.ready === true);
+    }, resumeTimeoutMs, deps.sleep);
+    report.resumed = ready.ok;
+    report.resume_ms = Date.now() - resumedAt;
+    if (!ready.ok) report.detail = 'THE RESIDENT DID NOT COME BACK READY within ' + Math.round(resumeTimeoutMs / 1000) + ' s' + (resumed && resumed.reason ? ' (' + String(resumed.reason) + ')' : '');
+    return report;
+  };
+  return { ok: true, report, release };
+}
+
+// Read-only: what is configured, what is actually on disk, and whether a run
+// would have to pause the resident. Never spawns.
+export async function status(args = {}, deps = {}) {
   const loaded = loadRuntimeConfig(deps);
   if (!loaded.ok) {
     return { ok: true, configured: false, ready: false, reason: loaded.error, detail: loaded.detail, config_path: loaded.config_path, busy: inFlight };
@@ -116,6 +282,17 @@ export function status(args = {}, deps = {}) {
     ...fileFact(config[role]),
   }));
   const ready = runtime.exists && components.every((c) => c.exists);
+  const need = cardNeed(config, deps);
+  let resident = null;
+  if (deps.supervisor) {
+    try { const s = deps.supervisor.state(); resident = { running: s.running === true, ready: s.ready === true }; } catch { resident = null; }
+  } else {
+    try {
+      const sup = await import('../engine/supervisor.mjs');
+      const s = sup.supervisorState();
+      resident = { running: s.running === true, ready: s.ready === true };
+    } catch { resident = null; }
+  }
   return {
     ok: true,
     configured: true,
@@ -133,6 +310,12 @@ export function status(args = {}, deps = {}) {
       max_ram_gb: Number.isFinite(Number(config.max_ram_gb)) ? Number(config.max_ram_gb) : null,
     },
     timeout_ms: Number.isFinite(Number(config.timeout_ms)) && Number(config.timeout_ms) > 0 ? Number(config.timeout_ms) : DEFAULT_TIMEOUT_MS,
+    resident,
+    card: {
+      ...need,
+      would_pause_resident: need.needs_lease && !!(resident && resident.running) && config.pause_resident !== false,
+      pause_allowed: config.pause_resident !== false,
+    },
     busy: inFlight,
   };
 }
@@ -303,64 +486,93 @@ export async function generate(args = {}, deps = {}) {
       return refuse('IMAGE_COMPONENT_MISSING', missing.map((role) => role + '=' + config[role]).join('; '));
     }
 
-    const outDir = config.output_dir || defaultOutputDir();
+    // The card lease is taken BEFORE any file is written, and released in the
+    // finally below whether the run succeeded, failed or timed out.
+    const lease = await acquireCard(config, deps);
+    if (!lease.ok) return lease.refusal;
     try {
-      fs.mkdirSync(outDir, { recursive: true });
+      const outDir = config.output_dir || defaultOutputDir();
+      try {
+        fs.mkdirSync(outDir, { recursive: true });
+      } catch (err) {
+        return refuse('IMAGE_OUTPUT_DIR_NOT_WRITABLE', String(err && err.message ? err.message : err));
+      }
+      const base = 'img-' + stampOf(deps.now ? deps.now() : new Date()) + '-s' + job.seed;
+      const imagePath = path.join(outDir, base + '.png');
+      const promptPath = path.join(outDir, base + '.prompt.txt');
+      const negativePath = job.negative_prompt ? path.join(outDir, base + '.negative.txt') : null;
+      const logPath = path.join(outDir, base + '.log');
+      fs.writeFileSync(promptPath, job.prompt + '\n', 'utf8');
+      if (negativePath) fs.writeFileSync(negativePath, job.negative_prompt + '\n', 'utf8');
+
+      const argv = buildArgs(config, {
+        ...job,
+        prompt_path: promptPath,
+        negative_path: negativePath,
+        output_path: imagePath,
+      });
+      const timeoutMs = Number.isFinite(Number(config.timeout_ms)) && Number(config.timeout_ms) > 0 ? Number(config.timeout_ms) : DEFAULT_TIMEOUT_MS;
+      const run = deps.spawnImpl
+        ? await deps.spawnImpl({ exe: config.exe, argv, logPath, timeoutMs })
+        : await runRuntime({ exe: config.exe, argv, logPath, timeoutMs });
+
+      const reason = readTail(logPath);
+      let result;
+      if (run && run.error === 'TIMEOUT') {
+        result = { ok: false, error: 'IMAGE_GENERATION_TIMEOUT', timeout_ms: timeoutMs, log_path: logPath, reason };
+      } else if (run && (run.error === 'RUNTIME_NOT_FOUND' || run.error === 'SPAWN_FAILED' || run.error === 'LOG_NOT_WRITABLE')) {
+        result = { ok: false, error: 'IMAGE_RUNTIME_NOT_STARTED', detail: run.detail || run.error, log_path: logPath };
+      } else {
+        const code = run && typeof run.code === 'number' ? run.code : -1;
+        if (code !== 0) {
+          result = { ok: false, error: 'IMAGE_GENERATION_FAILED', exit_code: code, log_path: logPath, reason };
+        } else {
+          const fact = fileFact(imagePath);
+          if (!fact.exists || !fact.bytes) {
+            result = { ok: false, error: 'IMAGE_OUTPUT_MISSING', exit_code: code, log_path: logPath, reason };
+          } else {
+            result = {
+              ok: true,
+              image_path: imagePath,
+              bytes: fact.bytes,
+              width: job.width,
+              height: job.height,
+              steps: job.steps,
+              cfg_scale: job.cfg_scale,
+              seed: job.seed,
+              tileable: job.tileable,
+              seconds: Math.round(((run && run.ms) || 0) / 100) / 10,
+              log_path: logPath,
+              prompt_path: promptPath,
+              model: path.basename(config.diffusion_model),
+              text_encoder: path.basename(config.llm),
+              vae: path.basename(config.vae),
+              runtime: 'stable-diffusion.cpp',
+            };
+          }
+        }
+      }
+      // The lease is released here, so its outcome belongs to THIS result.
+      const card = await lease.release();
+      const withLease = { ...result, card_lease: card };
+      // A resume that failed is a failure of the whole call: the platform's
+      // brain is down and the caller must not read a successful image as a
+      // successful turn.
+      if (card.paused_resident && card.resumed === false) {
+        return {
+          ok: false,
+          error: 'IMAGE_RUNTIME_RESIDENT_NOT_RESUMED',
+          detail: card.detail,
+          card_lease: card,
+          image_path: result.ok ? result.image_path : null,
+          log_path: result.log_path ?? null,
+        };
+      }
+      return withLease;
     } catch (err) {
-      return refuse('IMAGE_OUTPUT_DIR_NOT_WRITABLE', String(err && err.message ? err.message : err));
+      await lease.release();
+      throw err;
     }
-    const base = 'img-' + stampOf(deps.now ? deps.now() : new Date()) + '-s' + job.seed;
-    const imagePath = path.join(outDir, base + '.png');
-    const promptPath = path.join(outDir, base + '.prompt.txt');
-    const negativePath = job.negative_prompt ? path.join(outDir, base + '.negative.txt') : null;
-    const logPath = path.join(outDir, base + '.log');
-    fs.writeFileSync(promptPath, job.prompt + '\n', 'utf8');
-    if (negativePath) fs.writeFileSync(negativePath, job.negative_prompt + '\n', 'utf8');
-
-    const argv = buildArgs(config, {
-      ...job,
-      prompt_path: promptPath,
-      negative_path: negativePath,
-      output_path: imagePath,
-    });
-    const timeoutMs = Number.isFinite(Number(config.timeout_ms)) && Number(config.timeout_ms) > 0 ? Number(config.timeout_ms) : DEFAULT_TIMEOUT_MS;
-    const run = deps.spawnImpl
-      ? await deps.spawnImpl({ exe: config.exe, argv, logPath, timeoutMs })
-      : await runRuntime({ exe: config.exe, argv, logPath, timeoutMs });
-
-    const reason = readTail(logPath);
-    if (run && run.error === 'TIMEOUT') {
-      return { ok: false, error: 'IMAGE_GENERATION_TIMEOUT', timeout_ms: timeoutMs, log_path: logPath, reason };
-    }
-    if (run && (run.error === 'RUNTIME_NOT_FOUND' || run.error === 'SPAWN_FAILED' || run.error === 'LOG_NOT_WRITABLE')) {
-      return { ok: false, error: 'IMAGE_RUNTIME_NOT_STARTED', detail: run.detail || run.error, log_path: logPath };
-    }
-    const code = run && typeof run.code === 'number' ? run.code : -1;
-    if (code !== 0) {
-      return { ok: false, error: 'IMAGE_GENERATION_FAILED', exit_code: code, log_path: logPath, reason };
-    }
-    const fact = fileFact(imagePath);
-    if (!fact.exists || !fact.bytes) {
-      return { ok: false, error: 'IMAGE_OUTPUT_MISSING', exit_code: code, log_path: logPath, reason };
-    }
-    return {
-      ok: true,
-      image_path: imagePath,
-      bytes: fact.bytes,
-      width: job.width,
-      height: job.height,
-      steps: job.steps,
-      cfg_scale: job.cfg_scale,
-      seed: job.seed,
-      tileable: job.tileable,
-      seconds: Math.round(((run && run.ms) || 0) / 100) / 10,
-      log_path: logPath,
-      prompt_path: promptPath,
-      model: path.basename(config.diffusion_model),
-      text_encoder: path.basename(config.llm),
-      vae: path.basename(config.vae),
-      runtime: 'stable-diffusion.cpp',
-    };
   } finally {
     inFlight = false;
   }
@@ -378,7 +590,7 @@ export function configure(args = {}, deps = {}) {
     record[key] = value;
   }
   if (typeof args.output_dir === 'string' && args.output_dir.trim()) record.output_dir = args.output_dir.trim();
-  for (const key of ['offload_to_cpu', 'vae_tiling']) {
+  for (const key of ['offload_to_cpu', 'vae_tiling', 'pause_resident']) {
     if (typeof args[key] === 'boolean') record[key] = args[key];
   }
   if (typeof args.backend === 'string' && args.backend.trim()) record.backend = args.backend.trim();
@@ -403,5 +615,5 @@ export function configure(args = {}, deps = {}) {
   } catch (err) {
     return refuse('IMAGE_RUNTIME_RECORD_NOT_WRITTEN', String(err && err.message ? err.message : err));
   }
-  return { ok: true, config_path: configPath, status: status({}, { configPath }) };
+  return { ok: true, config_path: configPath };
 }
