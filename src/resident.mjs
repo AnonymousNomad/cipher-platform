@@ -42,6 +42,7 @@ import { createApprovalExecutionGuard, waitForPendingDecision, waitForPendingRes
 import { createIdempotencyLedger } from './harness/idempotency.mjs';
 import { COMPUTER_TOOLS } from './harness/computer-tools.mjs';
 import { validateToolArgs, repairInstruction } from './harness/arg-repair.mjs';
+import { isEmptyModelReply, emptyReplyRecoveryInstruction, terminalEmptyFailure } from './harness/tool-recovery.mjs';
 import { readHooks, handlersFor } from './hooks/config.mjs';
 import { runHooks } from './hooks/runner.mjs';
 import * as tasks from './tasks.mjs';
@@ -1807,6 +1808,9 @@ async function residentTurnInner(message, opts = {}) {
   };
   let corrections = 0;
   const maxCorrections = 3;
+  // RANKED CHANGE #4: at most ONE empty-reply recovery per turn, and only after
+  // a tool batch succeeded (see harness/tool-recovery.mjs).
+  let emptyReplyRetries = 0;
   let lastEngine = null;
   // At most one exact cold-count attempt per operator turn. The extra
   // completion is accounted here, never hidden in the answer's token total.
@@ -2902,8 +2906,54 @@ async function residentTurnInner(message, opts = {}) {
     if (r?.reason === 'CANCELLED' || r?.cancelled === true || signalAborted()) {
       return cancelledTurn(r);
     }
+    // RANKED CHANGE #4: AN EMPTY REPLY AFTER REAL WORK IS RECOVERED ONCE. The
+    // work is done and only the sentence is missing, so one retry with a fixed
+    // prompt is honest. An empty reply with NO tool work is not retried: the
+    // operator decided on 2026-12-04 that there is no recovery retry for a model
+    // that emits an immediate stop (src/models/seats.mjs EMPTY_REPLY_NO_RECOVERY).
+    if (isEmptyModelReply(r) && toolCalls.some((c) => c.ok === true)
+      && emptyReplyRetries < 1 && corrections < maxCorrections) {
+      emptyReplyRetries += 1;
+      corrections += 1;
+      await opts.onDelegationTrigger?.('before_changing_approach', { step });
+      trace('model.empty_reply_recovery', {
+        step,
+        attempt: emptyReplyRetries,
+        tools_succeeded: toolCalls.filter((c) => c.ok === true).length,
+      });
+      // No empty assistant message is pushed: the engine refuses one. The fixed
+      // instruction is the whole recovery.
+      messages.push({ role: 'user', content: emptyReplyRecoveryInstruction() });
+      continue;
+    }
     if (!r || !r.available) {
       const reason = r?.reason || 'unavailable';
+      if (isEmptyModelReply(r)) {
+        // AN EMPTY REPLY ENDS THE TURN AS TERMINAL_EMPTY, NEVER AS A BLANK
+        // SUCCESS, and the receipt says whether the one attempt was spent.
+        const empty = terminalEmptyFailure({
+          toolsSucceeded: toolCalls.filter((c) => c.ok === true).length,
+          modelCalls: timings.model_calls.length,
+          retried: emptyReplyRetries > 0,
+        });
+        trace('model.terminal_empty', {
+          step,
+          retried: emptyReplyRetries > 0,
+          tools_succeeded: toolCalls.filter((c) => c.ok === true).length,
+        });
+        return finish({
+          state: 'concerned',
+          reply: failureReply(
+            empty.kind,
+            emptyReplyRetries > 0
+              ? 'I could not complete that: the model returned an empty reply twice, even after one recovery attempt. Nothing is reported as an answer.'
+              : 'I could not complete that: the model returned an empty reply and no tool had run, so there was nothing to recover from. Nothing is reported as an answer.',
+            empty,
+          ),
+          engine: lastEngine,
+          failure: empty,
+        });
+      }
       // An engine that answers "I am busy" is not an engine that is absent.
       // MEASURED 2026-12-04: 9 of 12 concurrent turns were refused with HTTP
       // 503 ENGINE_BUSY in ~100 ms. Filing that under ENGINE_UNAVAILABLE told
