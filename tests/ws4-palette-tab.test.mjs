@@ -82,12 +82,12 @@ test('Tab fills the selected slash command and leaves the composer receiving key
     assert.ok(client.text().includes('❯ /models'), 'selection starts on /models');
 
     client.input.write('\t');
-    await waitFor(() => client.text().includes('└─$ /models'), 'Tab fills /models into the composer');
+    await waitFor(() => client.text().includes('└──╼ $ /models'), 'Tab fills /models into the composer');
     await delay(30);
     assert.equal(client.input.readableFlowing, true, 'stdin must be flowing after Tab (readline paused it for completion)');
 
     client.input.write('z');
-    await waitFor(() => client.text().includes('└─$ /modelsz'), 'keys typed after Tab reach the composer');
+    await waitFor(() => client.text().includes('└──╼ $ /modelsz'), 'keys typed after Tab reach the composer');
   } finally {
     // Close through readline's own Ctrl+C path so listeners and the run promise settle.
     client.input.emit('keypress', '\x03', { ctrl: true, name: 'c', sequence: '\x03' });

@@ -36,6 +36,19 @@ test('the wordmark spells CIPHER in six rows and the flow runs blue to pink', ()
   assert.ok(rgbTo256('#39c5e6') >= 16 && rgbTo256('#39c5e6') <= 255);
 });
 
+test('the palette is three neons and no removed colour name survives in the TUI', () => {
+  assert.equal(PALETTE.blue.toLowerCase(), '#39c5e6');
+  assert.equal(PALETTE.pink.toLowerCase(), '#ff4fb8');
+  assert.equal(PALETTE.green.toLowerCase(), '#3dff8f');
+  assert.equal('purple' in PALETTE, false, 'purple retires');
+  assert.equal('mint' in PALETTE, false, 'mint folds into blue');
+  const dir = path.join(SRC, 'src', 'tui');
+  for (const f of ['render.mjs', 'commands.mjs', 'main.mjs', 'theme.mjs']) {
+    const text = fs.readFileSync(path.join(dir, f), 'utf8');
+    assert.equal(/'purple'|"purple"|'mint'|"mint"|'warn'|"warn"|'ok'|"ok"/.test(text), false, f + ' still names a removed palette key');
+  }
+});
+
 test('colour capability is honest about a non-TTY and NO_COLOR', () => {
   assert.equal(detectColor({ stream: {}, env: {} }), 'none');
   assert.equal(detectColor({ stream: { isTTY: true }, env: {} }), '256');
@@ -92,10 +105,10 @@ test('the prompt is the two-line box shape: frame line with state, then the doll
   // WS4 (2026-12-23): the identity line reads ACTOR / MODEL, cipher/<serving
   // model>, not operator@cipher; the state tag shape is unchanged.
   const [top, bottom] = promptLines('none', { cwd: 'E:\\pc-manager', tier: 'LFM3-Omni 2B', engine: 'READY', width: 80, model: 'LFM3-Omni-2B.gguf' });
-  assert.match(top, /^┌──\[cipher\/LFM3-Omni-2B\.gguf\]-\[E:\/pc-manager\]/);
+  assert.match(top, /^┌─\[cipher\/LFM3-Omni-2B\.gguf\]─\[E:\/pc-manager\]/);
   assert.ok(top.includes('● READY · LFM3-Omni 2B'));
   assert.equal(visibleLength(top), 80);
-  assert.equal(bottom, '└─$ ');
+  assert.equal(bottom, '└──╼ $ ');
 });
 
 test('the hero is six wordmark rows plus a build line on wide terminals, compact on narrow', () => {
