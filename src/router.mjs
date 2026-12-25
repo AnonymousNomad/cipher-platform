@@ -786,8 +786,23 @@ export const INTENTS = [
     run: async (m) => {
       const q = String(m[1] || '').replace(/^for\s+/i, '').trim();
       if (!q) return { state: 'curious', reply: 'What should I search for?' };
-      const r = await invoke('browser_search', { query: q });
-      return { state: 'working', tool: 'browser_search', reply: r.result?.ok ? `Searching the web for "${q}".` : `Couldn't open the search: ${r.result?.error || r.error}` };
+      // THIS ROUTE USED TO OPEN A SEARCH PAGE IN THE OPERATOR'S BROWSER
+      // (browser_search, an action that needs approval) and answer "Searching
+      // the web" - the operator got no results, and on a machine where the
+      // action was refused he got "Couldn't open the search" (measured live
+      // 2026-12-24). The search now RETURNS results; opening a page stays a
+      // separate, explicit action.
+      const r = await invoke('web_search', { query: q, maxResults: 6 });
+      const res = r.result || {};
+      if (!res.ok) return { state: 'concerned', tool: 'web_search', reply: `Couldn't search the web: ${res.detail || res.error || r.error}` };
+      const hits = Array.isArray(res.results) ? res.results : [];
+      const lines = hits.map((hit, i) => (i + 1) + '. ' + String(hit.title || hit.url) + '\n   ' + String(hit.url) + (hit.snippet ? '\n   ' + String(hit.snippet).slice(0, 200) : ''));
+      return {
+        state: 'observant',
+        tool: 'web_search',
+        reply: 'Web results for "' + q + '":\n\n' + (lines.join('\n') || 'no result parsed'),
+        data: { query: q, count: res.count, engine: res.engine },
+      };
     },
   },
   {
