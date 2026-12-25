@@ -87,11 +87,15 @@ export function buildSubagentPrompt(task = {}) {
   return lines.join('\n');
 }
 
+import { checkWriteOwnership, releaseTask } from './write-ownership.mjs';
+
 export function createResidentSubagentRunner({ residentTurn, invoke, listCapabilities, maxTools = 6, maxTokens = 1024, timeoutMs = 150000, thinking = false } = {}) {
   if (typeof residentTurn !== 'function') throw new Error('SUBAGENT_RUNNER_RESIDENT_TURN_REQUIRED');
   if (typeof invoke !== 'function') throw new Error('SUBAGENT_RUNNER_INVOKE_REQUIRED');
   if (typeof listCapabilities !== 'function') throw new Error('SUBAGENT_RUNNER_CAPABILITIES_REQUIRED');
   return async (task, ctx = {}) => {
+    // A previous attempt of this task must not keep a path it no longer writes.
+    releaseTask(String(task.id || ctx.task_id || 'unknown'));
     const capabilities = listCapabilities();
     const allowed = roleAllowedTools(task.role, capabilities);
     if (!allowed) return { ok: false, error: 'UNKNOWN_SUBAGENT_ROLE' };
@@ -111,6 +115,18 @@ export function createResidentSubagentRunner({ residentTurn, invoke, listCapabil
         return { ok: false, error: 'SUBAGENT_CANCELLED', detail: String(name) };
       }
       if (!allowedSet.has(name)) return { ok: false, error: 'SUBAGENT_TOOL_NOT_ALLOWED', detail: String(name) };
+      // WRITE OWNERSHIP: a path another live task owns is refused before the
+      // capability runs, so two workers cannot clobber one file.
+      const ownership = checkWriteOwnership({
+        taskId: String(task.id || ctx.task_id || 'unknown'),
+        role: task.role,
+        tool: name,
+        args,
+      });
+      if (!ownership.ok) {
+        emit('tool.refused', String(name) + ' (SUBAGENT_WRITE_NOT_OWNED)');
+        return { ok: false, error: ownership.error, detail: ownership.detail, owner: ownership.owner };
+      }
       emit('tool.called', String(name));
       const inv = await invoke(name, args);
       // THE RESULT RECEIPT. What the tool returned decides whether a failed
