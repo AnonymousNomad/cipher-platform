@@ -1866,7 +1866,15 @@ async function residentTurnInner(message, opts = {}) {
   let ctx;
   try {
     ctx = opts.projection
-      ? { projection: withIdentity(opts.projection, identity), legalTools: opts.legalTools || listCapabilities(), actor: opts.actor || actorWorker() }
+      ? {
+        projection: withIdentity(opts.projection, identity),
+        legalTools: opts.legalTools || listCapabilities(),
+        actor: opts.actor || actorWorker(),
+        // A caller that supplies its own projection may state the task view it
+        // showed. The projection path below computes it; this branch must not
+        // silently lose it, or the view guard and the tool-use nudge go inert.
+        taskTools: Array.isArray(opts.taskTools) ? opts.taskTools : null,
+      }
       : await buildProjection(raw, { ...(opts.projectionOverrides || {}), missionMode, identityState: identity });
   } catch (e) {
     // A projection failure must not become invented state. Keep the turn
@@ -1998,6 +2006,7 @@ async function residentTurnInner(message, opts = {}) {
   // R3i: whether the one bounded re-ask "answer it from what you already
   // observed" has already been spent this turn.
   let pushedR3iAnswer = false;
+  let toolNudgeOffered = false;
   // R3p: the two bounded corrections that stop the runtime from publishing a
   // PROMISE of work (a declared next action) or an UNMEASURED existence
   // claim as the operator's answer. Each is spent at most once per turn.
@@ -2999,6 +3008,25 @@ async function residentTurnInner(message, opts = {}) {
       // inspected something) is NOT an answer and is reported as the pending
       // failure instead. A recovery must never upgrade a failure into a fake
       // success.
+      // A BOUNDED TOOL-USE NUDGE FOR AN EXPLICIT WEB REQUEST. MEASURED
+      // 2026-12-24 (live, gemma-4-E4B): asked for a current price "using the
+      // internet", the resident answered in prose, described searches it never
+      // ran, and the turn mark recorded no tool call. The task view already
+      // showed web_search, so the model had the tool and did not use it. The
+      // runtime asks ONCE, in the shape of the argument repair: call the tool
+      // now, or say plainly that you did not search. A second prose answer is
+      // published as it stands, with the evidence saying no tool ran.
+      const webIntent = /\b(?:use the internet|search (?:the )?(?:web|online)|look (?:it|this|that) up online|check (?:the )?web|from the web)\b/i.test(String(message || ''));
+      if (!answerOnly && webIntent && toolCalls.length === 0 && !toolNudgeOffered
+        && Array.isArray(ctx.taskTools) && ctx.taskTools.includes('web_search')
+        && corrections < maxCorrections && budgetConsumed < maxTools) {
+        toolNudgeOffered = true;
+        corrections += 1;
+        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({ role: 'user', content: 'The operator asked for current information from the web and no tool has run this turn. Call web_search now as one JSON object: {"tool":"web_search","args":{"query":"<what to search for>"}}. If you cannot, say plainly that you did not search.' });
+        continue;
+      }
       if (answerOnly) {
         const fabricated = fabricatedToolShape
           || claimsToolResult

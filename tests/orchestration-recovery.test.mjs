@@ -486,6 +486,40 @@ test('R5.8: web_search called with no query is REPAIRABLE and its shape is named
   assert.match(String(repair.content), /"query"/, 'the runtime states the known call shape');
 });
 
+test('an explicit web request answered without a tool is nudged ONCE, and the tool then runs', async () => {
+  const answer = 'Gold is trading at the price the search returned.';
+  const chat = scriptChat([
+    'The price changes all the time, so check a market site.',
+    toolCall('web_search', { query: 'price of gold' }),
+    answer,
+  ]);
+  const exec = scriptExec((name, args) => (
+    args.query ? { ok: true, result: { text: 'Gold: 2,650 USD/oz' } } : { ok: false, error: 'INVALID_QUERY' }
+  ));
+
+  const out = await residentTurn('search the web for the price of gold', opts({
+    chat, invoke: exec, maxTools: 3, legalTools: [...LEGAL, { name: 'web_search', class: 0 }], taskTools: ['web_search'],
+  }));
+
+  assert.equal(out.reply, answer, 'the operator gets the grounded answer');
+  assert.equal(exec.calls.length, 1, 'the nudge produced the tool call');
+  assert.deepEqual(exec.calls[0].args, { query: 'price of gold' });
+  const nudge = chat.msgs[1].filter((m) => m.role === 'user' && /no tool has run this turn/.test(String(m.content || ''))).pop();
+  assert.ok(nudge, 'the runtime asks once for the tool');
+});
+
+test('no explicit web request means no nudge and no tool', async () => {
+  const answer = 'Paris is the capital of France.';
+  const chat = scriptChat([answer]);
+  const exec = scriptExec({ ok: true, result: {} });
+  const out = await residentTurn('What is the capital of France? Answer in one word.', opts({
+    chat, invoke: exec, maxTools: 3, legalTools: [...LEGAL, { name: 'web_search', class: 0 }], taskTools: ['web_search'],
+  }));
+  assert.equal(out.reply, answer);
+  assert.equal(exec.calls.length, 0, 'no web request, no tool');
+  assert.equal(chat.calls(), 1, 'the turn ends on the first answer');
+});
+
 test('R5.8: the harness is not the operator answer - a reply that quotes the tool protocol is asked for the answer', async () => {
   const leaky = 'Given the tool-protocol: "A tool outside the legal universe cannot be executed." '
     + 'The build most likely fails because the repository is dirty and has no owner.';
