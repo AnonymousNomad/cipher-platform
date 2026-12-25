@@ -101,7 +101,7 @@ test('the big downloads carry their measured verdicts, not a promise', () => {
   assert.equal(CONSIDERED.some((c) => c.id === 'lfm25-2.6b-uncensored-q8'), false, 'lfm25 is a roster tier now');
   const lfm = rosterView('cipher').find((t) => t.id === 'lfm25-2.6b-uncensored-q8');
   assert.ok(lfm, 'the admitted tier must be in the roster');
-  assert.equal(lfm.present, true, 'the admitted artifact is on disk');
+  assert.equal(lfm.present, false, 'the artifact was deleted on the operator\'s go on 2026-12-24; the tier stays as an uncertified record');
   assert.equal(lfm.certified, false, 'a tier that failed its battery must not claim certification');
 });
 
@@ -118,11 +118,13 @@ test('every non-projector GGUF under the scanned model roots is named by a regis
     }
   };
   for (const root of roots) walk(root, 0);
-  // 2026-12-24: the operator approved deleting four model sets this host cannot
-  // serve (qwen4-35b-a3b, swift-qwen4-35b-a3b, inkling-2-mini, z-image-turbo:
-  // six GGUF files). The scan now finds the eight that remain, and every one of
-  // them must still be named by a registry record below.
-  assert.ok(found.length >= 8, 'the scan must find the downloaded GGUF set, found ' + found.length);
+  // 2026-12-24: the operator approved two deletions. First four model sets this
+  // host cannot serve (qwen4-35b-a3b, swift-qwen4-35b-a3b, inkling-2-mini,
+  // z-image-turbo); then three more whose roles certified models already cover
+  // (gemma4-26b-a4b-uncensored-heretic, LFM2.5-2.6B-Uncensored, internvl3-2b).
+  // The scan now finds the five that remain, and every one of them must still be
+  // named by a registry record below.
+  assert.ok(found.length >= 5, 'the scan must find the downloaded GGUF set, found ' + found.length);
   const text = JSON.stringify(registryView());
   for (const f of found) {
     assert.ok(text.includes(f), 'downloaded model not on the registry: ' + f);
