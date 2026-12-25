@@ -231,6 +231,9 @@ const MISSING_ARG_ERRORS = {
   // did not know, so the bounded repair never fired and the turn ended with no
   // tool call at all.
   INVALID_QUERY: 'query',
+  // image_generate refuses a call with no prompt as PROMPT_REQUIRED; the
+  // bounded repair names the argument the model has to supply.
+  PROMPT_REQUIRED: 'prompt',
 };
 
 // The operator-facing answer must never BE the harness. A reply that quotes
@@ -568,6 +571,10 @@ const ARG_HINTS = {
   vision_capture_window: '{}',
   why_is_this_running: '{"port":8741}',
   skill_search: '{"query":"<what the task needs>"}',
+  // Local image generation: the prompt is the one required argument; the
+  // product chooses the output path, so the model never names one.
+  image_generate: '{"prompt":"<what the picture shows>"}',
+  image_status: '{}',
   skill_read: '{"name":"<the skill name from skill_search>"}',
   git_status: '{"repo":"<absolute path>"}',
   git_diff: '{"repo":"<absolute path>","path":"<optional>"}',

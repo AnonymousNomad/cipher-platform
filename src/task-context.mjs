@@ -214,11 +214,27 @@ export const TASK_PROFILES = {
     context: ['device'],
     projection: [],
   },
+  // IMAGE GENERATION. A request to make a picture is its own class: showing it
+  // the general list would bury the one tool that answers it. The status is a
+  // fact the model may check; the generation is class 1.
+  art: {
+    label: 'image generation',
+    capabilities: [
+      'image_status', 'image_generate',
+      // The result is a file under the Cipher home; the model may read it back.
+      'fs_read', 'device_state',
+    ],
+    context: ['device', 'workspace'],
+    projection: [],
+  },
   general: {
     label: 'general assistance',
     capabilities: [
       'device_state', 'fs_read', 'memory_retrieve', 'task_list', 'doc_find',
       'web_search', 'browser_fetch', 'git_status', 'worker_mesh_state', 'authority_state', 'why_is_this_running',
+      // Local image generation: the STATUS is a fact the model may check from
+      // any general request; the generation itself lives in the art profile.
+      'image_status',
       // The skill mount: find an installed skill, then read the reviewed one.
       'skill_search', 'skill_read',
       // browser_search opens a search PAGE in the operator's visible browser and
@@ -326,6 +342,15 @@ const TASK_SIGNALS = [
     // keeps its existing route.
     class: 'vision',
     re: /\b(click|double[- ]?click|right[- ]?click|mouse|cursor|drag|scroll|keyboard|keystroke|keypress|hotkey|taskbar|press (?:the )?key|type (?:into|the text)|typing)\b/i,
+  },
+  {
+    // A request to MAKE a picture is an art request. Placed after 'code' and
+    // 'web' on purpose: "write code to render a texture" is a code request and
+    // "find a picture of X online" is a web request. "photo" is NOT a signal:
+    // "look at this photo" is a vision request and the vision signal above
+    // must keep it.
+    class: 'art',
+    re: /\b(images?|pictures?|draw(?:ing)?|paintings?|sketch(?:es)?|textures?|sprites?|artwork|illustrations?|concept art|wallpapers?|render(?:ing)? (?:an? )?(?:image|picture|texture|sprite))\b/i,
   },
   {
     class: 'research',

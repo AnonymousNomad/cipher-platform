@@ -697,6 +697,12 @@ const roots = Array.isArray(a?.roots) && a.roots.length ? a.roots : [CIPHER_HOME
   // so a mount that is never used costs nothing at startup.
   skill_search: { fn: async (a) => (await import('../skills/mount.mjs')).searchSkills(a || {}), desc: 'Find installed skills by keyword; returns reviewed skills only', class: 0 },
   skill_read: { fn: async (a) => (await import('../skills/mount.mjs')).readMountedSkill(a || {}), desc: 'Read one reviewed skill by name (from skill_search)', class: 0 },
+  // LOCAL IMAGE GENERATION. The runtime is a child process beside the text
+  // engine (src/capabilities/image-generate.mjs). The status is a fact (0); the
+  // generation writes a file under the Cipher home and spends the shared card,
+  // so it is an action (1) that needs the operator's approval or a standing grant.
+  image_status: { fn: async (a) => (await import('../capabilities/image-generate.mjs')).status(a || {}), desc: 'Whether local image generation is configured, and which model files it uses', class: 0 },
+  image_generate: { fn: async (a) => (await import('../capabilities/image-generate.mjs')).generate(a || {}), desc: 'Generate an image locally from a text prompt; returns the file path and the settings used', class: 1 },
   engine_inspect: { fn: () => v0runtime.engine(), desc: 'Covert Engine runtime truth from /v1/system only', class: 0 },
   authority_state: { fn: () => snapshotAuthority(), desc: 'Authority/Admission projection (grants/denials/pending)', class: 0 },
 

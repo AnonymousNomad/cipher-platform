@@ -55,6 +55,7 @@ import { runHooks } from './hooks/runner.mjs';
 import { projectExecution, createApprovalExecutionGuard, SEAM_APPROVAL_SURFACE } from './harness/pending-approval.mjs';
 import * as skillsMount from './skills/mount.mjs';
 import { buildScoreboard } from './harness/scoreboard.mjs';
+import * as imageGenerate from './capabilities/image-generate.mjs';
 import { createIdempotencyLedger } from './harness/idempotency.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
@@ -1647,6 +1648,13 @@ async function api(req, res, url, dependencies = {}) {
     requireOperator(req);
     const limit = Math.max(1, Math.min(1000, Number(q.get('limit')) || 200));
     return sendJson(res, 200, { ok: true, ...buildScoreboard(recentChatTurns(limit)) });
+  }
+  // ---- local image generation ----------------------------------------------
+  // Read-only: whether the diffusion runtime and its three components are on
+  // disk. The record itself is written by src/capabilities/image-generate.mjs.
+  if (p === '/api/image/status' && req.method === 'GET') {
+    requireOperator(req);
+    return sendJson(res, 200, imageGenerate.status());
   }
   if (p === '/api/skills' && req.method === 'GET') {
     const skills = skillsMount.listMountedSkills({ query: q.get('q') });
