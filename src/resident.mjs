@@ -39,6 +39,7 @@ import * as authority from './authority.mjs';
 import * as memory from './memory.mjs';
 import { openPending } from './pending.mjs';
 import { COMPUTER_TOOLS } from './harness/computer-tools.mjs';
+import { validateToolArgs, repairInstruction } from './harness/arg-repair.mjs';
 import { readHooks, handlersFor } from './hooks/config.mjs';
 import { runHooks } from './hooks/runner.mjs';
 import * as tasks from './tasks.mjs';
@@ -645,6 +646,9 @@ function hintFromSchema(schema) {
 for (const tool of COMPUTER_TOOLS) {
   if (!ARG_HINTS[tool.id]) ARG_HINTS[tool.id] = hintFromSchema(tool.arguments);
 }
+// The tool descriptors that carry the argument hints also carry the
+// machine-readable argument schema. Pre-invoke validation uses this one map.
+const TOOL_SCHEMAS = Object.fromEntries(COMPUTER_TOOLS.map((tool) => [tool.id, tool.arguments]));
 
 // What the prompt shows for one capability's arguments, or null when none.
 export function argumentHint(name) {
@@ -1638,6 +1642,17 @@ async function residentTurnInner(message, opts = {}) {
   // own turn through opts.thinking; undefined keeps the identity preference.
   const requestThinking = typeof opts.thinking === 'boolean' ? opts.thinking : thinkingEnabled();
   const exec = opts.invoke || invoke;
+  // Argument schemas available to the pre-invoke validator. Only tools that
+  // declare a real schema (the COMPUTER_TOOLS descriptors) are validated;
+  // ARG_HINTS are example strings, not schemas, so a tool without a schema
+  // keeps today's exact behaviour. opts.toolSchemas is a caller seam for
+  // tests and future capability schemas.
+  const toolSchemaFor = (name) => {
+    if (opts.toolSchemas && Object.prototype.hasOwnProperty.call(opts.toolSchemas, name)) {
+      return opts.toolSchemas[name] || null;
+    }
+    return Object.prototype.hasOwnProperty.call(TOOL_SCHEMAS, name) ? TOOL_SCHEMAS[name] : null;
+  };
   const recordTool = opts.record || record;
   const executionTrace = opts.executionTrace || null;
   const trace = (kind, data) => executionTrace?.add(kind, data);
@@ -1809,6 +1824,8 @@ async function residentTurnInner(message, opts = {}) {
   // R5.8: the tools that already got a one-shot argument repair this turn, and
   // whether the harness-leak correction has already been spent.
   const argRepairsOffered = new Set();
+  // R-schema: tools that already got their one schema-guided retry this turn.
+  const schemaRepairsOffered = new Set();
   let pushedHarnessCorrection = false;
   // R3: whether the completion-claim correction has already been spent, and
   // what was rejected, so the evidence shows WHY an answer was not published.
@@ -4390,6 +4407,65 @@ async function residentTurnInner(message, opts = {}) {
       }
     }
 
+    // SCHEMA-GUIDED ARGUMENT VALIDATION (before any effect).
+    //
+    // A tool that declares an argument schema is validated against it before
+    // execution. A lossless repair (a number sent as a string, "true"/"false",
+    // a JSON object sent as a string) is applied and recorded on the tool
+    // entry; an unrepairable argument set executes NOTHING and returns a TOOL
+    // RESULT naming only the remaining issues, with one corrected retry
+    // offered inside the turn's existing correction budget. A tool with no
+    // schema takes the unchanged path.
+    let argRepairs = [];
+    const argSchema = toolSchemaFor(tool);
+    if (argSchema) {
+      const checked = validateToolArgs(argSchema, args);
+      if (!checked.ok) {
+        const issues = checked.issues;
+        const refusal = {
+          tool,
+          error: 'ARG_SCHEMA_INVALID',
+          detail: issues
+            .map((issue) => `${issue.path || '(args)'}: ${issue.problem} (expected ${issue.expected})`)
+            .join('; ')
+            .slice(0, 400),
+        };
+        recordGuardRefusal(refusal);
+        toolCalls.push({
+          tool,
+          args,
+          ok: false,
+          error: 'ARG_SCHEMA_INVALID',
+          authority: null,
+          assignment: null,
+          child_id: null,
+          session_id: null,
+          receipt_id: null,
+          timing_ms: 0,
+          arg_issues: issues,
+        });
+        let toolResultText = formatToolResult(
+          tool,
+          JSON.stringify({ ok: false, error: 'ARG_SCHEMA_INVALID', issues }),
+        );
+        if (!schemaRepairsOffered.has(tool)
+          && corrections < maxCorrections
+          && budgetConsumed < maxTools) {
+          schemaRepairsOffered.add(tool);
+          corrections += 1;
+          await opts.onDelegationTrigger?.('before_changing_approach', { step });
+          toolResultText += '\n' + repairInstruction(tool, issues);
+        }
+        messages.push({ role: 'assistant', content: r.reply });
+        messages.push({ role: 'user', content: toolResultText });
+        continue;
+      }
+      if (checked.repairs.length) {
+        args = checked.args;
+        argRepairs = checked.repairs;
+      }
+    }
+
     const toolStarted = Date.now();
     // A turn that RUNS A TOOL is a task turn, not a conversation. The
     // operator must be able to see that difference at a glance, so the
@@ -4425,6 +4501,7 @@ async function residentTurnInner(message, opts = {}) {
       session_id: inv?.result?.task?.session_id ?? inv?.task?.session_id ?? null,
       receipt_id: inv?.receipt_id ?? null,
       timing_ms: inv?.timing_ms ?? null,
+      ...(argRepairs.length ? { arg_repairs: argRepairs } : {}),
     };
     toolCalls.push(entry);
     // THE GATE REFUSED A STEP THE OPERATOR'S REQUEST NEEDED.
