@@ -40,6 +40,7 @@ import * as memory from './memory.mjs';
 import { openPending, getPending, recordResult } from './pending.mjs';
 import { createApprovalExecutionGuard, waitForPendingDecision, waitForPendingResult, APPROVAL_WAIT_MAX_MS } from './harness/pending-approval.mjs';
 import { createIdempotencyLedger } from './harness/idempotency.mjs';
+import { runPermissionRequest } from './harness/permission-hook.mjs';
 import { COMPUTER_TOOLS } from './harness/computer-tools.mjs';
 import { validateToolArgs, repairInstruction } from './harness/arg-repair.mjs';
 import { isEmptyModelReply, emptyReplyRecoveryInstruction, terminalEmptyFailure } from './harness/tool-recovery.mjs';
@@ -4386,6 +4387,34 @@ async function residentTurnInner(message, opts = {}) {
         let openedRec = null;
         try {
           const summary = describeToolArgs(blocked.args);
+          // THE PERMISSION REQUEST HOOK (ranked change #9): the operator's own
+          // hook may deny this call before the operator is asked. It can never
+          // allow it. A hook that fails leaves the request standing.
+          const permission = await runPermissionRequest({
+            tool: blocked.tool,
+            args: blocked.args,
+            args_summary: summary,
+            reason: 'AUTHORITY_REQUIRED',
+            run_id: opts?.run_id ?? null,
+            surface: 'resident',
+            home: CIPHER_HOME,
+            cwd: process.cwd(),
+          });
+          if (permission.denied) {
+            const deniedByHook = {
+              kind: 'PERMISSION_HOOK_DENIED',
+              headline: `I did not run ${blocked.tool}: an operator permission hook denied it. Nothing was executed and no approval was requested.`,
+              cause: [permission.reason],
+              observed: [`${blocked.tool} was refused in this turn`, 'a PermissionRequest hook denied the approval'],
+              next: ['the hook is the operator\'s own command in hooks.json; change it there if this call should reach an approval'],
+            };
+            return finish({
+              state: 'concerned',
+              reply: failureReply('PERMISSION_HOOK_DENIED', deniedByHook.headline, deniedByHook),
+              engine: lastEngine,
+              failure: deniedByHook,
+            });
+          }
           openedRec = openPending({
             kind: 'approval',
             question: `Approve ${blocked.tool}?`,
@@ -4393,7 +4422,12 @@ async function residentTurnInner(message, opts = {}) {
             args: blocked.args,
             args_summary: summary,
             reason: 'AUTHORITY_REQUIRED',
-            context: { run_id: opts?.run_id ?? null, tool: blocked.tool, error: String(blocked.error || '') },
+            context: {
+              run_id: opts?.run_id ?? null,
+              tool: blocked.tool,
+              error: String(blocked.error || ''),
+              ...(permission.context.length ? { hook_context: permission.context } : {}),
+            },
           });
           approvalsOpened.set(blocked.tool, openedRec.id);
         } catch {
@@ -4842,6 +4876,9 @@ async function residentTurnInner(message, opts = {}) {
       ...(argRepairs.length ? { arg_repairs: argRepairs } : {}),
     };
     toolCalls.push(entry);
+    // A PermissionRequest hook may deny the call before the operator is asked;
+    // the reason then reaches the model as part of this tool's result.
+    let permissionDenial = null;
     // THE GATE REFUSED A STEP THE OPERATOR'S REQUEST NEEDED.
     //
     // The model still receives the refusal as a tool result - it may adapt.
@@ -4868,19 +4905,43 @@ async function residentTurnInner(message, opts = {}) {
         let openedRec = null;
         try {
           const summary = describeToolArgs(entry.args);
-          openedRec = openPending({
-            kind: 'approval',
-            question: `Approve ${tool}?`,
-            capability: tool,
+          // THE PERMISSION REQUEST HOOK (ranked change #9): before the operator
+          // is asked, the operator's own hook may DENY this call or ADD CONTEXT
+          // to the record. It can never allow it - an approval is the operator's
+          // decision. A hook that fails leaves the request standing.
+          const permission = await runPermissionRequest({
+            tool,
             args: entry.args,
             args_summary: summary,
             reason: 'AUTHORITY_REQUIRED',
-            context: { tool, error: String(entry.error || '') },
+            run_id: opts?.run_id ?? null,
+            capability_class: toolClass,
+            surface: 'resident',
+            home: CIPHER_HOME,
+            cwd: process.cwd(),
           });
-          approvalsOpened.set(tool, openedRec.id);
-          currentExecutionTrace()?.progress(`Opened an approval request for ${tool}. The operator can approve it in WAITING ON YOU.`, {
-            stage: 'authority-approval',
-          });
+          if (permission.denied) {
+            permissionDenial = permission.reason;
+            currentExecutionTrace()?.progress(`A permission hook denied ${tool}: ${permission.reason}`, { stage: 'permission-hook' });
+          } else {
+            openedRec = openPending({
+              kind: 'approval',
+              question: `Approve ${tool}?`,
+              capability: tool,
+              args: entry.args,
+              args_summary: summary,
+              reason: 'AUTHORITY_REQUIRED',
+              context: {
+                tool,
+                error: String(entry.error || ''),
+                ...(permission.context.length ? { hook_context: permission.context } : {}),
+              },
+            });
+            approvalsOpened.set(tool, openedRec.id);
+            currentExecutionTrace()?.progress(`Opened an approval request for ${tool}. The operator can approve it in WAITING ON YOU.`, {
+              stage: 'authority-approval',
+            });
+          }
         } catch {
           /* If the queue cannot record it, the refusal still reports honestly. */
         }
@@ -4910,6 +4971,7 @@ async function residentTurnInner(message, opts = {}) {
     messages.push({ role: 'assistant', content: r.reply });
     let toolResultText = formatToolResult(tool, JSON.stringify(compactEnvelope(inv)));
     if (hookContext.length) toolResultText += '\nOPERATOR PROCEDURE: ' + hookContext.join(' | ');
+    if (permissionDenial) toolResultText += '\nPERMISSION HOOK DENIED: ' + permissionDenial + ' (the operator was not asked; nothing ran).';
     // R5.8: the tool protocol promises that a missing required argument is
     // repaired with one corrected retry. The runtime keeps that promise.
     //

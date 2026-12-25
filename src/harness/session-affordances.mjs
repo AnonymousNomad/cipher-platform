@@ -23,6 +23,8 @@
 
 import { createHash } from 'node:crypto';
 import { compactStage1, COMPACTION_SCHEMA } from './compaction.mjs';
+import { readHooks, handlersFor } from '../hooks/config.mjs';
+import { runHooks } from '../hooks/runner.mjs';
 
 export const AFFORDANCE_SCHEMA = 'cipher-harness-affordance/1';
 
@@ -158,6 +160,25 @@ export function manualCompact(session, { archiveDir, requestedBy = 'operator', n
   };
   session.checkpoint = checkpoint;
   session.receipts.push({ kind: 'MANUAL_COMPACT', requested_by: requestedBy, checkpoint: checkpoint.id, archived: result.archived.length });
+  // POSTCOMPACT (ranked change #9). Observation only: it is fired after the
+  // fact and never awaited, so no hook can veto or delay a compaction that has
+  // already run. A hook that fails is not allowed to affect the result.
+  try {
+    const handlers = handlersFor(readHooks(), 'PostCompact');
+    if (handlers.length) {
+      runHooks(handlers, {
+        event: 'PostCompact',
+        session_id: session.id,
+        checkpoint_id: checkpoint.id,
+        archived: result.archived.length,
+        archived_bytes: result.archived_bytes,
+        transcript_sha256_before: before,
+        items_after: session.items.length,
+        requested_by: requestedBy,
+        at: now(),
+      }).catch(() => { /* best effort */ });
+    }
+  } catch { /* hooks are best effort */ }
   return {
     ok: true,
     reason: null,

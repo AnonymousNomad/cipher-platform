@@ -21,11 +21,18 @@ import { homePath } from '../home.mjs';
 
 export const HOOKS_SCHEMA = 'cipher-hooks/1';
 export const HOOK_STATE_SCHEMA = 'cipher-hooks-state/1';
-// The events this build fires. Compaction is synchronous today, so a
-// PreCompact hook is not offered: an event that never fires is not advertised.
+// The events this build fires.
+//   PermissionRequest fires when the harness is about to ask the OPERATOR to
+//   approve one call. A handler may DENY it or ADD CONTEXT; it can never allow
+//   it (src/harness/permission-hook.mjs).
+//   PostCompact fires after a MANUAL compaction (the COMPACT affordance) and is
+//   observation only.
+// A PreCompact hook is still not offered: compaction is synchronous, so an
+// event that could only delay it is not advertised.
 export const HOOK_EVENTS = Object.freeze([
   'PreToolUse', 'PostToolUse', 'UserPromptSubmit', 'Stop',
   'SessionStart', 'SubagentStart', 'SubagentStop',
+  'PermissionRequest', 'PostCompact',
 ]);
 export const MAX_CONFIG_BYTES = 262144;
 export const MAX_HANDLERS = 64;
@@ -100,6 +107,10 @@ export function hooksState({ file = null } = {}) {
     path: file || FILE(),
     config_error: config.error,
     events: [...HOOK_EVENTS],
+    event_notes: {
+      PermissionRequest: 'Fires before the operator is asked to approve one call. A handler may deny it (exit 2 or decision "deny") or add context; an "allow" is ignored - only the operator can approve.',
+      PostCompact: 'Fires after a manual compaction (the COMPACT affordance). Observation only; it cannot veto or delay a compaction that already ran.',
+    },
     count: config.handlers.length,
     handlers: config.handlers.map((h) => ({ event: h.event, match: h.match, command: h.command, timeout_s: h.timeout_s, name: h.name })),
     skipped: config.skipped,
