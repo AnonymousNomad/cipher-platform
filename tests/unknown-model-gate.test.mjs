@@ -50,9 +50,13 @@ test('a selectable roster entry is known only when its file is actually on disk'
 });
 
 test('a registry-only model is refused: the selectable roster is the gate', () => {
-  const selectable = new Set(ROSTER.map((tier) => tier.id));
-  const registryOnly = MODEL_REGISTRY.filter((r) => !selectable.has(r.id) && typeof r.file === 'string' && r.file && fs.existsSync(r.file));
-  assert.ok(registryOnly.length > 0, 'fixture: the registry names artifacts on disk that are not selectable tiers');
+  // The gate refuses by NAME, not by disk: a registry record whose file is not
+  // a selectable tier's file is refused whether or not that file still exists.
+  // (2026-12-24: the operator deleted the last registry-only artifacts on disk,
+  // so requiring one made the fixture depend on a deleted file.)
+  const rosterFiles = new Set(ROSTER.map((tier) => tier.file));
+  const registryOnly = MODEL_REGISTRY.filter((r) => typeof r.file === 'string' && r.file && !rosterFiles.has(r.file));
+  assert.ok(registryOnly.length > 0, 'fixture: the registry names artifacts that are not selectable tiers');
   for (const record of registryOnly) {
     assert.equal(rosterKnowsModel(record.file), false, record.id + ' is not a selectable tier; the start gate must refuse it');
   }
