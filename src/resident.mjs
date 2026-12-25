@@ -657,41 +657,11 @@ for (const tool of COMPUTER_TOOLS) {
 }
 // The tool descriptors that carry the argument hints also carry the
 // machine-readable argument schema. Pre-invoke validation uses this one map.
-// ONE SOURCE FOR THE PROMPT AND THE VALIDATOR (ranked change #3). A hint whose
-// values are ALL "<...>" placeholders states a real call shape, so its keys are
-// the required arguments and the validator can name a missing one. A hint that
-// shows an example (a number, an array, a literal) states no requirement, and
-// nothing is invented for it.
-function schemaFromHint(hint) {
-  if (typeof hint !== 'string' || !hint.trim()) return null;
-  let parsed = null;
-  try { parsed = JSON.parse(hint); } catch { return null; }
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
-  const keys = Object.keys(parsed);
-  if (!keys.length) return null;
-  const required = [];
-  for (const key of keys) {
-    const value = parsed[key];
-    if (typeof value !== 'string') return null;
-    if (!/^<.*>$/.test(value.trim())) return null;
-    if (/optional/i.test(value)) continue;
-    required.push(key);
-  }
-  if (!required.length) return null;
-  // additionalProperties stays OPEN: a hint is a shape, not a closed contract,
-  // and a tool that accepted an extra argument must not start refusing it.
-  return { type: 'object', properties: {}, required, additionalProperties: true };
-}
-
-export const TOOL_SCHEMAS = {
-  ...Object.fromEntries(COMPUTER_TOOLS.map((tool) => [tool.id, tool.arguments])),
-  ...Object.fromEntries(
-    Object.entries(ARG_HINTS)
-      .map(([name, hint]) => [name, schemaFromHint(hint)])
-      .filter(([, schema]) => schema),
-  ),
-};
-
+// THE HINT-DERIVED VALIDATOR IS WITHDRAWN (2026-12-24). The gate caught a real
+// drift: the git_status hint names repo, a working call uses path, and deriving
+// a required key from the hint refused two budgeted calls. The prompt hint and
+// the validator must be reconciled against the capability declarations first.
+const TOOL_SCHEMAS = Object.fromEntries(COMPUTER_TOOLS.map((tool) => [tool.id, tool.arguments]));
 // What the prompt shows for one capability's arguments, or null when none.
 export function argumentHint(name) {
   const hint = ARG_HINTS[String(name || '')];
