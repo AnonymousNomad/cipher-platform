@@ -1792,6 +1792,20 @@ async function residentTurnInner(message, opts = {}) {
     ...history,
     { role: 'user', content: raw },
   ];
+  // RANKED CHANGE #6: AN ADVISOR VERDICT IS FED BACK INTO THE MAIN MODEL
+  // CONTEXT. The trigger callback may return a note; it becomes one user
+  // message, so the main model reads the review instead of only recording it.
+  const rawTrigger = opts.onDelegationTrigger;
+  const onDelegationTrigger = typeof rawTrigger === 'function'
+    ? async (trigger, details) => {
+        const note = await rawTrigger(trigger, details);
+        const text = typeof note === 'string' ? note.trim() : '';
+        if (text) {
+          messages.push({ role: 'user', content: 'ADVISOR REVIEW (a second model read this whole conversation): ' + text });
+        }
+        return note;
+      }
+    : undefined;
 
   const toolCalls = [];
   // Which tools already have an open approval request in THIS turn.
@@ -2353,7 +2367,7 @@ async function residentTurnInner(message, opts = {}) {
     answerOnly = true;
     answerOnlyAttempts = 1;
     corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
     messages.push({ role: 'assistant', content: String(assistantText || '') });
     messages.push({ role: 'user', content: `${reason}\n\n${answerNowInstruction(raw)}` });
   };
@@ -2926,7 +2940,7 @@ async function residentTurnInner(message, opts = {}) {
       && emptyReplyRetries < 1 && corrections < maxCorrections) {
       emptyReplyRetries += 1;
       corrections += 1;
-      await opts.onDelegationTrigger?.('before_changing_approach', { step });
+      await onDelegationTrigger?.('before_changing_approach', { step });
       trace('model.empty_reply_recovery', {
         step,
         attempt: emptyReplyRetries,
@@ -3148,7 +3162,7 @@ async function residentTurnInner(message, opts = {}) {
         && corrections < maxCorrections && budgetConsumed < maxTools) {
         toolNudgeOffered = true;
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({ role: 'user', content: 'The operator asked for current information from the web and no tool has run this turn. Call web_search now as one JSON object: {"tool":"web_search","args":{"query":"<what to search for>"}}. If you cannot, say plainly that you did not search.' });
         continue;
@@ -3249,7 +3263,7 @@ async function residentTurnInner(message, opts = {}) {
         if (!said && (refusalIsDetour || toolFailureIsDetour) && !pushedR3iAnswer && corrections < maxCorrections) {
           pushedR3iAnswer = true;
           corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({ role: 'user', content: answerFromObservedInstruction(raw, observed) });
           continue;
@@ -3362,7 +3376,7 @@ async function residentTurnInner(message, opts = {}) {
         if (corrections < maxCorrections && !pushedClaimCorrection) {
           pushedClaimCorrection = true;
           corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({
             role: 'user',
@@ -3453,7 +3467,7 @@ async function residentTurnInner(message, opts = {}) {
         && !pushedQuestionCorrection) {
         pushedQuestionCorrection = true;
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -3482,7 +3496,7 @@ async function residentTurnInner(message, opts = {}) {
       if (metaSignals.length >= META_ANSWER_MIN_SIGNALS && corrections < maxCorrections && !pushedMetaCorrection) {
         pushedMetaCorrection = true;
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -3514,7 +3528,7 @@ async function residentTurnInner(message, opts = {}) {
         && !pushedHarnessCorrection) {
         pushedHarnessCorrection = true;
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -3530,7 +3544,7 @@ async function residentTurnInner(message, opts = {}) {
 
       if (corrections < maxCorrections && budgetConsumed < maxTools && missingTools.length) {
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -3542,7 +3556,7 @@ async function residentTurnInner(message, opts = {}) {
       }
       if (corrections < maxCorrections && budgetConsumed === 0 && (claimsCheck || bareRefusal || fabricatedToolShape || claimsToolResult || fabricatedToolOutcome)) {
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         // R3j: this correction must never instruct a non-answer, and it must
         // never tell a request that needs no capability to call one.
@@ -3575,7 +3589,7 @@ async function residentTurnInner(message, opts = {}) {
       if (missionMode && !missionUnderstood) {
         if (corrections < maxCorrections && budgetConsumed < maxTools) {
           corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({
             role: 'user',
@@ -3605,7 +3619,7 @@ async function residentTurnInner(message, opts = {}) {
       if (missionMode && missionUnderstood && !missionDispatched) {
         if (corrections < maxCorrections && budgetConsumed < maxTools) {
           corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({
             role: 'user',
@@ -3658,7 +3672,7 @@ async function residentTurnInner(message, opts = {}) {
         if (needsTool || needsText) {
           if (corrections < maxCorrections && (!needsTool || budgetConsumed < maxTools)) {
             corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
             messages.push({ role: 'assistant', content: r.reply });
             messages.push({
               role: 'user',
@@ -3753,7 +3767,7 @@ async function residentTurnInner(message, opts = {}) {
       if (promisedNext) {
         pushedPromiseCorrection = true;
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         const promisedPaths = mentionedPaths(cleanReply);
         const nextPath = promisedPaths[promisedPaths.length - 1] || null;
         const looksLikeFile = /\.[A-Za-z0-9]{1,8}$/.test(nextPath || '');
@@ -3825,7 +3839,7 @@ async function residentTurnInner(message, opts = {}) {
       if (existence && !claimWasMeasured && !pushedExistenceCorrection && corrections < maxCorrections && budgetConsumed < maxTools) {
         pushedExistenceCorrection = true;
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -3862,7 +3876,7 @@ async function residentTurnInner(message, opts = {}) {
         && budgetConsumed < maxTools) {
         pushedSizeCorrection = true;
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -3920,7 +3934,7 @@ async function residentTurnInner(message, opts = {}) {
         && budgetConsumed < maxTools) {
         contentCorrections.set(contentKey, contentCorrectionCount + 1);
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -4019,7 +4033,7 @@ async function residentTurnInner(message, opts = {}) {
         && budgetConsumed < maxTools) {
         pushedUnfinishedCorrection = true;
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -4063,7 +4077,7 @@ async function residentTurnInner(message, opts = {}) {
         && budgetConsumed < maxTools) {
         pushedInlineContentCorrection = true;
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -4101,7 +4115,7 @@ async function residentTurnInner(message, opts = {}) {
         && budgetConsumed < maxTools) {
         pushedCapabilityCorrection = true;
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -4164,7 +4178,7 @@ async function residentTurnInner(message, opts = {}) {
         if (inScope) {
           pushedScopeCorrection = true;
           corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({
             role: 'user',
@@ -4238,7 +4252,7 @@ async function residentTurnInner(message, opts = {}) {
         if (known.length) {
           pushedConfirmCorrection = true;
           corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
           messages.push({ role: 'assistant', content: r.reply });
           messages.push({
             role: 'user',
@@ -4262,7 +4276,7 @@ async function residentTurnInner(message, opts = {}) {
       if (answerOnlyAttempts < 2 && corrections < maxCorrections) {
         answerOnlyAttempts += 1;
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({ role: 'user', content: answerNowStrict(raw) });
         continue;
@@ -4285,7 +4299,7 @@ async function residentTurnInner(message, opts = {}) {
     if (!parsed.normalized?.ok) {
       if (corrections < maxCorrections) {
         corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
         messages.push({ role: 'assistant', content: r.reply });
         messages.push({
           role: 'user',
@@ -4562,7 +4576,7 @@ async function residentTurnInner(message, opts = {}) {
         if (sawArtifact && ranTest) {
           if (corrections < maxCorrections) {
             corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
             messages.push({ role: 'assistant', content: r.reply });
             messages.push({ role: 'user', content: 'EVIDENCE COMPLETE: the child result, an artifact read and a successful local test are already observed. Do not call another tool. Answer now with the child id, session id, files, exact test invocation, exit code, any refused verification tool, and specialist attribution.' });
             continue;
@@ -4770,7 +4784,7 @@ async function residentTurnInner(message, opts = {}) {
           && budgetConsumed < maxTools) {
           schemaRepairsOffered.add(tool);
           corrections += 1;
-          await opts.onDelegationTrigger?.('before_changing_approach', { step });
+          await onDelegationTrigger?.('before_changing_approach', { step });
           toolResultText += '\n' + repairInstruction(tool, issues);
         }
         messages.push({ role: 'assistant', content: r.reply });
@@ -4907,7 +4921,7 @@ async function residentTurnInner(message, opts = {}) {
       && budgetConsumed < maxTools) {
       argRepairsOffered.add(tool);
       corrections += 1;
-        await opts.onDelegationTrigger?.('before_changing_approach', { step });
+        await onDelegationTrigger?.('before_changing_approach', { step });
       const shape = ARG_HINTS[tool];
       toolResultText += '\nREQUIRED ARGUMENT MISSING: ' + tool + ' needs its "' + missingField + '" argument'
         + (shape ? '; its known call shape is args ' + shape : '')

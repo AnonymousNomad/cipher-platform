@@ -111,6 +111,39 @@ export function createFixtureDelegationReviewer({ service = null } = {}) {
 //      explicit test switch (ctx.delegationFixture or CIPHER_DELEGATION_FIXTURE=1);
 //   4. otherwise, and when a named cloud target is not ready: a refusing
 //      reviewer that names the reason, never a silent fixture review.
+// THE SAME-ENGINE, FRESH-CONTEXT REVIEWER (ranked change #6). When the operator
+// turned the advisor on and named no cloud slot, the review runs on the LOCAL
+// engine in a FRESH context: the main model is never switched (advisor law 1),
+// no cloud egress is spent, and the reviewer still sees the whole conversation.
+export function createLocalDelegationReviewer({ chat = null } = {}) {
+  if (typeof chat !== 'function') {
+    const refused = async () => { throw new Error('DELEGATION_LOCAL_REVIEWER_NO_ENGINE'); };
+    refused.reviewerKind = 'no-engine';
+    return refused;
+  }
+  const reviewer = async function review(request) {
+    const items = Array.isArray(request && request.conversation) ? request.conversation : [];
+    const lines = items.map((item) => '[' + String(item.kind || 'item') + '] ' + String(item.text == null ? '' : item.text));
+    const messages = [
+      { role: 'system', content: 'You are an independent reviewer. You are given a whole conversation and one trigger. Answer with ONE line starting VERDICT: and then at most three sentences of notes. Do not call tools. Do not rewrite the work.' },
+      { role: 'user', content: 'TRIGGER: ' + String(request && request.trigger) + String.fromCharCode(10, 10) + 'CONVERSATION:' + String.fromCharCode(10) + lines.join(String.fromCharCode(10)) + String.fromCharCode(10, 10) + 'Give your verdict.' },
+    ];
+    const reply = await chat({ messages });
+    if (!reply || reply.available !== true) throw new Error(String((reply && reply.reason) || 'LOCAL_REVIEW_NO_ANSWER'));
+    const text = String(reply.reply || '').trim();
+    if (!text) throw new Error('LOCAL_REVIEW_EMPTY');
+    const match = text.match(/VERDICT:\s*(.+)/i);
+    const verdict = match ? match[1].trim() : text.slice(0, 200);
+    return {
+      verdict,
+      notes: { source: 'same-engine-fresh-context', trigger: String(request && request.trigger) },
+      model: 'local-same-engine',
+    };
+  };
+  reviewer.reviewerKind = 'local-same-engine';
+  return reviewer;
+}
+
 export function defaultDelegationReviewer(ctx) {
   if (typeof ctx.delegationReviewer === 'function') {
     return { reviewer: ctx.delegationReviewer, reviewerKind: ctx.delegationReviewer.reviewerKind || 'injected' };
@@ -135,6 +168,13 @@ export function defaultDelegationReviewer(ctx) {
   const fixtureAllowed = ctx.delegationFixture === true || process.env.CIPHER_DELEGATION_FIXTURE === '1';
   if (fixtureAllowed) {
     return { reviewer: createFixtureDelegationReviewer(), reviewerKind: 'fixture' };
+  }
+  // NOTHING NAMED: the same engine in a fresh context (ranked change #6). The
+  // operator's switch is what turns the advisor on; this spends no cloud egress
+  // and never switches the main model. A caller with no engine still gets the
+  // named refusal, never a silent review.
+  if (typeof ctx.chat === 'function') {
+    return { reviewer: createLocalDelegationReviewer({ chat: ctx.chat }), reviewerKind: 'local-same-engine' };
   }
   const refused = async () => { throw new Error('DELEGATION_REVIEWER_NOT_CONFIGURED'); };
   refused.reviewerKind = 'no-reviewer';
@@ -185,6 +225,10 @@ export async function runWithDelegation({ raw = '', ctx = {}, run } = {}) {
       timeoutMs: resolved.timeout_ms,
     });
     reviews.push(result);
+    // RANKED CHANGE #6: the verdict is not only recorded - it is RETURNED, so
+    // the resident can feed it back into the main model context (D224 gap).
+    if (!result || result.ok !== true || !result.verdict) return null;
+    return 'verdict: ' + String(result.verdict);
   };
 
   // REGULAR: the harness consults at the checkpoints. WHEN_ASKED: only the main
