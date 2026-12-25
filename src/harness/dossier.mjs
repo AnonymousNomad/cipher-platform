@@ -68,7 +68,12 @@ export async function readDossier({
   artifact = null,
   env = null,
   taskClass = null,
-  timeoutMs = 15000,
+  // MEASURED 2026-12-24: under the full suite on this host (a spinning data
+  // disk, other sessions running) the substrate took more than 15 s, and a
+  // timeout is reported as REFUSED, which failed a test on the machine rather
+  // than on the product; alone the same read takes 0.9 s. The budget belongs to
+  // the machine; the refusal semantics are unchanged.
+  timeoutMs = 60000,
 } = {}) {
   if (!binary) {
     return { status: DOSSIER_STATUS.NOT_MEASURED, reason: 'DOSSIER_BINARY_NOT_CONFIGURED', revision: null, eligible_roles: null };
@@ -160,7 +165,7 @@ export async function describeServingModel({
   store,
   observedModelSha256 = null,
   observedEnvKey = null,
-  timeoutMs = 15000,
+  timeoutMs = 60000,
   now = Date.now(),
 } = {}) {
   const cfg = dossierConfig();
