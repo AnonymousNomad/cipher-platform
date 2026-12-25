@@ -562,6 +562,10 @@ const ARG_HINTS = {
   // schema, so the model was never shown its call shape and called it with no
   // arguments. The shape is stated here, and the repair below knows its error.
   web_search: '{"query":"<what to search for>"}',
+  // The vision lane: the shapes are read from the capability declarations.
+  vision_mode: '{"mode":"<optional: OFF|ON_DEMAND|ACTIVE_ASSISTANCE>"}',
+  vision_capture_screen: '{}',
+  vision_capture_window: '{}',
   why_is_this_running: '{"port":8741}',
   skill_search: '{"query":"<what the task needs>"}',
   skill_read: '{"name":"<the skill name from skill_search>"}',
@@ -653,7 +657,40 @@ for (const tool of COMPUTER_TOOLS) {
 }
 // The tool descriptors that carry the argument hints also carry the
 // machine-readable argument schema. Pre-invoke validation uses this one map.
-const TOOL_SCHEMAS = Object.fromEntries(COMPUTER_TOOLS.map((tool) => [tool.id, tool.arguments]));
+// ONE SOURCE FOR THE PROMPT AND THE VALIDATOR (ranked change #3). A hint whose
+// values are ALL "<...>" placeholders states a real call shape, so its keys are
+// the required arguments and the validator can name a missing one. A hint that
+// shows an example (a number, an array, a literal) states no requirement, and
+// nothing is invented for it.
+function schemaFromHint(hint) {
+  if (typeof hint !== 'string' || !hint.trim()) return null;
+  let parsed = null;
+  try { parsed = JSON.parse(hint); } catch { return null; }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  const keys = Object.keys(parsed);
+  if (!keys.length) return null;
+  const required = [];
+  for (const key of keys) {
+    const value = parsed[key];
+    if (typeof value !== 'string') return null;
+    if (!/^<.*>$/.test(value.trim())) return null;
+    if (/optional/i.test(value)) continue;
+    required.push(key);
+  }
+  if (!required.length) return null;
+  // additionalProperties stays OPEN: a hint is a shape, not a closed contract,
+  // and a tool that accepted an extra argument must not start refusing it.
+  return { type: 'object', properties: {}, required, additionalProperties: true };
+}
+
+export const TOOL_SCHEMAS = {
+  ...Object.fromEntries(COMPUTER_TOOLS.map((tool) => [tool.id, tool.arguments])),
+  ...Object.fromEntries(
+    Object.entries(ARG_HINTS)
+      .map(([name, hint]) => [name, schemaFromHint(hint)])
+      .filter(([, schema]) => schema),
+  ),
+};
 
 // What the prompt shows for one capability's arguments, or null when none.
 export function argumentHint(name) {
@@ -930,6 +967,8 @@ export async function buildProjection(message, overrides = {}) {
   const hintNames = [
     'device_state', 'workstation_contract', 'workstation_toolchain', 'git_status',
     'worker_mesh_state', 'fs_read',
+    // The vision lane: the shapes come from the capability declarations.
+    'vision_mode', 'vision_capture_screen', 'vision_capture_window',
     // The one search tool that RETURNS results; the hint says so in the 52
     // characters the hint block shows.
     'web_search',
