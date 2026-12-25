@@ -54,6 +54,7 @@ import { readHooks, handlersFor, hooksState } from './hooks/config.mjs';
 import { runHooks } from './hooks/runner.mjs';
 import { projectExecution, createApprovalExecutionGuard, SEAM_APPROVAL_SURFACE } from './harness/pending-approval.mjs';
 import * as skillsMount from './skills/mount.mjs';
+import { buildScoreboard } from './harness/scoreboard.mjs';
 import { createIdempotencyLedger } from './harness/idempotency.mjs';
 import * as authority from './authority.mjs';
 import { buildRegistry, registrySummary } from './workshop/registry.mjs';
@@ -1639,6 +1640,14 @@ async function api(req, res, url, dependencies = {}) {
   // ---- the skill mount ------------------------------------------------------
   // Every skill the mount can see is listed; a body is returned only for bytes
   // the operator reviewed. Recording a review is an operator action.
+  // THE RELIABILITY SCOREBOARD (ranked change #10): what the recorded turns can
+  // prove about tool calls, failures and recoveries. A field no turn carries is
+  // UNKNOWN, never zero.
+  if (p === '/api/harness/scoreboard' && req.method === 'GET') {
+    requireOperator(req);
+    const limit = Math.max(1, Math.min(1000, Number(q.get('limit')) || 200));
+    return sendJson(res, 200, { ok: true, ...buildScoreboard(recentChatTurns(limit)) });
+  }
   if (p === '/api/skills' && req.method === 'GET') {
     const skills = skillsMount.listMountedSkills({ query: q.get('q') });
     return sendJson(res, 200, { count: skills.length, roots: skillsMount.configuredRoots(), skills });
