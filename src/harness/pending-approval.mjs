@@ -230,6 +230,52 @@ export async function waitForPendingDecision({ id, getPending, timeoutMs = 12000
   }
 }
 
+// THE WAIT FOR THE RESULT OF ANOTHER EXECUTOR (ranked change #5).
+//
+// A decision wait stops the moment the record is APPROVED. An execution wait
+// stops the moment the record carries a RESULT. They are different moments:
+// the operator surface decides, then runs, and the run takes real time. A
+// caller that waits for a decision when it needs a result returns at once
+// with nothing, and a running action is reported as a failure.
+export async function waitForPendingResult({ id, getPending, timeoutMs = 60000, intervalMs = 100, signal = null } = {}) {
+  if (typeof getPending !== 'function') throw new Error('SEAM_APPROVAL_GET_REQUIRED');
+  if (!id) return { resolved: false, timeout: false, aborted: false, error: 'PENDING_ID_REQUIRED', pending_id: null };
+  const requested = Number(timeoutMs);
+  const boundMs = Number.isFinite(requested) && requested >= 0
+    ? Math.min(requested, APPROVAL_WAIT_MAX_MS)
+    : Math.min(60000, APPROVAL_WAIT_MAX_MS);
+  const pollMs = Math.max(5, Math.min(1000, Number(intervalMs) || 100));
+  const deadline = Date.now() + boundMs;
+  for (;;) {
+    let rec = null;
+    try { rec = getPending(id) || null; } catch { rec = null; }
+    if (rec && rec.result_at) {
+      return {
+        resolved: true, timeout: false, aborted: false, status: rec.status || null,
+        executed: true,
+        ok: Boolean(rec.result && rec.result.ok === true),
+        result: rec.result ?? null,
+        pending_id: id,
+        result_at: rec.result_at,
+        result_by: rec.result_by || null,
+      };
+    }
+    if (rec && (rec.status === 'denied' || rec.status === 'expired' || rec.status === 'answered')) {
+      return {
+        resolved: true, timeout: false, aborted: false, status: rec.status,
+        executed: false, ok: false, result: null, pending_id: id,
+      };
+    }
+    if (signal && signal.aborted === true) {
+      return { resolved: false, timeout: false, aborted: true, status: rec && rec.status ? rec.status : null, pending_id: id };
+    }
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      return { resolved: false, timeout: true, aborted: false, status: rec && rec.status ? rec.status : null, pending_id: id };
+    }
+    await boundedSleep(Math.min(pollMs, remaining), signal);
+  }
+}
 // THE BOUND APPROVAL FOR ONE RECORD. Shared by both approval surfaces: the
 // harness seam and the workstation execute route.
 export function approvalFor(rec, args_sha256) {

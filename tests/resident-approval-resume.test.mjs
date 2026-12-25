@@ -52,6 +52,10 @@ function opts(extra = {}) {
     maxTools: 3,
     record: () => ({ id: 'stub' }),
     approvalPollMs: 10,
+    // No test waits the production fold floor: the behaviour under test is the
+    // fold itself, not its duration.
+    approvalRaceFoldMinMs: 50,
+    approvalRaceFoldMaxMs: 3000,
     ...extra,
   };
 }
@@ -274,4 +278,79 @@ test('R6: the wait is cancelled when the turn signal aborts', async () => {
   assert.equal(exec.calls.filter((c) => c.approved).length, 0, 'nothing executes for a cancelled wait');
   assert.equal(chat.calls(), 1, 'no further model call after cancellation');
   assert.equal(pending.getPending(rec.id).status, 'open', 'the record stays open for the operator');
+});
+test('R7: an approval executed out-of-band WHILE the turn waits is folded when its result lands', async () => {
+  const chat = scriptChat([toolCall('workspace_write', WRITE_ARGS), PROSE]);
+  const exec = scriptExec();
+  const before = openRecordIds();
+  const turn = residentTurn(PROMPT, opts({ chat, invoke: exec, approvalWaitMs: 5000 }));
+
+  const rec = await waitForOpenRecord('workspace_write', before);
+  pending.decidePending(rec.id, { decision: 'approved', by: 'operator' });
+
+  // The operator execute route claims the record at once and its capability
+  // takes 200 ms, so the attempt inside the turn loses the race while the
+  // other execution is IN FLIGHT. That is the live case, not the finished one.
+  let routeInvokes = 0;
+  const guard = createApprovalExecutionGuard({
+    getPending: pending.getPending,
+    recordResult: pending.recordResult,
+    idempotency: createIdempotencyLedger({ dir: IDEM_DIR }),
+  });
+  const routeOut = await guard.executeApproved({
+    id: rec.id,
+    invokeTool: async (capability, args) => {
+      routeInvokes += 1;
+      await new Promise((r) => setTimeout(r, 200));
+      return { ok: true, name: capability, result: { wrote: args.path, text: args.text, via: 'operator-route' } };
+    },
+  });
+  assert.equal(routeOut.status, 200);
+
+  const out = await turn;
+  assert.equal(routeInvokes, 1, 'the record executed exactly once');
+  assert.equal(exec.calls.filter((c) => c.approved).length, 0, 'the turn never re-runs a record another executor owns');
+  const resultText = lastUserMessage(chat.msgs[1]);
+  assert.match(resultText, /^TOOL RESULT \(workspace_write\): /);
+  const payload = JSON.parse(resultText.slice('TOOL RESULT (workspace_write): '.length));
+  assert.equal(payload.ok, true, 'an in-flight result is folded, never reported as a failure');
+  assert.equal(payload.result.via, 'operator-route');
+  assert.equal(out.data.failure, null);
+});
+
+test('R8: a lost race whose result never lands is UNKNOWN, never a reported failure', async () => {
+  const chat = scriptChat([toolCall('workspace_write', WRITE_ARGS), PROSE]);
+  const exec = scriptExec();
+  const before = openRecordIds();
+  const turn = residentTurn(PROMPT, opts({ chat, invoke: exec, approvalWaitMs: 5000, approvalRaceFoldMinMs: 50, approvalRaceFoldMaxMs: 200 }));
+
+  const rec = await waitForOpenRecord('workspace_write', before);
+  pending.decidePending(rec.id, { decision: 'approved', by: 'operator' });
+
+  let routeInvokes = 0;
+  const guard = createApprovalExecutionGuard({
+    getPending: pending.getPending,
+    recordResult: pending.recordResult,
+    idempotency: createIdempotencyLedger({ dir: IDEM_DIR }),
+  });
+  const routePromise = guard.executeApproved({
+    id: rec.id,
+    invokeTool: async (capability, args) => {
+      routeInvokes += 1;
+      await new Promise((r) => setTimeout(r, 1500));
+      return { ok: true, name: capability, result: { wrote: args.path, text: args.text, via: 'operator-route' } };
+    },
+  });
+
+  const out = await turn;
+  assert.equal(exec.calls.filter((c) => c.approved).length, 0);
+  const resultText = lastUserMessage(chat.msgs[1]);
+  const payload = JSON.parse(resultText.slice('TOOL RESULT (workspace_write): '.length));
+  assert.equal(payload.ok, false);
+  assert.equal(payload.error, 'APPROVAL_EXECUTION_RESULT_UNKNOWN');
+  assert.equal(payload.pending_id, rec.id);
+  assert.doesNotMatch(JSON.stringify(payload), /PENDING_ALREADY_CLAIMED/);
+  assert.equal(out.data.failure, null);
+  await routePromise;
+  assert.equal(routeInvokes, 1);
 });

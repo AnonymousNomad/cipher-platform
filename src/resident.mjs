@@ -38,7 +38,7 @@ import { turnState } from './engine/turn-state.mjs';
 import * as authority from './authority.mjs';
 import * as memory from './memory.mjs';
 import { openPending, getPending, recordResult } from './pending.mjs';
-import { createApprovalExecutionGuard, waitForPendingDecision, APPROVAL_WAIT_MAX_MS } from './harness/pending-approval.mjs';
+import { createApprovalExecutionGuard, waitForPendingDecision, waitForPendingResult, APPROVAL_WAIT_MAX_MS } from './harness/pending-approval.mjs';
 import { createIdempotencyLedger } from './harness/idempotency.mjs';
 import { COMPUTER_TOOLS } from './harness/computer-tools.mjs';
 import { validateToolArgs, repairInstruction } from './harness/arg-repair.mjs';
@@ -1699,6 +1699,11 @@ async function residentTurnInner(message, opts = {}) {
     ? Math.min(approvalWaitRaw, APPROVAL_WAIT_MAX_MS)
     : Math.min(120000, APPROVAL_WAIT_MAX_MS);
   const approvalPollMs = Math.max(10, Math.min(1000, Number(opts.approvalPollMs) || 100));
+  // THE WAIT FOR THE RESULT OF ANOTHER EXECUTOR. Its floor is deliberately far
+  // larger than a poll: a real execution takes seconds, and abandoning it after
+  // a few milliseconds turns a running action into a reported failure.
+  const approvalRaceFoldMinMs = Math.max(50, Math.min(APPROVAL_WAIT_MAX_MS, Number(opts.approvalRaceFoldMinMs) || 30000));
+  const approvalRaceFoldMaxMs = Math.max(approvalRaceFoldMinMs, Math.min(APPROVAL_WAIT_MAX_MS, Number(opts.approvalRaceFoldMaxMs) || 180000));
   let deadline = null;
   const turns = Array.isArray(opts.turns) ? opts.turns : conversationTurns;
   const history = Array.isArray(opts.history) ? opts.history.slice(-8) : boundedHistory(turns, raw);
@@ -2071,13 +2076,26 @@ async function residentTurnInner(message, opts = {}) {
     const lostRace = Boolean(out && ['PENDING_ALREADY_EXECUTED', 'PENDING_ALREADY_CLAIMED', 'PENDING_EXECUTION_IN_FLIGHT'].includes(out.error));
     if (lostRace) {
       // Another executor (in this process or another one) owns this record.
-      // Wait boundedly for ITS recorded result and fold it; never invoke again.
-      const raceBudget = Math.max(100, Math.min(30000, deadline - Date.now() - 500));
-      const fold = await waitForPendingDecision({ id, getPending, timeoutMs: raceBudget, intervalMs: approvalPollMs, signal: turnSignal });
-      if (fold && fold.resolved && fold.status === 'approved' && fold.executed) {
+      // Wait for ITS RESULT and fold it; never invoke again. The decision was
+      // already made, so waiting for a decision returns at once with nothing -
+      // which is how a running action came to be reported as a failure.
+      const raceBudget = Math.max(approvalRaceFoldMinMs, Math.min(approvalRaceFoldMaxMs, deadline - Date.now() - 500));
+      const fold = await waitForPendingResult({ id, getPending, timeoutMs: raceBudget, intervalMs: approvalPollMs, signal: turnSignal });
+      trace('tool.execution.approval_fold', {
+        pending_id: id, out_error: out.error, race_budget_ms: raceBudget,
+        resolved: Boolean(fold && fold.resolved), status: (fold && fold.status) || null,
+        executed: Boolean(fold && fold.executed), aborted: Boolean(fold && fold.aborted), timeout: Boolean(fold && fold.timeout),
+      });
+      if (fold && fold.resolved && fold.executed) {
         return { ok: fold.ok === true, already: true, envelope: fold.result ?? null };
       }
-      return { ok: false, already: false, error: out.error, envelope: fold && fold.result ? fold.result : null };
+      if (fold && fold.resolved) {
+        // The record closed without a result: nothing ran.
+        return { ok: false, already: false, error: 'APPROVAL_NOT_EXECUTED', status: (fold && fold.status) || null, envelope: null };
+      }
+      // TIMEOUT OR ABORT: the other executor may still be running. This is
+      // UNKNOWN, never a failure, and the turn says so.
+      return { ok: false, already: false, unknown: true, error: 'APPROVAL_EXECUTION_RESULT_UNKNOWN', envelope: null, aborted: Boolean(fold && fold.aborted) };
     }
     return { ok: false, already: false, error: out && out.error ? out.error : 'APPROVAL_EXECUTION_FAILED', envelope: null };
   };
@@ -2142,9 +2160,20 @@ async function residentTurnInner(message, opts = {}) {
       entry.pending_id = pendingId;
       entry.approval_decision = 'approved';
       const applied = await executeApprovedRecord(pendingId);
+      // A LOST RACE WHOSE RESULT NEVER LANDED IS UNKNOWN, NEVER A FAILURE: the
+      // other executor claimed this record and may be running it right now.
+      const unknown = Boolean(applied && applied.unknown);
       const envelope = applied && applied.envelope && typeof applied.envelope === 'object' && !Array.isArray(applied.envelope)
         ? applied.envelope
-        : { ok: false, name: tool, error: (applied && applied.error) || 'APPROVAL_EXECUTION_FAILED' };
+        : unknown
+          ? {
+            ok: false,
+            name: tool,
+            error: 'APPROVAL_EXECUTION_RESULT_UNKNOWN',
+            pending_id: pendingId,
+            detail: `Another executor claimed approval request ${pendingId} for ${tool} and is running it; the result was not recorded within the wait. The action may have run - read the record before retrying.`,
+          }
+          : { ok: false, name: tool, error: (applied && applied.error) || 'APPROVAL_EXECUTION_FAILED' };
       const ok = envelope.ok === true;
       const error = ok ? null : String(envelope.error || (applied && applied.error) || 'APPROVAL_EXECUTION_FAILED');
       const approvedEntry = {
@@ -2162,8 +2191,8 @@ async function residentTurnInner(message, opts = {}) {
         pending_id: pendingId,
       };
       toolCalls.push(approvedEntry);
-      approvalOutcomes.set(pendingId, { tool, decision: 'approved', executed: true, ok });
-      trace('tool.execution.approved', { tool, pending_id: pendingId, ok });
+      approvalOutcomes.set(pendingId, { tool, decision: 'approved', executed: !unknown, ok, unknown });
+      trace('tool.execution.approved', { tool, pending_id: pendingId, ok, unknown });
       try {
         recordTool('resident_tool', {
           tool, ok, error, authority: approvedEntry.authority, assignment: approvedEntry.assignment,
@@ -2171,7 +2200,10 @@ async function residentTurnInner(message, opts = {}) {
         });
       } catch { /* evidence is best-effort */ }
       pushAssistant();
-      messages.push({ role: 'user', content: formatToolResult(tool, JSON.stringify(compactEnvelope({ ...envelope, name: envelope.name ?? tool }))) });
+      // The UNKNOWN envelope is small and carries the pending id and the reason;
+      // it is pushed whole so the model is never left with a bare error code.
+      const resultEnvelope = unknown ? envelope : compactEnvelope({ ...envelope, name: envelope.name ?? tool });
+      messages.push({ role: 'user', content: formatToolResult(tool, JSON.stringify(resultEnvelope)) });
       budgetConsumed += 1;
       return { action: 'continue' };
     }
