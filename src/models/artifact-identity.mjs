@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { homePath } from '../home.mjs';
+import { PRODUCT_CODES } from '../prerequisites/ids.mjs';
 
 const PROCESS_CACHE = new Map();
 const DEFAULT_TIMEOUT_MS = 120000;
@@ -137,13 +138,13 @@ async function defaultHashFile(file, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
  */
 export async function verifyArtifactIdentity(tier, options = {}) {
   const file = tier?.file;
-  if (!file) return resultError('MODEL_FILE_MISSING', 'no artifact path is configured');
+  if (!file) return resultError(PRODUCT_CODES.MODEL_FILE_MISSING, 'no artifact path is configured');
   let stat;
   try {
     stat = fs.statSync(file);
-    if (!stat.isFile()) return resultError('MODEL_FILE_MISSING', `not a file: ${file}`);
+    if (!stat.isFile()) return resultError(PRODUCT_CODES.MODEL_FILE_MISSING, `not a file: ${file}`);
   } catch (error) {
-    return resultError('MODEL_FILE_MISSING', `${file}: ${error?.code || error?.message || error}`);
+    return resultError(PRODUCT_CODES.MODEL_FILE_MISSING, `${file}: ${error?.code || error?.message || error}`);
   }
   if (tier.bytes !== null && tier.bytes !== undefined && stat.size !== tier.bytes) {
     return resultError('MODEL_SIZE_MISMATCH', `expected ${tier.bytes} bytes, found ${stat.size}`, { bytes_on_disk: stat.size });

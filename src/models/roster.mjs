@@ -51,6 +51,7 @@ import path from 'node:path';
 import { readCertificationRecord, certifiedDigests } from './certification.mjs';
 import { MODEL_REGISTRY, registryEntry } from './registry.mjs';
 import { verifyArtifactIdentity } from './artifact-identity.mjs';
+import { PRODUCT_CODES } from '../prerequisites/ids.mjs';
 
 export const ROSTER_SCHEMA = 'cipher-model-roster/1';
 
@@ -402,7 +403,7 @@ export function rosterView(activeId) {
     try { size = fs.statSync(t.file).size; } catch { /* not present */ }
     const { verification, battery, certified_at, cert } = verificationFromRecord(t.id, record);
     const identity_state = !present
-      ? 'MODEL_FILE_MISSING'
+      ? PRODUCT_CODES.MODEL_FILE_MISSING
       : (t.bytes && size !== t.bytes ? 'MODEL_SIZE_MISMATCH' : 'PRESENT_IDENTITY_UNVERIFIED');
     return {
       ...t,

@@ -40,6 +40,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { PRODUCT_CODES } from '../prerequisites/ids.mjs';
 
 export const DSH_ADAPTER_ID = 'dsh';
 
@@ -176,7 +177,7 @@ export function runnerState() {
   }
   return {
     available: false,
-    reason: 'DSH_RUNNER_UNAVAILABLE',
+    reason: PRODUCT_CODES.DSH_RUNNER_UNAVAILABLE,
     detail: String((runnerLoadError && (runnerLoadError.code || runnerLoadError.message))
       || 'the runner module does not export resolveCredentialEnv'),
   };
@@ -187,7 +188,7 @@ export function credentialEnvForDsh() {
   // Values are never logged, persisted in a task record, or returned to a UI.
   if (typeof resolveCredentialEnv !== 'function') {
     const error = new Error('the DSH credential runner is not available: ' + runnerState().detail);
-    error.code = 'DSH_RUNNER_UNAVAILABLE';
+    error.code = PRODUCT_CODES.DSH_RUNNER_UNAVAILABLE;
     throw error;
   }
   return resolveCredentialEnv({

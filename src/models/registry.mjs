@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { PRODUCT_CODES } from '../prerequisites/ids.mjs';
 
 // Canonical model evidence. Artifact presence, execution, behavioral certification,
 // current runtime compatibility, and worker attribution are separate facts.
@@ -431,10 +432,10 @@ export function registryView() {
         const stat = fs.statSync(record.file);
         present = stat.isFile();
         bytes_on_disk = present ? stat.size : null;
-        if (!present) identity_state = 'MODEL_FILE_MISSING';
+        if (!present) identity_state = PRODUCT_CODES.MODEL_FILE_MISSING;
         else if (record.bytes !== null && stat.size !== record.bytes) identity_state = 'MODEL_SIZE_MISMATCH';
       } catch {
-        identity_state = 'MODEL_FILE_MISSING';
+        identity_state = PRODUCT_CODES.MODEL_FILE_MISSING;
       }
     }
     return { ...record, present, bytes_on_disk, identity_state };

@@ -3,6 +3,7 @@ import path from 'node:path';
 import { exec } from '../v0/proc.mjs';
 import { execPreflight } from '../v0/storage.mjs';
 import { resolveInScope, resolveWithinRoot, SCOPES, refusalCode } from '../../containment.mjs';
+import { PRODUCT_CODES } from '../../prerequisites/ids.mjs';
 
 // Godot is a first-class installed development tool, not a file that merely
 // exists. These capabilities expose a version probe (class 0) and a bounded,
@@ -39,7 +40,7 @@ export function executable() {
 
 export async function version() {
   const exe = executable();
-  if (!exe) return { ok: false, error: 'GODOT_NOT_FOUND', availability: 'UNAVAILABLE' };
+  if (!exe) return { ok: false, error: PRODUCT_CODES.GODOT_NOT_FOUND, availability: 'UNAVAILABLE' };
   const r = await exec(exe, ['--version'], { timeoutMs: 20000 });
   const text = (r.stdout || '').trim().split(/\r?\n/).filter(Boolean).pop() || null;
   const ok = r.code === 0 && !!text;
@@ -67,7 +68,7 @@ export async function run({ project, cwd, scene = null, quit_after: quitAfter = 
     return { ok: false, error: refusalCode(error), project: path.resolve(String(projectPath)) };
   }
   const exe = executable();
-  if (!exe) return { ok: false, error: 'GODOT_NOT_FOUND', project: root };
+  if (!exe) return { ok: false, error: PRODUCT_CODES.GODOT_NOT_FOUND, project: root };
   let st;
   try { st = fs.statSync(root); } catch { return { ok: false, error: 'PROJECT_NOT_FOUND', project: root }; }
   if (!st.isDirectory()) return { ok: false, error: 'PROJECT_NOT_A_DIRECTORY', project: root };
@@ -122,7 +123,7 @@ export async function exportBuild({
     return { ok: false, error: refusalCode(error), project: path.resolve(String(projectPath)) };
   }
   const exe = executable();
-  if (!exe) return { ok: false, error: 'GODOT_NOT_FOUND', project: root };
+  if (!exe) return { ok: false, error: PRODUCT_CODES.GODOT_NOT_FOUND, project: root };
   let st;
   try { st = fs.statSync(root); } catch { return { ok: false, error: 'PROJECT_NOT_FOUND', project: root }; }
   if (!st.isDirectory()) return { ok: false, error: 'PROJECT_IS_NOT_A_DIRECTORY', project: root };
