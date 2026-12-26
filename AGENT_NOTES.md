@@ -2667,6 +2667,17 @@ Grep-prove: zero pathToFileURL('E:...') / file:///E:/... / readFileSync('E:...')
 ---
 ---
 ---
+---
+- [2026-12-26 17:50] mavis: correction to the 17:05 entry — the premise-guard count is 16, not 17 (goals-verifier 1, dsh-credential-env 1, mission-dispatch 1, model-lineup-closure 2, model-swap-identity 3, r3n-model-binding 5, serving-truth-ws3 3; the 17th item was the jobs race, which is a product fix with no guard). Verified arithmetic across the three runs: skips 40 (8f19dc1) -> 42 (ea36c82: kws fail->skip) -> 58 (95a26d4: +16 guards); pass 2,319 -> 2,320 (ea36c82: jobs passed on timing, exposing the race) -> 2,321 (95a26d4: godot + jobs fixed; 2,321+0+58=2,379). done.
+---
+## [2026-12-26 17:35] mavis: checkpoint
+**Type:** checkpoint
+**Status:** done
+**Summary:** DIRECTIVE 001 ACCEPTANCE MET: CI 0 fail on both runs (52021858448 main, 52021858458 feature) - 2,379 tests / 2,321 pass / 0 fail / 58 named skips; local gate 2,379/2,379; product 95a26d4 on both refs, hook green; notes b14f50c on planning.
+**Details:** Three-run walk VERIFIED: 52010491956 (8f19dc1): 2,319/20/40 -> decoded all 20 bodies, all 40 skip reasons. 52016859506 (ea36c82, kws guard fix): 2,320/17/42 - kws fail->skip as predicted; jobs:84 PASSED on timing, proving the race. 52021858448 (95a26d4, D90/D91 + 17 guards): 2,321/0/58. Arithmetic holds every step (operator's correction applied: 2,321 was wrong in the closure report, 2,319 was right for step 1; final is 2,321 = 2,319 + jobs + godot). All 58 skips print named reasons, 18 families (24 dossier DOSSIER_BINARY_PRESENT, 16 new premise guards: goals-verifier DEGRADED 1, dsh-runner 1, mesh-ledger 1, lineup roots 2, swap-identity cipher artifact 3, r3n resident 5, ws3 tiers 3, plus 18 pre-existing named environment skips incl. kws 3, live-stack 4, ffmpeg 3). No assertion weakened anywhere: 16 guards are options-object skips with printed reasons naming the prerequisite and NOT_TESTED scope; jobs and godot are product fixes (D90/D91) with contract tests kept and passing. Two-way verification: present-way 53/53 (0 new skips), absent-way sims (DSH runner missing, mesh root missing) skip with printed reasons. Local gates: 2,379/2,379 after kws fix (259 s) and after steps 2-4 (297 s); pre-push hook green twice. Pushes: ea36c82 and 95a26d4 both to feature/plum-circuit-r5-hands AND main, no --no-verify, ci.yml untouched; notes 28eddbe..b14f50c -> planning.
+**Files:** product 95a26d4 (9 files: godot.mjs, jobs.mjs, 7 guarded test suites); notes b14f50c (AGENT_NOTES.md, DECISION_LOG.md D90+D91); scratch/ci-full-52021858448.log (final 58-skip evidence), gate-d002.txt, guards-present-run.txt.
+**Next:** Step-5 report delivered to nomad + DeepSeek (paste-ready, scratch/deepseek-ci-report-8f19dc1.txt superseded by the in-chat closure block). NO next-lane work until Directive 003 (prerequisite manifest + gate test, bounded, operator-scheduled).
+---
 ## [2026-12-26 17:05] mavis: checkpoint
 **Type:** checkpoint
 **Status:** in-progress
