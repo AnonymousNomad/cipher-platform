@@ -17,7 +17,12 @@ const { rosterKnowsModel, currentBinding } = await import('../src/engine/supervi
 const { ROSTER } = await import('../src/models/roster.mjs');
 const { MODEL_REGISTRY } = await import('../src/models/registry.mjs');
 
-test('the shipped binding names a model the roster knows', () => {
+// The roster's artifacts live in the operator's local model root. Where none
+// of them is on disk (a fresh CI runner), the disk-presence rules are
+// NOT_TESTED with the named reason; the NAME rules (refusals below) still run.
+const ROSTER_ON_DISK = ROSTER.some((tier) => { try { return fs.existsSync(tier.file); } catch { return false; } });
+
+test('the shipped binding names a model the roster knows', { skip: ROSTER_ON_DISK ? false : 'no selectable-roster artifact is on disk on this machine; the shipped binding points at a local model root (E:/models/...) that only exists on the operator machine' }, () => {
   const binding = currentBinding();
   assert.equal(rosterKnowsModel(binding.model), true, 'the shipped binding must not be broken by this gate: ' + binding.model);
 });
@@ -37,7 +42,7 @@ test('a model the roster does not name is refused', () => {
 // "missing > 0" assertion described registry entries whose files were gone;
 // the selectable roster's five tiers all exist on disk, and "the name alone is
 // not evidence" is still enforced by the existsSync check for every entry.
-test('a selectable roster entry is known only when its file is actually on disk', () => {
+test('a selectable roster entry is known only when its file is actually on disk', { skip: ROSTER_ON_DISK ? false : 'no selectable-roster artifact is on disk on this machine; the known-exactly-when-on-disk rule is NOT_TESTED without a local artifact' }, () => {
   assert.ok(ROSTER.length > 0, 'the selectable roster names at least one artifact');
 
   let present = 0;

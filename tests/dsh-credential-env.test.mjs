@@ -1,3 +1,4 @@
+import { srcUrl } from './_root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -15,7 +16,7 @@ fs.writeFileSync(credentials, [
   '',
 ].join('\n'));
 process.env.CIPHER_DSH_CREDENTIALS = credentials;
-const dsh = await import(pathToFileURL('E:/pc-manager/src/delegation/dsh-adapter.mjs').href);
+const dsh = await import(srcUrl('src/delegation/dsh-adapter.mjs').href);
 
 test('dsh: credential resolution supplies only the configured provider entries', (t) => {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

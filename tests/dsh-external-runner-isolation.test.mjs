@@ -35,6 +35,19 @@ const DSH_MODEL = 'DeepSeek-V4.1-Flash';
 const KNOWN_STATES = ['PUBLISHED', 'UNPUBLISHED', 'UNKNOWN', 'UNMAPPED'];
 const NL = String.fromCharCode(10);
 
+// The REAL DeepSeek Harness runner is operator-machine-local (CIPHER_DSH_HOME,
+// default E:/DEEPSEEK HARNESS). Where it is not installed, the runner-present
+// route state is NOT_TESTED with the named prerequisite; the missing-runner
+// refusal cases below still run from fixtures.
+const DSH_RUNNER_PRESENT = (() => {
+  const dshHome = process.env.CIPHER_DSH_HOME || 'E:/DEEPSEEK HARNESS';
+  return fs.existsSync(path.join(dshHome, 'DeepSeek Harness.exe'))
+    && fs.existsSync(path.join(dshHome, 'resources', 'app.asar'));
+})();
+const NEEDS_DSH_RUNNER = DSH_RUNNER_PRESENT
+  ? false
+  : 'the real DeepSeek Harness runner is not installed (CIPHER_DSH_HOME, default E:/DEEPSEEK HARNESS); the runner-present route state is NOT_TESTED without it';
+
 const LOADER_SOURCE = [
   'export async function resolve(specifier, context, next) {',
   "  if (String(specifier).includes('dsh-headless-runner')) {",
@@ -163,7 +176,7 @@ test('a missing runner fails CLOSED for the DSH route instead of claiming it', (
   assert.equal(payload.published, 0);
 });
 
-test('with the runner present the adapter reports its runner as available', () => {
+test('with the runner present the adapter reports its runner as available', { skip: NEEDS_DSH_RUNNER }, () => {
   const result = probe(false);
   const payload = payloadOf(result);
   assert.ok(payload, 'the probe must report a payload; stderr: ' + stderrOf(result));

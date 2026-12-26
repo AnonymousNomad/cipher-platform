@@ -82,15 +82,25 @@ export function classifyDisk(disk, reliability, events, nowMs = Date.now()) {
   };
 }
 
+// Normalize array-typed payload fields. The probe crosses the PowerShell/JSON
+// boundary, and on a fresh home a field can arrive as a non-array object
+// (CI class C, run 51991103792: events arrived non-array and the projection
+// threw "globalEvents.filter is not a function", failing 18 tests). The
+// projection is total by construction: an unexpected shape is treated as
+// "no rows", never an error.
+function asArray(v) {
+  return Array.isArray(v) ? v : [];
+}
+
 // Build the full storage projection from a raw storage-health.ps1 payload.
 export function projectStorage(raw, nowMs = Date.now()) {
   const reliabilityByDevice = new Map();
-  for (const r of raw.reliability || []) {
+  for (const r of asArray(raw.reliability)) {
     reliabilityByDevice.set(String(r.device_id), r);
   }
-  const globalEvents = raw.events || [];
+  const globalEvents = asArray(raw.events);
 
-  const disks = (raw.disks || []).map((d) => {
+  const disks = asArray(raw.disks).map((d) => {
     const rel = reliabilityByDevice.get(String(d.index));
     // Events are attributed to a disk when the message names it: model,
     // serial, OR the standard Windows device path "\Device\Harddisk<index>".
@@ -111,8 +121,8 @@ export function projectStorage(raw, nowMs = Date.now()) {
   });
 
   const diskByIndex = new Map(disks.map((d) => [d.index, d]));
-  const volumes = (raw.volumes || []).map((v) => {
-    const indices = (raw.mapping || []).find((m) => m.letter === v.letter)?.disk_indices ?? [];
+  const volumes = asArray(raw.volumes).map((v) => {
+    const indices = asArray(raw.mapping).find((m) => m.letter === v.letter)?.disk_indices ?? [];
     const backing = indices.map((i) => diskByIndex.get(i)).filter(Boolean);
     // Volume inherits the WORST backing-disk classification.
     let worst = 'HEALTHY';

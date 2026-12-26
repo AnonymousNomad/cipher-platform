@@ -6,10 +6,11 @@
 // empty title - a false negative the model could not self-correct from. Two
 // of those in a row stopped an otherwise successful Edge -> google navigation.
 process.env.CIPHER_COMPUTER_OVERLAY = 'off';
+import { srcUrl } from './_root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
-const computer = await import(pathToFileURL('E:/pc-manager/src/capabilities/computer.mjs').href);
+const computer = await import(srcUrl('src/capabilities/computer.mjs').href);
 
 test('verify_state refuses a misnamed argument (pattern) with TITLE_REQUIRED and the expected vocabulary', async () => {
   const r = await computer.verifyState({ pattern: 'Google', timeoutMs: 300 });

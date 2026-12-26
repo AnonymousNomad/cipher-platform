@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { srcUrl } from './_root.mjs';
 
 const TMP_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-ws3-serving-'));
 const ORIGINAL_HOME = process.env.CIPHER_HOME;
@@ -19,7 +19,7 @@ function freshHome() {
   return dir;
 }
 
-const repoUrl = (p) => pathToFileURL(path.join('E:/pc-manager', p)).href;
+const repoUrl = (p) => srcUrl(p).href;
 const rosterMod = await import(repoUrl('src/models/roster.mjs'));
 const swapMod = await import(repoUrl('src/models/swap.mjs'));
 const certMod = await import(repoUrl('src/models/certification.mjs'));
@@ -197,13 +197,13 @@ test('item 5: seats never list a registry artifact marked DO_NOT_SERVE, and the 
   for (const id of ['nemotron-3.5-bolt-e4b', 'glm-4.7-flash-reap-23b-a3b', 'gemma4-26b-a4b']) {
     assert.equal(id in briefs, false, id + ' is a roster tier and must not have a dead on-disk brief');
   }
-  const rosterSource = fs.readFileSync('E:/pc-manager/src/models/roster.mjs', 'utf8');
+  const rosterSource = fs.readFileSync(srcUrl('src/models/roster.mjs'), 'utf8');
   assert.doesNotMatch(rosterSource, /WHY THREE/);
 });
 
 test('item 6: README and HANDOFF state the cipher-omni certification honestly and point at the evidence log for counts', () => {
-  const readme = fs.readFileSync('E:/pc-manager/README.md', 'utf8');
-  const handoff = fs.readFileSync('E:/pc-manager/docs/HANDOFF_FOR_M4.md', 'utf8');
+  const readme = fs.readFileSync(srcUrl('README.md'), 'utf8');
+  const handoff = fs.readFileSync(srcUrl('docs/HANDOFF_FOR_M4.md'), 'utf8');
   const phrase = /text-certified on r7 \(CPU\); ngl 99 \/ ctx 8192 unmeasured/i;
   assert.match(readme, phrase);
   assert.match(handoff, phrase);
@@ -213,6 +213,6 @@ test('item 6: README and HANDOFF state the cipher-omni certification honestly an
 });
 
 test('item 8: the placement calculator exists in the repo', () => {
-  const src = fs.readFileSync('E:/pc-manager/scripts/gguf-placement-calc.mjs', 'utf8');
+  const src = fs.readFileSync(srcUrl('scripts/gguf-placement-calc.mjs'), 'utf8');
   assert.match(src, /plan_placement/);
 });

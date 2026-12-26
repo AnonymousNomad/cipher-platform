@@ -32,6 +32,7 @@
 //
 // Run: node tests/r3n-model-binding.test.mjs
 
+import { REPO_ROOT, srcUrl } from './_root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
@@ -42,11 +43,11 @@ import path from 'node:path';
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-r3n-home-'));
 process.env.CIPHER_HOME = home;
 
-const SRC = 'E:/pc-manager';
-const profileUrl = pathToFileURL('E:/pc-manager/src/models/profile.mjs').href;
-const catalogUrl = pathToFileURL('E:/pc-manager/src/models/catalog.mjs').href;
-const registryUrl = pathToFileURL('E:/pc-manager/src/models/registry.mjs').href;
-const escalationUrl = pathToFileURL('E:/pc-manager/src/models/escalation.mjs').href;
+const SRC = REPO_ROOT;
+const profileUrl = srcUrl('src/models/profile.mjs').href;
+const catalogUrl = srcUrl('src/models/catalog.mjs').href;
+const registryUrl = srcUrl('src/models/registry.mjs').href;
+const escalationUrl = srcUrl('src/models/escalation.mjs').href;
 
 const { refreshModelProfile, ENGINE_ADMITTED_FAMILIES_DEFAULT } = await import(profileUrl);
 const { CATALOG, catalogById } = await import(catalogUrl);
@@ -291,7 +292,7 @@ test('NO SECOND TOKEN SOURCE: the llama-server provider is gone from the runtime
 });
 
 test('BOOT: a selection is applied only for the authorized provider; an unknown one is refused', async () => {
-  const { selectionBoot } = await import(pathToFileURL('E:/pc-manager/src/models/boot-selection.mjs').href);
+  const { selectionBoot } = await import(srcUrl('src/models/boot-selection.mjs').href);
   // The profile was just refreshed into a temp home with no selection yet.
   assert.ok(selectionBoot, 'boot-selection did not export a verdict');
   assert.ok(['NO_PROFILE', 'NO_PENDING_SELECTION'].includes(selectionBoot.reason));

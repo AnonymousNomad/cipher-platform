@@ -13,11 +13,12 @@
 //
 // Run: node tests/history-assembly.test.mjs
 
+import { srcUrl } from './_root.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 
-const residentUrl = pathToFileURL('E:/pc-manager/src/resident.mjs').href;
+const residentUrl = srcUrl('src/resident.mjs').href;
 const { boundedHistory, observationShaped, historyBoundaryNote } = await import(residentUrl);
 
 // Verbatim from the operator's own session log.

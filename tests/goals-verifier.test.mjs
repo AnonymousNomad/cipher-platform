@@ -13,9 +13,13 @@
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { execPreflight } from '../src/workstation/v0/storage.mjs';
 
-const SANDBOX = 'C:\\Users\\Grey_\\AppData\\Local\\Temp\\opencode';
+// The sandbox is env-overridable with a tmpdir default, so the suite runs from
+// any checkout location (CI class A/E, run 51991103792).
+const SANDBOX = process.env.CIPHER_TEST_SANDBOX || os.tmpdir();
 const home = fs.mkdtempSync(path.join(SANDBOX, 'cipher-goals-verifier-'));
 process.env.CIPHER_HOME = home;
 
@@ -25,12 +29,24 @@ process.env.CIPHER_HOME = home;
 // is refused - which is the gate working, not a bug. E: is the healthy
 // volume, so the probe lives under its sanctioned scratch root, never the
 // live Cipher home.
-const SCRATCH_ROOT = 'E:\\CipherScratch';
+const SCRATCH_ROOT = process.env.CIPHER_TEST_SCRATCH || (fs.existsSync('E:/') ? 'E:\\CipherScratch' : os.tmpdir());
 fs.mkdirSync(SCRATCH_ROOT, { recursive: true });
 const WORKSPACE_ROOT = fs.mkdtempSync(path.join(SCRATCH_ROOT, 'cipher-goals-verifier-'));
 after(() => fs.rmSync(WORKSPACE_ROOT, { recursive: true, force: true }));
 
 const goals = await import('../src/goals.mjs');
+
+// Machine-verdict availability, measured with the product's own preflight.
+// Where no storage evidence exists (a fresh CI runner), VERIFY_HEAVY is
+// GATED_UNKNOWN even with approval - the gate is working, and there is no
+// volume to verify on. The live verifier runs are NOT_TESTED there; the
+// refusal paths ("verify without storage approval") are still tested below.
+const PREFLIGHT_ALLOWED = await execPreflight(os.tmpdir(), 'VERIFY_HEAVY', { approval: true })
+  .then((p) => p.allowed === true)
+  .catch(() => false);
+const NEEDS_STORAGE = PREFLIGHT_ALLOWED
+  ? false
+  : 'machine storage preflight is GATED_UNKNOWN on this machine (no storage evidence); the live verify runs are NOT_TESTED here, the refusal rules are still tested';
 
 function project(tag, body) {
   const dir = fs.mkdtempSync(path.join(WORKSPACE_ROOT, `goal-proj-${tag}-`));
@@ -45,7 +61,7 @@ function project(tag, body) {
 const PASSING = "console.log('the suite ran clean');\n";
 const FAILING = "console.error('ASSERTION_FAILED: expected 3 but got 4');\nprocess.exit(1);\n";
 
-test('a passing test suite VERIFIES a "test passes" criterion', async () => {
+test('a passing test suite VERIFIES a "test passes" criterion', { skip: NEEDS_STORAGE }, async () => {
   const ws = project('pass', PASSING);
   // verify: the request to run the project's own verification.
   // storage_approval: the separate authorisation for heavy writes against
@@ -57,7 +73,7 @@ test('a passing test suite VERIFIES a "test passes" criterion', async () => {
   assert.equal(r.status, 'VERIFIED', `detail was: ${r.detail}`);
 });
 
-test('a failing test suite FAILS the criterion, and the reason survives', async () => {
+test('a failing test suite FAILS the criterion, and the reason survives', { skip: NEEDS_STORAGE }, async () => {
   const ws = project('fail', FAILING);
   const r = await goals.checkCriterionAsync('test passes', {
     workspace: ws, verify: true, storageApproval: true,
@@ -97,7 +113,7 @@ test('a goal opened without verification never runs a criterion', async () => {
   assert.match(r.detail, /not opened for executable verification/);
 });
 
-test('a "command passes" criterion runs only a command the goal allows', async () => {
+test('a "command passes" criterion runs only a command the goal allows', { skip: NEEDS_STORAGE }, async () => {
   const ws = project('cmd', PASSING);
   const allowed = await goals.checkCriterionAsync('command passes: node test.js', {
     workspace: ws,
@@ -117,7 +133,7 @@ test('a "command passes" criterion runs only a command the goal allows', async (
   assert.match(refused.detail, /does not allow/);
 });
 
-test('a command that exits non-zero FAILS the criterion with its output', async () => {
+test('a command that exits non-zero FAILS the criterion with its output', { skip: NEEDS_STORAGE }, async () => {
   const ws = project('cmdfail', FAILING);
   const r = await goals.checkCriterionAsync('command passes: node test.js', {
     workspace: ws,

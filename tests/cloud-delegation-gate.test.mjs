@@ -18,6 +18,7 @@
 // NOT a live provider proof: it proves the gate, the discovery rule and the
 // redaction, and nothing about any hosted model.
 
+import { srcUrl } from './_root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -86,7 +87,7 @@ const loopbackPort = server.address().port;
 process.env.CIPHER_CLOUD_NVIDIA_KEY = FAKE_KEY;
 process.env.CIPHER_CLOUD_NVIDIA_BASE_URL = 'http://127.0.0.1:' + loopbackPort + '/v1';
 
-const { cloudRouteHandlers } = await import(pathToFileURL('E:/pc-manager/src/cloud/routes.mjs').href);
+const { cloudRouteHandlers } = await import(srcUrl('src/cloud/routes.mjs').href);
 
 test.after(() => { try { server.close(); } catch { /* already closed */ } });
 

@@ -7,6 +7,7 @@
 // REAL_MODEL_RESULT. The gateway is a loopback server and the key is a fake
 // value this test invents; nothing leaves the machine.
 
+import { srcUrl } from './_root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -68,10 +69,10 @@ const loopbackPort = server.address().port;
 process.env.CIPHER_CLOUD_NVIDIA_KEY = FAKE_KEY;
 process.env.CIPHER_CLOUD_NVIDIA_BASE_URL = 'http://127.0.0.1:' + loopbackPort + '/v1';
 
-const { cloudRouteHandlers, cloudService } = await import(pathToFileURL('E:/pc-manager/src/cloud/routes.mjs').href);
-const { runWithDelegation } = await import(pathToFileURL('E:/pc-manager/src/harness/delegation-turn.mjs').href);
-const { selectCloudReviewTarget, parseCloudVerdict } = await import(pathToFileURL('E:/pc-manager/src/harness/cloud-delegation-reviewer.mjs').href);
-const { appendChatTurn } = await import(pathToFileURL('E:/pc-manager/src/session.mjs').href);
+const { cloudRouteHandlers, cloudService } = await import(srcUrl('src/cloud/routes.mjs').href);
+const { runWithDelegation } = await import(srcUrl('src/harness/delegation-turn.mjs').href);
+const { selectCloudReviewTarget, parseCloudVerdict } = await import(srcUrl('src/harness/cloud-delegation-reviewer.mjs').href);
+const { appendChatTurn } = await import(srcUrl('src/session.mjs').href);
 
 test.after(() => { try { server.close(); } catch { /* already closed */ } });
 

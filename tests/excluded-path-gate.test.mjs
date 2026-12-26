@@ -22,6 +22,14 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
 const EXCLUDED = 'C:\\Users\\Grey_\\OneDrive\\Documents\\MiniMax\\Cipher program weights';
 const SAFE_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-exclusion-home-'));
+
+// The LIVE default-root case reads the operator's C: mesh PROJECT_INDEX. Where
+// that index is absent, the live wiring is NOT_TESTED with the named
+// prerequisite; every temp-root fixture case above still runs.
+const LIVE_INDEX_PRESENT = fs.existsSync(path.join(process.env.WORKER_HARNESS_ROOT || 'C:\\NomadicLabs\\WorkerHarness', 'PROJECT_INDEX.json'));
+const NEEDS_LIVE_INDEX = LIVE_INDEX_PRESENT
+  ? false
+  : 'the live C: mesh PROJECT_INDEX.json is not present on this machine; the live default-root wiring is NOT_TESTED without it';
 const HARNESS = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-exclusion-harness-'));
 
 fs.mkdirSync(path.join(HARNESS, 'mesh'), { recursive: true });
@@ -103,7 +111,7 @@ test('an ordinary project is still allowed for its ACTIVE owner', () => {
   assert.equal(v.reason, 'ACTIVE_ASSIGNMENT_MATCH');
 });
 
-test('LIVE default root: the C: index is used, pc-manager still resolves, the exclusion still refuses', () => {
+test('LIVE default root: the C: index is used, pc-manager still resolves, the exclusion still refuses', { skip: NEEDS_LIVE_INDEX }, () => {
   const env = { ...process.env, CIPHER_HOME: SAFE_HOME, CIPHER_ACTOR_WORKER: 'minimax' };
   delete env.WORKER_HARNESS_ROOT;
   delete env.CIPHER_PRODUCTION;

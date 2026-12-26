@@ -12,9 +12,17 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const BINARY = process.env.CIPHER_DOSSIER_BIN || 'E:/covert-engine/target/debug/covert-dossier.exe';
-if (!fs.existsSync(BINARY)) {
-  throw new Error('DOSSIER_BINARY_MISSING: build crates/covert-dossier or set CIPHER_DOSSIER_BIN. This suite fails rather than skipping - a skipped read-path test would be a false green.');
-}
+
+  // NAMED PREREQUISITE GUARD - operator decision 2026-12-26 (DIRECTIVE 001 closure).
+// This suite used to THROW when the covert-dossier binary was absent: fail-closed
+// by design. The operator replaced that stance for CI with a named skip - the
+// tests are NOT weakened: with the binary present everything runs exactly as
+// before; without it, every test below skips and prints this reason. The
+// build-in-CI decision (publish / vendor / prebuilt artifact) is parked.
+const DOSSIER_BINARY_PRESENT = fs.existsSync(BINARY);
+const DOSSIER_BINARY_GUARD = DOSSIER_BINARY_PRESENT
+  ? false
+  : 'DOSSIER_BINARY_PRESENT: the covert-dossier binary is missing (' + BINARY + '); build crates/covert-dossier or set CIPHER_DOSSIER_BIN. The dossier read-path suite is NOT_TESTED without it';
 
 const { readDossier, roleAssignments, DOSSIER_STATUS } = await import('../src/harness/dossier.mjs');
 
@@ -49,7 +57,7 @@ function buildStore(dir, engineVersion) {
   return store;
 }
 
-test('no substrate is NOT_MEASURED, and the static table is served only as a hypothesis', async () => {
+test('no substrate is NOT_MEASURED, and the static table is served only as a hypothesis', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const d = await readDossier({});
   assert.equal(d.status, DOSSIER_STATUS.NOT_MEASURED);
   assert.equal(d.reason, 'DOSSIER_BINARY_NOT_CONFIGURED');
@@ -62,7 +70,7 @@ test('no substrate is NOT_MEASURED, and the static table is served only as a hyp
   }
 });
 
-test('an empty store is NOT_MEASURED, not a refusal', async () => {
+test('an empty store is NOT_MEASURED, not a refusal', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-dossier-empty-'));
   const store = path.join(dir, 'store');
   fs.mkdirSync(store, { recursive: true });
@@ -72,7 +80,7 @@ test('an empty store is NOT_MEASURED, not a refusal', async () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('an accepted revision is MEASURED and carries the dossier identity', async () => {
+test('an accepted revision is MEASURED and carries the dossier identity', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-dossier-ok-'));
   const store = buildStore(dir, '0.1.0');
   const d = await readDossier({ binary: BINARY, store });
@@ -84,7 +92,7 @@ test('an accepted revision is MEASURED and carries the dossier identity', async 
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('a tampered dossier is REFUSED, and nothing is served past the refusal', async () => {
+test('a tampered dossier is REFUSED, and nothing is served past the refusal', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-dossier-tamper-'));
   const store = buildStore(dir, '0.1.0');
 
@@ -110,7 +118,7 @@ test('a tampered dossier is REFUSED, and nothing is served past the refusal', as
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('the answer changes when the dossier changes', async () => {
+test('the answer changes when the dossier changes', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-dossier-change-'));
   const storeA = buildStore(path.join(dir, 'a'), '0.1.0');
   const storeB = buildStore(path.join(dir, 'b'), '0.2.0');

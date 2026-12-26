@@ -4,6 +4,7 @@
 // in-use indicator (banner + cursor) with nothing running. endComputerUse
 // was only wired into the resident turn path, never the mission path.
 process.env.CIPHER_COMPUTER_OVERLAY = 'off';
+import { srcUrl } from './_root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,8 +15,8 @@ import { pathToFileURL } from 'node:url';
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-session-release-'));
 process.env.CIPHER_HOME = home;
-const { createHarnessService } = await import(pathToFileURL('E:/pc-manager/src/harness/service.mjs').href);
-const { createUseSession } = await import(pathToFileURL('E:/pc-manager/src/capabilities/computer-session.mjs').href);
+const { createHarnessService } = await import(srcUrl('src/harness/service.mjs').href);
+const { createUseSession } = await import(srcUrl('src/capabilities/computer-session.mjs').href);
 
 function fakeBus() {
   const calls = [];

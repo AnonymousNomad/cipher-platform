@@ -1,3 +1,4 @@
+import { srcUrl } from './_root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-model-selection-'));
 process.env.CIPHER_HOME = home;
-const profileUrl = pathToFileURL('E:/pc-manager/src/models/profile.mjs').href;
+const profileUrl = srcUrl('src/models/profile.mjs').href;
 const { refreshModelProfile, selectModelRoute, verificationOutcome } = await import(profileUrl);
 const profileFile = path.join(home, 'state', 'model-profile.json');
 

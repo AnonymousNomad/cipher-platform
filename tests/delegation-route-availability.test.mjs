@@ -1,9 +1,10 @@
+import { srcUrl } from './_root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 
-const external = await import(pathToFileURL('E:/pc-manager/src/delegation/opencode-adapter.mjs').href);
-const adapter = await import(pathToFileURL('E:/pc-manager/src/delegation/specialist-adapter.mjs').href);
+const external = await import(srcUrl('src/delegation/opencode-adapter.mjs').href);
+const adapter = await import(srcUrl('src/delegation/specialist-adapter.mjs').href);
 
 test('an unmapped route is UNPUBLISHED even when the registry is unreadable', () => {
   const result = external.routeAvailability('opencode/definitely-not-a-real-route', { routes: null });

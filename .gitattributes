@@ -1,0 +1,5 @@
+# Vendored third-party files are hash-pinned byte-for-byte in their VENDOR.md.
+# Their bytes must survive every checkout exactly as committed, regardless of
+# core.autocrlf (CI class D, run 51991103792: an autocrlf checkout converted
+# LF to CRLF and broke the recorded sha256 of xterm.mjs).
+src/ui/desktop/vendor/xterm/** -text

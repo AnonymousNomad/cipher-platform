@@ -9,9 +9,17 @@ import path from 'node:path';
 import { buildQualifiedStore } from './fixtures/qualification.mjs';
 
 const BINARY = process.env.CIPHER_DOSSIER_BIN || 'E:/covert-engine/target/debug/covert-dossier.exe';
-if (!fs.existsSync(BINARY)) {
-  throw new Error('DOSSIER_BINARY_MISSING: build crates/covert-dossier or set CIPHER_DOSSIER_BIN.');
-}
+
+  // NAMED PREREQUISITE GUARD - operator decision 2026-12-26 (DIRECTIVE 001 closure).
+// This suite used to THROW when the covert-dossier binary was absent: fail-closed
+// by design. The operator replaced that stance for CI with a named skip - the
+// tests are NOT weakened: with the binary present everything runs exactly as
+// before; without it, every test below skips and prints this reason. The
+// build-in-CI decision (publish / vendor / prebuilt artifact) is parked.
+const DOSSIER_BINARY_PRESENT = fs.existsSync(BINARY);
+const DOSSIER_BINARY_GUARD = DOSSIER_BINARY_PRESENT
+  ? false
+  : 'DOSSIER_BINARY_PRESENT: the covert-dossier binary is missing (' + BINARY + '); build crates/covert-dossier or set CIPHER_DOSSIER_BIN. The dossier read-path suite is NOT_TESTED without it';
 
 const { projectCloudStateWithDossier } = await import('../src/cloud/projection.mjs');
 
@@ -23,7 +31,7 @@ function tmp() {
 }
 process.on('exit', () => { for (const d of dirs) { try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* best effort */ } } });
 
-test('with no dossier configured the surface is unchanged and says so', async () => {
+test('with no dossier configured the surface is unchanged and says so', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const state = await projectCloudStateWithDossier({ receipts: [] });
   assert.equal(state.role_source, 'static-hypothesis');
   assert.equal(state.dossier.status, 'NOT_MEASURED');
@@ -33,7 +41,7 @@ test('with no dossier configured the surface is unchanged and says so', async ()
   }
 });
 
-test('a refused dossier empties the role surface instead of being served around', async () => {
+test('a refused dossier empties the role surface instead of being served around', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const dir = tmp();
   const q = buildQualifiedStore({ binary: BINARY, dir, role: 'resident', taskClass: 'resident' });
   const revisions = path.join(q.store, 'revisions');
@@ -49,7 +57,7 @@ test('a refused dossier empties the role surface instead of being served around'
   assert.deepEqual(state.roles, [], 'a refusal must not leave hypotheses standing on the face');
 });
 
-test('a measured role replaces its hypothesis and preserves unmeasured fallbacks', async () => {
+test('a measured role replaces its hypothesis and preserves unmeasured fallbacks', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const dir = tmp();
   const q = buildQualifiedStore({ binary: BINARY, dir, role: 'resident', taskClass: 'resident' });
 
@@ -70,7 +78,7 @@ test('a measured role replaces its hypothesis and preserves unmeasured fallbacks
   assert.equal(state.dossier.revision.artifact_profile_id, q.artifactProfileId);
 });
 
-test('the surface does not infer serving identity from the accepted revision', async () => {
+test('the surface does not infer serving identity from the accepted revision', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const q = buildQualifiedStore({ binary: BINARY, dir: tmp(), role: 'resident', taskClass: 'resident' });
   const state = await projectCloudStateWithDossier({
     receipts: [], dossierBinary: BINARY, dossierStore: q.store, taskClass: 'resident',

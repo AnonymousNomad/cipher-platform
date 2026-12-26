@@ -1,3 +1,4 @@
+import { srcUrl } from './_root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,10 +8,10 @@ import { pathToFileURL } from 'node:url';
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-swap-identity-'));
 process.env.CIPHER_HOME = home;
-const { admitTier, rosterView, CONSIDERED } = await import(pathToFileURL('E:/pc-manager/src/models/roster.mjs').href);
-const { swapToTier, applyPersistedSelection } = await import(pathToFileURL('E:/pc-manager/src/models/swap.mjs').href);
-const { registryEntry } = await import(pathToFileURL('E:/pc-manager/src/models/registry.mjs').href);
-const { clearArtifactIdentityCache } = await import(pathToFileURL('E:/pc-manager/src/models/artifact-identity.mjs').href);
+const { admitTier, rosterView, CONSIDERED } = await import(srcUrl('src/models/roster.mjs').href);
+const { swapToTier, applyPersistedSelection } = await import(srcUrl('src/models/swap.mjs').href);
+const { registryEntry } = await import(srcUrl('src/models/registry.mjs').href);
+const { clearArtifactIdentityCache } = await import(srcUrl('src/models/artifact-identity.mjs').href);
 
 test('North is not a selectable R7 tier and is never read by admission', async () => {
   let hashed = false;

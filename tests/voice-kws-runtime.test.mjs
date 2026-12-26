@@ -23,6 +23,7 @@ const loop = await import('../src/voice/loop.mjs');
 
 const paths = kws.kwsPaths();
 const RUNTIME_PRESENT = fs.existsSync(paths.bin);
+const RUNTIME_ABSENT_REASON = 'sherpa-onnx kws runtime not present at ' + paths.bin + '; the live wake-word runs are NOT_TESTED without it (the probe tests above still run and name what is missing)';
 
 test('the probe reports the runtime honestly, and names what is missing', async () => {
   const probe = await kws.probeKws({ force: true });
@@ -61,7 +62,7 @@ test('the health view opens no microphone and is local only', async () => {
 });
 
 test('the engine does NOT fire on silence', async () => {
-  if (!RUNTIME_PRESENT) return;
+  if (!RUNTIME_PRESENT) { t.skip(RUNTIME_ABSENT_REASON); return; }
   const silent = path.join(home, 'silent.wav');
   const sampleRate = 16000;
   const samples = sampleRate * 0.25;
@@ -87,7 +88,7 @@ test('the engine does NOT fire on silence', async () => {
 });
 
 test('the engine DETECTS the wake word in real audio, when the runtime is present', async () => {
-  if (!RUNTIME_PRESENT) return;
+  if (!RUNTIME_PRESENT) { t.skip(RUNTIME_ABSENT_REASON); return; }
   // The model own positive-control audio, with the keyword list it ships with.
   const modelWav = path.join(paths.modelDir, 'test_wavs', 'en_0.wav');
   const modelKeywords = path.join(paths.modelDir, 'test_wavs', 'keywords.txt');
@@ -106,7 +107,7 @@ test('the engine DETECTS the wake word in real audio, when the runtime is presen
   }
 });
 
-test('a missing audio file is refused by name', async () => {
+test('a missing audio file is refused by name', { skip: RUNTIME_PRESENT ? false : RUNTIME_ABSENT_REASON }, async () => {
   const result = await kws.detectKeyword(path.join(home, 'nothing-here.wav'));
   assert.equal(result.ok, false);
   assert.equal(result.error, 'AUDIO_FILE_NOT_FOUND');

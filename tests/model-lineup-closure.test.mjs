@@ -6,6 +6,7 @@
 // Qwen_Qwen3.5-4B-Q4_K_M.gguf), and the big downloaded models (Gemma-4-26B-A4B,
 // Qwen4-35B-A3B, LFM2.5-2.6B-Uncensored Q8) were not on the registry at all.
 
+import { srcUrl } from './_root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -15,8 +16,8 @@ import { pathToFileURL } from 'node:url';
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-lineup-closure-'));
 process.env.CIPHER_HOME = home;
-const { CONSIDERED, rosterView } = await import(pathToFileURL('E:/pc-manager/src/models/roster.mjs').href);
-const { registryEntry, registryView } = await import(pathToFileURL('E:/pc-manager/src/models/registry.mjs').href);
+const { CONSIDERED, rosterView } = await import(srcUrl('src/models/roster.mjs').href);
+const { registryEntry, registryView } = await import(srcUrl('src/models/registry.mjs').href);
 
 test('every roster tier is either on disk at its pinned size or honestly NOT READY — and the roster is the measured models', () => {
   // ROSTER CUT 2026-12-21 (D191, owner): the three MODEL_FILE_MISSING tiers

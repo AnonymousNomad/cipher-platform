@@ -1,3 +1,4 @@
+import { srcUrl } from './_root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
@@ -5,8 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 process.env.CIPHER_DSH_HOME = path.join(os.tmpdir(), 'definitely-missing-dsh-home');
-const adapter = await import(pathToFileURL('E:/pc-manager/src/delegation/specialist-adapter.mjs').href);
-const dsh = await import(pathToFileURL('E:/pc-manager/src/delegation/dsh-adapter.mjs').href);
+const adapter = await import(srcUrl('src/delegation/specialist-adapter.mjs').href);
+const dsh = await import(srcUrl('src/delegation/dsh-adapter.mjs').href);
 
 test('dsh: the resumed harness launches from its recorded cwd while add-dir stays scratch', () => {
   const workspace = path.join(os.tmpdir(), 'dsh-mission');

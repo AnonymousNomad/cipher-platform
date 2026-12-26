@@ -4,15 +4,16 @@
 // product is then fixed to green. Real helpers, real windows - the same
 // convention as tests/computer-use.test.mjs; the overlay host never spawns
 // (CIPHER_COMPUTER_OVERLAY=off) and the test window closes itself.
+import { srcUrl } from './_root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 process.env.CIPHER_COMPUTER_OVERLAY = 'off';
-const computer = await import(pathToFileURL('E:/pc-manager/src/capabilities/computer.mjs').href);
-const { listCapabilities } = await import(pathToFileURL('E:/pc-manager/src/workstation/index.mjs').href);
-const { computerToolFor } = await import(pathToFileURL('E:/pc-manager/src/harness/computer-tools.mjs').href);
+const computer = await import(srcUrl('src/capabilities/computer.mjs').href);
+const { listCapabilities } = await import(srcUrl('src/workstation/index.mjs').href);
+const { computerToolFor } = await import(srcUrl('src/harness/computer-tools.mjs').href);
 
 test.after(() => { try { computer.endComputerUse(); } catch { /* best effort */ } });
 

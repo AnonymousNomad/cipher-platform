@@ -9,6 +9,7 @@
 //   4. the latest five tool rounds are protected;
 //   5. a small conversation is byte-for-byte unchanged;
 //   6. the archive file holds the full original bytes (loss-aware, not lossy).
+import { srcUrl } from './_root.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -17,7 +18,7 @@ import path from 'node:path';
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-cloud-budget-'));
 process.env.CIPHER_HOME = home;
-const mod = await import(pathToFileURL('E:/pc-manager/src/harness/cloud-delegation-reviewer.mjs').href);
+const mod = await import(srcUrl('src/harness/cloud-delegation-reviewer.mjs').href);
 const { budgetCloudConversation, buildCloudQuestionPrompt, buildCloudReviewPrompt, CLOUD_PROMPT_TOOL_OUTPUT_LIMIT_BYTES } = mod;
 function pathToFileURL(p) { return new URL('file:///' + p.replace(/\\/g, '/')); }
 

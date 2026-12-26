@@ -13,9 +13,17 @@ import path from 'node:path';
 import { buildPlainStore, buildQualifiedStore } from './fixtures/qualification.mjs';
 
 const BINARY = process.env.CIPHER_DOSSIER_BIN || 'E:/covert-engine/target/debug/covert-dossier.exe';
-if (!fs.existsSync(BINARY)) {
-  throw new Error('DOSSIER_BINARY_MISSING: build crates/covert-dossier or set CIPHER_DOSSIER_BIN. This suite fails rather than skipping.');
-}
+
+  // NAMED PREREQUISITE GUARD - operator decision 2026-12-26 (DIRECTIVE 001 closure).
+// This suite used to THROW when the covert-dossier binary was absent: fail-closed
+// by design. The operator replaced that stance for CI with a named skip - the
+// tests are NOT weakened: with the binary present everything runs exactly as
+// before; without it, every test below skips and prints this reason. The
+// build-in-CI decision (publish / vendor / prebuilt artifact) is parked.
+const DOSSIER_BINARY_PRESENT = fs.existsSync(BINARY);
+const DOSSIER_BINARY_GUARD = DOSSIER_BINARY_PRESENT
+  ? false
+  : 'DOSSIER_BINARY_PRESENT: the covert-dossier binary is missing (' + BINARY + '); build crates/covert-dossier or set CIPHER_DOSSIER_BIN. The dossier read-path suite is NOT_TESTED without it';
 
 const { readDossier, roleAssignments, DOSSIER_STATUS } = await import('../src/harness/dossier.mjs');
 
@@ -29,7 +37,7 @@ process.on('exit', () => { for (const d of dirs) { try { fs.rmSync(d, { recursiv
 
 const ROLE = 'resident';
 
-test('a role stops being a hypothesis when a qualification is ingested', async () => {
+test('a role stops being a hypothesis when a qualification is ingested', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const plain = buildPlainStore({ binary: BINARY, dir: tmp() });
   const qualified = buildQualifiedStore({ binary: BINARY, dir: tmp(), role: ROLE, taskClass: ROLE });
 
@@ -56,7 +64,7 @@ test('a role stops being a hypothesis when a qualification is ingested', async (
   assert.ok(rolesAfter.includes(ROLE), 'the ingested role appears in the measured answer');
 });
 
-test('an accepted role replaces only its exact hypothesis and preserves unmeasured fallbacks', async () => {
+test('an accepted role replaces only its exact hypothesis and preserves unmeasured fallbacks', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const qualified = buildQualifiedStore({ binary: BINARY, dir: tmp(), role: ROLE, taskClass: ROLE });
 
   const served = await roleAssignments({
@@ -82,7 +90,7 @@ test('an accepted role replaces only its exact hypothesis and preserves unmeasur
   }
 });
 
-test('a stale environment is never returned as a measured role', async () => {
+test('a stale environment is never returned as a measured role', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const qualified = buildQualifiedStore({ binary: BINARY, dir: tmp(), role: ROLE, taskClass: ROLE });
   const served = await roleAssignments({
     binary: BINARY, store: qualified.store,
@@ -95,7 +103,7 @@ test('a stale environment is never returned as a measured role', async () => {
   assert.ok(!served.roles.some((row) => row.role === ROLE && row.state === 'ACCEPTED'));
 });
 
-test('a measured role requires explicit artifact and environment identity', async () => {
+test('a measured role requires explicit artifact and environment identity', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const qualified = buildQualifiedStore({ binary: BINARY, dir: tmp(), role: ROLE, taskClass: ROLE });
   const served = await roleAssignments({
     binary: BINARY, store: qualified.store, taskClass: ROLE,
@@ -105,7 +113,7 @@ test('a measured role requires explicit artifact and environment identity', asyn
   assert.ok(!served.roles.some((row) => row.role === ROLE && row.state === 'ACCEPTED'));
 });
 
-test('non-accepted staging never changes the current serving revision', async () => {
+test('non-accepted staging never changes the current serving revision', { skip: DOSSIER_BINARY_GUARD }, async () => {
   const pending = buildQualifiedStore({ binary: BINARY, dir: tmp(), role: ROLE, taskClass: ROLE, accept: false });
   assert.equal(pending.ingest.accepted, false);
   assert.ok(pending.ingest.staged_revision_id);
