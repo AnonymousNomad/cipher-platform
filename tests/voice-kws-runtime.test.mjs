@@ -61,8 +61,7 @@ test('the health view opens no microphone and is local only', async () => {
   assert.equal(typeof health.available, 'boolean');
 });
 
-test('the engine does NOT fire on silence', async () => {
-  if (!RUNTIME_PRESENT) { t.skip(RUNTIME_ABSENT_REASON); return; }
+test('the engine does NOT fire on silence', { skip: RUNTIME_PRESENT ? false : RUNTIME_ABSENT_REASON }, async () => {
   const silent = path.join(home, 'silent.wav');
   const sampleRate = 16000;
   const samples = sampleRate * 0.25;
@@ -87,8 +86,7 @@ test('the engine does NOT fire on silence', async () => {
   assert.equal(result.detections.length, 0, 'silence must not fire a keyword');
 });
 
-test('the engine DETECTS the wake word in real audio, when the runtime is present', async () => {
-  if (!RUNTIME_PRESENT) { t.skip(RUNTIME_ABSENT_REASON); return; }
+test('the engine DETECTS the wake word in real audio, when the runtime is present', { skip: RUNTIME_PRESENT ? false : RUNTIME_ABSENT_REASON }, async () => {
   // The model own positive-control audio, with the keyword list it ships with.
   const modelWav = path.join(paths.modelDir, 'test_wavs', 'en_0.wav');
   const modelKeywords = path.join(paths.modelDir, 'test_wavs', 'keywords.txt');
