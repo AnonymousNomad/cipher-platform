@@ -1,0 +1,64 @@
+warning: function `covert_be_execute` is never used
+   --> crates\covert-abi-ggml\src\lib.rs:169:8
+    |
+169 |     fn covert_be_execute(
+    |        ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `covert-abi-ggml` (lib) generated 1 warning
+warning: unused import: `Qwen2Model`
+  --> crates\covert-engine\src\engine.rs:18:84
+   |
+18 | use crate::model::{kv_k_id, kv_v_id, load_lfm2, load_qwen2, state_id, LoadedModel, Qwen2Model};
+   |                                                                                    ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `covert-engine` (lib) generated 1 warning (run `cargo fix --lib -p covert-engine` to apply 1 suggestion)
+warning: variable does not need to be mutable
+  --> crates\covert-daemon\src\main.rs:20:13
+   |
+20 |         let mut next = |i: &mut usize| -> Result<String, String> {
+   |             ----^^^^
+   |             |
+   |             help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: linker stdout: LINK : warning LNK4098: defaultlib 'LIBCMT' conflicts with use of other libs; use /NODEFAULTLIB:library
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `covert-daemon` (bin "covert-engine") generated 2 warnings (run `cargo fix --bin "covert-engine" -p covert-daemon` to apply 1 suggestion)
+warning: `covert-daemon` (test "s1_daemon") generated 1 warning (1 duplicate)
+warning: `covert-daemon` (bin "covert-engine" test) generated 2 warnings (2 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.54s
+     Running unittests src\lib.rs (E:\covert-engine-gpu-placement\target\debug\deps\covert_daemon-e0974e0256c916a3.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (E:\covert-engine-gpu-placement\target\debug\deps\covert_engine-2469cb236b558782.exe)
+
+running 1 test
+test tests::daemon_cli_accepts_device ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\s1_daemon.rs (E:\covert-engine-gpu-placement\target\debug\deps\s1_daemon-e2e8daf0009b4806.exe)
+
+running 3 tests
+test s1_auth_and_readonly_api_shapes ... ok
+test s1_loopback_only_bind_refused ... ok
+test s1_sse_hello_and_heartbeat ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.02s
+
+   Doc-tests covert_daemon
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

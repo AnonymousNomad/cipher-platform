@@ -1,0 +1,3 @@
+$ErrorActionPreference='Continue'
+$urls = @('https://github.com/AnonymousNomad/cipher-platform/tree/feature/plum-circuit-r5-hands','https://raw.githubusercontent.com/AnonymousNomad/cipher-platform/feature/plum-circuit-r5-hands/docs/contest/M4_ENGINEERING_RECORD.md','https://raw.githubusercontent.com/AnonymousNomad/cipher-platform/feature/plum-circuit-r5-hands/README.md','https://github.com/AnonymousNomad/cipher-platform/blob/feature/plum-circuit-r5-hands/docs/contest/M4_ENGINEERING_RECORD.md')
+foreach ($u in $urls) { try { $x = Invoke-WebRequest -UseBasicParsing -Uri $u -TimeoutSec 25; $u + ' -> ' + $x.StatusCode } catch { $u + ' -> ERR ' + $_.Exception.Message } }

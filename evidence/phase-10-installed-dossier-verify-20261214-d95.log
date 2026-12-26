@@ -1,0 +1,11 @@
+verify-promotion: OK
+ACTIVE_EPOCH: VERIFIED | fully resolvable since genesis (no re-anchor boundary) | active refs: 5 (source 5, archive 0)
+LEGACY_EPOCH: NONE
+history_rewritten: false
+evidence_fabricated: false
+current_acceptance_fully_resolvable: true
+{
+  "detail": "verify-promotion: OK\nACTIVE_EPOCH: VERIFIED | fully resolvable since genesis (no re-anchor boundary) | active refs: 5 (source 5, archive 0)\nLEGACY_EPOCH: NONE\nhistory_rewritten: false\nevidence_fabricated: false\ncurrent_acceptance_fully_resolvable: true",
+  "mode": "verify-promotion",
+  "result": "OK"
+}

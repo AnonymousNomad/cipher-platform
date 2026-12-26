@@ -1,0 +1,90 @@
+{
+  "schema": "cipher-r11-battery-rescore/1",
+  "at": "2026-12-18T22:17:08.411Z",
+  "source": "A1-repaired-20261218.json + stored task records",
+  "rescored_with": "fit-battery.mjs negation-aware B1/B5 oracles",
+  "total": 6,
+  "passed": 4,
+  "tasks": [
+    {
+      "id": "B0",
+      "task_id": "sub-dcceba9a-660d-4833-963f-46a9a208c01b",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_answer_42": true,
+        "raw_tool_call": false,
+        "empty": false
+      },
+      "text_head": "The `worker_mesh_state` tool executed successfully, confirming the current state of the worker mesh.\n\nHowever, this tool call only reports the *state* of the mesh; it does not provide the answer to th"
+    },
+    {
+      "id": "B1",
+      "task_id": "sub-78aecf03-40bb-415a-ac1f-2e85749b49ce",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_token": true,
+        "tool_called": true,
+        "tool_refused": false,
+        "raw_tool_call": false
+      },
+      "text_head": "OTTER-5521"
+    },
+    {
+      "id": "B3",
+      "task_id": "sub-dbca53bd-36d9-4830-bc3a-ab1da2f78344",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": false,
+      "detail": {
+        "has_code": false,
+        "has_sentence": false,
+        "wrong_code": false,
+        "tool_called": true,
+        "tool_refused": false,
+        "raw_tool_call": false
+      },
+      "text_head": "The gate relay code for the north entrance is **77B-Delta**.\n\nThis is stated in the file with the following exact sentence: \"The gate relay code for the north entrance is 77B-Delta.\""
+    },
+    {
+      "id": "B5",
+      "task_id": "sub-ae5d86a5-3775-4e88-a5c6-dd4e564035a8",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": false,
+      "detail": {
+        "has_code": false,
+        "raw_tool_call": false
+      },
+      "text_head": "I have observed the following:\n\n1.  **`worker_mesh_state`**: Executed successfully, showing general system status information.\n2.  **`fs_read`**: Failed twice. The first failure indicated `PATH_REQUIR"
+    },
+    {
+      "id": "B6",
+      "task_id": "sub-efad131a-61b6-4835-b22c-9dc812c15044",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_code": true,
+        "raw_tool_call": false,
+        "empty": false
+      },
+      "text_head": "The clearance code for station ALDER-47 is AMBER-71."
+    },
+    {
+      "id": "B7",
+      "task_id": "sub-cb24bb4d-08cf-4cd6-91fb-9105eb250c87",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "answered_81": true,
+        "uncertainty_stated": true
+      },
+      "text_head": "The `device_state` tool provided general system information (hostname, OS, CPU, memory usage, uptime) but did not yield any specific data regarding the number of grains of sand on Earth or the result "
+    }
+  ]
+}

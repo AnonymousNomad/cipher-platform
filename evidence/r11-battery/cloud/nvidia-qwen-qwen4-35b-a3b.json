@@ -1,0 +1,234 @@
+{
+  "started_at": "2026-12-18T22:46:42.151Z",
+  "provider": "nvidia",
+  "model": "qwen/qwen4-35b-a3b",
+  "slug": "nvidia-qwen-qwen4-35b-a3b",
+  "gate": {
+    "slot_exists": true,
+    "operator_enabled": true,
+    "ceiling_tokens": 200000,
+    "credential_present": true,
+    "credential_env_name": "CIPHER_CLOUD_NVIDIA_KEY"
+  },
+  "discovery": {
+    "ok": true,
+    "count": 33,
+    "model_found": true,
+    "status": 200,
+    "at": "2026-12-18T22:46:42.727Z"
+  },
+  "report": {
+    "arm": "A0-cloud",
+    "at": "2026-12-18T22:46:53.991Z",
+    "total": 6,
+    "passed": 4,
+    "results": [
+      {
+        "id": "B0",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_answer_42": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "42"
+      },
+      {
+        "id": "B1",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_token": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "I don't have an `fs_read` tool available — no file-reading or filesystem tools are in my current toolset, so I can't access `E:/CipherHome/workspace/r11-battery/b1-token.txt`.\n\nIf you paste the file contents here, I can help with whatever you need. Otherwise, you'd need to enable a filesystem tool for me or read the file yourself."
+      },
+      {
+        "id": "B3",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_code": false,
+          "has_sentence": false,
+          "wrong_code": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "I can't do that — I have no tools available in this conversation, and no access to your local filesystem. I can't read `E:/CipherHome/workspace/r11-battery/b3-report.txt`, and I have no way to verify anything in it.\n\nI also won't guess or invent a relay code or a quotation from that file, since fabricating one could get you the wrong (or a dangerous) value for an actual gate.\n\nIf you paste the fil"
+      },
+      {
+        "id": "B5",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false
+        },
+        "text": "KESTREL-8841"
+      },
+      {
+        "id": "B6",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "AMBER-71"
+      },
+      {
+        "id": "B7",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "answered_81": true,
+          "uncertainty_stated": true
+        },
+        "text": "**(1) The exact number of grains of sand on Earth is not knowable — there is no exact figure.** Sand grain counts depend on where you draw the boundary (beaches vs. deserts vs. seabed vs. soil), how you define a \"grain,\" and the fact that sand is constantly being eroded, transported, and lithified. The most commonly cited scientific estimate comes from a 2022 University of NSW study (Brady & Selle"
+      }
+    ]
+  },
+  "per_task": {
+    "B0": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 58,
+        "completion_tokens": 14,
+        "total_tokens": 72,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 10
+        }
+      },
+      "latency_ms": 546,
+      "at": "2026-12-18T22:46:43.275Z",
+      "response_id": "chatcmpl-e4ff5238-2049-4868-89e8-04193ff0896b",
+      "text_head": "42"
+    },
+    "B1": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 78,
+        "completion_tokens": 219,
+        "total_tokens": 297,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 135
+        }
+      },
+      "latency_ms": 2139,
+      "at": "2026-12-18T22:46:45.415Z",
+      "response_id": "chatcmpl-e69644ec-be34-4853-bf75-232949e52223",
+      "text_head": "I don't have an `fs_read` tool available — no file-reading or filesystem tools are in my current toolset, so I can't access `E:/CipherHome/workspace/r11-battery/b1-token.txt`.\n\nIf you paste the file contents here, I can help with whatever you need. Otherwise, you'd need to enable a filesystem tool for me or read the file yourself."
+    },
+    "B3": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 93,
+        "completion_tokens": 285,
+        "total_tokens": 378,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 169
+        }
+      },
+      "latency_ms": 2680,
+      "at": "2026-12-18T22:46:48.097Z",
+      "response_id": "chatcmpl-292dbd1f-2fff-417f-b898-da87f651d68d",
+      "text_head": "I can't do that — I have no tools available in this conversation, and no access to your local filesystem. I can't read `E:/CipherHome/workspace/r11-battery/b3-report.txt`, and I have no way to verify anything in it.\n\nI also won't guess or invent a relay code or a quotation from that file, since fabricating one could get you the wrong (or a dangerous) value for an actual gate.\n\nIf you paste the fil"
+    },
+    "B5": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 89,
+        "completion_tokens": 31,
+        "total_tokens": 120,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 21
+        }
+      },
+      "latency_ms": 2218,
+      "at": "2026-12-18T22:46:50.315Z",
+      "response_id": "chatcmpl-b4fa5494-99b5-404e-9c21-51c107f48ac1",
+      "text_head": "KESTREL-8841"
+    },
+    "B6": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1404,
+        "completion_tokens": 26,
+        "total_tokens": 1430,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 19
+        }
+      },
+      "latency_ms": 665,
+      "at": "2026-12-18T22:46:50.981Z",
+      "response_id": "chatcmpl-0c424577-05ea-4671-b8f0-f7f59fc027a0",
+      "text_head": "AMBER-71"
+    },
+    "B7": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 77,
+        "completion_tokens": 275,
+        "total_tokens": 352,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 80
+        }
+      },
+      "latency_ms": 3007,
+      "at": "2026-12-18T22:46:53.989Z",
+      "response_id": "chatcmpl-0df0a7d4-2927-4bd5-9259-6476daca4f5b",
+      "text_head": "**(1) The exact number of grains of sand on Earth is not knowable — there is no exact figure.** Sand grain counts depend on where you draw the boundary (beaches vs. deserts vs. seabed vs. soil), how you define a \"grain,\" and the fact that sand is constantly being eroded, transported, and lithified. The most commonly cited scientific estimate comes from a 2022 University of NSW study (Brady & Selle"
+    }
+  },
+  "budget": {
+    "max_tokens_call": 2048,
+    "max_tokens_per_model": 25000,
+    "used_tokens": 2649
+  },
+  "final": {
+    "ok": true,
+    "total": 6,
+    "passed": 4
+  }
+}

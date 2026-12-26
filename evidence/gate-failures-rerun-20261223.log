@@ -1,0 +1,20 @@
+✔ with no dossier configured the surface is unchanged and says so (4.8309ms)
+✔ a refused dossier empties the role surface instead of being served around (1174.6621ms)
+✔ a measured role replaces its hypothesis and preserves unmeasured fallbacks (1204.628ms)
+✔ the surface does not infer serving identity from the accepted revision (961.0859ms)
+✔ the registry exposes the computer_* capabilities with read/write classes (1.6327ms)
+✔ display_list and window_list answer truthfully (1713.2288ms)
+✔ verify_state returns found=false for a title that is not there (1239.2938ms)
+✔ desktop_state captures the screen to a png (9.5408ms)
+✔ every computer-use call touches the overlay signal, including the read-only ones (2909.9499ms)
+✔ signalOverlay writes the overlay signal file (3.9685ms)
+✔ verify_state refuses a misnamed argument (pattern) with TITLE_REQUIRED and the expected vocabulary (828.4177ms)
+✔ verify_state refuses an empty title with the same named error (941.73ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8570.686

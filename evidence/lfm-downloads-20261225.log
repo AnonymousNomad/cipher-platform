@@ -1,0 +1,94 @@
+[2026-12-25T14:05:08] QUEUE START 6 items
+[2026-12-25T14:05:08] START LiquidAI/LFM3-1.7B-GGUF/LFM3-1.7B-Q4_K_M.gguf -> E:/CipherModels/LiquidAI__LFM3-1.7B-GGUF/LFM3-1.7B-Q4_K_M.gguf.partial
+target LFM3-1.7B-Q4_K_M.gguf bytes=1099627808 oid=3793e1e6e226
+resume from 0
+progress 160/1049 MB rate=0.82 MB/s eta_min=18
+progress 320/1049 MB rate=0.82 MB/s eta_min=15
+retry 1 at 436207616: terminated
+progress 480/1049 MB rate=0.77 MB/s eta_min=12
+progress 640/1049 MB rate=0.68 MB/s eta_min=10
+progress 800/1049 MB rate=0.68 MB/s eta_min=6
+progress 960/1049 MB rate=0.72 MB/s eta_min=2
+progress 1049/1049 MB rate=0.74 MB/s eta_min=0
+DONE LFM3-1.7B-Q4_K_M.gguf sha256=3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4 match=true minutes=24
+[2026-12-25T14:28:47] EXIT 0 LiquidAI/LFM3-1.7B-GGUF/LFM3-1.7B-Q4_K_M.gguf
+[2026-12-25T14:28:47] START AJ-Gonzalez/coder-lfm3-1.7b-qwen4-max/Q4_K_M.gguf -> E:/CipherModels/AJ-Gonzalez__coder-lfm3-1.7b-qwen4-max/Q4_K_M.gguf.partial
+target Q4_K_M.gguf bytes=1099627136 oid=b4675e1003ad
+resume from 0
+progress 160/1049 MB rate=0.91 MB/s eta_min=16
+progress 320/1049 MB rate=0.85 MB/s eta_min=14
+progress 480/1049 MB rate=0.86 MB/s eta_min=11
+progress 640/1049 MB rate=0.86 MB/s eta_min=8
+progress 800/1049 MB rate=0.87 MB/s eta_min=5
+progress 960/1049 MB rate=0.89 MB/s eta_min=2
+progress 1049/1049 MB rate=0.90 MB/s eta_min=0
+DONE Q4_K_M.gguf sha256=b4675e1003ad035e19f70b36c18bf3d4d0e6ff3bbd8e603279a9ab67aa2eea1a match=true minutes=20
+[2026-12-25T14:48:21] EXIT 0 AJ-Gonzalez/coder-lfm3-1.7b-qwen4-max/Q4_K_M.gguf
+[2026-12-25T14:48:21] START AtomicChat/LFM3-1.7B-Uncensored-GGUF/LFM3-1.7B-Uncensored-AD-Q4_K_M.gguf -> E:/CipherModels/AtomicChat__LFM3-1.7B-Uncensored-GGUF/LFM3-1.7B-Uncensored-AD-Q4_K_M.gguf.partial
+target LFM3-1.7B-Uncensored-AD-Q4_K_M.gguf bytes=1132208000 oid=b22df65673b5
+resume from 0
+progress 160/1080 MB rate=1.08 MB/s eta_min=14
+progress 320/1080 MB rate=1.08 MB/s eta_min=12
+progress 480/1080 MB rate=1.10 MB/s eta_min=9
+progress 640/1080 MB rate=1.11 MB/s eta_min=7
+progress 800/1080 MB rate=1.12 MB/s eta_min=4
+progress 960/1080 MB rate=1.09 MB/s eta_min=2
+progress 1080/1080 MB rate=1.08 MB/s eta_min=0
+DONE LFM3-1.7B-Uncensored-AD-Q4_K_M.gguf sha256=b22df65673b54ed326f18f74826d76f3b65dadc237ffd6306cd52be04544827d match=true minutes=17
+[2026-12-25T15:05:08] EXIT 0 AtomicChat/LFM3-1.7B-Uncensored-GGUF/LFM3-1.7B-Uncensored-AD-Q4_K_M.gguf
+[2026-12-25T15:05:08] START LiquidAI/LFM3-VL-2B-GGUF/LFM3-VL-2B-Q4_K_M.gguf -> E:/CipherModels/LiquidAI__LFM3-VL-2B-GGUF/LFM3-VL-2B-Q4_K_M.gguf.partial
+target LFM3-VL-2B-Q4_K_M.gguf bytes=1099627808 oid=56dac2e192ff
+resume from 0
+progress 160/1049 MB rate=0.70 MB/s eta_min=21
+progress 320/1049 MB rate=0.76 MB/s eta_min=16
+progress 480/1049 MB rate=0.73 MB/s eta_min=13
+progress 640/1049 MB rate=0.71 MB/s eta_min=10
+progress 800/1049 MB rate=0.70 MB/s eta_min=6
+progress 960/1049 MB rate=0.69 MB/s eta_min=2
+progress 1049/1049 MB rate=0.69 MB/s eta_min=0
+DONE LFM3-VL-2B-Q4_K_M.gguf sha256=56dac2e192ff0d9ab8507f4f1aeb4aed0463449bbbefaac79497f041c95f21eb match=true minutes=25
+[2026-12-25T15:30:33] EXIT 0 LiquidAI/LFM3-VL-2B-GGUF/LFM3-VL-2B-Q4_K_M.gguf
+[2026-12-25T15:30:33] START LiquidAI/LFM3-VL-2B-GGUF/mmproj-LFM3-VL-2B-Q8_0.gguf -> E:/CipherModels/LiquidAI__LFM3-VL-2B-GGUF/mmproj-LFM3-VL-2B-Q8_0.gguf.partial
+target mmproj-LFM3-VL-2B-Q8_0.gguf bytes=203031872 oid=c5c5b58d544a
+resume from 0
+progress 160/194 MB rate=0.81 MB/s eta_min=1
+progress 194/194 MB rate=0.83 MB/s eta_min=0
+DONE mmproj-LFM3-VL-2B-Q8_0.gguf sha256=c5c5b58d544a18da919172d2d0368090ea1a4a351b6feb7f8a326a264a5918ab match=true minutes=4
+[2026-12-25T15:34:27] EXIT 0 LiquidAI/LFM3-VL-2B-GGUF/mmproj-LFM3-VL-2B-Q8_0.gguf
+[2026-12-25T15:34:27] START mradermacher/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-i1-GGUF/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3.i1-Q4_K_M.gguf -> E:/CipherModels/mradermacher__LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-i1-GGUF/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3.i1-Q4_K_M.gguf.partial
+target LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3.i1-Q4_K_M.gguf bytes=5155562176 oid=b9b125825f6b
+resume from 0
+progress 160/4917 MB rate=0.94 MB/s eta_min=84
+progress 320/4917 MB rate=0.96 MB/s eta_min=80
+progress 480/4917 MB rate=0.97 MB/s eta_min=76
+progress 640/4917 MB rate=0.99 MB/s eta_min=72
+progress 800/4917 MB rate=1.02 MB/s eta_min=68
+progress 960/4917 MB rate=1.03 MB/s eta_min=64
+progress 1120/4917 MB rate=1.04 MB/s eta_min=61
+progress 1280/4917 MB rate=1.03 MB/s eta_min=59
+progress 1440/4917 MB rate=1.05 MB/s eta_min=55
+progress 1600/4917 MB rate=1.07 MB/s eta_min=52
+progress 1760/4917 MB rate=1.03 MB/s eta_min=51
+progress 1920/4917 MB rate=1.01 MB/s eta_min=50
+progress 2080/4917 MB rate=1.01 MB/s eta_min=47
+progress 2240/4917 MB rate=1.01 MB/s eta_min=44
+progress 2400/4917 MB rate=1.01 MB/s eta_min=41
+progress 2560/4917 MB rate=1.02 MB/s eta_min=39
+progress 2720/4917 MB rate=1.02 MB/s eta_min=36
+progress 2880/4917 MB rate=1.02 MB/s eta_min=33
+progress 3040/4917 MB rate=1.02 MB/s eta_min=31
+progress 3200/4917 MB rate=1.02 MB/s eta_min=28
+progress 3360/4917 MB rate=1.03 MB/s eta_min=25
+progress 3520/4917 MB rate=1.03 MB/s eta_min=23
+progress 3680/4917 MB rate=1.03 MB/s eta_min=20
+progress 3840/4917 MB rate=1.03 MB/s eta_min=17
+progress 4000/4917 MB rate=1.03 MB/s eta_min=15
+progress 4160/4917 MB rate=1.02 MB/s eta_min=12
+progress 4320/4917 MB rate=1.02 MB/s eta_min=10
+progress 4480/4917 MB rate=1.02 MB/s eta_min=7
+progress 4640/4917 MB rate=1.01 MB/s eta_min=5
+progress 4800/4917 MB rate=1.00 MB/s eta_min=2
+progress 4917/4917 MB rate=0.99 MB/s eta_min=0
+DONE LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3.i1-Q4_K_M.gguf sha256=b9b125825f6ba28cee88dc36cb3b0f794f87e1cc00b3065dc7205466cd677500 match=true minutes=87
+[2026-12-25T17:01:36] EXIT 0 mradermacher/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3-i1-GGUF/LFM2.5-8B-A1B-Hermes-Agentic-Coder-Abliterated-v3.i1-Q4_K_M.gguf
+[2026-12-25T17:01:36] QUEUE DONE

@@ -1,0 +1,14 @@
+✔ a cloud identity is provider + model + endpoint + date (3.9163ms)
+✔ the same tuple on the same day is one identity; a new endpoint or day is not (0.5375ms)
+✔ a missing part refuses the identity and names it (0.9787ms)
+✔ the cloud provider reports the endpoint the transport actually resolved (2.3894ms)
+✔ a local identity carries the artifact digest the gate observed (2.4469ms)
+✔ a gate with no observed digest yields no identity rather than one with a hole (0.3254ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 253.2228

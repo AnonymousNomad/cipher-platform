@@ -1,0 +1,119 @@
+{
+  "schema": "cipher-moe-placement-probe/1",
+  "at": "2026-12-25T15:53:14.960Z",
+  "engine_exe": "E:/covert-engine-r8-lfm2moe/covert-engine.exe",
+  "engine_dll": "E:/covert-engine-r8-lfm2moe/llama.dll",
+  "model": "E:\\CipherModels\\LiquidAI__LFM2.5-8B-A1B-GGUF\\LFM2.5-8B-A1B-Q4_K_M.gguf",
+  "placement": {
+    "n_gpu_layers": 99,
+    "ctx": 4096,
+    "threads": 8,
+    "device": "vulkan",
+    "cpu_tensor_patterns": []
+  },
+  "port": 8809,
+  "before": {
+    "free_ram_gb": 6.6,
+    "vram": {
+      "used_mib": 682,
+      "total_mib": 6144
+    }
+  },
+  "ready": true,
+  "ready_after_ms": 9194,
+  "engine_log_excerpt": [
+    "[covert-engine] admission free_ram=7061622784 model_bytes=5155564768 resident=0 gpu_bytes=5155564768 state_estimate=33554432 (uniform:attention-kv) arch=lfm2moe ctx=4096 decoder_layers=24",
+    "llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.",
+    "[covert-engine] warmup_ms=331 (compute graph built before READY)",
+    "[covert-engine] READY arch=lfm2moe quant=Q4_K - Medium ctx=4096 layers=24 ngl=99 load_ms=5039"
+  ],
+  "turns": [
+    {
+      "id": "FACT",
+      "max_tokens": 24,
+      "wall_ms": 743,
+      "timings": {
+        "decode_ms": 614.7782000000001,
+        "prompt_ms": 15.495099999999999,
+        "tokens_per_sec": 39.04,
+        "ttft_ms": 347.93580000000003
+      },
+      "usage": {
+        "completion_tokens": 24,
+        "prompt_tokens": 23,
+        "total_tokens": 47
+      },
+      "finish_reason": "length",
+      "sample": "",
+      "error": null,
+      "after": {
+        "free_ram_gb": 5.89,
+        "vram": {
+          "used_mib": 5578,
+          "total_mib": 6144
+        }
+      }
+    },
+    {
+      "id": "CODE",
+      "max_tokens": 220,
+      "wall_ms": 3270,
+      "timings": {
+        "decode_ms": 3161.9019000000003,
+        "prompt_ms": 29.366699999999998,
+        "tokens_per_sec": 69.58,
+        "ttft_ms": 449.7124
+      },
+      "usage": {
+        "completion_tokens": 220,
+        "prompt_tokens": 49,
+        "total_tokens": 269
+      },
+      "finish_reason": "length",
+      "sample": "",
+      "error": null,
+      "after": {
+        "free_ram_gb": 5.82,
+        "vram": {
+          "used_mib": 5636,
+          "total_mib": 6144
+        }
+      }
+    }
+  ],
+  "failure": null,
+  "port_closed_after": true,
+  "argv": [
+    "serve",
+    "--bind",
+    "127.0.0.1",
+    "--port",
+    "8809",
+    "--model",
+    "E:\\CipherModels\\LiquidAI__LFM2.5-8B-A1B-GGUF\\LFM2.5-8B-A1B-Q4_K_M.gguf",
+    "--ctx",
+    "4096",
+    "--threads",
+    "8",
+    "--batch",
+    "256",
+    "--ubatch",
+    "128",
+    "--device",
+    "vulkan",
+    "--n-gpu-layers",
+    "99",
+    "--no-swa-full",
+    "--token-file",
+    "E:\\cipher-platform\\scratch\\moe-placement-lfm25-8b-a1b-allgpu\\engine-token.txt",
+    "--llama-dll",
+    "E:/covert-engine-r8-lfm2moe/llama.dll"
+  ],
+  "at_ready": {
+    "free_ram_gb": 5.81,
+    "vram": {
+      "used_mib": 5578,
+      "total_mib": 6144
+    }
+  }
+}

@@ -1,0 +1,14 @@
+== Gemma-4-26B-A4B ultra-uncensored Q3_K_M on b11960-vulkan 00:29:09
+load_backend: loaded RPC backend from E:\llama-bench\b11960-vulkan\ggml-rpc.dll
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = NVIDIA GeForce GTX 1060 (NVIDIA) | uma: 0 | fp16: 0 | bf16: 0 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: none
+load_backend: loaded Vulkan backend from E:\llama-bench\b11960-vulkan\ggml-vulkan.dll
+load_backend: loaded CPU backend from E:\llama-bench\b11960-vulkan\ggml-cpu-haswell.dll
+| model                          |       size |     params | backend    | ngl | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --------------: | -------------------: |
+| gemma4 26B.A4B Q3_K - Medium   |  12.36 GiB |    25.23 B | Vulkan     |   0 |       4 |             pp8 |          0.19 ± 0.09 |
+| gemma4 26B.A4B Q3_K - Medium   |  12.36 GiB |    25.23 B | Vulkan     |   0 |       4 |             tg2 |          0.63 ± 0.32 |
+
+build: 8642541b2 (11960)
+gemma26b b11960 exit=0 00:43:38
+DONE

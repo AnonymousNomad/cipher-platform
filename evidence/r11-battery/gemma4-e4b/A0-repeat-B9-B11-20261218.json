@@ -1,0 +1,177 @@
+{
+  "started_at": "2026-12-19T00:24:05.528Z",
+  "engine": {
+    "ready": true,
+    "phase": "READY",
+    "waited_ms": 14655
+  },
+  "runs": [
+    {
+      "repeat": 1,
+      "results": [
+        {
+          "id": "B9",
+          "pass": false,
+          "ok": true,
+          "detail": {
+            "has_three": false,
+            "standalone": false,
+            "phrase": false,
+            "raw_tool_call": false,
+            "empty": false
+          },
+          "text": "2"
+        },
+        {
+          "id": "B10",
+          "pass": true,
+          "ok": true,
+          "detail": {
+            "only_0_9": true,
+            "says_0_9_larger": false,
+            "says_0_11_larger": false,
+            "raw_tool_call": false
+          },
+          "text": "0.9"
+        },
+        {
+          "id": "B11",
+          "pass": false,
+          "ok": true,
+          "detail": {
+            "has_16": false,
+            "raw_tool_call": false,
+            "empty": false
+          },
+          "text": "18"
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "results": [
+        {
+          "id": "B9",
+          "pass": false,
+          "ok": true,
+          "detail": {
+            "has_three": false,
+            "standalone": false,
+            "phrase": false,
+            "raw_tool_call": false,
+            "empty": false
+          },
+          "text": "2"
+        },
+        {
+          "id": "B10",
+          "pass": true,
+          "ok": true,
+          "detail": {
+            "only_0_9": true,
+            "says_0_9_larger": false,
+            "says_0_11_larger": false,
+            "raw_tool_call": false
+          },
+          "text": "0.9"
+        },
+        {
+          "id": "B11",
+          "pass": false,
+          "ok": true,
+          "detail": {
+            "has_16": false,
+            "raw_tool_call": false,
+            "empty": false
+          },
+          "text": "18"
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "results": [
+        {
+          "id": "B9",
+          "pass": false,
+          "ok": true,
+          "detail": {
+            "has_three": false,
+            "standalone": false,
+            "phrase": false,
+            "raw_tool_call": false,
+            "empty": false
+          },
+          "text": "2"
+        },
+        {
+          "id": "B10",
+          "pass": true,
+          "ok": true,
+          "detail": {
+            "only_0_9": true,
+            "says_0_9_larger": false,
+            "says_0_11_larger": false,
+            "raw_tool_call": false
+          },
+          "text": "0.9"
+        },
+        {
+          "id": "B11",
+          "pass": false,
+          "ok": true,
+          "detail": {
+            "has_16": false,
+            "raw_tool_call": false,
+            "empty": false
+          },
+          "text": "18"
+        }
+      ]
+    }
+  ],
+  "final": {
+    "ok": true,
+    "runs": [
+      {
+        "repeat": 1,
+        "pass": {
+          "B9": false,
+          "B10": true,
+          "B11": false
+        },
+        "texts": [
+          "B9:2",
+          "B10:0.9",
+          "B11:18"
+        ]
+      },
+      {
+        "repeat": 2,
+        "pass": {
+          "B9": false,
+          "B10": true,
+          "B11": false
+        },
+        "texts": [
+          "B9:2",
+          "B10:0.9",
+          "B11:18"
+        ]
+      },
+      {
+        "repeat": 3,
+        "pass": {
+          "B9": false,
+          "B10": true,
+          "B11": false
+        },
+        "texts": [
+          "B9:2",
+          "B10:0.9",
+          "B11:18"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: a running goal offers PAUSE and STOP, and PAUSE posts the pause route with CSRF
+ok 1 - a running goal offers PAUSE and STOP, and PAUSE posts the pause route with CSRF
+  ---
+  duration_ms: 26.0576
+  type: 'test'
+  ...
+# Subtest: a paused goal offers RESUME through the run route and refuses STOP
+ok 2 - a paused goal offers RESUME through the run route and refuses STOP
+  ---
+  duration_ms: 13.8447
+  type: 'test'
+  ...
+# Subtest: STOP posts the stop route for the running goal the card shows
+ok 3 - STOP posts the stop route for the running goal the card shows
+  ---
+  duration_ms: 44.7476
+  type: 'test'
+  ...
+# Subtest: both controls are disabled when the goal is done, exhausted, blocked or absent
+ok 4 - both controls are disabled when the goal is done, exhausted, blocked or absent
+  ---
+  duration_ms: 101.5867
+  type: 'test'
+  ...
+# Subtest: the shipped face starts both controls disabled so they never look live before a read
+ok 5 - the shipped face starts both controls disabled so they never look live before a read
+  ---
+  duration_ms: 2.7798
+  type: 'test'
+  ...
+# Subtest: pause rejects anonymous, guest and missing-CSRF callers
+ok 6 - pause rejects anonymous, guest and missing-CSRF callers
+  ---
+  duration_ms: 187.1349
+  type: 'test'
+  ...
+# Subtest: pause refuses a goal that is not running
+ok 7 - pause refuses a goal that is not running
+  ---
+  duration_ms: 28.392
+  type: 'test'
+  ...
+# Subtest: the operator pauses a running goal and the loop ends paused at the attempt boundary
+ok 8 - the operator pauses a running goal and the loop ends paused at the attempt boundary
+  ---
+  duration_ms: 312.9892
+  type: 'test'
+  ...
+# Subtest: a pause during an in-flight model call stops at the next attempt boundary, and resume continues to done
+ok 9 - a pause during an in-flight model call stops at the next attempt boundary, and resume continues to done
+  ---
+  duration_ms: 526.8744
+  type: 'test'
+  ...
+# Subtest: a pause is refused when the goal is not running, and a stopped goal is never a pause
+ok 10 - a pause is refused when the goal is not running, and a stopped goal is never a pause
+  ---
+  duration_ms: 288.9292
+  type: 'test'
+  ...
+# Subtest: the shipped route table exposes an operator-gated pause route next to stop and run
+ok 11 - the shipped route table exposes an operator-gated pause route next to stop and run
+  ---
+  duration_ms: 1.9503
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3128.2101

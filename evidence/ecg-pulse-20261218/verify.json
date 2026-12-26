@@ -1,0 +1,64 @@
+{
+  "at": "2026-12-18T15:15:34.877Z",
+  "prompt": "List the numbers from 1 to 30 in one line, comma separated, nothing else.",
+  "before": {
+    "activity": "idle",
+    "stroke": "rgb(77, 87, 98)",
+    "flat": true,
+    "peak": 0,
+    "pointsHead": "0,34 300,34",
+    "tps": "NOT MEASURED",
+    "ttft": "NOT MEASURED"
+  },
+  "sawReply": true,
+  "transitions": 5,
+  "distinctReplyingWaveforms": 40,
+  "replyingStroke": "rgb(143, 108, 248)",
+  "timeline": [
+    {
+      "ms": 84,
+      "activity": "idle",
+      "flat": true,
+      "peak": 0,
+      "stroke": "rgb(77, 87, 98)"
+    },
+    {
+      "ms": 382,
+      "activity": "working",
+      "flat": true,
+      "peak": 0,
+      "stroke": "rgb(57, 197, 230)"
+    },
+    {
+      "ms": 15454,
+      "activity": "replying",
+      "flat": true,
+      "peak": 0,
+      "stroke": "rgb(143, 108, 248)"
+    },
+    {
+      "ms": 15536,
+      "activity": "replying",
+      "flat": false,
+      "peak": 24,
+      "stroke": "rgb(143, 108, 248)"
+    },
+    {
+      "ms": 18641,
+      "activity": "idle",
+      "flat": true,
+      "peak": 0,
+      "stroke": "rgb(77, 87, 98)"
+    }
+  ],
+  "after": {
+    "activity": "idle",
+    "stroke": "rgb(77, 87, 98)",
+    "flat": true,
+    "peak": 0,
+    "pointsHead": "0,34 300,34",
+    "tps": "NOT MEASURED",
+    "ttft": "NOT MEASURED"
+  },
+  "consoleErrors": []
+}

@@ -1,0 +1,59 @@
+{
+  "aborted": true,
+  "tui_stderr": null,
+  "at": "2026-12-23T20:12:25.3223243-06:00",
+  "steps": [
+    {
+      "height": 635,
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201208-01-baseline.png",
+      "host": "WindowsTerminal",
+      "width": 1129,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "step": "01-baseline",
+      "note": "the prompt and the READY tag, before any key"
+    },
+    {
+      "height": 635,
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201208-02-palette-open.png",
+      "host": "WindowsTerminal",
+      "width": 1129,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "step": "02-palette-open",
+      "note": "the palette opened by a slash"
+    },
+    {
+      "height": 635,
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201208-03-filtered.png",
+      "host": "WindowsTerminal",
+      "width": 1129,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "step": "03-filtered",
+      "note": "the filter narrowed to the mode commands"
+    },
+    {
+      "height": 635,
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201208-04-arrow.png",
+      "host": "WindowsTerminal",
+      "width": 1129,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "step": "04-arrow",
+      "note": "the selection moved down one row"
+    },
+    {
+      "note": "Tab filled the composer with the selected command",
+      "step": "05-tab-fill",
+      "error": "WINDOW_NOT_FOUND",
+      "last_keys_sent": "{TAB}"
+    },
+    {
+      "note": "the console window is gone; no keystroke was sent",
+      "step": "keys-withheld",
+      "error": "NO_WINDOW_KEYS_WITHHELD",
+      "keys": "{ESC}"
+    }
+  ],
+  "title": "CIPHER-TUI-PROOF",
+  "console_window_left_open": false,
+  "last_keys_sent": "{TAB}",
+  "launcher_pid": 796
+}

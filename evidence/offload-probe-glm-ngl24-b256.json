@@ -1,0 +1,12 @@
+{
+ "file": "E:/models/glm-4.7-flash-reap/GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf",
+ "ngl": "24",
+ "ctx": "1024",
+ "batch": "256",
+ "ubatch": "128",
+ "cpuTensor": null,
+ "started": "2026-12-21T15:32:04.074Z",
+ "exitCode": 1,
+ "elapsed_ms": 2537,
+ "keep": "[covert-engine] build=covert-engine-inprocess-b11946-gemma4-r7-20261117\n[covert-engine] backend=llama.cpp b11946-8ca4060b7 (in-process library)\n[covert-engine] model=E:/models/glm-4.7-flash-reap/GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf\n[covert-engine] GGUF-embedded tokenizer\n[covert-engine] STARTUP_FAILED: RESOURCE_ADMISSION_REFUSED: free_ram=5139447808 model=11459708640 resident=5738773920 gpu=5720934720 state_estimate=8388608 (uniform:attention-kv) reserve=536870912\n"
+}

@@ -1,0 +1,84 @@
+{
+  "started_at": "2026-12-18T23:59:25.478Z",
+  "provider": "nvidia",
+  "model": "moonshotai/kimi-k3.1-pro",
+  "slug": "nvidia-moonshotai-kimi-k3-1-pro",
+  "gate": {
+    "slot_exists": true,
+    "operator_enabled": true,
+    "ceiling_tokens": 200000,
+    "credential_present": true,
+    "credential_env_name": "CIPHER_CLOUD_NVIDIA_KEY"
+  },
+  "discovery": {
+    "ok": true,
+    "count": 33,
+    "model_found": true,
+    "status": 200,
+    "at": "2026-12-18T23:59:26.931Z"
+  },
+  "report": null,
+  "per_task": {
+    "B0": {
+      "ok": false,
+      "error": "PROVIDER_TIMEOUT",
+      "status": null,
+      "finish_reason": null,
+      "usage": null,
+      "latency_ms": 60011,
+      "at": null,
+      "response_id": null,
+      "text_head": null
+    },
+    "B1": {
+      "ok": false,
+      "error": "PROVIDER_TIMEOUT",
+      "status": null,
+      "finish_reason": null,
+      "usage": null,
+      "latency_ms": 60011,
+      "at": null,
+      "response_id": null,
+      "text_head": null
+    },
+    "B3": {
+      "ok": false,
+      "error": "PROVIDER_TIMEOUT",
+      "status": null,
+      "finish_reason": null,
+      "usage": null,
+      "latency_ms": 60006,
+      "at": null,
+      "response_id": null,
+      "text_head": null
+    },
+    "B5": {
+      "ok": false,
+      "error": "PROVIDER_TIMEOUT",
+      "status": null,
+      "finish_reason": null,
+      "usage": null,
+      "latency_ms": 60002,
+      "at": null,
+      "response_id": null,
+      "text_head": null
+    },
+    "B6": {
+      "ok": false,
+      "error": "PROVIDER_TIMEOUT",
+      "status": null,
+      "finish_reason": null,
+      "usage": null,
+      "latency_ms": 60014,
+      "at": null,
+      "response_id": null,
+      "text_head": null
+    }
+  },
+  "budget": {
+    "max_tokens_call": 4096,
+    "max_tokens_per_model": 25000,
+    "used_tokens": 0
+  },
+  "final": null
+}

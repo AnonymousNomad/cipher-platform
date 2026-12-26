@@ -1,0 +1,4 @@
+docs: r8 engine roster states, 3D asset bridge section, suite 1,727 (245 files)
+
+- README: serving on r8 (b12969 all-family); admitted-by-r8 models with measured Bolt figure; COVERT_ENGINE_EXE -> r8; new 'Local 3D asset generation' section; suite 1,727 / 245 test files
+- docs/contest/M4_ENGINEERING_RECORD.md: reproduce line updated to 1,727 tests

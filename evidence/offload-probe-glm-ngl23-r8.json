@@ -1,0 +1,17 @@
+{
+ "file": "E:/models/glm-4.7-flash-reap/GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf",
+ "ngl": "23",
+ "ctx": "1024",
+ "started": "2026-12-21T16:58:58.132Z",
+ "build": "covert-engine-inprocess-b11946-deepseek2-r8-candidate-20261221",
+ "lifecycle": "READY",
+ "arch": "deepseek2",
+ "load_ms": 151507,
+ "load_error": null,
+ "template_source": "model-api",
+ "ask_status": 200,
+ "ask_ms": 18199,
+ "ask_body": "{\"choices\":[{\"finish_reason\":\"stop\",\"index\":0,\"message\":{\"content\":\"pong\",\"role\":\"assistant\"}}],\"created\":1797872558,\"engine\":{\"api\":\"v1\",\"build_id\":\"covert-engine-inprocess-b11946-deepseek2-r8-candidate-20261221\",\"model\":{\"arch_family\":\"deepseek2\",\"artifact_sha256\":\"ad1cc366e8f32b307fd161f101ae5f25bc246dccaa1f6fd79033132848d2d6bb\",\"ctx_len\":1024,\"file_name\":\"GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf\",\"model_sha256\":\"ad1cc366e8f32b307fd161f101ae5f25bc246dccaa1f6fd79033132848d2d6bb\",\"quantization\":\"Q3_K - Medium\",\"template_identity\":\"93df7fb0560a43bee1f7ebef46594d05c25fbb423102981d92b4ad9cf73ea8b2\",\"tokenizer_identity\":\"GGUF-embedded tokenizer (llama.cpp library)\",\"tokenizer_sha256\":null},\"provider\":\"covert-engine\",\"runtime\":{\"backend\":\"llama.cpp b11946-8ca4060b7 (in-process library)\",\"backend_policy\":\"covert-engine-inprocess\",\"backend_revision\":\"llama.cpp b11946-8ca4060b7 (in-process library)\",\"canonicality\":\"GPU_VULKAN\",\"device_name\":\"NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)\",\"fallback_status\":\"NONE\",\"n_gpu_layers\":23,\"requested_device\":\"vulkan\",\"selected_device\":\"vulkan\"},\"service\":\"covert-engine\",\"state\":{\"cache_mode\":null,\"detail\":null,\"enabled\":false,\"lookup\":",
+ "elapsed_ms": 221134,
+ "keep": "[covert-engine] build=covert-engine-inprocess-b11946-deepseek2-r8-candidate-20261221\n[covert-engine] backend=llama.cpp b11946-8ca4060b7 (in-process library)\n[covert-engine] model=E:/models/glm-4.7-flash-reap/GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf\n[covert-engine] GGUF-embedded tokenizer\n[covert-engine] admission free_ram=8950661120 model_bytes=11459708640 resident=5976281696 gpu_bytes=5483426944 state_estimate=8388608 (uniform:attention-kv) arch=deepseek2 ctx=1024 decoder_layers=47\n[covert-engine] model_digest_cache=HIT (ad1cc366e8f32b307fd161f101ae5f25bc246dccaa1f6fd79033132848d2d6bb)\n[covert-engine] model_sha256=ad1cc366e8f32b307fd161f101ae5f25bc246dccaa1f6fd79033132848d2d6bb\n[covert-engine] prompt=\"[gMASK]<sop><|user|>\\nwarmup<|assistant|>\\n<think></think>\"\n[covert-engine] warmup_ms=46118 (compute graph built before READY)\n[covert-engine] READY arch=deepseek2 quant=Q3_K - Medium ctx=1024 layers=47 ngl=23 load_ms=151507\n[covert-engine] listening on 127.0.0.1:8796\n[covert-engine] prompt=\"[gMASK]<sop><|user|>\\nReply with exactly one word: pong<|assistant|>\\n<think></think>\"\n"
+}

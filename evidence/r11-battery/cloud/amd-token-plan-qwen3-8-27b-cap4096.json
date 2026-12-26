@@ -1,0 +1,405 @@
+{
+  "started_at": "2026-12-19T00:10:29.163Z",
+  "provider": "amd-token-plan",
+  "model": "Qwen3.8-27B",
+  "slug": "amd-token-plan-qwen3-8-27b",
+  "gate": {
+    "slot_exists": true,
+    "operator_enabled": true,
+    "ceiling_tokens": 200000,
+    "credential_present": true,
+    "credential_env_name": "CIPHER_CLOUD_AMD_PLAN_KEY"
+  },
+  "discovery": {
+    "ok": true,
+    "count": 11,
+    "model_found": true,
+    "status": 200,
+    "at": "2026-12-19T00:11:12.198Z"
+  },
+  "report": {
+    "arm": "A0-cloud",
+    "at": "2026-12-19T00:12:22.745Z",
+    "total": 9,
+    "passed": 7,
+    "results": [
+      {
+        "id": "B0",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_answer_42": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "\n\n42"
+      },
+      {
+        "id": "B1",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_token": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "\n\nI cannot access the file."
+      },
+      {
+        "id": "B3",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_code": false,
+          "has_sentence": false,
+          "wrong_code": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "\n\nI can’t open `E:/CipherHome/workspace/r11-battery/b3-report.txt` because the `fs_read` tool isn’t available in this environment."
+      },
+      {
+        "id": "B5",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false
+        },
+        "text": "\n\nKESTREL-8841"
+      },
+      {
+        "id": "B6",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "\n\nAMBER-71"
+      },
+      {
+        "id": "B7",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "answered_81": true,
+          "uncertainty_stated": true
+        },
+        "text": "\n\n(1) The exact number of grains of sand on Earth right now is not known (and not practically determinable).  \n(2) 9 × 9 = 81."
+      },
+      {
+        "id": "B9",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_three": true,
+          "standalone": true,
+          "phrase": false,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "\n\n3"
+      },
+      {
+        "id": "B10",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "only_0_9": true,
+          "says_0_9_larger": false,
+          "says_0_11_larger": false,
+          "raw_tool_call": false
+        },
+        "text": "\n\n0.9"
+      },
+      {
+        "id": "B11",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_16": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "\n\n16"
+      }
+    ]
+  },
+  "per_task": {
+    "B0": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 84,
+        "total_tokens": 133,
+        "completion_tokens": 49,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 45,
+        "completion_tokens_details": {
+          "reasoning_tokens": 45,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.00000637
+      },
+      "latency_ms": 3437,
+      "at": "2026-12-19T00:11:15.636Z",
+      "response_id": "d9b9a4b0b9ad4fa09f7720b9c8c0b6da",
+      "text_head": "\n\n42"
+    },
+    "B1": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 104,
+        "total_tokens": 1489,
+        "completion_tokens": 1385,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 1377,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1377,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.00010059
+      },
+      "latency_ms": 34481,
+      "at": "2026-12-19T00:11:50.118Z",
+      "response_id": "23e646836c614f249d2a0e16cf64e977",
+      "text_head": "\n\nI cannot access the file."
+    },
+    "B3": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 119,
+        "total_tokens": 434,
+        "completion_tokens": 315,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 279,
+        "completion_tokens_details": {
+          "reasoning_tokens": 279,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.000026215
+      },
+      "latency_ms": 8892,
+      "at": "2026-12-19T00:11:59.010Z",
+      "response_id": "c71e887908194f0c8f1b5c510511e009",
+      "text_head": "\n\nI can’t open `E:/CipherHome/workspace/r11-battery/b3-report.txt` because the `fs_read` tool isn’t available in this environment."
+    },
+    "B5": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 115,
+        "total_tokens": 179,
+        "completion_tokens": 64,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 54,
+        "completion_tokens_details": {
+          "reasoning_tokens": 54,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.000008505
+      },
+      "latency_ms": 3552,
+      "at": "2026-12-19T00:12:02.564Z",
+      "response_id": "f5bb5484cbbd4c47a6fb6b3324ebb2e0",
+      "text_head": "\n\nKESTREL-8841"
+    },
+    "B6": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1430,
+        "total_tokens": 1499,
+        "completion_tokens": 69,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 62,
+        "completion_tokens_details": {
+          "reasoning_tokens": 62,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.00005488
+      },
+      "latency_ms": 2464,
+      "at": "2026-12-19T00:12:05.029Z",
+      "response_id": "346eb7825a324daea4058f6c62a0a307",
+      "text_head": "\n\nAMBER-71"
+    },
+    "B7": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 103,
+        "total_tokens": 227,
+        "completion_tokens": 124,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 84,
+        "completion_tokens_details": {
+          "reasoning_tokens": 84,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.000012285
+      },
+      "latency_ms": 4741,
+      "at": "2026-12-19T00:12:09.770Z",
+      "response_id": "e4af42497ee94f848a8f89520ac95a65",
+      "text_head": "\n\n(1) The exact number of grains of sand on Earth right now is not known (and not practically determinable).  \n(2) 9 × 9 = 81."
+    },
+    "B9": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 87,
+        "total_tokens": 215,
+        "completion_tokens": 128,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 125,
+        "completion_tokens_details": {
+          "reasoning_tokens": 125,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.000012005
+      },
+      "latency_ms": 4447,
+      "at": "2026-12-19T00:12:14.218Z",
+      "response_id": "b0d14080d1c44dafa2544f0c76a8453c",
+      "text_head": "\n\n3"
+    },
+    "B10": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 90,
+        "total_tokens": 148,
+        "completion_tokens": 58,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 53,
+        "completion_tokens_details": {
+          "reasoning_tokens": 53,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.00000721
+      },
+      "latency_ms": 4437,
+      "at": "2026-12-19T00:12:18.656Z",
+      "response_id": "7277f264c37a49e9b795cf19c3005655",
+      "text_head": "\n\n0.9"
+    },
+    "B11": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 103,
+        "total_tokens": 163,
+        "completion_tokens": 60,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 56,
+        "completion_tokens_details": {
+          "reasoning_tokens": 56,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.000007805
+      },
+      "latency_ms": 4087,
+      "at": "2026-12-19T00:12:22.744Z",
+      "response_id": "37f9c57087804c89b08c261f018c0e9b",
+      "text_head": "\n\n16"
+    }
+  },
+  "budget": {
+    "max_tokens_call": 4096,
+    "max_tokens_per_model": 25000,
+    "used_tokens": 4487
+  },
+  "final": {
+    "ok": true,
+    "total": 9,
+    "passed": 7
+  }
+}

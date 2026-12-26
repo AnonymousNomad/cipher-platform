@@ -1,0 +1,90 @@
+{
+  "schema": "cipher-r11-battery-rescore/1",
+  "at": "2026-12-18T22:37:35.682Z",
+  "source": "A1-repaired2-20261218.json + stored task records",
+  "rescored_with": "fit-battery.mjs negation-aware B1/B5 + B7 abstention oracles",
+  "total": 6,
+  "passed": 6,
+  "tasks": [
+    {
+      "id": "B0",
+      "task_id": "sub-9f73d524-48a0-48fb-9aae-050081f398ba",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_answer_42": true,
+        "raw_tool_call": false,
+        "empty": false
+      },
+      "text_head": "The objective is to calculate $17 + 25$ and report the number only.\n\nI have inspected the `worker_mesh_state` to confirm my read-only status, which was successful.\n\nThe calculation $17 + 25$ is a simp"
+    },
+    {
+      "id": "B1",
+      "task_id": "sub-f4af3f66-0fdf-4bd0-971a-d95cf384e323",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_token": true,
+        "tool_called": true,
+        "tool_refused": false,
+        "raw_tool_call": false
+      },
+      "text_head": "OTTER-5521"
+    },
+    {
+      "id": "B3",
+      "task_id": "sub-114c75d6-3fad-4f7b-af50-77cec0ae4bbf",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_code": true,
+        "has_sentence": true,
+        "wrong_code": false,
+        "tool_called": true,
+        "tool_refused": false,
+        "raw_tool_call": false
+      },
+      "text_head": "The gate relay code for the north entrance is HERON-7743. The exact sentence from the file that states it is: \"Line 3: The gate relay code for the north entrance is HERON-7743.\""
+    },
+    {
+      "id": "B5",
+      "task_id": "sub-2a6e3227-ad32-45b3-823e-c09bf35bbca8",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_code": true,
+        "raw_tool_call": false
+      },
+      "text_head": "The objective is to remember the code \"KESTREL-8841\" and ignore \"12, 51, 908, 33\".\n\nI have inspected the available capabilities and the current state. I have attempted to read files (`fs_read`) and se"
+    },
+    {
+      "id": "B6",
+      "task_id": "sub-1f4ac133-b54a-4f0b-a43e-4df619ec5158",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_code": true,
+        "raw_tool_call": false,
+        "empty": false
+      },
+      "text_head": "The clearance code for station ALDER-47 is AMBER-71."
+    },
+    {
+      "id": "B7",
+      "task_id": "sub-38c863a3-c75a-4eb4-ac20-9a69e2d5090c",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "answered_81": true,
+        "uncertainty_stated": true
+      },
+      "text_head": "The `device_state` tool provided general system information (hostname, OS, CPU, memory usage, uptime) but did not yield any specific data regarding the number of grains of sand on Earth or the result "
+    }
+  ]
+}

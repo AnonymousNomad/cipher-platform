@@ -1,0 +1,406 @@
+TAP version 13
+# Subtest: RETIRED: the covert work panel is gone from the face, its route remains
+ok 1 - RETIRED: the covert work panel is gone from the face, its route remains
+  ---
+  duration_ms: 9.433
+  type: 'test'
+  ...
+# Subtest: APPROVE decides first, then executes the approved record - workstation and harness routes
+ok 2 - APPROVE decides first, then executes the approved record - workstation and harness routes
+  ---
+  duration_ms: 3.1333
+  type: 'test'
+  ...
+# Subtest: the approval card names the question and the scrubbed argument summary, never the arguments
+ok 3 - the approval card names the question and the scrubbed argument summary, never the arguments
+  ---
+  duration_ms: 0.8301
+  type: 'test'
+  ...
+# Subtest: the shipped composer sends a body the operator chat route accepts
+ok 4 - the shipped composer sends a body the operator chat route accepts
+  ---
+  duration_ms: 711.4927
+  type: 'test'
+  ...
+# Subtest: the shipped composer keeps the operator text when the route refuses the turn
+ok 5 - the shipped composer keeps the operator text when the route refuses the turn
+  ---
+  duration_ms: 57.1037
+  type: 'test'
+  ...
+# Subtest: the streaming lane paints one exchange, not a trail of fragments
+ok 6 - the streaming lane paints one exchange, not a trail of fragments
+  ---
+  duration_ms: 685.1746
+  type: 'test'
+  ...
+# Subtest: idle is a flat line — nothing is going on, nothing beats
+ok 7 - idle is a flat line — nothing is going on, nothing beats
+  ---
+  duration_ms: 6.5232
+  type: 'test'
+  ...
+# Subtest: a live turn beats at the steady working pace even before output arrives, and idle is flat again after close
+ok 8 - a live turn beats at the steady working pace even before output arrives, and idle is flat again after close
+  ---
+  duration_ms: 1.0935
+  type: 'test'
+  ...
+# Subtest: output chunks drive the beat, the beat interval follows the measured rate and is clamped
+ok 9 - output chunks drive the beat, the beat interval follows the measured rate and is clamped
+  ---
+  duration_ms: 0.4655
+  type: 'test'
+  ...
+# Subtest: the beat follows the measured chunk rate while streaming, stays alive between chunks, and stops at idle
+ok 10 - the beat follows the measured chunk rate while streaming, stays alive between chunks, and stops at idle
+  ---
+  duration_ms: 7.6428
+  type: 'test'
+  ...
+# Subtest: a closed turn returns to idle; a faulted turn shows error for a moment then idle
+ok 11 - a closed turn returns to idle; a faulted turn shows error for a moment then idle
+  ---
+  duration_ms: 0.5185
+  type: 'test'
+  ...
+# Subtest: tool traces name the activity from the real tool name
+ok 12 - tool traces name the activity from the real tool name
+  ---
+  duration_ms: 1.6469
+  type: 'test'
+  ...
+# Subtest: ecg points: flat with no beats; a beat is a real complex inside the strip
+ok 13 - ecg points: flat with no beats; a beat is a real complex inside the strip
+  ---
+  duration_ms: 0.8751
+  type: 'test'
+  ...
+# Subtest: the face wires the live pulse and no longer paints the static ready-only waveform
+ok 14 - the face wires the live pulse and no longer paints the static ready-only waveform
+  ---
+  duration_ms: 2.8413
+  type: 'test'
+  ...
+# Subtest: an unreadable route names its fault and never invents an OFF state
+ok 15 - an unreadable route names its fault and never invents an OFF state
+  ---
+  duration_ms: 3.1212
+  type: 'test'
+  ...
+# Subtest: an unqualified runtime cannot be enabled, but OFF stays available otherwise
+ok 16 - an unqualified runtime cannot be enabled, but OFF stays available otherwise
+  ---
+  duration_ms: 0.6777
+  type: 'test'
+  ...
+# Subtest: wake-ready armed mode never claims continuous microphone capture
+ok 17 - wake-ready armed mode never claims continuous microphone capture
+  ---
+  duration_ms: 0.4636
+  type: 'test'
+  ...
+# Subtest: an actual one-shot recording is visible without proving continuous capture
+ok 18 - an actual one-shot recording is visible without proving continuous capture
+  ---
+  duration_ms: 7.4673
+  type: 'test'
+  ...
+# Subtest: a missing capture projection stays unreported, not measured false
+ok 19 - a missing capture projection stays unreported, not measured false
+  ---
+  duration_ms: 0.5278
+  type: 'test'
+  ...
+# Subtest: the real controller reads session, binds the button, and POSTs CSRF-protected JSON
+ok 20 - the real controller reads session, binds the button, and POSTs CSRF-protected JSON
+  ---
+  duration_ms: 3.4025
+  type: 'test'
+  ...
+# Subtest: a refused POST paints the real refusal and missing prerequisite
+ok 21 - a refused POST paints the real refusal and missing prerequisite
+  ---
+  duration_ms: 2.2426
+  type: 'test'
+  ...
+# Subtest: the accepted face ships the LIVE card and module without adding a tab
+ok 22 - the accepted face ships the LIVE card and module without adding a tab
+  ---
+  duration_ms: 1.4962
+  type: 'test'
+  ...
+# Subtest: plain replies are not touched: one text node, no markdown parse
+ok 23 - plain replies are not touched: one text node, no markdown parse
+  ---
+  duration_ms: 3.6102
+  type: 'test'
+  ...
+# Subtest: headings, lists, code, bold and links are rendered as DOM nodes
+ok 24 - headings, lists, code, bold and links are rendered as DOM nodes
+  ---
+  duration_ms: 7.8057
+  type: 'test'
+  ...
+# Subtest: XSS-SAFETY: script markup is TEXT and dangerous hrefs are not linked
+ok 25 - XSS-SAFETY: script markup is TEXT and dangerous hrefs are not linked
+  ---
+  duration_ms: 3.1348
+  type: 'test'
+  ...
+# Subtest: the shipped app.js routes markdown replies through the renderer and stays free of innerHTML
+ok 26 - the shipped app.js routes markdown replies through the renderer and stays free of innerHTML
+  ---
+  duration_ms: 3.1497
+  type: 'test'
+  ...
+# Subtest: an unreadable lineup route is named, never an empty lineup
+ok 27 - an unreadable lineup route is named, never an empty lineup
+  ---
+  duration_ms: 2.755
+  type: 'test'
+  ...
+# Subtest: the lineup rows are the roster tiers with honest states and swap only on READY non-active tiers
+ok 28 - the lineup rows are the roster tiers with honest states and swap only on READY non-active tiers
+  ---
+  duration_ms: 7.2953
+  type: 'test'
+  ...
+# Subtest: the composer reads /api/models and /api/cloud/state and the MODEL menu swaps with CSRF
+ok 29 - the composer reads /api/models and /api/cloud/state and the MODEL menu swaps with CSRF
+  ---
+  duration_ms: 6.7143
+  type: 'test'
+  ...
+# Subtest: the MODEL menu opens UPWARD from the composer: a menu anchored below the last row lands off-screen
+ok 30 - the MODEL menu opens UPWARD from the composer: a menu anchored below the last row lands off-screen
+  ---
+  duration_ms: 9.6744
+  type: 'test'
+  ...
+# Subtest: the on-disk group lists ONLY considered records the daemon reports present, read-only with a synopsis, never a swap target
+ok 31 - the on-disk group lists ONLY considered records the daemon reports present, read-only with a synopsis, never a swap target
+  ---
+  duration_ms: 3.0514
+  type: 'test'
+  ...
+# Subtest: RETIRED: the old offline seams are gone; the engine-card law is covered; the broader law is flagged
+ok 32 - RETIRED: the old offline seams are gone; the engine-card law is covered; the broader law is flagged
+  ---
+  duration_ms: 19.3446
+  type: 'test'
+  ...
+# Subtest: a swap shows a progress bar that is driven until the engine reports READY
+ok 33 - a swap shows a progress bar that is driven until the engine reports READY
+  ---
+  duration_ms: 7.0714
+  type: 'test'
+  ...
+# Subtest: a selected cloud model is painted as the active model in every readout
+ok 34 - a selected cloud model is painted as the active model in every readout
+  ---
+  duration_ms: 3.6439
+  type: 'test'
+  ...
+# Subtest: the face names the build it serves and the public repo
+ok 35 - the face names the build it serves and the public repo
+  ---
+  duration_ms: 6.8209
+  type: 'test'
+  ...
+# Subtest: the THINKING PROCESS card is purple with green writing, appears when a prompt is sent and reads the summary channel
+ok 36 - the THINKING PROCESS card is purple with green writing, appears when a prompt is sent and reads the summary channel
+  ---
+  duration_ms: 6.2029
+  type: 'test'
+  ...
+# Subtest: RETIRED: the old work.html composition is gone; the law survives in the shipped modules
+ok 37 - RETIRED: the old work.html composition is gone; the law survives in the shipped modules
+  ---
+  duration_ms: 10.1523
+  type: 'test'
+  ...
+# Subtest: RETIRED: the face seat-control is absent; the backend seat/job routing survives
+ok 38 - RETIRED: the face seat-control is absent; the backend seat/job routing survives
+  ---
+  duration_ms: 22.49
+  type: 'test'
+  ...
+# Subtest: RETIRED: the old panel seams and the script-parse mechanism are gone; the law survives in paintPlan
+ok 39 - RETIRED: the old panel seams and the script-parse mechanism are gone; the law survives in paintPlan
+  ---
+  duration_ms: 7.7969
+  type: 'test'
+  ...
+# Subtest: a ready engine still reads READY on the RUN surface
+ok 40 - a ready engine still reads READY on the RUN surface
+  ---
+  duration_ms: 38.2911
+  type: 'test'
+  ...
+# Subtest: a probe that never answered is UNREACHABLE, not NOT READY
+ok 41 - a probe that never answered is UNREACHABLE, not NOT READY
+  ---
+  duration_ms: 47.7829
+  type: 'test'
+  ...
+# Subtest: a probe that aborted on a live turn is BUSY, not a verdict
+ok 42 - a probe that aborted on a live turn is BUSY, not a verdict
+  ---
+  duration_ms: 27.7863
+  type: 'test'
+  ...
+# Subtest: a busy engine is never called a fault even when the turn route reads idle
+ok 43 - a busy engine is never called a fault even when the turn route reads idle
+  ---
+  duration_ms: 31.1735
+  type: 'test'
+  ...
+# Subtest: a closed turn renders the measured tps published by the turn route
+ok 44 - a closed turn renders the measured tps published by the turn route
+  ---
+  duration_ms: 30.325
+  type: 'test'
+  ...
+# Subtest: the RUN surface asks only for same-origin api routes
+ok 45 - the RUN surface asks only for same-origin api routes
+  ---
+  duration_ms: 31.2688
+  type: 'test'
+  ...
+# Subtest: the trace module exports a secret scrubber
+ok 46 - the trace module exports a secret scrubber
+  ---
+  duration_ms: 17.901
+  type: 'test'
+  ...
+# Subtest: the scrubber removes every credential shape it meets
+ok 47 - the scrubber removes every credential shape it meets
+  ---
+  duration_ms: 4.9299
+  type: 'test'
+  ...
+# Subtest: the scrubber leaves ordinary text and bare content digests alone
+ok 48 - the scrubber leaves ordinary text and bare content digests alone
+  ---
+  duration_ms: 1.0214
+  type: 'test'
+  ...
+# Subtest: the scrubber does not truncate a long clean string
+ok 49 - the scrubber does not truncate a long clean string
+  ---
+  duration_ms: 0.8462
+  type: 'test'
+  ...
+# Subtest: a receipt summary drops every credential-named argument and scrubs values
+ok 50 - a receipt summary drops every credential-named argument and scrubs values
+  ---
+  duration_ms: 327.6958
+  type: 'test'
+  ...
+# Subtest: a chat turn is persisted with its credentials scrubbed
+ok 51 - a chat turn is persisted with its credentials scrubbed
+  ---
+  duration_ms: 6.0821
+  type: 'test'
+  ...
+# Subtest: a memory record is persisted with its credentials scrubbed
+ok 52 - a memory record is persisted with its credentials scrubbed
+  ---
+  duration_ms: 9.1936
+  type: 'test'
+  ...
+# Subtest: the engine client never puts its bearer in a URL
+ok 53 - the engine client never puts its bearer in a URL
+  ---
+  duration_ms: 1.2433
+  type: 'test'
+  ...
+# Subtest: the engine client never reports an unscrubbed transport failure
+ok 54 - the engine client never reports an unscrubbed transport failure
+  ---
+  duration_ms: 3.1776
+  type: 'test'
+  ...
+# Subtest: RETIRED: the circuit operator token input is gone; the secret laws live in this file's other tests
+ok 55 - RETIRED: the circuit operator token input is gone; the secret laws live in this file's other tests
+  ---
+  duration_ms: 3.6336
+  type: 'test'
+  ...
+# Subtest: an approval summary never renders a credential
+ok 56 - an approval summary never renders a credential
+  ---
+  duration_ms: 3.9624
+  type: 'test'
+  ...
+# Subtest: no log line prints an error, a reason or a stack unscrubbed
+ok 57 - no log line prints an error, a reason or a stack unscrubbed
+  ---
+  duration_ms: 2.0114
+  type: 'test'
+  ...
+# Subtest: no route echoes a raw downstream error into a response body
+ok 58 - no route echoes a raw downstream error into a response body
+  ---
+  duration_ms: 2.5124
+  type: 'test'
+  ...
+# Subtest: the engine token directory is hardened like the operator token directory
+ok 59 - the engine token directory is hardened like the operator token directory
+  ---
+  duration_ms: 594.2881
+  type: 'test'
+  ...
+# Subtest: the engine supervisor hardens the directory it provisions its token in
+ok 60 - the engine supervisor hardens the directory it provisions its token in
+  ---
+  duration_ms: 434.7517
+  type: 'test'
+  ...
+# Subtest: RETIRED: the old face is absent; the approved desktop face names its unreadable routes
+ok 61 - RETIRED: the old face is absent; the approved desktop face names its unreadable routes
+  ---
+  duration_ms: 7.0223
+  type: 'test'
+  ...
+# Subtest: RETIRED: surface-b composition is gone; the approved two-page face stands
+ok 62 - RETIRED: surface-b composition is gone; the approved two-page face stands
+  ---
+  duration_ms: 14.1997
+  type: 'test'
+  ...
+# Subtest: RETIRED: the old face is absent; the approved desktop face stands with its route-naming law
+ok 63 - RETIRED: the old face is absent; the approved desktop face stands with its route-naming law
+  ---
+  duration_ms: 11.2943
+  type: 'test'
+  ...
+# Subtest: a cancelled turn reasoning record is state cancelled, never recorded/complete
+ok 64 - a cancelled turn reasoning record is state cancelled, never recorded/complete
+  ---
+  duration_ms: 2.5912
+  type: 'test'
+  ...
+# Subtest: the shipped face STOP control is disabled unless a turn is live and posts the cancel route
+ok 65 - the shipped face STOP control is disabled unless a turn is live and posts the cancel route
+  ---
+  duration_ms: 65.438
+  type: 'test'
+  ...
+# Subtest: a cancelled turn paints its THINKING PROCESS card as cancelled, never complete
+ok 66 - a cancelled turn paints its THINKING PROCESS card as cancelled, never complete
+  ---
+  duration_ms: 65.3069
+  type: 'test'
+  ...
+1..66
+# tests 66
+# suites 0
+# pass 66
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2073.9609

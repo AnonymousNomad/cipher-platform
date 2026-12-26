@@ -1,0 +1,9 @@
+{
+  "file": "L:/NGDS-3DGen/downloads/trellis2-q4_k.gguf",
+  "bytes": 6294566016,
+  "sha256": "87699de2ecd19b97cc18a3cdf8c5e8082a63200e3d2bbf0ba7f5a7fbb0437ecf",
+  "expected_sha256": "87699de2ecd19b97cc18a3cdf8c5e8082a63200e3d2bbf0ba7f5a7fbb0437ecf",
+  "match": true,
+  "elapsed_ms": 48864,
+  "at": "2026-12-18T23:36:20.667Z"
+}

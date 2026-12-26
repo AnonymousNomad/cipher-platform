@@ -1,0 +1,236 @@
+{
+  "at": "2026-12-24T01:39:08.853Z",
+  "catalogues": {
+    "minimax": {
+      "status": 200,
+      "ok": true,
+      "error": null,
+      "count": 11,
+      "egress": {
+        "state": "DECLARED",
+        "host": "api.minimax.io"
+      },
+      "ids": [
+        "DeepSeek-Flash",
+        "MiniMax-M4",
+        "MiniMax-M3.1-Flash",
+        "MiniMax-M3",
+        "MiniMax-M2.7",
+        "MiniMax-M2.7-highspeed",
+        "MiniMax-M2.5",
+        "MiniMax-M2.5-highspeed",
+        "MiniMax-M2.1",
+        "MiniMax-M2.1-highspeed",
+        "MiniMax-M2"
+      ]
+    },
+    "nvidia": {
+      "status": 200,
+      "ok": true,
+      "error": null,
+      "count": 33,
+      "egress": {
+        "state": "DECLARED",
+        "host": "integrate.api.nvidia.com"
+      },
+      "ids": [
+        "bigcode/starcoder2-15b",
+        "fastino/gliner2-pii",
+        "google/gemma-3-12b-it",
+        "google/gemma-3-4b-it",
+        "minimaxai/minimax-m3.1-flash",
+        "moonshotai/kimi-k3.1-pro",
+        "nvidia/ai-synthetic-video-detector",
+        "nvidia/cosmos-reason2-8b",
+        "nvidia/embed-qa-4",
+        "nvidia/ising-calibration-1.5-31b",
+        "nvidia/llama-3.1-nemoguard-8b-topic-control",
+        "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
+        "nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1",
+        "nvidia/llama-3.2-nv-embedqa-1b-v1",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "nvidia/nemotron-3.5-bolt-e4b",
+        "nvidia/nemotron-3.5-decision-8b",
+        "nvidia/nemotron-3.5-embed-1b",
+        "nvidia/nemotron-3.5-embed-8b",
+        "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "nvidia/nv-embedqa-mistral-7b-v2",
+        "nvidia/nvclip",
+        "nvidia/riva-translate-4b-instruct-v2",
+        "perplexity-ai/pplx-decider-v1.3",
+        "poolside/laguna-xs-2.1",
+        "qwen/qwen4-35b-a3b",
+        "snowflake/arctic-embed-l",
+        "stepfun-ai/step-5-preview",
+        "thinkingmachines/inkling-2-mini",
+        "thinkingmachines/inkling-2-small",
+        "z-ai/glm-5.3-flash"
+      ]
+    }
+  },
+  "choice": {
+    "provider": "minimax",
+    "model": "DeepSeek-Flash",
+    "why": "no 1214 build on the MiniMax endpoint; the closest DeepSeek model there"
+  },
+  "mission": {
+    "status": 200,
+    "elapsed_ms": 3100,
+    "ok": true,
+    "error": null,
+    "keys": [
+      "ok",
+      "run",
+      "receipts",
+      "mission",
+      "honesty",
+      "longitudinal",
+      "error"
+    ],
+    "honesty": {
+      "provider": "cloud:minimax",
+      "model_result": "REAL_MODEL_RESULT",
+      "real_model_gate": "RUN",
+      "network_egress": "DECLARED",
+      "egress_host": "api.minimax.io",
+      "credits_spent": null,
+      "cost_state": "NOT_REPORTED",
+      "cost_unit": "M_PLAN",
+      "cost_reason": "RATE_NOT_VERIFIED",
+      "usage": {
+        "prompt": 1815,
+        "completion": 260,
+        "total": 2075,
+        "state": "MEASURED",
+        "cached": 0,
+        "cached_state": "MEASURED"
+      },
+      "provider_refusal": null,
+      "provider_identity": {
+        "schema": "cipher-model-identity/1",
+        "kind": "cloud",
+        "provider": "minimax",
+        "model": "DeepSeek-Flash",
+        "endpoint": "https://api.minimax.io/v1",
+        "date": "2026-12-24",
+        "key_sha256": "bca5b5fae541e09eca7981872aae26f6ed09ee7c50992bae72f1295bb4a3a0a1"
+      },
+      "hosted_api_ids": "DeepSeek-Flash",
+      "requested_model": "DeepSeek-Flash",
+      "executing_identity": "DeepSeek-Flash",
+      "longitudinal": {
+        "ok": true,
+        "observation": {
+          "schema": "cipher-longitudinal-observation/1",
+          "previous_observation_id": "1f3629f750510c1a338df250b98d976ecd6163eb9daa0eb02daf8165c148e337",
+          "at": "2026-12-24T01:39:15.082Z",
+          "run_id": "harness-run-0097dc33-47d1-435a-815d-c6b0624429ce",
+          "mission": {
+            "state": "COMPLETE",
+            "error": null
+          },
+          "source": "real-mission",
+          "outcome": {
+            "class": "COMPLETE",
+            "calls": {
+              "total": 0,
+              "ok": 0,
+              "failed": 0,
+              "refused": 0
+            }
+          },
+          "requested_model_id": "DeepSeek-Flash",
+          "executing_model_id": "DeepSeek-Flash",
+          "provider": "cloud:minimax",
+          "execution": "remote",
+          "model_result": "REAL_MODEL_RESULT",
+          "run_evidence_sha256": "46a6d213ccf589525da860dda1b654c7044c58cfc16166d9eee949e5fe05abfd",
+          "code_sha256": "ea71ec8f968174ee546ca4225295050d2ae759a0fb2477b42730d8bf9b151775",
+          "identity": {
+            "state": "CLOUD_IDENTITY_UNBOUND",
+            "artifact_profile_id": null,
+            "env_key": null,
+            "dossier_revision_id": null,
+            "artifact_sha256": null,
+            "reason": "CLOUD_IDENTITY_UNBOUND"
+          },
+          "scorer": {
+            "id": "cipher-longitudinal-outcome-scorer/1",
+            "config_sha256": "2c9325cf26df3a5b22e18c00ad9e812d37906f13b9b6c019fad130c80da87e0e"
+          },
+          "semantic_correctness": "NOT_EVALUATED",
+          "eligibility_effect": "NONE",
+          "observation_id": "9fbc306d5bf3e0623362db17d5973a4c6ea29ea71b2d9edfbe2a82d22797aaba"
+        },
+        "duplicate": false
+      }
+    },
+    "run_keys": [
+      "schema",
+      "run_id",
+      "mission_id",
+      "model_id",
+      "requested_model_id",
+      "role",
+      "provider",
+      "execution",
+      "model_result",
+      "code_sha256",
+      "started_at",
+      "finished_at",
+      "calls",
+      "summary",
+      "ok",
+      "steps",
+      "text",
+      "egress"
+    ],
+    "text_head": "CIPHER CLOUD PROOF OK",
+    "text_chars": 21,
+    "receipts": 0
+  },
+  "state_providers": [
+    {
+      "id": "minimax",
+      "enabled": true,
+      "ceiling": {
+        "tokens": 200000,
+        "cost": null,
+        "unit": "M_PLAN"
+      },
+      "credential": true
+    },
+    {
+      "id": "nvidia",
+      "enabled": true,
+      "ceiling": {
+        "tokens": 200000,
+        "cost": null,
+        "unit": "NVIDIA_TRIAL"
+      },
+      "credential": true
+    },
+    {
+      "id": "amd-token-plan",
+      "enabled": true,
+      "ceiling": {
+        "tokens": 200000,
+        "cost": null,
+        "unit": "AMD_POINTS"
+      },
+      "credential": true
+    },
+    {
+      "id": "amd-token-plan2",
+      "enabled": false,
+      "ceiling": {
+        "tokens": null,
+        "cost": null,
+        "unit": "AMD_POINTS"
+      },
+      "credential": false
+    }
+  ]
+}

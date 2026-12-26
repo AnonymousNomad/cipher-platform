@@ -1,0 +1,42 @@
+[
+ {
+  "label": "approve-while-waiting",
+  "ok": true,
+  "pending_id": "p_68c22be7-0b2e-4195-9295-9c67b8285cfd",
+  "opened_ms": 29034,
+  "decide_status": 200,
+  "exec_status": 200,
+  "finished_after_decision_ms": 31337,
+  "reply": "The attempt to scroll the screen failed because the system reported a `PENDING_ALREADY_CLAIMED` status. This means the platform believes another action is currently occupying the resource needed for scrolling.\n\nDo you want me to inspect the screen instead, or would you like to try launching a different tool?",
+  "approved_events": [
+   "p_68c22be7-0b2e-4195-9295-9c67b8285cfd"
+  ],
+  "blocked_events": [],
+  "pending_approvals": null,
+  "tool_kinds": [
+   "tool.execution.started",
+   "tool.execution.completed",
+   "tool.execution.approved"
+  ]
+ },
+ {
+  "label": "deny-while-waiting",
+  "ok": true,
+  "pending_id": "p_e0931160-dac9-4e05-b8a2-21aa8f5e3265",
+  "opened_ms": 27776,
+  "decide_status": 200,
+  "exec_status": null,
+  "finished_after_decision_ms": 60722,
+  "reply": "I could not perform the requested screen scroll due to an explicit approval requirement. In short, I attempted to scroll the screen at the specified coordinates but could not complete the action.\n\nTo make sure I provide the most relevant assistance, could you clarify what information you were hoping to see after scroll",
+  "approved_events": [],
+  "blocked_events": [
+   "APPROVAL_DENIED"
+  ],
+  "pending_approvals": null,
+  "tool_kinds": [
+   "tool.execution.started",
+   "tool.execution.completed",
+   "tool.execution.blocked"
+  ]
+ }
+]

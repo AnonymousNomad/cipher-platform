@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { inspectAcceptanceProduct } from './phase10-installed-product.mjs';
+import { inspectAcceptanceProduct, certificationSource } from './phase10-installed-product.mjs';
 
 test('a candidate installed tree that differs from the expected artifact is refused before startup', () => {
   const product = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-installed-product-'));
@@ -21,4 +21,12 @@ test('a candidate installed tree that differs from the expected artifact is refu
       return true;
     },
   );
+});
+
+test('the acceptance certification source is explicit when supplied and otherwise preserves the default', () => {
+  assert.equal(
+    certificationSource({ CIPHER_ACCEPTANCE_MODEL_CERTIFICATIONS: 'E:/evidence/model-certifications.json' }),
+    'E:/evidence/model-certifications.json',
+  );
+  assert.equal(certificationSource({}), 'E:/CipherHome/state/model-certifications.json');
 });

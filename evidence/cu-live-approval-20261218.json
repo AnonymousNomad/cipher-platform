@@ -1,0 +1,232 @@
+{
+  "started_at": "2026-12-19T04:05:18.731Z",
+  "target": {
+    "x": 1450,
+    "y": 520
+  },
+  "message": "Click with the mouse at 1450, 520 on the desktop. That spot is an empty dark part of the screen and harmless.",
+  "steps": {
+    "session": {
+      "status": 200,
+      "csrf_present": true,
+      "cookies": 1
+    },
+    "chat": {
+      "status": 200,
+      "ms": 84257,
+      "keys": [
+        "intent",
+        "state",
+        "reply",
+        "engine",
+        "failure",
+        "private_reasoning_observed",
+        "data",
+        "mark",
+        "identity",
+        "delegation",
+        "engine_gate",
+        "execution_trace",
+        "delivery",
+        "evidence"
+      ],
+      "reply": "I cannot execute computer_click: Authority requires an operator grant. Nothing was executed.\nFailure class: AUTHORITY_REQUIRED.\nCause: no Authority grant covers computer_click.\nObserved: computer_click was already refused in this turn.\nNext: grant the operator authority for that capability, or ask for a class-0 alternative",
+      "state": "concerned",
+      "failure": "AUTHORITY_REQUIRED",
+      "tool_calls": [
+        {
+          "tool": "computer_click",
+          "ok": false,
+          "error": "AUTHORITY_REQUIRED",
+          "authority": {
+            "class": 1,
+            "reason": "grant",
+            "need": "grant"
+          },
+          "args": {
+            "x": 1450,
+            "y": 520
+          }
+        }
+      ],
+      "pending_approvals": [
+        {
+          "tool": "computer_click",
+          "id": "p_dbc7955a-51b6-4cc4-a672-aca464e31c3e"
+        }
+      ],
+      "trace_tools": []
+    },
+    "pending": {
+      "open_count": 1,
+      "projected": {
+        "id": "p_dbc7955a-51b6-4cc4-a672-aca464e31c3e",
+        "kind": "approval",
+        "status": "open",
+        "question": "Approve computer_click?",
+        "capability": "computer_click",
+        "args_summary": "x=1450, y=520",
+        "args_withheld": true
+      },
+      "stored_args": {
+        "x": 1450,
+        "y": 520
+      },
+      "target": {
+        "x": 1450,
+        "y": 520
+      },
+      "intended": true
+    },
+    "ui_before": {
+      "title": "Approve computer_click?",
+      "note": "It cannot finish the run without this. Nothing is deleted until you stamp it. It carries: x=1450, y=520",
+      "path": "p_dbc7955a-51b6-4cc4-a672-aca464e31c3e",
+      "approve_disabled": false
+    },
+    "ui_after": {
+      "title": "No decision is waiting.",
+      "note": "Approved and executed: computer_click ran.",
+      "path": ""
+    },
+    "click": {
+      "ms": 1156,
+      "posts": [
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:8741/api/pending/decide",
+          "body": "{\"id\":\"p_dbc7955a-51b6-4cc4-a672-aca464e31c3e\",\"decision\":\"approved\",\"by\":\"operator\"}"
+        },
+        {
+          "method": "POST",
+          "url": "http://127.0.0.1:8741/api/pending/execute",
+          "body": "{\"id\":\"p_dbc7955a-51b6-4cc4-a672-aca464e31c3e\"}"
+        }
+      ]
+    },
+    "cursor": {
+      "state": "1450 520 click 1 1797653208032",
+      "pid": 18668,
+      "pid_alive": true
+    },
+    "overlay": {
+      "pid": 21308,
+      "pid_alive": true
+    },
+    "ledger_after": {
+      "status": "approved",
+      "decided_by": "operator",
+      "result_ok": true,
+      "result_error": null,
+      "result_name": "computer_click",
+      "authority": {
+        "class": 1,
+        "via": "explicit_approval"
+      },
+      "receipt_id": "9b7a813f-d13e-4d65-860a-d7bebfdb8c02",
+      "op_result": {
+        "op": "click",
+        "count": 1,
+        "ok": true,
+        "y": 520,
+        "x": 1450,
+        "button": "left"
+      }
+    },
+    "console": [],
+    "frames_exit": 0,
+    "edge": {
+      "before": 0,
+      "after_close_new": 0,
+      "cleaned": 0
+    }
+  },
+  "frames": [
+    {
+      "file": "frame-00-1797653207745.png",
+      "bytes": 188756
+    },
+    {
+      "file": "frame-01-1797653208155.png",
+      "bytes": 188789
+    },
+    {
+      "file": "frame-02-1797653208520.png",
+      "bytes": 188625
+    },
+    {
+      "file": "frame-03-1797653208849.png",
+      "bytes": 188722
+    },
+    {
+      "file": "frame-04-1797653209158.png",
+      "bytes": 185061
+    },
+    {
+      "file": "frame-05-1797653209600.png",
+      "bytes": 189374
+    },
+    {
+      "file": "frame-06-1797653209918.png",
+      "bytes": 189294
+    },
+    {
+      "file": "frame-07-1797653210250.png",
+      "bytes": 189381
+    },
+    {
+      "file": "frame-08-1797653210566.png",
+      "bytes": 189316
+    },
+    {
+      "file": "frame-09-1797653210884.png",
+      "bytes": 198105
+    },
+    {
+      "file": "frame-10-1797653211201.png",
+      "bytes": 192080
+    },
+    {
+      "file": "frame-11-1797653211502.png",
+      "bytes": 194540
+    },
+    {
+      "file": "frame-12-1797653211789.png",
+      "bytes": 187910
+    },
+    {
+      "file": "frame-13-1797653212092.png",
+      "bytes": 178623
+    },
+    {
+      "file": "frame-14-1797653212379.png",
+      "bytes": 176834
+    },
+    {
+      "file": "frame-15-1797653212665.png",
+      "bytes": 185977
+    },
+    {
+      "file": "frame-16-1797653212966.png",
+      "bytes": 179384
+    },
+    {
+      "file": "frame-17-1797653213269.png",
+      "bytes": 172728
+    }
+  ],
+  "final": {
+    "ok": true,
+    "ui_note": "Approved and executed: computer_click ran.",
+    "pending_question": "Approve computer_click?",
+    "args": {
+      "x": 1450,
+      "y": 520
+    },
+    "cursor_state": "1450 520 click 1 1797653208032",
+    "cursor_pid_alive": true,
+    "overlay_pid_alive": true,
+    "frames": 18,
+    "click_ms": 1156
+  }
+}

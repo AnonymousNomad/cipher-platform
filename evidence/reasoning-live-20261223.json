@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-23T23:35:24.828Z",
+  "status": 200,
+  "mode": "talk",
+  "intent": "model",
+  "replyHead": "17 times 4 is 68. Done.",
+  "ms": 8135,
+  "bodyCarriesReasoning": false,
+  "historyMatched": true,
+  "summaryKeys": null,
+  "completedChars": 0,
+  "completedHead": null,
+  "mark": {
+    "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+    "run": "run-gemma4-1798068924719"
+  }
+}

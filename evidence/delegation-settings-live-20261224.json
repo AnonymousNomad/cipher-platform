@@ -1,0 +1,201 @@
+{
+  "at": "2026-12-24T14:27:59.440Z",
+  "steps": [
+    {
+      "step": "default",
+      "status": 200,
+      "body": {
+        "schema": "cipher-delegation-state/1",
+        "enabled": false,
+        "mode": "OFF",
+        "source": "default",
+        "scope": "main",
+        "scope_override": null,
+        "review_mode": "regular",
+        "timeout_ms": 300000,
+        "default_slot": null,
+        "default_model": null,
+        "effort": null,
+        "context": null,
+        "conversations": {},
+        "notice": "Every consultation sends the WHOLE conversation - including tool results - to the advisor model. When that model is a hosted provider, the content goes to that provider."
+      }
+    },
+    {
+      "step": "enable",
+      "status": 200,
+      "body": {
+        "schema": "cipher-delegation-state/1",
+        "enabled": true,
+        "mode": "ASK",
+        "source": "settings",
+        "scope": "main",
+        "scope_override": null,
+        "review_mode": "regular",
+        "timeout_ms": 300000,
+        "default_slot": null,
+        "default_model": null,
+        "effort": null,
+        "context": null,
+        "conversations": {},
+        "notice": "Every consultation sends the WHOLE conversation - including tool results - to the advisor model. When that model is a hosted provider, the content goes to that provider."
+      }
+    },
+    {
+      "step": "after-enable",
+      "status": 200,
+      "body": {
+        "schema": "cipher-delegation-state/1",
+        "enabled": true,
+        "mode": "ASK",
+        "source": "settings",
+        "scope": "main",
+        "scope_override": null,
+        "review_mode": "regular",
+        "timeout_ms": 300000,
+        "default_slot": null,
+        "default_model": null,
+        "effort": null,
+        "context": null,
+        "conversations": {},
+        "notice": "Every consultation sends the WHOLE conversation - including tool results - to the advisor model. When that model is a hosted provider, the content goes to that provider."
+      }
+    },
+    {
+      "step": "review-mode",
+      "status": 200,
+      "body": {
+        "schema": "cipher-delegation-state/1",
+        "enabled": true,
+        "mode": "ASK",
+        "source": "settings",
+        "scope": "main",
+        "scope_override": null,
+        "review_mode": "when_asked",
+        "timeout_ms": 300000,
+        "default_slot": null,
+        "default_model": null,
+        "effort": null,
+        "context": null,
+        "conversations": {},
+        "notice": "Every consultation sends the WHOLE conversation - including tool results - to the advisor model. When that model is a hosted provider, the content goes to that provider."
+      }
+    },
+    {
+      "step": "after-review-mode",
+      "status": 200,
+      "body": {
+        "schema": "cipher-delegation-state/1",
+        "enabled": true,
+        "mode": "ASK",
+        "source": "settings",
+        "scope": "main",
+        "scope_override": null,
+        "review_mode": "when_asked",
+        "timeout_ms": 300000,
+        "default_slot": null,
+        "default_model": null,
+        "effort": null,
+        "context": null,
+        "conversations": {},
+        "notice": "Every consultation sends the WHOLE conversation - including tool results - to the advisor model. When that model is a hosted provider, the content goes to that provider."
+      }
+    },
+    {
+      "step": "bad-review-mode",
+      "status": 400,
+      "body": {
+        "error": "INVALID_DELEGATION_REVIEW_MODE"
+      }
+    },
+    {
+      "step": "unknown-key",
+      "status": 400,
+      "body": {
+        "error": "INVALID_DELEGATION_SETTINGS_REQUEST"
+      }
+    },
+    {
+      "step": "bad-enabled",
+      "status": 400,
+      "body": {
+        "error": "INVALID_DELEGATION_ENABLED"
+      }
+    },
+    {
+      "step": "review-mode-back",
+      "status": 200,
+      "body": {
+        "schema": "cipher-delegation-state/1",
+        "enabled": true,
+        "mode": "ASK",
+        "source": "settings",
+        "scope": "main",
+        "scope_override": null,
+        "review_mode": "regular",
+        "timeout_ms": 300000,
+        "default_slot": null,
+        "default_model": null,
+        "effort": null,
+        "context": null,
+        "conversations": {},
+        "notice": "Every consultation sends the WHOLE conversation - including tool results - to the advisor model. When that model is a hosted provider, the content goes to that provider."
+      }
+    },
+    {
+      "step": "disable",
+      "status": 200,
+      "body": {
+        "schema": "cipher-delegation-state/1",
+        "enabled": false,
+        "mode": "OFF",
+        "source": "default",
+        "scope": "main",
+        "scope_override": null,
+        "review_mode": "regular",
+        "timeout_ms": 300000,
+        "default_slot": null,
+        "default_model": null,
+        "effort": null,
+        "context": null,
+        "conversations": {},
+        "notice": "Every consultation sends the WHOLE conversation - including tool results - to the advisor model. When that model is a hosted provider, the content goes to that provider."
+      }
+    },
+    {
+      "step": "final",
+      "status": 200,
+      "body": {
+        "schema": "cipher-delegation-state/1",
+        "enabled": false,
+        "mode": "OFF",
+        "source": "default",
+        "scope": "main",
+        "scope_override": null,
+        "review_mode": "regular",
+        "timeout_ms": 300000,
+        "default_slot": null,
+        "default_model": null,
+        "effort": null,
+        "context": null,
+        "conversations": {},
+        "notice": "Every consultation sends the WHOLE conversation - including tool results - to the advisor model. When that model is a hosted provider, the content goes to that provider."
+      }
+    }
+  ],
+  "verdict": {
+    "default_enabled_false": true,
+    "default_source_default": true,
+    "default_review_mode_regular": true,
+    "default_timeout_ms_300000": true,
+    "enable_took_effect": true,
+    "review_mode_took_effect": true,
+    "bad_review_mode_400": true,
+    "unknown_key_400": true,
+    "bad_enabled_400": true,
+    "final_disabled": true,
+    "final_review_mode_regular": true,
+    "notice_present": true,
+    "no_credential_in_output": true
+  }
+}

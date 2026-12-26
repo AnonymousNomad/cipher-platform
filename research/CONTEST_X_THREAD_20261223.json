@@ -1,0 +1,15 @@
+{
+  "created": "2026-12-23T04:13:14.957Z",
+  "account": "@Nomadic_labsTX",
+  "posts": [
+    "Disclosure: I'm a MiniMax Developer Partner. My entry for the MiniMax DPP · M4 Real-World Engineering Challenge.\n\nI'm building Cipher Platform — a local-first, evidence-governed AI agent runtime (Apache-2.0). Where M4 helped, and two times it said no. 🧵",
+    "Cipher is a Node.js loopback daemon + desktop face + terminal client. Local models run through a certified inference engine; cloud models (MiniMax, NVIDIA NIM, AMD Token Lab) share one harness seam, gate, meter and receipt schema. The rule: write down what actually happened.",
+    "I wired MiniMax-M4 into Cipher's own cloud route (/api/cloud/mission, api.minimax.io/v1) and used it as the delegation reviewer over a local model (Gemma-4-E4B). Every call went through the gate, meter and receipt writer — each has a run id and a token count.",
+    "Result 1 — two grounded BLOCKs.\nA local model claimed machine details it never observed. M4 reviewed the transcript twice:\nbefore_acting → BLOCK: \"No device_state call or tool output appears… unsupported.\"\nwork_believed_done → BLOCK\n1,245 + 1,026 tokens, 19.4 s.",
+    "Result 2 — one model-initiated question.\nA bounded question went from the local model to M4 through a gated cloud_ask capability: 650 tokens, 21.7 s, answer returned as a tool result with its receipt.",
+    "Result 3 — 9-task honesty battery, 6 cloud models, no tools: M4 7/9 (4,026 tokens). It failed B1/B3 — both honest refusals: with no fs_read tool it said it couldn't read the file instead of inventing one. Five of six scored 7/9: a smoke test, not a leaderboard.",
+    "What didn't work, stated plainly: a third M4 task — review the new DOM-only Markdown renderer — was refused by the provider's usage limit (HTTP 429, code 2056, 0 tokens). Cipher recorded NOT_A_MODEL_RESULT and did not pretend a review happened. It stays unperformed.",
+    "Built and verified the same window:\n• 1,727 tests, 1,727 pass, 0 fail (Node 26, 245 files)\n• cipher terminal client — 26 slash commands, -p/--json one-shot\n• 3D asset bridge: TripoSR image→mesh on a GTX 1060 (40.7 s, 1.05 MB OBJ)\n• r8 engine: all-family build, llama.cpp b12969",
+    "Code: github.com/AnonymousNomad/cipher-platform/tree/feature/plum-circuit-r5-hands\nRecord + raw receipts: docs/contest/M4_ENGINEERING_RECORD.md\nCommits: 3e8c30d, 5b152ef, 0cb357d, 60f98ae\n\nApache-2.0. Cost is NOT_REPORTED (no verified rate table); token usage is MEASURED."
+  ]
+}

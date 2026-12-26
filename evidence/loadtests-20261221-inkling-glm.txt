@@ -1,0 +1,27 @@
+== GLM-4.7-Flash-REAP on b11960-vulkan (r7 lineage) 00:20:09
+load_backend: loaded RPC backend from E:\llama-bench\b11960-vulkan\ggml-rpc.dll
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = NVIDIA GeForce GTX 1060 (NVIDIA) | uma: 0 | fp16: 0 | bf16: 0 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: none
+load_backend: loaded Vulkan backend from E:\llama-bench\b11960-vulkan\ggml-vulkan.dll
+load_backend: loaded CPU backend from E:\llama-bench\b11960-vulkan\ggml-cpu-haswell.dll
+| model                          |       size |     params | backend    | ngl | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --------------: | -------------------: |
+| deepseek2 30B.A3B Q3_K - Medium |  10.66 GiB |    23.00 B | Vulkan     |   0 |       4 |             pp8 |          1.43 ± 1.12 |
+| deepseek2 30B.A3B Q3_K - Medium |  10.66 GiB |    23.00 B | Vulkan     |   0 |       4 |             tg2 |          1.39 ± 0.43 |
+
+build: 8642541b2 (11960)
+glm b11960 exit=0 00:23:22
+== Inkling-2-Mini on b12969-vulkan (newest build) 00:23:22
+load_backend: loaded RPC backend from E:\llama-bench\b12969-vulkan\ggml-rpc.dll
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = NVIDIA GeForce GTX 1060 (NVIDIA) | uma: 0 | rebar: 0 | fp16: 0 | bf16: 0 | fp4: 0 | warp size: 32 | shared memory: 49152 | int dot: 1 | matrix cores: none
+load_backend: loaded Vulkan backend from E:\llama-bench\b12969-vulkan\ggml-vulkan.dll
+load_backend: loaded CPU backend from E:\llama-bench\b12969-vulkan\ggml-cpu-haswell.dll
+| model                          |       size |     params | backend    | ngl | threads |            test |                  t/s |
+| ------------------------------ | ---------: | ---------: | ---------- | --: | ------: | --------------: | -------------------: |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |   0 |       4 |             pp8 |          0.86 ± 0.17 |
+| inkling2_loop ?B IQ3_XXS - 3.0625 bpw |  10.85 GiB |    26.07 B | Vulkan     |   0 |       4 |             tg2 |          1.07 ± 0.38 |
+
+build: 74e7f4465 (12969)
+inkling b12969 exit=0 00:26:47
+DONE

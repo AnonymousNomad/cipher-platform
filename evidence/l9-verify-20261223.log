@@ -1,0 +1,41 @@
+✔ an executed approval folds back into the run as the real call, with no double execution (20.9061ms)
+✔ a denied record keeps the refusal and never invokes the capability (14.6805ms)
+✔ an executed-but-failed approval records the failure, not a fake success (15.9639ms)
+✔ a wait that times out keeps the refusal and names APPROVAL_WAIT_TIMEOUT (0.8313ms)
+✔ a provider abort must finalise honest evidence: run.ok false and the abort named (18.2571ms)
+✔ with approvalWaitMs 0 the local D4 law stands: the wait is never entered (0.5978ms)
+✔ the wait does not fold back an approval whose execution has not completed yet (158.7491ms)
+✔ the seam bridge returns a bounded wait that resolves when the record is decided (30.0981ms)
+✔ the seam bridge wait times out bounded when nobody decides (125.3808ms)
+✔ L1 - an unbound approval does not satisfy an ASK class (5.575ms)
+✔ L2 - an approval naming a different tool is refused (0.6261ms)
+✔ L3 - an approval whose argument hash differs is refused (0.3487ms)
+✔ L4 - a bound approval for exactly this tool and these arguments authorises the call (0.455ms)
+✔ L5 - an ASK refusal asks the hook to open a record with the arguments byte-exact (0.8875ms)
+✔ L6 - the hash check survives a JSON round trip of the arguments (0.4386ms)
+✔ L7 - a DENY class is still refused with a bound approval and opens no record (0.4292ms)
+✔ L8 - a refused approval does not abort the mission (16.5676ms)
+✔ L9 - every call row and every refusal carries the five approval fields (0.6611ms)
+✔ L10 - a hook that fails leaves no record and the row says why (1.1102ms)
+✔ L11 - an ALLOW policy the binding overrides names BOTH rules (0.4545ms)
+✔ L12 - the hook payload names the kernel run id and mission id (13.5969ms)
+✔ L1 - the route exists and answers a seam record (90.1714ms)
+✔ L2 - an approved local record is executed by the LOCAL seam and the outcome is recorded (41.5864ms)
+✔ L3 - no response carries the record arguments (42.0937ms)
+✔ L4 - a record that is not approved is refused and nothing runs (33.016ms)
+✔ L5 - an unknown id is refused by name (15.2084ms)
+✔ L6 - a workstation record is refused by the seam: the route never falls back (8.7461ms)
+✔ L7 - exactly once (55.9674ms)
+✔ L8 - a body may not smuggle a capability or arguments into the execution (53.9859ms)
+✔ L9 - a cloud record is executed by the CLOUD seam, never by a seam that never ran it (558.6611ms)
+✔ L10 - a record whose mission no seam owns is refused and nothing runs (16.7804ms)
+✔ L11 - the production local and cloud seams are bound to the operator ledger (1.4197ms)
+✔ L12 - the delegation adapter per-task service is NOT bound (wiring assertion) (0.5288ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1633.365

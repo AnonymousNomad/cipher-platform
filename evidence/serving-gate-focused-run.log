@@ -1,0 +1,32 @@
+✔ with no dossier configured the surface is unchanged and says so (24.1102ms)
+✔ a refused dossier empties the role surface instead of being served around (1890.0536ms)
+✔ a measured role replaces its hypothesis and preserves unmeasured fallbacks (2361.0069ms)
+✔ the surface does not infer serving identity from the accepted revision (1751.1843ms)
+✔ a role stops being a hypothesis when a qualification is ingested (4232.8116ms)
+✔ an accepted role replaces only its exact hypothesis and preserves unmeasured fallbacks (1831.4486ms)
+✔ a stale environment is never returned as a measured role (1709.88ms)
+✔ a measured role requires explicit artifact and environment identity (1313.4867ms)
+✔ non-accepted staging never changes the current serving revision (1209.127ms)
+✔ no substrate is NOT_MEASURED, and the static table is served only as a hypothesis (3.3018ms)
+✔ an empty store is NOT_MEASURED, not a refusal (4.7862ms)
+✔ an accepted revision is MEASURED and carries the dossier identity (1553.6847ms)
+✔ a tampered dossier is REFUSED, and nothing is served past the refusal (1957.3157ms)
+✔ the answer changes when the dossier changes (2989.1581ms)
+✔ with no dossier configured the serving model is unmeasured, and says so (3.8841ms)
+✔ the serving model IS the one the dossier describes (2381.6208ms)
+✔ a dossier describing a DIFFERENT artifact does not vouch for the serving model (1921.6056ms)
+✔ an unobserved serving digest is never read as a match (1630.6574ms)
+✔ the same artifact at a different environment does not match (1408.4441ms)
+✔ an unobserved environment cannot be inferred from the dossier (1279.0014ms)
+✔ serving-cache entries cannot cross an environment boundary (1263.9176ms)
+✔ a tampered dossier refuses to vouch for anything (1128.9857ms)
+✔ a chat turn states whether the model that answered has evidence (555.0126ms)
+✔ /api/engine carries the dossier verdict for the model that is serving (153.5111ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13158.2328

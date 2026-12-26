@@ -1,0 +1,72 @@
+{
+  "at": "2026-12-18T22:52:56.416Z",
+  "directive": {
+    "handoff": "NGDS_3DGEN_CIPHER_PLATFORM_20261218.md",
+    "ticket": "NGDS-3DGEN-001",
+    "issued_by": "Stillwater builder seat C1",
+    "issued_to": "Cipher Platform production session"
+  },
+  "authority": {
+    "pc-manager": "ALLOWED (ACTIVE_ASSIGNMENT_MATCH)",
+    "cipher-platform": "ALLOWED (ACTIVE_ASSIGNMENT_MATCH)"
+  },
+  "capacity_measured": {
+    "C_free_gb": 9.82,
+    "D_free_gb": 0.82,
+    "E_free_gb": 9.1,
+    "L_free_gb": 19.43,
+    "ram_free_gb": 6.19,
+    "ram_total_gb": 15.92,
+    "gpu": "NVIDIA GeForce GTX 1060 6144 MiB",
+    "vram_used_mib": 935
+  },
+  "volume_choice": {
+    "volume": "L:",
+    "reason": "only volume with room for the stack (L: 19.43 GB free vs C: 9.82, E: 9.10, D: 0.82); install root L:/NGDS-3DGen"
+  },
+  "sources_verified": {
+    "oxide-lab/TRELLIS.2-4B-GGUF": {
+      "files": {
+        "trellis2-q4_k.gguf": {
+          "size": 6294566016,
+          "sha256": "87699de2ecd19b97cc18a3cdf8c5e8082a63200e3d2bbf0ba7f5a7fbb0437ecf"
+        },
+        "trellis2-q8_0.gguf": {
+          "size": 9521714304,
+          "sha256": "35c998f7323f53d3242fe679f535d61ba2443516fcf670b66d2225923c17f2ec"
+        },
+        "trellis2-q6_k.gguf": {
+          "size": 7958706912,
+          "sha256": "f6a6e414250a3266b18c621b1e00c3e3b1a32e8f0b2ff5118714e1e937b78306"
+        }
+      },
+      "license": "MIT (TRELLIS.2 code+weights); DINOv3 embedded; DINOv3 separately licensed gated model upstream",
+      "note": "each GGUF is a complete standalone package; runner is lux3d-cli (not ComfyUI as the directive assumed)"
+    },
+    "FerrisMind/Lux3D": {
+      "release": "b231",
+      "license": "Apache-2.0",
+      "windows_assets": {
+        "lux3d-b231-bin-win-cuda-12.6-x64.zip": {
+          "size": 41695505,
+          "sha256": "997fd42f34e2bde8772720f229ac8d56241cdc1dc32593923a4413f9ee06687a"
+        },
+        "cudart-lux3d-b231-bin-win-cuda-12.6-x64.zip": {
+          "size": 469633408,
+          "sha256": "4f164b911de62be0bb6cbab847c2c4899ed72e7f75ae667fedb8f0b4867464ea"
+        }
+      }
+    },
+    "stabilityai/stable-fast-3d": {
+      "gated": "auto",
+      "anonymous_head_status": 401,
+      "state": "BLOCKED_NEEDS_HF_TOKEN_OR_OPERATOR_DECISION"
+    }
+  },
+  "install_plan": {
+    "root": "L:/NGDS-3DGen",
+    "runtime": "L:/NGDS-3DGen/runtime",
+    "downloads": "L:/NGDS-3DGen/downloads",
+    "models": "L:/NGDS-3DGen/models"
+  }
+}

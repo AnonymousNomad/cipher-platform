@@ -1,0 +1,290 @@
+TAP version 13
+# Subtest: each durable chat turn has a unique identity for checkpoint synchronization
+not ok 1 - each durable chat turn has a unique identity for checkpoint synchronization
+  ---
+  duration_ms: 9.4969
+  type: 'test'
+  location: 'E:\\pc-manager\\tests\\manual-compact-resident-context.test.mjs:72:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'undefined'
+    - 'string'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'string'
+  actual: 'undefined'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/pc-manager/tests/manual-compact-resident-context.test.mjs:76:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: manual Compact uses one lossless archive receipt and leaves the durable chat byte-identical
+not ok 2 - manual Compact uses one lossless archive receipt and leaves the durable chat byte-identical
+  ---
+  duration_ms: 12.6235
+  type: 'test'
+  location: 'E:\\pc-manager\\tests\\manual-compact-resident-context.test.mjs:82:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    one Compact writes one conversation archive
+    
+    3 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 3
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/pc-manager/tests/manual-compact-resident-context.test.mjs:91:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: the exact resident request keeps the receipt and latest two rounds while reducing history bytes
+not ok 3 - the exact resident request keeps the receipt and latest two rounds while reducing history bytes
+  ---
+  duration_ms: 37.7665
+  type: 'test'
+  location: 'E:\\pc-manager\\tests\\manual-compact-resident-context.test.mjs:111:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    three user/assistant pairs reach the model
+    
+    3 !== 6
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 6
+  actual: 3
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/pc-manager/tests/manual-compact-resident-context.test.mjs:118:10)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: the current delivered prompt is not duplicated as earlier model history after Compact
+not ok 4 - the current delivered prompt is not duplicated as earlier model history after Compact
+  ---
+  duration_ms: 23.3741
+  type: 'test'
+  location: 'E:\\pc-manager\\tests\\manual-compact-resident-context.test.mjs:129:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    history excludes the unresolved prompt
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/pc-manager/tests/manual-compact-resident-context.test.mjs:142:10)
+    async Test.run (node:internal/test_runner/test:1389:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: new durable turns at the checkpoint timestamp append once by identity, not timestamp
+not ok 5 - new durable turns at the checkpoint timestamp append once by identity, not timestamp
+  ---
+  duration_ms: 10.9356
+  type: 'test'
+  location: 'E:\\pc-manager\\tests\\manual-compact-resident-context.test.mjs:145:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/pc-manager/tests/manual-compact-resident-context.test.mjs:154:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a second Compact with no new rounds leaves the resident projection and archive unchanged
+not ok 6 - a second Compact with no new rounds leaves the resident projection and archive unchanged
+  ---
+  duration_ms: 13.5561
+  type: 'test'
+  location: 'E:\\pc-manager\\tests\\manual-compact-resident-context.test.mjs:157:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        {
+    -     assistant: 'earlier turn archived: C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-idempotent-n8jrbD\\state\\compaction\\chat\\turn-1-user.txt (952 bytes)',
+    -     user: 'an earlier turn was archived'
+    -   },
+    -   {
+    -     assistant: 'earlier turn archived: C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-idempotent-n8jrbD\\state\\compaction\\chat\\turn-3-user.txt (952 bytes)',
+    -     user: 'an earlier turn was archived'
+    -   },
+    -   {
+          assistant: 'cipher project answer 2 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-',
+          user: 'cipher project question 2 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+        },
+        {
+          assistant: 'cipher project answer 3 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-',
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      user: 'an earlier turn was archived'
+      assistant: 'earlier turn archived: C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-idempotent-n8jrbD\\state\\compaction\\chat\\turn-1-user.txt (952 bytes)'
+    1:
+      user: 'an earlier turn was archived'
+      assistant: 'earlier turn archived: C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-idempotent-n8jrbD\\state\\compaction\\chat\\turn-3-user.txt (952 bytes)'
+    2:
+      user: 'cipher project question 2 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+      assistant: 'cipher project answer 2 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-'
+    3:
+      user: 'cipher project question 3 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+      assistant: 'cipher project answer 3 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-'
+    4:
+      user: 'cipher project question 4 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+      assistant: 'cipher project answer 4 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-'
+  actual:
+    0:
+      user: 'cipher project question 2 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+      assistant: 'cipher project answer 2 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-'
+    1:
+      user: 'cipher project question 3 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+      assistant: 'cipher project answer 3 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-'
+    2:
+      user: 'cipher project question 4 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+      assistant: 'cipher project answer 4 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/pc-manager/tests/manual-compact-resident-context.test.mjs:168:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: a later Compact never overwrites an earlier conversation archive
+ok 7 - a later Compact never overwrites an earlier conversation archive
+  ---
+  duration_ms: 17.3573
+  type: 'test'
+  ...
+# Subtest: the compacted resident projection survives a fresh process with subsequent turns intact
+not ok 8 - the compacted resident projection survives a fresh process with subsequent turns intact
+  ---
+  duration_ms: 274.0015
+  type: 'test'
+  location: 'E:\\pc-manager\\tests\\manual-compact-resident-context.test.mjs:191:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        {
+    +     assistant: 'earlier turn archived: C:\\Users\\<user>\\AppData\\Local\\Temp\\cipher-manual-compact-restart-jzBsHj\\state\\compaction\\chat\\turn-1-user.txt (952 bytes)',
+    -     assistant: 'earlier turn archived: C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-restart-jzBsHj\\state\\compaction\\chat\\turn-1-user.txt (952 bytes)',
+          user: 'an earlier turn was archived'
+        },
+        {
+    +     assistant: 'earlier turn archived: C:\\Users\\<user>\\AppData\\Local\\Temp\\cipher-manual-compact-restart-jzBsHj\\state\\compaction\\chat\\turn-3-user.txt (952 bytes)',
+    -     assistant: 'earlier turn archived: C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-restart-jzBsHj\\state\\compaction\\chat\\turn-3-user.txt (952 bytes)',
+          user: 'an earlier turn was archived'
+        },
+        {
+    +     assistant: 'earlier turn archived: C:\\Users\\<user>\\AppData\\Local\\Temp\\cipher-manual-compact-restart-jzBsHj\\state\\compaction\\chat\\turn-5-user.txt (952 bytes)',
+    -     assistant: 'earlier turn archived: C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-restart-jzBsHj\\state\\compaction\\chat\\turn-5-user.txt (952 bytes)',
+          user: 'an earlier turn was archived'
+        },
+        {
+          assistant: 'cipher project answer 3 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-',
+          user: 'cipher project question 3 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      user: 'an earlier turn was archived'
+      assistant: 'earlier turn archived: C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-restart-jzBsHj\\state\\compaction\\chat\\turn-1-user.txt (952 bytes)'
+    1:
+      user: 'an earlier turn was archived'
+      assistant: 'earlier turn archived: C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-restart-jzBsHj\\state\\compaction\\chat\\turn-3-user.txt (952 bytes)'
+    2:
+      user: 'an earlier turn was archived'
+      assistant: 'earlier turn archived: C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-manual-compact-restart-jzBsHj\\state\\compaction\\chat\\turn-5-user.txt (952 bytes)'
+    3:
+      user: 'cipher project question 3 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+      assistant: 'cipher project answer 3 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-'
+    4:
+      user: 'cipher project question 4 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+      assistant: 'cipher project answer 4 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-'
+    5:
+      user: 'cipher project question 5 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+      assistant: 'cipher project answer 5 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-'
+    6:
+      user: 'question after Compact'
+      assistant: 'answer after Compact'
+  actual:
+    0:
+      user: 'an earlier turn was archived'
+      assistant: 'earlier turn archived: C:\\Users\\<user>\\AppData\\Local\\Temp\\cipher-manual-compact-restart-jzBsHj\\state\\compaction\\chat\\turn-1-user.txt (952 bytes)'
+    1:
+      user: 'an earlier turn was archived'
+      assistant: 'earlier turn archived: C:\\Users\\<user>\\AppData\\Local\\Temp\\cipher-manual-compact-restart-jzBsHj\\state\\compaction\\chat\\turn-3-user.txt (952 bytes)'
+    2:
+      user: 'an earlier turn was archived'
+      assistant: 'earlier turn archived: C:\\Users\\<user>\\AppData\\Local\\Temp\\cipher-manual-compact-restart-jzBsHj\\state\\compaction\\chat\\turn-5-user.txt (952 bytes)'
+    3:
+      user: 'cipher project question 3 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+      assistant: 'cipher project answer 3 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-'
+    4:
+      user: 'cipher project question 4 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+      assistant: 'cipher project answer 4 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-'
+    5:
+      user: 'cipher project question 5 operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-operator-detail-'
+      assistant: 'cipher project answer 5 answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-answer-detail-'
+    6:
+      user: 'question after Compact'
+      assistant: 'answer after Compact'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///E:/pc-manager/tests/manual-compact-resident-context.test.mjs:206:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 1
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 833.2178

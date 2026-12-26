@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: a role stops being a hypothesis when a qualification is ingested
+ok 1 - a role stops being a hypothesis when a qualification is ingested
+  ---
+  duration_ms: 2209.388
+  type: 'test'
+  ...
+# Subtest: the adapter serves the dossier answer, not the static table, once a role is measured
+ok 2 - the adapter serves the dossier answer, not the static table, once a role is measured
+  ---
+  duration_ms: 1265.038
+  type: 'test'
+  ...
+# Subtest: no substrate is NOT_MEASURED, and the static table is served only as a hypothesis
+ok 3 - no substrate is NOT_MEASURED, and the static table is served only as a hypothesis
+  ---
+  duration_ms: 2.811
+  type: 'test'
+  ...
+# Subtest: an empty store is NOT_MEASURED, not a refusal
+ok 4 - an empty store is NOT_MEASURED, not a refusal
+  ---
+  duration_ms: 4.3892
+  type: 'test'
+  ...
+# Subtest: an accepted revision is MEASURED and carries the dossier identity
+ok 5 - an accepted revision is MEASURED and carries the dossier identity
+  ---
+  duration_ms: 899.1054
+  type: 'test'
+  ...
+# Subtest: a tampered dossier is REFUSED, and nothing is served past the refusal
+ok 6 - a tampered dossier is REFUSED, and nothing is served past the refusal
+  ---
+  duration_ms: 1014.4908
+  type: 'test'
+  ...
+# Subtest: the answer changes when the dossier changes
+ok 7 - the answer changes when the dossier changes
+  ---
+  duration_ms: 1984.0301
+  type: 'test'
+  ...
+# Subtest: with no dossier configured the serving model is unmeasured, and says so
+ok 8 - with no dossier configured the serving model is unmeasured, and says so
+  ---
+  duration_ms: 2.1964
+  type: 'test'
+  ...
+# Subtest: the serving model IS the one the dossier describes
+ok 9 - the serving model IS the one the dossier describes
+  ---
+  duration_ms: 1153.2388
+  type: 'test'
+  ...
+# Subtest: a dossier describing a DIFFERENT artifact does not vouch for the serving model
+ok 10 - a dossier describing a DIFFERENT artifact does not vouch for the serving model
+  ---
+  duration_ms: 1223.6982
+  type: 'test'
+  ...
+# Subtest: an unobserved serving digest is never read as a match
+ok 11 - an unobserved serving digest is never read as a match
+  ---
+  duration_ms: 1208.5543
+  type: 'test'
+  ...
+# Subtest: a tampered dossier refuses to vouch for anything
+ok 12 - a tampered dossier refuses to vouch for anything
+  ---
+  duration_ms: 968.3031
+  type: 'test'
+  ...
+# Subtest: a chat turn states whether the model that answered has evidence
+ok 13 - a chat turn states whether the model that answered has evidence
+  ---
+  duration_ms: 527.2691
+  type: 'test'
+  ...
+# Subtest: /api/engine carries the dossier verdict for the model that is serving
+ok 14 - /api/engine carries the dossier verdict for the model that is serving
+  ---
+  duration_ms: 111.7655
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5991.9191

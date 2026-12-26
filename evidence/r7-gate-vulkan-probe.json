@@ -1,0 +1,6 @@
+{
+ "model": "E:/models/glm-4.7-flash-reap/GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf",
+ "started": "2026-12-21T14:06:21.406Z",
+ "elapsed_ms": 150732,
+ "tail": "ps.scale\r\ncreate_tensor: loading tensor blk.46.attn_output.input_scale\r\ncreate_tensor: loading tensor blk.46.ffn_gate_exps.input_scale\r\ncreate_tensor: loading tensor blk.46.ffn_down_exps.input_scale\r\ncreate_tensor: loading tensor blk.46.ffn_up_exps.input_scale\r\ncreate_tensor: loading tensor blk.46.ffn_gate_shexp.input_scale\r\ncreate_tensor: loading tensor blk.46.ffn_down_shexp.input_scale\r\ncreate_tensor: loading tensor blk.46.ffn_up_shexp.input_scale\r\ndone_getting_tensors: tensor 'token_embd.weight' (q4_K) (and 0 others) cannot be used with preferred buffer type Vulkan_Host, using CPU instead\r\n"
+}

@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-r1-wire-'));
+process.env.CIPHER_HOME = home;
+const rt = await import('file:///E:/pc-manager/src/subagents-runtime.mjs');
+const ws = await import('file:///E:/pc-manager/src/workstation/index.mjs');
+const svc = rt.subagents();
+const caps = ws.listCapabilities().filter((c) => c.name.startsWith('subagent_'));
+const out = { dir: svc.dir, concurrency: svc.concurrency, capabilityCount: caps.length, capabilities: caps.map((c) => c.name + ':' + c.class) };
+fs.writeFileSync('E:/cipher-platform/evidence/r1-subagents-wire-20261218.json', JSON.stringify(out, null, 2));
+console.log(JSON.stringify(out));

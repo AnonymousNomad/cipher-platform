@@ -9,3 +9,22 @@ out/
 .env
 .env.*
 logs/
+
+# Large raw capture artifacts (frame dumps, APK extracts, footage, project scratch) — kept out of git.
+# Text evidence, logs, JSON receipts and review screenshots in evidence/ ARE tracked.
+evidence/cu-phaseb/
+evidence/apollo-20261225/
+evidence/cloud-cu-frames/
+evidence/cu-model-task-frames/
+evidence/cu-model-task2-frames/
+evidence/cu-model-task3-frames/
+evidence/cu-cursor-frames/
+evidence/cu-session-frames/
+evidence/cu-live-approval-20261218-frames/
+evidence/showcase-20261218/
+footage/
+scratch/
+research/minimax-code-src/
+audit-20261223/ui/shots/
+
+research/openai-codex-src/

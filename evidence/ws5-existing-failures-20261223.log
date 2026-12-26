@@ -1,0 +1,166 @@
+✔ a real provider records its own egress, the gate and the unmeasured cost (40.2778ms)
+✔ a verified rate makes the spend a measured number in the receipt (28.1416ms)
+✔ a provider that reports no usage records NOT_REPORTED, never zero (29.7531ms)
+✔ the machine context payload is never sent to a cloud provider (23.5009ms)
+✔ the model chooses a tool, the kernel runs it, and the next round is grounded (26.8321ms)
+✔ a ceiling refusal fails the mission and names the refusal (31.1357ms)
+✔ a transport refusal fails the mission and executes no tool (26.5389ms)
+✔ a malformed tool call is refused rather than executed (30.9973ms)
+✖ the fixture path is unchanged: no egress, zero credits, gate NOT_RUN (23.1611ms)
+✖ an enabled cloud slot turns D1 into the hosted reviewer: whole conversation, generic receipt objective (59.6015ms)
+✔ the reviewer picks a preferred discovered model and never an undiscovered one (3.641ms)
+✔ a named cloud slot that is not ready refuses the review; it never falls back to the fixture verdict (2.5518ms)
+✔ the verdict parser reads the three words and otherwise keeps the model text (1.5092ms)
+✔ D0 is the default and performs no delegation review (10.4383ms)
+✖ D1 uses the no-egress fixture before acting and when work is believed done (11.3501ms)
+✔ the fixture propagates review evidence but never persists transcript text (47.9401ms)
+✔ whole-conversation review exceeds 100 turns and includes tool, error and control items in order (152.1386ms)
+✔ before_changing_approach fires between the rejected first reply and the recovery call (45.9702ms)
+✔ stuck and reviewer failures are receipts, not a fake review or a second main-model failure (6.6447ms)
+✖ the actual named-capability router path attaches fixture reviews without switching the main model (23.4135ms)
+✔ a plain conversation turn routed through the router consults no delegation reviewer (35.9331ms)
+✔ a delegation runs the counterpart provider and the receipt names it (47.4965ms)
+✔ the receipt carries the subtask cost, never a hardcoded zero (29.7104ms)
+✖ the other direction: a cloud mission hands a bounded subtask to the local tier (19.2875ms)
+✖ both directions carry one schema (62.3588ms)
+✔ a counterpart that refuses refuses the delegation and no subtask runs (30.3977ms)
+✖ a route that declares it is not a real model keeps its fixture lane (27.6313ms)
+✔ with no counterpart factory the fixture runs and the receipt says so (25.5983ms)
+✖ the subtask record names the identity that ran, not the route model (30.9628ms)
+✔ lineage survives a counterpart run (28.9242ms)
+✔ the parent reading stays the parent own, and the subtask reading is its own (19.4008ms)
+✔ L1 - the module exports the factory and names its schema (469.8546ms)
+✔ L2 - with no configured project there is no own computer at all (1.3036ms)
+✔ L3 - a blank or relative value is refused instead of resolved against the working directory (1.788ms)
+✔ L4 - the operator exclusion never becomes a root (2.151ms)
+✔ L5 - building it creates the checkpoint root and nothing else under Cipher home state (5.9391ms)
+✔ L6 - the scope is exactly the configured project, and the checkpoint root is Cipher home state (3.4714ms)
+✔ L7 - the environment is read when the factory is called, not when the module loads (2.3052ms)
+✔ L8 - the bus is the real workstation and the assignment verdict travels on the envelope (25.5662ms)
+✔ L9 - a project another worker owns is refused by the gate, by name, with the owner named (5.7628ms)
+✔ L10 - a configured path that is no registered project still builds, and the bus refuses it by name (4.8725ms)
+✔ L11 - the local service binds it: a local mission projects the six own-computer sources through the real bus (5606.7972ms)
+✖ L12 - GUARD: the cloud seam is unchanged - a remote mission still runs and is handed no machine (24.5447ms)
+✔ L13 - an approved write lands through the production own computer with a checkpoint, a named test and measured hashes (5486.0921ms)
+✔ L14 - a write outside the configured project is refused by the product containment code and nothing is written (1325.2437ms)
+✔ L15 - an approved write into a project another worker owns is refused by the gate code, not as a missing target (1317.22ms)
+✔ L16 - the local route builds its own computer through the shared factory, so an unconfigured machine has none (0.7317ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 38
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15116.3216
+
+✖ failing tests:
+
+test at tests\cloud-real-mission.test.mjs:177:1
+✖ the fixture path is unchanged: no egress, zero credits, gate NOT_RUN (23.1611ms)
+  TypeError: Cannot read properties of undefined (reading 'model_result')
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/cloud-real-mission.test.mjs:189:31)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\delegation-mode-cloud.test.mjs:78:1
+✖ an enabled cloud slot turns D1 into the hosted reviewer: whole conversation, generic receipt objective (59.6015ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'no-reviewer'
+  - 'cloud:nvidia'
+  
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/delegation-mode-cloud.test.mjs:95:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'no-reviewer',
+    expected: 'cloud:nvidia',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\delegation-turn.test.mjs:60:1
+✖ D1 uses the no-egress fixture before acting and when work is believed done (11.3501ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/delegation-turn.test.mjs:76:12)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\delegation-turn.test.mjs:208:1
+✖ the actual named-capability router path attaches fixture reviews without switching the main model (23.4135ms)
+  TypeError: Cannot read properties of undefined (reading 'honesty')
+      at file:///E:/pc-manager/tests/delegation-turn.test.mjs:220:72
+      at Array.every (<anonymous>)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/delegation-turn.test.mjs:220:36)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\harness-delegation-counterpart.test.mjs:125:1
+✖ the other direction: a cloud mission hands a bounded subtask to the local tier (19.2875ms)
+  TypeError: Cannot read properties of undefined (reading '0')
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/harness-delegation-counterpart.test.mjs:144:34)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\harness-delegation-counterpart.test.mjs:152:1
+✖ both directions carry one schema (62.3588ms)
+  TypeError: Cannot read properties of undefined (reading '0')
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/harness-delegation-counterpart.test.mjs:167:16)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\harness-delegation-counterpart.test.mjs:187:1
+✖ a route that declares it is not a real model keeps its fixture lane (27.6313ms)
+  AssertionError [ERR_ASSERTION]: the fixture is exactly what that route publishes
+  
+  'DENY' !== 'ALLOW'
+  
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/harness-delegation-counterpart.test.mjs:194:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'DENY',
+    expected: 'ALLOW',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\harness-delegation-counterpart.test.mjs:210:1
+✖ the subtask record names the identity that ran, not the route model (30.9628ms)
+  TypeError: Cannot read properties of null (reading 'model_id')
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/harness-delegation-counterpart.test.mjs:214:33)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\harness-own-computer-production-wiring.test.mjs:248:1
+✖ L12 - GUARD: the cloud seam is unchanged - a remote mission still runs and is handed no machine (24.5447ms)
+  AssertionError [ERR_ASSERTION]: "PROVIDER_REQUIRED"
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/harness-own-computer-production-wiring.test.mjs:257:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,27 @@
+{
+  "schema": "cipher-qwen4-download-verification/1",
+  "at": "2026-12-18T19:26:22.224Z",
+  "files": [
+    {
+      "name": "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "bytes": 17214963808,
+      "expected_bytes": 17214963808,
+      "size_ok": true,
+      "sha256": "de6e9f4e3473c52097a96c4107a6eca7e9786084dbae62e2694b33a3d4ab5021",
+      "expected_sha256": "baf836c679dd4613b4a91948a70e9aa7ca7ce4f5195083f9e46b60b6c0cd9f30",
+      "sha_ok": false,
+      "hash_ms": 540828
+    },
+    {
+      "name": "Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+      "bytes": 11520258240,
+      "expected_bytes": 11520258240,
+      "size_ok": true,
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+      "expected_sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+      "sha_ok": true,
+      "hash_ms": 191022
+    }
+  ],
+  "verdict": "MISMATCH"
+}

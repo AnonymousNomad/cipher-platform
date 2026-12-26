@@ -1,0 +1,96 @@
+{
+  "schema": "cipher-verify-round/1",
+  "at": "2026-12-23T18:16:57.041Z",
+  "round": "2026-12-23 desktop face + terminal client fixes, live verified against the running daemon",
+  "repo": {
+    "feature_head": "dc8657f",
+    "main_head": "dc8657f",
+    "previous_remote_main": "9ce42a1",
+    "pushed_main": "fast-forward of local main d98425b then force-with-lease over the unrelated origin/main snapshot 9ce42a1 (origin/main had 0 files our HEAD lacks)"
+  },
+  "suite": {
+    "log": "E:/cipher-platform/evidence/full-suite-20261223-post-fixes.log",
+    "tests": 1744,
+    "pass": 1744,
+    "fail": 0,
+    "files": 246,
+    "duration_ms": 255860,
+    "note": "clean re-run on the final committed tree dc8657f (includes the THINKING PROCESS redesign test and the anchor link-law fix)"
+  },
+  "daemon": {
+    "build_at_verify": "6ffa70c40f66+dirty",
+    "engine": "covert-engine-inprocess-b12969-allfam-r8-20261222",
+    "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+    "thinking_enabled": true
+  },
+  "fixes": {
+    "cloud_readout": {
+      "code": [
+        "src/ui/desktop/{index.html,command-centre.js,app.js,design-instrument.css}",
+        "src/tui/{main.mjs,commands.mjs,render.mjs}"
+      ],
+      "live": "desktop menu pick qwen/qwen4-35b-a3b -> pulseBig CLOUD, label SELECTED MODEL, ecModel cloud:nvidia/qwen/qwen4-35b-a3b, modelLabel CLOUD / qwen/qwen4-35b-a3b, footModel MODEL cloud:nvidia/qwen/qwen4-35b-a3b; TUI --check: 'daemon READY · cloud:nvidia:qwen/qwen4-35b-a3b (selected) · local engine gemma... · gemma4 · ctx 8192'"
+    },
+    "swap_progress": {
+      "live": "desktop swap cipher->bolt: bar visible ticking 19 s..91 s, hidden on READY at 99 s, model identity refreshed after fix; bolt->cipher: bar 7 s..110 s, hidden at 113 s, ecModel gemma... (card-refresh fix verified). TUI /model cipher: '✓ engine READY on Gemma 4 E4B Heretic after 89.6s'"
+    },
+    "heartbeat": {
+      "live": "desktop turn sampled every 120 ms: activity working -> replying, ecg points continuously non-flat (len 92..1022), rail st-work -> st-think -> st-done, idle at end; cloud mission turn (source cloud) also showed activity working + beats while NVIDIA answered"
+    },
+    "thinking_block": {
+      "live": "think-block hidden=false and open=true, #think-text streamed to 1047 chars during the turn; TUI --json reasoning_summary len 323 captured from event lane; renderTurn prints THINKING block when summary present"
+    },
+    "delegation_gating": {
+      "live": "plain chat turn 'In one short sentence, what is Cipher?' wall 12.1 s / 17.2 s (was 301.8 s) with 61 / 93 reasoning-summary deltas; delegation null on plain turns; work turns still reviewed (delegation-turn tests 8/8)"
+    },
+    "composer_wrap": {
+      "live": "at 1280x720 before: #chat-send covered by p#cc-approval-title; after wrap fix: elementFromPoint(send center) = BUTTON#chat-send, form scrollWidth == clientWidth == 608"
+    },
+    "footer_build_repo": {
+      "code": "index.html cc-foot-build + repo link; command-centre refreshPanels sets BUILD <version> · <build> from /api/status"
+    }
+  },
+  "cloud_turn_note": "A desktop cloud mission was cut client-side by the verification program's own 120 s wall (page fetch aborted: 'Failed to fetch'); the daemon-side mission continued and closed outcome ok at 17:55:46Z (1918 tokens). A TUI cloud turn ('Reply with exactly one word: pong') completed exit 0 reply 'pong' via cloud:nvidia:qwen/qwen4-35b-a3b.",
+  "tests_added": [
+    "tests/desktop-swap-cloud-display.test.mjs (4)",
+    "tests/terminal-cloud-selection.test.mjs (+3)",
+    "tests/terminal-client.test.mjs (+1)",
+    "tests/delegation-turn.test.mjs (+1)",
+    "tests/desktop-ecg-pulse.test.mjs (rewritten for live-turn beat)"
+  ],
+  "cloud_desktop_send_verified": {
+    "wall_ms": 113970,
+    "reply": "pong",
+    "transcript_author": "cipher/cloud:nvidia/qwen/qwen4-35b-a3b",
+    "pulse_working_beats": true,
+    "note": "re-run after the first attempt was cut by the verification program's own 120 s wall; the product path works end-to-end"
+  },
+  "thinking_process_redesign": {
+    "label": "THINKING PROCESS",
+    "style": {
+      "card": "linear-gradient rgba(88,60,176,.42) -> rgba(54,36,120,.36), border #6a4fd0",
+      "text": "#7df0b8",
+      "flow": "#6ff0b4"
+    },
+    "live": {
+      "appeared_after_ms": 166,
+      "order": "after tl op, before tl model",
+      "open_while_streaming": true,
+      "chars": 1054,
+      "folded_on_complete": true,
+      "click_toggle": [
+        true,
+        false
+      ]
+    }
+  },
+  "engine_blip_check": {
+    "observed": "one ENGINE UNREACHABLE/FAULT paint at 12:39:48 local after a completed turn",
+    "reproduced": false,
+    "samples": 70,
+    "window_s": 28,
+    "max_api_engine_ms": 183,
+    "max_v1_system_ms": 118,
+    "park": "PARKING_LOT.md 2026-12-23"
+  }
+}

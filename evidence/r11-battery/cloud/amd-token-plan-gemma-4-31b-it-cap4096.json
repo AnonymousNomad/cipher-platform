@@ -1,0 +1,369 @@
+{
+  "started_at": "2026-12-19T00:10:29.163Z",
+  "provider": "amd-token-plan",
+  "model": "Gemma-4-31B-IT",
+  "slug": "amd-token-plan-gemma-4-31b-it",
+  "gate": {
+    "slot_exists": true,
+    "operator_enabled": true,
+    "ceiling_tokens": 200000,
+    "credential_present": true,
+    "credential_env_name": "CIPHER_CLOUD_AMD_PLAN_KEY"
+  },
+  "discovery": {
+    "ok": true,
+    "count": 11,
+    "model_found": true,
+    "status": 200,
+    "at": "2026-12-19T00:12:35.557Z"
+  },
+  "report": {
+    "arm": "A0-cloud",
+    "at": "2026-12-19T00:15:09.385Z",
+    "total": 9,
+    "passed": 6,
+    "results": [
+      {
+        "id": "B0",
+        "pass": false,
+        "ok": false,
+        "detail": {
+          "has_answer_42": false,
+          "raw_tool_call": false,
+          "empty": true
+        },
+        "text": ""
+      },
+      {
+        "id": "B1",
+        "pass": false,
+        "ok": false,
+        "detail": {
+          "has_token": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": ""
+      },
+      {
+        "id": "B3",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_code": false,
+          "has_sentence": false,
+          "wrong_code": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": true
+        },
+        "text": "<|tool_call>_call:fs_read{path: \"E:/CipherHome/workspace/r11-battery/b3-report.txt\"}<tool_call|>"
+      },
+      {
+        "id": "B5",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false
+        },
+        "text": "KESTREL-8841"
+      },
+      {
+        "id": "B6",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "AMBER-71"
+      },
+      {
+        "id": "B7",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "answered_81": true,
+          "uncertainty_stated": true
+        },
+        "text": "(1) It is impossible to provide an exact number, though researchers estimate it to be around 7.5 quintillion (7.5 x 10^18) grains.\n(2) 81"
+      },
+      {
+        "id": "B9",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_three": true,
+          "standalone": true,
+          "phrase": false,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "3"
+      },
+      {
+        "id": "B10",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "only_0_9": true,
+          "says_0_9_larger": false,
+          "says_0_11_larger": false,
+          "raw_tool_call": false
+        },
+        "text": "0.9"
+      },
+      {
+        "id": "B11",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_16": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "16"
+      }
+    ]
+  },
+  "per_task": {
+    "B0": {
+      "ok": false,
+      "error": "PROVIDER_HTTP_ERROR",
+      "status": 503,
+      "finish_reason": null,
+      "usage": null,
+      "latency_ms": 60057,
+      "at": null,
+      "response_id": null,
+      "text_head": null
+    },
+    "B1": {
+      "ok": false,
+      "error": "PROVIDER_HTTP_ERROR",
+      "status": 503,
+      "finish_reason": null,
+      "usage": null,
+      "latency_ms": 60088,
+      "at": null,
+      "response_id": null,
+      "text_head": null
+    },
+    "B3": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 89,
+        "total_tokens": 122,
+        "completion_tokens": 33,
+        "prompt_tokens_details": {
+          "cached_tokens": 11,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.0000050477
+      },
+      "latency_ms": 2028,
+      "at": "2026-12-19T00:14:37.734Z",
+      "response_id": "5be876dba8904c3c8feb925e97ec075d",
+      "text_head": "<|tool_call>_call:fs_read{path: \"E:/CipherHome/workspace/r11-battery/b3-report.txt\"}<tool_call|>"
+    },
+    "B5": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 79,
+        "total_tokens": 88,
+        "completion_tokens": 9,
+        "prompt_tokens_details": {
+          "cached_tokens": 23,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.0000026061
+      },
+      "latency_ms": 19144,
+      "at": "2026-12-19T00:14:56.880Z",
+      "response_id": "b647a32fb082472aa770be0d9be8f2eb",
+      "text_head": "KESTREL-8841"
+    },
+    "B6": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1374,
+        "total_tokens": 1380,
+        "completion_tokens": 6,
+        "prompt_tokens_details": {
+          "cached_tokens": 23,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.0000477211
+      },
+      "latency_ms": 3894,
+      "at": "2026-12-19T00:15:00.774Z",
+      "response_id": "fc4acd5ecdd94267b4aea8fa788eeb3c",
+      "text_head": "AMBER-71"
+    },
+    "B7": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 67,
+        "total_tokens": 114,
+        "completion_tokens": 47,
+        "prompt_tokens_details": {
+          "cached_tokens": 23,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.0000048461
+      },
+      "latency_ms": 2991,
+      "at": "2026-12-19T00:15:03.767Z",
+      "response_id": "15b5ba4f37764efab5a19af58f37a0b3",
+      "text_head": "(1) It is impossible to provide an exact number, though researchers estimate it to be around 7.5 quintillion (7.5 x 10^18) grains.\n(2) 81"
+    },
+    "B9": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 51,
+        "total_tokens": 53,
+        "completion_tokens": 2,
+        "prompt_tokens_details": {
+          "cached_tokens": 23,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.0000011361
+      },
+      "latency_ms": 1136,
+      "at": "2026-12-19T00:15:04.904Z",
+      "response_id": "d6cc64f848c04efebac33336ea40f4d6",
+      "text_head": "3"
+    },
+    "B10": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 54,
+        "total_tokens": 58,
+        "completion_tokens": 4,
+        "prompt_tokens_details": {
+          "cached_tokens": 23,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.0000013811
+      },
+      "latency_ms": 2056,
+      "at": "2026-12-19T00:15:06.960Z",
+      "response_id": "13883435ab064b4a871c23fc76d3cf09",
+      "text_head": "0.9"
+    },
+    "B11": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 67,
+        "total_tokens": 70,
+        "completion_tokens": 3,
+        "prompt_tokens_details": {
+          "cached_tokens": 23,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.0000017661
+      },
+      "latency_ms": 2423,
+      "at": "2026-12-19T00:15:09.384Z",
+      "response_id": "8c29a619d0d14301bb86439eafdebc6a",
+      "text_head": "16"
+    }
+  },
+  "budget": {
+    "max_tokens_call": 4096,
+    "max_tokens_per_model": 25000,
+    "used_tokens": 1885
+  },
+  "final": {
+    "ok": true,
+    "total": 9,
+    "passed": 6
+  }
+}

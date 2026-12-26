@@ -1,0 +1,211 @@
+{
+  "schema": "cipher-moe-placement-probe/1",
+  "at": "2026-12-25T15:52:05.320Z",
+  "engine_exe": "E:/covert-engine-r8-lfm2moe/covert-engine.exe",
+  "engine_dll": "E:/covert-engine-r8-lfm2moe/llama.dll",
+  "model": "E:\\CipherModels\\LiquidAI__LFM2.5-8B-A1B-GGUF\\LFM2.5-8B-A1B-Q4_K_M.gguf",
+  "placement": {
+    "n_gpu_layers": 99,
+    "ctx": 4096,
+    "threads": 8,
+    "device": "vulkan",
+    "cpu_tensor_patterns": [
+      "blk.2.ffn_down_exps",
+      "blk.2.ffn_gate_exps",
+      "blk.2.ffn_up_exps",
+      "blk.3.ffn_down_exps",
+      "blk.3.ffn_gate_exps",
+      "blk.3.ffn_up_exps",
+      "blk.4.ffn_down_exps",
+      "blk.4.ffn_gate_exps",
+      "blk.4.ffn_up_exps",
+      "blk.5.ffn_down_exps",
+      "blk.5.ffn_gate_exps",
+      "blk.5.ffn_up_exps",
+      "blk.6.ffn_down_exps",
+      "blk.6.ffn_gate_exps",
+      "blk.6.ffn_up_exps",
+      "blk.7.ffn_down_exps",
+      "blk.7.ffn_gate_exps",
+      "blk.7.ffn_up_exps",
+      "blk.8.ffn_down_exps",
+      "blk.8.ffn_gate_exps",
+      "blk.8.ffn_up_exps",
+      "blk.9.ffn_down_exps",
+      "blk.9.ffn_gate_exps",
+      "blk.9.ffn_up_exps",
+      "blk.10.ffn_down_exps",
+      "blk.10.ffn_gate_exps",
+      "blk.10.ffn_up_exps",
+      "blk.11.ffn_down_exps",
+      "blk.11.ffn_gate_exps",
+      "blk.11.ffn_up_exps"
+    ]
+  },
+  "port": 8809,
+  "before": {
+    "free_ram_gb": 6.9,
+    "vram": {
+      "used_mib": 619,
+      "total_mib": 6144
+    }
+  },
+  "ready": true,
+  "ready_after_ms": 54260,
+  "engine_log_excerpt": [
+    "[covert-engine] admission free_ram=7386390528 model_bytes=5155564768 resident=2102919168 gpu_bytes=3052645600 state_estimate=33554432 (uniform:attention-kv) arch=lfm2moe ctx=4096 decoder_layers=24",
+    "llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.",
+    "llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance",
+    "[covert-engine] warmup_ms=831 (compute graph built before READY)",
+    "[covert-engine] READY arch=lfm2moe quant=Q4_K - Medium ctx=4096 layers=24 ngl=99 load_ms=5795"
+  ],
+  "turns": [
+    {
+      "id": "FACT",
+      "max_tokens": 24,
+      "wall_ms": 1387,
+      "timings": {
+        "decode_ms": 1013.1797,
+        "prompt_ms": 245.764,
+        "tokens_per_sec": 23.69,
+        "ttft_ms": 437.5132
+      },
+      "usage": {
+        "completion_tokens": 24,
+        "prompt_tokens": 23,
+        "total_tokens": 47
+      },
+      "finish_reason": "length",
+      "sample": "",
+      "error": null,
+      "after": {
+        "free_ram_gb": 4.99,
+        "vram": {
+          "used_mib": 3671,
+          "total_mib": 6144
+        }
+      }
+    },
+    {
+      "id": "CODE",
+      "max_tokens": 220,
+      "wall_ms": 9971,
+      "timings": {
+        "decode_ms": 9139.1256,
+        "prompt_ms": 724.9812,
+        "tokens_per_sec": 24.07,
+        "ttft_ms": 949.318
+      },
+      "usage": {
+        "completion_tokens": 220,
+        "prompt_tokens": 49,
+        "total_tokens": 269
+      },
+      "finish_reason": "length",
+      "sample": "",
+      "error": null,
+      "after": {
+        "free_ram_gb": 4.57,
+        "vram": {
+          "used_mib": 3722,
+          "total_mib": 6144
+        }
+      }
+    }
+  ],
+  "failure": null,
+  "port_closed_after": true,
+  "argv": [
+    "serve",
+    "--bind",
+    "127.0.0.1",
+    "--port",
+    "8809",
+    "--model",
+    "E:\\CipherModels\\LiquidAI__LFM2.5-8B-A1B-GGUF\\LFM2.5-8B-A1B-Q4_K_M.gguf",
+    "--ctx",
+    "4096",
+    "--threads",
+    "8",
+    "--batch",
+    "256",
+    "--ubatch",
+    "128",
+    "--device",
+    "vulkan",
+    "--n-gpu-layers",
+    "99",
+    "--no-swa-full",
+    "--token-file",
+    "E:\\cipher-platform\\scratch\\moe-placement-lfm25-8b-a1b-split\\engine-token.txt",
+    "--llama-dll",
+    "E:/covert-engine-r8-lfm2moe/llama.dll",
+    "--cpu-tensor",
+    "blk.2.ffn_down_exps",
+    "--cpu-tensor",
+    "blk.2.ffn_gate_exps",
+    "--cpu-tensor",
+    "blk.2.ffn_up_exps",
+    "--cpu-tensor",
+    "blk.3.ffn_down_exps",
+    "--cpu-tensor",
+    "blk.3.ffn_gate_exps",
+    "--cpu-tensor",
+    "blk.3.ffn_up_exps",
+    "--cpu-tensor",
+    "blk.4.ffn_down_exps",
+    "--cpu-tensor",
+    "blk.4.ffn_gate_exps",
+    "--cpu-tensor",
+    "blk.4.ffn_up_exps",
+    "--cpu-tensor",
+    "blk.5.ffn_down_exps",
+    "--cpu-tensor",
+    "blk.5.ffn_gate_exps",
+    "--cpu-tensor",
+    "blk.5.ffn_up_exps",
+    "--cpu-tensor",
+    "blk.6.ffn_down_exps",
+    "--cpu-tensor",
+    "blk.6.ffn_gate_exps",
+    "--cpu-tensor",
+    "blk.6.ffn_up_exps",
+    "--cpu-tensor",
+    "blk.7.ffn_down_exps",
+    "--cpu-tensor",
+    "blk.7.ffn_gate_exps",
+    "--cpu-tensor",
+    "blk.7.ffn_up_exps",
+    "--cpu-tensor",
+    "blk.8.ffn_down_exps",
+    "--cpu-tensor",
+    "blk.8.ffn_gate_exps",
+    "--cpu-tensor",
+    "blk.8.ffn_up_exps",
+    "--cpu-tensor",
+    "blk.9.ffn_down_exps",
+    "--cpu-tensor",
+    "blk.9.ffn_gate_exps",
+    "--cpu-tensor",
+    "blk.9.ffn_up_exps",
+    "--cpu-tensor",
+    "blk.10.ffn_down_exps",
+    "--cpu-tensor",
+    "blk.10.ffn_gate_exps",
+    "--cpu-tensor",
+    "blk.10.ffn_up_exps",
+    "--cpu-tensor",
+    "blk.11.ffn_down_exps",
+    "--cpu-tensor",
+    "blk.11.ffn_gate_exps",
+    "--cpu-tensor",
+    "blk.11.ffn_up_exps"
+  ],
+  "at_ready": {
+    "free_ram_gb": 5.65,
+    "vram": {
+      "used_mib": 3671,
+      "total_mib": 6144
+    }
+  }
+}

@@ -1,0 +1,11 @@
+r8 cutover: all-family engine pins (b12969 build id/sha/token/artifact, supervisor+profile defaults) and local 3D asset bridge (TripoSR via /api/assets3d/state + /generate, /asset3d terminal command)
+
+- certified-identity: CERTIFICATION_RECORD/ARTIFACT -> E:\covert-engine-r8; build id covert-engine-inprocess-b12969-allfam-r8-20261222; binary sha 23e249f2…; token R8_FROZEN
+- supervisor + profile: r7 default paths -> r8 (r7 stays frozen as recovery artifact)
+- roster: ADMITTED_ARCHITECTURES now mirrors the r8 engine gate (8 families incl. deepseek2, qwen4exp, inkling2_loop)
+- scripts/cipher-service.cmd: COVERT_ENGINE_EXE / COVERT_ENGINE_LLAMA_DLL -> E:\covert-engine-r8
+- new src/assets3d/routes.mjs: /api/assets3d/state (honest runtime probe: repo, weights, python/torch, GPU) and /api/assets3d/generate (TripoSR image->mesh on cuda:0, measured placement mc-res 128 / chunk 4096, receipts to evidence ledger, typed refusals, timeout kills child)
+- server.mjs: routes wired on their own table (separate Python/PyTorch runtime, not the Covert Engine)
+- tui: /asset3d [generate <image> [--bake] [--res N]]
+- tests/assets3d-bridge.test.mjs: 9 contract tests
+- measured: bridge generated E:\asset3d\out\bridge-chair\0\mesh.obj 1,052,270 B in 40.7 s on GTX 1060 6 GB (torch 2.8.0+cu126); mc-res 256 OOMs on 6 GB

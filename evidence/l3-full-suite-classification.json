@@ -1,0 +1,18 @@
+{
+  "schema": "cipher-full-suite-classification/2",
+  "at": "2026-12-15T22:05:54.566Z",
+  "tap_file": "E:\\cipher-platform\\evidence\\l3-full-suite-final.tap",
+  "complete": false,
+  "summary": {
+    "tests": null,
+    "pass": null,
+    "fail": null,
+    "skipped": null,
+    "todo": null,
+    "duration_ms": null
+  },
+  "failures_counted": 0,
+  "by_file": [],
+  "by_cause": [],
+  "failures": []
+}

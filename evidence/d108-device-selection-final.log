@@ -1,0 +1,51 @@
+warning: function `covert_be_execute` is never used
+   --> crates\covert-abi-ggml\src\lib.rs:169:8
+    |
+169 |     fn covert_be_execute(
+    |        ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `covert-abi-ggml` (lib) generated 1 warning
+warning: unused import: `Qwen2Model`
+  --> crates\covert-engine\src\engine.rs:18:84
+   |
+18 | use crate::model::{kv_k_id, kv_v_id, load_lfm2, load_qwen2, state_id, LoadedModel, Qwen2Model};
+   |                                                                                    ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `covert-engine` (lib) generated 1 warning (run `cargo fix --lib -p covert-engine` to apply 1 suggestion)
+warning: linker stdout: LINK : warning LNK4098: defaultlib 'LIBCMT' conflicts with use of other libs; use /NODEFAULTLIB:library
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `covert-engine` (bin "covert-run") generated 1 warning
+warning: `covert-engine` (bin "covert-p3-equiv") generated 1 warning (1 duplicate)
+warning: `covert-engine` (bin "covert-p2-equiv") generated 1 warning (1 duplicate)
+warning: `covert-engine` (bin "covert-harness") generated 1 warning (1 duplicate)
+   Compiling covert-engine v0.1.0 (E:\covert-engine-gpu-placement\crates\covert-engine)
+warning: `covert-engine` (test "device_selection") generated 1 warning (1 duplicate)
+warning: `covert-engine` (bin "covert-equiv") generated 1 warning (1 duplicate)
+warning: variable does not need to be mutable
+  --> crates\covert-engine\src\bin\covert-fuzz.rs:35:9
+   |
+35 |     let mut kv = |key: &str, ty: u32, payload: &[u8], out: &mut Vec<u8>| {
+   |         ----^^
+   |         |
+   |         help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `covert-engine` (bin "covert-fuzz") generated 2 warnings (1 duplicate) (run `cargo fix --bin "covert-fuzz" -p covert-engine` to apply 1 suggestion)
+warning: `covert-engine` (bin "covert-resident") generated 1 warning (1 duplicate)
+warning: `covert-engine` (bin "covert-continuity") generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.67s
+     Running tests\device_selection.rs (E:\covert-engine-gpu-placement\target\debug\deps\device_selection-8e4231105b3f5f03.exe)
+
+running 2 tests
+test resolve_device_defaults_to_cpu_and_honors_explicit_sources ... ok
+test resolve_device_rejects_unknown_devices ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

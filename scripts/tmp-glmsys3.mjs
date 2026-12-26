@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+const tok = fs.readFileSync('C:/Users/Grey_/AppData/Local/covert-engine/token', 'utf8').trim();
+const r = await fetch('http://127.0.0.1:8788/v1/system', { headers: { Authorization: 'Bearer ' + tok } });
+const j = await r.json();
+const s = j.state || j.engine?.state || null;
+console.log('top keys:', Object.keys(j).join(','));
+console.log('state:', JSON.stringify(j.state || null).slice(0, 500));
+console.log('engine keys:', Object.keys(j.engine || {}).join(','));
+console.log('config:', JSON.stringify(j.config || null).slice(0, 300));
+console.log('memory:', JSON.stringify(j.memory || j.engine?.memory || null).slice(0, 400));

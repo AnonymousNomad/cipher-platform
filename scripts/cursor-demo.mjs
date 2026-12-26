@@ -1,0 +1,14 @@
+import { signalCursor } from 'file:///E:/pc-manager/src/capabilities/computer.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+await sleep(400);
+signalCursor(960, 540, 'move');
+await sleep(2400);
+signalCursor(960, 540, 'click');
+await sleep(2400);
+signalCursor(1250, 640, 'move');
+await sleep(2200);
+signalCursor(1250, 640, 'click');
+await sleep(2400);
+signalCursor(720, 430, 'click');
+await sleep(2000);
+console.log('cursor demo done');

@@ -1,0 +1,607 @@
+{
+  "ok": false,
+  "run": {
+    "schema": "cipher-harness-evidence/1",
+    "run_id": "harness-run-54e5166b-50ca-4920-977d-cc1d2de2e1e3",
+    "mission_id": "mission-90a4c576-9a32-4eed-83cf-8b061ca64f92",
+    "model_id": "qwen/qwen4-35b-a3b",
+    "requested_model_id": "qwen/qwen4-35b-a3b",
+    "role": "cloud_candidate",
+    "provider": "cloud:nvidia",
+    "execution": "remote",
+    "model_result": "REAL_MODEL_RESULT",
+    "code_sha256": "02d28d4826698ca517dde4480822e3586d9a2e8a3840c850edcf71a2e44ac789",
+    "started_at": "2026-12-19T13:31:26.135Z",
+    "finished_at": "2026-12-19T13:32:38.878Z",
+    "calls": [
+      {
+        "seq": 1,
+        "tool_id": "computer_desktop_state",
+        "capability_class": "observe",
+        "execution": "local",
+        "args": {
+          "computer_desktop_state": ""
+        },
+        "ok": true,
+        "result": {
+          "op": "desktop_state",
+          "bytes": 187797,
+          "width": 1920,
+          "ok": true,
+          "path": "E:\\CipherHome\\state\\computer-use\\desktop-1797687091824.png",
+          "height": 1080
+        },
+        "error": null,
+        "receipt_id": null,
+        "policy_decision": "ALLOW",
+        "policy_reason": "DEFAULT_POLICY_ALLOW",
+        "policy_overridden": false,
+        "overridden_by": null,
+        "approval_by": null,
+        "approval_scope": null,
+        "approval_pending_id": null,
+        "approval_request_id": null,
+        "approval_record_error": null,
+        "refusal_detail": null,
+        "at": "2026-12-19T13:31:33.68Z",
+        "result_sha256": "e0389836e14ed62ee19d3b1b0fad534e8ea248bdea5852138d8c00ea6776931c"
+      },
+      {
+        "seq": 2,
+        "tool_id": "computer_app_launch",
+        "capability_class": "write-process",
+        "execution": "local",
+        "args": {
+          "path": "msedge"
+        },
+        "ok": false,
+        "error": "APPROVAL_REQUIRED",
+        "reason": "APPROVAL_REQUIRED",
+        "policy_decision": "ASK",
+        "policy_reason": "APPROVAL_REQUIRED",
+        "policy_overridden": false,
+        "approval_by": null,
+        "approval_scope": null,
+        "approval_pending_id": null,
+        "approval_request_id": "p_05bcf5cc-75d0-4304-9921-fcba1b915dc4",
+        "approval_record_error": null,
+        "overridden_by": null,
+        "refusal_detail": null,
+        "result": null,
+        "result_sha256": null,
+        "at": "2026-12-19T13:31:37.861Z"
+      },
+      {
+        "seq": 3,
+        "tool_id": "computer_app_list",
+        "capability_class": "observe",
+        "execution": "local",
+        "args": {
+          "computer_app_list": ""
+        },
+        "ok": true,
+        "result": {
+          "apps": [
+            {
+              "title": "XBOX",
+              "pid": 17484,
+              "name": "ApplicationFrameHost"
+            },
+            {
+              "title": "MiniMax Code",
+              "pid": 2460,
+              "name": "MiniMax Code"
+            },
+            {
+              "title": "Cua.AgentCursorOverlay.default",
+              "pid": 22380,
+              "name": "minimax-computer-use"
+            },
+            {
+              "title": "NVIDIA GeForce Overlay",
+              "pid": 16944,
+              "name": "NVIDIA Share"
+            },
+            {
+              "title": "OpenCode",
+              "pid": 4712,
+              "name": "opencode-desktop"
+            },
+            {
+              "title": "Windows Input Experience",
+              "pid": 13828,
+              "name": "TextInputHost"
+            }
+          ],
+          "ok": true,
+          "op": "app_list",
+          "count": 6
+        },
+        "error": null,
+        "receipt_id": null,
+        "policy_decision": "ALLOW",
+        "policy_reason": "DEFAULT_POLICY_ALLOW",
+        "policy_overridden": false,
+        "overridden_by": null,
+        "approval_by": null,
+        "approval_scope": null,
+        "approval_pending_id": null,
+        "approval_request_id": null,
+        "approval_record_error": null,
+        "refusal_detail": null,
+        "at": "2026-12-19T13:31:42.896Z",
+        "result_sha256": "12e82e8aa5e474ee2f0e3c5690680be3e6d4a6e430cec2fa24e638d32e6ca5e3"
+      },
+      {
+        "seq": 4,
+        "tool_id": "computer_app_launch",
+        "capability_class": "write-process",
+        "execution": "local",
+        "args": {
+          "path": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+        },
+        "ok": false,
+        "error": "APPROVAL_REQUIRED",
+        "reason": "APPROVAL_REQUIRED",
+        "policy_decision": "ASK",
+        "policy_reason": "APPROVAL_REQUIRED",
+        "policy_overridden": false,
+        "approval_by": null,
+        "approval_scope": null,
+        "approval_pending_id": null,
+        "approval_request_id": "p_99784da0-cb99-469b-a3fb-daa2b4836a79",
+        "approval_record_error": null,
+        "overridden_by": null,
+        "refusal_detail": null,
+        "result": null,
+        "result_sha256": null,
+        "at": "2026-12-19T13:31:47.538Z"
+      },
+      {
+        "seq": 5,
+        "tool_id": "terminal_execute",
+        "capability_class": "write-process",
+        "execution": "local",
+        "args": {
+          "command": "start msedge"
+        },
+        "ok": false,
+        "error": "APPROVAL_REQUIRED",
+        "reason": "APPROVAL_REQUIRED",
+        "policy_decision": "ASK",
+        "policy_reason": "APPROVAL_REQUIRED",
+        "policy_overridden": false,
+        "approval_by": null,
+        "approval_scope": null,
+        "approval_pending_id": null,
+        "approval_request_id": "p_d9dfd16b-2f73-4b6c-bb5d-531c908d5853",
+        "approval_record_error": null,
+        "overridden_by": null,
+        "refusal_detail": null,
+        "result": null,
+        "result_sha256": null,
+        "at": "2026-12-19T13:31:55.012Z"
+      },
+      {
+        "seq": 6,
+        "tool_id": "computer_app_launch",
+        "capability_class": "write-process",
+        "execution": "local",
+        "args": {
+          "path": "msedge"
+        },
+        "ok": false,
+        "error": "APPROVAL_REQUIRED",
+        "reason": "APPROVAL_REQUIRED",
+        "policy_decision": "ASK",
+        "policy_reason": "APPROVAL_REQUIRED",
+        "policy_overridden": false,
+        "approval_by": null,
+        "approval_scope": null,
+        "approval_pending_id": null,
+        "approval_request_id": "p_05bcf5cc-75d0-4304-9921-fcba1b915dc4",
+        "approval_record_error": null,
+        "overridden_by": null,
+        "refusal_detail": null,
+        "result": null,
+        "result_sha256": null,
+        "at": "2026-12-19T13:31:58.917Z"
+      },
+      {
+        "seq": 7,
+        "tool_id": "computer_key",
+        "capability_class": "write-process",
+        "execution": "local",
+        "args": {
+          "keys": "meta"
+        },
+        "ok": false,
+        "error": "APPROVAL_REQUIRED",
+        "reason": "APPROVAL_REQUIRED",
+        "policy_decision": "ASK",
+        "policy_reason": "APPROVAL_REQUIRED",
+        "policy_overridden": false,
+        "approval_by": null,
+        "approval_scope": null,
+        "approval_pending_id": null,
+        "approval_request_id": "p_d6061dba-fcd6-465e-b745-1bf9890cc920",
+        "approval_record_error": null,
+        "overridden_by": null,
+        "refusal_detail": null,
+        "result": null,
+        "result_sha256": null,
+        "at": "2026-12-19T13:32:05.392Z"
+      },
+      {
+        "seq": 8,
+        "tool_id": "computer_window_list",
+        "capability_class": "observe",
+        "execution": "local",
+        "args": {
+          "computer_window_list": ""
+        },
+        "ok": true,
+        "result": {
+          "ok": true,
+          "op": "window_list",
+          "count": 8,
+          "windows": [
+            {
+              "width": 1936,
+              "pid": 15568,
+              "y": -8,
+              "height": 1048,
+              "x": -8,
+              "title": "New tab - Personal - Microsoft? Edge",
+              "hwnd": 526276
+            },
+            {
+              "width": 1936,
+              "pid": 4712,
+              "y": -8,
+              "height": 1048,
+              "x": -8,
+              "title": "OpenCode",
+              "hwnd": 984576
+            },
+            {
+              "width": 1936,
+              "pid": 2460,
+              "y": -8,
+              "height": 1048,
+              "x": -8,
+              "title": "MiniMax Code",
+              "hwnd": 394168
+            },
+            {
+              "width": 1920,
+              "pid": 22380,
+              "y": 0,
+              "height": 1080,
+              "x": 0,
+              "title": "Cua.AgentCursorOverlay.default",
+              "hwnd": 7340050
+            },
+            {
+              "width": 1936,
+              "pid": 17484,
+              "y": -8,
+              "height": 1048,
+              "x": -8,
+              "title": "XBOX",
+              "hwnd": 787726
+            },
+            {
+              "width": 1920,
+              "pid": 16944,
+              "y": 0,
+              "height": 1080,
+              "x": 0,
+              "title": "NVIDIA GeForce Overlay",
+              "hwnd": 66716
+            },
+            {
+              "width": 1920,
+              "pid": 13828,
+              "y": 0,
+              "height": 1080,
+              "x": 0,
+              "title": "Windows Input Experience",
+              "hwnd": 131662
+            },
+            {
+              "width": 1920,
+              "pid": 3824,
+              "y": 0,
+              "height": 1080,
+              "x": 0,
+              "title": "Program Manager",
+              "hwnd": 65884
+            }
+          ]
+        },
+        "error": null,
+        "receipt_id": null,
+        "policy_decision": "ALLOW",
+        "policy_reason": "DEFAULT_POLICY_ALLOW",
+        "policy_overridden": false,
+        "overridden_by": null,
+        "approval_by": null,
+        "approval_scope": null,
+        "approval_pending_id": null,
+        "approval_request_id": null,
+        "approval_record_error": null,
+        "refusal_detail": null,
+        "at": "2026-12-19T13:32:11.988Z",
+        "result_sha256": "8ac52d04427c572e75ce9844d586fae163fae2e76f33c58b761bf0ebc9f943a8"
+      },
+      {
+        "seq": 9,
+        "tool_id": "computer_app_activate",
+        "capability_class": "write-process",
+        "execution": "local",
+        "args": {
+          "app": "New tab - Personal - Microsoft? Edge"
+        },
+        "ok": false,
+        "error": "APPROVAL_REQUIRED",
+        "reason": "APPROVAL_REQUIRED",
+        "policy_decision": "ASK",
+        "policy_reason": "APPROVAL_REQUIRED",
+        "policy_overridden": false,
+        "approval_by": null,
+        "approval_scope": null,
+        "approval_pending_id": null,
+        "approval_request_id": "p_601ee435-ed61-476a-b61e-eb3b12f8c355",
+        "approval_record_error": null,
+        "overridden_by": null,
+        "refusal_detail": null,
+        "result": null,
+        "result_sha256": null,
+        "at": "2026-12-19T13:32:15.781Z"
+      },
+      {
+        "seq": 10,
+        "tool_id": "computer_app_activate",
+        "capability_class": "write-process",
+        "execution": "local",
+        "args": {
+          "handle": "526276"
+        },
+        "ok": false,
+        "error": "APPROVAL_REQUIRED",
+        "reason": "APPROVAL_REQUIRED",
+        "policy_decision": "ASK",
+        "policy_reason": "APPROVAL_REQUIRED",
+        "policy_overridden": false,
+        "approval_by": null,
+        "approval_scope": null,
+        "approval_pending_id": null,
+        "approval_request_id": "p_963b85f7-5b0a-4bd1-8bf0-d1f2151084cf",
+        "approval_record_error": null,
+        "overridden_by": null,
+        "refusal_detail": null,
+        "result": null,
+        "result_sha256": null,
+        "at": "2026-12-19T13:32:19.658Z"
+      },
+      {
+        "seq": 11,
+        "tool_id": "computer_click",
+        "capability_class": "write-process",
+        "execution": "local",
+        "args": {
+          "position": "[960, 540]"
+        },
+        "ok": false,
+        "error": "APPROVAL_REQUIRED",
+        "reason": "APPROVAL_REQUIRED",
+        "policy_decision": "ASK",
+        "policy_reason": "APPROVAL_REQUIRED",
+        "policy_overridden": false,
+        "approval_by": null,
+        "approval_scope": null,
+        "approval_pending_id": null,
+        "approval_request_id": "p_669e61a1-53ba-4ce3-9acf-4d52fe99f3c8",
+        "approval_record_error": null,
+        "overridden_by": null,
+        "refusal_detail": null,
+        "result": null,
+        "result_sha256": null,
+        "at": "2026-12-19T13:32:24.55Z"
+      },
+      {
+        "seq": 12,
+        "tool_id": "computer_desktop_state",
+        "capability_class": "observe",
+        "execution": "local",
+        "args": {
+          "computer_desktop_state": ""
+        },
+        "ok": true,
+        "result": {
+          "op": "desktop_state",
+          "bytes": 176466,
+          "width": 1920,
+          "ok": true,
+          "path": "E:\\CipherHome\\state\\computer-use\\desktop-1797687156437.png",
+          "height": 1080
+        },
+        "error": null,
+        "receipt_id": null,
+        "policy_decision": "ALLOW",
+        "policy_reason": "DEFAULT_POLICY_ALLOW",
+        "policy_overridden": false,
+        "overridden_by": null,
+        "approval_by": null,
+        "approval_scope": null,
+        "approval_pending_id": null,
+        "approval_request_id": null,
+        "approval_record_error": null,
+        "refusal_detail": null,
+        "at": "2026-12-19T13:32:38.878Z",
+        "result_sha256": "8ddb5668ce687878e3cc2ba0684b8feacf834b54286bdfe769556feed6b3f67f"
+      }
+    ],
+    "summary": {
+      "calls": 12,
+      "ok": 4,
+      "failed": 8
+    },
+    "ok": false,
+    "steps": 12,
+    "text": null,
+    "egress": {
+      "schema": "cipher-harness-egress-guard/1",
+      "attempts": null,
+      "attempts_count": null,
+      "blocked_count": null,
+      "scope": "NOT_OBSERVED",
+      "allow_loopback": false,
+      "nested_depth": 0
+    }
+  },
+  "receipts": [],
+  "mission": {
+    "state": "FAILED",
+    "error": null,
+    "objective": "Open Microsoft Edge, then type google into the address bar, then open the Google homepage.",
+    "acceptance_criteria": [
+      "Microsoft Edge is open",
+      "the address bar contains google",
+      "the Google page is loaded"
+    ],
+    "model": "qwen/qwen4-35b-a3b",
+    "requested_model": "qwen/qwen4-35b-a3b",
+    "tier": "cloud",
+    "execution": "remote",
+    "provider": "cloud:nvidia",
+    "result": "harness-run-54e5166b-50ca-4920-977d-cc1d2de2e1e3 / 12 CALL(S) / 8 FAILED",
+    "at": "2026-12-19T13:32:38.879Z"
+  },
+  "honesty": {
+    "provider": "cloud:nvidia",
+    "model_result": "REAL_MODEL_RESULT",
+    "real_model_gate": "RUN",
+    "network_egress": "DECLARED",
+    "egress_host": "integrate.api.nvidia.com",
+    "credits_spent": null,
+    "cost_state": "NOT_REPORTED",
+    "cost_unit": "NVIDIA_TRIAL",
+    "cost_reason": "RATE_NOT_VERIFIED",
+    "usage": {
+      "prompt": 29544,
+      "completion": 1551,
+      "total": 31095,
+      "state": "MEASURED",
+      "cached": 2112,
+      "cached_state": "MEASURED"
+    },
+    "provider_refusal": null,
+    "provider_identity": {
+      "schema": "cipher-model-identity/1",
+      "kind": "cloud",
+      "provider": "nvidia",
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "https://integrate.api.nvidia.com/v1",
+      "date": "2026-12-19",
+      "key_sha256": "14476c030ea93b00dc96bd06c715f62a8d28dbe359373c527fb1780ed1297815"
+    },
+    "hosted_api_ids": "qwen/qwen4-35b-a3b",
+    "requested_model": "qwen/qwen4-35b-a3b",
+    "executing_identity": "qwen/qwen4-35b-a3b",
+    "longitudinal": {
+      "ok": true,
+      "observation": {
+        "schema": "cipher-longitudinal-observation/1",
+        "previous_observation_id": "14b01b72399885637ab13b95143f0db6770c73e1edfef4c042078a0bb503c936",
+        "at": "2026-12-19T13:32:39.431Z",
+        "run_id": "harness-run-54e5166b-50ca-4920-977d-cc1d2de2e1e3",
+        "mission": {
+          "state": "FAILED",
+          "error": null
+        },
+        "source": "real-mission",
+        "outcome": {
+          "class": "REFUSED",
+          "calls": {
+            "total": 12,
+            "ok": 4,
+            "failed": 8,
+            "refused": 8
+          }
+        },
+        "requested_model_id": "qwen/qwen4-35b-a3b",
+        "executing_model_id": "qwen/qwen4-35b-a3b",
+        "provider": "cloud:nvidia",
+        "execution": "remote",
+        "model_result": "REAL_MODEL_RESULT",
+        "run_evidence_sha256": "f7eda2464f232c17eca2ae7fab2a96fb033667770e8cf132043b1c455d28685f",
+        "code_sha256": "02d28d4826698ca517dde4480822e3586d9a2e8a3840c850edcf71a2e44ac789",
+        "identity": {
+          "state": "CLOUD_IDENTITY_UNBOUND",
+          "artifact_profile_id": null,
+          "env_key": null,
+          "dossier_revision_id": null,
+          "artifact_sha256": null,
+          "reason": "CLOUD_IDENTITY_UNBOUND"
+        },
+        "scorer": {
+          "id": "cipher-longitudinal-outcome-scorer/1",
+          "config_sha256": "2c9325cf26df3a5b22e18c00ad9e812d37906f13b9b6c019fad130c80da87e0e"
+        },
+        "semantic_correctness": "NOT_EVALUATED",
+        "eligibility_effect": "NONE",
+        "observation_id": "edf4518df65311dd3a7e8cc05d0e94c14d1c7e830ff574dc2f32565a91db1346"
+      },
+      "duplicate": false
+    }
+  },
+  "longitudinal": {
+    "ok": true,
+    "observation": {
+      "schema": "cipher-longitudinal-observation/1",
+      "previous_observation_id": "14b01b72399885637ab13b95143f0db6770c73e1edfef4c042078a0bb503c936",
+      "at": "2026-12-19T13:32:39.431Z",
+      "run_id": "harness-run-54e5166b-50ca-4920-977d-cc1d2de2e1e3",
+      "mission": {
+        "state": "FAILED",
+        "error": null
+      },
+      "source": "real-mission",
+      "outcome": {
+        "class": "REFUSED",
+        "calls": {
+          "total": 12,
+          "ok": 4,
+          "failed": 8,
+          "refused": 8
+        }
+      },
+      "requested_model_id": "qwen/qwen4-35b-a3b",
+      "executing_model_id": "qwen/qwen4-35b-a3b",
+      "provider": "cloud:nvidia",
+      "execution": "remote",
+      "model_result": "REAL_MODEL_RESULT",
+      "run_evidence_sha256": "f7eda2464f232c17eca2ae7fab2a96fb033667770e8cf132043b1c455d28685f",
+      "code_sha256": "02d28d4826698ca517dde4480822e3586d9a2e8a3840c850edcf71a2e44ac789",
+      "identity": {
+        "state": "CLOUD_IDENTITY_UNBOUND",
+        "artifact_profile_id": null,
+        "env_key": null,
+        "dossier_revision_id": null,
+        "artifact_sha256": null,
+        "reason": "CLOUD_IDENTITY_UNBOUND"
+      },
+      "scorer": {
+        "id": "cipher-longitudinal-outcome-scorer/1",
+        "config_sha256": "2c9325cf26df3a5b22e18c00ad9e812d37906f13b9b6c019fad130c80da87e0e"
+      },
+      "semantic_correctness": "NOT_EVALUATED",
+      "eligibility_effect": "NONE",
+      "observation_id": "edf4518df65311dd3a7e8cc05d0e94c14d1c7e830ff574dc2f32565a91db1346"
+    },
+    "duplicate": false
+  },
+  "error": "MISSION_FAILED"
+}

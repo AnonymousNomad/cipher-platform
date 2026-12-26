@@ -1,0 +1,110 @@
+{
+  "schema": "cipher-qwen4-nvidia-engineering-review/1",
+  "at": "2026-12-22T15:16:44.946Z",
+  "task": "review src/ui/desktop/markdown.js for correctness and security defects",
+  "repo_commit": "5b152ef5f7cab827687ed12ce93b2e3629b46f49",
+  "file_sha256": "09a0437fe7d63284c219dcc8243a749f7ca9d0c694c4e3442d590e6f90178ea1",
+  "file_bytes": 6952,
+  "slot": "nvidia",
+  "model": "qwen/qwen4-35b-a3b",
+  "elapsed_ms": 300123,
+  "http": 200,
+  "ok": false,
+  "error": "PROVIDER_TIMEOUT",
+  "run": {
+    "run_id": "harness-run-d6121608-7582-4451-8173-4f2a03b1c1ac",
+    "status": null,
+    "steps": 1,
+    "text": ""
+  },
+  "receipt_count": 0,
+  "receipt": null,
+  "honesty": {
+    "provider": "cloud:nvidia",
+    "model_result": "NOT_A_MODEL_RESULT",
+    "real_model_gate": "NOT_RUN",
+    "network_egress": "DECLARED",
+    "egress_host": "integrate.api.nvidia.com",
+    "credits_spent": null,
+    "cost_state": "NOT_REPORTED",
+    "cost_unit": "NVIDIA_TRIAL",
+    "cost_reason": "RATE_NOT_VERIFIED",
+    "usage": {
+      "prompt": 0,
+      "completion": 0,
+      "total": 0,
+      "state": "MEASURED",
+      "cached": 0,
+      "cached_state": "MEASURED"
+    },
+    "provider_refusal": {
+      "error": "PROVIDER_TIMEOUT",
+      "detail": "CLOUD_TRANSPORT_TIMEOUT",
+      "at": "2026-12-22T15:16:44.915Z",
+      "state": null,
+      "retryable": null,
+      "retry_after_s": null,
+      "retry_at": null,
+      "provider_code": null,
+      "status": null
+    },
+    "provider_identity": {
+      "schema": "cipher-model-identity/1",
+      "kind": "cloud",
+      "provider": "nvidia",
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "https://integrate.api.nvidia.com/v1",
+      "date": "2026-12-22",
+      "key_sha256": "5cc0c9124a20a84210f5ca816dcfbfe8e2d76b5454b89a3bbc00bc4a22ce4ab1"
+    },
+    "hosted_api_ids": "qwen/qwen4-35b-a3b",
+    "requested_model": "qwen/qwen4-35b-a3b",
+    "executing_identity": "qwen/qwen4-35b-a3b",
+    "longitudinal": {
+      "ok": true,
+      "observation": {
+        "schema": "cipher-longitudinal-observation/1",
+        "previous_observation_id": "ccc030fef2b284bdd1cbcba3fab9a629e139797b06979e1855b5b32fda281b1e",
+        "at": "2026-12-22T15:16:44.928Z",
+        "run_id": "harness-run-d6121608-7582-4451-8173-4f2a03b1c1ac",
+        "mission": {
+          "state": "FAILED",
+          "error": "PROVIDER_TIMEOUT"
+        },
+        "source": "real-mission",
+        "outcome": {
+          "class": "FAILED",
+          "calls": {
+            "total": 0,
+            "ok": 0,
+            "failed": 0,
+            "refused": 0
+          }
+        },
+        "requested_model_id": "qwen/qwen4-35b-a3b",
+        "executing_model_id": "qwen/qwen4-35b-a3b",
+        "provider": "cloud:nvidia",
+        "execution": "remote",
+        "model_result": "NOT_A_MODEL_RESULT",
+        "run_evidence_sha256": "0e8458e422a89e17a6d6699306d194c937ca75c91fa0204b1d916c9e8be7f9a2",
+        "code_sha256": "2af9ee09cf7dda0efa86aca589827ed8b1ab2a1b1e1f7af4f89c626d75edf87b",
+        "identity": {
+          "state": "CLOUD_IDENTITY_UNBOUND",
+          "artifact_profile_id": null,
+          "env_key": null,
+          "dossier_revision_id": null,
+          "artifact_sha256": null,
+          "reason": "CLOUD_IDENTITY_UNBOUND"
+        },
+        "scorer": {
+          "id": "cipher-longitudinal-outcome-scorer/1",
+          "config_sha256": "2c9325cf26df3a5b22e18c00ad9e812d37906f13b9b6c019fad130c80da87e0e"
+        },
+        "semantic_correctness": "NOT_EVALUATED",
+        "eligibility_effect": "NONE",
+        "observation_id": "b76daee9b278bea8cd9cfa4095ffca7f5de807146d138693b37a244e6a2c4824"
+      },
+      "duplicate": false
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+ "at": "2026-12-23T03:10:38.594Z",
+ "elapsed_ms": 40744,
+ "ok": true,
+ "error": null,
+ "mesh": {
+  "path": "E:\\asset3d\\out\\bridge-chair\\0\\mesh.obj",
+  "bytes": 1052270,
+  "format": "obj"
+ },
+ "placement": {
+  "mc_resolution": 128,
+  "chunk_size": 4096,
+  "device": "cuda:0",
+  "bake_texture": false
+ },
+ "receipt_id": "7370ceb0-6615-476a-bbaf-750217a91fa8",
+ "log_tail": ""
+}

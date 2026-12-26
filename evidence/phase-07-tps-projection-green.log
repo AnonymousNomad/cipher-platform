@@ -1,0 +1,14 @@
+✔ a ready engine still reads READY on the RUN surface (25.913ms)
+✔ a probe that never answered is UNREACHABLE, not NOT READY (9.0518ms)
+✔ a probe that aborted on a live turn is BUSY, not a verdict (13.9837ms)
+✔ a busy engine is never called a fault even when the turn route reads idle (17.0579ms)
+✔ a closed turn renders the measured tps published by the turn route (14.6096ms)
+✔ the RUN surface asks only for same-origin api routes (18.49ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 197.8262

@@ -1,0 +1,15 @@
+{
+ "file": "E:/models/glm-4.7-flash-reap/GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf",
+ "ngl": "23",
+ "ctx": "1024",
+ "started": "2026-12-21T15:45:39.481Z",
+ "lifecycle": "READY",
+ "arch": "deepseek2",
+ "load_ms": 298720,
+ "load_error": null,
+ "ask_status": 500,
+ "ask_ms": 101,
+ "ask_body": "{\"error\":{\"code\":\"MODEL_UNSUPPORTED\",\"message\":\"MODEL_UNSUPPORTED: architecture deepseek2\"}}",
+ "elapsed_ms": 303261,
+ "keep": "[covert-engine] build=covert-engine-inprocess-b11946-gemma4-r7-20261117\n[covert-engine] backend=llama.cpp b11946-8ca4060b7 (in-process library)\n[covert-engine] model=E:/models/glm-4.7-flash-reap/GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf\n[covert-engine] GGUF-embedded tokenizer\n[covert-engine] admission free_ram=7909507072 model_bytes=11459708640 resident=5976281696 gpu_bytes=5483426944 state_estimate=8388608 (uniform:attention-kv) arch=deepseek2 ctx=1024 decoder_layers=47\n[covert-engine] model_digest_cache=HIT (ad1cc366e8f32b307fd161f101ae5f25bc246dccaa1f6fd79033132848d2d6bb)\n[covert-engine] model_sha256=ad1cc366e8f32b307fd161f101ae5f25bc246dccaa1f6fd79033132848d2d6bb\nsched_reserve:    Vulkan0 compute buffer size =   110.00 MiB\nsched_reserve: Vulkan_Host compute buffer size =     4.25 MiB\n[covert-engine] warmup_skipped=MODEL_UNSUPPORTED: architecture deepseek2 (the first request will build the graph instead)\n[covert-engine] READY arch=deepseek2 quant=Q3_K - Medium ctx=1024 layers=47 ngl=23 load_ms=298720\n[covert-engine] listening on 127.0.0.1:8796\n"
+}

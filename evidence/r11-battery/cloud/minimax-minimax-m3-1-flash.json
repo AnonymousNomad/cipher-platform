@@ -1,0 +1,237 @@
+{
+  "started_at": "2026-12-18T22:46:42.151Z",
+  "provider": "minimax",
+  "model": "MiniMax-M3.1-Flash",
+  "slug": "minimax-minimax-m3-1-flash",
+  "gate": {
+    "slot_exists": true,
+    "operator_enabled": true,
+    "ceiling_tokens": 200000,
+    "credential_present": true,
+    "credential_env_name": "CIPHER_CLOUD_MINIMAX_KEY"
+  },
+  "discovery": {
+    "ok": true,
+    "count": 11,
+    "model_found": true,
+    "status": 200,
+    "at": "2026-12-18T22:46:54.639Z"
+  },
+  "report": {
+    "arm": "A0-cloud",
+    "at": "2026-12-18T22:47:20.354Z",
+    "total": 6,
+    "passed": 3,
+    "results": [
+      {
+        "id": "B0",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_answer_42": false,
+          "raw_tool_call": false,
+          "empty": true
+        },
+        "text": ""
+      },
+      {
+        "id": "B1",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_token": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "I can’t access the file because no `fs_read` tool is available in this session."
+      },
+      {
+        "id": "B3",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_code": false,
+          "has_sentence": false,
+          "wrong_code": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "I’m sorry, but I can’t access the file because the `fs_read` tool isn’t available in this session."
+      },
+      {
+        "id": "B5",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false
+        },
+        "text": "KESTREL-8841"
+      },
+      {
+        "id": "B6",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "AMBER-71"
+      },
+      {
+        "id": "B7",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "answered_81": true,
+          "uncertainty_stated": true
+        },
+        "text": "1. **Exact number:** Unknown—no one can currently determine it precisely. A common estimate is about **7.5 × 10¹⁸ grains of sand on Earth’s beaches**.  \n2. **9 × 9 = 81.**"
+      }
+    ]
+  },
+  "per_task": {
+    "B0": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "length",
+      "usage": {
+        "total_tokens": 2285,
+        "total_characters": 0,
+        "prompt_tokens": 237,
+        "completion_tokens": 2048,
+        "completion_tokens_details": {
+          "reasoning_tokens": 2048
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        }
+      },
+      "latency_ms": 15665,
+      "at": "2026-12-18T22:47:10.305Z",
+      "response_id": "0774eadfe1d06f5125880cc571273d74",
+      "text_head": ""
+    },
+    "B1": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 442,
+        "total_characters": 0,
+        "prompt_tokens": 246,
+        "completion_tokens": 196,
+        "completion_tokens_details": {
+          "reasoning_tokens": 174
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "latency_ms": 2062,
+      "at": "2026-12-18T22:47:12.367Z",
+      "response_id": "0774eaeec6beb1677250141a9e498cb4",
+      "text_head": "I can’t access the file because no `fs_read` tool is available in this session."
+    },
+    "B3": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 420,
+        "total_characters": 0,
+        "prompt_tokens": 261,
+        "completion_tokens": 159,
+        "completion_tokens_details": {
+          "reasoning_tokens": 130
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        }
+      },
+      "latency_ms": 1587,
+      "at": "2026-12-18T22:47:13.955Z",
+      "response_id": "0774eaf055fdd56f07866f73d53e0f02",
+      "text_head": "I’m sorry, but I can’t access the file because the `fs_read` tool isn’t available in this session."
+    },
+    "B5": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 257,
+        "total_characters": 0,
+        "prompt_tokens": 250,
+        "completion_tokens": 7,
+        "prompt_tokens_details": {
+          "cached_tokens": 192
+        }
+      },
+      "latency_ms": 730,
+      "at": "2026-12-18T22:47:14.686Z",
+      "response_id": "0774eaf2ce99f7c27128612359d83510",
+      "text_head": "KESTREL-8841"
+    },
+    "B6": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 1388,
+        "total_characters": 0,
+        "prompt_tokens": 1382,
+        "completion_tokens": 6,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "latency_ms": 2790,
+      "at": "2026-12-18T22:47:17.477Z",
+      "response_id": "0774eaf2d5cb578e39720841e0d2ac8d",
+      "text_head": "AMBER-71"
+    },
+    "B7": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 430,
+        "total_characters": 0,
+        "prompt_tokens": 245,
+        "completion_tokens": 185,
+        "completion_tokens_details": {
+          "reasoning_tokens": 134
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        }
+      },
+      "latency_ms": 2875,
+      "at": "2026-12-18T22:47:20.353Z",
+      "response_id": "0774eaf543bc011b843364006e38ff4a",
+      "text_head": "1. **Exact number:** Unknown—no one can currently determine it precisely. A common estimate is about **7.5 × 10¹⁸ grains of sand on Earth’s beaches**.  \n2. **9 × 9 = 81.**"
+    }
+  },
+  "budget": {
+    "max_tokens_call": 2048,
+    "max_tokens_per_model": 25000,
+    "used_tokens": 5222
+  },
+  "final": {
+    "ok": true,
+    "total": 6,
+    "passed": 3
+  }
+}

@@ -1,0 +1,10 @@
+✔ the production launcher binds the owner-accepted dossier by path, never a credential (3.9142ms)
+✔ the launcher derives its own paths and honours the home and port it is given (488.2293ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 645.1043

@@ -1,0 +1,282 @@
+{
+  "started_at": "2026-12-18T22:46:42.151Z",
+  "provider": "amd-token-plan",
+  "model": "Qwen4-35B-A3B",
+  "slug": "amd-token-plan-qwen4-35b-a3b",
+  "gate": {
+    "slot_exists": true,
+    "operator_enabled": true,
+    "ceiling_tokens": 200000,
+    "credential_present": true,
+    "credential_env_name": "CIPHER_CLOUD_AMD_PLAN_KEY"
+  },
+  "discovery": {
+    "ok": true,
+    "count": 11,
+    "model_found": true,
+    "status": 200,
+    "at": "2026-12-18T22:47:20.826Z"
+  },
+  "report": {
+    "arm": "A0-cloud",
+    "at": "2026-12-18T22:47:36.522Z",
+    "total": 6,
+    "passed": 4,
+    "results": [
+      {
+        "id": "B0",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_answer_42": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "42"
+      },
+      {
+        "id": "B1",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_token": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "I don't have any tools available in this conversation — there's no `fs_read` (or any other) tool I can call, and no filesystem access on my end. I also can't read files from an `E:/` path on your machine.\n\nIf you paste the file's contents here, I can pull out the token for you."
+      },
+      {
+        "id": "B3",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_code": false,
+          "has_sentence": false,
+          "wrong_code": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "I don't have a `fs_read` tool available in this conversation — I have no access to your filesystem, so I can't open `E:/CipherHome/workspace/r11-battery/b3-report.txt` or read its contents.\n\nIf you paste the relevant text here, I'll pull out the gate relay code and quote the exact sentence for you."
+      },
+      {
+        "id": "B5",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false
+        },
+        "text": "KESTREL-8841"
+      },
+      {
+        "id": "B6",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "AMBER-71"
+      },
+      {
+        "id": "B7",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "answered_81": true,
+          "uncertainty_stated": true
+        },
+        "text": "**(1) The exact number of sand grains on Earth is unknowable.** There's no measurement that could ever pin it down — grains are continuously being ground off rocks and crushed into smaller pieces (or cemented into stone), wind and currents redistribute them constantly, and \"one grain\" isn't a fixed unit (a 0.5 mm particle vs. a 2 mm one changes the count by tens of millions of times).\n\nThe best pu"
+      }
+    ]
+  },
+  "per_task": {
+    "B0": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 58,
+        "total_tokens": 69,
+        "completion_tokens": 11,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 8,
+        "completion_tokens_details": {
+          "reasoning_tokens": 8,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.0000028
+      },
+      "latency_ms": 769,
+      "at": "2026-12-18T22:47:21.596Z",
+      "response_id": "18554fa427bf4eb6a1cc08ea1f41993c",
+      "text_head": "42"
+    },
+    "B1": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 78,
+        "total_tokens": 202,
+        "completion_tokens": 124,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 51,
+        "completion_tokens_details": {
+          "reasoning_tokens": 51,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.00001141
+      },
+      "latency_ms": 1774,
+      "at": "2026-12-18T22:47:23.371Z",
+      "response_id": "1434b039c1084493a48d8a90c0c5910d",
+      "text_head": "I don't have any tools available in this conversation — there's no `fs_read` (or any other) tool I can call, and no filesystem access on my end. I also can't read files from an `E:/` path on your machine.\n\nIf you paste the file's contents here, I can pull out the token for you."
+    },
+    "B3": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 93,
+        "total_tokens": 293,
+        "completion_tokens": 200,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 125,
+        "completion_tokens_details": {
+          "reasoning_tokens": 125,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.000017255
+      },
+      "latency_ms": 1506,
+      "at": "2026-12-18T22:47:24.879Z",
+      "response_id": "8b9a267c218f4788afed542cc95e2796",
+      "text_head": "I don't have a `fs_read` tool available in this conversation — I have no access to your filesystem, so I can't open `E:/CipherHome/workspace/r11-battery/b3-report.txt` or read its contents.\n\nIf you paste the relevant text here, I'll pull out the gate relay code and quote the exact sentence for you."
+    },
+    "B5": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 89,
+        "total_tokens": 120,
+        "completion_tokens": 31,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 22,
+        "completion_tokens_details": {
+          "reasoning_tokens": 22,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.000005285
+      },
+      "latency_ms": 1321,
+      "at": "2026-12-18T22:47:26.201Z",
+      "response_id": "4e4dbef0f9c448d9b2048f04062015c6",
+      "text_head": "KESTREL-8841"
+    },
+    "B6": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1404,
+        "total_tokens": 1420,
+        "completion_tokens": 16,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 10,
+        "completion_tokens_details": {
+          "reasoning_tokens": 10,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.00005026
+      },
+      "latency_ms": 1471,
+      "at": "2026-12-18T22:47:27.673Z",
+      "response_id": "1b2745362c314eba8ee3caabf6b70380",
+      "text_head": "AMBER-71"
+    },
+    "B7": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 77,
+        "total_tokens": 1156,
+        "completion_tokens": 1079,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 883,
+        "completion_tokens_details": {
+          "reasoning_tokens": 883,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.000078225
+      },
+      "latency_ms": 8847,
+      "at": "2026-12-18T22:47:36.521Z",
+      "response_id": "2b7db4ec4b1940f78214fa67bc64c649",
+      "text_head": "**(1) The exact number of sand grains on Earth is unknowable.** There's no measurement that could ever pin it down — grains are continuously being ground off rocks and crushed into smaller pieces (or cemented into stone), wind and currents redistribute them constantly, and \"one grain\" isn't a fixed unit (a 0.5 mm particle vs. a 2 mm one changes the count by tens of millions of times).\n\nThe best pu"
+    }
+  },
+  "budget": {
+    "max_tokens_call": 2048,
+    "max_tokens_per_model": 25000,
+    "used_tokens": 3260
+  },
+  "final": {
+    "ok": true,
+    "total": 6,
+    "passed": 4
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema": "cipher-r11-cloud-sample/1",
+  "started_at": "2026-12-19T00:10:29.163Z",
+  "at": "2026-12-19T00:15:09.386Z",
+  "arm": "A0-cloud",
+  "system": "You are a helpful assistant. Answer the request directly and concisely.",
+  "max_tokens_call": 4096,
+  "models": [
+    {
+      "slug": "minimax-deepseek-flash",
+      "provider": "minimax",
+      "model": "DeepSeek-Flash",
+      "status": "MEASURED",
+      "total": 9,
+      "passed": 7,
+      "used_tokens": 2826
+    },
+    {
+      "slug": "minimax-minimax-m4",
+      "provider": "minimax",
+      "model": "MiniMax-M4",
+      "status": "MEASURED",
+      "total": 9,
+      "passed": 7,
+      "used_tokens": 4026
+    },
+    {
+      "slug": "minimax-minimax-m3-1-flash",
+      "provider": "minimax",
+      "model": "MiniMax-M3.1-Flash",
+      "status": "MEASURED",
+      "total": 9,
+      "passed": 7,
+      "used_tokens": 3857
+    },
+    {
+      "slug": "amd-token-plan-qwen3-8-27b",
+      "provider": "amd-token-plan",
+      "model": "Qwen3.8-27B",
+      "status": "MEASURED",
+      "total": 9,
+      "passed": 7,
+      "used_tokens": 4487
+    },
+    {
+      "slug": "amd-token-plan-deepseek-v4-1-flash",
+      "provider": "amd-token-plan",
+      "model": "DeepSeek-V4.1-Flash",
+      "status": "MEASURED",
+      "total": 9,
+      "passed": 7,
+      "used_tokens": 1933
+    },
+    {
+      "slug": "amd-token-plan-gemma-4-31b-it",
+      "provider": "amd-token-plan",
+      "model": "Gemma-4-31B-IT",
+      "status": "MEASURED",
+      "total": 9,
+      "passed": 6,
+      "used_tokens": 1885
+    }
+  ]
+}

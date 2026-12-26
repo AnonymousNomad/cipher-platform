@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-24T15:09:34.663Z",
+  "node_zip_bytes": 41096801,
+  "steps": [
+    {
+      "name": "fresh_download",
+      "ok": true,
+      "ms": 37101
+    },
+    {
+      "name": "resume_partial",
+      "ok": true,
+      "ms": 28804
+    },
+    {
+      "name": "wrong_hash_refused",
+      "ok": true,
+      "code": "MODEL_HASH_MISMATCH"
+    },
+    {
+      "name": "c_drive_refused",
+      "ok": true,
+      "status": 1,
+      "stderr_tail": "PORTABLE_MODEL_ON_C_DRIVE: C:\\Users\\Public\\CipherModelsRefused is on C:, which this bootstrap refuses. Name a directory on another drive. "
+    }
+  ],
+  "base": "E:\\cpd-1798124974665",
+  "c_refusal_test_root": "E:\\cpa-1798124776608\\cipher-portable-0.1.0",
+  "verdict": {
+    "fresh_download": true,
+    "resume_partial": true,
+    "wrong_hash_refused": true,
+    "c_drive_refused": true
+  }
+}

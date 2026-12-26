@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { inspectAcceptanceProduct } from './phase10-installed-product.mjs';
+import { inspectAcceptanceProduct, certificationSource } from './phase10-installed-product.mjs';
 
 const [outArg, portArg, enginePortArg, messageArg, outJsonArg] = process.argv.slice(2);
 const out = outArg || 'E:/cipher-platform/evidence/phase-10-acceptance-client.png';
@@ -27,6 +27,7 @@ let enginePort = Number(enginePortArg || 8796);
 const question = messageArg || 'In one sentence, what is the capital of Portugal?';
 const PRODUCT = process.env.CIPHER_ACCEPTANCE_PRODUCT || 'E:/pc-manager';
 const EXPECTED_PRODUCT_HASH = process.env.CIPHER_ACCEPTANCE_ARTIFACT_SHA256 || null;
+const MODEL_CERTIFICATIONS = certificationSource(process.env);
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
 const DEBUG_PORT = 9700 + (process.pid % 150);
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-phase10-accept-home-'));
@@ -43,12 +44,12 @@ const env = {
 // The certified gate consults this file. Without a COPY of it the gate refuses
 // the model for an artefact of isolation; the copy is never authored.
 try {
-  const bytes = fs.readFileSync('E:/CipherHome/state/model-certifications.json');
+  const bytes = fs.readFileSync(MODEL_CERTIFICATIONS);
   fs.mkdirSync(path.join(home, 'state'), { recursive: true });
   fs.writeFileSync(path.join(home, 'state', 'model-certifications.json'), bytes);
 } catch { /* the gate says what it could not admit */ }
 
-const record = { schema: 'cipher-phase10-acceptance-run/1', out, outJson, home, port, enginePort, question, started_at: new Date().toISOString() };
+const record = { schema: 'cipher-phase10-acceptance-run/1', out, outJson, home, port, enginePort, question, model_certifications_source: MODEL_CERTIFICATIONS, started_at: new Date().toISOString() };
 // A hash mismatch is refused BEFORE a daemon, engine or browser can start.
 try {
   Object.assign(record, inspectAcceptanceProduct(PRODUCT, EXPECTED_PRODUCT_HASH));

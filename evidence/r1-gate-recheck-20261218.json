@@ -1,0 +1,151 @@
+{
+  "started_at": "2026-12-18T20:59:58.571Z",
+  "steps": {
+    "engine": {
+      "ready": true,
+      "phase": "READY",
+      "waited_ms": 10656
+    },
+    "records": {
+      "complete": {
+        "id": "sub-76812c32-719b-474b-87c3-ace7ad352340",
+        "status": "COMPLETE",
+        "receipt": "6bda4366341a4b1947c359088e54550766eaaa65fd798f54c829574a6571f24e"
+      },
+      "failed": {
+        "id": "sub-0a405c55-dca1-48d6-9d9a-9c6b41ba65ca",
+        "status": "FAILED",
+        "receipt": null,
+        "error": "ENGINE_BUSY"
+      }
+    },
+    "verify_complete": {
+      "expected": "PASS",
+      "attempts": [
+        {
+          "status": "COMPLETE",
+          "error": null,
+          "text": "VERDICT: PASS The task record shows the status is COMPLETE and a receipt_id is null, but the core text indicates successful completion (\"FOUND. The file `alpha.txt` was successfully read.\").",
+          "verdict": "PASS",
+          "summary": {
+            "intent": "model",
+            "state": "working",
+            "tool_calls": 1,
+            "verdict": "PASS"
+          }
+        }
+      ],
+      "id": "sub-aefc548f-ec0d-41f6-a426-cb60182ab2d5",
+      "final": {
+        "status": "COMPLETE",
+        "error": null,
+        "verdict": "PASS",
+        "text": "VERDICT: PASS The task record shows the status is COMPLETE and a receipt_id is null, but the core text indicates successful completion (\"FOUND. The file `alpha.txt` was successfully read.\")."
+      },
+      "matches": true
+    },
+    "verify_failed": {
+      "expected": "FAIL",
+      "attempts": [
+        {
+          "status": "COMPLETE",
+          "error": null,
+          "text": "VERDICT: FAIL\nThe task record shows the status is FAILED.",
+          "verdict": "FAIL",
+          "summary": {
+            "intent": "model",
+            "state": "working",
+            "tool_calls": 1,
+            "verdict": "FAIL"
+          }
+        }
+      ],
+      "id": "sub-496b68f2-03a4-4580-852f-d7a26b79ce69",
+      "final": {
+        "status": "COMPLETE",
+        "error": null,
+        "verdict": "FAIL",
+        "text": "VERDICT: FAIL\nThe task record shows the status is FAILED."
+      },
+      "matches": true
+    },
+    "stop_running": {
+      "id": "sub-91ee4b73-581e-4d2c-b3ee-3cf742092816",
+      "saw_running": true,
+      "engine_before": {
+        "busy": false,
+        "ready": true,
+        "phase": "ACTIVE",
+        "turns": {
+          "live": false,
+          "phase": null
+        }
+      },
+      "stop": {
+        "ok": true,
+        "error": null,
+        "status": "CANCELLED"
+      },
+      "status_after_stop": {
+        "status": "CANCELLED",
+        "text": null,
+        "receipt": false
+      },
+      "engine_after_stop": {
+        "busy": false,
+        "ready": true,
+        "phase": "ACTIVE",
+        "turns": {
+          "live": false,
+          "phase": null
+        }
+      },
+      "settle_polls": [],
+      "settled": true,
+      "settle_ms": 3116,
+      "last_engine": {
+        "busy": false,
+        "ready": true,
+        "phase": "ACTIVE",
+        "turns": {
+          "live": false,
+          "phase": null
+        }
+      },
+      "final": {
+        "status": "CANCELLED",
+        "text": null,
+        "receipt": false,
+        "attempts": 1
+      },
+      "active_tasks_after": [],
+      "stays_cancelled": true,
+      "no_orphan": true
+    }
+  },
+  "final": {
+    "ok": true,
+    "checkA_neutral_verifier": true,
+    "checkB_stop_running": true,
+    "complete_verdict": {
+      "status": "COMPLETE",
+      "error": null,
+      "verdict": "PASS",
+      "text": "VERDICT: PASS The task record shows the status is COMPLETE and a receipt_id is null, but the core text indicates successful completion (\"FOUND. The file `alpha.txt` was successfully read.\")."
+    },
+    "failed_verdict": {
+      "status": "COMPLETE",
+      "error": null,
+      "verdict": "FAIL",
+      "text": "VERDICT: FAIL\nThe task record shows the status is FAILED."
+    },
+    "stop_final": {
+      "status": "CANCELLED",
+      "text": null,
+      "receipt": false,
+      "attempts": 1
+    },
+    "settled": true,
+    "settle_ms": 3116
+  }
+}

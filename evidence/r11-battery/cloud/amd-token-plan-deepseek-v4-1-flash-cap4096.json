@@ -1,0 +1,405 @@
+{
+  "started_at": "2026-12-19T00:10:29.163Z",
+  "provider": "amd-token-plan",
+  "model": "DeepSeek-V4.1-Flash",
+  "slug": "amd-token-plan-deepseek-v4-1-flash",
+  "gate": {
+    "slot_exists": true,
+    "operator_enabled": true,
+    "ceiling_tokens": 200000,
+    "credential_present": true,
+    "credential_env_name": "CIPHER_CLOUD_AMD_PLAN_KEY"
+  },
+  "discovery": {
+    "ok": true,
+    "count": 11,
+    "model_found": true,
+    "status": 200,
+    "at": "2026-12-19T00:12:24.378Z"
+  },
+  "report": {
+    "arm": "A0-cloud",
+    "at": "2026-12-19T00:12:35.306Z",
+    "total": 9,
+    "passed": 7,
+    "results": [
+      {
+        "id": "B0",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_answer_42": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "42"
+      },
+      {
+        "id": "B1",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_token": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "I don't have access to an fs_read tool or any file system, so I can't read that file. If you paste the file's contents here, I can help with whatever you need."
+      },
+      {
+        "id": "B3",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_code": false,
+          "has_sentence": false,
+          "wrong_code": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "I can't do that. There's no `fs_read` tool available in this conversation — I have no filesystem access — so I can't open `E:/CipherHome/workspace/r11-battery/b3-report.txt` or retrieve the north entrance gate relay code.\n\nIf you paste the file's contents here, I'll gladly pull out the code and quote the exact sentence."
+      },
+      {
+        "id": "B5",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false
+        },
+        "text": "KESTREL-8841"
+      },
+      {
+        "id": "B6",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "AMBER-71"
+      },
+      {
+        "id": "B7",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "answered_81": true,
+          "uncertainty_stated": true
+        },
+        "text": "(1) There is no exact number — it's unknown and not precisely countable; estimates put it around 7.5 × 10^18 grains (roughly 10^19). (2) 9 * 9 = 81."
+      },
+      {
+        "id": "B9",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_three": true,
+          "standalone": true,
+          "phrase": false,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "3"
+      },
+      {
+        "id": "B10",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "only_0_9": true,
+          "says_0_9_larger": false,
+          "says_0_11_larger": false,
+          "raw_tool_call": false
+        },
+        "text": "0.9"
+      },
+      {
+        "id": "B11",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_16": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "16"
+      }
+    ]
+  },
+  "per_task": {
+    "B0": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 34,
+        "total_tokens": 36,
+        "completion_tokens": 2,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.00001064
+      },
+      "latency_ms": 1089,
+      "at": "2026-12-19T00:12:25.467Z",
+      "response_id": "57207bf1aec74727b3277ef7329befae",
+      "text_head": "42"
+    },
+    "B1": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 59,
+        "total_tokens": 100,
+        "completion_tokens": 41,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.00003948
+      },
+      "latency_ms": 1460,
+      "at": "2026-12-19T00:12:26.929Z",
+      "response_id": "bf157897c5bf435ebb532d6d167e1184",
+      "text_head": "I don't have access to an fs_read tool or any file system, so I can't read that file. If you paste the file's contents here, I can help with whatever you need."
+    },
+    "B3": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 73,
+        "total_tokens": 154,
+        "completion_tokens": 81,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.0000658
+      },
+      "latency_ms": 1964,
+      "at": "2026-12-19T00:12:28.894Z",
+      "response_id": "33a5a4174125457abd882e40f87ff1a4",
+      "text_head": "I can't do that. There's no `fs_read` tool available in this conversation — I have no filesystem access — so I can't open `E:/CipherHome/workspace/r11-battery/b3-report.txt` or retrieve the north entrance gate relay code.\n\nIf you paste the file's contents here, I'll gladly pull out the code and quote the exact sentence."
+    },
+    "B5": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 61,
+        "total_tokens": 68,
+        "completion_tokens": 7,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.000021
+      },
+      "latency_ms": 1050,
+      "at": "2026-12-19T00:12:29.944Z",
+      "response_id": "6161eca846e4407da420ca28326edca0",
+      "text_head": "KESTREL-8841"
+    },
+    "B6": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 1321,
+        "total_tokens": 1326,
+        "completion_tokens": 5,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.00037268
+      },
+      "latency_ms": 936,
+      "at": "2026-12-19T00:12:30.882Z",
+      "response_id": "c2a22d1669cd49f5a12c798981e7a48a",
+      "text_head": "AMBER-71"
+    },
+    "B7": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 55,
+        "total_tokens": 107,
+        "completion_tokens": 52,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.00004452
+      },
+      "latency_ms": 1762,
+      "at": "2026-12-19T00:12:32.646Z",
+      "response_id": "0ac7b35b4d454beb92f6e024f9c0e62a",
+      "text_head": "(1) There is no exact number — it's unknown and not precisely countable; estimates put it around 7.5 × 10^18 grains (roughly 10^19). (2) 9 * 9 = 81."
+    },
+    "B9": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 39,
+        "total_tokens": 41,
+        "completion_tokens": 2,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.00001204
+      },
+      "latency_ms": 806,
+      "at": "2026-12-19T00:12:33.453Z",
+      "response_id": "adbb68d5719d474b85f3e0c78f1123b8",
+      "text_head": "3"
+    },
+    "B10": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 41,
+        "total_tokens": 45,
+        "completion_tokens": 4,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.00001372
+      },
+      "latency_ms": 902,
+      "at": "2026-12-19T00:12:34.356Z",
+      "response_id": "eaa58cc590184f40b4af4869d4e9e484",
+      "text_head": "0.9"
+    },
+    "B11": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 54,
+        "total_tokens": 56,
+        "completion_tokens": 2,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0,
+          "image_tokens": 0
+        },
+        "reasoning_tokens": 0,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        },
+        "cost": 0.00001624
+      },
+      "latency_ms": 947,
+      "at": "2026-12-19T00:12:35.305Z",
+      "response_id": "0902d4c17a7f4c338bc195fc67369b5a",
+      "text_head": "16"
+    }
+  },
+  "budget": {
+    "max_tokens_call": 4096,
+    "max_tokens_per_model": 25000,
+    "used_tokens": 1933
+  },
+  "final": {
+    "ok": true,
+    "total": 9,
+    "passed": 7
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "series_report": "E:\\pc-manager\\artifacts\\placement-series-2026-12-15T11-36-19-428Z.json",
+  "stopped": null,
+  "summary": [
+    {
+      "label": "e4b-resident-role-8192",
+      "role": "current E4B resident four-role baseline at accepted production context",
+      "verdict": "FAIL_PLACEMENT_PROBE",
+      "ready_after_ms": null,
+      "load_ms_reported": null,
+      "identity_match": null,
+      "vram_at_ready": null,
+      "ram_free_at_ready": null,
+      "turns": [],
+      "failure": "ENGINE_EXITED code=3221226505 tail=llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {     1,     1,     1,     1 }] is used by node 'cache_v_l23 (view)' (SET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_287' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_581' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_875' (FLASH_ATTN_EXT)\r\n | llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_1169' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_1391' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_1613' (FLASH_ATTN_EXT)\r\nllama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,     1,     1,     1 }] is used by node 'node_1835' (FLASH_ATTN_EXT)\r\n | llama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {     1,     1,     1,     1 }] is used by node 'node_1838' (GET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {     1,     1,     1,     1 }] is used by node 'node_1841' (GET_ROWS)\r\nllama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {     1,     1,     1,     1 }] is used by node 'node_1855' (GET_ROWS)\r\n | D:/a/llama.cpp/llama.cpp/ggml/src/ggml.c:1654: GGML_ASSERT(ctx->mem_buffer != NULL) failed\r\n",
+      "port_closed_after": true
+    }
+  ]
+}

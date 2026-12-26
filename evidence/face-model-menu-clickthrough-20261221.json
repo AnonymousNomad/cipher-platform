@@ -1,0 +1,70 @@
+{
+ "at": "2026-12-21T18:38:42.102Z",
+ "steps": [
+  {
+   "step": "initial label",
+   "value": "LFM3-Omni 2B"
+  },
+  {
+   "step": "menu open, cloud rows",
+   "value": 55
+  },
+  {
+   "step": "picked",
+   "value": {
+    "id": "MiniMax-M4",
+    "title": "MiniMax-M4 - MINIMAX"
+   }
+  },
+  {
+   "step": "after pick",
+   "value": {
+    "label": "CLOUD / MiniMax-M4",
+    "activeCloudText": "MiniMax-M4",
+    "activeCloudBtn": "SELECTED",
+    "localActive": null,
+    "cloudActiveRows": 1
+   }
+  },
+  {
+   "step": "after unpick",
+   "value": {
+    "label": "LFM3-Omni 2B",
+    "cloudActiveRows": 0,
+    "localActive": "LFM3-Omni 2B"
+   }
+  },
+  {
+   "step": "after Escape",
+   "value": {
+    "hidden": true,
+    "expanded": "false"
+   }
+  },
+  {
+   "step": "reopen hidden",
+   "value": false
+  },
+  {
+   "step": "after outside click",
+   "value": {
+    "hidden": true,
+    "expanded": "false"
+   }
+  },
+  {
+   "step": "swap buttons",
+   "value": [
+    {
+     "text": "Gemma 4 E4B Heretic",
+     "hasSwap": true
+    },
+    {
+     "text": "LFM3-Omni 2B",
+     "hasSwap": false
+    }
+   ]
+  }
+ ],
+ "errors": []
+}

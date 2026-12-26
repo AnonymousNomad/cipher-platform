@@ -1,0 +1,14 @@
+{
+  "title": "CIPHER-TUI-PROOF",
+  "at": "2026-12-23T19:55:58.6439706-06:00",
+  "steps": [
+    {
+      "note": "the console window never appeared",
+      "step": "00-launch",
+      "waited_half_seconds": 40,
+      "error": "WINDOW_NOT_FOUND",
+      "launcher_alive": true
+    }
+  ],
+  "launcher_pid": 12396
+}

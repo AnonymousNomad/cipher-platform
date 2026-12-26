@@ -1,0 +1,103 @@
+ERROR: The search filter cannot be recognized.
+
+{
+  "steps": [
+    {
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201516-01-baseline.png",
+      "step": "01-baseline",
+      "height": 635,
+      "width": 1129,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "note": "the prompt and the READY tag, before any key",
+      "host": "WindowsTerminal"
+    },
+    {
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201516-02-palette-open.png",
+      "step": "02-palette-open",
+      "height": 28,
+      "width": 160,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "note": "the palette opened by a slash",
+      "host": "WindowsTerminal"
+    },
+    {
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201516-03-filtered.png",
+      "step": "03-filtered",
+      "height": 28,
+      "width": 160,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "note": "the filter narrowed to the mode commands",
+      "host": "WindowsTerminal"
+    },
+    {
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201516-04-arrow.png",
+      "step": "04-arrow",
+      "height": 28,
+      "width": 160,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "note": "the selection moved down one row",
+      "host": "WindowsTerminal"
+    },
+    {
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201516-05-tab-fill.png",
+      "step": "05-tab-fill",
+      "height": 28,
+      "width": 160,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "note": "Tab filled the composer with the selected command",
+      "host": "WindowsTerminal"
+    },
+    {
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201516-06-closed.png",
+      "step": "06-closed",
+      "height": 635,
+      "width": 1129,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "note": "Esc closed the palette; no row may be left behind",
+      "host": "WindowsTerminal"
+    },
+    {
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201516-07-narrow.png",
+      "step": "07-narrow",
+      "height": 520,
+      "width": 700,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "note": "the window narrowed; the prompt must not wrap or tear",
+      "host": "WindowsTerminal"
+    },
+    {
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201516-08-narrow-open.png",
+      "step": "08-narrow-open",
+      "height": 520,
+      "width": 700,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "note": "the palette in a narrow window",
+      "host": "WindowsTerminal"
+    },
+    {
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201516-09-narrow-filter.png",
+      "step": "09-narrow-filter",
+      "height": 520,
+      "width": 700,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "note": "the filter typed into the narrow palette",
+      "host": "WindowsTerminal"
+    },
+    {
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201516-10-narrow-closed.png",
+      "step": "10-narrow-closed",
+      "height": 520,
+      "width": 700,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "note": "Esc closed it",
+      "host": "WindowsTerminal"
+    }
+  ],
+  "tui_stderr": "KEY undefined line=\"/\" pal=false\nKEY t line=\"/t\" pal=true\nKEY h line=\"/th\" pal=true\nKEY i line=\"/thi\" pal=true\nKEY n line=\"/thin\" pal=true\nKEY k line=\"/think\" pal=true\nKEY i line=\"/thinki\" pal=true\nKEY n line=\"/thinkin\" pal=true\nKEY g line=\"/thinking\" pal=true\nKEY escape line=\"/thinking\" pal=true\nKEY undefined line=\"/thinking/\" pal=false\nKEY e line=\"/thinking/e\" pal=false\nKEY x line=\"/thinking/ex\" pal=false\nKEY i line=\"/thinking/exi\" pal=false\nKEY t line=\"/thinking/exit\" pal=false\nKEY return line=\"\" pal=false\n",
+  "launcher_pid": 9660,
+  "at": "2026-12-23T20:15:51.2222243-06:00",
+  "title": "CIPHER-TUI-PROOF",
+  "console_window_left_open": true,
+  "aborted": false,
+  "last_keys_sent": "/exit{ENTER}"
+}

@@ -1,0 +1,101 @@
+{
+  "last_keys_sent": "/exit{ENTER}",
+  "title": "CIPHER-TUI-PROOF",
+  "steps": [
+    {
+      "host": "WindowsTerminal",
+      "step": "01-baseline",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "height": 635,
+      "width": 1129,
+      "note": "the prompt and the READY tag, before any key",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-202650-01-baseline.png"
+    },
+    {
+      "host": "WindowsTerminal",
+      "step": "02-palette-open",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "height": 635,
+      "width": 1129,
+      "note": "the palette opened by a slash",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-202650-02-palette-open.png"
+    },
+    {
+      "host": "WindowsTerminal",
+      "step": "03-filtered",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "height": 635,
+      "width": 1129,
+      "note": "the filter narrowed to the mode commands",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-202650-03-filtered.png"
+    },
+    {
+      "host": "WindowsTerminal",
+      "step": "04-arrow",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "height": 635,
+      "width": 1129,
+      "note": "the selection moved down one row",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-202650-04-arrow.png"
+    },
+    {
+      "host": "WindowsTerminal",
+      "step": "05-tab-fill",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "height": 635,
+      "width": 1129,
+      "note": "Tab filled the composer with the selected command",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-202650-05-tab-fill.png"
+    },
+    {
+      "host": "WindowsTerminal",
+      "step": "06-closed",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "height": 635,
+      "width": 1129,
+      "note": "Esc closed the palette; no row may be left behind",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-202650-06-closed.png"
+    },
+    {
+      "host": "WindowsTerminal",
+      "step": "07-narrow",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "height": 520,
+      "width": 700,
+      "note": "the window narrowed; the prompt must not wrap or tear",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-202650-07-narrow.png"
+    },
+    {
+      "host": "WindowsTerminal",
+      "step": "08-narrow-open",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "height": 520,
+      "width": 700,
+      "note": "the palette in a narrow window",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-202650-08-narrow-open.png"
+    },
+    {
+      "host": "WindowsTerminal",
+      "step": "09-narrow-filter",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "height": 520,
+      "width": 700,
+      "note": "the filter typed into the narrow palette",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-202650-09-narrow-filter.png"
+    },
+    {
+      "host": "WindowsTerminal",
+      "step": "10-narrow-closed",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "height": 520,
+      "width": 700,
+      "note": "Esc closed it",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-202650-10-narrow-closed.png"
+    }
+  ],
+  "tui_stderr": "KEY undefined line=\"/\" pal=false\nKEY m line=\"/m\" pal=true\nKEY o line=\"/mo\" pal=true\nKEY down line=\"/mo\" pal=true\nKEY tab line=\"/mo\" pal=true\nKEY escape line=\"/model \" pal=true\nKEY undefined line=\"/model /\" pal=false\nKEY t line=\"/model /t\" pal=false\nKEY h line=\"/model /th\" pal=false\nKEY i line=\"/model /thi\" pal=false\nKEY n line=\"/model /thin\" pal=false\nKEY k line=\"/model /think\" pal=false\nKEY i line=\"/model /thinki\" pal=false\nKEY n line=\"/model /thinkin\" pal=false\nKEY g line=\"/model /thinking\" pal=false\nKEY escape line=\"/model /thinking\" pal=false\nKEY undefined line=\"/model /thinking/\" pal=false\nKEY e line=\"/model /thinking/e\" pal=false\nKEY x line=\"/model /thinking/ex\" pal=false\nKEY i line=\"/model /thinking/exi\" pal=false\nKEY t line=\"/model /thinking/exit\" pal=false\nKEY return line=\"\" pal=false\nHANDLE \"/model /thinking/exit\"\nLINE name=model line=\"/model /thinking/exit\"\n",
+  "at": "2026-12-23T20:27:22.4337659-06:00",
+  "aborted": false,
+  "console_window_left_open": true,
+  "launcher_pid": 9684
+}

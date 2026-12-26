@@ -1,0 +1,5 @@
+npm error code EUNKNOWNCONFIG
+npm error Unknown cli flag:
+npm error   - --test-reporter
+npm error Run `npm help config` for supported options.
+npm error A complete log of this run can be found in: E:\npm-cache\_logs\2026-12-15T20_29_09_187Z-debug-0.log

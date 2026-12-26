@@ -1,0 +1,60 @@
+2026-12-25T08:59:04.192Z waiting for LFM LFM2.5-8B-A1B-Q4_K_M.gguf expected_bytes=5155564768
+2026-12-25T09:05:46.460Z waiting for LFM LFM2.5-8B-A1B-Q4_K_M.gguf expected_bytes=5155564768
+2026-12-25T09:30:16.906Z LFM complete bytes=5155564768 at E:/CipherModels/LiquidAI__LFM2.5-8B-A1B-GGUF/LFM2.5-8B-A1B-Q4_K_M.gguf.partial
+2026-12-25T09:30:16.908Z start Comfy-Org/z_image_turbo/split_files/vae/ae.safetensors -> E:\CipherModels\Comfy-Org__z_image_turbo\ae.safetensors.partial
+target split_files/vae/ae.safetensors bytes=335304388 oid=afc8e28272cd
+resume from 0
+progress 160/320 MB rate=1.11 MB/s eta_min=2
+progress 320/320 MB rate=1.09 MB/s eta_min=0
+DONE split_files/vae/ae.safetensors sha256=afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38 match=true minutes=5
+2026-12-25T09:35:12.784Z exit split_files/vae/ae.safetensors status=0
+2026-12-25T09:35:12.785Z start leejet/Z-Image-Turbo-GGUF/z_image_turbo-Q4_K.gguf -> E:\CipherModels\leejet__Z-Image-Turbo-GGUF\z_image_turbo-Q4_K.gguf.partial
+target z_image_turbo-Q4_K.gguf bytes=3864250304 oid=14b375ab4f22
+resume from 0
+progress 160/3685 MB rate=1.20 MB/s eta_min=49
+progress 320/3685 MB rate=1.19 MB/s eta_min=47
+progress 480/3685 MB rate=1.19 MB/s eta_min=45
+progress 640/3685 MB rate=1.15 MB/s eta_min=44
+progress 800/3685 MB rate=1.15 MB/s eta_min=42
+progress 960/3685 MB rate=1.10 MB/s eta_min=41
+progress 1120/3685 MB rate=1.07 MB/s eta_min=40
+progress 1280/3685 MB rate=1.06 MB/s eta_min=38
+progress 1440/3685 MB rate=1.05 MB/s eta_min=36
+progress 1600/3685 MB rate=1.04 MB/s eta_min=34
+progress 1760/3685 MB rate=1.02 MB/s eta_min=31
+progress 1920/3685 MB rate=1.03 MB/s eta_min=29
+progress 2080/3685 MB rate=1.02 MB/s eta_min=26
+progress 2240/3685 MB rate=1.01 MB/s eta_min=24
+progress 2400/3685 MB rate=1.01 MB/s eta_min=21
+progress 2560/3685 MB rate=1.00 MB/s eta_min=19
+progress 2720/3685 MB rate=1.00 MB/s eta_min=16
+progress 2880/3685 MB rate=1.00 MB/s eta_min=13
+progress 3040/3685 MB rate=1.00 MB/s eta_min=11
+progress 3200/3685 MB rate=1.00 MB/s eta_min=8
+progress 3360/3685 MB rate=1.00 MB/s eta_min=5
+progress 3520/3685 MB rate=1.00 MB/s eta_min=3
+progress 3680/3685 MB rate=1.00 MB/s eta_min=0
+progress 3685/3685 MB rate=1.00 MB/s eta_min=0
+DONE z_image_turbo-Q4_K.gguf sha256=14b375ab4f226bc5378f68f37e899ef3c2242b8541e61e2bc1aff40976086fbd match=true minutes=62
+2026-12-25T10:37:11.372Z exit z_image_turbo-Q4_K.gguf status=0
+2026-12-25T10:37:11.373Z start unsloth/Qwen3-4B-Instruct-2507-GGUF/Qwen3-4B-Instruct-2507-Q4_K_M.gguf -> E:\CipherModels\unsloth__Qwen3-4B-Instruct-2507-GGUF\Qwen3-4B-Instruct-2507-Q4_K_M.gguf.partial
+target Qwen3-4B-Instruct-2507-Q4_K_M.gguf bytes=2497281120 oid=3605803b982c
+resume from 0
+progress 160/2382 MB rate=1.03 MB/s eta_min=36
+progress 320/2382 MB rate=0.97 MB/s eta_min=36
+progress 480/2382 MB rate=0.98 MB/s eta_min=32
+progress 640/2382 MB rate=0.98 MB/s eta_min=30
+progress 800/2382 MB rate=0.99 MB/s eta_min=27
+progress 960/2382 MB rate=1.00 MB/s eta_min=24
+progress 1120/2382 MB rate=0.98 MB/s eta_min=22
+progress 1280/2382 MB rate=0.97 MB/s eta_min=19
+progress 1440/2382 MB rate=0.98 MB/s eta_min=16
+progress 1600/2382 MB rate=0.96 MB/s eta_min=14
+progress 1760/2382 MB rate=0.96 MB/s eta_min=11
+progress 1920/2382 MB rate=0.97 MB/s eta_min=8
+progress 2080/2382 MB rate=0.98 MB/s eta_min=5
+progress 2240/2382 MB rate=0.98 MB/s eta_min=2
+progress 2382/2382 MB rate=0.98 MB/s eta_min=0
+DONE Qwen3-4B-Instruct-2507-Q4_K_M.gguf sha256=3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597 match=true minutes=40
+2026-12-25T11:17:39.776Z exit Qwen3-4B-Instruct-2507-Q4_K_M.gguf status=0
+2026-12-25T11:17:39.776Z CHAIN DONE

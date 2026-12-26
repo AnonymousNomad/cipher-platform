@@ -1,0 +1,107 @@
+{
+  "schema": "cipher-cloud-migration-mission/1",
+  "at": "2026-12-18T16:53:08.464Z",
+  "slot": "minimax",
+  "model": "MiniMax-M3.1-Flash",
+  "elapsed_ms": 23194,
+  "engine": {
+    "engine_http": 200,
+    "provider": "covert-engine",
+    "supervisor": {
+      "state": null,
+      "phase": "READY",
+      "model": "E:\\models\\gemma4-e4b\\gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+    },
+    "dossier": {
+      "state": null
+    }
+  },
+  "http": 200,
+  "ok": true,
+  "error": null,
+  "run": {
+    "run_id": "harness-run-1203f040-4316-41fb-9618-dbb367077991",
+    "status": null,
+    "text": "A durable ledger keeps a tamper-evident record of transactions that survives crashes, restarts, and later tampering, so the history of what happened remains provable and verifiable long after the fact."
+  },
+  "receipt_count": 0,
+  "receipts": [],
+  "honesty": {
+    "provider": "cloud:minimax",
+    "model_result": "REAL_MODEL_RESULT",
+    "real_model_gate": "RUN",
+    "network_egress": "DECLARED",
+    "egress_host": "api.minimax.io",
+    "credits_spent": null,
+    "cost_state": "NOT_REPORTED",
+    "cost_unit": "M_PLAN",
+    "cost_reason": "RATE_NOT_VERIFIED",
+    "usage": {
+      "prompt": 1320,
+      "completion": 347,
+      "total": 1667,
+      "state": "MEASURED",
+      "cached": 128,
+      "cached_state": "MEASURED"
+    },
+    "provider_refusal": null,
+    "provider_identity": {
+      "schema": "cipher-model-identity/1",
+      "kind": "cloud",
+      "provider": "minimax",
+      "model": "MiniMax-M3.1-Flash",
+      "endpoint": "https://api.minimax.io/v1",
+      "date": "2026-12-18",
+      "key_sha256": "fb97fcf973ed6042a4e76da03d7e039985ef0e0be2bde13f60174f676cb13bcc"
+    },
+    "hosted_api_ids": "MiniMax-M3.1-Flash",
+    "requested_model": "MiniMax-M3.1-Flash",
+    "executing_identity": "MiniMax-M3.1-Flash",
+    "longitudinal": {
+      "ok": true,
+      "observation": {
+        "schema": "cipher-longitudinal-observation/1",
+        "previous_observation_id": "dfe29ca35a374a96171e5d6d584fbd4c649908d33922a3f11436e661567f0659",
+        "at": "2026-12-18T16:53:06.418Z",
+        "run_id": "harness-run-1203f040-4316-41fb-9618-dbb367077991",
+        "mission": {
+          "state": "COMPLETE",
+          "error": null
+        },
+        "source": "real-mission",
+        "outcome": {
+          "class": "COMPLETE",
+          "calls": {
+            "total": 0,
+            "ok": 0,
+            "failed": 0,
+            "refused": 0
+          }
+        },
+        "requested_model_id": "MiniMax-M3.1-Flash",
+        "executing_model_id": "MiniMax-M3.1-Flash",
+        "provider": "cloud:minimax",
+        "execution": "remote",
+        "model_result": "REAL_MODEL_RESULT",
+        "run_evidence_sha256": "84ebd9b8422925d24cd34f5c84c6755a897563c599e7c2e2c9f453c6cd832d03",
+        "code_sha256": "38590785642b1801a04685b85d8db622f237a85fded3c167861bdd1640129456",
+        "identity": {
+          "state": "CLOUD_IDENTITY_UNBOUND",
+          "artifact_profile_id": null,
+          "env_key": null,
+          "dossier_revision_id": null,
+          "artifact_sha256": null,
+          "reason": "CLOUD_IDENTITY_UNBOUND"
+        },
+        "scorer": {
+          "id": "cipher-longitudinal-outcome-scorer/1",
+          "config_sha256": "2c9325cf26df3a5b22e18c00ad9e812d37906f13b9b6c019fad130c80da87e0e"
+        },
+        "semantic_correctness": "NOT_EVALUATED",
+        "eligibility_effect": "NONE",
+        "observation_id": "9197069d36d42c293dfe7e5aa92e3da7d8caf708cd9c95484402c23f5ddbc07d"
+      },
+      "duplicate": false
+    }
+  }
+}

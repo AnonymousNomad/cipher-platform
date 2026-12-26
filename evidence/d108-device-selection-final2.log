@@ -1,0 +1,62 @@
+warning: function `covert_be_execute` is never used
+   --> crates\covert-abi-ggml\src\lib.rs:169:8
+    |
+169 |     fn covert_be_execute(
+    |        ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `covert-abi-ggml` (lib) generated 1 warning
+   Compiling covert-engine v0.1.0 (E:\covert-engine-gpu-placement\crates\covert-engine)
+warning: unused import: `Qwen2Model`
+  --> crates\covert-engine\src\engine.rs:18:84
+   |
+18 | use crate::model::{kv_k_id, kv_v_id, load_lfm2, load_qwen2, state_id, LoadedModel, Qwen2Model};
+   |                                                                                    ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `covert-engine` (lib) generated 1 warning (run `cargo fix --lib -p covert-engine` to apply 1 suggestion)
+warning: linker stdout: LINK : warning LNK4098: defaultlib 'LIBCMT' conflicts with use of other libs; use /NODEFAULTLIB:library
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `covert-engine` (bin "covert-resident") generated 1 warning
+warning: `covert-engine` (bin "covert-continuity") generated 1 warning (1 duplicate)
+warning: `covert-engine` (test "device_selection") generated 1 warning (1 duplicate)
+warning: `covert-engine` (bin "covert-run") generated 1 warning (1 duplicate)
+warning: variable does not need to be mutable
+  --> crates\covert-engine\src\bin\covert-fuzz.rs:35:9
+   |
+35 |     let mut kv = |key: &str, ty: u32, payload: &[u8], out: &mut Vec<u8>| {
+   |         ----^^
+   |         |
+   |         help: remove this `mut`
+   |
+   = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `covert-engine` (bin "covert-fuzz") generated 2 warnings (1 duplicate) (run `cargo fix --bin "covert-fuzz" -p covert-engine` to apply 1 suggestion)
+warning: `covert-engine` (bin "covert-equiv") generated 1 warning (1 duplicate)
+warning: `covert-engine` (bin "covert-p3-equiv") generated 1 warning (1 duplicate)
+error[E0308]: mismatched types
+   --> crates\covert-engine\src\bin\covert-harness.rs:310:103
+    |
+310 | ...efill_chunk: chunk, device: resolve_device_from_args(args, std::env::var("COVERT_DEVICE").ok()).unwrap_or_else(|e| exit_msg(&e))...
+    |                                ------------------------ ^^^^ expected `&[String]`, found `Vec<String>`
+    |                                |
+    |                                arguments to this function are incorrect
+    |
+    = note: expected reference `&[std::string::String]`
+                  found struct `Vec<std::string::String>`
+note: function defined here
+   --> crates\covert-engine\src\engine.rs:78:8
+    |
+ 78 | pub fn resolve_device_from_args(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^
+help: consider borrowing here
+    |
+310 |     let cfg = EngineConfig { threads, ctx_len, prefill_chunk: chunk, device: resolve_device_from_args(&args, std::env::var("COVERT_DEVICE").ok()).unwrap_or_else(|e| exit_msg(&e)), backend_policy: String::new(), state_interval: 0 };
+    |                                                                                                       +
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `covert-engine` (bin "covert-harness") due to 1 previous error

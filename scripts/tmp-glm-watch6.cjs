@@ -1,0 +1,1 @@
+const fs=require('fs');const t=fs.readFileSync('E:/cipher-platform/evidence/glm-certify-20261223.log','utf8');console.log(t.slice(-700));console.log('freemem MiB',Math.round(require('os').freemem()/1048576));

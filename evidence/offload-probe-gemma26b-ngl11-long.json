@@ -1,0 +1,10 @@
+{
+ "file": "E:/models/gemma4-26b-a4b-uncensored-heretic/gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf",
+ "ngl": "11",
+ "ctx": "1024",
+ "started": "2026-12-21T20:06:39.004Z",
+ "deadline_ms": 1500000,
+ "exitCode": 1,
+ "elapsed_ms": 3020,
+ "keep": "[covert-engine] build=covert-engine-inprocess-b11946-gemma4-r7-20261117\n[covert-engine] backend=llama.cpp b11946-8ca4060b7 (in-process library)\n[covert-engine] model=E:/models/gemma4-26b-a4b-uncensored-heretic/gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf\n[covert-engine] GGUF-embedded tokenizer\n[covert-engine] STARTUP_FAILED: RESOURCE_ADMISSION_REFUSED: free_ram=7766560768 model=13286732832 resident=8031817152 gpu=5254915680 state_estimate=230686720 (hybrid:attention-kv+sliding-window) reserve=536870912\n"
+}

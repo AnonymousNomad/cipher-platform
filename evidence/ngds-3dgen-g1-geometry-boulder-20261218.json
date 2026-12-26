@@ -1,0 +1,98 @@
+{
+  "at": "2026-12-19T01:03:51.352Z",
+  "ticket": "NGDS-3DGEN-001",
+  "runtime": {
+    "root": "L:/NGDS-3DGen/runtime",
+    "lux3d_cuda": {
+      "zip": "lux3d-b231-bin-win-cuda-12.6-x64.zip",
+      "sha256_match": true
+    },
+    "cudart": {
+      "zip": "cudart-lux3d-b231-bin-win-cuda-12.6-x64.zip",
+      "sha256_match": true
+    },
+    "lux3d_vulkan": {
+      "zip": "lux3d-b231-bin-win-vulkan-x64.zip",
+      "sha256": "611b20ab0acb19b36f868e0cb42f669a0e291a2cd0269302865b34403c9d1161",
+      "sha256_match": true
+    },
+    "cuda_failure": {
+      "backend": "cuda",
+      "gpu": "NVIDIA GeForce GTX 1060",
+      "compute": "6.1",
+      "exit": 1,
+      "wall_ms": 21889,
+      "peak_vram_mib": 2007,
+      "error": "canonical weights validation failed: Trellis2 DINOv3 forward failed: DriverError(CUDA_ERROR_INVALID_PTX, \"a PTX JIT compilation failed\")"
+    },
+    "vulkan_used": true
+  },
+  "test_input": {
+    "file": "L:/NGDS-3DGen/work/inputs/boulder.png",
+    "generator": "Blender 4.5.14 headless EEVEE_NEXT RGBA render (script ngds-3dgen-blender-subjects.py)",
+    "licence": "locally generated, licence-clean"
+  },
+  "run_geometry": {
+    "tag": "boulder-512-q4k-vk",
+    "device": "vulkan",
+    "pipeline": "512",
+    "steps": 12,
+    "texture": false,
+    "seed": 42,
+    "model": "L:/NGDS-3DGen/downloads/trellis2-q4_k.gguf",
+    "wall_seconds_estimate": 525,
+    "wall_source": "log file creation 18:52:31 -> output mtime 19:01:16; wrapper metrics lost to runtime restart",
+    "peak_vram_mib_sampled_max": 4999,
+    "peak_vram_samples_mib": [
+      4620,
+      4615,
+      4999
+    ],
+    "output": {
+      "file": "L:/NGDS-3DGen/work/outputs/boulder-512-q4k-vk.glb",
+      "bytes": 18000172,
+      "sha256": "164d30825256a1799885a4529e59695a84a198c4c773ffafbf5430fdf16bf399"
+    },
+    "glb": {
+      "generator": "lux3d",
+      "version": 2,
+      "meshes": 1,
+      "primitives": 1,
+      "vertices": 499966,
+      "triangles": 999990,
+      "attributes": [
+        "POSITION"
+      ],
+      "materials": 0,
+      "textures": 0,
+      "images": 0
+    },
+    "blender_verify": {
+      "blender": "E:/tools/blender-4.5-lts/blender-4.5.14-windows-x64/blender.exe",
+      "import_ok": true,
+      "object_count": 1,
+      "verts": 499966,
+      "polys": 999990,
+      "uv_layers": 0,
+      "materials": [],
+      "dimensions_m": [
+        0.4904,
+        0.4989,
+        1.0032
+      ],
+      "signed_volume_m3": 0.003427,
+      "has_custom_normals": false,
+      "color_attributes": 0,
+      "note": "geometry-only output: no NORMAL/TEXCOORD/material; textured run needed for G2 UV/material checks"
+    }
+  },
+  "in_progress": {
+    "tag": "boulder-512-q4k-vk-tex",
+    "device": "vulkan",
+    "pipeline": "512",
+    "texture": true,
+    "texture_resolution": 512,
+    "texture_size": 512,
+    "state": "running when recorded"
+  }
+}

@@ -1,0 +1,947 @@
+{
+  "at": "2026-12-18T21:12:05.713Z",
+  "root": "E:/models",
+  "folderCount": 20,
+  "models": [
+    {
+      "folder": "aide-house",
+      "fileCount": 0,
+      "artifacts": [],
+      "artifactCount": 0,
+      "docs": []
+    },
+    {
+      "folder": "deepseek-coder-1.3b-instruct",
+      "fileCount": 7,
+      "artifacts": [],
+      "artifactCount": 0,
+      "docs": [
+        "config.json",
+        "generation_config.json",
+        "LICENSE",
+        "README.md",
+        "tokenizer_config.json"
+      ]
+    },
+    {
+      "folder": "deepseek-coder-v2-lite",
+      "fileCount": 0,
+      "artifacts": [],
+      "artifactCount": 0,
+      "docs": []
+    },
+    {
+      "folder": "deepseek-r1-distill-qwen-1.5b",
+      "fileCount": 8,
+      "artifacts": [],
+      "artifactCount": 0,
+      "docs": [
+        "config.json",
+        "generation_config.json",
+        "LICENSE",
+        "README.md",
+        "tokenizer_config.json"
+      ]
+    },
+    {
+      "folder": "edge-lab",
+      "fileCount": 4,
+      "artifacts": [],
+      "artifactCount": 0,
+      "docs": []
+    },
+    {
+      "folder": "gemma4-12b",
+      "fileCount": 10,
+      "artifacts": [
+        {
+          "file": "Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+          "mb": 7039
+        },
+        {
+          "file": "mmproj-Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf",
+          "mb": 167
+        }
+      ],
+      "artifactCount": 2,
+      "docs": []
+    },
+    {
+      "folder": "gemma4-e4b",
+      "fileCount": 6,
+      "artifacts": [
+        {
+          "file": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+          "mb": 5088
+        },
+        {
+          "file": "gemma-4-E4B-it-mmproj-BF16.gguf",
+          "mb": 946
+        }
+      ],
+      "artifactCount": 2,
+      "docs": []
+    },
+    {
+      "folder": "house-model",
+      "fileCount": 1439,
+      "artifacts": [],
+      "artifactCount": 0,
+      "docs": [
+        "PERSONALITY-ROADMAP.md",
+        "ROADMAP.md",
+        "base-hf-ricdomolm/config.json",
+        "base-hf-ricdomolm/generation_config.json",
+        "base-hf-ricdomolm/model.safetensors.index.json",
+        "base-hf-ricdomolm/README.md",
+        "base-hf-ricdomolm/tokenizer_config.json",
+        "cipher_base/config.json",
+        "cipher_base/generation_config.json",
+        "cipher_base/model.safetensors.index.json"
+      ]
+    },
+    {
+      "folder": "lfm2-2.6b-distill",
+      "fileCount": 4,
+      "artifacts": [
+        {
+          "file": "LFM-2.6B-Claude4.8-GPT-5.6-Sol-Grok-4.6_Fable5-Distilled.i1-Q4_K_M.gguf",
+          "mb": 1491
+        }
+      ],
+      "artifactCount": 1,
+      "docs": []
+    },
+    {
+      "folder": "lfm2.5-1.2b-instruct",
+      "fileCount": 3,
+      "artifacts": [
+        {
+          "file": "LFM2.5-1.2B-Instruct-Q8_0.gguf",
+          "mb": 433
+        }
+      ],
+      "artifactCount": 1,
+      "docs": []
+    },
+    {
+      "folder": "lfm2.5-2.6b-qad-q4_0",
+      "fileCount": 0,
+      "artifacts": [],
+      "artifactCount": 0,
+      "docs": []
+    },
+    {
+      "folder": "lfm2.5-230m-hf",
+      "fileCount": 6,
+      "artifacts": [],
+      "artifactCount": 0,
+      "docs": [
+        "config.json",
+        "generation_config.json",
+        "tokenizer_config.json",
+        "tokenizer_config.json.bak"
+      ]
+    },
+    {
+      "folder": "lfm2.5-thinking",
+      "fileCount": 25,
+      "artifacts": [],
+      "artifactCount": 0,
+      "docs": []
+    },
+    {
+      "folder": "lfm3-1.7b",
+      "fileCount": 1,
+      "artifacts": [],
+      "artifactCount": 0,
+      "docs": []
+    },
+    {
+      "folder": "lfm3-omni-2b",
+      "fileCount": 2,
+      "artifacts": [
+        {
+          "file": "LFM3-Omni-2B-Q4_K_M.gguf",
+          "mb": 1049
+        },
+        {
+          "file": "mmproj-LFM3-Omni-2B-Q4_K_M.gguf",
+          "mb": 278
+        }
+      ],
+      "artifactCount": 2,
+      "docs": []
+    },
+    {
+      "folder": "mini-coder-4b-Q8",
+      "fileCount": 2,
+      "artifacts": [],
+      "artifactCount": 0,
+      "docs": []
+    },
+    {
+      "folder": "north-mini-code",
+      "fileCount": 9,
+      "artifacts": [
+        {
+          "file": "North-Mini-Code-1.0-UD-Q2_K_XL.gguf",
+          "mb": 9995
+        }
+      ],
+      "artifactCount": 1,
+      "docs": [
+        "ROADMAP.md"
+      ]
+    },
+    {
+      "folder": "official",
+      "fileCount": 1,
+      "artifacts": [],
+      "artifactCount": 0,
+      "docs": []
+    },
+    {
+      "folder": "qwen4-35b-a3b",
+      "fileCount": 2,
+      "artifacts": [
+        {
+          "file": "Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+          "mb": 16417
+        },
+        {
+          "file": "Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+          "mb": 10987
+        }
+      ],
+      "artifactCount": 2,
+      "docs": []
+    },
+    {
+      "folder": "runtime",
+      "fileCount": 0,
+      "artifacts": [],
+      "artifactCount": 0,
+      "docs": []
+    }
+  ],
+  "registry": [
+    {
+      "id": "cipher",
+      "tier": "local",
+      "role": "resident",
+      "status": null,
+      "file": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "cipher-deep",
+      "tier": "local",
+      "role": "deep_candidate",
+      "status": null,
+      "file": "E:/models/gemma4-12b/gemma4-v2-Q3_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs",
+        "legacy_aliases"
+      ]
+    },
+    {
+      "id": "cipher-forge",
+      "tier": "local",
+      "role": "builder_candidate",
+      "status": null,
+      "file": "E:/models/qwen3.5-4b/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "artifact_status",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "cipher-forge-distill",
+      "tier": "local",
+      "role": "offline_code_completion_only",
+      "status": null,
+      "file": "E:/models/lfm2-2.6b-distill/LFM-2.6B-Claude4.8-GPT-5.6-Sol-Grok-4.6_Fable5-Distilled.i1-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "cipher-omni",
+      "tier": "local",
+      "role": "omni_text_and_future_organ",
+      "status": null,
+      "file": "E:/models/lfm3-omni-2b/LFM3-Omni-2B-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs",
+        "projector_file"
+      ]
+    },
+    {
+      "id": "qwen25-coder-3b",
+      "tier": "local",
+      "role": "historical_covert_fallback",
+      "status": null,
+      "file": "E:/models/qwen25-coder-3b/Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "lfm3-1.7b",
+      "tier": "local",
+      "role": "historical_resident",
+      "status": null,
+      "file": "E:/models/lfm3-1.7b/LFM3-1.7B-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "lfm25-recovery",
+      "tier": "local",
+      "role": "recovery",
+      "status": null,
+      "file": "E:/models/lfm2.5-1.2b-instruct/LFM2.5-1.2B-Instruct-Q8_0.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "artifact_status",
+        "observed_bytes",
+        "observed_sha256"
+      ]
+    },
+    {
+      "id": "north-mini-code",
+      "tier": "local",
+      "role": "native_moe_research",
+      "status": null,
+      "file": "E:/models/north-mini-code/North-Mini-Code-1.0-UD-Q2_K_XL.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "glm4-9b-0414",
+      "tier": "local",
+      "role": "deep_candidate",
+      "status": null,
+      "file": "C:/CipherModels/glm-4-9b-0414/THUDM_GLM-4-9B-0414-Q3_K_S.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs",
+        "recorded_sha256_prefix"
+      ]
+    },
+    {
+      "id": "glm4-9b-0414-iq4xs",
+      "tier": "local",
+      "role": "deep_candidate",
+      "status": null,
+      "file": null,
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "deepseek-coder-v2-lite",
+      "tier": "local",
+      "role": "code_candidate",
+      "status": null,
+      "file": "E:/models/deepseek-coder-v2-lite/DeepSeek-Coder-V2-Lite-Instruct-IQ3_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "internvl3-2b",
+      "tier": "local",
+      "role": "vision_organ",
+      "status": null,
+      "file": "L:/models/internvl3-2b/InternVL3-2B-Instruct-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs",
+        "projector_file",
+        "projector_sha256"
+      ]
+    },
+    {
+      "id": "lfm25-2.6b-official",
+      "tier": "local",
+      "role": "historical_runtime_organ",
+      "status": null,
+      "file": "E:/models/house-model/lfm25_gguf/LFM2.5-2.6B-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "lfm25-2.6b-uncensored",
+      "tier": "local",
+      "role": "resident_candidate_rejected",
+      "status": null,
+      "file": "E:/models/LFM2.5-2.6B-Uncensored-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "qwen35-2b-uncensored",
+      "tier": "local",
+      "role": "resident_candidate_rejected",
+      "status": null,
+      "file": "L:/models/qwen3.5-2b-uncensored/Qwen3.5-2B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "smollm2-360m",
+      "tier": "local",
+      "role": "fast_candidate",
+      "status": null,
+      "file": "E:/models/smollm2-360m-instruct-q8_0.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "qwen25-coder-1.5b",
+      "tier": "local",
+      "role": "fallback_candidate",
+      "status": null,
+      "file": "E:/models/qwen25-coder-1.5b/Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "qwen25-coder-0.5b",
+      "tier": "local",
+      "role": "autocomplete_candidate",
+      "status": null,
+      "file": "E:/models/qwen25-coder-0.5b/Qwen2.5-Coder-0.5B-Instruct-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "lfm25-thinking",
+      "tier": "local",
+      "role": "research_candidate",
+      "status": null,
+      "file": "E:/models/lfm2.5-thinking/LFM2.5-1.2B-Thinking-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "lfm25-qad",
+      "tier": "local",
+      "role": "research_candidate",
+      "status": null,
+      "file": "E:/models/lfm2.5-2.6b-qad-q4_0/LFM2.5-2.6B-QAD-Q4_0.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "mini-coder-4b-q4",
+      "tier": "local",
+      "role": "code_candidate",
+      "status": null,
+      "file": "E:/models/mini-coder-4b-Q8/mini-coder-4b-q4_k_m.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "mini-coder-4b-q8",
+      "tier": "local",
+      "role": "code_candidate",
+      "status": null,
+      "file": "E:/models/mini-coder-4b-Q8/mini-coder-4b-q8_0.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "phi3-mini",
+      "tier": "local",
+      "role": "research_candidate",
+      "status": null,
+      "file": "E:/models/Phi-3-mini-4k-instruct-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "qwen3-4b-minimax-m21-coder",
+      "tier": "local",
+      "role": "code_candidate",
+      "status": null,
+      "file": "E:/models/qwen3-4b-thinking-coder/Qwen3-4B-MiniMax-M2.1-Coder.q4_k_m.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "qwen35-4b-q5",
+      "tier": "local",
+      "role": "deep_candidate",
+      "status": null,
+      "file": "E:/models/qwen3.5-4b-gguf/Qwen3.5-4B-Q5_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "whiterabbitneo-v3-7b",
+      "tier": "local",
+      "role": "research_candidate",
+      "status": null,
+      "file": "E:/models/whiterabbitneo-v3-7b/WhiteRabbitNeo_WhiteRabbitNeo-V3-7B-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "gemma4-e4b-stock",
+      "tier": "local",
+      "role": "resident_alternative",
+      "status": null,
+      "file": "E:/models/gemma4-e4b/gemma-4-E4B-it-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "gemma4-12b-official",
+      "tier": "local",
+      "role": "deep_alternative",
+      "status": null,
+      "file": "E:/models/gemma4-12b/gemma-4-12b-it-qat-q4_0.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "gemma4-12b-hauhaucs",
+      "tier": "local",
+      "role": "deep_uncensored_candidate",
+      "status": null,
+      "file": "E:/models/gemma4-12b/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "artifact_status",
+        "superseded_record",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "davidau-lfm25-8b-a1b",
+      "tier": "local",
+      "role": "moe_research",
+      "status": null,
+      "file": null,
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "davidau-lfm25-24b-a2b",
+      "tier": "local",
+      "role": "moe_research",
+      "status": null,
+      "file": null,
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "ministral-3-8b",
+      "tier": "local",
+      "role": "alternative_candidate",
+      "status": null,
+      "file": null,
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-1.5b",
+      "tier": "local",
+      "role": "rejected_candidate",
+      "status": null,
+      "file": null,
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "deepseek-coder-1.3b",
+      "tier": "local",
+      "role": "rejected_candidate",
+      "status": null,
+      "file": null,
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "evidence_refs"
+      ]
+    },
+    {
+      "id": "minimax-m3.1-flash",
+      "tier": "cloud",
+      "role": "cloud_candidate",
+      "status": null,
+      "file": null,
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "tier",
+        "execution",
+        "hosted_api_id"
+      ]
+    },
+    {
+      "id": "kimi-k3.1-pro",
+      "tier": "cloud",
+      "role": "cloud_candidate",
+      "status": null,
+      "file": null,
+      "keys": [
+        "bytes",
+        "sha256",
+        "role",
+        "qualification_scope",
+        "runtime_scope",
+        "worker",
+        "id",
+        "file",
+        "arch",
+        "tier",
+        "execution",
+        "hosted_api_id"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+const fs = require('node:fs');
+const p = 'E:/pc-manager/README.md';
+let s = fs.readFileSync(p, 'utf8');
+const before = s;
+const a1 = 'On the original machine (a 6 GB GTX 1060 with 16 GB RAM) the selectable roster has two tiers - a\nsmall resident (Gemma 4 E4B heretic) and a small omni model (LFM3-Omni 2B) - and the registry keeps';
+const b1 = 'On the original machine (a 6 GB GTX 1060 with 16 GB RAM) the selectable roster has three certified\ntiers - a small resident (Gemma 4 E4B heretic), a small omni model (LFM3-Omni 2B) and an NPC/persona\nmodel (NVIDIA Nemotron 3.5 Bolt E4B, measured at ngl 40 / ctx 4096) - and the registry keeps';
+if (s.includes(a1)) s = s.replace(a1, b1); else console.log('a1 missing');
+const a2 = '| **Serving on r8** (certified engine, llama.cpp b12969 all-family) | `cipher` Gemma 4 E4B heretic (resident); `cipher-omni` LFM3-Omni 2B (the live tier after the operator\'s persisted selection) |';
+const b2 = '| **Serving on r8** (certified engine, llama.cpp b12969 all-family) | `cipher` Gemma 4 E4B heretic (resident); `cipher-omni` LFM3-Omni 2B (the live tier after the operator\'s persisted selection); `nemotron-3.5-bolt-e4b` NVIDIA Nemotron 3.5 Bolt E4B (certified 2026-12-23: 4/4 battery, ngl 40 / ctx 4096, chat turn live) |';
+if (s.includes(a2)) s = s.replace(a2, b2); else console.log('a2 missing');
+const a3 = '| **Admitted by the r8 engine, load-test pending** | `nemotron-3.5-bolt-e4b` (gemma4, 4.71 GB: loaded READY on r8 at ngl 40 / ctx 4096 in 65 s, chat HTTP 200 in 410 ms); `glm-4.7-flash-reap-23b-a3b`';
+const b3 = '| **Admitted by the r8 engine, load-test pending** | `glm-4.7-flash-reap-23b-a3b`';
+if (s.includes(a3)) s = s.replace(a3, b3); else console.log('a3 missing');
+if (s !== before) { fs.writeFileSync(p, s); console.log('README bolt rows patched'); } else console.log('README unchanged');

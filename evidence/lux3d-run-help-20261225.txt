@@ -1,0 +1,533 @@
+VGGT-only run flags (flattened into [`RunArgs`]). Every flag is rejected for the other families; the
+defaults keep the historical `vggt` behavior: F32 weights, crop preprocessing, one forward pass over
+all frames, and a single confidence-filtered point-cloud output
+
+Usage: lux3d-cli.exe run [OPTIONS] --output <OUTPUT> <FAMILY>
+
+Arguments:
+  <FAMILY>
+          Possible values:
+          - pi3
+          - pi3x
+          - triposr
+          - triposg
+          - vggt
+          - trellis2: TRELLIS.2-4B image-to-3D: preprocess -> DINOv3 -> SS flow -> shape SLAT (512
+            or 1024 cascade) -> texture SLAT -> dual-grid mesh + PBR sidecar
+
+Options:
+      --device <DEVICE>
+          [default: cuda]
+          [possible values: cpu, cuda, wgpu, vulkan]
+
+      --source <SOURCE>
+          Input source: a frame directory (.png/.jpg/.jpeg), a video file (.mp4/.mov/.avi/.mkv), or
+          - for `vggt` - a single image file (.png/.jpg/.jpeg/.webp/.bmp/.tif/.tiff). Repeatable for
+          `triposg` image mode only: each `--source` adds one image to the batch (total batch = N
+          images * `--num-shapes`). Mutually exclusive with `--surface-input`.
+
+      --interval <INTERVAL>
+          
+
+      --preprocess-mode <PREPROCESS_MODE>
+          VGGT input preprocessing (vggt only): `crop` (upstream default: width 518 + center crop,
+          then batch white pad), `pad` (largest side 518, center-padded white 518x518 square, no
+          pixels discarded) or `square` (official COLMAP demo: black-pad to a 1024 square, model
+          input is its 518x518 bilinear downsample, and the official x1/y1/x2/y2/width/height
+          coordinates drive the original-resolution export).
+
+          Possible values:
+          - crop:   Upstream default: resize to width 518, center-crop rows taller than 518, then
+            white-pad to the batch maximum
+          - pad:    Lossless: resize so the largest side is 518 (aspect preserved) and center-pad to
+            a white 518x518 square; no pixels are discarded
+          - square: Official `demo_colmap.py` path: black-pad to a 1024x1024 square (integer `// 2`
+            offsets, no pixels discarded), load at 1024, then bilinear-downsample to the 518x518
+            model input; the official `[x1, y1, x2, y2, width, height]` coordinates drive the
+            original-resolution export
+          
+          [default: crop]
+
+      --vggt-dtype <VGGT_DTYPE>
+          VGGT weight/activation dtype (vggt only; default f32 = the reference mode; f16 halves
+          weight memory; public outputs stay f32). Separate from the TripoSG `--dtype` flag.
+          
+          [possible values: f32, f16, bf16]
+
+      --batch-size <BATCH_SIZE>
+          VGGT frames per forward pass (vggt only, default 1; 0 rejected): the frame list is split
+          into SEQUENTIAL chunks of this size and each chunk runs as its own B=1 pass. This bounds
+          peak memory; it is NOT one attention pass over all frames - cross-frame attention only
+          sees frames inside their chunk, so chunked results differ from a single full-scene pass
+          whenever the scene spans multiple chunks. A value >= the frame count is a plain single
+          pass.
+          
+          [default: 1]
+
+      --colmap-dir <COLMAP_DIR>
+          VGGT COLMAP feedforward export directory (vggt only): writes
+          cameras.bin/images.bin/points3D.bin plus the sibling points.ply visualization cloud
+          (upstream demo_colmap.py feedforward mode: one PINHOLE camera per image,
+          depth-confidence-gated depth-unprojected points, intrinsics rescaled to the original
+          resolution).
+
+      --colmap-conf-threshold <COLMAP_CONF_THRESHOLD>
+          VGGT COLMAP depth-confidence gate `depth_conf >= threshold` (upstream demo default 5.0).
+          Modifies --colmap-dir.
+          
+          [default: 5]
+
+      --colmap-max-points <COLMAP_MAX_POINTS>
+          VGGT COLMAP 3D-point cap (upstream demo default 100000). Without --colmap-seed the cap
+          keeps a deterministic evenly-spaced subsample; with a seed it samples randomly (upstream
+          `randomly_limit_trues`). Modifies --colmap-dir.
+          
+          [default: 100000]
+
+      --colmap-point-source <COLMAP_POINT_SOURCE>
+          VGGT COLMAP 3D-point source (vggt only, upstream demo default `depth`): `depth` unprojects
+          the depth maps (`unproject_depth_map_to_point_map`, official feedforward semantics) or
+          `pointmap` uses the point-head world_points. Modifies --colmap-dir.
+
+          Possible values:
+          - depth:    Depth-unprojected points (`unproject_depth_map_to_point_map`), the upstream
+            `demo_colmap.py` feedforward source
+          - pointmap: Point-head `world_points`
+          
+          [default: depth]
+
+      --colmap-seed <COLMAP_SEED>
+          VGGT COLMAP random seed for point limiting (vggt only, upstream demo `--seed` 42): when
+          set, up to --colmap-max-points points are drawn randomly from the confidence candidates;
+          without it the deterministic evenly-spaced subsample is kept. The draw stream is
+          distribution-equivalent to numpy's, not bit-identical. Modifies --colmap-dir.
+
+      --colmap-world-conf-threshold <COLMAP_WORLD_CONF_THRESHOLD>
+          VGGT COLMAP extra `world_points_conf >= threshold` gate on top of --colmap-conf-threshold
+          (vggt only; unset = no extra gate). Modifies --colmap-dir.
+
+      --colmap-mode <COLMAP_MODE>
+          VGGT COLMAP export mode (vggt only): `feedforward` (default) writes the
+          depth-confidence-gated single-observation model (`batch_np_matrix_to_pycolmap_wo_track`,
+          one PINHOLE camera per image); `track` writes the track-based reconstruction
+          (`batch_np_matrix_to_pycolmap` semantics, SIMPLE_PINHOLE cameras, multi-frame tracks)
+          WITHOUT bundle adjustment by default - a COLMAP-ready reconstruction for external BA.
+          `track` requires --colmap-dir and --track-auto; add --colmap-ba to run the external
+          `colmap bundle_adjuster` in the same run. Modifies --colmap-dir.
+
+          Possible values:
+          - feedforward: Feedforward single-observation model
+            (`batch_np_matrix_to_pycolmap_wo_track`)
+          - track:       Track-based reconstruction without BA (`batch_np_matrix_to_pycolmap`)
+          
+          [default: feedforward]
+
+      --colmap-ba
+          VGGT COLMAP track-mode bundle adjustment (vggt only; upstream demo `--use_ba` default is
+          false). After writing the track reconstruction, runs the external `colmap bundle_adjuster
+          --input_path <dir> --output_path <fresh temp dir>` and atomically replaces
+          cameras.bin/images.bin/points3D.bin (plus rigs.bin/frames.bin when the installed COLMAP
+          writes them) in --colmap-dir with the adjusted model; other files (points.ply) are
+          preserved. The binary comes from LUX3D_COLMAP_BIN or PATH. Requires --colmap-mode track
+          and --colmap-dir (the track export must run first); on failure the unadjusted model is
+          left untouched. Modifies --colmap-dir.
+
+      --vis-thresh <VIS_THRESH>
+          VGGT COLMAP track visibility gate `vis > threshold` (track mode only; upstream
+          --vis_thresh default 0.2). Requires --colmap-mode track.
+          
+          [default: 0.2]
+
+      --max-reproj-error <MAX_REPROJ_ERROR>
+          VGGT COLMAP track reprojection-error gate `||project(seed 3D) - track|| < threshold`, in
+          reconstruction pixels (track mode only; upstream --max_reproj_error default 8.0; square
+          preprocess evaluates it in the official 1024 loaded-image space). Requires --colmap-mode
+          track.
+          
+          [default: 8]
+
+      --shared-camera
+          VGGT COLMAP track export shares one SIMPLE_PINHOLE camera across all images (track mode
+          only; upstream --shared_camera). Requires --colmap-mode track.
+
+      --colmap-min-inlier-per-frame <COLMAP_MIN_INLIER_PER_FRAME>
+          VGGT COLMAP track per-frame inlier floor (track mode only; upstream min_inlier_per_frame
+          default 64): the export fails when any frame keeps fewer visibility+reprojection inliers,
+          exactly like the official builder. Lower only for tiny debug sequences. Requires
+          --colmap-mode track.
+          
+          [default: 64]
+
+      --depth-points <DEPTH_POINTS>
+          VGGT depth-unprojection point cloud path (vggt only): unprojects the depth maps to world
+          coordinates (reference `unproject_depth_map_to_point_map`) and writes a .ply/.xyz point
+          cloud gated by `depth_conf > --depth-conf-threshold`.
+
+      --depth-conf-threshold <DEPTH_CONF_THRESHOLD>
+          VGGT depth point-cloud confidence gate `depth_conf > threshold` (strict, default 1.0).
+          Modifies --depth-points.
+          
+          [default: 1]
+
+      --track-queries <TRACK_QUERIES>
+          VGGT explicit track queries as a JSON array (vggt only) of {"frame": N, "x": F, "y": F}
+          objects or [N, F, F] arrays: pixel coordinates in the model input resolution, `x` in [0,
+          518) and `y` in [0, 518) (prepared frames are at most 518x518) and the query frame must be
+          0 (rotate the clip so the desired query frame comes first). Mutually exclusive with
+          --track-auto.
+
+      --track-auto
+          VGGT automatic query selection (vggt only, tracking stage A): ranks frames with DINOv2
+          ViT-B/14-with-registers CLS similarity + FPS (official --query-frame-num), picks query
+          points per query frame with ALIKED-n16 + SuperPoint (official
+          `keypoint_extractor="aliked+sp"`, `--track-keypoints fps` selects the weight-free FPS grid
+          instead), confidence-gates them like track_predict.py (conf > 1.2 when more than 512
+          survive), rotates each query frame to position 0 for the track head, then rotates the
+          tracks back. Requires the DINOv2-reg safetensors at models/dinov2_reg4/model.safetensors
+          or LUX3D_DINOV2_REG_MODEL_PATH, and the detector safetensors at models/aliked-superpoint/
+          (override with LUX3D_ALIKED_WEIGHTS / LUX3D_SUPERPOINT_WEIGHTS) unless `--track-keypoints
+          fps`. Mutually exclusive with --track-queries. Rejected for other families.
+
+      --track-keypoints <TRACK_KEYPOINTS>
+          VGGT stage-A query points (vggt only, requires --track-auto): `aliked-sp` (default,
+          official `keypoint_extractor="aliked+sp"`: ALIKED-n16 + SuperPoint keypoints concatenated
+          in that order) or `fps` (deterministic farthest-point grid over the model-resolution
+          pixels; no detector checkpoints, previous behavior).
+
+          Possible values:
+          - aliked-sp: Official `keypoint_extractor="aliked+sp"` (ALIKED-n16 then SuperPoint,
+            concatenated and confidence-gated)
+          - fps:       Deterministic FPS grid over the model-resolution pixels; requires no detector
+            checkpoints (previous behavior and explicit opt-out)
+          
+          [default: aliked-sp]
+
+      --query-frame-num <QUERY_FRAME_NUM>
+          VGGT automatic query frame count (vggt only, requires --track-auto; official demo default
+          8): DINO similarity + FPS ranks this many frames, then frame 0 is prepended when it is
+          missing (track_predict.py), so the track head may run one extra query frame.
+          
+          [default: 8]
+
+      --max-query-pts <MAX_QUERY_PTS>
+          VGGT automatic per-frame query-point cap (vggt only, requires --track-auto; official demo
+          default 4096): passed to each detector as `max_num_keypoints` for `--track-keypoints
+          aliked-sp` (so ALIKED+SuperPoint may contribute up to 2x this before confidence gating),
+          or the FPS target for `--track-keypoints fps`.
+          
+          [default: 4096]
+
+      --track-output <TRACK_OUTPUT>
+          VGGT track output JSON path (vggt only; default `<source-stem>_tracks.json` when
+          --track-queries or --track-auto is given): writes {"coords": [[[x, y], ...], ...],
+          "visibility": [[...], ...], "confidence": [[...], ...] | null} per frame per query, plus
+          "query_frames" for --track-auto.
+
+      --track-iters <TRACK_ITERS>
+          VGGT track refinement iterations (upstream TrackHead.iters default 4). Modifies
+          --track-queries and --track-auto.
+          
+          [default: 4]
+
+      --track-points-ply <TRACK_POINTS_PLY>
+          VGGT query-point PLY path (vggt only, requires --track-queries or --track-auto): writes
+          one colored vertex per query - the query frame's world point sampled at the query pixel
+          (nearest) with its RGB color.
+
+      --glb <GLB>
+          VGGT downloadable GLB scene path (vggt only): writes the demo-gradio artifact
+          (`predictions_to_glb`, visual_util.py:18-215) - the confidence-filtered colored point
+          cloud plus, with --glb-show-cam, one camera-cone mesh per frame, all aligned to the first
+          camera with the official OpenGL +/-y/z convention.
+
+      --glb-conf-percentile <GLB_CONF_PERCENTILE>
+          VGGT GLB confidence percentile in [0, 100] (vggt only, official demo slider default 50):
+          drop this percentage of the lowest-confidence points (`np.percentile`); `0` disables the
+          percentile gate and keeps every `conf > 1e-5` point. Modifies --glb.
+          
+          [default: 50]
+
+      --glb-show-cam
+          Include the per-frame camera-cone meshes in the VGGT GLB scene (vggt only, requires
+          --glb): the official demo shows them by default; this CLI opts in.
+
+      --glb-point-source <GLB_POINT_SOURCE>
+          VGGT GLB point source (vggt only, requires --glb): `depth` unprojects the depth maps
+          (`world_points_from_depth` + `depth_conf`, the Gradio UI default branch) or `pointmap`
+          uses the point-head world_points + world_points_conf. Modifies --glb.
+
+          Possible values:
+          - depth:    Depth-unprojected `world_points_from_depth` + `depth_conf`, the Gradio UI's
+            default branch (`demo_gradio.py:469`)
+          - pointmap: Point-head `world_points` + `world_points_conf`
+          
+          [default: depth]
+
+      --conditions <CONDITIONS>
+          
+
+      --vo
+          
+
+      --chunk-size <CHUNK_SIZE>
+          Pi3X VO chunk size; for `triposg` this doubles as the SDF query chunk size (default 32768;
+          the flash decoder caps it at 16384).
+
+      --overlap <OVERLAP>
+          
+
+      --conf-threshold <CONF_THRESHOLD>
+          
+
+      --inject-condition <INJECT_CONDITION>
+          [possible values: pose, depth, ray, intrinsic]
+
+      --mc-resolution <MC_RESOLUTION>
+          
+
+      --mc-threshold <MC_THRESHOLD>
+          
+
+      --steps <STEPS>
+          Denoise steps (TripoSG rectified-flow default 50; TRELLIS.2 sparse-structure/shape/texture
+          Euler default 12 each).
+
+      --guidance-scale <GUIDANCE_SCALE>
+          TripoSG classifier-free guidance scale (default 7.0).
+
+      --seed <SEED>
+          TripoSG/TRELLIS.2 latent-initialization seed (default 42).
+
+      --num-tokens <NUM_TOKENS>
+          TripoSG latent token count (default 2048).
+
+      --num-shapes <NUM_SHAPES>
+          TripoSG number of shapes per prompt (upstream `num_shapes_per_prompt`, default 1). With N
+          > 1 the conditioning is expanded with repeat_interleave, one batched DiT denoise pass
+          draws all samples, and one output mesh is written per sample (total batch = number of
+          `--source` images * N) with a `_0`, `_1`, ... suffix.
+
+      --dense-octree-depth <DENSE_OCTREE_DEPTH>
+          TripoSG dense octree depth of the hierarchical SDF grid (default 8).
+
+      --hierarchical-octree-depth <HIERARCHICAL_OCTREE_DEPTH>
+          TripoSG final hierarchical octree depth (default 9).
+
+      --flash-decoder [<FLASH_DECODER>]
+          TripoSG flash decoder + DiffDMC path (reference default: true). Pass --flash-decoder false
+          to use dense/hierarchical marching cubes.
+          
+          [possible values: true, false]
+
+      --flash-octree-depth <FLASH_OCTREE_DEPTH>
+          TripoSG flash octree depth used by the reference default flash path (default 9).
+
+      --faces <FACES>
+          TripoSG target face count after mesh extraction (upstream `--faces`): the postprocess runs
+          `meshing_merge_close_vertices` + quadric decimation ONLY when the extracted mesh has MORE
+          faces than the target; a target at/above the current face count is a no-op. 0 disables
+          simplification (the upstream `-1` equivalent).
+
+      --dtype <DTYPE>
+          TripoSG weight/activation dtype for the DINOv2/DiT/VAE pipeline load (default f32 = the
+          reference mode; f16 halves weight memory on CUDA/Vulkan/WGPU and is also supported on CPU;
+          public outputs stay f32).
+          
+          [possible values: f32, f16, bf16]
+
+      --bounds <BOUNDS>
+          TripoSG SDF query bounds override: either a single scalar `b` (symmetric cube [-b, b],
+          upstream float shorthand) or `min_x,min_y,min_z,max_x,max_y,max_z` in the normalized model
+          frame (default -1.005,-1.005,-1.005,1.005,1.005,1.005). The override moves the decode
+          window without changing the absolute frame of the returned mesh.
+
+      --timesteps <TIMESTEPS>
+          TripoSG explicit timestep schedule override as comma-separated floats (e.g.
+          999,777,500,250,0): the denoise loop runs EXACTLY these timesteps and `--steps` is ignored
+          (upstream `retrieve_timesteps` derives the step count from the list length).
+
+      --surface-input <SURFACE_INPUT>
+          TripoSG VAE surface encode input (reference `scripts/inference_vae.py`): a `.npy` holding
+          the pickled dict written by `np.save(path, {"surface_points": [N, 3], "surface_normals":
+          [N, 3]})`. Skips image-to-3D/DINO/denoise, encodes the sampled 204800-point subset, and
+          decodes the latent with the reference hierarchical extractor (flash decoder off, dense
+          depth 8, hierarchical depth 9 unless overridden). Mutually exclusive with `--source`.
+
+      --mode <MODE>
+          TripoSG mode: `image` (DINOv2 image-to-3D diffusion, default) or `scribble`
+          (TripoSG-scribble: CLIP prompt + scribble-image dual conditioning; requires `--prompt` and
+          the `VAST-AI/TripoSG-scribble` raw checkpoint).
+          
+          [default: image]
+          [possible values: image, scribble]
+
+      --prompt <PROMPT>
+          TripoSG-scribble text prompt (required with `--mode scribble`).
+
+      --scribble-conf <SCRIBBLE_CONF>
+          TripoSG-scribble `cross_attention_2_scale` for the scribble-image branch (reference
+          `--scribble-conf` default 0.4).
+
+      --prompt-conf <PROMPT_CONF>
+          TripoSG-scribble `cross_attention_scale` for the CLIP text branch (reference
+          `--prompt-conf` default 1.0).
+
+      --pipeline-type <PIPELINE_TYPE>
+          TRELLIS.2 pipeline type: `512`, `1024`, `1024_cascade` (reference default), or
+          `1536_cascade`.
+          
+          [possible values: 512, 1024, 1024_cascade, 1536_cascade]
+
+      --no-low-vram
+          TRELLIS.2 keep every loaded stage resident on the device for the whole run instead of the
+          default per-stage load/drop (upstream `low_vram=False`, trellis2_image_to_3d.py:55, 107,
+          119-125). Speed-only: the outputs are identical to the default for the same seed. Fails
+          with an actionable error naming this flag and the device memory limit when the resident
+          stage set does not fit; never falls back silently.
+
+      --max-num-tokens <MAX_NUM_TOKENS>
+          TRELLIS.2 cascade token budget; the reference loop stops at 1024 (default 49152). The 1536
+          cascade can reduce 1536 -> ... -> 1024.
+
+      --texture [<TEXTURE>]
+          TRELLIS.2 texture stages: texture SLAT + guided VAE + PBR vertex colors (reference
+          default: true). Pass --texture false for geometry-only output.
+          
+          [possible values: true, false]
+
+      --texture-size <TEXTURE_SIZE>
+          TRELLIS.2 textured-GLB bake edge length in texels (default 2048). Accepts any value in
+          64..=8192; the core additionally requires multiples of 8 (nvdiffrast parity) and the
+          upstream reference allows only 1024..4096 in steps of 1024. Applies to .glb outputs when
+          the texture stages ran.
+
+      --no-texture-export
+          TRELLIS.2 disable the textured-GLB export stage (upstream to_glb UV unwrap + PBR bake;
+          default: enabled when --texture is on). The run falls back to the vertex-color mesh + PBR
+          sidecar pair.
+
+      --no-uv-unwrap
+          TRELLIS.2 skip the xatlas UV unwrap (texture baking needs UVs, so the textured mesh is
+          skipped entirely); the run falls back to the vertex-color mesh + PBR sidecar pair.
+
+      --texture-mesh <TEXTURE_MESH>
+          TRELLIS.2 texturing mode: take this existing mesh file (.glb/.obj/.ply/.stl) instead of
+          running image-to-3D, and texture it from --source (upstream Trellis2TexturingPipeline).
+          Requires a .glb output.
+
+      --texture-resolution <TEXTURE_RESOLUTION>
+          TRELLIS.2 texturing voxelization/encode resolution: 512, 1024, or 1536 (default 1024). 512
+          selects tex_dit_512 and 512 DINOv3 conditioning; 1024 and 1536 use tex_dit_1024 with 1024
+          conditioning (1536 voxelizes/encodes the mesh at 1536).
+
+      --no-preprocess-mesh
+          TRELLIS.2 texturing: skip the reference mesh preprocessing (center/scale to [-0.5, 0.5]^3
+          and y/z axis swap); the input mesh must already be inside that frame.
+
+      --no-preprocess-image
+          TRELLIS.2 texturing: use the condition image as-is (no foreground crop/RMBG); it must be
+          square and is resized to the conditioning resolution.
+
+      --no-postprocess
+          TRELLIS.2 disable the mesh post-process (upstream to_glb branches: hole filling, remesh or
+          cleanup, decimation; default: enabled).
+
+      --no-remesh
+          TRELLIS.2 skip the upstream to_glb narrow-band dual-contouring remesh and run the previous
+          cleanup/simplify chain instead (byte-identical to the pre-remesh pipeline). The default
+          matches the shipped entry points (example.py:43, app.py:503): remesh on, band 1, project
+          0.
+
+      --remesh-band <REMESH_BAND>
+          TRELLIS.2 remesh narrow-band half-width in grid cells (upstream remesh_band; default 1).
+          Only used while remeshing.
+
+      --remesh-project <REMESH_PROJECT>
+          TRELLIS.2 remesh project-back lerp factor toward the original surface (upstream
+          remesh_project; default 0 = disabled, the shipped entry-point value; 1 snaps onto the
+          surface). Only used while remeshing.
+
+      --decimation-target <DECIMATION_TARGET>
+          TRELLIS.2 post-process decimation target in triangles (default 1000000; 0 skips
+          simplification and keeps the remeshed/cleaned topology).
+
+      --fill-hole-perimeter <FILL_HOLE_PERIMETER>
+          TRELLIS.2 post-process max hole perimeter (default 3e-2; 0 disables hole filling).
+
+      --min-component-area <MIN_COMPONENT_AREA>
+          TRELLIS.2 post-process min connected-component triangle area (default 1e-5; 0 keeps every
+          component).
+
+      --ss-steps <SS_STEPS>
+          TRELLIS.2 sparse-structure Euler steps (overrides --steps for the SS stage only).
+
+      --shape-steps <SHAPE_STEPS>
+          TRELLIS.2 shape SLAT Euler steps (overrides --steps for both cascade shape stages).
+
+      --tex-steps <TEX_STEPS>
+          TRELLIS.2 texture SLAT Euler steps (overrides --steps for the texture stage only).
+
+      --ss-guidance <SS_GUIDANCE>
+          TRELLIS.2 sparse-structure CFG guidance strength (pipeline.json default 7.5).
+
+      --shape-guidance <SHAPE_GUIDANCE>
+          TRELLIS.2 shape SLAT CFG guidance strength (pipeline.json default 7.5).
+
+      --tex-guidance <TEX_GUIDANCE>
+          TRELLIS.2 texture SLAT CFG guidance strength (pipeline.json default 1.0 = cond-only).
+
+      --ss-rescale <SS_RESCALE>
+          TRELLIS.2 sparse-structure CFG rescale (pipeline.json default 0.7; 0 disables).
+
+      --shape-rescale <SHAPE_RESCALE>
+          TRELLIS.2 shape SLAT CFG rescale (pipeline.json default 0.5; 0 disables).
+
+      --tex-rescale <TEX_RESCALE>
+          TRELLIS.2 texture SLAT CFG rescale (pipeline.json default 0.0; 0 disables).
+
+      --ss-interval <SS_INTERVAL>
+          TRELLIS.2 sparse-structure guidance interval `lo,hi` (t range where CFG applies; default
+          0.6,1.0).
+
+      --shape-interval <SHAPE_INTERVAL>
+          TRELLIS.2 shape SLAT guidance interval `lo,hi` (default 0.6,1.0).
+
+      --tex-interval <TEX_INTERVAL>
+          TRELLIS.2 texture SLAT guidance interval `lo,hi` (default 0.6,0.9).
+
+      --num-samples <NUM_SAMPLES>
+          TRELLIS.2 sample count (default 1). Values > 1 share one conditioning pass and one joint
+          batched noise draw (a `[S,8,R,R,R]` sparse-structure tensor plus concatenated SLAT rows;
+          sample 0 matches a single-sample run) and write one output per sample with a `_0`, `_1`,
+          ... suffix.
+
+      --return-latent <RETURN_LATENT>
+          TRELLIS.2 `return_latent` surface: write the final shape/texture latents to this `.npz`
+          path (shape_latent/tex_latent/coords/resolution/lr_shape_latent/meta). With --num-samples
+          > 1 one file per sample gets the same `_i` suffix as the mesh output.
+
+      --model-path <MODEL_PATH>
+          Path to a canonical package directory, a directory containing `model.gguf`, or a
+          standalone `.gguf` file. For `triposg --mode scribble` this is a canonical
+          `triposg-scribble` package, a standalone scribble package (`.gguf` file or a directory
+          containing only `model.gguf`), the raw `VAST-AI/TripoSG-scribble` checkpoint directory, or
+          a legacy DiT-only `.gguf` (remaining weights resolve from LUX3D_TRIPOSG_SCRIBBLE_MODEL_DIR
+          / models/TripoSG-scribble).
+
+      --rmbg-model-path <RMBG_MODEL_PATH>
+          Path to the separate RMBG-1.4 package directory or its `.gguf` file (required for inputs
+          without a valid alpha channel).
+
+      --cache-dir <CACHE_DIR>
+          Override the Hugging Face cache root used when --model-path is not supplied.
+
+      --output <OUTPUT>
+          Output artifact path. Mesh families dispatch on extension: `.glb` (default), `.obj`,
+          `.ply`, `.stl`. Point clouds use `.ply` (default) or `.xyz`.
+
+      --dump-npz <DUMP_NPZ>
+          Dump raw inference tensors (.npz) for quantization-fidelity metrics (vggt only).
+
+  -h, --help
+          Print help (see a summary with '-h')
+

@@ -1,0 +1,359 @@
+{
+  "schema": "cipher-moe-split-probe/1",
+  "label": "e4b-ctx16k",
+  "at": "2026-12-25T01:52:09.304Z",
+  "engine_exe": "E:/covert-engine-r8/covert-engine.exe",
+  "engine_dll": "E:/covert-engine-r8/llama.dll",
+  "placement": {
+    "n_gpu_layers": 99,
+    "ctx": 16384,
+    "threads": 8,
+    "batch": 256,
+    "ubatch": 128,
+    "cpu_tensor_patterns": 1,
+    "no_swa_full": true,
+    "device": "vulkan"
+  },
+  "port": 8796,
+  "host_before": {
+    "ram": {
+      "total_gb": 15.92,
+      "free_gb": 9.52
+    },
+    "vram": {
+      "used_mib": 525,
+      "total_mib": 6144,
+      "util_pct": 32
+    }
+  },
+  "ready": true,
+  "ready_after_ms": 6099,
+  "engine_system": {
+    "api": "v1",
+    "auth": "bearer install token",
+    "bind": "127.0.0.1:8796",
+    "capabilities": {
+      "reasoning_summary": true,
+      "reasoning_summary_channel": "choices[0].delta.reasoning_summary",
+      "stream_chunk_object": "chat.completion.chunk",
+      "stream_done_sentinel": "[DONE]",
+      "stream_endpoint": "/v1/chat",
+      "stream_parameter": "stream",
+      "stream_parity": "streamed_assembly_equals_buffered_answer",
+      "stream_protocol": "text/event-stream",
+      "streaming": true,
+      "thinking": true,
+      "thinking_parameter": "thinking",
+      "thinking_streaming": true,
+      "unknown_parameters": "refused"
+    },
+    "config": {
+      "ctx_len": 16384,
+      "external_server": false,
+      "inference_owner": "covert-engine",
+      "model_path": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "n_gpu_layers": 99,
+      "threads": 8
+    },
+    "daemon_version": "0.1.0",
+    "engine": {
+      "arch_family": "gemma4",
+      "build_id": "covert-engine-inprocess-b12969-allfam-r8-20261222",
+      "ctx_len": 16384,
+      "lifecycle": "READY",
+      "load_error": null,
+      "load_error_code": null,
+      "load_ms": 4078,
+      "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "model_loaded": true,
+      "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "session_phase": "READY",
+      "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+      "template_source": "model-api",
+      "tokenizer_sha256": null
+    },
+    "engine_crate": "covert-engine-runtime",
+    "execution": {
+      "allow_cpu_fallback": false,
+      "device": {
+        "backend": "llama.cpp library 1.1.0-dev",
+        "backend_policy": "covert-engine-inprocess",
+        "backend_revision": "llama.cpp library 1.1.0-dev",
+        "canonicality": "GPU_VULKAN",
+        "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+        "fallback_status": "NONE",
+        "n_gpu_layers": 99,
+        "requested_device": "vulkan",
+        "selected_device": "vulkan"
+      },
+      "requested_device": "vulkan",
+      "requested_policy": "covert-engine-inprocess"
+    },
+    "loopback_only": true,
+    "memory": {
+      "model_bytes": 5335289696,
+      "state_bytes_measured": null,
+      "state_bytes_measured_at_tokens": null
+    },
+    "mode": "loopback in-process inference; Engine-owned model lifecycle; no standalone llama-server",
+    "service": "covert-engine",
+    "started_ms": 1798163535415,
+    "supported_families": [
+      "lfm3",
+      "lfm2",
+      "qwen2",
+      "qwen35",
+      "gemma4"
+    ],
+    "uptime_ms": 204
+  },
+  "turns": [
+    {
+      "id": "SHORT",
+      "max_tokens": 24,
+      "prompt_chars": 50,
+      "status": 200,
+      "wall_ms": 269,
+      "usage": {
+        "completion_tokens": 1,
+        "prompt_tokens": 35,
+        "total_tokens": 36
+      },
+      "timings": {
+        "decode_ms": 150.4462,
+        "prompt_ms": 32.3988,
+        "tokens_per_sec": 6.65,
+        "ttft_ms": 144.4738
+      },
+      "answer": "Paris",
+      "error": null
+    },
+    {
+      "id": "LONG",
+      "max_tokens": 160,
+      "prompt_chars": 6751,
+      "status": 200,
+      "wall_ms": 7225,
+      "usage": {
+        "completion_tokens": 101,
+        "prompt_tokens": 1354,
+        "total_tokens": 1455
+      },
+      "timings": {
+        "decode_ms": 3795.1294,
+        "prompt_ms": 3353.8107999999997,
+        "tokens_per_sec": 26.61,
+        "ttft_ms": 3701.6014
+      },
+      "answer": "*   A transformer layer computes attention by projecting tokens into queries, keys, and values.\n*   Key and value projections for previous tokens are cached to save computation time for new tokens.\n*   The cache size increases with the number of tokens and key-value heads.\n*   Techniques like Groupe",
+      "error": null
+    },
+    {
+      "id": "DECODE",
+      "max_tokens": 220,
+      "prompt_chars": 72,
+      "status": 200,
+      "wall_ms": 7485,
+      "usage": {
+        "completion_tokens": 220,
+        "prompt_tokens": 40,
+        "total_tokens": 260
+      },
+      "timings": {
+        "decode_ms": 7382.2326,
+        "prompt_ms": 16.7132,
+        "tokens_per_sec": 29.8,
+        "ttft_ms": 130.7885
+      },
+      "answer": "The Transformer attention layer is the core mechanism enabling models to weigh the importance of different parts of the input sequence relative to a specific element. It solves the limitation of older models by allowing direct, non-sequential connections between all tokens.\n\nThe process involves thr",
+      "error": null
+    }
+  ],
+  "host_at_ready": {
+    "ram": {
+      "total_gb": 15.92,
+      "free_gb": 8.76
+    },
+    "vram": {
+      "used_mib": 4434,
+      "total_mib": 6144,
+      "util_pct": 5
+    }
+  },
+  "host_after": {
+    "ram": {
+      "total_gb": 15.92,
+      "free_gb": 8.66
+    },
+    "vram": {
+      "used_mib": 4455,
+      "total_mib": 6144,
+      "util_pct": 26
+    }
+  },
+  "failure": null,
+  "engine_exit": {
+    "code": 1,
+    "signal": null
+  },
+  "kill": {
+    "ok": true,
+    "image": "covert-engine.exe"
+  },
+  "port_closed_after": true,
+  "placement_lines": [
+    "llama_graph_n_input_tensors: input tensor '                        leaf_476' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1530' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_476' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1568' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_476' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1606' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_476' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1644' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_476' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1682' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_476' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1720' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_476' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1758' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_476' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1796' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_476' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1834' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_476' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1872' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1208' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1246' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1284' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1322' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1360' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1436' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1474' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1512' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1550' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1588' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1664' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1702' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1740' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1778' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1816' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_550' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1398' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_550' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1626' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_550' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1854' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_731' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1879' (GET_ROWS)\r",
+    "sched_reserve: graph: nodes = 1886, splits = 2, input objects = 5, input tensors = 17\r"
+  ],
+  "log_tail": [
+    "llama_graph_n_input_tensors: input tensor '                        leaf_476' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1796' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_476' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1834' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_476' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1872' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1208' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1246' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1284' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1322' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1360' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1436' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1474' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1512' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1550' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1588' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1664' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1702' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1740' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1778' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_479' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1816' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_550' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1398' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_550' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1626' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_550' [f16, ne = { 16384,   128,     1,     1 }] is used by node 'node_1854' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                        leaf_731' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1879' (GET_ROWS)\r",
+    "sched_reserve:    Vulkan0 compute buffer size =   154.26 MiB\r",
+    "sched_reserve: Vulkan_Host compute buffer size =    26.26 MiB\r",
+    "sched_reserve: graph: nodes = 1886, splits = 2, input objects = 5, input tensors = 17\r",
+    "sched_reserve: reserve took 53.18 ms, sched copies = 1\r",
+    "[covert-engine] warmup_ms=223 (compute graph built before READY)",
+    "[covert-engine] backend_loaded=llama.cpp library 1.1.0-dev",
+    "[covert-engine] READY arch=gemma4 quant=Q4_K - Medium ctx=16384 layers=42 ngl=99 load_ms=4078",
+    "[covert-engine] listening on 127.0.0.1:8796",
+    "state_write_data: writing state\r",
+    "state_write_data: - writing model info\r",
+    "state_write_data: - writing memory module\r",
+    "state_write_data: writing state\r",
+    "state_write_data: - writing model info\r",
+    "state_write_data: - writing memory module\r",
+    "state_write_data: writing state\r",
+    "state_write_data: - writing model info\r",
+    "state_write_data: - writing memory module\r",
+    ""
+  ],
+  "argv_pattern_count": 1,
+  "pid": 15520,
+  "engine_system_after": {
+    "api": "v1",
+    "auth": "bearer install token",
+    "bind": "127.0.0.1:8796",
+    "capabilities": {
+      "reasoning_summary": true,
+      "reasoning_summary_channel": "choices[0].delta.reasoning_summary",
+      "stream_chunk_object": "chat.completion.chunk",
+      "stream_done_sentinel": "[DONE]",
+      "stream_endpoint": "/v1/chat",
+      "stream_parameter": "stream",
+      "stream_parity": "streamed_assembly_equals_buffered_answer",
+      "stream_protocol": "text/event-stream",
+      "streaming": true,
+      "thinking": true,
+      "thinking_parameter": "thinking",
+      "thinking_streaming": true,
+      "unknown_parameters": "refused"
+    },
+    "config": {
+      "ctx_len": 16384,
+      "external_server": false,
+      "inference_owner": "covert-engine",
+      "model_path": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "n_gpu_layers": 99,
+      "threads": 8
+    },
+    "daemon_version": "0.1.0",
+    "engine": {
+      "arch_family": "gemma4",
+      "build_id": "covert-engine-inprocess-b12969-allfam-r8-20261222",
+      "ctx_len": 16384,
+      "lifecycle": "READY",
+      "load_error": null,
+      "load_error_code": null,
+      "load_ms": 4078,
+      "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "model_loaded": true,
+      "model_sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "session_phase": "READY",
+      "template_identity": "0804bd223716dd5a4477db2e93defc112630c8acb8b1e1c62322df40c0f3f432",
+      "template_source": "model-api",
+      "tokenizer_sha256": null
+    },
+    "engine_crate": "covert-engine-runtime",
+    "execution": {
+      "allow_cpu_fallback": false,
+      "device": {
+        "backend": "llama.cpp library 1.1.0-dev",
+        "backend_policy": "covert-engine-inprocess",
+        "backend_revision": "llama.cpp library 1.1.0-dev",
+        "canonicality": "GPU_VULKAN",
+        "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+        "fallback_status": "NONE",
+        "n_gpu_layers": 99,
+        "requested_device": "vulkan",
+        "selected_device": "vulkan"
+      },
+      "requested_device": "vulkan",
+      "requested_policy": "covert-engine-inprocess"
+    },
+    "loopback_only": true,
+    "memory": {
+      "model_bytes": 5335289696,
+      "state_bytes_measured": 14916314,
+      "state_bytes_measured_at_tokens": 220
+    },
+    "mode": "loopback in-process inference; Engine-owned model lifecycle; no standalone llama-server",
+    "service": "covert-engine",
+    "started_ms": 1798163535415,
+    "supported_families": [
+      "lfm3",
+      "lfm2",
+      "qwen2",
+      "qwen35",
+      "gemma4"
+    ],
+    "uptime_ms": 15367
+  }
+}

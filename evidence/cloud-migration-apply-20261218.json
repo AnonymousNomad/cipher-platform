@@ -1,0 +1,247 @@
+{
+  "schema": "cipher-cloud-migration-apply/1",
+  "at": "2026-12-18T16:50:26.645Z",
+  "slots": [
+    {
+      "slot": "minimax",
+      "steps": {
+        "enable": {
+          "status": 200,
+          "ok": true,
+          "error": null
+        },
+        "discovery": {
+          "status": 200,
+          "ok": true,
+          "error": null,
+          "at": "2026-12-18T16:50:31.294Z",
+          "count": 11,
+          "state": "CATALOGUE_READ",
+          "egress": {
+            "state": "DECLARED",
+            "host": "api.minimax.io"
+          },
+          "models": [
+            "DeepSeek-Flash",
+            "MiniMax-M4",
+            "MiniMax-M3.1-Flash",
+            "MiniMax-M3",
+            "MiniMax-M2.7",
+            "MiniMax-M2.7-highspeed",
+            "MiniMax-M2.5",
+            "MiniMax-M2.5-highspeed",
+            "MiniMax-M2.1",
+            "MiniMax-M2.1-highspeed",
+            "MiniMax-M2"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "nvidia",
+      "steps": {
+        "enable": {
+          "status": 200,
+          "ok": true,
+          "error": null
+        },
+        "discovery": {
+          "status": 200,
+          "ok": true,
+          "error": null,
+          "at": "2026-12-18T16:50:32.664Z",
+          "count": 33,
+          "state": "CATALOGUE_READ",
+          "egress": {
+            "state": "DECLARED",
+            "host": "integrate.api.nvidia.com"
+          },
+          "models": [
+            "bigcode/starcoder2-15b",
+            "fastino/gliner2-pii",
+            "google/gemma-3-12b-it",
+            "google/gemma-3-4b-it",
+            "minimaxai/minimax-m3.1-flash",
+            "moonshotai/kimi-k3.1-pro",
+            "nvidia/ai-synthetic-video-detector",
+            "nvidia/cosmos-reason2-8b",
+            "nvidia/embed-qa-4",
+            "nvidia/ising-calibration-1.5-31b",
+            "nvidia/llama-3.1-nemoguard-8b-topic-control",
+            "nvidia/llama-3.1-nemotron-safety-guard-8b-v3",
+            "nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1",
+            "nvidia/llama-3.2-nv-embedqa-1b-v1",
+            "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+            "nvidia/nemotron-3-ultra-550b-a55b",
+            "nvidia/nemotron-3.5-bolt-e4b",
+            "nvidia/nemotron-3.5-decision-8b",
+            "nvidia/nemotron-3.5-embed-1b",
+            "nvidia/nemotron-3.5-embed-8b",
+            "nvidia/nemotron-3.5-lightning-30b-a3b",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
+            "nvidia/nv-embedqa-mistral-7b-v2",
+            "nvidia/nvclip",
+            "nvidia/riva-translate-4b-instruct-v2",
+            "perplexity-ai/pplx-decider-v1.3",
+            "poolside/laguna-xs-2.1",
+            "qwen/qwen4-35b-a3b",
+            "snowflake/arctic-embed-l",
+            "stepfun-ai/step-5-preview",
+            "thinkingmachines/inkling-2-mini",
+            "thinkingmachines/inkling-2-small",
+            "z-ai/glm-5.3-flash"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "amd-token-plan",
+      "steps": {
+        "enable": {
+          "status": 200,
+          "ok": true,
+          "error": null
+        },
+        "discovery": {
+          "status": 200,
+          "ok": true,
+          "error": null,
+          "at": "2026-12-18T16:50:37.523Z",
+          "count": 11,
+          "state": "CATALOGUE_READ",
+          "egress": {
+            "state": "DECLARED",
+            "host": "api.tokenlab.amd.com"
+          },
+          "models": [
+            "Clef",
+            "d3",
+            "d3-flash",
+            "DeepSeek-V4.1-Flash",
+            "DeepSeek-V4-Flash",
+            "Gemma-4-31B-IT",
+            "MiniCPM5-2B",
+            "MiniCPM-V-4.7-1B",
+            "MiniCPM-V-4.7-35B-A3B",
+            "Qwen3.8-27B",
+            "Qwen4-35B-A3B"
+          ]
+        }
+      }
+    }
+  ],
+  "state_before": {
+    "status": 200,
+    "slots": [
+      {
+        "id": "minimax",
+        "enabled": false,
+        "credential": true,
+        "env": "CIPHER_CLOUD_MINIMAX_KEY",
+        "base_url": "https://api.minimax.io/v1",
+        "egress": "DECLARED",
+        "ceiling": {
+          "tokens": null,
+          "cost": null,
+          "unit": "M_PLAN"
+        }
+      },
+      {
+        "id": "nvidia",
+        "enabled": false,
+        "credential": true,
+        "env": "CIPHER_CLOUD_NVIDIA_KEY",
+        "base_url": "https://integrate.api.nvidia.com/v1",
+        "egress": "DECLARED",
+        "ceiling": {
+          "tokens": null,
+          "cost": null,
+          "unit": "NVIDIA_TRIAL"
+        }
+      },
+      {
+        "id": "amd-token-plan",
+        "enabled": false,
+        "credential": true,
+        "env": "CIPHER_CLOUD_AMD_PLAN_KEY",
+        "base_url": "https://api.tokenlab.amd.com/v1",
+        "egress": "DECLARED",
+        "ceiling": {
+          "tokens": null,
+          "cost": null,
+          "unit": "AMD_POINTS"
+        }
+      },
+      {
+        "id": "amd-token-plan2",
+        "enabled": false,
+        "credential": false,
+        "env": "CIPHER_CLOUD_AMD_PLAN2_KEY",
+        "base_url": "https://api.tokenlab.amd.com/v1",
+        "egress": "DECLARED",
+        "ceiling": {
+          "tokens": null,
+          "cost": null,
+          "unit": "AMD_POINTS"
+        }
+      }
+    ]
+  },
+  "state_after": {
+    "status": 200,
+    "slots": [
+      {
+        "id": "minimax",
+        "enabled": true,
+        "credential": true,
+        "env": "CIPHER_CLOUD_MINIMAX_KEY",
+        "base_url": "https://api.minimax.io/v1",
+        "egress": "DECLARED",
+        "ceiling": {
+          "tokens": 200000,
+          "cost": null,
+          "unit": "M_PLAN"
+        }
+      },
+      {
+        "id": "nvidia",
+        "enabled": true,
+        "credential": true,
+        "env": "CIPHER_CLOUD_NVIDIA_KEY",
+        "base_url": "https://integrate.api.nvidia.com/v1",
+        "egress": "DECLARED",
+        "ceiling": {
+          "tokens": 200000,
+          "cost": null,
+          "unit": "NVIDIA_TRIAL"
+        }
+      },
+      {
+        "id": "amd-token-plan",
+        "enabled": true,
+        "credential": true,
+        "env": "CIPHER_CLOUD_AMD_PLAN_KEY",
+        "base_url": "https://api.tokenlab.amd.com/v1",
+        "egress": "DECLARED",
+        "ceiling": {
+          "tokens": 200000,
+          "cost": null,
+          "unit": "AMD_POINTS"
+        }
+      },
+      {
+        "id": "amd-token-plan2",
+        "enabled": false,
+        "credential": false,
+        "env": "CIPHER_CLOUD_AMD_PLAN2_KEY",
+        "base_url": "https://api.tokenlab.amd.com/v1",
+        "egress": "DECLARED",
+        "ceiling": {
+          "tokens": null,
+          "cost": null,
+          "unit": "AMD_POINTS"
+        }
+      }
+    ]
+  }
+}

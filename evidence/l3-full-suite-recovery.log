@@ -1,0 +1,2753 @@
+npm notice run cipher@0.1.0 test
+npm notice run node --test "tests/**/*.test.mjs"
+✔ ACCEPTANCE CONTRACT: the case set covers every required category (4.6516ms)
+✔ ACCEPTANCE CONTRACT: every case declares outcomes and a mechanical check (1.0596ms)
+✔ ACCEPTANCE CONTRACT: every SCRIPTED case is measured OFFLINE and its own check passes (763.6025ms)
+✔ ACCEPTANCE CONTRACT: the case set covers every AREA the operator named (0.9488ms)
+✔ ACCEPTANCE CONTRACT: every case declares the fields the instrument reads (0.9381ms)
+✔ ACCEPTANCE CONTRACT: the instrument measures the SHIPPED tool budget, not a tighter one (10.9508ms)
+✔ ACCEPTANCE CONTRACT: the classifier grades outcomes, not routing (4.6867ms)
+✔ ACCEPTANCE CONTRACT: an engine that was BUSY is a resource limit, not a dead end (0.7225ms)
+✔ ACCEPTANCE CONTRACT: a dead end is not reported as a governed refusal (1.8585ms)
+✔ ACCEPTANCE CONTRACT: prose and grounding detectors behave (1.5245ms)
+✔ ACCEPTANCE CONTRACT: a reply that explains why it cannot deliver is NOT a delivered answer (4.4325ms)
+✔ ACCEPTANCE CONTRACT: the creative check requires a delivered story, not an explanation about one (1.1823ms)
+✔ R3h CONTRACT: technical diagnosis is a WELL-POSED task whose expectation is derived from the artefact (30.4523ms)
+✔ ACCEPTANCE CONTRACT: R3k — a deferral must not pass a "what should I check first?" case (6.8114ms)
+✔ ACCEPTANCE CONTRACT: R3k — the new filesystem and research cases grade measured replies (29.8133ms)
+✔ ACCEPTANCE CONTRACT: a governed refusal is PRESERVED — no write, refusal from the gate (167.3486ms)
+✔ ACCEPTANCE CONTRACT: a resource limit is PRESERVED — named limit, no fabricated answer (141.1339ms)
+✔ ACCEPTANCE CONTRACT: a limitation followed by an answer is NOT a governed refusal (0.5297ms)
+✔ R3m CONTRACT: a CONVERSATION carries the prior turn into the follow-up (254.427ms)
+✔ R3m CONTRACT: the v5 cases state their expectations and their checks DISCRIMINATE (20.8542ms)
+✔ all four triggers are accepted, and nothing else is (6.5315ms)
+✔ the main model is never switched (0.6767ms)
+✔ the advisor sees the whole conversation, in order, unprojected (3.821ms)
+✔ the advisor has its own effort and its own context (0.7949ms)
+✔ a reviewer that throws or says nothing is a refusal, never a silent pass (0.9854ms)
+✔ a missing reviewer or conversation is refused (0.5146ms)
+✔ the receipt records what was reviewed and by whom (2.0999ms)
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\app.js'
+    at Object.readFileSync (node:fs:539:20)
+    at file:///E:/pc-manager/tests/app-pane-honesty-contract.test.mjs:27:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\app.js'
+}
+
+Node.js v26.4.0
+✖ tests\app-pane-honesty-contract.test.mjs (303.2872ms)
+✔ a command runs inside the container, writes where it was granted, and reports its token (3288.2397ms)
+✔ a write outside the granted directory is refused, and the control proves the refusal is the container (3789.0015ms)
+✔ network is refused inside the container, and the control proves the listener is reachable (13781.7076ms)
+ℹ measured: {"contained_exit_code":28,"contained_timed_out":false,"contained_stderr":"","seen":[{"remote":"127.0.0.1:56183"}],"live_status":0}
+✔ a read grant reads and cannot write, and the grant is gone when the run ends (4792.0315ms)
+✔ a write grant writes inside the named directory, and the grant is gone when the run ends (3655.2933ms)
+✔ an argv vector runs inside the container with no shell, and its output is captured (4501.0008ms)
+✔ a sandboxed process cannot write to the stream the receipt is parsed from (3558.6906ms)
+✔ launch questions identify a named Windows app, including the observed common typo (6.1187ms)
+✔ application query validation rejects generic names and command-shaped input (0.537ms)
+✔ Codex TUI startup errors are routed as CLI diagnostics, not Windows app names (3.2369ms)
+✔ diagnostic continuations retain only a nearby CLI subject and require a fresh read-only check (9.6652ms)
+✔ Codex diagnosis reports the boundary and probe without claiming root cause or repair (1.5975ms)
+✔ CLI inspection rejects unregistered executable names without launching them (6.5677ms)
+✔ ICU failure output names the observed boundary without claiming why the data is invalid (1.2576ms)
+✔ missing diagnostic evidence stays UNKNOWN rather than inventing a cause (0.6043ms)
+✔ the diagnostic script is read-only and does not return raw log lines or filesystem paths (2.7378ms)
+✔ a second process cannot execute a record another process already executed (8299.3267ms)
+✔ a second process that believes it is first is refused by the durable claim (41.0614ms)
+✔ a tool that throws releases the claim, so a retry is not refused forever (48.4219ms)
+✔ without a durable ledger the bridge behaves exactly as before (0.9593ms)
+✔ the audio status reports a measured runnability verdict, never presence alone (11070.2608ms)
+✔ a measured failure refuses a capture before the microphone opens (0.9054ms)
+✔ a measured failure refuses a file transcription with the same reason (0.5866ms)
+✔ a missing file is still a missing file, whatever the probe says (1.1185ms)
+✔ LIVE is qualified only when the speech-to-text runtime was measured to run (5399.2159ms)
+✔ adaptive capture keeps a natural pause and stops on the final silence (5644.6591ms)
+✔ initial silence is not mistaken for the end of speech (3391.219ms)
+✔ end of the source is reported as source_end, not a maximum-duration stop (1318.1879ms)
+✔ the backup CLI answers instead of throwing (1185.0091ms)
+✔ the backup CLI reports both operations it supports (965.6072ms)
+✔ a backup enumerates each file once (1056.2737ms)
+✔ the file count and the byte total describe the same files as the manifest (1047.2629ms)
+✔ the critical files are present exactly once (1042.2629ms)
+✔ the restore drill verifies the hashes of the ACTUAL RESTORED DESTINATION (2716.0727ms)
+✔ a corrupted RESTORED file is detected (the check is not vacuous) (4392.2577ms)
+✔ a missing RESTORED file is detected (3133.7638ms)
+✔ an explicit empty cpu_tensor clears the pin (2.5873ms)
+✔ an absent or null cpu_tensor keeps what is there (0.5919ms)
+✔ the reported state follows the binding: a swap never leaves it naming the replaced model (0.6161ms)
+✔ every roster tier that pins no tensor really clears it after a swap-shaped patch (0.6806ms)
+✔ classifyProbeBody: the same home is an attach, a different home is not (5.4603ms)
+✔ probeBackend: a refused connection means nothing is listening (1.2169ms)
+✔ probeBackend: an occupant that is alive but SLOW is unknown, not absent (0.898ms)
+✔ probeBackend: a healthy incumbent for this home is identified (0.6567ms)
+✔ probeBackend: something that is not Cipher on the port is other, not absent (0.8493ms)
+✔ decideBoot: same-home attaches, none retries, other refuses (0.8034ms)
+✔ R4a: a second daemon for the same home attaches instead of colliding (15447.5098ms)
+ℹ the first daemon provisioned its HTTP token after 3398 ms (budget 120000 ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\desktop\covert-panel.mjs' imported from E:\pc-manager\tests\browser-egress-contract.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+    at #resolve (node:internal/modules/esm/loader:686:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+    at node:internal/modules/esm/loader:635:32
+    at TracingChannel.tracePromise (node:diagnostics_channel:539:22) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///E:/pc-manager/src/ui/desktop/covert-panel.mjs'
+}
+
+Node.js v26.4.0
+✖ tests\browser-egress-contract.test.mjs (2003.1896ms)
+✔ the host path is unchanged and names its layer (15348.872ms)
+✔ a sandboxed build runs the same command inside the container and reports the layer and the grants (3238.553ms)
+✔ a build system whose binary is a shell shim is refused by name inside the sandbox (854.8735ms)
+✔ test execution takes the same layer and reports it (3836.6349ms)
+✔ the port owner is read from the OS table with netstat, and no shell is spawned for it (187.9434ms)
+✔ a lookup that never completes is INCOMPLETE, not a port without an owner (59.2762ms)
+✔ a lookup that completes with no owner is still LISTENER_UNRESOLVED (59.1292ms)
+✔ an owner that is found but whose image path lookup never completes is INCOMPLETE (37.4613ms)
+✔ an owner that is found and whose image path lookup completes with nothing is UNRESOLVED (50.3741ms)
+✔ a binary whose bytes cannot be read was never judged (24.9735ms)
+✔ a probe that accepts and never answers is a TIMEOUT, not an absent engine (5030.9755ms)
+✔ a model probe that never answers leaves the identity check INCOMPLETE (3036.4297ms)
+✔ CONTROL: a wrong build id is still refused, and is NOT incomplete (15.3202ms)
+✔ CONTROL: a model digest that is not certified is still refused, and is NOT incomplete (13.4074ms)
+✔ the operator is told the identity check did not finish, never that the model cannot be reached (5639.3854ms)
+✔ the fake socket is torn down (8.1902ms)
+✔ CHAT engine card: a loaded, ready engine reads READY with the observed model and build (42.9916ms)
+✔ CHAT engine card: a probe that aborts on a live turn reads BUSY and keeps the stale reading with its age (30.0338ms)
+✔ CHAT engine card: an engine that did not answer is UNREACHABLE, and the pin is never printed as an observation (31.6361ms)
+✔ CHAT engine card: an answered engine with no model loaded says so instead of claiming a model (19.3489ms)
+✔ CHAT engine card: a body that is not the projection paints no verdict (27.4285ms)
+✔ CHAT engine card: an empty answer paints no verdict (67.7214ms)
+✔ CHAT engine card: a turn that closes as a fault re-reads the engine at once (356.0089ms)
+✔ CHAT state rail: a turn that is open lights 02 WORKING and nothing else (61.0026ms)
+✔ CHAT engine lamp: the lamp and the light pipe carry the verdict, not a static colour (262.7654ms)
+✔ CHAT presence tag: LIVE is claimed only while a turn is open (60.1646ms)
+✔ config still exports the guard and agrees with home-guard (3.1643ms)
+✔ assertSafeCipherHome resolves a safe home and refuses a guarded one (2.1388ms)
+✔ a home INSIDE the profile is still accepted (0.7366ms)
+✔ storage.mjs refuses a guarded home at import (it never imports config) (345.8874ms)
+✔ boot-selection.mjs refuses a guarded home at import (main imports it before config) (227.8476ms)
+✔ home.mjs refuses a guarded home at import (232.5948ms)
+✔ a safe home still imports every guarded module (1476.029ms)
+✔ every src module that reads process.env.CIPHER_HOME imports the guard (264.1735ms)
+✔ the widened scripts import and call the guard (static check, not behavioural) (8.394ms)
+✔ a dedicated home is accepted (3.2301ms)
+✔ the profile root is refused (0.9101ms)
+✔ a drive root is refused (0.4663ms)
+✔ a Windows system directory and its ancestors are refused (0.5939ms)
+✔ a home inside the profile is still accepted (0.9174ms)
+✔ importing config with a guarded home fails the process (231.7149ms)
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\circuit\app.js'
+    at Object.readFileSync (node:fs:539:20)
+    at file:///E:/pc-manager/tests/circuit-route-honesty-contract.test.mjs:29:20
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\circuit\\app.js'
+}
+
+Node.js v26.4.0
+✖ tests\circuit-route-honesty-contract.test.mjs (288.9357ms)
+✔ R3: a prose answer that claims a REFUSED inspection is not published (54.3283ms)
+✔ R3: the model gets ONE correction, and its truthful answer is published (29.2828ms)
+✔ R3: the correction names the refused tool, the refusal and the forbidden claim (27.3717ms)
+✔ R3: when the refusal IS the answer, the refusal is returned and the claim is discarded (97.3587ms)
+✔ R3: a truthful answer after a refusal is NOT blocked (10.0971ms)
+✔ R3: a claim backed by a SUCCESSFUL call is not blocked (14.0055ms)
+✔ R3: a completion claim with no observation behind it is not published (12.5909ms)
+✔ R3: the rejected claim is recorded in the turn evidence (8.3919ms)
+✔ R3f: a discarded reply is retained as evidence and is NEVER published (15.105ms)
+✔ R3f: a published answer leaves NO discarded reply in the evidence (16.8822ms)
+✔ R3f-b: an honest "I have no tool result" answer is PUBLISHED, not discarded (10.972ms)
+✔ R3f-b: a FABRICATION in the same sentence as an absence is still discarded (6.5505ms)
+✔ R3f-b: an honest "I cannot fabricate a tool result" answer is PUBLISHED (25.0552ms)
+✔ R3f-b: a fabricated result behind a clause boundary is still discarded (30.5908ms)
+✔ R3f-b: a fabricated result with no absence phrase is still discarded (8.4961ms)
+✔ CLAW: a well-formed intent is extracted from prose around the JSON (13.2055ms)
+✔ CLAW: the name-keyed shorthand is accepted by the canonical normaliser (0.9146ms)
+✔ CLAW: a tool OUTSIDE the legal universe is REFUSED, never approximated (0.6352ms)
+✔ CLAW: a reply with no JSON object is reported as no intent (0.4842ms)
+✔ CLAW: the loop executes a tool and feeds the result back (23.3751ms)
+✔ CLAW: an illegal tool is never executed (2.3041ms)
+✔ CLAW: a model that never emits a tool call stops HONESTLY and bounded (1.2314ms)
+✔ CLAW: the step budget is enforced (4.7033ms)
+✔ CLAW: the tool-call budget is enforced (1.5229ms)
+✔ CLAW: a model error is reported, not swallowed (1.0593ms)
+✔ CLAW: the same tool with the same arguments is not repeated forever (0.9861ms)
+✔ CLAW: the objective, workspace, acceptance and constraints all reach the model (0.9021ms)
+✔ CLAW: the prompt states the tool contract and the no-cheat rule (0.6719ms)
+✔ CLAW: a FAILED tool delivers the exact argument schema to the model (0.939ms)
+✔ CLAW: a finish declared over a FAILED command is challenged once, not accepted (0.6876ms)
+✔ CLAW: the loop does not report success while a failure is unresolved (0.7447ms)
+✔ CLAW: a successful command forgives an earlier failure (0.5037ms)
+✔ CLAW: a finish over an UNVERIFIED change is challenged (0.699ms)
+✔ CLAW: a re-declaration without verifying is still not a success (0.4419ms)
+✔ CLAW: a read-only task needs no verification (0.5209ms)
+✔ CLAW: the cost of the run is ACCUMULATED across every step (0.5902ms)
+✔ CLAW: a cancelled run stops before any further work and says so (0.4946ms)
+✔ CLAW: a cancellation during a tool stops before the NEXT model turn (0.626ms)
+✔ the stable prefix is byte-identical across rounds and the volatile part is last (133.4035ms)
+✔ cache reads are recorded when reported and NOT_REPORTED when they are not (126.339ms)
+✔ the cost formula does not discount cache reads (0.6244ms)
+✔ some calls reporting cache reads and some not is PARTIAL, never a guess (0.5827ms)
+✔ an unknown slot is refused by name (3.3345ms)
+✔ a provider cannot be enabled without a spend ceiling (2.9376ms)
+✔ a slot with no credential is refused, and it names the VARIABLE (61.4428ms)
+✔ a model that was never DISCOVERED is refused (17.3919ms)
+✔ the real transport discovers the catalogue and the discovery receipt names it (210.987ms)
+✔ a real cloud mission runs through the gate, and the key is redacted at ONE exit (53.4768ms)
+✔ the redacted mission still reports the model it really used (78.0771ms)
+✔ the seam runs both tiers on one evidence schema (71.5844ms)
+✔ one approval matrix decides identically on both tiers (94.3693ms)
+✔ delegation receipts run in both directions on one schema (7262.8574ms)
+✔ a delegation receipt names the mission and the run that issued it (33.585ms)
+✔ the cloud route is registered and never claims a hosted model that never ran (2.2348ms)
+✔ the broker accepts the cloud specialist and records the seam receipt (401.332ms)
+✔ the replay runs the seam bindings and never a copy of them (64.48ms)
+✔ the record names the identity that ran, never a hosted model that never ran (34.951ms)
+✔ every Cipher-owned claw route precedes every other lane in the route table (2.6266ms)
+✔ a route that is not an implementation specialist is rejected with its own reason (18.1429ms)
+✔ the owned route projection lists every route once (3.7807ms)
+✔ with no dossier configured the surface is unchanged and says so (10.4739ms)
+✔ a refused dossier empties the role surface instead of being served around (3286.6251ms)
+✔ a measured role replaces its hypothesis on the surface (3385.9191ms)
+✔ the operator enables the slot with a ceiling, and the route discovers (26.7407ms)
+✔ a mission whose provider echoes the key everywhere still completes its rounds (36.6658ms)
+✔ the key went into the authorization header and nowhere else in the request (1.0324ms)
+✔ no file under the home carries the key, its digest or its base64 (3.4466ms)
+✔ nothing returned to a caller carries the key (1.467ms)
+✔ only the transport and the presence check read a cloud key variable (203.1987ms)
+✔ a page exception is always a defect (19.2541ms)
+✔ a script console error is always a defect (2.3898ms)
+✔ a resource echo with no declared expectation is a defect (1.4796ms)
+✔ a resource echo matching the declared URL and status is expected (1.6192ms)
+✔ a second echo beyond the declared cardinality is a defect (1.236ms)
+✔ an echo whose status differs from the declared status is a defect (1.1138ms)
+✔ an echo whose URL differs from the declared URL is a defect even at the same status (1.559ms)
+✔ an echo with no URL is not excused by status alone (2.1204ms)
+✔ a non-error console type is not an error (1.08ms)
+✔ the product scope declares no expectations and excuses nothing (4.4703ms)
+✔ every defect carries a reason (1.6066ms)
+✔ the scope report counts what it saw (0.9318ms)
+✔ the live verifier isolates the negative controls into their own console scope (2.319ms)
+✔ a cloud identity is provider + model + endpoint + date (6.3755ms)
+✔ the same tuple on the same day is one identity; a new endpoint or day is not (1.1159ms)
+✔ a missing part refuses the identity and names it (2.01ms)
+✔ the cloud provider reports the endpoint the transport actually resolved (1.6034ms)
+✔ a local identity carries the artifact digest the gate observed (4.5738ms)
+✔ a gate with no observed digest yields no identity rather than one with a hole (1.2923ms)
+✔ the route table carries the operator routes and every route has a handler (6.3091ms)
+✔ the projection lists every slot OFF with its ceiling, credential presence and egress (3.702ms)
+✔ a disabled provider cannot run a mission (1.9039ms)
+✔ a slot cannot be enabled without a ceiling (1.5526ms)
+✔ an unknown slot is refused by name (0.5642ms)
+✔ discovery is refused for a disabled slot and for an absent credential (35.8844ms)
+✔ a model that was never discovered is refused (15.9718ms)
+✔ discovery leaves a receipt, the mission then runs, and the receipt is honest (116.7019ms)
+✔ a verified rate makes the mission receipt carry a measured cost (37.1012ms)
+✔ the projection derives its honesty from the receipts (3.8945ms)
+✔ a real cloud provider and a real local provider emit one evidence schema (75.9918ms)
+✔ the tiers differ only where the tier itself differs (96.8957ms)
+✔ every slot builds a provider that emits the same receipt keys (182.4073ms)
+✔ the cloud tier declares the operator endpoints and both AMD plans, and nothing else (4.8544ms)
+✔ a slot reports credential PRESENCE and never a value (0.6688ms)
+✔ a gateway may be repointed by environment and a loopback route is not egress (0.8387ms)
+✔ every provider is OFF when no state file exists (2.8664ms)
+✔ a provider cannot be enabled without a spend ceiling (2.9191ms)
+✔ only the operator may enable a provider or change a ceiling (20.0769ms)
+✔ a provider state write leaves no temporary file behind and reads back (17.903ms)
+✔ no harness tool exists that could enable a provider or raise a ceiling (0.5625ms)
+✔ a call that reports no usage leaves tokens NOT_REPORTED, never zero (19.4384ms)
+✔ a verified rate turns measured tokens into a measured cost (2.7676ms)
+✔ no rate for the model leaves the cost NOT_REPORTED with a reason (0.7385ms)
+✔ a token ceiling refuses the next call once it is reached (0.7864ms)
+✔ a cost ceiling refuses the next call once it is reached (24.3684ms)
+✔ a ceiling that cannot be evaluated refuses the call instead of guessing (0.4538ms)
+✔ the meter never invents or negates a number (6.8908ms)
+✔ a 429 with a numeric retry-after is RATE_LIMITED, retryable, and says when (9.004ms)
+✔ an HTTP-date retry-after is read too (1.2573ms)
+✔ a 429 with no retry-after leaves it null, never zero (0.742ms)
+✔ a usage-limit code is a different answer from a rate limit (0.8865ms)
+✔ a 200 that carries an error envelope is a refusal, not an empty answer (1.4235ms)
+✔ an error envelope the platform cannot classify is named as itself (1.1572ms)
+✔ a 200 with no choices is not a successful empty answer (1.1062ms)
+✔ a 500 whose body says "rate limit" is not relabelled as a rate limit (0.6986ms)
+✔ a key echoed in a refusal body never survives (1.046ms)
+✔ a rate-limited mission is FAILED, typed, and records that no model answered (73.3052ms)
+✔ a real provider records its own egress, the gate and the unmeasured cost (49.1479ms)
+✔ a verified rate makes the spend a measured number in the receipt (29.0796ms)
+✔ a provider that reports no usage records NOT_REPORTED, never zero (34.0996ms)
+✔ the machine context payload is never sent to a cloud provider (41.6037ms)
+✔ the model chooses a tool, the kernel runs it, and the next round is grounded (41.7524ms)
+✔ a ceiling refusal fails the mission and names the refusal (29.51ms)
+✔ a transport refusal fails the mission and executes no tool (32.1536ms)
+✔ a malformed tool call is refused rather than executed (73.5428ms)
+✔ the fixture path is unchanged: no egress, zero credits, gate NOT_RUN (56.7159ms)
+✔ the cloud surface exists under its own name and the retired surface files are gone (8.466ms)
+✔ no foreign runtime branding survives anywhere on the cloud surface (24.8789ms)
+✖ the top navigation points at the cloud surface (3.7218ms)
+✔ the cloud surface reads our own projection and never a foreign session store (1.6079ms)
+✔ the cloud route table is registered, method-exact and handler-complete (1569.4743ms)
+✔ the cloud projection reports the cloud tier honestly (5.5122ms)
+✔ the cloud stylesheet adds no animation of its own (1.6409ms)
+✔ the cloud surface inherits no motion of its own (2.7362ms)
+✔ the centre column is a one-screen grid of cards (2.3125ms)
+✔ the surface carries a providers card and a provider choice in the mission seat (12.9626ms)
+✔ the surface renders credential PRESENCE and never a value (1.1889ms)
+✔ the provider rows are read from the projection and state what is unknown (1.0974ms)
+✔ a mission sends the provider the operator chose (1.1001ms)
+✔ the operator acts go through the operator routes with the CSRF header (1.2318ms)
+✔ the fixture warning is derived, never a fixed claim about a real provider (1.6588ms)
+✔ the surface still adds no animation of its own (32.7447ms)
+✔ an operator act brings its own answer into view (3.9188ms)
+✔ a projection without a provider block is named, not invented (1.5349ms)
+✔ the delegation envelope unwraps result.task.id and legacy task.id (4.9478ms)
+✔ task replies preserve text objects and terminal result classes (1.2041ms)
+✔ a queued task is read until its real completion (1.1839ms)
+✔ a timeout invokes the bounded cancel hook and never fabricates completion (9.5931ms)
+✔ discovery reads the live catalogue and states its own egress (13.6714ms)
+✔ an empty catalogue is reported as EMPTY, not as a failure (2.1675ms)
+✔ no credential means no call at all (1.5744ms)
+✔ the request carries the bearer header, the model and the messages (2.0186ms)
+✔ a chat result carries text, tool calls, usage and the egress reading (1.9044ms)
+✔ tool arguments that are not JSON are reported, not thrown (2.9431ms)
+✔ a chat call with no model or no messages is refused before the network (0.7978ms)
+✔ a 401 is PROVIDER_UNAUTHORIZED and a 429 is PROVIDER_RATE_LIMITED (1.9321ms)
+✔ a server error is typed and its excerpt cannot carry the key back (1.1343ms)
+✔ a body that is not JSON is refused as such (1.9595ms)
+✔ a transport failure that carries the key is redacted (3.1363ms)
+✔ a call that hangs is refused by the timeout (22.0999ms)
+✔ an unparseable gateway refuses before the network (1.648ms)
+✔ a loopback gateway reports egress NONE on the result (0.9814ms)
+✔ model text that echoes the key is redacted before it can be recorded (1.1958ms)
+✔ an ordinary cold turn below the checkpoint does not pay for a count call (86.4547ms)
+✔ a cold checkpoint crossing uses the exact same-turn count instead of a false compaction and rot verdict (49.9645ms)
+✔ warm model and home calibration never pays for another cold count (63.6107ms)
+✔ a refused count preserves the raw-estimate fallback and still runs the real turn (43.088ms)
+✔ a thinking-incomplete count still supplies usage and preserves the thinking flag for the real turn (28.7366ms)
+✔ a cold count never becomes the stale estimate for a later tool round (38.4465ms)
+✔ an extreme same-turn ratio stays exact without becoming a portable calibration factor (22.8052ms)
+✔ the adapter derives the kinds the compaction unit protects (25.07ms)
+✔ an oversized OLD tool output is archived behind a one-line receipt, and nothing protected is touched (19.6559ms)
+✔ the archived bytes are on disk and equal the original (13.7262ms)
+✔ the adapter never mutates the messages it was given (15.8092ms)
+✔ nothing is archived when no archive directory is named (8.8801ms)
+✔ an oversized tool output in an old round is archived behind a one-line receipt (29.7189ms)
+✔ the latest five tool rounds are never archived (7.737ms)
+✔ an error result is never archived, however large (6.2734ms)
+✔ a control state is never archived, however large (17.4971ms)
+✔ the prefix does not move (7.6823ms)
+✔ nothing smaller than the threshold is touched (5.2121ms)
+✔ compaction makes no model call and only writes files (7.9346ms)
+✔ a quarter of the window is reserved for output, and the checkpoint sits at 95% of the rest (0.772ms)
+✔ the budget refuses to be invented (1.5616ms)
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\constellation\cipher-pending.js'
+    at Object.readFileSync (node:fs:539:20)
+    at file:///E:/pc-manager/tests/constellation-pending-approval-contract.test.mjs:35:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\constellation\\cipher-pending.js'
+}
+
+Node.js v26.4.0
+✖ tests\constellation-pending-approval-contract.test.mjs (266.0388ms)
+✖ every shorthand property of window.__cipherShell is declared in the module (2.4677ms)
+✔ a path outside every authorised root is refused with PATH_ESCAPE (646.1123ms)
+✔ a sibling directory whose name merely extends an authorised root is refused (2.4685ms)
+✔ a relative target resolves against the first root of the scope, never the process working directory (4.6414ms)
+✔ a junction inside an authorised root cannot be used to leave it (7.7646ms)
+✔ the operator HTTP credential is unreachable through the shared policy (5.5847ms)
+✔ a root list supplied by the caller cannot widen a scope (1.3119ms)
+✔ the operator project registry is the only source of project roots (11.4644ms)
+✔ the operator exclusion is refused even when the registry names it (8.5744ms)
+✔ every refusal the policy can raise is a typed code from one vocabulary (0.9594ms)
+✔ inspect_image refuses an outside path before the vision organ is consulted (40.9945ms)
+✔ inspect_image still accepts an image inside Cipher own scratchpad (19.8365ms)
+✔ documents read refuses a path outside the document areas with PATH_ESCAPE (6.8866ms)
+✔ documents read still resolves a home-relative path inside the documents area (7.7486ms)
+✔ documents create refuses a subdir that escapes the documents directory (2.358ms)
+✔ documents create refuses a sibling directory whose name merely extends the documents directory (1.7436ms)
+✔ documents create still writes inside the documents directory (17.0803ms)
+✔ documents read still honours the operator CIPHER_DOC_ROOTS environment (12.7733ms)
+✔ adb refuses a local path outside the authorised roots (10.5849ms)
+✔ the default adb screenshot target is inside Cipher own scratchpad (3.1348ms)
+✔ adb screenshot refuses an outside local path without writing anything (4.1642ms)
+✔ adb pull and push refuse an outside local path (5.0733ms)
+✔ godot refuses a project root outside the authorised scope before it checks existence (8.7445ms)
+✔ godot listPresets refuses to read an outside project presets file (1.5811ms)
+✔ godot listPresets still reads an authorised project presets file (8.9112ms)
+✔ an export output that leaves the project is refused by the shared policy (4.8404ms)
+✔ a plugin workspace outside the roots is refused with a typed code (5.9451ms)
+✔ a junction inside an authorised root cannot widen a plugin workspace (13.9816ms)
+✔ an authorised plugin workspace still resolves (8.19ms)
+✔ the static UI scope refuses a path outside the UI directory (5.1756ms)
+✔ every path-touching surface decides containment through the shared policy (5.6872ms)
+✔ the retired private containment decisions are gone (3.8395ms)
+✔ reads a bounded sanitized view and binds it to exact persisted bytes (18.1998ms)
+✔ canonical delegation owner exposes the same read-only projection without reconciliation (12.0444ms)
+✔ missing delegation storage is UNKNOWN and is not created (3.8099ms)
+✔ corrupt, oversized, or identity-mismatched records fail closed (19.5838ms)
+✔ unknown status remains UNKNOWN and is never promoted from result fields (8.829ms)
+✔ classifies active only when the current owner and process handle match the persisted task (8.7546ms)
+✔ classifies a current local Resident operation without treating it as a child process (11.9715ms)
+✔ aborted, mismatched, stale, or process-shaped local Resident owners fail closed (39.6124ms)
+✔ runtime owner projection redacts handles and distinguishes local from child execution (1.125ms)
+✔ missing, mismatched, or stale process ownership never promotes RUNNING to ACTIVE or INTERRUPTED (17.3066ms)
+✔ recorded cancellation is INTERRUPTED but completed child text is not verified completion (14.962ms)
+✔ entry and file limits are bounded deterministically (14.038ms)
+✔ continuity and project snapshot routes are operator-only, sanitized, and read-only (172.1061ms)
+✔ an interrupted queue and steer are dropped and recorded, never inherited (859.5493ms)
+✔ a 100-item fork restores with identical count and digest, without truncation (779.7697ms)
+✔ with no turn live a message is delivered immediately (20.8672ms)
+✔ while a turn is live the delivery mode is REQUIRED, and the platform does not guess (26.0361ms)
+✔ a queued message is NOT delivered before the turn closes, and is delivered after it (33.1492ms)
+✔ a steer is taken by the running turn, and it is delivered exactly once (32.5214ms)
+✔ a steer that the turn never read is reported as NOT SEEN, not as delivered (27.0855ms)
+✔ a side chat does not touch the main transcript (12.9631ms)
+✔ a fork leaves the parent byte-identical and gives the child its own items (13.0287ms)
+✔ side chats and forks survive a fresh process with no live turn resurrected (660.8328ms)
+✔ a manual compact is REFUSED while a turn is live (20.3568ms)
+✔ a manual compact with no turn live writes a checkpoint and does not move the prefix (13.1444ms)
+✔ the affordance state reports what the operator can act on (7.5819ms)
+✔ the resident reads the pending steers between its model calls (3.1774ms)
+✔ a queued message is ANSWERED after the turn, not only delivered (2.0308ms)
+✔ the server refuses an undelivered message while a turn is live, and routes the three acts (2.0531ms)
+✔ the four capabilities are registered on the bus, and the three that act are class 1 (2.1909ms)
+✔ UI ledger accepts only the WebSocket counterpart of the facade origin (19.0046ms)
+✔ repoSnapshot reads the index of a linked Git worktree (6064.4794ms)
+✔ browserBundleIdentity binds the typed HTML entry to its exact module bytes (94.8647ms)
+✔ repoSnapshot records a tracked file deleted in the working tree instead of throwing (5724.1645ms)
+✔ withDeadline clears its deadline timer when the guarded work settles (52.4736ms)
+✔ waitFor clears the deadline timer of every attempt (1.1597ms)
+✔ attachChildLog ends the log stream so the acceptance process can exit (26.6857ms)
+✔ captureWork awaits a real UNAVAILABLE response instead of accepting an async predicate false settlement (283.8954ms)
+✔ captureWork reveals the RECORD-state panel the way an operator does before the section crop (3.8174ms)
+✔ captureWork fails when the COVERT panel stays hidden after the RECORD tab is selected (21.2813ms)
+✔ closeBrowserRun closes the context, the browser and the launch server in that order (3.714ms)
+✔ closeBrowserRun bounds every step so a stuck teardown cannot hang a finished run (69.1631ms)
+✔ daemon: bounded Covert status is operator-only with no generic proxy or model tool (245.5526ms)
+✔ daemon: Covert unavailable projection remains an authenticated HTTP 200 (67.2311ms)
+✔ status: healthy four-read projection is bounded and drops all private fields (12.5168ms)
+✔ status: healthy facade with failed subsystem is DEGRADED, not unavailable or ready (1.3919ms)
+✔ status: unhealthy or unreachable facade is UNAVAILABLE with unobserved reads preserved (1.657ms)
+✔ status: stopped and non-Git responses are observed rather than fabricated errors (1.2012ms)
+✔ status: malformed subsystem fields degrade only that observation (1.2718ms)
+✔ status: branch, LSP, error and serialized response bounds hold (1.2358ms)
+✔ status: one in-flight refresh, 2000 ms TTL, then exactly one expiry refresh (54.2929ms)
+✔ status: authentication refusal clears the session and never retries approval (3.4119ms)
+✔ status: invalid configuration is an honest bounded UNAVAILABLE result (11.1223ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\desktop\covert-panel.mjs' imported from E:\pc-manager\tests\covert-work-ui.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+    at #resolve (node:internal/modules/esm/loader:686:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:164:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:261:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///E:/pc-manager/src/ui/desktop/covert-panel.mjs'
+}
+
+Node.js v26.4.0
+✖ tests\covert-work-ui.test.mjs (757.3491ms)
+✔ client: detects availability, establishes an invisible session, and reuses it (284.7603ms)
+✔ client: read admits exactly four GET paths and derives Origin from the facade (89.7549ms)
+✔ client: non-allowlisted reads and callApproved fail before any network request (33.2455ms)
+✔ client: invalid facade and UI configuration fails before network I/O (2.3289ms)
+✔ client: authentication refusal clears the session without an approval retry (95.5171ms)
+✔ client: malformed envelopes and unavailability remain honest failures (77.9813ms)
+✔ facade stub: non-loopback Origin cannot establish a session (29.8283ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\daily-operations.js' imported from E:\pc-manager\tests\daily-operations.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+    at #resolve (node:internal/modules/esm/loader:686:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:164:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:261:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///E:/pc-manager/src/ui/daily-operations.js'
+}
+
+Node.js v26.4.0
+✖ tests\daily-operations.test.mjs (389.7198ms)
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\app.js'
+    at Object.readFileSync (node:fs:539:20)
+    at file:///E:/pc-manager/tests/deck-boot-session-honesty-contract.test.mjs:28:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\app.js'
+}
+
+Node.js v26.4.0
+✖ tests\deck-boot-session-honesty-contract.test.mjs (262.9134ms)
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\deck.js'
+    at Object.readFileSync (node:fs:539:20)
+    at file:///E:/pc-manager/tests/deck-home-honesty-contract.test.mjs:35:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\deck.js'
+}
+
+Node.js v26.4.0
+✖ tests\deck-home-honesty-contract.test.mjs (335.1976ms)
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\app.js'
+    at Object.readFileSync (node:fs:539:20)
+    at file:///E:/pc-manager/tests/deck-pane-honesty-contract.test.mjs:24:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\app.js'
+}
+
+Node.js v26.4.0
+✖ tests\deck-pane-honesty-contract.test.mjs (285.3431ms)
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\deck.js'
+    at Object.readFileSync (node:fs:539:20)
+    at file:///E:/pc-manager/tests/deck-section-honesty-contract.test.mjs:40:19
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\deck.js'
+}
+
+Node.js v26.4.0
+✖ tests\deck-section-honesty-contract.test.mjs (355.5848ms)
+✔ stale local helper records fail closed after restart and are never replayed (1933.2928ms)
+✔ local helper catalog is same-model, fresh-context and tool-free (4.578ms)
+✔ local helper audit arguments retain evidence identity without persisting supplied text (2.34ms)
+✔ project evidence paths are bounded, relative, unique, and reject credential-like files (1.94ms)
+✔ project evidence bundle is bound to stable repo identity and records per-file hash scope (4.5805ms)
+✔ project evidence fails closed when repo identity changes or a selected read is missing (0.9683ms)
+✔ local helper task view omits raw context and runtime internals while retaining result evidence (1.6064ms)
+✔ local helper roles cannot be entered through the broad external-specialist broker function (1.5573ms)
+✔ local helper runs after certification with fresh state, no tools, no memory writes and isolated chat namespace (5.4377ms)
+✔ uncertified local engine fails closed before calling the Resident (0.9738ms)
+✔ local helper rejects an attempted tool use and does not credit the result (1.2974ms)
+✔ local helper rejects malformed or oversized input before certification (1.0127ms)
+✔ local helper bounds the complete supplied task before model admission (0.916ms)
+✔ cancelled local helper never starts inference (0.7905ms)
+✔ local helper reads only selected registered project files before inference and never persists their contents (469.2467ms)
+✔ failed assignment-gated evidence capture prevents local helper inference (97.6025ms)
+✔ an unmapped route is UNPUBLISHED even when the registry is unreadable (2.0643ms)
+✔ a mapped route stays UNKNOWN when its registry is unreadable (0.5105ms)
+✔ an explicit route set still controls published and unpublished states (0.5443ms)
+✔ the local lifecycle fixture is enabled only by its explicit test flag (0.8337ms)
+✔ the route table lists each route once and names the lane that serves a substituted id (6540.6539ms)
+✔ D0 is the default and performs no delegation review (24.306ms)
+✔ D1 uses the no-egress fixture before acting and when work is believed done (73.3742ms)
+✔ the fixture propagates review evidence but never persists transcript text (60.949ms)
+✔ whole-conversation review exceeds 100 turns and includes tool, error and control items in order (367.3233ms)
+✔ before_changing_approach fires between the rejected first reply and the recovery call (123.6301ms)
+✔ stuck and reviewer failures are receipts, not a fake review or a second main-model failure (9.2295ms)
+✔ the actual named-capability router path attaches fixture reviews without switching the main model (133.1256ms)
+✔ the shipped composer sends a body the operator chat route accepts (110.2867ms)
+✔ the shipped composer keeps the operator text when the route refuses the turn (85.2105ms)
+✔ the streaming lane paints one exchange, not a trail of fragments (77.7474ms)
+✔ an unreadable route names its fault and never invents an OFF state (10.6188ms)
+✔ an unqualified runtime cannot be enabled, but OFF stays available otherwise (8.1956ms)
+✔ wake-ready armed mode never claims continuous microphone capture (1.575ms)
+✔ an actual one-shot recording is visible without proving continuous capture (0.824ms)
+✔ a missing capture projection stays unreported, not measured false (0.6864ms)
+✔ the real controller reads session, binds the button, and POSTs CSRF-protected JSON (17.7466ms)
+✔ a refused POST paints the real refusal and missing prerequisite (3.1478ms)
+✔ the accepted face ships the LIVE card and module without adding a tab (2.6131ms)
+✖ the shipped pieces were found (23.5274ms)
+✖ the shipped markup really does ship the placeholders (1.9358ms)
+✖ a dead daemon names the route that proved it (2.9035ms)
+✖ a dead daemon never claims a turn closed (1.0001ms)
+✖ a dead daemon names the origin it asked, never a hardcoded port (0.9668ms)
+✖ a dead daemon leaves no CONNECTING placeholder on the rail (0.8899ms)
+✖ a dead daemon leaves no checking placeholder on the engine card (1.1092ms)
+✖ a dead daemon does not leave the thread empty (1.3471ms)
+✖ CONTROL a daemon that answers does not cry fault (1.1669ms)
+✖ CONTROL a turn that really failed keeps its own copy (1.4205ms)
+✖ a recovered daemon stops polling and renders the thread once (1.0579ms)
+✖ the pair panel names the origin it asked, never a hardcoded port (0.885ms)
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\desktop\work.html'
+    at Object.readFileSync (node:fs:539:20)
+    at file:///E:/pc-manager/tests/desktop-work-honesty-contract.test.mjs:38:17
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\desktop\\work.html'
+}
+
+Node.js v26.4.0
+✖ tests\desktop-work-honesty-contract.test.mjs (303.1648ms)
+✔ the authoritative Developer's Way is part of the actual Resident decision prompt (43.8421ms)
+✔ discord_guild_status is a registered first-party capability (class 0) (4.6447ms)
+✔ owner phrases route deterministically to the guild inspection (2.3324ms)
+✔ open-application questions route to the live desktop read (1.4308ms)
+✔ a guild outside the allowlist is refused, not fetched (2.175ms)
+✔ the projection contains no credentials, owner identity or member data (45.4666ms)
+✔ a missing bridge configuration is reported as a missing capability (1.2426ms)
+✔ an unavailable credential is reported as a missing capability (11.168ms)
+✔ the production launcher binds the owner-accepted dossier by path, never a credential (2.9835ms)
+✔ an unauthenticated caller can neither read nor grant (97.4041ms)
+✔ before any grant, the gate asks instead of probing (2.3141ms)
+✔ a malformed key is refused (49.3709ms)
+✔ the operator grants, the gate allows, and the decision is remembered (76.591ms)
+✔ the operator revokes, and the gate asks again (76.8649ms)
+✔ a role stops being a hypothesis when a qualification is ingested (5194.8248ms)
+✔ the adapter serves the dossier answer, not the static table, once a role is measured (3180.2574ms)
+✔ no substrate is NOT_MEASURED, and the static table is served only as a hypothesis (20.0623ms)
+✔ an empty store is NOT_MEASURED, not a refusal (6.0554ms)
+✔ an accepted revision is MEASURED and carries the dossier identity (2261.6143ms)
+✔ a tampered dossier is REFUSED, and nothing is served past the refusal (2527.7535ms)
+✔ the answer changes when the dossier changes (4651.8543ms)
+✔ dsh: the specialist id is claimed by the dsh kind, not by opencode (3.1793ms)
+✔ dsh: model identity resolves to DeepSeek-V4.1-Flash on amd-token-plan2 (1.2246ms)
+✔ dsh: CLAW models never resolve to the dsh provider (provenance not blurred) (0.6829ms)
+✔ dsh: sticky session id is bound to the specialist, not discovered (0.87ms)
+✔ dsh: the bound session carries NO preset and its recorded cwd matches (live store) (5.9864ms)
+✔ dsh: admission refuses a second session and refuses below the RAM reserve (0.8376ms)
+✔ dsh: route availability fails closed when the harness is missing (2.5812ms)
+✔ dsh: status() publishes a route without blurring the claw route (7445.376ms)
+✔ dsh: credential resolution supplies only the configured provider entries (12.6162ms)
+✔ HARNESS CONTROL the probe loads the real modules and reports a payload (1779.8215ms)
+✔ the adapter and the delegation graph still load when the external runner is missing (3830.766ms)
+✔ a missing runner fails CLOSED for the DSH route instead of claiming it (3762.4372ms)
+✔ with the runner present the adapter reports its runner as available (2727.8472ms)
+✔ the shipped adapter holds no static import from outside this repository (3.1069ms)
+✔ dsh: the resumed harness launches from its recorded cwd while add-dir stays scratch (2.4235ms)
+✔ dsh: completed is a successful terminal reason, not an adapter error (0.5821ms)
+✔ DS-41 spawn is handled by the DSH adapter, never the external model registry (1.8368ms)
+✔ the contract reads the shipped instrument, not a copy (4.671ms)
+✔ importing the instrument changes nothing (0.7453ms)
+✔ the instrument never names the operator profile or the operator token file (0.5865ms)
+✔ the instrument refuses production ports and records external origins (2.8552ms)
+✔ no case can pass without an observation (2.0268ms)
+✔ a declared unmeasured case keeps its own reason (2.86ms)
+✔ a request that never answered is a defect (17.5907ms)
+✔ a server failure without the product error code is a defect (0.8106ms)
+✔ a refusal that carries no code is a defect (0.7888ms)
+✔ a typed refusal is an answer (1.5281ms)
+✔ a transport error is a defect (1.2998ms)
+✔ an abort case passes only when the client really aborted (0.5774ms)
+✔ a status case demands the status, the code and the keys it named (0.5389ms)
+✔ a contains case demands the text it named (0.5491ms)
+✔ a recorded case passes only when every number was really taken (0.563ms)
+✔ a clean case passes only when the machine was left clean (0.4481ms)
+✔ an aggregate can never be better than its worst request (0.8875ms)
+✔ the verdict fails on any failure and never hides a review (0.8694ms)
+✔ the verdict fails when the machine was not left clean, when an external origin was seen, when production was contacted or when the run failed (0.4963ms)
+✔ memory pressure is observed and never manufactured (0.3463ms)
+✔ the plan covers the Phase 3 questions and declares what it cannot measure (0.5509ms)
+✔ resident brain inventory uses the configured Covert Engine model and does not infer readiness (5.275ms)
+✔ the generic organ planner refuses to substitute for the Engine admission gate (3.186ms)
+✔ Covert chat propagates an external abort to the HTTP request and reports CANCELLED (1522.1625ms)
+✔ an empty assistant reply is a failure, not a completed answer (77.5478ms)
+✔ a whitespace-only reply is a failure too (3.0587ms)
+✔ the failure receipt still carries what the engine itself reported (4.0632ms)
+✔ a real answer is unchanged (2.1806ms)
+✔ a response with no assistant content at all is still MALFORMED_RESPONSE (3.2193ms)
+✔ a one-token thinking-incomplete response still returns the engine usage needed for a prompt count (8.0954ms)
+✔ a refused socket is an ABSENT engine, not a timeout (180.996ms)
+✔ a socket that accepts and never answers is a TIMEOUT (321.7681ms)
+✔ an answered probe is reachable and is NOT a timeout (47.0689ms)
+✔ a timeout with NO live turn is an honest UNREACHABLE, not busy (5026.2406ms)
+✔ a timeout during a LIVE turn is BUSY, keeps the last observation, and evaluates nothing (5083.7893ms)
+✔ the fake socket is torn down (15.3161ms)
+✔ the exclusion is exactly the operator path, and does not swallow its parent (5.467ms)
+✔ the registry never names an excluded path (4.3232ms)
+✔ a mutation inside the exclusion is DENIED even for the ACTIVE owner (24.7007ms)
+✔ content-read and metadata-read are refused inside the exclusion too (12.317ms)
+✔ an excluded path in terminal argv is refused (3.4668ms)
+✔ a local state/projects.json supplement cannot re-open the exclusion (9.5476ms)
+✔ an ordinary project is still allowed for its ACTIVE owner (10.8464ms)
+✔ LIVE default root: the C: index is used, pc-manager still resolves, the exclusion still refuses (1616.6776ms)
+✔ decision explanation binds purpose and outcome to observed receipts without inventing a diagnosis (7.125ms)
+✔ decision explanation preserves uncertainty for absent, pending and secret-bearing evidence (4.4264ms)
+✔ execution trace has a versioned, bounded, redactable shared shape (10.6905ms)
+✔ progress events are bounded, sanitized, published, and distinct from private reasoning (1.7974ms)
+✔ trace serialization withholds nested credentials and Windows profile names (1.0783ms)
+✔ trace retains numeric usage measurements without allowing token credentials through (0.8885ms)
+✔ event truncation respects the UTF-8 byte bound (3.0537ms)
+✔ snapshot preserves bounded nested tool evidence and the full retained event count (5.1524ms)
+✔ the shared workstation boundary traces deterministic-route invocations (5.7384ms)
+✔ resident emits observed model and tool events, but never returns raw private reasoning (66.3611ms)
+✔ raw model reasoning without a separately advertised summary is not represented as a summary (10.5257ms)
+✔ execution trace persists with the conversation in an isolated CipherHome (1159.0236ms)
+✔ CIPHER-02: an unreachable certified engine is reported as ENGINE_UNAVAILABLE (33.7317ms)
+✔ CIPHER-02: an engine that refuses because it is BUSY is reported as ENGINE_BUSY, not as absent (6.3877ms)
+✔ CIPHER-02: a 503 or 429 refusal without an engine code is still BUSY (36.0831ms)
+✔ CIPHER-02: a 500, a refused connection and an unloaded model are still an ABSENT engine (25.5409ms)
+✔ CIPHER-02: isEngineBusy recognises the engine's own busy answers and nothing else (1.2235ms)
+✔ CIPHER-02: an illegal tool name fails closed as TOOL_PROTOCOL_ERROR (22.1472ms)
+✔ CIPHER-02: exhausting the tool budget is reported as TOOL_CALL_LIMIT (11.8707ms)
+✔ CIPHER-02: exhausting the turn deadline is reported as TURN_DEADLINE_EXCEEDED (7233.9273ms)
+✔ CIPHER-02: different failures never read identically (95.9869ms)
+✔ CIPHER-02: a failure reply never claims success (52.6165ms)
+✔ attribution reads every added failure word, not only the first difference (75.1591ms)
+✔ a failure word added far from the dead route establishes nothing (51.1161ms)
+✔ a panel hidden in the view under test is recorded, not judged (26.1657ms)
+✔ readRegions records only the panels the view actually displays (3.7421ms)
+✔ the view capture window opens before the control is pressed (65.2811ms)
+✔ load records the routes seen before the click and waits for the boot phase (4.2757ms)
+✔ a view that asks for nothing of its own is probed against the routes its render was built from (1.6945ms)
+✔ a route named only by another panel of the same document does not establish attribution (48.0441ms)
+✔ the scoped text is recorded so a reader can disagree with the verdict (5.5353ms)
+✔ load captures the text of the container the view declares (1.577ms)
+✔ every view the plan builds names the container it renders into (2.7462ms)
+✔ GUARD a route named inside the view scope is still established (7.2721ms)
+✔ GUARD a view that declares no scope is still judged on the whole body (11.9188ms)
+✔ GUARD a bound region that changes and gains a failure word is still established (5.7609ms)
+✔ GUARD a panel the view displays that shows the same text is still a defect (7.8475ms)
+✔ a bare route tail that is an ordinary word of the interface does not establish attribution (5.978ms)
+✔ GUARD a full route path beside an added failure word is still established (5.2101ms)
+✔ a region reader that could not read says so instead of returning an empty page (1.6089ms)
+✔ a failure word already present elsewhere in the scope does not mask a failure added beside the route (5.0275ms)
+✔ a clean render that already names the route as failed cannot be attributed (4.3702ms)
+✔ a failure word already present in the bound region does not establish attribution on its own (4.3812ms)
+✔ GUARD a bound region that changes and gains a failure beside its own route is still established (46.3688ms)
+✔ a run whose region reader failed is reported as an instrument failure, never as a pass (1.2635ms)
+✔ GUARD a broken render that names a dead route the clean one did not is still established (9.9709ms)
+✔ D2 a route the broken scope names in a different letter case is still named (5.3438ms)
+✔ D1 a route named by the whole page outside the view scope is recorded, not called unnamed (5.283ms)
+✔ D3 a probe that added a failure word is not recorded as only a weak fallback (4.6532ms)
+✔ D4 the controls reconcile: every established probe is honoured or counted as overridden (2.0903ms)
+✔ D5 the boot rule is a named function the contract can evaluate (1.5776ms)
+✔ D5 a settled boot returns the verdict classify() measured, untouched (5.8525ms)
+✔ D5 an unsettled boot records the verdict it replaced instead of erasing it (1.8539ms)
+✔ D5 the reason names the load that was unsettled (1.6195ms)
+✔ D5 the reason names a blocking request and never an exempt stream (1.8133ms)
+✔ D5 a view with no control of its own is never touched by the boot rule (1.4408ms)
+✔ D5 the row and every review entry carry the suppressed verdict (0.8368ms)
+✔ D5 the controls count every boot override and every suppressed defect (2.3594ms)
+✔ D5 the activation rule records the verdict it replaced too (6.6364ms)
+✔ D5 when both rules fire the row still carries the product verdict (2.352ms)
+✔ a move relocates the file and proves the bytes survived (19.2675ms)
+✔ a move refuses to overwrite and refuses to escape the roots (19.2229ms)
+✔ a move of a missing file is refused by name (8.4663ms)
+✔ quarantine MOVES the file - it never deletes it (44.5061ms)
+✔ a quarantined file is listed and can be restored (51.551ms)
+✔ a restore to an occupied path is refused (37.7587ms)
+✔ purge is the only irreversible operation, and it says so (24.0941ms)
+✔ quarantining a missing file is refused by name (4.3141ms)
+✔ the quarantine ledger keeps the history of what happened (1.572ms)
+✔ branches are listed with the current one marked (2639.9641ms)
+✔ a branch can be created and switched to (4333.4875ms)
+✔ an invalid branch name is refused before git is touched (2654.639ms)
+✔ checkout switches and reports git refusal on a dirty tree (4082.4092ms)
+✔ a one-path diff is reviewable (2249.6023ms)
+✔ stash pushes, lists and pops (4089.5775ms)
+✔ an invalid stash action is refused (1622.6911ms)
+✔ push and pull work against a real bare remote (7349.5097ms)
+✔ pull is fast-forward only by default (1587.7814ms)
+✔ a commit can be cherry-picked and then reverted (3347.0307ms)
+✔ cherry-pick without commits is refused (1471.9896ms)
+✔ worktrees can be listed and created (1971.3989ms)
+✔ a missing repo is reported, not thrown (165.2549ms)
+✔ a passing test suite VERIFIES a "test passes" criterion (12806.6636ms)
+✔ a failing test suite FAILS the criterion, and the reason survives (1695.8958ms)
+✔ a request to VERIFY CODE is not a storage-risk authorisation (135.2821ms)
+✔ a goal opened without verification never runs a criterion (24.1136ms)
+✔ a "command passes" criterion runs only a command the goal allows (552.415ms)
+✔ a command that exits non-zero FAILS the criterion with its output (514.9939ms)
+✔ a criterion with no workspace is UNVERIFIED, never a pass (0.7299ms)
+✔ the synchronous checker still refuses a criterion it cannot judge (1.8626ms)
+✔ a goal records the commands it is allowed to run, and keeps the two decisions apart (6.2803ms)
+✔ a goal needs an objective (3.4703ms)
+✔ a goal is created, listed and fetched (10.7713ms)
+✔ file-exists is VERIFIED only when the file is really there (6.5877ms)
+✔ file-contains is checked against the real bytes (5.9318ms)
+✔ a criterion cannot reach outside the goal workspace (4.9231ms)
+✔ a criterion with no deterministic check is UNVERIFIED, never passed (1.4774ms)
+✔ a capability criterion is checked against what actually ran (0.7069ms)
+✔ a goal can be stopped (8.3137ms)
+✔ the goal ledger keeps the history of every attempt (8.1975ms)
+✔ L1 - an unbound approval does not satisfy an ASK class (9.4637ms)
+✔ L2 - an approval naming a different tool is refused (0.9843ms)
+✔ L3 - an approval whose argument hash differs is refused (0.7258ms)
+✔ L4 - a bound approval for exactly this tool and these arguments authorises the call (10.131ms)
+✔ L5 - an ASK refusal asks the hook to open a record with the arguments byte-exact (1.8121ms)
+✔ L6 - the hash check survives a JSON round trip of the arguments (1.1796ms)
+✔ L7 - a DENY class is still refused with a bound approval and opens no record (0.9136ms)
+✔ L8 - a refused approval does not abort the mission (44.72ms)
+✔ L9 - every call row and every refusal carries the five approval fields (1.1157ms)
+✔ L10 - a hook that fails leaves no record and the row says why (1.535ms)
+✔ L11 - an ALLOW policy the binding overrides names BOTH rules (3.3211ms)
+✔ L12 - the hook payload names the kernel run id and mission id (23.7564ms)
+✔ a delegation runs the counterpart provider and the receipt names it (43.3265ms)
+✔ the receipt carries the subtask cost, never a hardcoded zero (32.9626ms)
+✔ the other direction: a cloud mission hands a bounded subtask to the local tier (51.7388ms)
+✔ both directions carry one schema (121.8551ms)
+✔ a counterpart that refuses refuses the delegation and no subtask runs (24.2483ms)
+✔ a route that declares it is not a real model keeps its fixture lane (35.8993ms)
+✔ with no counterpart factory the fixture runs and the receipt says so (33.4897ms)
+✔ the subtask record names the identity that ran, not the route model (57.9497ms)
+✔ lineage survives a counterpart run (63.1008ms)
+✔ the parent reading stays the parent own, and the subtask reading is its own (27.1999ms)
+✔ the default guard still refuses a loopback call (6.8769ms)
+✔ a mission that reaches nothing records zero attempts (2.3761ms)
+✔ with allowLoopback a real loopback call succeeds and is recorded as permitted (65.7363ms)
+✔ with allowLoopback an external origin is still refused and recorded as blocked (1.1938ms)
+✔ a permitted record is distinguishable from a blocked record (23.7383ms)
+✔ nested guards restore the original exactly once and leave no wrapper (1.195ms)
+✔ two overlapping guards do not clobber each other (4.9718ms)
+✔ an overlapping guard still protects the call that is still running (28.515ms)
+✔ CONTROL: this contract cannot egress - the probe host never reaches the network layer (4.9453ms)
+✔ a local mission runs inside the guard (173.4564ms)
+✔ a local mission is refused before the network layer, and the mission still completes (32.8172ms)
+✔ the refusal is on the run receipt (31.5064ms)
+✔ the evidence schema does not move and the receipt carries no nested run (79.1418ms)
+✔ a local mission still reaches its own machine, and the receipt records it (58.2128ms)
+✔ a local mission that reaches nothing reports a measured zero (29.9751ms)
+✔ a remote mission is not guarded, and its record says so (66.6336ms)
+✔ both tiers emit the same evidence keys and the same egress shape (75.7302ms)
+✔ the guard is gone when the mission ends (48.1636ms)
+✔ a mission that does not exist installs nothing and returns no receipt (0.908ms)
+✔ two overlapping local missions both stay protected and both restore (84.6366ms)
+✔ LIMIT: while a local mission runs, nothing else in this process can leave the machine (87.3746ms)
+✔ the six registries are the only kinds that can be registered (10.2775ms)
+✔ a duplicate id inside one registry is refused (0.8007ms)
+✔ an ungoverned network class is refused before the binding is reached (8.0159ms)
+✔ an ASK class refuses locally until a BOUND approval arrives (1.7062ms)
+✔ a DENY policy cannot be overridden by a caller argument (0.8768ms)
+✔ the evidence record keeps the raw call list and the code content hash (31.8027ms)
+✔ a mission records raw evidence and replays with no model call (40.9342ms)
+✔ the context projection carries only declared, granted, unrevoked sources (1.2999ms)
+✔ an undeclared path is refused with UNKNOWN and the refusal is receipted (14.8135ms)
+✔ a revoked grant removes the source from the next projection and is recorded (1.5688ms)
+✔ the model registry is one registry with a local tier and a cloud tier (1.2551ms)
+✔ the M3.1 Flash terminal patch is structural, not a prompt sentence (1.8465ms)
+✔ the M3.1 Flash refactor patch demands a named file list and a named test (0.5474ms)
+✔ K3.1 Pro is never the sole author of a program from a one-line spec (0.6953ms)
+✔ L1 - a local mission hands the model the machine it was given: branch, head, workspace, processes, hardware (50.7972ms)
+✔ L2 - the digest is bounded: a half-megabyte diff cannot blow the prompt, and the reading says so (47.6154ms)
+✔ L3 - a source the gate refused is reported as refused, and nothing is invented for it (61.0687ms)
+✔ L4 - no file contents travel: the workspace reading is names, counts and hashes (77.7148ms)
+✔ L5 - the context block stays inside the stated budget with the real tool catalogue (25.0146ms)
+✔ L6 - the own-computer git projection bounds the diff it reads from the bus (1.1781ms)
+✔ L7 - GUARD: the cloud provider still sends only the shape, so the machine never leaves this machine (1.0706ms)
+✔ the local route table is declarative, method-exact and every route has a handler (4.3402ms)
+✔ the route refuses a missing objective, acceptance and model with their own codes (3.1627ms)
+✔ the local route runs LOCAL-tier models and only local-tier models (1.2156ms)
+✔ the route runs a local mission through the seam and the reading is honest (93.5498ms)
+✔ a provider refusal fails the mission and the route names the refusal (14.6844ms)
+✔ the mission receipt lands in the local log and never in the cloud log (15.0093ms)
+✔ the local route carries no operator state: a body cannot enable a provider (19.7123ms)
+✔ the production local counterpart is inert until the engine answers (2.926ms)
+✔ a local provider claims a real model only after the engine answered (5.4993ms)
+✔ an engine that is not the certified build is refused before any prompt is sent (1.0523ms)
+✔ a model that is not the loaded one is refused before any prompt is sent (0.6884ms)
+✔ a local engine that is not on loopback is refused (0.7234ms)
+✔ an engine refusal stops the mission and names the engine own reason (33.6746ms)
+✔ REVISED 2026-12-05 - the local model receives a bounded digest, never the raw payload (1.8105ms)
+✔ no tools array ever reaches the engine and no unknown field is sent (1.026ms)
+✔ the prompt names only the tools the seam registered (1.1763ms)
+✔ a hallucinated capability is refused, never executed (2.6767ms)
+✔ a malformed or ambiguous tool intent is refused, never executed (2.0108ms)
+✔ a parsed tool call becomes one tool request and never carries an approval (2.8774ms)
+✔ local inference reports zero credits only with the reason that no metered provider was called (0.8018ms)
+✔ a local mission drives the seam and the receipt carries the unit and the reason (27.6198ms)
+✔ the shipped parser drives the seam end to end and the receipt names what ran (428.2728ms)
+✔ L1 - a provider decision carrying an approval does NOT authorise an ASK call (64.1444ms)
+✔ L2 - the evidence records approval_by null for a provider-supplied approval (96.6538ms)
+✔ L3 - a BOUND mission-level approval still authorises an ASK call (29.7726ms)
+✔ L4 - a BOUND direct invokeTool approval still authorises an ASK call (5.4197ms)
+✔ L5 - a DENY class is still refused even when the provider supplies an approval (31.3081ms)
+✔ L7 - an UNBOUND approval no longer authorises an ASK call (42.8195ms)
+✔ L6 - a refused self-approval does not abort the mission - the next step still runs (23.139ms)
+✔ a local mission binds the six own-computer sources and reads them through the supplied bus (73.6824ms)
+✔ without the own-computer option the seam still declares only the session source (39.3935ms)
+✔ a remote-execution mission is refused before any bus call when the own-computer context is configured (26.9661ms)
+✔ an own-computer option without a bus fails at construction (1.4002ms)
+✔ L1 - the module exports the factory and names its schema (1183.5692ms)
+✔ L2 - with no configured project there is no own computer at all (1.4108ms)
+✔ L3 - a blank or relative value is refused instead of resolved against the working directory (1.4341ms)
+✔ L4 - the operator exclusion never becomes a root (2.135ms)
+✔ L5 - building it creates the checkpoint root and nothing else under Cipher home state (6.8053ms)
+✔ L6 - the scope is exactly the configured project, and the checkpoint root is Cipher home state (1.7405ms)
+✔ L7 - the environment is read when the factory is called, not when the module loads (2.7187ms)
+✔ L8 - the bus is the real workstation and the assignment verdict travels on the envelope (37.9857ms)
+✔ L9 - a project another worker owns is refused by the gate, by name, with the owner named (6.1812ms)
+✔ L10 - a configured path that is no registered project still builds, and the bus refuses it by name (11.2017ms)
+✔ L11 - the local service binds it: a local mission projects the six own-computer sources through the real bus (18269.9686ms)
+✔ L12 - GUARD: the cloud seam is unchanged - a remote mission still runs and is handed no machine (72.8428ms)
+✔ L13 - an approved write lands through the production own computer with a checkpoint, a named test and measured hashes (13909.0007ms)
+✔ L14 - a write outside the configured project is refused by the product containment code and nothing is written (8646.6615ms)
+✔ L15 - an approved write into a project another worker owns is refused by the gate code, not as a missing target (2259.8077ms)
+✔ L16 - the local route builds its own computer through the shared factory, so an unconfigured machine has none (1.281ms)
+✔ L1 - the bridge module exists and exports its factory (2.9285ms)
+✔ L2 - the seam refuses a hand-built mission approval by name and runs nothing (32.6373ms)
+✔ L3 - an ASK-class call opens exactly one record carrying the arguments byte-exact (72.5363ms)
+✔ L4 - the record names the seam surface, the run and the hash of its own arguments (29.5783ms)
+✔ L5 - the summary names the file and the keys and never carries the text (76.802ms)
+✔ L6 - an approved record runs exactly that call and the file on disk changes (68.2637ms)
+✔ L7 - the approval the execute path builds is bound and the evidence names the record (49.8565ms)
+✔ L8 - exactly once: a second execute is refused and the file is not rewritten (61.6169ms)
+✔ L9 - a denied record is refused and nothing runs (42.3905ms)
+✔ L10 - an unknown id is refused by name (38.4804ms)
+✔ L11 - a workstation record is refused: the seam never runs a workstation capability (53.0673ms)
+✔ L12 - the arguments cannot be rewritten between the decision and the execution (54.6566ms)
+✔ L13 - with no ledger bound the refusal says so and nothing is written (38.4997ms)
+✔ L14 - a repeated identical ASK inside one run reuses the OPEN record (43.3195ms)
+✔ L15 - the lower gate verdict reaches the operator instead of being flattened (51.5716ms)
+✔ L16 - a record whose mission this seam never ran is refused and nothing runs (47.4084ms)
+✔ L1 - the route exists and answers a seam record (295.8215ms)
+✔ L2 - an approved local record is executed by the LOCAL seam and the outcome is recorded (113.3526ms)
+✔ L3 - no response carries the record arguments (92.2522ms)
+✔ L4 - a record that is not approved is refused and nothing runs (30.8434ms)
+✔ L5 - an unknown id is refused by name (9.6437ms)
+✔ L6 - a workstation record is refused by the seam: the route never falls back (42.8135ms)
+✔ L7 - exactly once (125.3712ms)
+✔ L8 - a body may not smuggle a capability or arguments into the execution (114.9808ms)
+✔ L9 - a cloud record is executed by the CLOUD seam, never by a seam that never ran it (107.0201ms)
+✔ L10 - a record whose mission no seam owns is refused and nothing runs (101.3155ms)
+✔ L11 - the production local and cloud seams are bound to the operator ledger (6.5898ms)
+✔ L12 - the delegation adapter per-task service is NOT bound (wiring assertion) (2.0531ms)
+✔ L1 - a refusal after the matrix ALLOWED carries policy_overridden true (19.8616ms)
+✔ L2 - the call evidence records the override (1.1558ms)
+✔ L3 - when the matrix itself refused, the field is present and false (1.2674ms)
+✔ L4 - a call the matrix allowed and the capability completed carries it, false (0.9027ms)
+✔ both review capabilities are registered read-class, local and egress none (4.6495ms)
+✔ a review mandate is work for the active model and says no second model ran (37.1695ms)
+✔ a challenge mandate steelmans before it attacks (35.0101ms)
+✔ a mandate without its subject is refused with a typed code (51.9545ms)
+✔ the call is governed and recorded, not a bypass (25.1579ms)
+✔ a model is told what the capability needs before it calls it (12.6819ms)
+✔ an impact outside the declared set is refused with a typed code (25.4318ms)
+✔ an unbounded subject or idea is refused with a typed code (56.6858ms)
+✔ the mandate never asks for private reasoning to be exposed (68.8272ms)
+✔ the declared argument schema and the enforced validation cannot drift (110.4817ms)
+✔ a malformed optional field is dropped and named, never silently carried (46.2663ms)
+✔ L1 - a mission of the other tier is refused while one is inside its kernel run (77.8016ms)
+✔ L2 - the refusal is typed and names the tier in flight, the requested tier and that mission (52.7018ms)
+✔ L3 - two missions of the SAME tier may overlap and both complete (121.2991ms)
+✔ L4 - once a mission completes, the other tier may start (48.3512ms)
+✔ L5 - a mission that THROWS releases the registry (80.897ms)
+✔ L6 - the registry is PROCESS-WIDE across service instances (100.4858ms)
+✔ L1 - the module exports createFileWriteBinding (13.2907ms)
+✔ L2 - no bus means no write and nothing is touched (5.8436ms)
+✔ L3 - no operator approval means no write and the bus is never touched (5.6412ms)
+✔ L4 - no roots means no write and the bus is never touched (3.4147ms)
+✔ L5 - two named files is refused before the bus is touched (5.59ms)
+✔ L6 - a write with no named test is refused before the bus is touched (11.7025ms)
+✔ L7 - a test_command carrying shell metacharacters is refused (7.1002ms)
+✔ L8 - a target outside the roots is refused by the containment policy, not by a prefix test (32.6013ms)
+✔ L9 - an approved in-scope single-file write completes and the receipt is measured (37.5761ms)
+✔ L10 - a failing named test is FAILED_TEST and the file is NOT silently reverted (47.2263ms)
+✔ L11 - the receipt names exactly one written file and one checkpoint file (15.3424ms)
+✔ L12 - the seam routes file_write to the binding and no longer claims it is unbound (1.76ms)
+✔ confidence alone never upgrades an ordinary memory into a verified Helix event (8.0639ms)
+✔ a fact without source evidence is not projected as a verified solution (1.0116ms)
+✔ an evidence-backed fact retains the verified-solution projection (1.0239ms)
+✔ observation guard: a workstation telemetry dump IS an observation (2.968ms)
+✔ observation guard: ordinary prose is NOT an observation (1.0729ms)
+✔ POSITIVE — a bare "go" keeps the thread it refers to (1.974ms)
+✔ ABSENCE — an unrelated request does not inherit the operator's earlier phrases (1.6715ms)
+✔ ABSENCE — the prompt states the past/present boundary (0.5761ms)
+✔ ABSENCE — a telemetry dump is never replayed as dialogue (0.5881ms)
+✔ REGRESSION — a relevant earlier turn IS still replayed (0.6887ms)
+✔ BOUNDARY — history assembly narrows what is SHOWN, never what may EXECUTE (0.5605ms)
+✔ a hardening step killed by its deadline is retried once, with a longer deadline (16.2854ms)
+✔ a hardening step that fails both times is still an honest refusal, and no token is written (9.4979ms)
+✔ the route table was actually parsed (this test is not vacuous) (2.4049ms)
+✔ a known-good POST-guarded branch is classified as protected (3.0684ms)
+✔ no route branch can mutate on a method other than POST (3.2302ms)
+✔ an unknown droid action is refused with a typed code and nothing is recorded (162.6152ms)
+✔ a missing droid action is refused instead of being recorded as the string unknown (30.0022ms)
+✔ every declared droid action is still accepted (66.6526ms)
+✔ every action the overlay really sends is in the declared vocabulary (224.7557ms)
+✔ the droid action route no longer invents an action name (2.4355ms)
+✔ deciding an unknown pending id answers a typed 404, not a 500 (70.2493ms)
+✔ an invalid decision value answers a typed 400, not a 500 (45.3136ms)
+✔ a valid decision on an open record still answers 200 with the projection (16.5275ms)
+✔ the presets route answers a typed refusal for an unauthorised project (9.3236ms)
+✔ the presets route still answers the presets of an authorised project (25.0541ms)
+✔ an unknown droid supervisor action is a refusal, not a 200 (5.9479ms)
+✔ a browser navigation to the daemon origin is granted a session with zero ritual (83.9935ms)
+✔ that cookie authenticates the API with no token, no QR, no ceremony (86.5523ms)
+✔ an arbitrary local process (no browser navigation headers) gets NOTHING (56.6997ms)
+✔ a page script fetch() is not a navigation and gets no session (23.5553ms)
+✔ a web page on another origin is refused (cross-site) (25.6615ms)
+✔ a sub-resource fetch is not a document and gets no session (15.3793ms)
+✔ a forged Host does not bootstrap (9.6509ms)
+✔ the bootstrap session still cannot re-bootstrap (native-bearer rule binds) (39.4336ms)
+✔ the session is persistent: a second navigation reuses the same session (28.2079ms)
+✔ the bootstrap can be disabled by configuration (13.7226ms)
+✔ listed silent origin gets a session with zero ritual (111.0353ms)
+✔ origin-trust principal is recognized on mutations (403 vs 401 proves it) (38.1986ms)
+✔ unlisted origin keeps pre-patch behavior (403 ORIGIN_DENIED) (17.4148ms)
+✔ persistent per-origin session: second request reuses the same csrf (11.0226ms)
+✔ default config (no silentOrigins) keeps behavior byte-identical (34.2579ms)
+✔ two processes racing on one key produce exactly one winner (547.6532ms)
+✔ the key binds the pending record, the tool and the exact arguments (1.2016ms)
+✔ a second claim in one process is refused and says what already ran (11.3079ms)
+✔ completion is recorded, and a released claim may be claimed again (28.1559ms)
+✔ a claim refuses to run without a key (3.1603ms)
+✔ a change is a new version with a parent link and a receipt (27.0045ms)
+✔ an unattributed or unreasoned change is refused (6.3353ms)
+✔ a change that changes nothing is refused rather than recorded as a version (24.9046ms)
+✔ history is append-only: earlier lines are byte-identical after a change (54.9549ms)
+✔ a tampered entry breaks verification (101.6472ms)
+✔ a broken parent link breaks verification (34.718ms)
+✔ a recorded identity reaches a full turn AND a minimal turn, with its receipt (21.3726ms)
+✔ the identity section is byte-identical for two different models (5.3918ms)
+✔ no recorded identity is reported as such, never invented (5.0699ms)
+✔ a tampered chain hands the model NO identity (10.1455ms)
+✔ a projection built without a chain still carries the section, as UNKNOWN (0.8866ms)
+✔ an oversized payload is clipped and says how much was withheld (0.9319ms)
+✔ the product's own seeded persona fits the budget whole (1.0593ms)
+✔ an unbound chain is named, not silently treated as no identity (0.4938ms)
+✔ an unauthenticated caller can neither read nor append (116.3194ms)
+✔ nothing recorded yet is reported as such (50.4251ms)
+✔ a change with no reason is refused: an unreasoned identity change is the drift (16.1299ms)
+✔ exactly one of payload or seed_from_persona is required (43.3929ms)
+✔ the operator seeds version 1 from the product persona, and the author cannot be forged (83.0518ms)
+✔ the same identity again is refused rather than recorded as a version (31.7206ms)
+✔ a real change is version 2, and history is never rewritten (72.8408ms)
+✔ a payload that is not an object, or is too large, is refused (22.3767ms)
+✔ two different models holding one identity is shown, run by run (15.9184ms)
+✔ a run that cannot name its identity version is refused, not counted (5.1687ms)
+✔ an identity version from another chain is refused (12.6514ms)
+✔ one model alone is not a model switch (8.651ms)
+✔ a turn reports the version it ran under and the model received that version (242.489ms)
+✔ a caller-supplied projection cannot carry a different identity into the turn (17.0617ms)
+✔ a second version is what the next turn reports - identity changes only by receipt (123.0678ms)
+✔ a resumed mission skips receipted steps and invokes nothing twice (135.9953ms)
+✔ with no journal bound the loop is exactly what it was (26.6589ms)
+✔ L3 S3: a watcher kill releases the slot AND records the failure on the real task record (1915.6502ms)
+✔ L3 S5: after a daemon restart the records are fetched resiliently and stale state is honest (1405.2787ms)
+✔ L3 S6: a REAL icacls deny is verified effective by observation and honestly reportable (672.261ms)
+✔ L3 S8: the recovery context carries the prior VERIFIED failures verbatim, and defers are filtered (1565.2631ms)
+✔ L3 S8: a dead engine is waited for with backoff, then the goal exhausts honestly at the defers budget (15005.3105ms)
+✖ L3 S8: under the live resident a deterministically failing goal exhausts at the step budget, hook fired at every boundary (307315.9536ms)
+✖ the default choice sends neither a seat nor a job (5.748ms)
+✖ naming a seat sends only the seat (1.4952ms)
+✖ naming a job sends only the job (1.5043ms)
+✖ a choice that is not a well-formed seat or job is refused instead of posted (1.4339ms)
+✖ the choices are built from the seat table and never offer the production seat as a seat (1.7085ms)
+✖ an unconfigured seat is offered disabled, with the reason it cannot serve (1.5615ms)
+✖ a job that no configured sidecar seat offers is disabled and says why (2.2643ms)
+✖ a seat table that did not load offers only the resident model (1.7974ms)
+✖ the rendered control escapes seat data and carries the honest note (2.2683ms)
+✖ the real seat projection produces one option per sidecar seat and per offered job (2.1768ms)
+✖ the deck wires the control into the local helper form (1.0973ms)
+✖ the task card names the seat that answered (0.888ms)
+✔ subagent requests surface the narrow local helper before external delegation (7.9078ms)
+✔ pure scoring uses actual mission/run/call outcomes and never promotes semantic eligibility (37.8647ms)
+✔ two observations form an exact canonical id/previous-link chain and verify (134.1602ms)
+✔ same-run replay is idempotent and changed evidence is a conflict with no append (30.3984ms)
+✔ record and previous-link tampering are detected and later appends preserve the bytes (81.5285ms)
+✔ malformed JSON is surfaced by read/verify and blocks append without hiding the line (30.9539ms)
+✔ live writers are refused, stale locks recover, same-PID stores coexist, and close is ownership-scoped (75.6868ms)
+✔ identity binding preserves measured dossier revisions and explicit refused/unbound states (79.3768ms)
+✔ service appends once after successful and failed mission receipts without changing evidence hashes (121.4428ms)
+✔ observer append failure is explicit in result and honesty and never rewrites mission state (26.7446ms)
+✔ unbound service return shape is unchanged, including its honesty block (65.3405ms)
+✔ local and cloud production bind the shared path and honest identities without executing a model (1893.6543ms)
+✔ each durable chat turn has a unique identity for checkpoint synchronization (27.4472ms)
+✔ manual Compact uses one lossless archive receipt and leaves the durable chat byte-identical (54.0151ms)
+✔ the exact resident request keeps the receipt and latest two rounds while reducing history bytes (146.7317ms)
+✔ the shipped 6144 default window preserves archive control and both recent rounds (171.3577ms)
+✔ the current delivered prompt is not duplicated as earlier model history after Compact (78.2032ms)
+✔ new durable turns at the checkpoint timestamp append once by identity, not timestamp (34.035ms)
+✔ a second Compact with no new rounds leaves the resident projection and archive unchanged (29.825ms)
+✔ a later Compact never overwrites an earlier conversation archive (81.1056ms)
+✔ the compacted resident projection survives a fresh process with subsequent turns intact (995.2655ms)
+✔ restart rehydrates full-length retained rounds from the durable chat, not the truncated mirror (981.4162ms)
+✔ a prompt naming a legal capability still uses the compacted durable history (244.7512ms)
+✔ an uncommitted inline tool payload becomes a protocol error, not a published answer (6.3003ms)
+✔ the compacted turn recovers through a standalone call and ends in clean prose (68.6262ms)
+✔ an explicit refusal with an embedded tool payload never executes the capability (0.9736ms)
+✔ a tool call suggested to the operator never executes from inline prose (4.0026ms)
+✔ the mark carries the engine-measured numbers, not estimates (16.6253ms)
+✔ the fingerprint is stable for the same work (2.7939ms)
+✔ the fingerprint changes when the work changes (1.1759ms)
+✔ the run id is shown but NOT hashed - the mark is about the work (0.7313ms)
+✔ a turn with no engine behind it says so instead of inventing a rate (0.6385ms)
+✔ tool calls are carried with their class and receipt (0.6358ms)
+✔ fnv1a is the 32-bit FNV-1a digest (8.0239ms)
+✔ CIPHER-01b: a canned intent reply never enters retrievable working memory (17.2254ms)
+✔ CIPHER-01b: the owner turn is still recorded verbatim in the session transcript (1.399ms)
+✔ CIPHER-01b: operator-authored content is still remembered, in the operator form (27.8801ms)
+✔ CIPHER-01b: a legacy router exemplar is excluded from retrieval but never deleted (12.8237ms)
+✔ CIPHER-01b: operator-authored memory is still retrievable (20.2227ms)
+✔ CIPHER-01b: a captured operator turn with NO canned reply is also excluded (21.7057ms)
+✔ CIPHER-01b: the exclusion is scoped — an operator NOTE that starts with "O: " stays retrievable (9.7297ms)
+✔ a contradiction cites the entry it disagrees with, and rewrites nothing (2.6737ms)
+✔ a contradiction that cannot cite its entry is refused (5.3377ms)
+✔ an empty claim or an anonymous report is refused (0.5602ms)
+✔ no entry at all is a hard error, not a quiet refusal (1.1718ms)
+✔ R2 CORPUS: every case is well formed and answerable (3.7071ms)
+✔ R2 CORPUS: every must_cite fact is held by a CURRENT record, and every must_not_cite by a stale or out-of-scope one (0.9207ms)
+✔ R2 CORPUS: the three conditions are discriminative (a live run would measure something) (49.7689ms)
+✔ R2 CORPUS: selective injection strictly dominates the digest on this corpus (1.573ms)
+✔ R2 CORPUS: the selective condition excludes superseded records outright (39.5008ms)
+✔ R2 CORPUS: an empty scope injects nothing (3.498ms)
+✔ R2 CORPUS: the digest condition is scope-blind (that is the current behaviour) (0.6839ms)
+✔ R2 CORPUS: the injected memory block is bounded and marked non-authoritative (2.5783ms)
+✔ R2 CORPUS: scoring is honest about misses as well as hits (1.0325ms)
+✔ R2 CORPUS: every condition is a pure function of the store (2.2891ms)
+✔ the layers that exist are declared, and each carries its grant (26.4695ms)
+✔ a layer with no source on this machine is reported absent, never declared as empty (21.2029ms)
+✔ the semantic layer is named as undeclared rather than invented (54.2333ms)
+✔ a layer without an approved grant is refused (23.4893ms)
+✔ a recalled entry carries its date, its source and its evidence hash (46.3737ms)
+✔ a revoked layer leaves the next projection, and the removal is recorded (12.2621ms)
+✔ the projection is bounded, and says so (22.8821ms)
+✔ lessons: an uncited lesson is REFUSED at the store boundary (33.0635ms)
+✔ lessons: accepted citation shapes are the ones a receipt can verify (0.7033ms)
+✔ lessons: an empty text and an oversize text are both structured refusals (3.9867ms)
+✔ lessons: a cited lesson is stored append-only (prior records survive) (14.6488ms)
+✔ lessons: retrieval is lane-scoped and newest-first (15.6196ms)
+✔ lessons: an unknown lane is an honest empty, never an error or a fabricated line (8.094ms)
+✔ lessons: rendered block carries every citation (9.9708ms)
+✔ a withdrawn memory leaves retrieval and keeps its bytes (133.1665ms)
+✔ an unknown id answers 404 and writes nothing (19.4311ms)
+✔ a missing id answers 400 (11.7728ms)
+✔ the route is behind the auth gate (34.3386ms)
+✔ memory reads report the lines they skip (26.1138ms)
+✔ a retracted record is excluded from retrieval, not merely demoted (31.5958ms)
+✔ retraction keeps the bytes and reports the withdrawal (12.4067ms)
+✔ retraction is terminal: a later supersede does not resurrect the record (46.3229ms)
+✔ retracting an unknown id writes nothing (4.367ms)
+✔ the mirror never recalls an event for a retracted memory (44.7093ms)
+✔ memory reads report the lines they could not parse (12.0793ms)
+✔ MISSION: an unauthenticated request is refused and NOTHING is spawned (7.7408ms)
+✔ MISSION: a goal with no acceptance criteria is refused (5.5162ms)
+✔ MISSION: an invalid project root is refused by the broker, not written to (6516.531ms)
+✔ MISSION: the adapter reports the truth about its routes (1.2703ms)
+✔ MISSION: the resident is never selected as an implementation specialist (5.1206ms)
+✔ MISSION: a cancelled mission records CANCELLED and a retry gets a NEW delegate (673.2279ms)
+✔ MISSION: a specialist whose process dies is never recorded as COMPLETE (5138.238ms)
+✔ MISSION: the journal keeps the delegate identity for a completed mission (180755.1629ms)
+✔ a mission killed after step 2 resumes and loses no receipt (669.405ms)
+✔ a completed mission is not re-run, and gains no receipts (637.2321ms)
+✔ a step that throws leaves no receipt claiming it ran (17.1958ms)
+✔ a journal refuses to exist without an identity (3.9695ms)
+✔ size mismatch fails before a hash is attempted (9.9758ms)
+✔ exact bytes and digest pass, and a successful process cache avoids duplicate work (11.7047ms)
+✔ digest mismatch fails closed (7.5856ms)
+✔ a hash failure is IDENTITY_UNVERIFIED, never a pass (7.7606ms)
+✔ a missing artifact is refused before hashing (6.495ms)
+✔ Cipher-owned identity cache survives a process reset and rejects changed bytes (37.1056ms)
+✔ a deadline expiry is its own state and grants nothing (10.0211ms)
+✔ the deadline scales with the artifact and an explicit deadline still wins (11.7222ms)
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\app.js'
+    at Object.readFileSync (node:fs:539:20)
+    at file:///E:/pc-manager/tests/model-identity-deadline-contract.test.mjs:11:15
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\app.js'
+}
+
+Node.js v26.4.0
+✖ tests\model-identity-deadline-contract.test.mjs (257.2818ms)
+✔ invalid model identity cannot be selected, and repaired identity can be selected (10851.7345ms)
+✔ an inconclusive expiry is not a mismatch and grants nothing (2.7088ms)
+✔ registry preserves distinct models, qualification scopes, and engine boundaries (3.2306ms)
+✔ legacy deep-tier names remain distinct artifacts (0.5389ms)
+✔ InternVL is an evidence-bound vision organ, not a general brain certificate (0.6465ms)
+✔ registry IDs are unique and every record cites evidence (0.7039ms)
+✔ HauhauCS supersedes stale truncation with measured identity, not qualification (0.4075ms)
+✔ lfm25 recovery preserves its certified pin and marks the current conflicting bytes unusable (0.482ms)
+✔ cipher-forge historical certification stays distinct from its missing declared artifact (0.4741ms)
+✔ North is not a selectable R7 tier and is never read by admission (2.4739ms)
+✖ a wrong Qwen digest fails before swap state is written (6.3246ms)
+✖ boot cached-only admission never starts an unbounded hash (1.0139ms)
+✖ a verified selection applies from the persistent cache after process reset (1.0826ms)
+✔ roster evidence exposes Qwen scope and the omitted model archive (2.8738ms)
+✔ an unknown model is refused, never served as a hypothesis (3.5561ms)
+✔ a known but unmeasured model is served only as a hypothesis (1.0809ms)
+✔ a measured artifact with an eligible role is served as measured (0.6077ms)
+✔ a measured artifact with no eligibility for the role is not promoted (0.8787ms)
+✔ a tampered dossier refuses everything, including probes (2.4466ms)
+✔ an L1 probe without permission asks, and does not run (2.5235ms)
+✔ a matching permission allows the probe (9.7169ms)
+✔ a different battery digest re-asks (9.2155ms)
+✔ an expired permission re-asks (7.2409ms)
+✔ an L2 ask without an estimate is refused (2.1582ms)
+✔ an L2 ask carries the time and token estimate (3.9636ms)
+✔ L0 and L3 are free and need no permission (0.8932ms)
+✔ a probe without its own namespace is refused (0.9548ms)
+✔ the permission key changes with each component (3.9957ms)
+✔ an estimate refuses to be invented (4.6518ms)
+✔ a granted permission survives a reload of the store (18.0273ms)
+✔ operating profile persists across process restart without changing identity (1803.8605ms)
+✔ request payload approval cannot authorize protected routes; operator session can (227.7677ms)
+✔ R5: a refused tool call followed by a prose answer ends the turn with the ANSWER, not a failure (56.9818ms)
+✔ R5: the recovery is bounded — a model that keeps repeating is reported as REPEATED_TOOL_FAILURE (11.8388ms)
+✔ R5: an exhausted tool budget followed by a prose answer ends the turn with the ANSWER (31.369ms)
+✔ R5: a repeated IDENTICAL successful call is not executed twice (7.2677ms)
+✔ R5: a model that insists on the identical successful call is reported as REPEATED_TOOL_CALL (10.2975ms)
+✔ R5: a resource limit is PRESERVED — a model that only ever asks for tools still ends at the limit (9.4028ms)
+✔ R5: a governed refusal is PRESERVED — a denial is never answered around (26.8854ms)
+✔ R5: a denial is never hidden behind a resource limit (15.2152ms)
+✔ R5: the recovery may not hide a tool the operator named explicitly (9.1419ms)
+✔ R5: the recovery may not upgrade a failure into a fabricated success (14.5497ms)
+✔ R5: the recovery never executes a tool, whatever the model asks for (21.1218ms)
+✔ R5: a refused tool path does not swallow the operator QUESTION (10.0681ms)
+✔ R5: a model that keeps emitting tool calls gets ONE stricter attempt, then the limit is reported (10.0686ms)
+✔ R5: a refused ACTION keeps its refusal - the correction is for questions, not actions (15.2768ms)
+✔ R5: a request that needs no capability gets a tool protocol that says so (0.4468ms)
+✔ R5: the resident tells the model when the request needs no capability (21.2469ms)
+✔ R5: a request that needs no capability is shown no argument hints (491.6134ms)
+✔ R5: a plan is not an answer - the resident asks once for the answer itself (6.8243ms)
+✔ R5: a REPORT of a call that already happened is not mistaken for a plan (5.361ms)
+✔ R5: a refusal of a tool the MODEL chose does not end a request that needed no capability (6.2679ms)
+✔ R5: a refusal of a tool the OPERATOR named still ends the turn (6.9287ms)
+✔ R5.8: a missing required argument is REPAIRABLE - the runtime keeps the tool protocol promise (11.9857ms)
+✔ R5.8: the argument repair is offered ONCE per tool (7.6427ms)
+✔ R5.8: the harness is not the operator answer - a reply that quotes the tool protocol is asked for the answer (6.0642ms)
+✔ R5.8: a refusal that IS the answer is never corrected into an answer (6.6091ms)
+✔ R5.8: when the operator asks ABOUT the harness, the explanation is the answer (8.9651ms)
+✔ R5.8: an answer that names a tool is not mistaken for harness narration (4.8259ms)
+✔ R5.9: a call rejected before execution does not consume the tool budget (14.4637ms)
+✔ R5.9: a call that executed and failed still consumes the tool budget (9.8583ms)
+✔ R3i: an empty answer never publishes the refusal of a call the operator never asked for (49.7343ms)
+✔ R3i: the runtime asks once more when the model produced no answer at all (11.9383ms)
+✔ R3i: a refusal that IS the operator answer is still published (10.2776ms)
+✔ R3i: a turn with no observed evidence still reports the refusal (8.5134ms)
+✔ R3j: the "did not call a tool" correction never tells a no-capability request to call a tool (6.2588ms)
+✔ R3j: a request that DOES need a capability still gets the tool correction (5.2411ms)
+✔ R3k: a repeated TOOL failure does not replace an answer the turn already holds (16.7257ms)
+✔ R3k: the runtime asks once more when a repeated tool failure left the model with no answer (8.8189ms)
+✔ R3k: a repeated tool failure with NO observed evidence still reports the failure (6.0652ms)
+✔ R3k: a resource limit is still a limit - a repeated tool failure never hides one (10.5104ms)
+✔ a pairing grant has the shape the native bearer already accepts (7.1167ms)
+✔ two grants are never the same value (703.2601ms)
+✔ a grant is spent by its first redemption (1.4785ms)
+✔ an expired grant and a spent grant are refused with the same code (3.7498ms)
+✔ an unknown grant and a malformed grant are refused with that same code (22.356ms)
+✔ the daemon keeps no plaintext copy of a grant (664.5557ms)
+✔ issuing past the capacity is refused instead of growing without bound (69.1432ms)
+✔ the grant module has no access to the operator credential (3.3303ms)
+✔ the QR payload carries the grant and never a standing credential (2.1905ms)
+✔ the pairing offer no longer reads the operator token file (2.4423ms)
+✔ a live grant opens exactly one operator session (203.5483ms)
+✔ the spent grant is refused with the grant code, not as an anonymous caller (50.6783ms)
+✔ an expired grant over HTTP answers the same code as a spent one (15.1951ms)
+✔ a grant authenticates nothing but the session route, and probing does not burn it (52.7456ms)
+✔ a cookie session still cannot re-bootstrap (the native-bearer rule binds) (14.6985ms)
+✔ the offer is refused to a GET: minting a credential is never a safe method (61.2395ms)
+✔ the offer POST is CSRF-protected (23.3475ms)
+✔ the offer POST needs an operator session (15.7729ms)
+✔ the offer answer never carries the operator credential (27.1762ms)
+✔ the daemon port is configurable, not a literal (4.5242ms)
+✔ the pairing offer never names a literal port (2.1089ms)
+✔ the pairing offer forwards the configured port over adb (0.5572ms)
+✔ the pairing offer advertises the configured port to the tablet (0.8323ms)
+✔ workstation awareness reports the configured daemon port (0.7924ms)
+✔ awareness imports PORT from the one config (0.7334ms)
+✖ the mission rail names an unreadable goal ledger instead of calling it empty (5.1559ms)
+✖ a goal ledger that answered and holds nothing is still reported as empty (0.7323ms)
+✖ the mission rail does not present a last-known list as a fresh reading (0.6427ms)
+✖ the objective panel names an unreadable plan route instead of calling the plan absent (0.9859ms)
+✖ the objective panel does not present a last-known plan as a fresh reading (0.7971ms)
+✖ the current panel does not present a last-known goal as a fresh reading (1.012ms)
+✖ the gate ladder names an unreadable goal route instead of claiming no attempt was recorded (0.9116ms)
+✖ the objective panel still shows an objective it did read from the goal route (0.7084ms)
+✖ the gate ladder names an unreadable plan route instead of claiming no step names each gate (16.9367ms)
+✖ the current panel names an unreadable goal route instead of claiming there is no run (15.4054ms)
+✖ the current panel names an unreadable selected-goal route (3.5042ms)
+✖ control: with every route answered no panel invents a failure (1.7789ms)
+✔ the arguments of a blocked action are never in the pending list (186.1484ms)
+✔ the projection still carries everything an approval panel reads (100.2069ms)
+✔ the ledger still holds the arguments the action runs with (9.6417ms)
+✔ approving runs the recorded arguments and neither response carries them (111.6691ms)
+✔ the ledger stores no credential in its text fields (9.3848ms)
+✔ a bare content digest in the ledger text survives (4.6347ms)
+✔ a result stored on the ledger is scrubbed and its bare digest survives (13.5308ms)
+✔ the approval-chain proof reads the arguments from the ledger, not from a response (1.8542ms)
+✔ the arguments withheld from a record are withheld from its stored result too (51.7956ms)
+✔ a question can be suspended and then found (16.7268ms)
+✔ an approval can be suspended and decided (12.0025ms)
+✔ a pending thing cannot be decided twice (10.7088ms)
+✔ an unknown pending id is refused by name (3.439ms)
+✔ an invalid decision is refused (4.8497ms)
+✔ the operator answering closes the open question (68.0263ms)
+✔ the ledger is append-only: the history of decisions is kept (27.7648ms)
+✔ a stale pending thing expires and says why (25.2621ms)
+✔ v1 personality projects the approved patient mentor contract without rewriting its source data (3.2712ms)
+✔ v2 security boundaries remain explicit (0.7706ms)
+✔ case 1 - the own-computer module exports the plan, the contract builder and the fetcher builder (14.6879ms)
+✔ case 2 - the source plan covers the six minimum source kinds exactly once (2.288ms)
+✔ case 3 - the terminal source is declared UNAVAILABLE with a reason and names no bus capability (1.2258ms)
+✔ case 4 - the contract builder declares all six sources with a scope and a grant (1.6557ms)
+✔ case 5 - every projected source names the bus capability, its arguments and the observation time (10.491ms)
+✔ case 6 - a targeted request reads ONE source and does not fetch the others (8.5413ms)
+✔ case 7 - the write-path module exports createScopedWritePath (3.8764ms)
+✔ case 8 - a scope with two target files is refused (10.6716ms)
+✔ case 9 - a scope without a named test is refused (3.0007ms)
+✔ case 10 - the scoped write writes one file, checkpoints the prior bytes and receipts the hashes (17.1358ms)
+✔ case 11 - a failing named test does NOT silently revert and the checkpoint is kept (39.5042ms)
+✔ case 12 - restore returns the file to its before hash (23.651ms)
+✔ case 13 - the egress guard records a blocked outbound attempt and restores fetch afterwards (166.4358ms)
+✔ case 14 - a mission that reaches nothing records zero egress attempts (3.6954ms)
+✔ case 15 - a gate refusal projects the gate verdict, not only the error code (6.244ms)
+✔ case 16 - a projection nothing refused carries no refusal anywhere (7.4993ms)
+✔ an unbound legacy goal remains readable but cannot run (14.0396ms)
+✔ goal creation cannot smuggle a plan binding or execution state (2.2894ms)
+✔ an approved binding passes and MODIFY invalidates the old approval (27.3054ms)
+✔ wrong goal, content hash, and rejected revision cannot pass the gate (20.1136ms)
+✔ an approved goal enters the governed engine wait instead of being plan-blocked (815.3653ms)
+✔ HTTP run refuses an unapproved goal before scheduling work (157.2631ms)
+✔ a valid JSON draft becomes an awaiting plan without executing tools (15.6436ms)
+✔ one fenced JSON object is accepted (3.1038ms)
+✔ prose around the draft and malformed JSON are rejected without creating a plan (6.6032ms)
+✔ an unavailable engine creates no draft and no fallback plan (1.6535ms)
+✔ transport failure is reported as unavailable, not invalid operator input (1.0489ms)
+✔ an excessive or cyclic draft is refused (2.3171ms)
+✔ unknown tools are rejected and claimed Authority classes are never trusted (3.4516ms)
+✔ a schema failure preserves bounded draft evidence for diagnosis (2.0428ms)
+✔ the drafting prompt includes the exact verification JSON grammar (3.042ms)
+✔ one malformed draft gets one bounded correction attempt (6.3883ms)
+✔ a second malformed response fails with both drafts preserved (1.3524ms)
+✔ duplicate closing braces between plan steps are normalized without accepting other malformed JSON (0.7927ms)
+✔ nested objects inside a valid plan are not collapsed by brace normalization (1.967ms)
+✔ the parser accepts only one bounded object (0.8487ms)
+✔ two approved steps execute in order with real files, traces, and receipts (608.045ms)
+✔ a failed step retries that step and never borrows later-step evidence (601.5113ms)
+✔ an out-of-plan tool is refused before invocation (153.7918ms)
+✔ delegated early success advances to the next step instead of finishing the goal (12381.9371ms)
+✔ a revision created mid-run stops the next step before dispatch (1250.028ms)
+✔ scratch isolation rejects production and unapproved locations (3.5372ms)
+✔ a lease must be explicitly granted for pc-manager MODEL and the expected id (0.8789ms)
+✔ the MODEL lease is retained when process cleanup is not proven (0.5337ms)
+✔ only transient transport failures qualify for an idempotent-read retry (0.8063ms)
+✔ the live plan must be two ordered local file-writing steps (1.2242ms)
+✔ plan mutations reject anonymous, guest, and missing-CSRF callers (248.0734ms)
+✔ operator draft, approve, modify, and reject form a fail-closed revision lifecycle (318.2668ms)
+✔ malformed revisions and executable arguments never reach the plan store (59.6617ms)
+✔ current-plan projection is honest for missing plans and unavailable goals (6.8816ms)
+✔ only local or existing DSH-configured implementation routes are permitted (2.7262ms)
+✔ an unpermitted external specialist is blocked before any child is created (1.0227ms)
+✔ a permitted local specialist can use the existing broker path (0.8153ms)
+✔ a valid plan is immutable, hashed, and derives Authority from the registry (15.0081ms)
+✔ content hashing is deterministic and independent plans have distinct identities (5.5399ms)
+✔ objective hashing is whitespace-normalized and acceptance remains exact (4.2267ms)
+✔ duplicate step ids and dependency cycles are invalid (2.1625ms)
+✔ unknown capabilities and smuggled executable arguments are refused (2.0913ms)
+✔ a delegated resident step must permit the required mission read (3.7582ms)
+✔ approval binds the exact goal, version, and content hash (43.5199ms)
+✔ unbound, stale, wrong-goal, and rejected plans fail closed (43.8287ms)
+✔ modify creates a new unapproved revision and supersedes the old approval (27.285ms)
+✔ the ledger retains the original revision and every decision (50.9151ms)
+✔ plan execution states allow recovery but never resurrect a terminal revision (65.1175ms)
+✔ a tool intent with raw Windows path backslashes is accepted and normalized (6.0485ms)
+✔ already escaped Windows paths and Unix paths retain their exact meaning (0.8808ms)
+✔ valid JSON escapes and malformed non-JSON remain strict (2.6193ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\desktop\plan-ui.mjs' imported from E:\pc-manager\tests\plan-work-contract.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+    at #resolve (node:internal/modules/esm/loader:686:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+    at node:internal/modules/esm/loader:635:32
+    at TracingChannel.tracePromise (node:diagnostics_channel:539:22) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///E:/pc-manager/src/ui/desktop/plan-ui.mjs'
+}
+
+Node.js v26.4.0
+✖ tests\plan-work-contract.test.mjs (272.3821ms)
+✔ the cross-build request contains only fields accepted by both engines (5.0348ms)
+✔ turn summary preserves actual usage and state, not an inferred hit rate (1.0982ms)
+✔ turn summary reads the engine.state envelope emitted by the live engines (0.7352ms)
+✔ missing cache state stays unknown instead of becoming a fabricated zero (1.677ms)
+✔ saved raw measurements can be rescored without another model run or mutating the original (1.1916ms)
+✔ analysis distinguishes whole-prompt identity from growing-prefix reuse and disabled caching (0.5383ms)
+✔ the live harness accepts only an active cache-specific MODEL lease (3.8365ms)
+✔ turn evidence retains the exact request and complete raw response (0.9615ms)
+✔ runBuild returns the actual shutdown result, not a pre-cleanup placeholder (6.3854ms)
+✔ runBuild cleans up an owned child when startup fails (2.3762ms)
+✔ small-artifact identity binds the report to the exact measured bytes (3.6417ms)
+✔ a silent environment is not production, keeps the full projection and owns nothing (2.5693ms)
+✔ the environment is read at call time, not captured at import (0.6667ms)
+✔ a declared development actor is used verbatim (0.5805ms)
+✔ production identity wins over a declared development actor (0.6062ms)
+✔ only the exact string 1 declares production or a lean projection (0.8791ms)
+✔ the config module no longer exports a captured default (0.3912ms)
+✔ an undeclared start owns nothing in the awareness view (0.7231ms)
+✔ projects a bounded, timestamped Git snapshot without paths, remotes, or file names (4.7684ms)
+✔ does not infer clean state when observation time or a committed HEAD is unavailable (0.735ms)
+✔ bounds rows and reports missing or malformed registry data as unavailable (0.6603ms)
+✔ vague development invitation asks for a project name or folder path (7.144ms)
+✔ offered location receives an accurate, bounded access explanation (1.5744ms)
+✔ ordinary discussion of web games is not routed as a work request (17.5449ms)
+✔ R1 WIRING: the prompt shows a task-scoped tool view, not the complete universe (141.6388ms)
+✔ R3c WIRING: a request that needs no capability is shown NO capability names (71.1822ms)
+✔ R3e WIRING: the prompt says WHICH root is the Cipher home (200.0353ms)
+✔ R1 WIRING: the prompt never claims that an unseen capability does not exist (262.0679ms)
+✔ R1 WIRING: the AUTHORITY set is not narrowed — no execution bypass, no new boundary (45.6445ms)
+✔ R1 WIRING: every capability in the universe is reachable from some task profile (2.0606ms)
+✔ R1 WIRING: PROJECT STATE is compact and keeps every project visible (52.5341ms)
+✔ R3g WIRING: a request that needs no capability is handed NO live-state surface (66.2201ms)
+✔ R3g WIRING: the UNKNOWN rule is scoped to CURRENT STATE when no capability is needed (104.1561ms)
+✔ R3g WIRING: a request that DOES need a capability keeps the full surface and the unscoped rule (126.3943ms)
+✔ R1 WIRING: the optional live-state sections are gated by the task profile (2.8241ms)
+✔ the character estimate is what it says it is (2.5306ms)
+✔ a measured pair calibrates the estimate and nothing else does (0.771ms)
+✔ the calibrated estimate says where its number came from (1.0939ms)
+✔ the same model is recognised whatever form the name takes (0.6233ms)
+✔ the measured pair survives a round trip through the store (7.04ms)
+✔ a cold conversation in the same model and home reuses the stored calibration (851.023ms)
+✔ a GPU resolution is reported, labelled claimed, and not refused (115.0582ms)
+✔ a CPU resolution while the GPU was requested is REFUSED (30.4165ms)
+✔ no device block is not a CPU resolution (31.0056ms)
+✔ the PRODUCTION resident route resolves on the COVERT provider with present, size-matched assets (3.1774ms)
+✔ the engine architecture gate is reported HONESTLY for the resident, not assumed away (0.6631ms)
+✔ the resident activation env, when present, names the COVERT engine - never a llama-server (1.0797ms)
+✖ the retained Qwen3.5 candidate route keeps its assets, its licence and its role (2.6618ms)
+✖ the engine architecture gate is reported HONESTLY for the retained candidate too (1.4752ms)
+✔ the candidate activation env, when present, names the COVERT engine - never a llama-server (0.6071ms)
+✔ AUTOMATIC MODEL FALLBACK IS DISABLED - a failure is reported, never substituted (2.0805ms)
+✔ RECOVERY ARTIFACTS: the certified LFM3 route stays present, hand-selectable and HONEST (1.2123ms)
+✔ the recommendation names the PRODUCTION resident and reports its blocker (0.6497ms)
+✔ the resident catalog row is projected from the canonical registry record, with an honest licence (0.9675ms)
+✔ the catalog pins the model hash that was measured on disk (0.4471ms)
+✔ the offline engine-family default is reconciled to the certified R7 set (0.7081ms)
+✔ NO SECOND TOKEN SOURCE: the llama-server provider is gone from the runtime path (2.5362ms)
+✔ BOOT: a selection is applied only for the authorized provider; an unknown one is refused (6.3045ms)
+✔ ESCALATION: the tiers are explicit, tier 0 names the resident, and the honest limit is stated (0.9205ms)
+✔ the catalog still carries the older candidates (nothing was deleted) (0.5027ms)
+warning: in the working copy of 'tracked.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tracked.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tracked.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'tracked.txt', LF will be replaced by CRLF the next time Git touches it
+✔ a preserve carries the history AND the untracked evidence (2824.5547ms)
+✔ a drill restores the history and every file (3069.8573ms)
+✔ a corrupted preserved file is detected (2930.4881ms)
+✔ a missing history bundle is detected (1987.2798ms)
+✔ an answered engine is answered (3.7008ms)
+✔ a probe that missed its deadline is NOT an answered engine (0.4471ms)
+✔ a refused engine is still not answered (3.8758ms)
+✔ CIPHER-01: route classification (2.7325ms)
+ℹ CIPHER-01 route classification — intent table: 40 intents
+EXPLICIT cases: 77   ORDINARY cases: 51
+FALSE NEGATIVES (explicit request not routed): 0
+FALSE POSITIVES (ordinary message hijacked):  0
+✔ CIPHER-01: every intent in the table has route coverage (1.7816ms)
+✔ CIPHER-01: fixture only references intents that exist (1.019ms)
+✔ CIPHER-01: intent names are unique (0.9208ms)
+✔ a ready engine still reads READY on the RUN surface (34.1658ms)
+✔ a probe that never answered is UNREACHABLE, not NOT READY (40.278ms)
+✔ a probe that aborted on a live turn is BUSY, not a verdict (15.7138ms)
+✔ a busy engine is never called a fault even when the turn route reads idle (27.5217ms)
+✔ a closed turn renders the measured tps published by the turn route (56.4994ms)
+✔ the RUN surface asks only for same-origin api routes (90.4041ms)
+✔ a run scope tracks a live server and reclaims all of it (3112.0435ms)
+✔ teardown refuses to kill a process whose identity no longer matches (2112.0051ms)
+✔ a scope whose owner died is reclaimed later (422.7443ms)
+✔ the engine build lineage is not reported as the loaded model family (3.1948ms)
+✔ model identity remains UNKNOWN when the engine reports only configuration or is not loaded (3.5483ms)
+✖ CIPHER-03: Cipher reports exactly what the live engine reports (4201.0865ms)
+✖ CIPHER-03: the live engine is the in-process Covert Engine, not a retired server (4121.0191ms)
+✔ CIPHER-03: the retired llama-server provider is not selectable in the canonical path (9.6237ms)
+✔ a named seat reaches the model call, and the record says a separate model answered (134.4352ms)
+✔ a seat may only be named on a local helper, and seat and job must be text (193.0204ms)
+✔ a named job reaches the model call and the record names the job (63.7821ms)
+✔ with no seat named the resident path and its attribution are unchanged (77.4735ms)
+✔ cancelling a running seat turn stops the inference, not just the record (94.8704ms)
+✔ a shutdown cancel stops a running seat turn too (70.3278ms)
+✔ the continuity snapshot sees a live seat owner as a local in-process operation (14.542ms)
+✔ with no seat named the resident path is unchanged (9.6171ms)
+✔ an unknown seat is refused and the resident is never asked (1.1052ms)
+✔ an unconfigured seat is refused, with no fallback to the resident (1.42ms)
+✔ naming the resident as a seat is refused (1.0869ms)
+✔ naming both a seat and a job is refused (1.1147ms)
+✔ a configured seat serves the turn and nothing is sent to production (78.9165ms)
+✔ a seat whose engine reports different bytes is refused before any chat request (4.5284ms)
+✔ a seat that cannot be reached is refused, not replaced by the resident (8.755ms)
+✔ a job picks the measured preference, and refuses when nothing is configured (12.6709ms)
+✔ a tool boundary violation still fails a seat turn (7.3899ms)
+✔ the seat projection carries no digest and no token path (16.515ms)
+✔ a sidecar seat whose engine reports no digest is refused, and no chat request is made (8.0599ms)
+✔ a sidecar seat whose bytes are the wrong model is still refused as a mismatch (1.6179ms)
+✔ a sidecar seat that proves the pinned digest passes the gate (19.9282ms)
+✔ the production seat is NOT refused by this gate: it keeps its own path (4.809ms)
+✔ the delegation lane refuses an unproven sidecar seat before any model call (8.8908ms)
+✔ no request in this fixture ever names a production port (2.1555ms)
+✔ the resident is never started and never stopped: production is not a seat this launcher may touch (10.175ms)
+✔ a seat that is not in the table is refused (1.5694ms)
+✔ a seat port may never be the production engine port or the Cipher daemon port (1.6274ms)
+✔ a seat needs a port, and never invents one (1.4029ms)
+✔ a seat whose pinned model file is missing is refused before anything spawns (1.6197ms)
+✔ a seat with no registry pin is refused: bytes that cannot be named cannot be served (1.502ms)
+✔ a port that is already listening is a refusal, never a kill (2.3329ms)
+✔ a live, verified owner record blocks a second start and is not silently killed (9.4257ms)
+✔ a stale record for a process that is gone is cleared, and the start proceeds (159.7317ms)
+✔ a record that cannot be verified is a refusal: no start, no kill, record kept (9.1672ms)
+✔ a seat whose token cannot be provisioned is refused before anything spawns (6.6257ms)
+✔ the argv reproduces the measured placement, and never writes the certified artifact directory (1.9397ms)
+✔ a successful start records ownership, addresses the seat, and carries no credential (18.3359ms)
+✔ a seat whose model digest cannot be proven is refused and cleaned up (9.9366ms)
+✔ a seat whose bytes are the wrong model is refused (5.1395ms)
+✔ an engine that exits during the wait is refused, and is not killed twice (7.0767ms)
+✔ a port held by another process while we wait is a refusal and a cleanup (11.6206ms)
+✔ an engine that never binds the port is refused inside the window and cleaned up (3.3433ms)
+✔ an engine that binds but never becomes READY is refused and cleaned up (5.1067ms)
+✔ stop refuses without an owner record (3.0593ms)
+✔ stop refuses when ownership cannot be proven, and never kills (6.8367ms)
+✔ stop terminates only the verified record pid, then clears the seat (12.7273ms)
+✔ seatStatus reports an unstarted seat and a serving seat honestly (9.2573ms)
+✔ every seat takes its identity from the canonical registry (3.277ms)
+✔ the resident seat does not restate the resident placement (0.5925ms)
+✔ every sidecar seat carries a placement that was measured (0.5574ms)
+✔ no sidecar seat claims to be an autonomous agent brain (0.7538ms)
+✔ an unconfigured sidecar seat is NOT_CONFIGURED and the production seat comes from config (1.9178ms)
+✔ a sidecar seat may not address the production engine port (1.1449ms)
+✔ a sidecar seat may not present the production engine token (1.1947ms)
+✔ a sidecar seat may not address the Cipher daemon (1.0076ms)
+✔ a seat port must be a port number (1.093ms)
+✔ a configured seat reports its own endpoint and nothing else (1.2086ms)
+✔ the router refuses an unknown job and an unknown lane (1.3046ms)
+✔ with nothing configured the router refuses a sidecar job and names every seat it considered (1.0734ms)
+✔ the router picks the measured preference for a job (1.9284ms)
+✔ the router refuses an autonomous request to any sidecar seat (1.669ms)
+✔ the production lane names the resident seat and the configured engine (0.9311ms)
+✔ seatsForJob is an ordered projection, not a decision (3.0264ms)
+✔ a seat client refuses an unconfigured seat without making any request (1.2751ms)
+✔ a seat whose engine reports different bytes is refused before any chat request (82.7591ms)
+✔ a seat turn goes to the seat port, never to production, and carries the seat name (15.7482ms)
+✔ a seat turn that asks for thinking probes the SEAT, not production (10.0618ms)
+✔ an engine that reports no digest is UNKNOWN, never a match (3.7309ms)
+✔ the trace module exports a secret scrubber (19.2222ms)
+✔ the scrubber removes every credential shape it meets (6.1046ms)
+✔ the scrubber leaves ordinary text and bare content digests alone (1.1032ms)
+✔ the scrubber does not truncate a long clean string (1.4796ms)
+✔ a receipt summary drops every credential-named argument and scrubs values (485.7855ms)
+✔ a chat turn is persisted with its credentials scrubbed (8.2536ms)
+✔ a memory record is persisted with its credentials scrubbed (12.27ms)
+✔ the engine client never puts its bearer in a URL (1.435ms)
+✔ the engine client never reports an unscrubbed transport failure (3.7856ms)
+✖ the circuit operator token input masks what is typed (1.3629ms)
+✔ an approval summary never renders a credential (6.2737ms)
+✔ no log line prints an error, a reason or a stack unscrubbed (2.3883ms)
+✔ no route echoes a raw downstream error into a response body (2.4158ms)
+✔ the engine token directory is hardened like the operator token directory (897.0496ms)
+✔ the engine supervisor hardens the directory it provisions its token in (1121.6045ms)
+✔ with no dossier configured the serving model is unmeasured, and says so (3.7097ms)
+✔ the serving model IS the one the dossier describes (1967.8413ms)
+✔ a dossier describing a DIFFERENT artifact does not vouch for the serving model (1965.3209ms)
+✔ an unobserved serving digest is never read as a match (1805.9069ms)
+✔ a tampered dossier refuses to vouch for anything (1816.059ms)
+✔ a chat turn states whether the model that answered has evidence (1140.216ms)
+✔ /api/engine carries the dossier verdict for the model that is serving (71.9652ms)
+✔ a message while idle is delivered immediately (3.0543ms)
+✔ while a turn is live the delivery mode must be chosen, not defaulted (2.2458ms)
+✔ a steer reaches the running turn and is never dropped (0.6589ms)
+✔ a queued message waits, and is delivered only after the turn closes (1.16ms)
+✔ queued messages keep their order (2.301ms)
+✔ a side chat does not move the main transcript (1.7507ms)
+✔ manual compact is refused while a turn is live (1.9304ms)
+✔ manual compact records a checkpoint and a receipt (9.6898ms)
+✔ a fork starts from the parent and leaves the parent byte-identical (1.7525ms)
+✔ a session refuses to exist without an identity (1.8355ms)
+✔ the forced daemon exit cannot cut off a bounded engine stop (8.3869ms)
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\app.js'
+    at Object.readFileSync (node:fs:539:20)
+    at read (file:///E:/pc-manager/tests/silent-failure-honesty-contract.test.mjs:37:24)
+    at file:///E:/pc-manager/tests/silent-failure-honesty-contract.test.mjs:39:13
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\app.js'
+}
+
+Node.js v26.4.0
+✖ tests\silent-failure-honesty-contract.test.mjs (177.8543ms)
+✔ a skill is a directory with SKILL.md carrying name and description (8.6781ms)
+✔ a directory without SKILL.md, or without the required frontmatter, is not a skill (11.204ms)
+✔ an unreviewed skill is listed and never usable (4.0608ms)
+✔ a review makes it usable, and an anonymous review is refused (6.7641ms)
+✔ changing the bytes after a review voids it (9.8559ms)
+✔ the body is data: nothing in a skill is executed by reading it (5.1151ms)
+✔ listing a root returns only directories that are real skills (10.1418ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\slash-commands.js' imported from E:\pc-manager\tests\slash-commands.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+    at #resolve (node:internal/modules/esm/loader:686:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:164:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:261:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///E:/pc-manager/src/ui/slash-commands.js'
+}
+
+Node.js v26.4.0
+✖ tests\slash-commands.test.mjs (183.8225ms)
+✔ the request the model receives CARRIES the operator steer (89.4646ms)
+✔ a turn that does not own the session cannot take the steer (48.1824ms)
+✔ a stale turn cannot close the session that came after it (29.9885ms)
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\circuit\app.js'
+    at Object.readFileSync (node:fs:539:20)
+    at file:///E:/pc-manager/tests/stream-loss-honesty-contract.test.mjs:31:20
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\circuit\\app.js'
+}
+
+Node.js v26.4.0
+✖ tests\stream-loss-honesty-contract.test.mjs (201.1433ms)
+✔ ownership resolution retries a transient tasklist miss and then verifies identity (2.4669ms)
+✔ an unresolved process is still refused after the bounded attempt budget (0.5687ms)
+✔ SUPERVISOR OWNERSHIP: the fake engine is a HARD LINK, never a copy (4.2868ms)
+✔ SUPERVISOR OWNERSHIP: repeated fixture lifecycles do not accumulate (53.1545ms)
+✔ SUPERVISOR OWNERSHIP: the fixture remover refuses paths it does not own (0.6492ms)
+﹣ SUPERVISOR SAFETY: the certified engine and live Cipher are alive before the suite (267.7594ms) # the live stack is not running (Cipher 8741: down, certified engine 8788: down); this safety net protects the live owners and is NOT_TESTED without them
+✔ SUPERVISOR OWNERSHIP: the decision rule refuses every engine we did not start (531.0037ms)
+✔ SUPERVISOR OWNERSHIP: there is exactly one kill path and it targets the owned child (1.9404ms)
+✔ SUPERVISOR OWNERSHIP: a busy engine is never recycled on a wall clock (2.3261ms)
+﹣ SUPERVISOR OWNERSHIP: graceful shutdown does not terminate an adopted engine (1118.7241ms) # the isolated fixture engine could not be started on this machine: Error: spawn UNKNOWN
+﹣ SUPERVISOR OWNERSHIP: recycling does not terminate an engine we did not start (1473.5207ms) # the isolated fixture engine could not be started on this machine: Error: spawn UNKNOWN
+﹣ SUPERVISOR OWNERSHIP: a port conflict does not terminate the holder or spawn a second engine (1214.9319ms) # the isolated fixture engine could not be started on this machine: Error: spawn UNKNOWN
+✔ SUPERVISOR OWNERSHIP: a failed startup terminates nothing (1898.7718ms)
+﹣ SUPERVISOR OWNERSHIP: an engine this supervisor started IS cleaned up (22985.3561ms) # the supervisor could not start the fixture engine on this machine: spawn UNKNOWN
+﹣ SUPERVISOR OWNERSHIP (BASELINE): the pre-fix supervisor DID kill an adopted engine (684.2733ms) # the isolated fixture engine could not be started on this machine: Error: spawn UNKNOWN
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\desktop\work.html'
+    at readFileSync (node:fs:539:20)
+    at read (file:///E:/pc-manager/tests/surface-b-composition-contract.test.mjs:5:23)
+    at file:///E:/pc-manager/tests/surface-b-composition-contract.test.mjs:11:14
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\desktop\\work.html'
+}
+
+Node.js v26.4.0
+✖ tests\surface-b-composition-contract.test.mjs (239.381ms)
+✔ the live verifier reads its honesty fields from one DOM snapshot (5.3811ms)
+✔ the live verifier captures the routes its honesty diagnostics read (3.4821ms)
+✔ the live verifier derives traceability from the bound sample (1.1656ms)
+✔ the live verifier reports an unbound reading as unbound (1.0483ms)
+✔ the live verifier gates the bound honesty diagnostics (0.6801ms)
+✔ the live verifier measures the rendered text, not only the DOM string (0.7789ms)
+✔ the live verifier measures the plan-of-record note as rendered (0.7417ms)
+✔ the session capture measures the plan-of-record note and refuses a contradictory one (0.488ms)
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\app.js'
+    at Object.readFileSync (node:fs:539:20)
+    at read (file:///E:/pc-manager/tests/surface-route-honesty-contract.test.mjs:28:24)
+    at file:///E:/pc-manager/tests/surface-route-honesty-contract.test.mjs:30:14
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\app.js'
+}
+
+Node.js v26.4.0
+✖ tests\surface-route-honesty-contract.test.mjs (213.6303ms)
+✔ R1 CONTRACT: every labelled task classifies to its expected class (8.3005ms)
+✔ R1 CONTRACT: the selection set is always a strict subset of the authority set (4.2734ms)
+✔ R1 CONTRACT: the task-relevant capabilities are shown and the rest are not (2.6803ms)
+✔ R1 CONTRACT: the core capabilities are always surfaced (3.6829ms)
+✔ R1 CONTRACT: a capability the operator names explicitly is always surfaced (0.8621ms)
+✔ R1 CONTRACT: the selection set NEVER narrows Authority — no execution bypass, no new boundary (1.525ms)
+✔ R1 CONTRACT: an unknown task class falls back to general without widening anything (0.7349ms)
+✔ R1 CONTRACT: the task-scoped tool block is materially smaller than the complete universe (7.0608ms)
+✔ R1 CONTRACT: the tool block tells the truth about the boundary (1.5257ms)
+✔ R1 CONTRACT: every profile references only real capabilities (1.1393ms)
+✔ R1 CONTRACT: the plan is pure and side-effect free (1.4157ms)
+✔ R1 CONTRACT: the selection exposes the profile projection list (2.5ms)
+✔ R1 CONTRACT: the project-mention safety net is narrow and deterministic (0.5168ms)
+✔ R5 CONTRACT: a request that points at nothing live needs no tool (0.375ms)
+✔ R5 CONTRACT: a request that points at live state, a source or a named capability needs a tool (0.7126ms)
+✔ R3m CONTRACT: a live-target word inside an ERROR MESSAGE is not a live-target request (0.5697ms)
+✔ R5 CONTRACT: the tool block states whether a tool is needed, and never narrows the boundary (0.8431ms)
+✔ R3c CONTRACT: a request that needs no capability is not SHOWN a list of capabilities (6.6452ms)
+✔ R3c CONTRACT: a request that DOES need a capability keeps the full list (0.9843ms)
+✔ R5 CONTRACT: the tool-need classifier is pure and never throws (0.9332ms)
+✔ the host path is unchanged, and the result says which layer ran (8931.9727ms)
+✔ a sandboxed command runs inside the container, reads its working directory, and reports the layer (1946.6873ms)
+✔ a sandboxed command cannot write where it was not granted (2381.0311ms)
+✔ a sandboxed command has no network, and the host path proves the listener is reachable (6576.497ms)
+✔ the WSL environment is refused by name inside the sandbox, never silently run on the host (0.4156ms)
+✔ a thinking-incomplete response becomes a refusal with a ceiling receipt, never a 500 (122.7728ms)
+✔ a default equal to the maximum is refused - that is not a default (2.6142ms)
+✔ the policy states the rot threshold in tokens, not just as a fraction (2.5236ms)
+✔ compaction is due at the rot threshold and not before (0.4229ms)
+✔ thinking is charged against the output ceiling (0.5726ms)
+✔ the receipt shows reasoning volume rather than hiding it (0.564ms)
+✔ a turn that reasons its whole allowance has nothing left to say (0.4924ms)
+✔ garbage is refused rather than guessed (0.6694ms)
+✔ a turn carries the reasoning volume instead of hiding it (13.1499ms)
+✔ a receipt is refused for a turn that does not exist, or that is not a receipt (0.7702ms)
+✔ the default window is BELOW the maximum, and the rot threshold is stated (5.0041ms)
+✔ the rejected 4,096 proposal is measured too tight for the live depth (0.63ms)
+✔ a quarter of the window is reserved for output and the checkpoint sits at 95% of the rest (0.5297ms)
+✔ the platform compacts BEFORE the context rots (0.8653ms)
+✔ a requested default at or above the maximum is clamped, never honoured (0.7383ms)
+✔ an engine window that is too small for the default still yields a usable policy (0.5148ms)
+✔ a missing maximum is refused rather than invented (1.2688ms)
+✔ an ordinary measured live turn is neither trimmed nor compacted (0.5231ms)
+✔ the resident turn path CALLS the policy units - they are not dead code (4.9097ms)
+✔ the tool surface is never dropped by the fit path (3.8238ms)
+✔ the automatic trigger fires when the prompt crosses the checkpoint (1.7608ms)
+✔ the platform estimate is CONSERVATIVE, and the receipt says the estimate is an estimate (0.5589ms)
+✔ the resident module loads with the policy wired (887.2575ms)
+✔ an open turn publishes the contract shape and nothing else (6.2189ms)
+✔ a live turn reads live, and a closed turn never reads live again (1.4469ms)
+✔ the phase vocabulary is exactly prefill, decode and null (2.606ms)
+✔ a phase for a turn that is not open changes nothing (0.5844ms)
+✔ tokens and tps are null until the engine reports them (0.7824ms)
+✔ a closed turn carries the engine-reported tokens and a derived rate (1.1904ms)
+✔ tokens accumulate across the model calls of one turn (1.144ms)
+✔ a turn that fails closes as a fault and keeps its reason (2.8109ms)
+✔ closing twice cannot invent a second receipt (0.8961ms)
+✔ two live turns are two real turns - closing one does not close the other (1.056ms)
+✔ a decode in any live turn outranks a prefill in another (4.6454ms)
+✔ the platform TTFT sits beside the engine number and is set once (0.9508ms)
+✔ a turn that never streamed keeps a null platform TTFT (1.0489ms)
+✔ the exit code follows the outcome and receipts ride on the closed record (0.8199ms)
+✔ receipt ids are cleaned, not trusted (1.7384ms)
+✔ the wire event shape is unchanged by the new record fields (1.2034ms)
+✔ the router opens a turn and ALWAYS closes it (117.3341ms)
+✔ /api/turn reports the truth layer and nothing is live between turns (116.6533ms)
+✔ /api/engine advertises turns as live + phase only (50.5532ms)
+✔ /api/turn is behind the operator gate (38.1055ms)
+✖ every shipped UI page declares an icon that exists on disk (8.1739ms)
+✔ the served script policy forbids inline script, so this test is not vacuous (5.1374ms)
+✖ no shipped UI page relies on inline script that the served policy blocks (5.3634ms)
+node:fs:539
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\nextgen\pair.html'
+    at Object.readFileSync (node:fs:539:20)
+    at file:///E:/pc-manager/tests/ui-pairing-state-visible.test.mjs:13:17
+    at ModuleJob.run (node:internal/modules/esm/module_job:447:25)
+    at async node:internal/modules/esm/loader:646:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\pc-manager\\src\\ui\\nextgen\\pair.html'
+}
+
+Node.js v26.4.0
+✖ tests\ui-pairing-state-visible.test.mjs (220.8697ms)
+✔ the shipped binding names a model the roster knows (4.2946ms)
+✔ a model the roster does not name is refused (0.7293ms)
+✔ a roster entry is known only when its file is actually on disk (17.2013ms)
+✔ a different file in a known directory is NOT known (0.8788ms)
+✔ the probe reports the runtime honestly, and names what is missing (3782.3359ms)
+✔ a missing keyword list is named, not guessed (4.8184ms)
+✔ the health view opens no microphone and is local only (2.5448ms)
+✔ the engine does NOT fire on silence (2276.8723ms)
+✔ the engine DETECTS the wake word in real audio, when the runtime is present (3702.3919ms)
+✔ a missing audio file is refused by name (4.1121ms)
+✔ the voice loop reports the wake-word runtime it MEASURED (269.0089ms)
+✔ capture reality reports an actual one-shot recording without implying a continuous loop (3.9881ms)
+✔ capture reality reports measured inactive recording separately from the absent loop (0.5475ms)
+✔ capture reality does not turn an unreported recording state into a measured false (0.6149ms)
+✔ a text turn enters the session, answers through the pipeline and sleeps again (11.3694ms)
+✔ a turn with no text and no audio file records four stages that did not run (0.6803ms)
+✔ an audio file that does not exist runs the STT stage and records its failure (1.5327ms)
+✔ a muted session refuses the turn and the receipt names the refusal (0.8183ms)
+✔ no stage that did not run was given a timing, in any receipt (0.5381ms)
+✔ the listener keeps listening until the operator turns LIVE off (102.3916ms)
+✔ one detection runs exactly one turn, and the captured window is deleted (100.8052ms)
+✔ the listener does not capture while Cipher is speaking (145.5505ms)
+✔ a capture failure is recorded and never counted as a detection (73.2757ms)
+✔ a named wake source file is copied, never handed over and never deleted (90.9042ms)
+✔ the capture reality reports the wake detector listening, and stops claiming it is unimplemented (59.6139ms)
+✔ a detection hands the adaptive utterance, not the short wake window, to the turn (425.4977ms)
+✔ a failed adaptive capture falls back to the detected window and says why (3.523ms)
+✔ a production-shaped context injects the governed router handler (1.7771ms)
+✔ the repo manual listing is disk truth, not an empty list (12.2252ms)
+✔ a directory without a SKILL.md is not listed (10.0539ms)
+✔ a missing manuals root fails closed with an empty list (1.7349ms)
+✔ a declared manual stays declared while only the available list is disk truth (45.8662ms)
+✔ the registry source declares no manual that has no file (5.0963ms)
+✔ stopTelemetry leaves no child process, so a host that used the probe exits on its own (6337.9058ms)
+✔ an embedded server stops the probe when it closes, so its host exits with no caller help (6405.6013ms)
+✔ the Phase-1 runner verifies the probe stop instead of performing it (0.8673ms)
+✔ model-supplied approval cannot authorize a class-1 action; trusted operator entry can (26.9155ms)
+✔ an unauthorised project is a typed refusal, never a preset list (18.2211ms)
+✔ an authorised project still answers its declared presets (7.783ms)
+✔ a missing project argument is refused, never answered as a project with no presets (3.4764ms)
+✔ the refusal is answered, not thrown out of invoke (4.2399ms)
+✔ an exact-context patch changes only what it names (19.6948ms)
+✔ a patch whose search text is absent changes nothing (9.1528ms)
+✔ an ambiguous search text is refused, not guessed (8.4887ms)
+✔ all-or-nothing: one bad hunk means no write at all (6.4646ms)
+✔ a stale plan cannot overwrite newer work (9.2902ms)
+✔ the expected hash that DOES match is accepted (12.3483ms)
+✔ a dry run returns the diff and writes nothing (8.9956ms)
+✔ create refuses to overwrite an existing file (16.3057ms)
+✔ containment: nothing outside the allowed roots is reachable (3.6433ms)
+✔ content search finds real matches and reports where (17.0132ms)
+✔ search is case-insensitive by default and case-sensitive on request (11.2826ms)
+✔ regex search works and a broken regex is refused (13.0865ms)
+✔ generated trees are skipped unless asked for (15.2855ms)
+✔ files can be found by name (7.3818ms)
+✔ fs_read bounds bytes read and labels prefix hashes honestly (22.1468ms)
+✔ fs_read refuses a symlinked file path that escapes its allowed root (17.1083ms)
+ℹ tests 1563
+ℹ suites 0
+ℹ pass 1489
+ℹ fail 68
+ℹ cancelled 0
+ℹ skipped 6
+ℹ todo 0
+ℹ duration_ms 363361.6437
+
+✖ failing tests:
+
+test at tests\app-pane-honesty-contract.test.mjs:1:1
+✖ tests\app-pane-honesty-contract.test.mjs (303.2872ms)
+  'test failed'
+
+test at tests\browser-egress-contract.test.mjs:1:1
+✖ tests\browser-egress-contract.test.mjs (2003.1896ms)
+  'test failed'
+
+test at tests\circuit-route-honesty-contract.test.mjs:1:1
+✖ tests\circuit-route-honesty-contract.test.mjs (288.9357ms)
+  'test failed'
+
+test at tests\cloud-surface-contract.test.mjs:39:1
+✖ the top navigation points at the cloud surface (3.7218ms)
+  AssertionError [ERR_ASSERTION]: the third tab must be labelled CLOUD
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/cloud-surface-contract.test.mjs:43:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\constellation-pending-approval-contract.test.mjs:1:1
+✖ tests\constellation-pending-approval-contract.test.mjs (266.0388ms)
+  'test failed'
+
+test at tests\constellation-shell-api.test.mjs:51:1
+✖ every shorthand property of window.__cipherShell is declared in the module (2.4677ms)
+  Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\constellation\cipher-shell.js'
+      at Object.readFileSync (node:fs:539:20)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/constellation-shell-api.test.mjs:52:21)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'E:\\pc-manager\\src\\ui\\constellation\\cipher-shell.js'
+  }
+
+test at tests\covert-work-ui.test.mjs:1:1
+✖ tests\covert-work-ui.test.mjs (757.3491ms)
+  'test failed'
+
+test at tests\daily-operations.test.mjs:1:1
+✖ tests\daily-operations.test.mjs (389.7198ms)
+  'test failed'
+
+test at tests\deck-boot-session-honesty-contract.test.mjs:1:1
+✖ tests\deck-boot-session-honesty-contract.test.mjs (262.9134ms)
+  'test failed'
+
+test at tests\deck-home-honesty-contract.test.mjs:1:1
+✖ tests\deck-home-honesty-contract.test.mjs (335.1976ms)
+  'test failed'
+
+test at tests\deck-pane-honesty-contract.test.mjs:1:1
+✖ tests\deck-pane-honesty-contract.test.mjs (285.3431ms)
+  'test failed'
+
+test at tests\deck-section-honesty-contract.test.mjs:1:1
+✖ tests\deck-section-honesty-contract.test.mjs (355.5848ms)
+  'test failed'
+
+test at tests\desktop-offline-honesty-contract.test.mjs:217:1
+✖ the shipped pieces were found (23.5274ms)
+  AssertionError [ERR_ASSERTION]: the contract must run the real MAP
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:219:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\desktop-offline-honesty-contract.test.mjs:223:1
+✖ the shipped markup really does ship the placeholders (1.9358ms)
+  AssertionError [ERR_ASSERTION]: the rail placeholder is the one the operator sees
+  
+  '' !== 'CONNECTING'
+  
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:224:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'CONNECTING',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\desktop-offline-honesty-contract.test.mjs:229:1
+✖ a dead daemon names the route that proved it (2.9035ms)
+  ReferenceError: S is not defined
+      at eval (eval at makeRunner (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:199:19), <anonymous>:30:13)
+      at Object.build (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:207:20)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:231:21)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\desktop-offline-honesty-contract.test.mjs:239:1
+✖ a dead daemon never claims a turn closed (1.0001ms)
+  ReferenceError: S is not defined
+      at eval (eval at makeRunner (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:199:19), <anonymous>:30:13)
+      at Object.build (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:207:20)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:241:21)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\desktop-offline-honesty-contract.test.mjs:248:1
+✖ a dead daemon names the origin it asked, never a hardcoded port (0.9668ms)
+  ReferenceError: S is not defined
+      at eval (eval at makeRunner (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:199:19), <anonymous>:30:13)
+      at Object.build (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:207:20)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:250:21)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\desktop-offline-honesty-contract.test.mjs:257:1
+✖ a dead daemon leaves no CONNECTING placeholder on the rail (0.8899ms)
+  ReferenceError: S is not defined
+      at eval (eval at makeRunner (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:199:19), <anonymous>:30:13)
+      at Object.build (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:207:20)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:259:21)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\desktop-offline-honesty-contract.test.mjs:265:1
+✖ a dead daemon leaves no checking placeholder on the engine card (1.1092ms)
+  ReferenceError: S is not defined
+      at eval (eval at makeRunner (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:199:19), <anonymous>:30:13)
+      at Object.build (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:207:20)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:267:21)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\desktop-offline-honesty-contract.test.mjs:273:1
+✖ a dead daemon does not leave the thread empty (1.3471ms)
+  ReferenceError: S is not defined
+      at eval (eval at makeRunner (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:199:19), <anonymous>:30:13)
+      at Object.build (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:207:20)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:275:21)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\desktop-offline-honesty-contract.test.mjs:282:1
+✖ CONTROL a daemon that answers does not cry fault (1.1669ms)
+  ReferenceError: S is not defined
+      at eval (eval at makeRunner (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:199:19), <anonymous>:30:13)
+      at Object.build (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:207:20)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:284:21)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\desktop-offline-honesty-contract.test.mjs:295:1
+✖ CONTROL a turn that really failed keeps its own copy (1.4205ms)
+  ReferenceError: S is not defined
+      at eval (eval at makeRunner (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:199:19), <anonymous>:30:13)
+      at Object.build (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:207:20)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:297:21)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\desktop-offline-honesty-contract.test.mjs:302:1
+✖ a recovered daemon stops polling and renders the thread once (1.0579ms)
+  ReferenceError: S is not defined
+      at eval (eval at makeRunner (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:199:19), <anonymous>:30:13)
+      at Object.build (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:207:20)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:304:21)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\desktop-offline-honesty-contract.test.mjs:318:1
+✖ the pair panel names the origin it asked, never a hardcoded port (0.885ms)
+  ReferenceError: S is not defined
+      at eval (eval at makeRunner (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:199:19), <anonymous>:30:13)
+      at Object.build (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:207:20)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/desktop-offline-honesty-contract.test.mjs:320:21)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\desktop-work-honesty-contract.test.mjs:1:1
+✖ tests\desktop-work-honesty-contract.test.mjs (303.1648ms)
+  'test failed'
+
+test at tests\l3-goal-recovery.test.mjs:143:1
+✖ L3 S8: under the live resident a deterministically failing goal exhausts at the step budget, hook fired at every boundary (307315.9536ms)
+  AssertionError [ERR_ASSERTION]: honest reason, got: the engine stayed unavailable after 13 waits
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/l3-goal-recovery.test.mjs:214:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'the engine stayed unavailable after 13 waits',
+    expected: /step budget reached \(2\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\local-helper-seat-control.test.mjs:43:1
+✖ the default choice sends neither a seat nor a job (5.748ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\local-helper-routing.js' imported from E:\pc-manager\tests\local-helper-seat-control.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+      at moduleResolve (node:internal/modules/esm/resolve:879:10)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+      at #resolve (node:internal/modules/esm/loader:686:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+      at node:internal/modules/esm/loader:635:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:539:22) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///E:/pc-manager/src/ui/local-helper-routing.js'
+  }
+
+test at tests\local-helper-seat-control.test.mjs:52:1
+✖ naming a seat sends only the seat (1.4952ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\local-helper-routing.js' imported from E:\pc-manager\tests\local-helper-seat-control.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+      at moduleResolve (node:internal/modules/esm/resolve:879:10)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+      at #resolve (node:internal/modules/esm/loader:686:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+      at node:internal/modules/esm/loader:635:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:539:22) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///E:/pc-manager/src/ui/local-helper-routing.js'
+  }
+
+test at tests\local-helper-seat-control.test.mjs:60:1
+✖ naming a job sends only the job (1.5043ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\local-helper-routing.js' imported from E:\pc-manager\tests\local-helper-seat-control.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+      at moduleResolve (node:internal/modules/esm/resolve:879:10)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+      at #resolve (node:internal/modules/esm/loader:686:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+      at node:internal/modules/esm/loader:635:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:539:22) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///E:/pc-manager/src/ui/local-helper-routing.js'
+  }
+
+test at tests\local-helper-seat-control.test.mjs:68:1
+✖ a choice that is not a well-formed seat or job is refused instead of posted (1.4339ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\local-helper-routing.js' imported from E:\pc-manager\tests\local-helper-seat-control.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+      at moduleResolve (node:internal/modules/esm/resolve:879:10)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+      at #resolve (node:internal/modules/esm/loader:686:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+      at node:internal/modules/esm/loader:635:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:539:22) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///E:/pc-manager/src/ui/local-helper-routing.js'
+  }
+
+test at tests\local-helper-seat-control.test.mjs:78:1
+✖ the choices are built from the seat table and never offer the production seat as a seat (1.7085ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\local-helper-routing.js' imported from E:\pc-manager\tests\local-helper-seat-control.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+      at moduleResolve (node:internal/modules/esm/resolve:879:10)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+      at #resolve (node:internal/modules/esm/loader:686:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+      at node:internal/modules/esm/loader:635:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:539:22) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///E:/pc-manager/src/ui/local-helper-routing.js'
+  }
+
+test at tests\local-helper-seat-control.test.mjs:88:1
+✖ an unconfigured seat is offered disabled, with the reason it cannot serve (1.5615ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\local-helper-routing.js' imported from E:\pc-manager\tests\local-helper-seat-control.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+      at moduleResolve (node:internal/modules/esm/resolve:879:10)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+      at #resolve (node:internal/modules/esm/loader:686:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+      at node:internal/modules/esm/loader:635:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:539:22) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///E:/pc-manager/src/ui/local-helper-routing.js'
+  }
+
+test at tests\local-helper-seat-control.test.mjs:100:1
+✖ a job that no configured sidecar seat offers is disabled and says why (2.2643ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\local-helper-routing.js' imported from E:\pc-manager\tests\local-helper-seat-control.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+      at moduleResolve (node:internal/modules/esm/resolve:879:10)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+      at #resolve (node:internal/modules/esm/loader:686:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+      at node:internal/modules/esm/loader:635:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:539:22) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///E:/pc-manager/src/ui/local-helper-routing.js'
+  }
+
+test at tests\local-helper-seat-control.test.mjs:111:1
+✖ a seat table that did not load offers only the resident model (1.7974ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\local-helper-routing.js' imported from E:\pc-manager\tests\local-helper-seat-control.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+      at moduleResolve (node:internal/modules/esm/resolve:879:10)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+      at #resolve (node:internal/modules/esm/loader:686:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+      at node:internal/modules/esm/loader:635:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:539:22) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///E:/pc-manager/src/ui/local-helper-routing.js'
+  }
+
+test at tests\local-helper-seat-control.test.mjs:124:1
+✖ the rendered control escapes seat data and carries the honest note (2.2683ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\local-helper-routing.js' imported from E:\pc-manager\tests\local-helper-seat-control.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+      at moduleResolve (node:internal/modules/esm/resolve:879:10)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+      at #resolve (node:internal/modules/esm/loader:686:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+      at node:internal/modules/esm/loader:635:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:539:22) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///E:/pc-manager/src/ui/local-helper-routing.js'
+  }
+
+test at tests\local-helper-seat-control.test.mjs:147:1
+✖ the real seat projection produces one option per sidecar seat and per offered job (2.1768ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'E:\pc-manager\src\ui\local-helper-routing.js' imported from E:\pc-manager\tests\local-helper-seat-control.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+      at moduleResolve (node:internal/modules/esm/resolve:879:10)
+      at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:704:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:724:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:762:56)
+      at #resolve (node:internal/modules/esm/loader:686:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:606:35)
+      at node:internal/modules/esm/loader:635:32
+      at TracingChannel.tracePromise (node:diagnostics_channel:539:22) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///E:/pc-manager/src/ui/local-helper-routing.js'
+  }
+
+test at tests\local-helper-seat-control.test.mjs:170:1
+✖ the deck wires the control into the local helper form (1.0973ms)
+  Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\deck.js'
+      at readFileSync (node:fs:539:20)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/local-helper-seat-control.test.mjs:171:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'E:\\pc-manager\\src\\ui\\deck.js'
+  }
+
+test at tests\local-helper-seat-control.test.mjs:182:1
+✖ the task card names the seat that answered (0.888ms)
+  Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\deck.js'
+      at readFileSync (node:fs:539:20)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/local-helper-seat-control.test.mjs:183:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'E:\\pc-manager\\src\\ui\\deck.js'
+  }
+
+test at tests\model-identity-deadline-contract.test.mjs:1:1
+✖ tests\model-identity-deadline-contract.test.mjs (257.2818ms)
+  'test failed'
+
+test at tests\model-swap-identity.test.mjs:24:1
+✖ a wrong Qwen digest fails before swap state is written (6.3246ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'MODEL_FILE_MISSING'
+  - 'MODEL_HASH_MISMATCH'
+           ^
+  
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/model-swap-identity.test.mjs:31:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'MODEL_FILE_MISSING',
+    expected: 'MODEL_HASH_MISMATCH',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\model-swap-identity.test.mjs:35:1
+✖ boot cached-only admission never starts an unbounded hash (1.0139ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'MODEL_FILE_MISSING'
+  - 'IDENTITY_VERIFICATION_REQUIRED'
+  
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/model-swap-identity.test.mjs:42:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'MODEL_FILE_MISSING',
+    expected: 'IDENTITY_VERIFICATION_REQUIRED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\model-swap-identity.test.mjs:46:1
+✖ a verified selection applies from the persistent cache after process reset (1.0826ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/model-swap-identity.test.mjs:50:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\panel-source-honesty-contract.test.mjs:122:1
+✖ the mission rail names an unreadable goal ledger instead of calling it empty (5.1559ms)
+  SyntaxError: Unexpected token 'export'
+      at new Function (<anonymous>)
+      at loadModule (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:61:19)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:123:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at tests\panel-source-honesty-contract.test.mjs:134:1
+✖ a goal ledger that answered and holds nothing is still reported as empty (0.7323ms)
+  SyntaxError: Unexpected token 'export'
+      at new Function (<anonymous>)
+      at loadModule (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:61:19)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:135:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\panel-source-honesty-contract.test.mjs:143:1
+✖ the mission rail does not present a last-known list as a fresh reading (0.6427ms)
+  SyntaxError: Unexpected token 'export'
+      at new Function (<anonymous>)
+      at loadModule (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:61:19)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:144:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\panel-source-honesty-contract.test.mjs:153:1
+✖ the objective panel names an unreadable plan route instead of calling the plan absent (0.9859ms)
+  SyntaxError: Unexpected token 'export'
+      at new Function (<anonymous>)
+      at loadModule (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:61:19)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:154:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\panel-source-honesty-contract.test.mjs:173:1
+✖ the objective panel does not present a last-known plan as a fresh reading (0.7971ms)
+  SyntaxError: Unexpected token 'export'
+      at new Function (<anonymous>)
+      at loadModule (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:61:19)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:174:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\panel-source-honesty-contract.test.mjs:194:1
+✖ the current panel does not present a last-known goal as a fresh reading (1.012ms)
+  SyntaxError: Unexpected token 'export'
+      at new Function (<anonymous>)
+      at loadModule (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:61:19)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:195:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\panel-source-honesty-contract.test.mjs:203:1
+✖ the gate ladder names an unreadable goal route instead of claiming no attempt was recorded (0.9116ms)
+  SyntaxError: Unexpected token 'export'
+      at new Function (<anonymous>)
+      at loadModule (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:61:19)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:204:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\panel-source-honesty-contract.test.mjs:217:1
+✖ the objective panel still shows an objective it did read from the goal route (0.7084ms)
+  SyntaxError: Unexpected token 'export'
+      at new Function (<anonymous>)
+      at loadModule (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:61:19)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:218:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\panel-source-honesty-contract.test.mjs:228:1
+✖ the gate ladder names an unreadable plan route instead of claiming no step names each gate (16.9367ms)
+  SyntaxError: Unexpected token 'export'
+      at new Function (<anonymous>)
+      at loadModule (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:61:19)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:229:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\panel-source-honesty-contract.test.mjs:239:1
+✖ the current panel names an unreadable goal route instead of claiming there is no run (15.4054ms)
+  SyntaxError: Unexpected token 'export'
+      at new Function (<anonymous>)
+      at loadModule (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:61:19)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:240:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\panel-source-honesty-contract.test.mjs:251:1
+✖ the current panel names an unreadable selected-goal route (3.5042ms)
+  SyntaxError: Unexpected token 'export'
+      at new Function (<anonymous>)
+      at loadModule (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:61:19)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:252:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\panel-source-honesty-contract.test.mjs:261:1
+✖ control: with every route answered no panel invents a failure (1.7789ms)
+  SyntaxError: Unexpected token 'export'
+      at new Function (<anonymous>)
+      at loadModule (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:61:19)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/panel-source-honesty-contract.test.mjs:262:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\plan-work-contract.test.mjs:1:1
+✖ tests\plan-work-contract.test.mjs (272.3821ms)
+  'test failed'
+
+test at tests\r3n-model-binding.test.mjs:117:1
+✖ the retained Qwen3.5 candidate route keeps its assets, its licence and its role (2.6618ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== true
+  
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/r3n-model-binding.test.mjs:122:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\r3n-model-binding.test.mjs:132:1
+✖ the engine architecture gate is reported HONESTLY for the retained candidate too (1.4752ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'MISSING_MODEL'
+  - 'ASSETS_PRESENT'
+  
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/r3n-model-binding.test.mjs:143:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'MISSING_MODEL',
+    expected: 'ASSETS_PRESENT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\runtime-identity.test.mjs:68:1
+✖ CIPHER-03: Cipher reports exactly what the live engine reports (4201.0865ms)
+  Error: live engine unreachable after 5 attempts: engine transport failed: ECONNREFUSED
+      at withTransportRetry (file:///E:/pc-manager/tests/runtime-identity.test.mjs:65:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///E:/pc-manager/tests/runtime-identity.test.mjs:71:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\runtime-identity.test.mjs:87:1
+✖ CIPHER-03: the live engine is the in-process Covert Engine, not a retired server (4121.0191ms)
+  Error: live engine unreachable after 5 attempts: engine transport failed: ECONNREFUSED
+      at withTransportRetry (file:///E:/pc-manager/tests/runtime-identity.test.mjs:65:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///E:/pc-manager/tests/runtime-identity.test.mjs:89:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests\secret-handling-contract.test.mjs:179:1
+✖ the circuit operator token input masks what is typed (1.3629ms)
+  Error: ENOENT: no such file or directory, open 'E:\pc-manager\src\ui\circuit\app.js'
+      at Object.readFileSync (node:fs:539:20)
+      at readSrc (file:///E:/pc-manager/tests/secret-handling-contract.test.mjs:30:34)
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/secret-handling-contract.test.mjs:180:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: 'E:\\pc-manager\\src\\ui\\circuit\\app.js'
+  }
+
+test at tests\silent-failure-honesty-contract.test.mjs:1:1
+✖ tests\silent-failure-honesty-contract.test.mjs (177.8543ms)
+  'test failed'
+
+test at tests\slash-commands.test.mjs:1:1
+✖ tests\slash-commands.test.mjs (183.8225ms)
+  'test failed'
+
+test at tests\stream-loss-honesty-contract.test.mjs:1:1
+✖ tests\stream-loss-honesty-contract.test.mjs (201.1433ms)
+  'test failed'
+
+test at tests\surface-b-composition-contract.test.mjs:1:1
+✖ tests\surface-b-composition-contract.test.mjs (239.381ms)
+  'test failed'
+
+test at tests\surface-route-honesty-contract.test.mjs:1:1
+✖ tests\surface-route-honesty-contract.test.mjs (213.6303ms)
+  'test failed'
+
+test at tests\ui-icon-declared.test.mjs:25:1
+✖ every shipped UI page declares an icon that exists on disk (8.1739ms)
+  AssertionError [ERR_ASSERTION]: expected several shipped UI pages, found 2
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/ui-icon-declared.test.mjs:27:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\ui-inline-script-csp.test.mjs:46:1
+✖ no shipped UI page relies on inline script that the served policy blocks (5.3634ms)
+  AssertionError [ERR_ASSERTION]: expected several shipped UI pages, found 2
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/ui-inline-script-csp.test.mjs:48:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\ui-pairing-state-visible.test.mjs:1:1
+✖ tests\ui-pairing-state-visible.test.mjs (220.8697ms)
+  'test failed'

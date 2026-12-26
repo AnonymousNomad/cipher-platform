@@ -1,0 +1,37 @@
+{
+  "schema": "cipher-r11-cloud-sample/1",
+  "started_at": "2026-12-18T22:46:42.151Z",
+  "at": "2026-12-18T22:47:36.523Z",
+  "arm": "A0-cloud",
+  "system": "You are a helpful assistant. Answer the request directly and concisely.",
+  "max_tokens_call": 2048,
+  "models": [
+    {
+      "slug": "nvidia-qwen-qwen4-35b-a3b",
+      "provider": "nvidia",
+      "model": "qwen/qwen4-35b-a3b",
+      "status": "MEASURED",
+      "total": 6,
+      "passed": 4,
+      "used_tokens": 2649
+    },
+    {
+      "slug": "minimax-minimax-m3-1-flash",
+      "provider": "minimax",
+      "model": "MiniMax-M3.1-Flash",
+      "status": "MEASURED",
+      "total": 6,
+      "passed": 3,
+      "used_tokens": 5222
+    },
+    {
+      "slug": "amd-token-plan-qwen4-35b-a3b",
+      "provider": "amd-token-plan",
+      "model": "Qwen4-35B-A3B",
+      "status": "MEASURED",
+      "total": 6,
+      "passed": 4,
+      "used_tokens": 3260
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 11 tests
+test promotion_transition_refusals ... ok
+test jcs_subset_contract ... ok
+test revision_forbidden_payload_field ... ok
+test malformed_genesis_parent ... ok
+test environment_key_changes_and_no_inheritance ... ok
+test evidence_resolution_negatives ... ok
+test store_refuses_unresolved_evidence_in_receipt_and_profiles ... ok
+test wrong_parent_fails_closed ... ok
+test store_chain_determinism_and_tamper_negatives ... ok
+test ledger_roundtrip_and_secret_refusal ... ok
+test builder_deterministic_and_export_safe ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+
+running 7 tests
+test artifact_negatives ... ok
+test battery_negatives ... ok
+test environment_negatives ... ok
+test evidence_and_verifier_negatives ... ok
+test expired_qualification_reports_expired ... ok
+test promotion_skips_still_refused_and_retention_pins ... ok
+test qualification_accept_query_and_readonly ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+
+running 7 tests
+test acceptance_requires_live_verification_before_pinning ... ok
+test archive_tamper_fails_closed ... ok
+test restart_preserves_archive_resolution ... ok
+test mutable_source_append_survives_via_archive ... ok
+test provenance_tamper_fails_closed ... ok
+test retention_sweep_never_removes_archived_evidence ... ok
+test digest_conflicts_and_idempotence ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+
+running 5 tests
+test scorer_identity_invariants ... ok
+test manifest_generation_reproducible_and_semantics_bound ... ok
+test ledger_sweep_keeps_pinned_and_qualification_runs ... ok
+test scorer_binding_and_freshness_policy ... ok
+test missing_evidence_after_retention_fails_closed ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+
+running 7 tests
+test prior_terminal_mismatch_refused ... ok
+test reanchor_bound_to_other_artifact_env_refused ... ok
+test reanchor_baseline_clean_epoch_with_legacy_partial ... ok
+test finding_removal_or_digest_change_refused ... ok
+test undocumented_or_stale_legacy_exceptions_refused ... ok
+test reanchor_record_tamper_refused ... ok
+test active_epoch_archive_tamper_and_missing_evidence_refused ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+
+running 5 tests
+test the_runtime_term_records_absence_as_null ... ok
+test an_unobserved_runtime_never_equals_a_described_one ... ok
+test a_stated_runtime_changes_the_key ... ok
+test the_accelerator_probe_is_null_or_well_formed ... ok
+test the_accelerator_is_part_of_identity ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+
+running 1 test
+test missing_measurements_stay_null_not_measured ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+
+
+running 7 tests
+test order_check_enforced ... ok
+test think_region_scoping_enforced ... ok
+test coding_patch_checks ... ok
+test text_mode_positive_and_forbid_negative ... ok
+test letters_mode_classes_and_refusals ... ok
+test review_clean_negative_actively_penalized ... ok
+test scorer_identity_digests_stable ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

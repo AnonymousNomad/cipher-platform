@@ -1,0 +1,221 @@
+{
+  "outdir": "E:\\cipher-platform\\evidence\\ui-fix-20261224",
+  "checks": [
+    {
+      "name": "idle pulse is flat",
+      "ok": true,
+      "detail": "points=0,34 300,34 activity=idle"
+    },
+    {
+      "name": "the EKG strip is translucent",
+      "ok": true,
+      "detail": "background=rgba(15, 19, 23, 0.28) stroke-opacity=0.62"
+    },
+    {
+      "name": "the composer is a multi-line field",
+      "ok": true,
+      "detail": "tag=TEXTAREA"
+    },
+    {
+      "name": "the composer field is not tiny",
+      "ok": true,
+      "detail": "width=716 height=60"
+    },
+    {
+      "name": "the mode hint names the mode and what it permits",
+      "ok": true,
+      "detail": "hint=MODE · TALK · prose only — the model answers from the conversation and may not use tools."
+    },
+    {
+      "name": "Shift+Enter adds a line and sends nothing",
+      "ok": true,
+      "detail": "lines=2 operator_lines 20 -> 20"
+    },
+    {
+      "name": "the field grew with the text",
+      "ok": true,
+      "detail": "height 60 -> 194"
+    },
+    {
+      "name": "nothing is hidden horizontally",
+      "ok": true,
+      "detail": "scrollWidth=714 clientWidth=714"
+    },
+    {
+      "name": "nothing is hidden vertically at this length",
+      "ok": true,
+      "detail": "scrollHeight=192 clientHeight=192"
+    },
+    {
+      "name": "every typed character is still in the field",
+      "ok": true,
+      "detail": "value_len=657"
+    },
+    {
+      "name": "Enter sent the turn",
+      "ok": true,
+      "detail": "turn_ms=32310 last_meta=complete"
+    },
+    {
+      "name": "the pulse beat while the model was outputting",
+      "ok": true,
+      "detail": "non_flat_samples=149 of 235 activities=idle,working,replying"
+    },
+    {
+      "name": "no beat came before the first output",
+      "ok": true,
+      "detail": "first_non_flat_ms=12160 first_reasoning_text_ms=12160"
+    },
+    {
+      "name": "the composer was cleared by the send",
+      "ok": true,
+      "detail": "composer_len=0"
+    },
+    {
+      "name": "the reasoning card stays open after the reply",
+      "ok": true,
+      "detail": "{\"open\":true,\"meta\":\"complete\",\"info\":\"gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M · 1212 ch · thinking on\",\"chars\":1212}"
+    },
+    {
+      "name": "the reasoning text is still readable",
+      "ok": true,
+      "detail": "{\"open\":true,\"meta\":\"complete\",\"info\":\"gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M · 1212 ch · thinking on\",\"chars\":1212}"
+    },
+    {
+      "name": "the pulse is flat again once nothing moves",
+      "ok": true,
+      "detail": "points=0,34 300,34 activity=idle"
+    },
+    {
+      "name": "the reasoning survives a reload, still open",
+      "ok": true,
+      "detail": "{\"open\":true,\"meta\":\"complete\",\"info\":\"gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M · 1212 ch · thinking on\",\"chars\":1212}"
+    },
+    {
+      "name": "no console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "session_start_status": 200,
+  "idle": {
+    "activity": "idle",
+    "points": "0,34 300,34",
+    "composer": {
+      "tag": "TEXTAREA",
+      "value_len": 0,
+      "lines": 1,
+      "width": 716,
+      "height": 60,
+      "clientHeight": 58,
+      "scrollHeight": 58,
+      "scrollWidth": 714,
+      "clientWidth": 714,
+      "whiteSpace": "pre-wrap"
+    },
+    "hint": "MODE · TALK · prose only — the model answers from the conversation and may not use tools.",
+    "think_cards": 20,
+    "last_card": {
+      "open": false,
+      "meta": "no summary",
+      "info": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M · 0 ch · thinking NOT REPORTED",
+      "chars": 99
+    },
+    "op_lines": 20,
+    "ecg_bg": "rgba(15, 19, 23, 0.28)",
+    "ecg_stroke_opacity": "0.62"
+  },
+  "typed": {
+    "activity": "idle",
+    "points": "0,34 300,34",
+    "composer": {
+      "tag": "TEXTAREA",
+      "value_len": 657,
+      "lines": 2,
+      "width": 716,
+      "height": 194,
+      "clientHeight": 192,
+      "scrollHeight": 192,
+      "scrollWidth": 714,
+      "clientWidth": 714,
+      "whiteSpace": "pre-wrap"
+    },
+    "hint": "MODE · TALK · prose only — the model answers from the conversation and may not use tools.",
+    "think_cards": 20,
+    "last_card": {
+      "open": false,
+      "meta": "no summary",
+      "info": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M · 0 ch · thinking NOT REPORTED",
+      "chars": 99
+    },
+    "op_lines": 20,
+    "ecg_bg": "rgba(15, 19, 23, 0.28)",
+    "ecg_stroke_opacity": "0.62"
+  },
+  "turn_ms": 32310,
+  "samples": 235,
+  "non_flat_samples": 149,
+  "first_non_flat_ms": 12160,
+  "first_reasoning_text_ms": 12160,
+  "activity_sequence": [
+    "idle",
+    "working",
+    "replying"
+  ],
+  "after": {
+    "activity": "idle",
+    "points": "0,34 300,34",
+    "composer": {
+      "tag": "TEXTAREA",
+      "value_len": 0,
+      "lines": 1,
+      "width": 716,
+      "height": 60,
+      "clientHeight": 58,
+      "scrollHeight": 58,
+      "scrollWidth": 714,
+      "clientWidth": 714,
+      "whiteSpace": "pre-wrap"
+    },
+    "hint": "MODE · TALK · prose only — the model answers from the conversation and may not use tools.",
+    "think_cards": 21,
+    "last_card": {
+      "open": true,
+      "meta": "complete",
+      "info": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M · 1212 ch · thinking on",
+      "chars": 1212
+    },
+    "op_lines": 21,
+    "ecg_bg": "rgba(15, 19, 23, 0.28)",
+    "ecg_stroke_opacity": "0.62"
+  },
+  "reloaded": {
+    "activity": "idle",
+    "points": "0,34 300,34",
+    "composer": {
+      "tag": "TEXTAREA",
+      "value_len": 0,
+      "lines": 1,
+      "width": 716,
+      "height": 60,
+      "clientHeight": 58,
+      "scrollHeight": 58,
+      "scrollWidth": 714,
+      "clientWidth": 714,
+      "whiteSpace": "pre-wrap"
+    },
+    "hint": "MODE · TALK · prose only — the model answers from the conversation and may not use tools.",
+    "think_cards": 20,
+    "last_card": {
+      "open": true,
+      "meta": "complete",
+      "info": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M · 1212 ch · thinking on",
+      "chars": 1212
+    },
+    "op_lines": 20,
+    "ecg_bg": "rgba(15, 19, 23, 0.28)",
+    "ecg_stroke_opacity": "0.62"
+  },
+  "console_errors": [],
+  "failed": []
+}

@@ -1,0 +1,158 @@
+✔ the shipped composer sends a body the operator chat route accepts (717.9658ms)
+✔ the shipped composer keeps the operator text when the route refuses the turn (69.9009ms)
+✔ the streaming lane paints one exchange, not a trail of fragments (710.6351ms)
+✔ search parses the ModelScope envelope, applies GGUF filters and normalises each model (10.1201ms)
+✔ search clamps page_size to 50 and refuses a page beyond the 3000-result quota without a request (1.2206ms)
+✔ a search response that is not JSON or carries an API error envelope is a typed refusal (1.4874ms)
+✔ model detail normalises owner, repo, visibility and readme (6.371ms)
+✔ file tree parses Data.Files rows and flags the 3000-entry truncation as incomplete (88.9294ms)
+✔ the truncation detector is pure and marks only a listing at or above the cap (0.7945ms)
+✔ download and resolve URLs follow the verified ModelScope forms (1.1721ms)
+✔ linkedEtag reads X-Linked-Etag from the resolve HEAD response (1.8208ms)
+✔ a valid Range answered HTTP 200 with Content-Range resumes from the partial offset (15.8681ms)
+✔ a 200 without Content-Range is a full body: the partial is restarted, never appended (16.8866ms)
+✔ a stale partial larger than the expected size is discarded before any range request (12.7041ms)
+✔ an HTML error page served with 200 is refused, not written as weight data (3.306ms)
+✔ a Content-Range that does not start at the partial offset is refused (3.6388ms)
+✔ the admitted architecture list is exactly the engine allow-list (5.0122ms)
+✔ FITS when public, hashed, complete, admitted architecture from the header, and within the ceiling (2.5124ms)
+✔ the GGUF header is authoritative over a misleading ModelScope tag hint (0.9517ms)
+✔ TOO LARGE measures the selected quant against the 15 GiB resident ceiling (0.7876ms)
+✔ INCOMPLETE SPLIT refuses a missing shard (every <n>-of-<N> must be present) (6.3893ms)
+✔ INCOMPLETE SPLIT refuses a shard set whose count disagrees with the header split.count (0.9394ms)
+✔ NO PUBLISHER HASH refuses any selected file without a SHA-256 in the tree (0.5294ms)
+✔ GATED refuses private, gated and non-public repositories (0.5362ms)
+✔ GATED outranks the other disqualifiers; structural checks outrank fit (14.0998ms)
+✔ groupQuants separates single files, split sets and sidecars and preserves incomplete sets (44.8632ms)
+✔ GGUF header parser reads general.architecture and split.count and skips arrays (14.658ms)
+✔ a drive other than E: or L: is refused, and C: is never a target (3.7004ms)
+✔ a successful install verifies SHA-256 and X-Linked-Etag, reads the header, and registers UNCERTIFIED that cannot serve (74.9207ms)
+✔ a SHA-256 mismatch against the tree refuses by file name, deletes the partial and registers nothing (37.8704ms)
+✔ an X-Linked-Etag disagreement with the tree is refused by file name and deletes the partial (28.576ms)
+✔ an incomplete shard set is refused before any download (the Qwen4 lesson) (5.0503ms)
+✔ a split set whose header split.count disagrees with the shard count is refused and staged parts are deleted (71.3777ms)
+✔ an architecture the engine does not admit is refused after the header read and nothing is registered (24.256ms)
+✔ a truncated repository listing is refused before candidate building (60.4357ms)
+✔ registration never overwrites a certified entry and an uncertified record cannot claim to serve (21.8136ms)
+✔ the route table is method-exact and every route is operator-only with a handler (4.471ms)
+✔ every route refuses an unauthenticated request with OPERATOR_REQUIRED (2.6632ms)
+✔ search handler returns normalised models with one-line verdicts and marks one recommendation (2.5213ms)
+✔ model handler returns quants with verdict lines and refuses a truncated listing honestly (4.6231ms)
+✔ install handler validates the request and delegates once to the installer (1.2304ms)
+✔ /modelscope is a registered TUI command with search, show and install subcommands over daemon routes (4.9024ms)
+✔ the desktop panel module exists with pure helpers and index.html mounts its markup and script (4.2381ms)
+✔ every enumerated refusal code maps to its intended status (8.6201ms)
+✔ an unmapped refusal code answers 500 with the code named and the body kept (835.6541ms)
+✔ a success payload stays 200 with the body exactly as the handler returned it (1.1734ms)
+✔ cloud wrapper: a refusal answers its mapped status with the body intact; a success stays 200 (3669.5166ms)
+✔ local wrapper: a refusal answers its mapped status with the body intact; a success stays 200 (54.4835ms)
+✔ assets3d wrapper: a refusal answers its mapped status with the body intact; a success stays 200 (37.856ms)
+✔ an unmapped code through a GET wrapper answers 500 naming the code, body kept (4.3179ms)
+✔ reasoningFromTurn reads the completed summary from a history turn (4.0724ms)
+✔ reasoningFromTurn prefers the completed event and falls back to the delta frames (0.6727ms)
+✔ reasoningFromTurn: a declared channel with no summary text is empty, never a fabricated summary (0.6329ms)
+✔ reasoningFromTurn: a turn with no trace is NOT REPORTED and keeps the mark model (0.5401ms)
+✔ reasoningFromTurn: private reasoning without a summary channel is suppressed (0.7037ms)
+✔ reasoningFromTurn tolerates an array-shaped trace (0.5998ms)
+✔ reasoningFromBody: POST body reasoning_summary, then the carried trace, then an empty body is unrecorded (1.1888ms)
+✔ headerInfo always carries model, character count and thinking state (1.0893ms)
+✔ the no-summary wording never asserts the old SSE-lane claim and names its reason (1.3556ms)
+✔ card-state logic: a finished turn folds only a card the operator did not open (0.863ms)
+✔ card-state logic: the log follows new output only when it is already at the end (0.7791ms)
+✔ wrap soft-breaks a token longer than the column instead of clipping it (5.3864ms)
+✔ /history prints the reasoning for each turn and one honest line when a turn has none (3.7358ms)
+✔ /history wraps a long reasoning token to the column instead of letting it overflow (2.8882ms)
+✔ history load renders one THINKING PROCESS card per turn, between the operator line and the reply (101.6838ms)
+✔ a new send keeps the previous turn card and reads the finished turn reasoning from history (104.2456ms)
+✔ a finished turn with no summary shows the honest history state, never the old SSE-lane claim (99.3487ms)
+✔ a cloud turn opens a card with the honest no-reasoning-channel state (106.2078ms)
+✔ the shipped client no longer asserts a no-summary claim from the event lane alone (2.4396ms)
+✔ the wordmark spells CIPHER in six rows and the flow runs blue to pink (4.047ms)
+✔ colour capability is honest about a non-TTY and NO_COLOR (0.9571ms)
+✔ fg emits truecolor or 256 codes, and nothing at all when colour is off (1.222ms)
+✔ the banner paints glyphs only, leaves spaces plain, and degrades to raw rows (7.3806ms)
+✔ visible length ignores escapes and clipping never cuts a code in half (1.2152ms)
+✔ the box has corners on every line and keeps content inside (1.5823ms)
+✔ the prompt is the two-line box shape: frame line with state, then the dollar line (1.1991ms)
+✔ the hero is six wordmark rows plus a build line on wide terminals, compact on narrow (1.9027ms)
+✔ wrap keeps words whole and respects the column (2.3722ms)
+✔ a table pads columns to the widest cell (1.5185ms)
+✔ parseInput: a slash word is a command, plain text is a message, blank is empty (1.8534ms)
+✖ every command is unique, grouped and has a summary; suggestions are prefix matches (5.5186ms)
+✔ an unknown command is refused by name, never run (0.7933ms)
+✔ formatUptime reads seconds as d/h/m/s (1.4692ms)
+✔ /status prints the daemon reading and says NOT READABLE when engine is down (7.2417ms)
+✔ /model requires an id and a swap calls the swap route with tier_id only (11.3777ms)
+✔ /approvals lists pending records; /approve decides then executes through the record own route (2.7872ms)
+✔ /steer and /queue label the delivery mode explicitly and never post a bare message (1.0889ms)
+✔ parseArgs reads -p (one token), --json, --check, --color (0.6792ms)
+✔ renderTurn prints the reply inside a panel with the turn mark as its footer (2.2271ms)
+✔ renderTurn prints the model reasoning summary as a THINKING block above the answer (0.8113ms)
+✔ renderTurn says NOT MEASURED when the turn carried no mark, and shows a failure (0.6303ms)
+✔ the CLI answers --version and --help without a daemon and without colour on a pipe (1156.2699ms)
+✔ the CLI refuses an unknown command with a named error and a non-zero exit (502.2936ms)
+✔ the CLI --no-color banner prints the block wordmark with no escapes (564.2165ms)
+✔ the CLI reaches a daemon it cannot see and says so honestly (462.765ms)
+✔ a one-shot -p message goes to POST /api/chat with the operator token and prints the daemon reply (1087.065ms)
+✔ typing / opens the command menu with every command and a summary (5.5428ms)
+✔ typing filters the command list by prefix (2.9735ms)
+✔ an alias matches its command and fills the canonical line (0.5715ms)
+✔ a command with arguments that have no value menu closes the palette (0.9982ms)
+✔ /model opens an argument menu of the live tiers plus cloud (1.0609ms)
+✔ /thinking and /theme and /task argument menus filter (0.9254ms)
+✔ plain text, empty input and unknown commands have no palette (1.4709ms)
+✔ a query with no matching command yields no palette (0.5059ms)
+✔ selection moves and scrolls through a window of PALETTE_MAX_ROWS (1.2333ms)
+✔ renderPalette draws a visible selection, the scroll hint and the key hints (plain mode) (3.6195ms)
+✔ renderPalette with an offset shows the scrolled window with both more hints (1.0965ms)
+✔ renderPalette returns no lines for an empty palette (0.5204ms)
+✔ a fresh profile boots in build mode and the cycle is build -> plan -> talk (5.0972ms)
+✔ writeTurnMode persists the choice and readTurnMode reads it back; junk falls back to build (11.573ms)
+✔ /mode is a command with a palette sub-menu of the three modes (1.5528ms)
+✔ the prompt shows the mode badge and still fits the width (2.0856ms)
+✔ face: a local turn prints mark.summary, serving evidence, state, failure, delivery and the answering model (106.9358ms)
+✔ face: a cloud mission with an empty run.text is a failure, never an answer (113.4642ms)
+✔ face: a cloud mission with text but a non-REAL result is a failure, never an answer (81.212ms)
+✔ face: a cloud mission with REAL_MODEL_RESULT and text renders the reply with the cloud mark (132.4113ms)
+✔ face: history rows render the recorded mark model and summary (103.2535ms)
+✔ face: the reasoning-volume receipt is shown against its ceiling, NOT MEASURED when absent (82.092ms)
+✔ terminal renderTurn prints the reasoning volume against its ceiling from the receipt (7.298ms)
+✔ terminal renderTurn says NOT MEASURED when the turn carried no volume receipt (1.9001ms)
+✔ volumeLine never invents a number from a missing or partial receipt (0.6818ms)
+ℹ tests 121
+ℹ suites 0
+ℹ pass 120
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5844.2657
+
+✖ failing tests:
+
+test at tests\terminal-client.test.mjs:138:1
+✖ every command is unique, grouped and has a summary; suggestions are prefix matches (5.5186ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'models',
+      'model',
+  +   'modelscope',
+      'mode'
+    ]
+  
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/terminal-client.test.mjs:145:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'models', 'model', 'modelscope', 'mode' ],
+    expected: [ 'models', 'model', 'mode' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

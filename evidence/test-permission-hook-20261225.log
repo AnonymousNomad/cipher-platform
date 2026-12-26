@@ -1,0 +1,19 @@
+✔ the two new events are advertised; an event this build never fires is still skipped (2.7347ms)
+✔ no handler for this tool: nothing fires (0.5333ms)
+✔ a matcher for another tool does not fire (0.4646ms)
+✔ the payload carries the call and no decision (1.933ms)
+✔ a denial is a denial, with its reason (0.4291ms)
+✔ an allow is recorded and changes nothing (0.2776ms)
+✔ added context travels; an ask leaves the request standing (0.3233ms)
+✔ a hook that throws fails open (0.3835ms)
+✔ a real command hook that exits 2 denies the call (real runner, real hooks.json) (103.3981ms)
+✔ a real command hook that answers allow grants nothing (98.6259ms)
+✔ PostCompact fires after a manual compaction, with the envelope, and cannot veto it (120.7355ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3443.6683

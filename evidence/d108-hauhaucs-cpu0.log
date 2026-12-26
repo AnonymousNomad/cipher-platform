@@ -1,0 +1,19 @@
+{
+  "series_report": "E:\\pc-manager\\artifacts\\placement-series-2026-12-15T09-19-53-478Z.json",
+  "stopped": null,
+  "summary": [
+    {
+      "label": "hauhaucs-cpu-0",
+      "role": "approved HauhauCS CPU-only compatibility control",
+      "verdict": "FAIL_PLACEMENT_PROBE",
+      "ready_after_ms": null,
+      "load_ms_reported": null,
+      "identity_match": null,
+      "vram_at_ready": null,
+      "ram_free_at_ready": null,
+      "turns": [],
+      "failure": "ENGINE_EXITED code=1 tail=ggml_backend_buft_alloc_buffer_n_default: failed to allocate Vulkan0 buffer of size 125829120\r\n | llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache\r\n | [covert-engine] STARTUP_FAILED:  | CONTEXT_INIT_FAILED\n",
+      "port_closed_after": true
+    }
+  ]
+}

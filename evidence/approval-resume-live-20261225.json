@@ -1,0 +1,43 @@
+[
+ {
+  "label": "approve-while-waiting",
+  "ok": true,
+  "pending_id": "p_6bf13327-334c-4edf-9e5c-a9cf28c6835f",
+  "opened_ms": 30763,
+  "decide_status": 200,
+  "exec_status": 200,
+  "finished_after_decision_ms": 30248,
+  "reply": "Scroll executed successfully. Let me know what you see next, or what we need to look at!",
+  "approved_events": [
+   "p_6bf13327-334c-4edf-9e5c-a9cf28c6835f"
+  ],
+  "blocked_events": [],
+  "pending_approvals": null,
+  "tool_kinds": [
+   "tool.execution.started",
+   "tool.execution.completed",
+   "tool.execution.approval_fold",
+   "tool.execution.approved"
+  ]
+ },
+ {
+  "label": "deny-while-waiting",
+  "ok": true,
+  "pending_id": "p_83995ba4-7f23-47c9-970a-4e53412bd3ac",
+  "opened_ms": 33194,
+  "decide_status": 200,
+  "exec_status": null,
+  "finished_after_decision_ms": 57076,
+  "reply": "I was unable to perform the requested scroll, as the action was denied by the system authority; therefore, I did not move the visible content on the screen.\n\nApproval request p_83995ba4-7f23-47c9-970a-4e53412bd3ac was denied; computer_scroll was not executed.",
+  "approved_events": [],
+  "blocked_events": [
+   "APPROVAL_DENIED"
+  ],
+  "pending_approvals": null,
+  "tool_kinds": [
+   "tool.execution.started",
+   "tool.execution.completed",
+   "tool.execution.blocked"
+  ]
+ }
+]

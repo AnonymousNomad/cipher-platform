@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-24T00:17:38.338Z",
+  "signalExists": true,
+  "signalAgeMs": 7562.930908203125,
+  "pid": 13196,
+  "host": {
+    "out": "13196 powershell cpu=5.5 ws=114.2MB",
+    "err": "",
+    "code": 0
+  },
+  "frames": [
+    {
+      "file": "E:\\cipher-platform\\evidence\\overlay-live-2026-12-24T00-17-30-580Z-1.png",
+      "capture": {
+        "out": "1920x1080",
+        "err": "",
+        "code": 0
+      }
+    },
+    {
+      "file": "E:\\cipher-platform\\evidence\\overlay-live-2026-12-24T00-17-30-580Z-2.png",
+      "capture": {
+        "out": "1920x1080",
+        "err": "",
+        "code": 0
+      }
+    }
+  ],
+  "session": "session=1\r\nNEURO-MIRROR\\Grey_\r\n1"
+}

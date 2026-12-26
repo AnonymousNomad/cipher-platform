@@ -1,0 +1,8 @@
+roster: Nemotron 3.5 Bolt E4B becomes the third certified tier (r8, 4/4 battery, ngl 40 / ctx 4096)
+
+- src/models/roster.mjs: nemotron-3.5-bolt-e4b tier - gemma4, UD-Q4_K_XL, 5060482240 B, sha 84ff34f5…, placement ngl 40 / ctx 4096 / --no-swa-full / no cpu-tensor pin; measured load_ms 65088, ask_ms 410 (r8b-bolt-ngl40.json)
+- src/models/registry.mjs: Bolt qualification R8_CERTIFIED; runtime_scope records the 2026-12-23 certification (READY in ~120 s, 4/4 battery TOOL/CODE/AGENT/REFUSE, live chat turn) + r8b evidence refs
+- tests/model-lineup-closure.test.mjs: roster pin updated to the three measured tiers
+- README: three certified tiers on r8; Bolt moved from 'load-test pending' to 'Serving on r8'
+
+Measured live 2026-12-23: swap cipher-omni -> nemotron-3.5-bolt-e4b accepted (202), engine READY certified=True model NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf arch gemma4 ctx 4096 ngl 40 load_ms 82553; certify-tier battery 4/4 -> CERTIFIED and pinned in E:\CipherHome\state\model-certifications.json; terminal client --check 'NVIDIA Nemotron 3.5 Bolt E4B · gemma4 · ctx 4096' and -p 'Reply with exactly one word: pong' -> pong; swap back to cipher-omni READY certified=True. Full suite 1,727/1,727 (evidence/full-suite-20261223-post-bolt.log).

@@ -1,0 +1,13 @@
+{
+  "out": "E:\\cipher-platform\\evidence\\d108-hauhaucs-baseline-verification.json",
+  "verdict": "PASS_PLACEMENT_PROBE",
+  "role_summary": {
+    "answered": 4,
+    "static_pass": 4,
+    "capped": [
+      "AGENT"
+    ],
+    "executable_repair_verification": 0
+  },
+  "qualification": "NOT_ROLE_QUALIFIED"
+}

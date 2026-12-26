@@ -1,0 +1,399 @@
+{
+ "measured_at": "2026-12-20T08:5xZ (night shift)",
+ "node": "v26.4.0",
+ "command": "node --test tests/**/*.test.mjs (package script convention)",
+ "aggregate": {
+  "tests": 1705,
+  "pass": 1625,
+  "fail": 79,
+  "skipped": 1
+ },
+ "failing_files": 34,
+ "failing_entries": 79,
+ "per_file": {
+  "tests\\app-pane-honesty-contract.test.mjs": [
+   {
+    "name": "tests\\app-pane-honesty-contract.test.mjs (189.8761ms)",
+    "err": ""
+   }
+  ],
+  "tests\\browser-egress-contract.test.mjs": [
+   {
+    "name": "tests\\browser-egress-contract.test.mjs (3174.9262ms)",
+    "err": ""
+   }
+  ],
+  "tests\\circuit-route-honesty-contract.test.mjs": [
+   {
+    "name": "tests\\circuit-route-honesty-contract.test.mjs (360.7238ms)",
+    "err": ""
+   }
+  ],
+  "tests\\cloud-delegation-gate.test.mjs": [
+   {
+    "name": "a slot with no credential is refused, and it names the VARIABLE (2393.2525ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   }
+  ],
+  "tests\\cloud-dossier-roles.test.mjs": [
+   {
+    "name": "a measured role replaces its hypothesis and preserves unmeasured fallbacks (2306.8592ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   },
+   {
+    "name": "the surface does not infer serving identity from the accepted revision (2792.8665ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   }
+  ],
+  "tests\\cloud-surface-contract.test.mjs": [
+   {
+    "name": "the top navigation points at the cloud surface (58.7444ms)",
+    "err": "AssertionError [ERR_ASSERTION]: the third tab must be labelled CLOUD"
+   }
+  ],
+  "tests\\constellation-pending-approval-contract.test.mjs": [
+   {
+    "name": "tests\\constellation-pending-approval-contract.test.mjs (348.6596ms)",
+    "err": ""
+   }
+  ],
+  "tests\\constellation-shell-api.test.mjs": [
+   {
+    "name": "every shorthand property of window.__cipherShell is declared in the module (5.809ms)",
+    "err": "Error: ENOENT: no such file or directory, open 'E:\\pc-manager\\src\\ui\\constellation\\cipher-shell.js'"
+   }
+  ],
+  "tests\\covert-work-ui.test.mjs": [
+   {
+    "name": "tests\\covert-work-ui.test.mjs (349.7105ms)",
+    "err": ""
+   }
+  ],
+  "tests\\daily-operations.test.mjs": [
+   {
+    "name": "tests\\daily-operations.test.mjs (749.8501ms)",
+    "err": ""
+   }
+  ],
+  "tests\\deck-boot-session-honesty-contract.test.mjs": [
+   {
+    "name": "tests\\deck-boot-session-honesty-contract.test.mjs (2629.0831ms)",
+    "err": ""
+   }
+  ],
+  "tests\\deck-home-honesty-contract.test.mjs": [
+   {
+    "name": "tests\\deck-home-honesty-contract.test.mjs (2329.9747ms)",
+    "err": ""
+   }
+  ],
+  "tests\\deck-pane-honesty-contract.test.mjs": [
+   {
+    "name": "tests\\deck-pane-honesty-contract.test.mjs (2239.769ms)",
+    "err": ""
+   }
+  ],
+  "tests\\deck-section-honesty-contract.test.mjs": [
+   {
+    "name": "tests\\deck-section-honesty-contract.test.mjs (2191.8663ms)",
+    "err": ""
+   }
+  ],
+  "tests\\desktop-offline-honesty-contract.test.mjs": [
+   {
+    "name": "the shipped pieces were found (3.3871ms)",
+    "err": "AssertionError [ERR_ASSERTION]: the contract must run the real MAP"
+   },
+   {
+    "name": "the shipped markup really does ship the placeholders (1.6464ms)",
+    "err": "AssertionError [ERR_ASSERTION]: the rail placeholder is the one the operator sees"
+   },
+   {
+    "name": "a dead daemon names the route that proved it (2.4185ms)",
+    "err": "ReferenceError: S is not defined"
+   },
+   {
+    "name": "a dead daemon never claims a turn closed (1.1706ms)",
+    "err": "ReferenceError: S is not defined"
+   },
+   {
+    "name": "a dead daemon names the origin it asked, never a hardcoded port (1.53ms)",
+    "err": "ReferenceError: S is not defined"
+   },
+   {
+    "name": "a dead daemon leaves no CONNECTING placeholder on the rail (2.0419ms)",
+    "err": "ReferenceError: S is not defined"
+   },
+   {
+    "name": "a dead daemon leaves no checking placeholder on the engine card (1.1253ms)",
+    "err": "ReferenceError: S is not defined"
+   },
+   {
+    "name": "a dead daemon does not leave the thread empty (1.2398ms)",
+    "err": "ReferenceError: S is not defined"
+   },
+   {
+    "name": "CONTROL a daemon that answers does not cry fault (1.1733ms)",
+    "err": "ReferenceError: S is not defined"
+   },
+   {
+    "name": "CONTROL a turn that really failed keeps its own copy (1.353ms)",
+    "err": "ReferenceError: S is not defined"
+   },
+   {
+    "name": "a recovered daemon stops polling and renders the thread once (2.0011ms)",
+    "err": "ReferenceError: S is not defined"
+   },
+   {
+    "name": "the pair panel names the origin it asked, never a hardcoded port (2.0315ms)",
+    "err": "ReferenceError: S is not defined"
+   }
+  ],
+  "tests\\desktop-work-honesty-contract.test.mjs": [
+   {
+    "name": "tests\\desktop-work-honesty-contract.test.mjs (350.9218ms)",
+    "err": ""
+   }
+  ],
+  "tests\\dossier-qualification.test.mjs": [
+   {
+    "name": "an accepted role replaces only its exact hypothesis and preserves unmeasured fallbacks (980.1283ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   },
+   {
+    "name": "a stale environment is never returned as a measured role (3024.8935ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   },
+   {
+    "name": "a measured role requires explicit artifact and environment identity (1714.7796ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   },
+   {
+    "name": "non-accepted staging never changes the current serving revision (1632.5227ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   }
+  ],
+  "tests\\local-helper-seat-control.test.mjs": [
+   {
+    "name": "the default choice sends neither a seat nor a job (6.6433ms)",
+    "err": ""
+   },
+   {
+    "name": "naming a seat sends only the seat (1.9247ms)",
+    "err": ""
+   },
+   {
+    "name": "naming a job sends only the job (2.2353ms)",
+    "err": ""
+   },
+   {
+    "name": "a choice that is not a well-formed seat or job is refused instead of posted (1.4152ms)",
+    "err": ""
+   },
+   {
+    "name": "the choices are built from the seat table and never offer the production seat as a seat (1.5716ms)",
+    "err": ""
+   },
+   {
+    "name": "an unconfigured seat is offered disabled, with the reason it cannot serve (1.7853ms)",
+    "err": ""
+   },
+   {
+    "name": "a job that no configured sidecar seat offers is disabled and says why (1.67ms)",
+    "err": ""
+   },
+   {
+    "name": "a seat table that did not load offers only the resident model (1.4781ms)",
+    "err": ""
+   },
+   {
+    "name": "the rendered control escapes seat data and carries the honest note (1.514ms)",
+    "err": ""
+   },
+   {
+    "name": "the real seat projection produces one option per sidecar seat and per offered job (1.9445ms)",
+    "err": ""
+   },
+   {
+    "name": "the deck wires the control into the local helper form (1.3598ms)",
+    "err": "Error: ENOENT: no such file or directory, open 'E:\\pc-manager\\src\\ui\\deck.js'"
+   },
+   {
+    "name": "the task card names the seat that answered (0.9671ms)",
+    "err": "Error: ENOENT: no such file or directory, open 'E:\\pc-manager\\src\\ui\\deck.js'"
+   }
+  ],
+  "tests\\model-identity-deadline-contract.test.mjs": [
+   {
+    "name": "tests\\model-identity-deadline-contract.test.mjs (2699.0993ms)",
+    "err": ""
+   }
+  ],
+  "tests\\model-swap-identity.test.mjs": [
+   {
+    "name": "a wrong Qwen digest fails before swap state is written (6.3808ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   },
+   {
+    "name": "boot cached-only admission never starts an unbounded hash (1.1657ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   },
+   {
+    "name": "a verified selection applies from the persistent cache after process reset (1.0291ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   }
+  ],
+  "tests\\panel-source-honesty-contract.test.mjs": [
+   {
+    "name": "the mission rail names an unreadable goal ledger instead of calling it empty (5.1226ms)",
+    "err": "SyntaxError: Cannot use import statement outside a module"
+   },
+   {
+    "name": "a goal ledger that answered and holds nothing is still reported as empty (0.5885ms)",
+    "err": "SyntaxError: Cannot use import statement outside a module"
+   },
+   {
+    "name": "the mission rail does not present a last-known list as a fresh reading (0.5595ms)",
+    "err": "SyntaxError: Cannot use import statement outside a module"
+   },
+   {
+    "name": "the objective panel names an unreadable plan route instead of calling the plan absent (0.599ms)",
+    "err": "SyntaxError: Cannot use import statement outside a module"
+   },
+   {
+    "name": "the objective panel does not present a last-known plan as a fresh reading (1.1347ms)",
+    "err": "SyntaxError: Cannot use import statement outside a module"
+   },
+   {
+    "name": "the current panel does not present a last-known goal as a fresh reading (0.6594ms)",
+    "err": "SyntaxError: Cannot use import statement outside a module"
+   },
+   {
+    "name": "the gate ladder names an unreadable goal route instead of claiming no attempt was recorded (0.6806ms)",
+    "err": "SyntaxError: Cannot use import statement outside a module"
+   },
+   {
+    "name": "the objective panel still shows an objective it did read from the goal route (0.5531ms)",
+    "err": "SyntaxError: Cannot use import statement outside a module"
+   },
+   {
+    "name": "the gate ladder names an unreadable plan route instead of claiming no step names each gate (0.7108ms)",
+    "err": "SyntaxError: Cannot use import statement outside a module"
+   },
+   {
+    "name": "the current panel names an unreadable goal route instead of claiming there is no run (2.716ms)",
+    "err": "SyntaxError: Cannot use import statement outside a module"
+   },
+   {
+    "name": "the current panel names an unreadable selected-goal route (0.5857ms)",
+    "err": "SyntaxError: Cannot use import statement outside a module"
+   },
+   {
+    "name": "control: with every route answered no panel invents a failure (0.6114ms)",
+    "err": "SyntaxError: Cannot use import statement outside a module"
+   }
+  ],
+  "tests\\plan-work-contract.test.mjs": [
+   {
+    "name": "tests\\plan-work-contract.test.mjs (2367.7712ms)",
+    "err": ""
+   }
+  ],
+  "tests\\r3n-model-binding.test.mjs": [
+   {
+    "name": "the retained Qwen3.5 candidate route keeps its assets, its licence and its role (2.0263ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   },
+   {
+    "name": "the engine architecture gate is reported HONESTLY for the retained candidate too (1.096ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   }
+  ],
+  "tests\\secret-handling-contract.test.mjs": [
+   {
+    "name": "the circuit operator token input masks what is typed (2.2527ms)",
+    "err": "Error: ENOENT: no such file or directory, open 'E:\\pc-manager\\src\\ui\\circuit\\app.js'"
+   }
+  ],
+  "tests\\serving-model-evidence.test.mjs": [
+   {
+    "name": "the same artifact at a different environment does not match (903.4055ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   },
+   {
+    "name": "an unobserved environment cannot be inferred from the dossier (1090.4549ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   },
+   {
+    "name": "serving-cache entries cannot cross an environment boundary (1548.9296ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+   }
+  ],
+  "tests\\silent-failure-honesty-contract.test.mjs": [
+   {
+    "name": "tests\\silent-failure-honesty-contract.test.mjs (352.0347ms)",
+    "err": ""
+   }
+  ],
+  "tests\\slash-commands.test.mjs": [
+   {
+    "name": "tests\\slash-commands.test.mjs (274.5806ms)",
+    "err": ""
+   }
+  ],
+  "tests\\stream-loss-honesty-contract.test.mjs": [
+   {
+    "name": "tests\\stream-loss-honesty-contract.test.mjs (437.8304ms)",
+    "err": ""
+   }
+  ],
+  "tests\\supervisor-ownership.test.mjs": [
+   {
+    "name": "SUPERVISOR OWNERSHIP: graceful shutdown does not terminate an adopted engine (3879.4661ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Error: spawn EFTYPE"
+   },
+   {
+    "name": "SUPERVISOR OWNERSHIP: recycling does not terminate an engine we did not start (984.2607ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Error: spawn EFTYPE"
+   },
+   {
+    "name": "SUPERVISOR OWNERSHIP: a port conflict does not terminate the holder or spawn a second engine (1013.8836ms)",
+    "err": "AssertionError [ERR_ASSERTION]: Error: spawn EFTYPE"
+   },
+   {
+    "name": "SUPERVISOR OWNERSHIP (BASELINE): the pre-fix supervisor DID kill an adopted engine (3042.562ms)",
+    "err": "AssertionError [ERR_ASSERTION]: baseline (pre-fix) supervisor is expected to kill the adopted engine — that is the defect. scenario: {\"scenario\":\"foreign-gracef"
+   }
+  ],
+  "tests\\surface-b-composition-contract.test.mjs": [
+   {
+    "name": "tests\\surface-b-composition-contract.test.mjs (328.0004ms)",
+    "err": ""
+   }
+  ],
+  "tests\\surface-route-honesty-contract.test.mjs": [
+   {
+    "name": "tests\\surface-route-honesty-contract.test.mjs (291.7431ms)",
+    "err": ""
+   }
+  ],
+  "tests\\ui-icon-declared.test.mjs": [
+   {
+    "name": "every shipped UI page declares an icon that exists on disk (3.3991ms)",
+    "err": "AssertionError [ERR_ASSERTION]: expected several shipped UI pages, found 2"
+   }
+  ],
+  "tests\\ui-inline-script-csp.test.mjs": [
+   {
+    "name": "no shipped UI page relies on inline script that the served policy blocks (5.2661ms)",
+    "err": "AssertionError [ERR_ASSERTION]: expected several shipped UI pages, found 2"
+   }
+  ],
+  "tests\\ui-pairing-state-visible.test.mjs": [
+   {
+    "name": "tests\\ui-pairing-state-visible.test.mjs (201.06ms)",
+    "err": ""
+   }
+  ]
+ }
+}

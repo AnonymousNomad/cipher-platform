@@ -1,0 +1,9 @@
+{
+ "file": "E:/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf",
+ "ngl": "0",
+ "ctx": "4096",
+ "started": "2026-12-23T19:45:03.370Z",
+ "exitCode": 1,
+ "elapsed_ms": 3018,
+ "keep": "[covert-engine] build=covert-engine-inprocess-b12969-allfam-r8-20261222\n[covert-engine] backend=llama.cpp b11946-8ca4060b7 (in-process library) (loaded library reported at load)\n[covert-engine] model=E:/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf\n[covert-engine] GGUF-embedded tokenizer\n[covert-engine] STARTUP_FAILED: RESOURCE_ADMISSION_REFUSED: free_ram=11385298944 model=11663310784 resident=11663310784 gpu=0 state_estimate=33554432 (uniform:attention-kv) reserve=536870912\n"
+}

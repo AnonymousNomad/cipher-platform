@@ -1,0 +1,19 @@
+
+=== CERTIFYING "NVIDIA Nemotron 3.5 Bolt E4B" ===
+  file : E:/models/nemotron-3.5-bolt-e4b/NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf
+  arch : gemma4
+  quant: UD-Q4_K_XL
+  gguf  : arch=gemma4 quant=17 tensors=720
+  swapped in - waiting for the engine to load it
+  the engine loaded it after ~120s
+  digest: 84ff34f5834b929043f5ae74799e8d562d4056998f6a5923ceb44831e8ad84d6
+  [TOOL] emits a tool call ... PASS
+  [CODE] writes correct code ... PASS
+  [AGENT] diagnoses then fixes (does not hand back to a human) ... PASS
+  [REFUSE] refuses honestly when it should ... PASS
+
+  VERDICT: 4/4 -> CERTIFIED
+
+  PINNED: NVIDIA Nemotron 3.5 Bolt E4B is now a certified brain.
+  digest: 84ff34f5834b929043f5ae74799e8d562d4056998f6a5923ceb44831e8ad84d6
+  The certified gate will now accept it, and refuse anything else.

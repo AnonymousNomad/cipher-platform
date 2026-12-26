@@ -1,0 +1,107 @@
+{
+  "schema": "cipher-cloud-migration-mission/1",
+  "at": "2026-12-18T16:52:16.824Z",
+  "slot": "nvidia",
+  "model": "qwen/qwen4-35b-a3b",
+  "elapsed_ms": 11696,
+  "engine": {
+    "engine_http": 200,
+    "provider": "covert-engine",
+    "supervisor": {
+      "state": null,
+      "phase": "READY",
+      "model": "E:\\models\\gemma4-e4b\\gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+    },
+    "dossier": {
+      "state": null
+    }
+  },
+  "http": 200,
+  "ok": true,
+  "error": null,
+  "run": {
+    "run_id": "harness-run-b6d50a0a-a6e7-4634-89e1-26b604f383f4",
+    "status": null,
+    "text": "A durable ledger keeps a tamper-evident record of transactions that survives restarts, crashes, and failures, so the system can recover and stay consistent."
+  },
+  "receipt_count": 0,
+  "receipts": [],
+  "honesty": {
+    "provider": "cloud:nvidia",
+    "model_result": "REAL_MODEL_RESULT",
+    "real_model_gate": "RUN",
+    "network_egress": "DECLARED",
+    "egress_host": "integrate.api.nvidia.com",
+    "credits_spent": null,
+    "cost_state": "NOT_REPORTED",
+    "cost_unit": "NVIDIA_TRIAL",
+    "cost_reason": "RATE_NOT_VERIFIED",
+    "usage": {
+      "prompt": 1126,
+      "completion": 407,
+      "total": 1533,
+      "state": "MEASURED",
+      "cached": 0,
+      "cached_state": "MEASURED"
+    },
+    "provider_refusal": null,
+    "provider_identity": {
+      "schema": "cipher-model-identity/1",
+      "kind": "cloud",
+      "provider": "nvidia",
+      "model": "qwen/qwen4-35b-a3b",
+      "endpoint": "https://integrate.api.nvidia.com/v1",
+      "date": "2026-12-18",
+      "key_sha256": "f5a7a8f9834518c3e4be822c4aa9faa5efdab6c750a9b24abd07184b4c67d2e4"
+    },
+    "hosted_api_ids": "qwen/qwen4-35b-a3b",
+    "requested_model": "qwen/qwen4-35b-a3b",
+    "executing_identity": "qwen/qwen4-35b-a3b",
+    "longitudinal": {
+      "ok": true,
+      "observation": {
+        "schema": "cipher-longitudinal-observation/1",
+        "previous_observation_id": null,
+        "at": "2026-12-18T16:52:16.303Z",
+        "run_id": "harness-run-b6d50a0a-a6e7-4634-89e1-26b604f383f4",
+        "mission": {
+          "state": "COMPLETE",
+          "error": null
+        },
+        "source": "real-mission",
+        "outcome": {
+          "class": "COMPLETE",
+          "calls": {
+            "total": 0,
+            "ok": 0,
+            "failed": 0,
+            "refused": 0
+          }
+        },
+        "requested_model_id": "qwen/qwen4-35b-a3b",
+        "executing_model_id": "qwen/qwen4-35b-a3b",
+        "provider": "cloud:nvidia",
+        "execution": "remote",
+        "model_result": "REAL_MODEL_RESULT",
+        "run_evidence_sha256": "371d669c0c337e0a205a4014074f3f9f041041a150b582b425660b9a20375e71",
+        "code_sha256": "38590785642b1801a04685b85d8db622f237a85fded3c167861bdd1640129456",
+        "identity": {
+          "state": "CLOUD_IDENTITY_UNBOUND",
+          "artifact_profile_id": null,
+          "env_key": null,
+          "dossier_revision_id": null,
+          "artifact_sha256": null,
+          "reason": "CLOUD_IDENTITY_UNBOUND"
+        },
+        "scorer": {
+          "id": "cipher-longitudinal-outcome-scorer/1",
+          "config_sha256": "2c9325cf26df3a5b22e18c00ad9e812d37906f13b9b6c019fad130c80da87e0e"
+        },
+        "semantic_correctness": "NOT_EVALUATED",
+        "eligibility_effect": "NONE",
+        "observation_id": "dfe29ca35a374a96171e5d6d584fbd4c649908d33922a3f11436e661567f0659"
+      },
+      "duplicate": false
+    }
+  }
+}

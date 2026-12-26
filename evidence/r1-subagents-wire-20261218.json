@@ -1,0 +1,14 @@
+{
+  "dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-r1-wire-mjOPZi\\state\\subagents",
+  "concurrency": 2,
+  "capabilityCount": 7,
+  "capabilities": [
+    "subagent_spawn:1",
+    "subagent_list:0",
+    "subagent_status:0",
+    "subagent_output:0",
+    "subagent_wait:0",
+    "subagent_send:1",
+    "subagent_stop:1"
+  ]
+}

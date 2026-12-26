@@ -1,0 +1,121 @@
+{
+ "outFile": "E:\\cipher-platform\\evidence\\phase10-artifact-manifest-20261223.json",
+ "source": {
+  "commit": "2d7579affa90ae589cec8dd53ee464d0750eeb0e",
+  "dirty": false
+ },
+ "file_count": 1070,
+ "total_bytes": 21160234,
+ "tree_sha256": "1e4446e8b1b57bcda5c95b81c9550b62e561c4a13941959bd32cf5e13286941e"
+}
+artifact_exit=0
+{
+ "schema": "cipher-phase10-clean-install/2",
+ "at": "2026-12-24T01:48:16.342Z",
+ "artifact_tree_sha256": "1e4446e8b1b57bcda5c95b81c9550b62e561c4a13941959bd32cf5e13286941e",
+ "manifest_file": "E:\\cipher-platform\\evidence\\phase10-artifact-manifest-20261223.json",
+ "source": {
+  "commit": "2d7579affa90ae589cec8dd53ee464d0750eeb0e",
+  "dirty": false
+ },
+ "checks": [
+  {
+   "name": "the source tree still matches the manifest",
+   "ok": true,
+   "detail": {
+    "manifest": "1e4446e8b1b57bcda5c95b81c9550b62e561c4a13941959bd32cf5e13286941e",
+    "now": "1e4446e8b1b57bcda5c95b81c9550b62e561c4a13941959bd32cf5e13286941e",
+    "file_count": 1070
+   }
+  },
+  {
+   "name": "the installed copy is exactly the manifest",
+   "ok": true,
+   "detail": {
+    "install_dir": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-install-3mstv3",
+    "tree_sha256": "1e4446e8b1b57bcda5c95b81c9550b62e561c4a13941959bd32cf5e13286941e",
+    "file_count": 1070,
+    "bytes": 21160234
+   }
+  },
+  {
+   "name": "the copy carries a BUILD.json for the manifest",
+   "ok": true,
+   "detail": {
+    "file": "BUILD.json",
+    "source": {
+     "commit": "2d7579affa90ae589cec8dd53ee464d0750eeb0e",
+     "dirty": false
+    },
+    "tree_sha256": "1e4446e8b1b57bcda5c95b81c9550b62e561c4a13941959bd32cf5e13286941e"
+   }
+  },
+  {
+   "name": "the installed daemon answers /health",
+   "ok": true,
+   "detail": {
+    "waited_ms": 1612,
+    "exited": null
+   }
+  },
+  {
+   "name": "the installed daemon answers /health with the BUILD.json commit",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "build": "2d7579affa90",
+    "expected": "2d7579affa90",
+    "version": "0.1.0"
+   }
+  },
+  {
+   "name": "the install writes its own operator token into the temporary home",
+   "ok": true,
+   "detail": {
+    "home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-8hWkYm"
+   }
+  },
+  {
+   "name": "the install serves the senses route",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "the install serves the LIVE status and reports it off",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "on": false
+   }
+  },
+  {
+   "name": "the daemon stopped; both ports are closed and no process is left",
+   "ok": true,
+   "detail": {
+    "exit_code": 0,
+    "daemon_port_open": false,
+    "engine_port_open": false,
+    "process_alive": false
+   }
+  }
+ ],
+ "not_proven": [
+  "a model turn: models and the engine are separate artifacts and are not part of this tracked tree",
+  "an engine load: COVERT_ENGINE_EXE pointed at a path that does not exist; a second engine load must never happen",
+  "the shipping format: this gate verifies a hash-keyed tracked tree; a package can wrap it",
+  "the operator home: nothing here touched it, by construction"
+ ],
+ "stop": {
+  "exit_code": 0,
+  "daemon_pid": 4212,
+  "daemon_port_open": false,
+  "engine_port_open": false,
+  "process_alive": false
+ },
+ "daemon_log_tail": "[cipher] security: {\"home\":\"C:\\\\Users\\\\Grey_\\\\AppData\\\\Local\\\\Temp\\\\cipher-phase10-home-8hWkYm\",\"host\":\"127.0.0.1\",\"port\":62751,\"production\":false,\"lean_projection\":false,\"edition\":\"operator\",\"same_device_bootstrap\":\"on\",\"silent_origins\":\"disabled/empty (unvalidated; non-empty refused at boot)\",\"delegation_mode\":\"OFF\",\"delegation_slot\":null,\"model_sha256_pin\":\"written\",\"cert_build_id_pin\":\"written\",\"cert_binary_sha256_pin\":\"written\",\"build\":\"2d7579affa90\"}\nCipher online.\n  identity : Cipher (02f41115-ee8c-4b11-9725-a0df482e1c2a)\n  home     : C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-phase10-home-8hWkYm\n  url      : http://127.0.0.1:62751/\n  engine   : starting (NO_TOKEN)\n",
+ "ok": true,
+ "finished_at": "2026-12-24T01:48:26.149Z"
+}
+gate_exit=0

@@ -1,0 +1,100 @@
+target Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf bytes=7381381760 oid=59656d7494d6
+resume from 335544320
+target Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf bytes=7381381760 oid=59656d7494d6
+resume from 335544320
+retry 1 at 385875968: The operation was aborted due to timeout
+progress 480/7039 MB rate=0.48 MB/s eta_min=228
+progress 640/7039 MB rate=0.52 MB/s eta_min=205
+progress 800/7039 MB rate=0.53 MB/s eta_min=195
+progress 960/7039 MB rate=0.54 MB/s eta_min=186
+progress 1120/7039 MB rate=0.52 MB/s eta_min=189
+progress 1280/7039 MB rate=0.53 MB/s eta_min=183
+progress 1440/7039 MB rate=0.54 MB/s eta_min=173
+progress 1600/7039 MB rate=0.55 MB/s eta_min=164
+progress 1760/7039 MB rate=0.57 MB/s eta_min=155
+progress 1920/7039 MB rate=0.57 MB/s eta_min=149
+progress 2080/7039 MB rate=0.58 MB/s eta_min=142
+progress 2240/7039 MB rate=0.60 MB/s eta_min=134
+progress 2400/7039 MB rate=0.61 MB/s eta_min=126
+progress 2560/7039 MB rate=0.62 MB/s eta_min=121
+progress 2720/7039 MB rate=0.63 MB/s eta_min=115
+progress 2880/7039 MB rate=0.63 MB/s eta_min=109
+progress 3040/7039 MB rate=0.64 MB/s eta_min=104
+progress 3200/7039 MB rate=0.65 MB/s eta_min=98
+progress 3360/7039 MB rate=0.66 MB/s eta_min=93
+progress 3520/7039 MB rate=0.67 MB/s eta_min=88
+progress 3680/7039 MB rate=0.68 MB/s eta_min=83
+progress 3840/7039 MB rate=0.68 MB/s eta_min=78
+progress 4000/7039 MB rate=0.69 MB/s eta_min=74
+progress 4160/7039 MB rate=0.69 MB/s eta_min=69
+progress 4320/7039 MB rate=0.70 MB/s eta_min=65
+progress 4480/7039 MB rate=0.70 MB/s eta_min=61
+progress 4640/7039 MB rate=0.70 MB/s eta_min=58
+progress 4800/7039 MB rate=0.69 MB/s eta_min=54
+progress 4960/7039 MB rate=0.69 MB/s eta_min=50
+progress 5120/7039 MB rate=0.69 MB/s eta_min=47
+progress 5280/7039 MB rate=0.69 MB/s eta_min=43
+progress 5440/7039 MB rate=0.69 MB/s eta_min=39
+progress 5600/7039 MB rate=0.69 MB/s eta_min=35
+progress 5760/7039 MB rate=0.69 MB/s eta_min=31
+progress 5920/7039 MB rate=0.69 MB/s eta_min=27
+progress 6080/7039 MB rate=0.68 MB/s eta_min=23
+progress 6240/7039 MB rate=0.68 MB/s eta_min=20
+progress 6400/7039 MB rate=0.68 MB/s eta_min=16
+progress 6560/7039 MB rate=0.68 MB/s eta_min=12
+progress 6720/7039 MB rate=0.68 MB/s eta_min=8
+progress 6880/7039 MB rate=0.68 MB/s eta_min=4
+progress 7039/7039 MB rate=0.68 MB/s eta_min=0
+DONE Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf sha256=59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134 match=true minutes=165
+target LFM2.5-8B-A1B-Q4_K_M.gguf bytes=5155564768 oid=4923ec14f06b
+resume from 0
+node:fs:697
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open 'E:\CipherModels\LiquidAI__LFM2.5-8B-A1B-GGUF\LFM2.5-8B-A1B-Q4_K_M.gguf.partial'
+    at Object.openSync (node:fs:697:18)
+    at file:///E:/cipher-platform/scratch/chunked-download.mjs:29:15
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\CipherModels\\LiquidAI__LFM2.5-8B-A1B-GGUF\\LFM2.5-8B-A1B-Q4_K_M.gguf.partial'
+}
+
+Node.js v26.4.0
+target LFM2.5-8B-A1B-Q4_K_M.gguf bytes=5155564768 oid=4923ec14f06b
+resume from 0
+progress 160/4917 MB rate=0.93 MB/s eta_min=85
+progress 320/4917 MB rate=0.92 MB/s eta_min=83
+progress 480/4917 MB rate=0.96 MB/s eta_min=77
+progress 640/4917 MB rate=0.96 MB/s eta_min=75
+progress 800/4917 MB rate=0.95 MB/s eta_min=73
+progress 960/4917 MB rate=0.95 MB/s eta_min=70
+progress 1120/4917 MB rate=0.94 MB/s eta_min=67
+progress 1280/4917 MB rate=0.94 MB/s eta_min=64
+progress 1440/4917 MB rate=0.95 MB/s eta_min=61
+progress 1600/4917 MB rate=0.95 MB/s eta_min=58
+progress 1760/4917 MB rate=0.96 MB/s eta_min=55
+progress 1920/4917 MB rate=0.96 MB/s eta_min=52
+progress 2080/4917 MB rate=0.96 MB/s eta_min=49
+progress 2240/4917 MB rate=0.93 MB/s eta_min=48
+progress 2400/4917 MB rate=0.93 MB/s eta_min=45
+progress 2560/4917 MB rate=0.93 MB/s eta_min=42
+progress 2720/4917 MB rate=0.93 MB/s eta_min=39
+progress 2880/4917 MB rate=0.93 MB/s eta_min=36
+progress 3040/4917 MB rate=0.93 MB/s eta_min=34
+progress 3200/4917 MB rate=0.92 MB/s eta_min=31
+progress 3360/4917 MB rate=0.92 MB/s eta_min=28
+progress 3520/4917 MB rate=0.93 MB/s eta_min=25
+progress 3680/4917 MB rate=0.93 MB/s eta_min=22
+progress 3840/4917 MB rate=0.93 MB/s eta_min=19
+progress 4000/4917 MB rate=0.92 MB/s eta_min=17
+retry 1 at 4261412864: The operation was aborted due to timeout
+progress 4160/4917 MB rate=0.90 MB/s eta_min=14
+progress 4320/4917 MB rate=0.89 MB/s eta_min=11
+progress 4480/4917 MB rate=0.88 MB/s eta_min=8
+progress 4640/4917 MB rate=0.89 MB/s eta_min=5
+progress 4800/4917 MB rate=0.90 MB/s eta_min=2
+progress 4917/4917 MB rate=0.90 MB/s eta_min=0
+DONE LFM2.5-8B-A1B-Q4_K_M.gguf sha256=4923ec14f06b968b74d663e5949867d2d9c3bf13a20b8be1a9f9af39989b2bb0 match=true minutes=92

@@ -1,0 +1,59 @@
+{
+  "aborted": true,
+  "at": "2026-12-23T20:17:47.7977082-06:00",
+  "last_keys_sent": "{TAB}",
+  "title": "CIPHER-TUI-PROOF",
+  "tui_stderr": "KEY undefined line=\"/\" pal=false\nKEY m line=\"/m\" pal=true\nKEY o line=\"/mo\" pal=true\nKEY down line=\"/mo\" pal=true\nKEY tab line=\"/mo\" pal=true\nEXIT 0 stack=    at process.<anonymous> (file:///E:/cipher-platform/scratch/tui-proof-tree/src/tui/main.mjs:639:90) |     at process.emit (node:events:509:20)\n",
+  "steps": [
+    {
+      "host": "WindowsTerminal",
+      "width": 1129,
+      "height": 635,
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201731-01-baseline.png",
+      "note": "the prompt and the READY tag, before any key",
+      "step": "01-baseline",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF"
+    },
+    {
+      "host": "WindowsTerminal",
+      "width": 1129,
+      "height": 635,
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201731-02-palette-open.png",
+      "note": "the palette opened by a slash",
+      "step": "02-palette-open",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF"
+    },
+    {
+      "host": "WindowsTerminal",
+      "width": 1129,
+      "height": 635,
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201731-03-filtered.png",
+      "note": "the filter narrowed to the mode commands",
+      "step": "03-filtered",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF"
+    },
+    {
+      "host": "WindowsTerminal",
+      "width": 1129,
+      "height": 635,
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201731-04-arrow.png",
+      "note": "the selection moved down one row",
+      "step": "04-arrow",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF"
+    },
+    {
+      "note": "Tab filled the composer with the selected command",
+      "step": "05-tab-fill",
+      "error": "WINDOW_NOT_FOUND",
+      "last_keys_sent": "{TAB}"
+    },
+    {
+      "note": "the console window is gone; no keystroke was sent",
+      "step": "keys-withheld",
+      "error": "NO_WINDOW_KEYS_WITHHELD",
+      "keys": "{ESC}"
+    }
+  ],
+  "console_window_left_open": false,
+  "launcher_pid": 376
+}

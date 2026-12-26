@@ -1,0 +1,31 @@
+{
+  "baseUrl": "http://127.0.0.1:8741",
+  "at": "2026-12-23T22:37:46.292Z",
+  "consoleErrors": [],
+  "pageErrors": [],
+  "session": {
+    "authenticated": true,
+    "role": "operator",
+    "csrf": "06ENxeEvtT726YnPk_13zQEpE2tYbyFWLfIQaWZFiq4",
+    "expires": 1798108668193
+  },
+  "page": {
+    "title": "Cipher Field Unit - 01 LOCAL",
+    "engText": "READY",
+    "crumb": "CIPHER FIELD UNIT / LOCAL / E:\\CipherHome",
+    "navLinks": [],
+    "pairVeilVisible": false,
+    "tokenInputPresent": false,
+    "tokenInputHidden": false,
+    "pairPanelRect": null,
+    "tokenInputRect": null,
+    "bodyText": "CIPHER\nFIELD UNIT\n01LOCAL\n02CLOUD\nENGINE\nREADY\nOPERATOR\nCIPHER FIELD UNIT / LOCAL / E:\\CipherHome\nCAPTURED 16:37:49\nREFRESH 5 S\nLOOPBACK ONLY\nMISSION\n/api/goals\nThe project has a failing test in test/parse.test.js. Read the test and implement parseAmount in src/parse.js so the suite passes. Do not modify test/parse.test.js.\ng_a1a90417-bc5c-4ce3-affc-7239cb7c74d7 - stopped\nThe project has a failing"
+  },
+  "verdict": "PASS_SILENT_SESSION",
+  "work": {
+    "title": "",
+    "sections": [],
+    "navLinks": [],
+    "rows": 0
+  }
+}

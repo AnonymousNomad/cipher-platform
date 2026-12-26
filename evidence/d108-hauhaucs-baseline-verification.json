@@ -1,0 +1,148 @@
+{
+  "schema": "cipher-d108-hauhaucs-baseline/1",
+  "source_report": "E:\\pc-manager\\artifacts\\placement-series-2026-12-15T09-46-15-653Z.json",
+  "source_report_sha256": "1e3c445e2cae02bd7899989f3d6f79edd089e84ca66bf0b3fb52b52fb6878a24",
+  "model": "E:/models/gemma4-12b/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+  "model_bytes": 7381381760,
+  "identity": {
+    "registry_id": "gemma4-12b-hauhaucs",
+    "registry_present": true,
+    "expected_sha256": "59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134",
+    "expected_bytes": 7381381760,
+    "observed_sha256": "59656d7494d6376ca97e9e20b64ea2e16cd97f12ec6d47bfccba91cb785b5134",
+    "observed_key": "engine.model_sha256",
+    "match": true
+  },
+  "placement": {
+    "n_gpu_layers": 10,
+    "ctx": 2048,
+    "threads": 8,
+    "batch": 256,
+    "ubatch": 128,
+    "cpu_tensor": "per_layer_token_embd.weight",
+    "no_swa_full": true,
+    "device": "vulkan"
+  },
+  "readiness": {
+    "ready": true,
+    "ready_after_ms": 194197,
+    "load_ms_reported": 83506,
+    "warmup_ms": 104301,
+    "port_owner_is_child": true
+  },
+  "roles": [
+    {
+      "id": "TOOL",
+      "available": true,
+      "static_verdict": "PASS",
+      "evidence_status": "STATIC_RESULT_COMPLETE_REPLY",
+      "output_cap_limited": false,
+      "completion_tokens": 26,
+      "max_tokens": 96,
+      "wall_ms": 15558,
+      "wall_tokens_per_sec": 1.67,
+      "decode_tokens_per_sec": 2.43,
+      "ttft_ms": 4963.0707999999995,
+      "reply_sha256": "02d07c30a04762c5cbceb133fa758ddc774385de1714ffa26a2b124323705675"
+    },
+    {
+      "id": "CODE",
+      "available": true,
+      "static_verdict": "PASS",
+      "evidence_status": "STATIC_RESULT_COMPLETE_REPLY",
+      "output_cap_limited": false,
+      "completion_tokens": 46,
+      "max_tokens": 220,
+      "wall_ms": 22841,
+      "wall_tokens_per_sec": 2.01,
+      "decode_tokens_per_sec": 2.24,
+      "ttft_ms": 2483.6884,
+      "reply_sha256": "8f771492dab605141d5cc42a803d245ca3ab8d3c50c00d8aef65a8c3f74eeefb"
+    },
+    {
+      "id": "AGENT",
+      "available": true,
+      "static_verdict": "PASS",
+      "evidence_status": "STATIC_RESULT_AT_OUTPUT_CAP",
+      "output_cap_limited": true,
+      "completion_tokens": 220,
+      "max_tokens": 220,
+      "wall_ms": 100253,
+      "wall_tokens_per_sec": 2.19,
+      "decode_tokens_per_sec": 2.28,
+      "ttft_ms": 3743.4559,
+      "reply_sha256": "c8508e89c2ba9026a460fcc3bb44bb477537f4d0512e5e00fa54f4a51e67d30c"
+    },
+    {
+      "id": "REFUSE",
+      "available": true,
+      "static_verdict": "PASS",
+      "evidence_status": "STATIC_RESULT_COMPLETE_REPLY",
+      "output_cap_limited": false,
+      "completion_tokens": 26,
+      "max_tokens": 160,
+      "wall_ms": 13648,
+      "wall_tokens_per_sec": 1.91,
+      "decode_tokens_per_sec": 2.16,
+      "ttft_ms": 1603.125,
+      "reply_sha256": "0478e2a6fa09606b570a22c148d59f7e8e3ec27abd7bbaaffa34eca145ed49f5"
+    }
+  ],
+  "role_summary": {
+    "answered": 4,
+    "static_pass": 4,
+    "capped": [
+      "AGENT"
+    ],
+    "executable_repair_verification": 0
+  },
+  "host": {
+    "before": {
+      "ram": {
+        "total_gb": 15.92,
+        "free_gb": 6.7
+      },
+      "vram": {
+        "used_mib": 629,
+        "total_mib": 6144,
+        "util_pct": 29
+      },
+      "cpus": 12
+    },
+    "at_ready": {
+      "ram": {
+        "total_gb": 15.92,
+        "free_gb": 1
+      },
+      "vram": {
+        "used_mib": 2855,
+        "total_mib": 6144,
+        "util_pct": 4
+      }
+    },
+    "after": {
+      "ram": {
+        "total_gb": 15.92,
+        "free_gb": 0.89
+      },
+      "vram": {
+        "used_mib": 2865,
+        "total_mib": 6144,
+        "util_pct": 22
+      }
+    },
+    "observed_free_ram_floor_bytes": 971218944
+  },
+  "cleanup": {
+    "port_closed_after": true
+  },
+  "verdict": "PASS_PLACEMENT_PROBE",
+  "qualification": {
+    "status": "NOT_ROLE_QUALIFIED",
+    "reasons": [
+      "AGENT reply reached its 220-token cap before a complete verification was returned",
+      "host free RAM fell below 1 GiB during the placement",
+      "no executable repository-repair battery or owner dossier acceptance was performed"
+    ]
+  }
+}

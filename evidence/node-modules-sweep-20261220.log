@@ -1,0 +1,38 @@
+[14:24:58] === node_modules sweep start (worktrees only; main repos untouched) ===
+[14:24:59] targets (worktree dirs carrying node_modules): 25
+[14:25:01] BEFORE E:\aide-covert-operator-control\node_modules: 0.27 GB
+[14:25:35] REMOVED: E:\aide-covert-operator-control\node_modules
+[14:28:04] BEFORE E:\covert-creative-runtime-lr3-20261009\node_modules: 0.30 GB
+[14:28:04] REMOVED: E:\covert-creative-runtime-lr3-20261009\node_modules
+[14:28:06] BEFORE E:\covert-demo-recording-20261010\node_modules: 0.30 GB
+[14:28:06] REMOVED: E:\covert-demo-recording-20261010\node_modules
+[14:31:37] BEFORE E:\covert-dogfood-20261004\node_modules: 0.30 GB
+[14:31:37] REMOVED: E:\covert-dogfood-20261004\node_modules
+[14:34:44] BEFORE E:\covert-ecosystem-expansion-luna2\node_modules: 0.27 GB
+[14:35:12] REMOVED: E:\covert-ecosystem-expansion-luna2\node_modules
+[14:35:14] BEFORE E:\covert-gfx900-compat\node_modules: 0.30 GB
+[14:35:32] REMOVED: E:\covert-gfx900-compat\node_modules
+[14:38:01] BEFORE E:\covert-governed-execution-spine-luna-20261008-impl\node_modules: 0.30 GB
+[14:38:03] REMOVED: E:\covert-governed-execution-spine-luna-20261008-impl\node_modules
+[14:38:03] GONE (already removed): E:\covert-local-model-demo-proof-20261007
+[14:38:05] BEFORE E:\covert-model-intelligence-mi1\node_modules: 0.30 GB
+[14:38:05] REMOVED: E:\covert-model-intelligence-mi1\node_modules
+[14:40:05] BEFORE E:\covert-model-intelligence-mi1b\node_modules: 0.24 GB
+[14:40:05] ERROR (retry next pass): E:\covert-model-intelligence-mi1b\node_modules :: Could not find file 'E:\covert-model-intelligence-mi1b\node_modules\monaco-editor\esm\vs\features\caretOperations\register.js'.
+[14:40:07] BEFORE E:\covert-nightshift-integration\node_modules: 0.30 GB
+[14:41:08] REMOVED: E:\covert-nightshift-integration\node_modules
+[14:41:08] BEFORE E:\covert-nightshift-workspace-trust\node_modules: 0.00 GB
+[14:41:08] REMOVED: E:\covert-nightshift-workspace-trust\node_modules
+[14:41:11] BEFORE E:\covert-platform-app-foundation-saul-20261008\node_modules: 0.30 GB
+[14:41:11] REMOVED: E:\covert-platform-app-foundation-saul-20261008\node_modules
+[14:41:12] BEFORE E:\covert-public-demo-readiness-20261008\node_modules: 0.30 GB
+[14:42:56] REMOVED: E:\covert-public-demo-readiness-20261008\node_modules
+[14:44:34] BEFORE E:\covert-remote-operations\node_modules: 0.30 GB
+[14:45:41] REMOVED: E:\covert-remote-operations\node_modules
+[14:48:25] BEFORE E:\covert-runtime-portability-intake-20261008\node_modules: 0.27 GB
+[14:48:25] ERROR (retry next pass): E:\covert-runtime-portability-intake-20261008\node_modules :: Could not find file 'E:\covert-runtime-portability-intake-20261008\node_modules\@typescript-eslint\scope-manager\dist\scope\index.d.ts'.
+[14:50:43] BEFORE E:\covert-sol61-product-closure\node_modules: 0.30 GB
+[14:52:05] ERROR (retry next pass): E:\covert-sol61-product-closure\node_modules :: Could not find file 'E:\covert-sol61-product-closure\node_modules\monaco-editor\esm\vs\editor\contrib\unicodeHighlighter\browser'.
+[14:52:07] BEFORE E:\covert-sovereign-workstation-shell\node_modules: 0.30 GB
+[15:04:55] REMOVED: E:\covert-sovereign-workstation-shell\node_modules
+[15:05:48] BEFORE E:\covert-v1-release-spine-20261008\node_modules: 0.27 GB

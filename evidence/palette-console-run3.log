@@ -1,0 +1,59 @@
+{
+  "console_window_left_open": false,
+  "tui_stderr": "KEY undefined line=\"/\" pal=false\nKEY m line=\"/m\" pal=true\nKEY o line=\"/mo\" pal=true\nKEY down line=\"/mo\" pal=true\nKEY tab line=\"/mo\" pal=true\nEXIT 0\n",
+  "last_keys_sent": "{TAB}",
+  "title": "CIPHER-TUI-PROOF",
+  "aborted": true,
+  "steps": [
+    {
+      "host": "WindowsTerminal",
+      "note": "the prompt and the READY tag, before any key",
+      "height": 635,
+      "width": 1129,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "step": "01-baseline",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201413-01-baseline.png"
+    },
+    {
+      "host": "WindowsTerminal",
+      "note": "the palette opened by a slash",
+      "height": 635,
+      "width": 1129,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "step": "02-palette-open",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201413-02-palette-open.png"
+    },
+    {
+      "host": "WindowsTerminal",
+      "note": "the filter narrowed to the mode commands",
+      "height": 635,
+      "width": 1129,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "step": "03-filtered",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201413-03-filtered.png"
+    },
+    {
+      "host": "WindowsTerminal",
+      "note": "the selection moved down one row",
+      "height": 635,
+      "width": 1129,
+      "window_title": "Administrator:  CIPHER-TUI-PROOF",
+      "step": "04-arrow",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-201413-04-arrow.png"
+    },
+    {
+      "step": "05-tab-fill",
+      "error": "WINDOW_NOT_FOUND",
+      "note": "Tab filled the composer with the selected command",
+      "last_keys_sent": "{TAB}"
+    },
+    {
+      "step": "keys-withheld",
+      "error": "NO_WINDOW_KEYS_WITHHELD",
+      "note": "the console window is gone; no keystroke was sent",
+      "keys": "{ESC}"
+    }
+  ],
+  "at": "2026-12-23T20:14:30.0543466-06:00",
+  "launcher_pid": 19848
+}

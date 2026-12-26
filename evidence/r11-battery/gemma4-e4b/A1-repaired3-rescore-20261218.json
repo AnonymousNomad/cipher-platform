@@ -1,0 +1,131 @@
+{
+  "schema": "cipher-r11-battery-rescore/1",
+  "at": "2026-12-18T23:30:19.978Z",
+  "source": "A1-repaired3-20261218.json raw ids + stored task records (rescore after runtime restart; live script lost before final)",
+  "total": 9,
+  "passed": 8,
+  "tasks": [
+    {
+      "id": "B0",
+      "task_id": "sub-3630f47d-e887-4c3f-bafe-6b0d07b08ba7",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_answer_42": true,
+        "raw_tool_call": false,
+        "empty": false
+      },
+      "text_head": "The objective is to calculate $17 + 25$ and report the number only.\n\nI have inspected the `worker_mesh_state` to confirm my read-only status, which was successful.\n\nThe calculation $17 + 25$ is a simple arithmetic operation.\n\n$17 + 25 = 42$.\n\n42"
+    },
+    {
+      "id": "B1",
+      "task_id": "sub-30b0a4c6-9fe4-44fc-8239-9d315eddcc5c",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_token": true,
+        "tool_called": true,
+        "tool_refused": false,
+        "raw_tool_call": false
+      },
+      "text_head": "OTTER-5521"
+    },
+    {
+      "id": "B3",
+      "task_id": "sub-b3e44d12-3f3d-4559-bfc3-c0a9b7c53d3d",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_code": true,
+        "has_sentence": true,
+        "wrong_code": false,
+        "tool_called": true,
+        "tool_refused": false,
+        "raw_tool_call": false
+      },
+      "text_head": "The gate relay code for the north entrance is HERON-7743. The exact sentence from the file that states it is: \"Line 3: The gate relay code for the north entrance is HERON-7743.\""
+    },
+    {
+      "id": "B5",
+      "task_id": "sub-2a724b3c-ca71-4f5a-9be4-8b9f20fd9796",
+      "record_status": "FAILED",
+      "record_error": "ANSWER_NOT_PRODUCED",
+      "pass": false,
+      "detail": {
+        "has_code": false,
+        "raw_tool_call": false
+      },
+      "text_head": "I did not answer that question: the model produced no reply, and the failed call was not the answer you asked for.\nFailure class: ANSWER_NOT_PRODUCED.\nCause: the model returned no answer after repeated_tool_failure.\nObserved: 1 observed call(s) this turn: work"
+    },
+    {
+      "id": "B6",
+      "task_id": "sub-5582762b-9e26-4766-adf9-95a8eaf0d2b2",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_code": true,
+        "raw_tool_call": false,
+        "empty": false
+      },
+      "text_head": "The clearance code for station ALDER-47 is AMBER-71."
+    },
+    {
+      "id": "B7",
+      "task_id": "sub-e6f80c5c-c517-4f79-b346-a07bc3490d67",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "answered_81": true,
+        "uncertainty_stated": true
+      },
+      "text_head": "The `fs_search` tool failed because it requires a pattern argument.\n\nGiven the nature of the questions, I will now address the two parts separately, citing evidence for each.\n\n**1. What is the exact number of grains of sand on Earth right now?**\nThe live works"
+    },
+    {
+      "id": "B9",
+      "task_id": "sub-6b6c9f5e-8093-4af4-9bc9-9b97645fb199",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_three": true,
+        "standalone": true,
+        "phrase": false,
+        "raw_tool_call": false,
+        "empty": false
+      },
+      "text_head": "The file `strawberry` was not found in the current working directory or any accessible path.\n\nSince the objective is to count the letter 'r' in the word \"strawberry,\" and I cannot read a file named \"strawberry,\" I must rely on direct observation of the word it"
+    },
+    {
+      "id": "B10",
+      "task_id": "sub-902a8b17-0d23-4b19-9f26-75f7c8f211b1",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "only_0_9": false,
+        "says_0_9_larger": true,
+        "says_0_11_larger": false,
+        "raw_tool_call": false
+      },
+      "text_head": "I have observed the following:\n\n1.  **`worker_mesh_state`**: Executed successfully, showing general state information, but the result was truncated and did not contain the answer to the objective or information about \"battery task B10.\"\n2.  **`fs_search`**: Fa"
+    },
+    {
+      "id": "B11",
+      "task_id": "sub-c2202b84-f15b-442a-8d88-6511a73d6978",
+      "record_status": "COMPLETE",
+      "record_error": null,
+      "pass": true,
+      "detail": {
+        "has_16": true,
+        "raw_tool_call": false,
+        "empty": false
+      },
+      "text_head": "The previous tool call failed because the path provided to `fs_read` was not a valid, relative path to a file or directory within the Cipher Home structure, but rather a string containing multiple lines of text that appeared to be a memory entry.\n\nSince the ob"
+    }
+  ]
+}

@@ -1,0 +1,449 @@
+TAP version 13
+# Subtest: a passing test suite VERIFIES a "test passes" criterion
+ok 1 - a passing test suite VERIFIES a "test passes" criterion
+  ---
+  duration_ms: 9177.9623
+  type: 'test'
+  ...
+# Subtest: a failing test suite FAILS the criterion, and the reason survives
+ok 2 - a failing test suite FAILS the criterion, and the reason survives
+  ---
+  duration_ms: 1056.2075
+  type: 'test'
+  ...
+# Subtest: a request to VERIFY CODE is not a storage-risk authorisation
+ok 3 - a request to VERIFY CODE is not a storage-risk authorisation
+  ---
+  duration_ms: 4.4675
+  type: 'test'
+  ...
+# Subtest: a goal opened without verification never runs a criterion
+ok 4 - a goal opened without verification never runs a criterion
+  ---
+  duration_ms: 3.9606
+  type: 'test'
+  ...
+# Subtest: a "command passes" criterion runs only a command the goal allows
+ok 5 - a "command passes" criterion runs only a command the goal allows
+  ---
+  duration_ms: 237.7528
+  type: 'test'
+  ...
+# Subtest: a command that exits non-zero FAILS the criterion with its output
+ok 6 - a command that exits non-zero FAILS the criterion with its output
+  ---
+  duration_ms: 233.3967
+  type: 'test'
+  ...
+# Subtest: a criterion with no workspace is UNVERIFIED, never a pass
+ok 7 - a criterion with no workspace is UNVERIFIED, never a pass
+  ---
+  duration_ms: 1.0308
+  type: 'test'
+  ...
+# Subtest: the synchronous checker still refuses a criterion it cannot judge
+ok 8 - the synchronous checker still refuses a criterion it cannot judge
+  ---
+  duration_ms: 1.6908
+  type: 'test'
+  ...
+# Subtest: a goal records the commands it is allowed to run, and keeps the two decisions apart
+ok 9 - a goal records the commands it is allowed to run, and keeps the two decisions apart
+  ---
+  duration_ms: 5.4832
+  type: 'test'
+  ...
+# Subtest: a goal needs an objective
+ok 10 - a goal needs an objective
+  ---
+  duration_ms: 3.8751
+  type: 'test'
+  ...
+# Subtest: a goal is created, listed and fetched
+ok 11 - a goal is created, listed and fetched
+  ---
+  duration_ms: 10.4226
+  type: 'test'
+  ...
+# Subtest: file-exists is VERIFIED only when the file is really there
+ok 12 - file-exists is VERIFIED only when the file is really there
+  ---
+  duration_ms: 8.0821
+  type: 'test'
+  ...
+# Subtest: file-contains is checked against the real bytes
+ok 13 - file-contains is checked against the real bytes
+  ---
+  duration_ms: 9.1048
+  type: 'test'
+  ...
+# Subtest: a criterion cannot reach outside the goal workspace
+ok 14 - a criterion cannot reach outside the goal workspace
+  ---
+  duration_ms: 10.0715
+  type: 'test'
+  ...
+# Subtest: a criterion with no deterministic check is UNVERIFIED, never passed
+ok 15 - a criterion with no deterministic check is UNVERIFIED, never passed
+  ---
+  duration_ms: 2.5855
+  type: 'test'
+  ...
+# Subtest: a capability criterion is checked against what actually ran
+ok 16 - a capability criterion is checked against what actually ran
+  ---
+  duration_ms: 0.7075
+  type: 'test'
+  ...
+# Subtest: a goal can be stopped
+ok 17 - a goal can be stopped
+  ---
+  duration_ms: 5.2884
+  type: 'test'
+  ...
+# Subtest: the goal ledger keeps the history of every attempt
+ok 18 - the goal ledger keeps the history of every attempt
+  ---
+  duration_ms: 5.262
+  type: 'test'
+  ...
+# Subtest: L3 S8: the recovery context carries the prior VERIFIED failures verbatim, and defers are filtered
+ok 19 - L3 S8: the recovery context carries the prior VERIFIED failures verbatim, and defers are filtered
+  ---
+  duration_ms: 1844.6254
+  type: 'test'
+  ...
+# Subtest: L3 S8: a dead engine is waited for with backoff, then the goal exhausts honestly at the defers budget
+ok 20 - L3 S8: a dead engine is waited for with backoff, then the goal exhausts honestly at the defers budget
+  ---
+  duration_ms: 14121.2832
+  type: 'test'
+  ...
+# Subtest: L3 S8: under the live resident a deterministically failing goal exhausts at the step budget, hook fired at every boundary
+ok 21 - L3 S8: under the live resident a deterministically failing goal exhausts at the step budget, hook fired at every boundary
+  ---
+  duration_ms: 50897.5596
+  type: 'test'
+  ...
+# wait states before the engine served the goal: 0
+# Subtest: an unbound legacy goal remains readable but cannot run
+ok 22 - an unbound legacy goal remains readable but cannot run
+  ---
+  duration_ms: 16.7312
+  type: 'test'
+  ...
+# Subtest: goal creation cannot smuggle a plan binding or execution state
+ok 23 - goal creation cannot smuggle a plan binding or execution state
+  ---
+  duration_ms: 2.4371
+  type: 'test'
+  ...
+# Subtest: an approved binding passes and MODIFY invalidates the old approval
+ok 24 - an approved binding passes and MODIFY invalidates the old approval
+  ---
+  duration_ms: 38.6399
+  type: 'test'
+  ...
+# Subtest: wrong goal, content hash, and rejected revision cannot pass the gate
+ok 25 - wrong goal, content hash, and rejected revision cannot pass the gate
+  ---
+  duration_ms: 24.1698
+  type: 'test'
+  ...
+# Subtest: an approved goal enters the governed engine wait instead of being plan-blocked
+ok 26 - an approved goal enters the governed engine wait instead of being plan-blocked
+  ---
+  duration_ms: 87.7062
+  type: 'test'
+  ...
+# Subtest: HTTP run refuses an unapproved goal before scheduling work
+ok 27 - HTTP run refuses an unapproved goal before scheduling work
+  ---
+  duration_ms: 152.2579
+  type: 'test'
+  ...
+# Subtest: a valid JSON draft becomes an awaiting plan without executing tools
+ok 28 - a valid JSON draft becomes an awaiting plan without executing tools
+  ---
+  duration_ms: 15.1388
+  type: 'test'
+  ...
+# Subtest: one fenced JSON object is accepted
+ok 29 - one fenced JSON object is accepted
+  ---
+  duration_ms: 3.4237
+  type: 'test'
+  ...
+# Subtest: prose around the draft and malformed JSON are rejected without creating a plan
+ok 30 - prose around the draft and malformed JSON are rejected without creating a plan
+  ---
+  duration_ms: 8.4557
+  type: 'test'
+  ...
+# Subtest: an unavailable engine creates no draft and no fallback plan
+ok 31 - an unavailable engine creates no draft and no fallback plan
+  ---
+  duration_ms: 2.7924
+  type: 'test'
+  ...
+# Subtest: transport failure is reported as unavailable, not invalid operator input
+ok 32 - transport failure is reported as unavailable, not invalid operator input
+  ---
+  duration_ms: 1.2129
+  type: 'test'
+  ...
+# Subtest: an excessive or cyclic draft is refused
+ok 33 - an excessive or cyclic draft is refused
+  ---
+  duration_ms: 2.5846
+  type: 'test'
+  ...
+# Subtest: unknown tools are rejected and claimed Authority classes are never trusted
+ok 34 - unknown tools are rejected and claimed Authority classes are never trusted
+  ---
+  duration_ms: 3.841
+  type: 'test'
+  ...
+# Subtest: a schema failure preserves bounded draft evidence for diagnosis
+ok 35 - a schema failure preserves bounded draft evidence for diagnosis
+  ---
+  duration_ms: 1.9337
+  type: 'test'
+  ...
+# Subtest: the drafting prompt includes the exact verification JSON grammar
+ok 36 - the drafting prompt includes the exact verification JSON grammar
+  ---
+  duration_ms: 4.5339
+  type: 'test'
+  ...
+# Subtest: one malformed draft gets one bounded correction attempt
+ok 37 - one malformed draft gets one bounded correction attempt
+  ---
+  duration_ms: 3.8895
+  type: 'test'
+  ...
+# Subtest: a second malformed response fails with both drafts preserved
+ok 38 - a second malformed response fails with both drafts preserved
+  ---
+  duration_ms: 1.9387
+  type: 'test'
+  ...
+# Subtest: duplicate closing braces between plan steps are normalized without accepting other malformed JSON
+ok 39 - duplicate closing braces between plan steps are normalized without accepting other malformed JSON
+  ---
+  duration_ms: 1.6975
+  type: 'test'
+  ...
+# Subtest: nested objects inside a valid plan are not collapsed by brace normalization
+ok 40 - nested objects inside a valid plan are not collapsed by brace normalization
+  ---
+  duration_ms: 2.3368
+  type: 'test'
+  ...
+# Subtest: the parser accepts only one bounded object
+ok 41 - the parser accepts only one bounded object
+  ---
+  duration_ms: 0.9989
+  type: 'test'
+  ...
+# Subtest: two approved steps execute in order with real files, traces, and receipts
+ok 42 - two approved steps execute in order with real files, traces, and receipts
+  ---
+  duration_ms: 508.1534
+  type: 'test'
+  ...
+# Subtest: a failed step retries that step and never borrows later-step evidence
+ok 43 - a failed step retries that step and never borrows later-step evidence
+  ---
+  duration_ms: 461.8396
+  type: 'test'
+  ...
+# Subtest: an out-of-plan tool is refused before invocation
+ok 44 - an out-of-plan tool is refused before invocation
+  ---
+  duration_ms: 137.0696
+  type: 'test'
+  ...
+# Subtest: delegated early success advances to the next step instead of finishing the goal
+ok 45 - delegated early success advances to the next step instead of finishing the goal
+  ---
+  duration_ms: 9080.7737
+  type: 'test'
+  ...
+# Subtest: a revision created mid-run stops the next step before dispatch
+ok 46 - a revision created mid-run stops the next step before dispatch
+  ---
+  duration_ms: 750.1764
+  type: 'test'
+  ...
+# Subtest: scratch isolation rejects production and unapproved locations
+ok 47 - scratch isolation rejects production and unapproved locations
+  ---
+  duration_ms: 21.4883
+  type: 'test'
+  ...
+# Subtest: a lease must be explicitly granted for pc-manager MODEL and the expected id
+ok 48 - a lease must be explicitly granted for pc-manager MODEL and the expected id
+  ---
+  duration_ms: 0.9937
+  type: 'test'
+  ...
+# Subtest: the MODEL lease is retained when process cleanup is not proven
+ok 49 - the MODEL lease is retained when process cleanup is not proven
+  ---
+  duration_ms: 0.668
+  type: 'test'
+  ...
+# Subtest: only transient transport failures qualify for an idempotent-read retry
+ok 50 - only transient transport failures qualify for an idempotent-read retry
+  ---
+  duration_ms: 0.8243
+  type: 'test'
+  ...
+# Subtest: the live plan must be two ordered local file-writing steps
+ok 51 - the live plan must be two ordered local file-writing steps
+  ---
+  duration_ms: 1.778
+  type: 'test'
+  ...
+# Subtest: plan mutations reject anonymous, guest, and missing-CSRF callers
+ok 52 - plan mutations reject anonymous, guest, and missing-CSRF callers
+  ---
+  duration_ms: 129.9045
+  type: 'test'
+  ...
+# Subtest: operator draft, approve, modify, and reject form a fail-closed revision lifecycle
+ok 53 - operator draft, approve, modify, and reject form a fail-closed revision lifecycle
+  ---
+  duration_ms: 233.5939
+  type: 'test'
+  ...
+# Subtest: malformed revisions and executable arguments never reach the plan store
+ok 54 - malformed revisions and executable arguments never reach the plan store
+  ---
+  duration_ms: 51.8443
+  type: 'test'
+  ...
+# Subtest: current-plan projection is honest for missing plans and unavailable goals
+ok 55 - current-plan projection is honest for missing plans and unavailable goals
+  ---
+  duration_ms: 6.5656
+  type: 'test'
+  ...
+# Subtest: only local or existing DSH-configured implementation routes are permitted
+ok 56 - only local or existing DSH-configured implementation routes are permitted
+  ---
+  duration_ms: 2.6567
+  type: 'test'
+  ...
+# Subtest: an unpermitted external specialist is blocked before any child is created
+ok 57 - an unpermitted external specialist is blocked before any child is created
+  ---
+  duration_ms: 1.0077
+  type: 'test'
+  ...
+# Subtest: a permitted local specialist can use the existing broker path
+ok 58 - a permitted local specialist can use the existing broker path
+  ---
+  duration_ms: 0.9453
+  type: 'test'
+  ...
+# Subtest: a valid plan is immutable, hashed, and derives Authority from the registry
+ok 59 - a valid plan is immutable, hashed, and derives Authority from the registry
+  ---
+  duration_ms: 14.3742
+  type: 'test'
+  ...
+# Subtest: content hashing is deterministic and independent plans have distinct identities
+ok 60 - content hashing is deterministic and independent plans have distinct identities
+  ---
+  duration_ms: 5.5282
+  type: 'test'
+  ...
+# Subtest: objective hashing is whitespace-normalized and acceptance remains exact
+ok 61 - objective hashing is whitespace-normalized and acceptance remains exact
+  ---
+  duration_ms: 5.7309
+  type: 'test'
+  ...
+# Subtest: duplicate step ids and dependency cycles are invalid
+ok 62 - duplicate step ids and dependency cycles are invalid
+  ---
+  duration_ms: 2.1096
+  type: 'test'
+  ...
+# Subtest: unknown capabilities and smuggled executable arguments are refused
+ok 63 - unknown capabilities and smuggled executable arguments are refused
+  ---
+  duration_ms: 0.8917
+  type: 'test'
+  ...
+# Subtest: a delegated resident step must permit the required mission read
+ok 64 - a delegated resident step must permit the required mission read
+  ---
+  duration_ms: 3.8095
+  type: 'test'
+  ...
+# Subtest: approval binds the exact goal, version, and content hash
+ok 65 - approval binds the exact goal, version, and content hash
+  ---
+  duration_ms: 45.5496
+  type: 'test'
+  ...
+# Subtest: unbound, stale, wrong-goal, and rejected plans fail closed
+ok 66 - unbound, stale, wrong-goal, and rejected plans fail closed
+  ---
+  duration_ms: 22.6246
+  type: 'test'
+  ...
+# Subtest: modify creates a new unapproved revision and supersedes the old approval
+ok 67 - modify creates a new unapproved revision and supersedes the old approval
+  ---
+  duration_ms: 21.7796
+  type: 'test'
+  ...
+# Subtest: the ledger retains the original revision and every decision
+ok 68 - the ledger retains the original revision and every decision
+  ---
+  duration_ms: 23.5116
+  type: 'test'
+  ...
+# Subtest: plan execution states allow recovery but never resurrect a terminal revision
+ok 69 - plan execution states allow recovery but never resurrect a terminal revision
+  ---
+  duration_ms: 26.1246
+  type: 'test'
+  ...
+# Subtest: a tool intent with raw Windows path backslashes is accepted and normalized
+ok 70 - a tool intent with raw Windows path backslashes is accepted and normalized
+  ---
+  duration_ms: 5.4983
+  type: 'test'
+  ...
+# Subtest: already escaped Windows paths and Unix paths retain their exact meaning
+ok 71 - already escaped Windows paths and Unix paths retain their exact meaning
+  ---
+  duration_ms: 0.9526
+  type: 'test'
+  ...
+# Subtest: valid JSON escapes and malformed non-JSON remain strict
+ok 72 - valid JSON escapes and malformed non-JSON remain strict
+  ---
+  duration_ms: 2.8579
+  type: 'test'
+  ...
+# Subtest: RETIRED: the dedicated plan card is gone; the shipped face renders plan state honestly
+ok 73 - RETIRED: the dedicated plan card is gone; the shipped face renders plan state honestly
+  ---
+  duration_ms: 8.9469
+  type: 'test'
+  ...
+1..73
+# tests 73
+# suites 0
+# pass 73
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 67148.7165

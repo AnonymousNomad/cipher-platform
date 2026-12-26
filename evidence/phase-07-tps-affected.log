@@ -1,0 +1,45 @@
+✔ the shipped composer sends a body the operator chat route accepts (64.5902ms)
+✔ the shipped composer keeps the operator text when the route refuses the turn (58.8002ms)
+✔ the streaming lane paints one exchange, not a trail of fragments (55.6394ms)
+✔ an unreadable route names its fault and never invents an OFF state (3.6937ms)
+✔ an unqualified runtime cannot be enabled, but OFF stays available otherwise (0.5723ms)
+✔ wake-ready armed mode never claims continuous microphone capture (0.3596ms)
+✔ an actual one-shot recording is visible without proving continuous capture (0.4821ms)
+✔ a missing capture projection stays unreported, not measured false (0.3611ms)
+✔ the real controller reads session, binds the button, and POSTs CSRF-protected JSON (5.8989ms)
+✔ a refused POST paints the real refusal and missing prerequisite (0.9207ms)
+✔ the accepted face ships the LIVE card and module without adding a tab (1.6046ms)
+✔ a ready engine still reads READY on the RUN surface (41.5334ms)
+✔ a probe that never answered is UNREACHABLE, not NOT READY (9.7437ms)
+✔ a probe that aborted on a live turn is BUSY, not a verdict (27.1492ms)
+✔ a busy engine is never called a fault even when the turn route reads idle (13.8797ms)
+✔ a closed turn renders the measured tps published by the turn route (13.5837ms)
+✔ the RUN surface asks only for same-origin api routes (21.5355ms)
+✔ an open turn publishes the contract shape and nothing else (2.188ms)
+✔ a live turn reads live, and a closed turn never reads live again (0.6218ms)
+✔ the phase vocabulary is exactly prefill, decode and null (1.036ms)
+✔ a phase for a turn that is not open changes nothing (0.2598ms)
+✔ tokens and tps are null until the engine reports them (0.3407ms)
+✔ a closed turn carries the engine-reported tokens and a derived rate (0.421ms)
+✔ tokens accumulate across the model calls of one turn (0.2548ms)
+✔ a turn that fails closes as a fault and keeps its reason (0.25ms)
+✔ closing twice cannot invent a second receipt (0.3643ms)
+✔ two live turns are two real turns - closing one does not close the other (0.3923ms)
+✔ a decode in any live turn outranks a prefill in another (0.2309ms)
+✔ the platform TTFT sits beside the engine number and is set once (0.2751ms)
+✔ a turn that never streamed keeps a null platform TTFT (0.1848ms)
+✔ the exit code follows the outcome and receipts ride on the closed record (0.2569ms)
+✔ receipt ids are cleaned, not trusted (0.1632ms)
+✔ the wire event shape is unchanged by the new record fields (0.1982ms)
+✔ the router opens a turn and ALWAYS closes it (51.8467ms)
+✔ /api/turn reports the truth layer and nothing is live between turns (51.7426ms)
+✔ /api/engine advertises turns as live + phase only (25.8873ms)
+✔ /api/turn is behind the operator gate (10.8571ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 922.8618

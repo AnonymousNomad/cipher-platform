@@ -1,0 +1,15 @@
+[
+  {
+    "label": "gemma26b-a4b-gpu",
+    "role": "strongest admitted local everyday candidate for Computer Use (gemma4 arch, 4B-active MoE)",
+    "registry_id": "gemma4-26b-a4b",
+    "model": "E:/models-battery/gemma-4-26B-A4B-it-UD-Q3_K_XL.gguf",
+    "ngl": 99,
+    "ctx": 4096,
+    "threads": 8,
+    "batch": 256,
+    "ubatch": 128,
+    "cpu_tensor": "",
+    "no_swa_full": false
+  }
+]

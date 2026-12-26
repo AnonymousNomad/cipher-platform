@@ -1,0 +1,1 @@
+const fs=require('fs');const p='E:/cipher-platform/evidence/r8b-glm-ngl22-ctx4096.log';try{console.log(fs.readFileSync(p,'utf8').slice(-400))}catch(e){console.log('no log')}console.log('freemem MiB',Math.round(require('os').freemem()/1048576));

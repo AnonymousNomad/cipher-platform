@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-24T02:38:17.374Z",
+  "target": "E:/cipher-platform/scratch/d215-proof.txt",
+  "yolo": {
+    "status": 400,
+    "elapsed_ms": 13,
+    "mode": null,
+    "error": "INVALID_MODE",
+    "state": null,
+    "reply_head": null,
+    "failure": null
+  },
+  "talk": {
+    "status": 200,
+    "elapsed_ms": 31097,
+    "mode": "talk",
+    "error": null,
+    "state": "observant",
+    "reply_head": "<|tool_call>call:fs_write{path:E:/cipher-platform/scratch/d215-proof.txt,text:hello}<tool_call|>",
+    "failure": null
+  },
+  "talk_file_exists": false,
+  "plan": {
+    "status": 200,
+    "elapsed_ms": 60239,
+    "mode": "plan",
+    "error": null,
+    "state": "observant",
+    "reply_head": "Understood. I will ensure that any tool call strictly adheres to the provided legal list of capabilities, using the exact JSON format: `{\"tool\":\"<name>\",\"args\":",
+    "failure": null
+  },
+  "plan_file_exists": false,
+  "build_control": {
+    "status": 200,
+    "elapsed_ms": 8024,
+    "mode": "build",
+    "error": null,
+    "state": "observant",
+    "reply_head": "pong",
+    "failure": null
+  },
+  "tui_mode_file": "build",
+  "pending_count": 0
+}

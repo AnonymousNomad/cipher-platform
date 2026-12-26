@@ -1,0 +1,4 @@
+[2026-12-25T15:51:58] FOLLOWER waiting for QUEUE DONE
+[2026-12-25T17:01:39] QUEUE DONE seen; START Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-IQ2_M.gguf
+target Gemma4-26B-A4B-Uncensored-HauhauCS-Balanced-IQ2_M.gguf bytes=10377715552 oid=0c5a4fd9b2d0
+resume from 0

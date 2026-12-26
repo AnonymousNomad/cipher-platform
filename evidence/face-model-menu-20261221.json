@@ -1,0 +1,647 @@
+{
+ "at": "2026-12-21T18:37:56.567Z",
+ "closedState": {
+  "label": "LFM3-Omni 2B",
+  "menuHidden": true,
+  "localCount": 2,
+  "onDiskCount": 10,
+  "cloudCount": 1,
+  "localTexts": [
+   "Gemma 4 E4B Heretic - READY - MEASUREDSWAP",
+   "LFM3-Omni 2B - ACTIVE"
+  ],
+  "onDiskTexts": [
+   "InternVL3 2B - ON DISK",
+   "Gemma 4 26B A4B (UD-Q3_K_XL) - ON DISK",
+   "Qwen4 35B A3B (official UD-IQ3_XXS) - ON DISK",
+   "LFM 2.5 2.6B Uncensored (Q8_0) - ON DISK",
+   "Gemma 4 26B A4B Ultra Uncensored Heretic - ON DISK",
+   "NVIDIA Nemotron 3.5 Bolt E4B - ON DISK",
+   "Swift Qwen4 35B A3B (GSQ-RCO IQ2_S) - ON DISK",
+   "Inkling 2 Mini - ON DISK",
+   "GLM 4.7 Flash REAP 23B A3B - ON DISK",
+   "Z-Image Turbo - ON DISK"
+  ],
+  "localTitles": [
+   "The everyday resident. Uncensored Gemma 4 E4B for all normal conversation, quick",
+   "The eyes and ears. Small omni model for image and audio understanding and the mu"
+  ],
+  "onDiskTitles": [
+   "Legacy vision organ on L: - old evidence-bound small vision model; consider the ",
+   "Censored Gemma 4 26B generalist in the battery; superseded by the uncensored 26B",
+   "The lead coder and planner: official 35B MoE Qwen4 with 1M context. Needs the b1",
+   "Legacy small uncensored LFM, role-fit rejected - not a roster seat. [lfm2]",
+   "The uncensored Gemma seat: a larger, capable 26B MoE for everyday work and game-",
+   "The NPC and persona seat: NVIDIA post-train of Gemma 4 E4B built for NPCs, inter",
+   "The game-dev brain: smaller Swift quant of Qwen4 35B A3B. Needs the b12969 engin",
+   "Fast general + vision: image-text MoE from Thinking Machines Lab; fast writer on",
+   "Planning and debugging alternate: Cerebras-pruned GLM 4.7 Flash, 23B MoE. [deeps",
+   "Graphics seat: image-generation model for textures, sprites and concept art (dif"
+  ]
+ },
+ "openState": {
+  "menuHidden": false,
+  "rect": {
+   "left": 724,
+   "top": 86,
+   "right": 1064,
+   "bottom": 806,
+   "w": 340,
+   "h": 720
+  },
+  "viewport": {
+   "w": 1440,
+   "h": 900
+  },
+  "scrollHeight": 2987,
+  "clientHeight": 718,
+  "overflowY": "auto",
+  "maxHeight": "720px",
+  "cloudCount": 55,
+  "cloudNote": "55 cloud models on record, catalogue read 2026-12-19. USE picks a model for the next message; it runs a metered cloud mission.",
+  "onDiskNote": "10 downloaded model(s) not in the roster yet - synopsis on hover; they become selectable after the engine gate.",
+  "localNote": "ACTIVE cipher-omni - 2 of 2 tier(s) ready; 44 considered model(s) are on record and not selectable.",
+  "cloudTexts": [
+   "DeepSeek-Flash MINIMAX - CATALOGUE_READ USE",
+   "MiniMax-M4 MINIMAX - CATALOGUE_READ USE",
+   "MiniMax-M3.1-Flash MINIMAX - CATALOGUE_READ USE",
+   "MiniMax-M3 MINIMAX - CATALOGUE_READ USE",
+   "MiniMax-M2.7 MINIMAX - CATALOGUE_READ USE",
+   "MiniMax-M2.7-highspeed MINIMAX - CATALOGUE_READ USE",
+   "MiniMax-M2.5 MINIMAX - CATALOGUE_READ USE",
+   "MiniMax-M2.5-highspeed MINIMAX - CATALOGUE_READ USE"
+  ],
+  "boxes": [
+   {
+    "text": "Gemma 4 E4B Heretic - READY - MEASURED SWAP",
+    "top": 141,
+    "bottom": 178,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "LFM3-Omni 2B - ACTIVE",
+    "top": 183,
+    "bottom": 213,
+    "left": 737,
+    "right": 1051,
+    "h": 31
+   },
+   {
+    "text": "InternVL3 2B - ON DISK",
+    "top": 282,
+    "bottom": 313,
+    "left": 737,
+    "right": 1051,
+    "h": 31
+   },
+   {
+    "text": "Gemma 4 26B A4B (UD-Q3_K_XL) - ON DISK",
+    "top": 318,
+    "bottom": 349,
+    "left": 737,
+    "right": 1051,
+    "h": 31
+   },
+   {
+    "text": "Qwen4 35B A3B (official UD-IQ3_XXS) - ON DISK",
+    "top": 354,
+    "bottom": 384,
+    "left": 737,
+    "right": 1051,
+    "h": 31
+   },
+   {
+    "text": "LFM 2.5 2.6B Uncensored (Q8_0) - ON DISK",
+    "top": 389,
+    "bottom": 420,
+    "left": 737,
+    "right": 1051,
+    "h": 31
+   },
+   {
+    "text": "Gemma 4 26B A4B Ultra Uncensored Heretic - ON DISK",
+    "top": 425,
+    "bottom": 456,
+    "left": 737,
+    "right": 1051,
+    "h": 31
+   },
+   {
+    "text": "NVIDIA Nemotron 3.5 Bolt E4B - ON DISK",
+    "top": 461,
+    "bottom": 491,
+    "left": 737,
+    "right": 1051,
+    "h": 31
+   },
+   {
+    "text": "Swift Qwen4 35B A3B (GSQ-RCO IQ2_S) - ON DISK",
+    "top": 496,
+    "bottom": 527,
+    "left": 737,
+    "right": 1051,
+    "h": 31
+   },
+   {
+    "text": "Inkling 2 Mini - ON DISK",
+    "top": 532,
+    "bottom": 563,
+    "left": 737,
+    "right": 1051,
+    "h": 31
+   },
+   {
+    "text": "GLM 4.7 Flash REAP 23B A3B - ON DISK",
+    "top": 568,
+    "bottom": 598,
+    "left": 737,
+    "right": 1051,
+    "h": 31
+   },
+   {
+    "text": "Z-Image Turbo - ON DISK",
+    "top": 603,
+    "bottom": 634,
+    "left": 737,
+    "right": 1051,
+    "h": 31
+   },
+   {
+    "text": "DeepSeek-Flash MINIMAX - CATALOGUE_READ USE",
+    "top": 703,
+    "bottom": 740,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "MiniMax-M4 MINIMAX - CATALOGUE_READ USE",
+    "top": 745,
+    "bottom": 782,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "MiniMax-M3.1-Flash MINIMAX - CATALOGUE_READ USE",
+    "top": 787,
+    "bottom": 824,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "MiniMax-M3 MINIMAX - CATALOGUE_READ USE",
+    "top": 829,
+    "bottom": 866,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "MiniMax-M2.7 MINIMAX - CATALOGUE_READ USE",
+    "top": 871,
+    "bottom": 908,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "MiniMax-M2.7-highspeed MINIMAX - CATALOGUE_READ USE",
+    "top": 913,
+    "bottom": 950,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "MiniMax-M2.5 MINIMAX - CATALOGUE_READ USE",
+    "top": 955,
+    "bottom": 992,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "MiniMax-M2.5-highspeed MINIMAX - CATALOGUE_READ USE",
+    "top": 997,
+    "bottom": 1034,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "MiniMax-M2.1 MINIMAX - CATALOGUE_READ USE",
+    "top": 1039,
+    "bottom": 1076,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "MiniMax-M2.1-highspeed MINIMAX - CATALOGUE_READ USE",
+    "top": 1081,
+    "bottom": 1118,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "MiniMax-M2 MINIMAX - CATALOGUE_READ USE",
+    "top": 1123,
+    "bottom": 1160,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "bigcode/starcoder2-15b NVIDIA - CATALOGUE_READ USE",
+    "top": 1165,
+    "bottom": 1202,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "fastino/gliner2-pii NVIDIA - CATALOGUE_READ USE",
+    "top": 1207,
+    "bottom": 1244,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "google/gemma-3-12b-it NVIDIA - CATALOGUE_READ USE",
+    "top": 1249,
+    "bottom": 1286,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "google/gemma-3-4b-it NVIDIA - CATALOGUE_READ USE",
+    "top": 1291,
+    "bottom": 1328,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "minimaxai/minimax-m3.1-flash NVIDIA - CATALOGUE_READ USE",
+    "top": 1333,
+    "bottom": 1370,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "moonshotai/kimi-k3.1-pro NVIDIA - CATALOGUE_READ USE",
+    "top": 1375,
+    "bottom": 1412,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/ai-synthetic-video-detector NVIDIA - CATALOGUE_READ U",
+    "top": 1417,
+    "bottom": 1454,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/cosmos-reason2-8b NVIDIA - CATALOGUE_READ USE",
+    "top": 1459,
+    "bottom": 1496,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/embed-qa-4 NVIDIA - CATALOGUE_READ USE",
+    "top": 1501,
+    "bottom": 1538,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/ising-calibration-1.5-31b NVIDIA - CATALOGUE_READ USE",
+    "top": 1543,
+    "bottom": 1580,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/llama-3.1-nemoguard-8b-topic-control NVIDIA - CATALOG",
+    "top": 1585,
+    "bottom": 1622,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/llama-3.1-nemotron-safety-guard-8b-v3 NVIDIA - CATALO",
+    "top": 1627,
+    "bottom": 1664,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/llama-3.2-nemoretriever-1b-vlm-embed-v1 NVIDIA - CATA",
+    "top": 1669,
+    "bottom": 1706,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/llama-3.2-nv-embedqa-1b-v1 NVIDIA - CATALOGUE_READ US",
+    "top": 1711,
+    "bottom": 1748,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning NVIDIA - CATAL",
+    "top": 1753,
+    "bottom": 1790,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/nemotron-3-ultra-550b-a55b NVIDIA - CATALOGUE_READ US",
+    "top": 1795,
+    "bottom": 1832,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/nemotron-3.5-bolt-e4b NVIDIA - CATALOGUE_READ USE",
+    "top": 1837,
+    "bottom": 1874,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/nemotron-3.5-decision-8b NVIDIA - CATALOGUE_READ USE",
+    "top": 1879,
+    "bottom": 1916,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/nemotron-3.5-embed-1b NVIDIA - CATALOGUE_READ USE",
+    "top": 1921,
+    "bottom": 1958,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/nemotron-3.5-embed-8b NVIDIA - CATALOGUE_READ USE",
+    "top": 1963,
+    "bottom": 2000,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/nemotron-3.5-lightning-30b-a3b NVIDIA - CATALOGUE_REA",
+    "top": 2005,
+    "bottom": 2042,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/nemotron-3.5-super-vl-120b-a12b NVIDIA - CATALOGUE_RE",
+    "top": 2047,
+    "bottom": 2084,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/nv-embedqa-mistral-7b-v2 NVIDIA - CATALOGUE_READ USE",
+    "top": 2089,
+    "bottom": 2126,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/nvclip NVIDIA - CATALOGUE_READ USE",
+    "top": 2131,
+    "bottom": 2168,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "nvidia/riva-translate-4b-instruct-v2 NVIDIA - CATALOGUE_READ",
+    "top": 2173,
+    "bottom": 2210,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "perplexity-ai/pplx-decider-v1.3 NVIDIA - CATALOGUE_READ USE",
+    "top": 2215,
+    "bottom": 2252,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "poolside/laguna-xs-2.1 NVIDIA - CATALOGUE_READ USE",
+    "top": 2257,
+    "bottom": 2294,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "qwen/qwen4-35b-a3b NVIDIA - CATALOGUE_READ USE",
+    "top": 2299,
+    "bottom": 2336,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "snowflake/arctic-embed-l NVIDIA - CATALOGUE_READ USE",
+    "top": 2341,
+    "bottom": 2378,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "stepfun-ai/step-5-preview NVIDIA - CATALOGUE_READ USE",
+    "top": 2383,
+    "bottom": 2420,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "thinkingmachines/inkling-2-mini NVIDIA - CATALOGUE_READ USE",
+    "top": 2425,
+    "bottom": 2462,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "thinkingmachines/inkling-2-small NVIDIA - CATALOGUE_READ USE",
+    "top": 2467,
+    "bottom": 2504,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "z-ai/glm-5.3-flash NVIDIA - CATALOGUE_READ USE",
+    "top": 2509,
+    "bottom": 2546,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "Clef AMD-TOKEN-PLAN - CATALOGUE_READ USE",
+    "top": 2551,
+    "bottom": 2588,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "d3 AMD-TOKEN-PLAN - CATALOGUE_READ USE",
+    "top": 2593,
+    "bottom": 2630,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "d3-flash AMD-TOKEN-PLAN - CATALOGUE_READ USE",
+    "top": 2635,
+    "bottom": 2672,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "DeepSeek-V4.1-Flash AMD-TOKEN-PLAN - CATALOGUE_READ USE",
+    "top": 2677,
+    "bottom": 2714,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "DeepSeek-V4-Flash AMD-TOKEN-PLAN - CATALOGUE_READ USE",
+    "top": 2719,
+    "bottom": 2756,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "Gemma-4-31B-IT AMD-TOKEN-PLAN - CATALOGUE_READ USE",
+    "top": 2761,
+    "bottom": 2798,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "MiniCPM5-2B AMD-TOKEN-PLAN - CATALOGUE_READ USE",
+    "top": 2803,
+    "bottom": 2840,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "MiniCPM-V-4.7-1B AMD-TOKEN-PLAN - CATALOGUE_READ USE",
+    "top": 2845,
+    "bottom": 2882,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "MiniCPM-V-4.7-35B-A3B AMD-TOKEN-PLAN - CATALOGUE_READ USE",
+    "top": 2887,
+    "bottom": 2924,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "Qwen3.8-27B AMD-TOKEN-PLAN - CATALOGUE_READ USE",
+    "top": 2929,
+    "bottom": 2966,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   },
+   {
+    "text": "Qwen4-35B-A3B AMD-TOKEN-PLAN - CATALOGUE_READ USE",
+    "top": 2971,
+    "bottom": 3008,
+    "left": 737,
+    "right": 1051,
+    "h": 37
+   }
+  ],
+  "overlaps": []
+ },
+ "reqs": [
+  "200 /api/session",
+  "200 /api/session",
+  "200 /api/session",
+  "200 /api/turn",
+  "200 /api/goals",
+  "200 /api/plan/current",
+  "200 /api/pending",
+  "200 /api/memory",
+  "200 /api/evidence",
+  "200 /api/status",
+  "200 /api/subagents",
+  "200 /api/models",
+  "200 /api/chat/history",
+  "200 /api/voice/live",
+  "200 /api/thinking",
+  "200 /api/engine",
+  "200 /api/engine",
+  "200 /api/engine",
+  "200 /api/turn",
+  "200 /api/events",
+  "200 /api/workshop/telemetry",
+  "200 /api/pending",
+  "200 /api/cloud/state",
+  "200 /api/pending",
+  "200 /api/voice/live",
+  "200 /api/turn",
+  "200 /api/subagents",
+  "200 /api/engine",
+  "200 /api/turn",
+  "200 /api/engine"
+ ],
+ "errors": []
+}

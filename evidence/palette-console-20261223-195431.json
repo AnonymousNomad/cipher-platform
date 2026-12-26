@@ -1,0 +1,48 @@
+{
+  "at": "2026-12-23T19:55:02.6391146-06:00",
+  "steps": [
+    {
+      "note": "the prompt and the READY tag, before any key",
+      "step": "01-baseline",
+      "error": "WINDOW_NOT_FOUND"
+    },
+    {
+      "note": "the palette opened by a slash",
+      "step": "02-palette-open",
+      "error": "WINDOW_NOT_FOUND"
+    },
+    {
+      "note": "the filter narrowed to the mode commands",
+      "step": "03-filtered",
+      "error": "WINDOW_NOT_FOUND"
+    },
+    {
+      "note": "the selection moved down one row",
+      "step": "04-arrow",
+      "error": "WINDOW_NOT_FOUND"
+    },
+    {
+      "note": "Tab filled the composer with the selected command",
+      "step": "05-tab-fill",
+      "error": "WINDOW_NOT_FOUND"
+    },
+    {
+      "note": "Esc closed the palette; no row may be left behind",
+      "step": "06-closed",
+      "error": "WINDOW_NOT_FOUND"
+    },
+    {
+      "note": "the window narrowed; the prompt must not wrap or tear",
+      "step": "07-narrow",
+      "error": "WINDOW_NOT_FOUND"
+    },
+    {
+      "note": "the palette in a narrow window, clipped to the width",
+      "step": "08-narrow-palette",
+      "error": "WINDOW_NOT_FOUND"
+    }
+  ],
+  "launcher_pid": 11744,
+  "title": "CIPHER-TUI-PROOF",
+  "console_window_left_open": false
+}

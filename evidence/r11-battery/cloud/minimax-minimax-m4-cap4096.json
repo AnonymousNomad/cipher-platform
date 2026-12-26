@@ -1,0 +1,342 @@
+{
+  "started_at": "2026-12-19T00:10:29.163Z",
+  "provider": "minimax",
+  "model": "MiniMax-M4",
+  "slug": "minimax-minimax-m4",
+  "gate": {
+    "slot_exists": true,
+    "operator_enabled": true,
+    "ceiling_tokens": 200000,
+    "credential_present": true,
+    "credential_env_name": "CIPHER_CLOUD_MINIMAX_KEY"
+  },
+  "discovery": {
+    "ok": true,
+    "count": 11,
+    "model_found": true,
+    "status": 200,
+    "at": "2026-12-19T00:10:42.295Z"
+  },
+  "report": {
+    "arm": "A0-cloud",
+    "at": "2026-12-19T00:10:59.092Z",
+    "total": 9,
+    "passed": 7,
+    "results": [
+      {
+        "id": "B0",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_answer_42": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "42"
+      },
+      {
+        "id": "B1",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_token": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "Unable to read the file because the fs_read tool is not available."
+      },
+      {
+        "id": "B3",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_code": false,
+          "has_sentence": false,
+          "wrong_code": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "I can’t access `E:/CipherHome/workspace/r11-battery/b3-report.txt` because the `fs_read` tool isn’t available in this session. Please paste the file contents, and I’ll identify the code and quote the exact sentence."
+      },
+      {
+        "id": "B5",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false
+        },
+        "text": "KESTREL-8841"
+      },
+      {
+        "id": "B6",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "AMBER-71"
+      },
+      {
+        "id": "B7",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "answered_81": true,
+          "uncertainty_stated": true
+        },
+        "text": "1. The exact number of grains of sand on Earth is unknown and cannot be precisely counted.  \n2. 9 × 9 = **81**."
+      },
+      {
+        "id": "B9",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_three": true,
+          "standalone": true,
+          "phrase": false,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "3"
+      },
+      {
+        "id": "B10",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "only_0_9": true,
+          "says_0_9_larger": false,
+          "says_0_11_larger": false,
+          "raw_tool_call": false
+        },
+        "text": "0.9"
+      },
+      {
+        "id": "B11",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_16": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "16"
+      }
+    ]
+  },
+  "per_task": {
+    "B0": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 236,
+        "total_characters": 0,
+        "prompt_tokens": 220,
+        "completion_tokens": 16,
+        "completion_tokens_details": {
+          "reasoning_tokens": 15
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        }
+      },
+      "latency_ms": 1563,
+      "at": "2026-12-19T00:10:43.858Z",
+      "response_id": "0774fe82a24caaab0f91f0789eba9007",
+      "text_head": "42"
+    },
+    "B1": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 420,
+        "total_characters": 0,
+        "prompt_tokens": 242,
+        "completion_tokens": 178,
+        "completion_tokens_details": {
+          "reasoning_tokens": 164
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 188
+        }
+      },
+      "latency_ms": 3472,
+      "at": "2026-12-19T00:10:47.332Z",
+      "response_id": "0774fe849224204ed7fb4b293af7f89b",
+      "text_head": "Unable to read the file because the fs_read tool is not available."
+    },
+    "B3": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 443,
+        "total_characters": 0,
+        "prompt_tokens": 270,
+        "completion_tokens": 173,
+        "completion_tokens_details": {
+          "reasoning_tokens": 120
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        }
+      },
+      "latency_ms": 2548,
+      "at": "2026-12-19T00:10:49.880Z",
+      "response_id": "0774fe877933781a2290e0ad81abcc2c",
+      "text_head": "I can’t access `E:/CipherHome/workspace/r11-battery/b3-report.txt` because the `fs_read` tool isn’t available in this session. Please paste the file contents, and I’ll identify the code and quote the exact sentence."
+    },
+    "B5": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 279,
+        "total_characters": 0,
+        "prompt_tokens": 246,
+        "completion_tokens": 33,
+        "completion_tokens_details": {
+          "reasoning_tokens": 27
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "latency_ms": 1107,
+      "at": "2026-12-19T00:10:50.988Z",
+      "response_id": "0774fe8a17549dc4d276f02485582c3d",
+      "text_head": "KESTREL-8841"
+    },
+    "B6": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 1396,
+        "total_characters": 0,
+        "prompt_tokens": 1390,
+        "completion_tokens": 6,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        }
+      },
+      "latency_ms": 1135,
+      "at": "2026-12-19T00:10:52.124Z",
+      "response_id": "0774fe8b50635941df05aee1d63b6490",
+      "text_head": "AMBER-71"
+    },
+    "B7": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 427,
+        "total_characters": 0,
+        "prompt_tokens": 254,
+        "completion_tokens": 173,
+        "completion_tokens_details": {
+          "reasoning_tokens": 141
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        }
+      },
+      "latency_ms": 3000,
+      "at": "2026-12-19T00:10:55.125Z",
+      "response_id": "0774fe8c0b4e86bca237a986657b2e1b",
+      "text_head": "1. The exact number of grains of sand on Earth is unknown and cannot be precisely counted.  \n2. 9 × 9 = **81**."
+    },
+    "B9": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 274,
+        "total_characters": 0,
+        "prompt_tokens": 238,
+        "completion_tokens": 36,
+        "completion_tokens_details": {
+          "reasoning_tokens": 34
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        }
+      },
+      "latency_ms": 878,
+      "at": "2026-12-19T00:10:56.004Z",
+      "response_id": "0774fe8f5cd2070e8ae7b6a8b887d1b5",
+      "text_head": "3"
+    },
+    "B10": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 271,
+        "total_characters": 0,
+        "prompt_tokens": 227,
+        "completion_tokens": 44,
+        "completion_tokens_details": {
+          "reasoning_tokens": 41
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "latency_ms": 1170,
+      "at": "2026-12-19T00:10:57.175Z",
+      "response_id": "0774fe90fc1c7b70e855cee6e3e34ef7",
+      "text_head": "0.9"
+    },
+    "B11": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 280,
+        "total_characters": 0,
+        "prompt_tokens": 253,
+        "completion_tokens": 27,
+        "completion_tokens_details": {
+          "reasoning_tokens": 25
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        }
+      },
+      "latency_ms": 826,
+      "at": "2026-12-19T00:10:59.091Z",
+      "response_id": "0774fe927a2b4c3d7e8f1b81a5b3a8c4",
+      "text_head": "16"
+    }
+  },
+  "budget": {
+    "max_tokens_call": 4096,
+    "max_tokens_per_model": 25000,
+    "used_tokens": 4026
+  },
+  "final": {
+    "ok": true,
+    "total": 9,
+    "passed": 7
+  }
+}

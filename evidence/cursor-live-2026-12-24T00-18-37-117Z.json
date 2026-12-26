@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-24T00:18:41.295Z",
+  "stateExists": true,
+  "state": "960 540 move 1 1798071517372",
+  "pid": 21528,
+  "host": {
+    "out": "21528 powershell cpu=2.83 ws=124.9MB",
+    "err": "",
+    "code": 0
+  },
+  "file": "E:\\cipher-platform\\evidence\\cursor-live-2026-12-24T00-18-37-117Z.png",
+  "capture": {
+    "out": "1920x1080",
+    "err": "",
+    "code": 0
+  }
+}

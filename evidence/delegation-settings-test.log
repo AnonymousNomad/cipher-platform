@@ -1,0 +1,18 @@
+✔ the defaults are off, regular reviews, five minutes, no conversations (9.0653ms)
+✔ a setting survives a round trip, and a bad value falls back instead of throwing (112.5921ms)
+✔ precedence: ctx beats env beats the durable setting beats the default (8.5769ms)
+✔ a per-conversation None turns the advisor off for that scope only (5.1268ms)
+✔ the state a route shows names the advisor and never a credential (6.0613ms)
+✔ a consultation that does not answer in time is SKIPPED, never passed (42.3945ms)
+✔ a reviewer that answers inside the timeout is still a review (0.5856ms)
+✔ regular reviews consult at the checkpoints; when_asked waits for the model (9.8517ms)
+✔ in when_asked mode a resident that asks is answered (6.0219ms)
+✔ the switch off means no review at all, whatever the review mode says (3.4387ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1417.7881

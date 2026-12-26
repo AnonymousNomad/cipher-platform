@@ -1,0 +1,44 @@
+[2026-12-20 22:03:01] launch v2 roster downloads
+[2026-12-20 22:03:01] gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf round 1 resuming from 0 / 13286732832
+[2026-12-20 22:26:40] gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf curl exit 56 now 11148051518 bytes
+[2026-12-20 22:26:50] gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf round 2 resuming from 11148051518 / 13286732832
+[2026-12-20 22:29:55] gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf curl exit 0 now 13286732832 bytes
+[2026-12-20 22:29:55] gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf size OK 13286732832
+[2026-12-20 22:56:08] gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf SHA256 MATCHES publisher lfs oid b50de27ea0c22d05479b79a33250e8f896b51a7d205c52714103b51c5ef94eb4
+[2026-12-20 22:56:08] gemma-4-26B-A4B-it-mmproj-BF16.gguf round 1 resuming from 0 / 1194828000
+[2026-12-20 22:57:31] gemma-4-26B-A4B-it-mmproj-BF16.gguf curl exit 0 now 1194828000 bytes
+[2026-12-20 22:57:31] gemma-4-26B-A4B-it-mmproj-BF16.gguf size OK 1194828000
+[2026-12-20 22:57:43] gemma-4-26B-A4B-it-mmproj-BF16.gguf SHA256 MATCHES publisher lfs oid b3ee6c97d5a5bb1ae9eb93bf14c1d1b51a0179a45ac1076b195931814c759e1e
+[2026-12-20 22:57:43] NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf round 1 resuming from 0 / 5060482240
+[2026-12-20 23:03:56] resume: Bolt E4B only (prior task hit the 1h cap at 1.74 GB)
+[2026-12-20 23:03:56] NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf round 1 resuming from 1823641600 / 5060482240
+[2026-12-20 23:09:04] NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf curl exit 56 now 2611549855 bytes
+[2026-12-20 23:09:19] NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf round 2 resuming from 2611549855 / 5060482240
+[2026-12-20 23:14:54] NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf curl exit 0 now 5060482240 bytes
+[2026-12-20 23:14:54] NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf size OK 5060482240
+[2026-12-20 23:15:11] NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf SHA256 MATCHES publisher lfs oid 84ff34f5834b929043f5ae74799e8d562d4056998f6a5923ceb44831e8ad84d6
+[2026-12-20 23:15:11] mmproj-F16.gguf round 1 resuming from 0 / 990373568
+[2026-12-20 23:16:43] mmproj-F16.gguf curl exit 0 now 990373568 bytes
+[2026-12-20 23:16:43] mmproj-F16.gguf size OK 990373568
+[2026-12-20 23:16:46] mmproj-F16.gguf SHA256 MATCHES publisher lfs oid 6bc77b7ac2b62cf61bc86757605e45e39f6345373f0a6b76cc5b1ed97f2e233e
+[2026-12-20 23:16:46] BOLT RESUME DONE
+[2026-12-20 23:22:48] launch: Inkling-2-Mini + mmproj, GLM-4.7-Flash-REAP, Z-Image Turbo
+[2026-12-20 23:22:48] Inkling-2-Mini-UD-IQ3_XXS.gguf round 1 from 0 / 11663310784
+[2026-12-20 23:30:56] Inkling-2-Mini-UD-IQ3_XXS.gguf curl exit 56 now 6047268259
+[2026-12-20 23:31:01] Inkling-2-Mini-UD-IQ3_XXS.gguf round 2 from 6047268259 / 11663310784
+[2026-12-20 23:37:42] Inkling-2-Mini-UD-IQ3_XXS.gguf curl exit 0 now 11663310784
+[2026-12-20 23:37:42] Inkling-2-Mini-UD-IQ3_XXS.gguf size OK 11663310784
+[2026-12-20 23:40:21] Inkling-2-Mini-UD-IQ3_XXS.gguf SHA256 MATCHES publisher lfs oid fd9ccedae17c1bb89744612fbb46730b5275f2a342133d0419776bd1ae311657
+[2026-12-20 23:40:21] mmproj-F16.gguf round 1 from 0 / 639348160
+[2026-12-20 23:41:10] mmproj-F16.gguf curl exit 0 now 639348160
+[2026-12-20 23:41:10] mmproj-F16.gguf size OK 639348160
+[2026-12-20 23:41:13] mmproj-F16.gguf SHA256 MATCHES publisher lfs oid 3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f
+[2026-12-20 23:41:13] GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf round 1 from 0 / 11459708640
+[2026-12-20 23:52:27] GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf curl exit 0 now 11459708640
+[2026-12-20 23:52:27] GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf size OK 11459708640
+[2026-12-21 00:07:52] GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf SHA256 MATCHES publisher lfs oid ad1cc366e8f32b307fd161f101ae5f25bc246dccaa1f6fd79033132848d2d6bb
+[2026-12-21 00:07:52] z-image-turbo-Q4_K_M.gguf round 1 from 0 / 3850130496
+[2026-12-21 00:16:31] z-image-turbo-Q4_K_M.gguf curl exit 0 now 3850130496
+[2026-12-21 00:16:31] z-image-turbo-Q4_K_M.gguf size OK 3850130496
+[2026-12-21 00:16:44] z-image-turbo-Q4_K_M.gguf SHA256 MATCHES publisher lfs oid 4ab6bceb1f0b82c9e725f123848018eac662a6fc1d467c019e13e701afb7b55c
+[2026-12-21 00:16:44] QUEUE-2 DONE

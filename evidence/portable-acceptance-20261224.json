@@ -1,0 +1,119 @@
+{
+  "at": "2026-12-24T15:06:16.607Z",
+  "steps": [
+    {
+      "name": "zip",
+      "ok": true,
+      "sha256": "c9649eefc8b6efdc9f2cacb1bef7b60af293337c25e711291f5b14cd4acbccfe",
+      "bytes": 90630684
+    },
+    {
+      "name": "extract",
+      "ok": true,
+      "root": "E:\\cpa-1798124776608\\cipher-portable-0.1.0"
+    },
+    {
+      "name": "bootstrap",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "name": "health",
+      "ok": true,
+      "build": "db919b9d9627"
+    },
+    {
+      "name": "engine",
+      "ok": true,
+      "certified": true,
+      "ready": true,
+      "wait_ms": 10
+    },
+    {
+      "name": "chat",
+      "ok": true,
+      "reply": "pong",
+      "failure": null
+    },
+    {
+      "name": "stopped",
+      "ok": true,
+      "daemon_open": false,
+      "engine_open": false
+    }
+  ],
+  "base": "E:\\cpa-1798124776608",
+  "zip_sha256": "c9649eefc8b6efdc9f2cacb1bef7b60af293337c25e711291f5b14cd4acbccfe",
+  "zip_bytes": 90630684,
+  "root": "E:\\cpa-1798124776608\\cipher-portable-0.1.0",
+  "build_json_commit": "db919b9d962753d4005b4d5ab10db5785a6c864d",
+  "manifest": {
+    "source": {
+      "commit": "db919b9d962753d4005b4d5ab10db5785a6c864d",
+      "dirty": false
+    },
+    "tree_sha256": "fc76f1129969e93527433d89433dcad4cdf32d37a804f01b9764ff3ebc7165c7",
+    "entries": 3058,
+    "engine": {
+      "build_id": "covert-engine-inprocess-b12969-allfam-r8-20261222",
+      "files": 25,
+      "bytes": 93955194
+    },
+    "node": {
+      "version": "v26.4.0",
+      "zip_sha256": "5f87d038c6ec442aa46b9126f8ca170acbd2f3b9b9152ca798cf54596a31e214",
+      "bytes": 115905554
+    }
+  },
+  "ports": {
+    "daemon": 56527,
+    "engine": 56528
+  },
+  "bootstrap_exit": 0,
+  "bootstrap_stderr_tail": "[portable] hashed 1536 MiB\n[portable] hashed 2048 MiB\n[portable] hashed 2560 MiB\n[portable] hashed 3072 MiB\n[portable] hashed 3584 MiB\n[portable] hashed 4096 MiB\n[portable] hashed 4608 MiB\n[portable] model verified\n[portable] state written: E:\\cpa-1798124776608\\cipher-portable-0.1.0\\portable.state.json\n[portable] launcher started; waiting for /health (the engine load can take 20-90 s)...\n[portable] engine READY: gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf\n",
+  "bootstrap_stdout_tail": "\n[portable] Cipher is up: http://127.0.0.1:56527/\n[portable] model: E:\\models\\gemma4-e4b\\gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf\n[portable] engine: E:\\cpa-1798124776608\\cipher-portable-0.1.0\\runtime\\covert-engine\\covert-engine.exe\n[portable] engine: READY (gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf)\n[portable] Terminal client: node src/tui/main.mjs\n[portable] Next time: run bootstrap.cmd again (it is idempotent).\n",
+  "health": {
+    "service": "cipher",
+    "auth": "session-v1",
+    "version": "0.1.0",
+    "build": "db919b9d9627"
+  },
+  "engine_wait_ms": 10,
+  "engine": {
+    "ready": true,
+    "certified": true,
+    "reason": null,
+    "provider": "covert-engine",
+    "model": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+    "build_id": "covert-engine-inprocess-b12969-allfam-r8-20261222"
+  },
+  "chat": {
+    "status": 200,
+    "elapsed_ms": 7465,
+    "reply": "pong",
+    "state": "observant",
+    "failure": null
+  },
+  "stop": {
+    "status": 0,
+    "stdout": "Cipher stopped gracefully (recorded its own shutdown)."
+  },
+  "ports_after_stop": {
+    "daemon_open": false,
+    "engine_open": false
+  },
+  "verdict": {
+    "zip": true,
+    "extract": true,
+    "bootstrap": true,
+    "health": true,
+    "engine": true,
+    "chat": true,
+    "stopped": true
+  },
+  "not_proven": [
+    "the network download branch (the model was already present at E:\\models\\gemma4-e4b)",
+    "any machine other than this one (other GPUs, other RAM sizes, no GPU, no Vulkan loader)",
+    "a public GitHub release publish (owner decision)"
+  ]
+}

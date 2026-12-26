@@ -1,0 +1,1 @@
+argument error: unknown device 'definitely-invalid' (expected cpu|cuda)

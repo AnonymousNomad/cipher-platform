@@ -1,0 +1,257 @@
+{
+  "at": "2026-12-23T23:38:06.522Z",
+  "status": 200,
+  "mode": "talk",
+  "intent": "model",
+  "replyHead": "This is how we work through it step by step:\n\n### Step 1: Determine the initial distance gap\nFirst, we calculate how far Train 1 travels during the 30 minutes head start (from 09:00 to 09:30).\n\n*   **",
+  "ms": 47311,
+  "completionTokens": 1075,
+  "historyMatched": true,
+  "modelKeys": [
+    "provider",
+    "name",
+    "build"
+  ],
+  "reasoningCapability": {
+    "capability": "declared-summary-channel-observed",
+    "userFacingSummary": true,
+    "privateReasoningObserved": true,
+    "disclosure": "summary-only"
+  },
+  "completedChars": 0,
+  "completedHead": "",
+  "frames": [
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 4
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 3
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 6
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 4
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 2
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 5
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 2
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 5
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 7
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 5
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 6
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 7
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 7
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 2
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 2
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 2
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 5
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 3
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 6
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 6
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 2
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 2
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 2
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 6
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 2
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 2
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 2
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 2
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 3
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 9
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 6
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 6
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 3
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 8
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 4
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 5
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 9
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 1
+    },
+    {
+      "kind": "model.reasoning_summary.delta",
+      "chars": 9
+    },
+    {
+      "kind": "model.reasoning_summary.completed",
+      "chars": 1212
+    }
+  ]
+}

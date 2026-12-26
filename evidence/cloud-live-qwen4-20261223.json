@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-24T01:42:12.313Z",
+  "mission": {
+    "status": 200,
+    "elapsed_ms": 128175,
+    "ok": true,
+    "error": null,
+    "model_result": "REAL_MODEL_RESULT",
+    "real_model_gate": "RUN",
+    "egress": "DECLARED",
+    "egress_host": "integrate.api.nvidia.com",
+    "usage": {
+      "prompt": 1904,
+      "completion": 25,
+      "total": 1929,
+      "state": "MEASURED",
+      "cached": 0,
+      "cached_state": "MEASURED"
+    },
+    "cost_state": "NOT_REPORTED",
+    "provider_refusal": null,
+    "executing_identity": "qwen/qwen4-35b-a3b",
+    "text_head": "CIPHER QWEN4 CLOUD PROOF OK",
+    "text_chars": 27
+  },
+  "pending_count": 0
+}

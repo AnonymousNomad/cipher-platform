@@ -1,0 +1,39 @@
+✔ CHAT engine card: a loaded, ready engine reads READY with the observed model and build (35.7107ms)
+✔ CHAT engine card: a probe that aborts on a live turn reads BUSY and keeps the stale reading with its age (44.5015ms)
+✔ CHAT engine card: an engine that did not answer is UNREACHABLE, and the pin is never printed as an observation (31.3386ms)
+✔ CHAT engine card: an answered engine with no model loaded says so instead of claiming a model (30.8658ms)
+✔ CHAT engine card: a body that is not the projection paints no verdict (29.8153ms)
+✔ CHAT engine card: an empty answer paints no verdict (15.0545ms)
+✔ CHAT engine card: a turn that closes as a fault re-reads the engine at once (328.0271ms)
+✔ CHAT state rail: a turn that is open lights 02 WORKING and nothing else (31.0586ms)
+✔ CHAT engine lamp: the lamp and the light pipe carry the verdict, not a static colour (142.8336ms)
+✔ CHAT presence tag: LIVE is claimed only while a turn is open (64.3439ms)
+✔ modes are talk, plan and build; build is the default (2.1647ms)
+✔ talk legalises no capability at all (0.2692ms)
+✔ plan legalises read-only capabilities only (class 0) (0.6532ms)
+✔ build leaves the capability universe unrestricted (0.1766ms)
+✔ the mode context narrows tools and turns off the delegation reviewer for talk and plan (0.4498ms)
+✔ the resident gets a binding instruction for talk and plan, and none for build (0.2975ms)
+✔ config still exports the guard and agrees with home-guard (3.069ms)
+✔ assertSafeCipherHome resolves a safe home and refuses a guarded one (1.6269ms)
+✔ a home INSIDE the profile is still accepted (0.4446ms)
+✔ storage.mjs refuses a guarded home at import (it never imports config) (113.2594ms)
+✔ boot-selection.mjs refuses a guarded home at import (main imports it before config) (92.0808ms)
+✔ home.mjs refuses a guarded home at import (87.2869ms)
+✔ a safe home still imports every guarded module (282.2304ms)
+✔ every src module that reads process.env.CIPHER_HOME imports the guard (59.053ms)
+✔ the widened scripts import and call the guard (static check, not behavioural) (1.8328ms)
+✔ a dedicated home is accepted (1.5784ms)
+✔ the profile root is refused (0.4426ms)
+✔ a drive root is refused (0.2034ms)
+✔ a Windows system directory and its ancestors are refused (0.3598ms)
+✔ a home inside the profile is still accepted (0.4565ms)
+✔ importing config with a guarded home fails the process (110.5476ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1076.9025

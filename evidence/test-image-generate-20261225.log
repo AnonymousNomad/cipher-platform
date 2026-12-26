@@ -1,0 +1,36 @@
+✔ no runtime record: the request is refused by name and nothing is spawned (4.4018ms)
+✔ a record with the wrong schema or a missing field is refused (3.8664ms)
+✔ a component that is not on disk is refused before any spawn (7.1465ms)
+✔ the prompt is required, bounded, and a non-string is refused (5.7948ms)
+✔ size, steps, cfg and seed are validated, and a side is rounded to a multiple of 64 (0.3783ms)
+✔ the argv vector is exact: the prompt is a FILE, never a command-line argument (2.3264ms)
+✔ a tileable texture adds --circular and a negative prompt travels in its own file (10.6582ms)
+✔ a successful run returns the file the product chose, with the settings that made it (8.3587ms)
+✔ a zero exit with no file is IMAGE_OUTPUT_MISSING, never a success (7.2791ms)
+✔ a non-zero exit reports the exit code and the tail of the log (9.0744ms)
+✔ a timeout is reported as a timeout, with the budget that was spent (7.3595ms)
+✔ a runtime that cannot be started is reported as such (8.0856ms)
+✔ only one generation runs at a time (18.6942ms)
+✔ status reports what is configured, what is on disk and whether a run would pause the resident (9.4387ms)
+✔ configure writes a record only for files that exist, and status then reads it (8.7288ms)
+✔ cardNeed is measured host RAM against the weights plus a reserve (5.7727ms)
+✔ a run that cannot fit beside the resident pauses it, generates, and resumes it (8.4975ms)
+✔ a busy resident is refused before anything is paused (5.2544ms)
+✔ a record that forbids pausing refuses while the resident holds the card (5.253ms)
+✔ a resident that is already stopped needs no lease (8.5053ms)
+✔ a resident that does not release the card is put back and the run is refused (24.9139ms)
+✔ a resident that does not come back READY fails the whole call, with the image path kept (30.5279ms)
+✔ a failed generation still resumes the resident (10.2434ms)
+✔ the registry carries image_generate as an action and image_status as a read (1.1866ms)
+✔ the model is shown the one argument a generation needs, and never an output path (1.5104ms)
+✔ a request to make a picture is an art request; the neighbours keep their own class (4.6127ms)
+✔ the art profile surfaces the generation; general surfaces only the status (1.0615ms)
+✔ every capability the art profile names is real, and it is not empty (0.2086ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 790.5477

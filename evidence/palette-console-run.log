@@ -1,0 +1,64 @@
+{
+  "title": "CIPHER-TUI-PROOF",
+  "at": "2026-12-23T20:10:19.4779306-06:00",
+  "launcher_pid": 12824,
+  "steps": [
+    {
+      "step": "01-baseline",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-200949-01-baseline.png",
+      "height": 635,
+      "note": "the prompt and the READY tag, before any key",
+      "width": 1129,
+      "host": "WindowsTerminal",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF"
+    },
+    {
+      "step": "02-palette-open",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-200949-02-palette-open.png",
+      "height": 635,
+      "note": "the palette opened by a slash",
+      "width": 1129,
+      "host": "WindowsTerminal",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF"
+    },
+    {
+      "step": "03-filtered",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-200949-03-filtered.png",
+      "height": 635,
+      "note": "the filter narrowed to the mode commands",
+      "width": 1129,
+      "host": "WindowsTerminal",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF"
+    },
+    {
+      "step": "04-arrow",
+      "file": "E:\\cipher-platform\\evidence\\palette-console-20261223-200949-04-arrow.png",
+      "height": 635,
+      "note": "the selection moved down one row",
+      "width": 1129,
+      "host": "WindowsTerminal",
+      "window_title": "Administrator:  CIPHER-TUI-PROOF"
+    },
+    {
+      "note": "Tab filled the composer with the selected command",
+      "error": "WINDOW_NOT_FOUND",
+      "step": "05-tab-fill"
+    },
+    {
+      "note": "Esc closed the palette; no row may be left behind",
+      "error": "WINDOW_NOT_FOUND",
+      "step": "06-closed"
+    },
+    {
+      "note": "the window narrowed; the prompt must not wrap or tear",
+      "error": "WINDOW_NOT_FOUND",
+      "step": "07-narrow"
+    },
+    {
+      "note": "the palette in a narrow window, clipped to the width",
+      "error": "WINDOW_NOT_FOUND",
+      "step": "08-narrow-palette"
+    }
+  ],
+  "console_window_left_open": false
+}

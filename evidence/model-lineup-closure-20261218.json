@@ -1,0 +1,119 @@
+{
+  "at": "2026-12-19T02:45:32.332Z",
+  "steps": {
+    "engine": {
+      "ready": true,
+      "phase": "READY",
+      "waited_ms": 620
+    },
+    "models": {
+      "status": 200,
+      "active_tier": "cipher",
+      "live_tier": "cipher",
+      "tiers": [
+        {
+          "id": "cipher",
+          "label": "Cipher",
+          "present": true,
+          "ready": true,
+          "identity_state": "PRESENT_IDENTITY_UNVERIFIED",
+          "verification": "MEASURED",
+          "file": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+        },
+        {
+          "id": "gemma4-12b-hauhaucs",
+          "label": "Cipher Deep (Gemma 12B HauhauCS)",
+          "present": true,
+          "ready": true,
+          "identity_state": "PRESENT_IDENTITY_UNVERIFIED",
+          "verification": "UNVERIFIED",
+          "file": "E:/models/gemma4-12b/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf"
+        },
+        {
+          "id": "cipher-forge",
+          "label": "Cipher Forge",
+          "present": false,
+          "ready": false,
+          "identity_state": "MODEL_FILE_MISSING",
+          "verification": "MEASURED",
+          "file": "E:/models/qwen3.5-4b/Qwen_Qwen3.5-4B-Q4_K_M.gguf"
+        },
+        {
+          "id": "cipher-forge-distill",
+          "label": "Cipher Forge (distill)",
+          "present": true,
+          "ready": true,
+          "identity_state": "PRESENT_IDENTITY_UNVERIFIED",
+          "verification": "UNVERIFIED",
+          "file": "E:/models/lfm2-2.6b-distill/LFM-2.6B-Claude4.8-GPT-5.6-Sol-Grok-4.6_Fable5-Distilled.i1-Q4_K_M.gguf"
+        },
+        {
+          "id": "cipher-omni",
+          "label": "Cipher Omni",
+          "present": true,
+          "ready": true,
+          "identity_state": "PRESENT_IDENTITY_UNVERIFIED",
+          "verification": "MEASURED",
+          "file": "E:/models/lfm3-omni-2b/LFM3-Omni-2B-Q4_K_M.gguf"
+        }
+      ],
+      "considered_count": 35,
+      "considered_ids": [
+        "cipher-deep",
+        "qwen25-coder-3b",
+        "lfm3-1.7b",
+        "lfm25-recovery",
+        "north-mini-code",
+        "glm4-9b-0414",
+        "glm4-9b-0414-iq4xs",
+        "deepseek-coder-v2-lite",
+        "internvl3-2b",
+        "lfm25-2.6b-official",
+        "lfm25-2.6b-uncensored",
+        "qwen35-2b-uncensored",
+        "smollm2-360m",
+        "qwen25-coder-1.5b",
+        "qwen25-coder-0.5b",
+        "lfm25-thinking",
+        "lfm25-qad",
+        "mini-coder-4b-q4",
+        "mini-coder-4b-q8",
+        "phi3-mini",
+        "qwen3-4b-minimax-m21-coder",
+        "qwen35-4b-q5",
+        "whiterabbitneo-v3-7b",
+        "gemma4-e4b-stock",
+        "gemma4-12b-official",
+        "gemma4-26b-a4b",
+        "qwen4-35b-a3b",
+        "lfm25-2.6b-uncensored-q8",
+        "davidau-lfm25-8b-a1b",
+        "davidau-lfm25-24b-a2b",
+        "ministral-3-8b",
+        "deepseek-r1-distill-qwen-1.5b",
+        "deepseek-coder-1.3b",
+        "minimax-m3.1-flash",
+        "kimi-k3.1-pro"
+      ]
+    },
+    "ui": {
+      "rows": [
+        "Cipher - ACTIVE",
+        "Cipher Deep (Gemma 12B HauhauCS) - READY - UNVERIFIEDSWAP",
+        "Cipher Forge - NOT READY - MODEL_FILE_MISSING",
+        "Cipher Forge (distill) - READY - UNVERIFIEDSWAP",
+        "Cipher Omni - READY - MEASUREDSWAP"
+      ],
+      "note": "ACTIVE cipher - 4 of 5 tier(s) ready; 35 considered model(s) are on record and not selectable.",
+      "swap_buttons": 3
+    },
+    "ui_errors": []
+  },
+  "final": {
+    "ok": true,
+    "ready": true,
+    "models_status": 200,
+    "rows": 5,
+    "swap_buttons": 3
+  }
+}

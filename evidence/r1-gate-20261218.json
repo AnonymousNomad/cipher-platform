@@ -1,0 +1,180 @@
+{
+  "started_at": "2026-12-18T20:48:24.565Z",
+  "steps": {
+    "engine": {
+      "ready": true,
+      "phase": "READY",
+      "waited_ms": 87431
+    },
+    "spawn": {
+      "a": {
+        "id": "sub-76812c32-719b-474b-87c3-ace7ad352340",
+        "role": "explore",
+        "status": "QUEUED",
+        "attempts": 0,
+        "busy_retries": 0,
+        "error": null,
+        "text": null,
+        "receipt_sha256": null,
+        "summary": null
+      },
+      "b": {
+        "id": "sub-2cd58588-1fec-4ecf-9b54-9a614194650b",
+        "role": "explore",
+        "status": "QUEUED",
+        "attempts": 0,
+        "busy_retries": 0,
+        "error": null,
+        "text": null,
+        "receipt_sha256": null,
+        "summary": null
+      }
+    },
+    "explore": {
+      "timed_out": false,
+      "tasks": [
+        {
+          "id": "sub-76812c32-719b-474b-87c3-ace7ad352340",
+          "role": "explore",
+          "status": "COMPLETE",
+          "attempts": 1,
+          "busy_retries": 0,
+          "error": null,
+          "text": "FOUND. The file `alpha.txt` was successfully read. The observed file size is 16 bytes.",
+          "receipt_sha256": "6bda4366341a4b1947c359088e54550766eaaa65fd798f54c829574a6571f24e",
+          "summary": {
+            "intent": "model",
+            "state": "working",
+            "tool_calls": 1
+          }
+        },
+        {
+          "id": "sub-2cd58588-1fec-4ecf-9b54-9a614194650b",
+          "role": "explore",
+          "status": "COMPLETE",
+          "attempts": 35,
+          "busy_retries": 34,
+          "error": null,
+          "text": "FOUND. The file `beta.txt` was read, and its size is 15 bytes.",
+          "receipt_sha256": "38c0b26cb87e5543e559d63050b19a99e8830c7589dfd76c29a38ec92c6c63f7",
+          "summary": {
+            "intent": "model",
+            "state": "working",
+            "tool_calls": 1
+          }
+        }
+      ],
+      "waited_ms": 161956
+    },
+    "record": {
+      "id": "sub-76812c32-719b-474b-87c3-ace7ad352340",
+      "status": "COMPLETE",
+      "receipt_sha256": "6bda4366341a4b1947c359088e54550766eaaa65fd798f54c829574a6571f24e",
+      "expected_verdict": "PASS"
+    },
+    "verifier_spawn": {
+      "id": "sub-bdaac1da-d830-44ce-b954-971621ffe3c5",
+      "role": "verifier",
+      "status": "QUEUED",
+      "attempts": 0,
+      "busy_retries": 0,
+      "error": null,
+      "text": null,
+      "receipt_sha256": null,
+      "summary": null
+    },
+    "verifier_wait": {
+      "timed_out": false,
+      "tasks": [
+        {
+          "id": "sub-bdaac1da-d830-44ce-b954-971621ffe3c5",
+          "role": "verifier",
+          "status": "FAILED",
+          "attempts": 1,
+          "busy_retries": 0,
+          "error": "SUBAGENT_UNPARSED_TOOL_CALL",
+          "text": "<|tool_call>call:subagent_output{id:\"sub-76812c32-719b-474b-87c3-ace7ad352340\"}<tool_call|>",
+          "receipt_sha256": null,
+          "summary": null
+        }
+      ],
+      "waited_ms": 22993
+    },
+    "verifier_resend": {
+      "ok": true,
+      "error": null
+    },
+    "verifier_wait2": {
+      "timed_out": false,
+      "tasks": [
+        {
+          "id": "sub-bdaac1da-d830-44ce-b954-971621ffe3c5",
+          "role": "verifier",
+          "status": "COMPLETE",
+          "attempts": 2,
+          "busy_retries": 0,
+          "error": null,
+          "text": "VERDICT: FAIL - status not complete.",
+          "receipt_sha256": "3004280c5fd894f77356c863ca33a1c3b93bf8feb5cf50e0b17f52ffa5777a7c",
+          "summary": {
+            "intent": "model",
+            "state": "working",
+            "tool_calls": 1,
+            "verdict": "FAIL"
+          }
+        }
+      ],
+      "waited_ms": 117579
+    },
+    "verifier": {
+      "id": "sub-bdaac1da-d830-44ce-b954-971621ffe3c5",
+      "retried": true,
+      "final": {
+        "id": "sub-bdaac1da-d830-44ce-b954-971621ffe3c5",
+        "role": "verifier",
+        "status": "COMPLETE",
+        "attempts": 2,
+        "busy_retries": 0,
+        "error": null,
+        "text": "VERDICT: FAIL - status not complete.",
+        "receipt_sha256": "3004280c5fd894f77356c863ca33a1c3b93bf8feb5cf50e0b17f52ffa5777a7c",
+        "summary": {
+          "intent": "model",
+          "state": "working",
+          "tool_calls": 1,
+          "verdict": "FAIL"
+        }
+      },
+      "verdict": "FAIL"
+    },
+    "verifier_attempt3": {
+      "id": "sub-bdaac1da-d830-44ce-b954-971621ffe3c5",
+      "role": "verifier",
+      "status": "COMPLETE",
+      "error": null,
+      "attempts": 3,
+      "text": "VERDICT: PASS - status COMPLETE, receipt present.",
+      "summary": {
+        "intent": "model",
+        "state": "working",
+        "tool_calls": 1,
+        "verdict": "PASS"
+      },
+      "waited_ms": 60738
+    }
+  },
+  "final": {
+    "ok": true,
+    "expected": "PASS",
+    "verdict": "PASS",
+    "verdict_matches_record": true,
+    "explore_statuses": [
+      "COMPLETE",
+      "COMPLETE"
+    ],
+    "verifier_status": "COMPLETE",
+    "verifier_error": null,
+    "verifier_attempts": 3,
+    "note": "attempt 1 FAILED SUBAGENT_UNPARSED_TOOL_CALL; attempt 2 COMPLETE wrong verdict FAIL; attempt 3 COMPLETE VERDICT: PASS matching stored record"
+  }
+}

@@ -1,0 +1,37 @@
+TAP version 13
+# file:///E:/pc-manager/tests/delegation-turn.test.mjs:169
+#         events.push('main:' + (events.filter((event) => event.startsWith('main:')).length + 1);
+#                                                                                              ^
+# SyntaxError: missing ) after argument list
+#     at compileSourceTextModule (node:internal/modules/esm/utils:354:16)
+#     at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:90:18)
+#     at \#translate (node:internal/modules/esm/loader:437:20)
+#     at afterLoad (node:internal/modules/esm/loader:505:29)
+#     at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:510:12)
+#     at \#getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:563:36)
+#     at afterResolve (node:internal/modules/esm/loader:610:52)
+#     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:616:12)
+#     at node:internal/modules/esm/loader:635:32
+#     at TracingChannel.tracePromise (node:diagnostics_channel:539:22)
+# Node.js v26.4.0
+# Subtest: tests\\delegation-turn.test.mjs
+not ok 1 - tests\\delegation-turn.test.mjs
+  ---
+  duration_ms: 501.885
+  type: 'test'
+  location: 'E:\\pc-manager\\tests\\delegation-turn.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 511.7971

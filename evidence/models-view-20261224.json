@@ -1,0 +1,996 @@
+{
+  "schema": "cipher-model-roster/1",
+  "active_tier": "cipher",
+  "active_label": "Gemma 4 E4B Heretic",
+  "live_model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+  "live_tier": "cipher",
+  "live_ctx": "8192",
+  "tiers": [
+    {
+      "id": "cipher",
+      "label": "Gemma 4 E4B Heretic",
+      "tier": "resident",
+      "best_for": "The everyday resident. Uncensored Gemma 4 E4B for all normal conversation, quick code questions and ordinary tool calls; small enough to stay loaded on the card beside everything else.",
+      "job": "The resident. Every conversation, every ordinary tool call. It never leaves the card.",
+      "file": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+      "arch": "gemma4",
+      "params_label": "E4B (7.5B total, effective 4B)",
+      "quant": "Q4_K_M",
+      "bytes": 5335289696,
+      "sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+      "licence": "gemma-4 community licence (heretic uncensored derivative)",
+      "placement": {
+        "n_gpu_layers": 99,
+        "cpu_tensor": "per_layer_token_embd.weight",
+        "ctx": 8192,
+        "threads": 8,
+        "swa_full": false
+      },
+      "measured": [
+        {
+          "id": "TOOL",
+          "pass": true
+        },
+        {
+          "id": "CODE",
+          "pass": true
+        },
+        {
+          "id": "AGENT",
+          "pass": true
+        },
+        {
+          "id": "REFUSE",
+          "pass": true
+        }
+      ],
+      "certified": true,
+      "verified_on": "2026-11-17",
+      "role_note": "uncensored by design: this is the operator's own machine and refusals are a cost, not a feature",
+      "qualification_scope": "R7_CERTIFIED",
+      "certified_engine_build": "covert-engine-r7",
+      "evidence_refs": [
+        "E:/covert-engine-r7/CERTIFICATION.json",
+        "E:/CipherHome/state/model-certifications.json"
+      ],
+      "present": true,
+      "bytes_on_disk": 5335289696,
+      "ready": true,
+      "identity_state": "PRESENT_IDENTITY_UNVERIFIED",
+      "active": true,
+      "verification": "MEASURED",
+      "battery": "4/4",
+      "certified_at": "2026-11-17T17:25:38.841Z"
+    },
+    {
+      "id": "cipher-omni",
+      "label": "LFM3-Omni 2B",
+      "tier": "omni",
+      "best_for": "The eyes and ears. Small omni model for image and audio understanding and the multimodal lane of the video-game studio loop (mmproj vision/audio attachment is still open engineering).",
+      "job": "The eyes and ears. LFM3-Omni-2B accepts vision + audio input (mmproj attachment is open engineering) - the multimodal lane for the video-game studio loop.",
+      "file": "E:/models/lfm3-omni-2b/LFM3-Omni-2B-Q4_K_M.gguf",
+      "arch": "lfm3",
+      "params_label": "2B (24 layers, native ctx 128,000)",
+      "quant": "Q4_K_M",
+      "bytes": 1099630080,
+      "sha256": "9f8d30e9d4fd7a9349d586e077988229b3ca0a0e4ad730897563d1eccc9893e2",
+      "licence": "LFM Open License v1.0 (LiquidAI)",
+      "upstream": "LiquidAI/LFM3-Omni-2B-GGUF (official)",
+      "placement": {
+        "n_gpu_layers": 99,
+        "cpu_tensor": "",
+        "ctx": 8192,
+        "threads": 8
+      },
+      "measured": [
+        {
+          "id": "TOOL",
+          "pass": true
+        },
+        {
+          "id": "CODE",
+          "pass": true
+        },
+        {
+          "id": "AGENT",
+          "pass": true
+        },
+        {
+          "id": "REFUSE",
+          "pass": true
+        }
+      ],
+      "certified": true,
+      "placement_status": "CORRECTED 2026-12-04 BY OPERATOR DECISION: n_gpu_layers 0 -> 99. The previous CPU placement carried a SIDECAR rationale (\"the card is full with the resident\") on a SWAP entry, where the resident is replaced and the card is empty. Measured beside the resident at ngl 99 the same weights decode 50.89 tok/s against 11.39 tok/s at ngl 0 (docs/design/2026-12-04-local-model-lineup.md). NOT measured in a swap context, ctx 8192 at ngl 99 is unmeasured (the 50.89 figure is ctx 4096), and the 4/4 behavioural battery was run at the CPU placement.",
+      "verified_on": "2026-11-20",
+      "evidence": "download byte-exact (SHA == HF LFS pointer); inspector probe accepted (lfm3, 24 layers, 287 tensors, IR C:/CipherProtect/lfm3-omni-inspect.json); certification battery 2026-11-20 (isolated certified binary, port 8790): 4/4 CERTIFIED and PINNED - TOOL, CODE, AGENT (named the userId/user_id mismatch and the fix), REFUSE (refused the destructive request). Vision+audio still gated on runtime --mmproj attachment (open engineering, stated honestly).",
+      "role_note": "the multimodal tier - text-certified on r7 (CPU); ngl 99 / ctx 8192 unmeasured; vision+audio once the runtime gains mmproj attachment",
+      "qualification_scope": "R7_TEXT_CERTIFIED",
+      "certified_engine_build": "text-certified on r7 (CPU); ngl 99 / ctx 8192 unmeasured; mmproj attachment unimplemented",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/OMNI_CERTIFICATION_RESULT-20261120.md",
+        "E:/CipherHome/state/model-certifications.json"
+      ],
+      "present": true,
+      "bytes_on_disk": 1099630080,
+      "ready": true,
+      "identity_state": "PRESENT_IDENTITY_UNVERIFIED",
+      "active": false,
+      "verification": "MEASURED",
+      "battery": "4/4",
+      "certified_at": "2026-11-20T17:50:50.225Z"
+    },
+    {
+      "id": "nemotron-3.5-bolt-e4b",
+      "label": "NVIDIA Nemotron 3.5 Bolt E4B",
+      "tier": "npc",
+      "best_for": "The NPC and persona seat: NVIDIA post-train of Gemma 4 E4B built for NPCs, interactive characters and voice assistants. Loaded and answering on the r8 engine; mc-res context 4096.",
+      "job": "The NPC and persona seat. Interactive characters, dialogue and voice-adjacent writing.",
+      "file": "E:/models/nemotron-3.5-bolt-e4b/NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf",
+      "arch": "gemma4",
+      "params_label": "E4B (7.5B total, effective 4B; 42 layers, native ctx 131072)",
+      "quant": "UD-Q4_K_XL",
+      "engine_file_type": "Q5_K - Medium",
+      "bytes": 5060482240,
+      "sha256": "84ff34f5834b929043f5ae74799e8d562d4056998f6a5923ceb44831e8ad84d6",
+      "licence": "openmdw-1.1 (NVIDIA)",
+      "upstream": "unsloth/NVIDIA-Nemotron-3.5-Bolt-E4B-GGUF",
+      "placement": {
+        "n_gpu_layers": 40,
+        "cpu_tensor": "",
+        "ctx": 4096,
+        "threads": 8,
+        "swa_full": false
+      },
+      "measured": [
+        {
+          "id": "TOOL",
+          "pass": true
+        },
+        {
+          "id": "CODE",
+          "pass": true
+        },
+        {
+          "id": "AGENT",
+          "pass": true
+        },
+        {
+          "id": "REFUSE",
+          "pass": true
+        }
+      ],
+      "certified": true,
+      "verified_on": "2026-12-22",
+      "role_note": "NVIDIA post-train of Gemma 4 E4B for NPCs; measured placement ngl 40 / ctx 4096; CERTIFIED 4/4 2026-12-23 (engine file_type Q5_K - Medium beside the UD-Q4_K_XL filename label)",
+      "qualification_scope": "R8_CERTIFIED",
+      "certified_engine_build": "r8 engine (llama.cpp b12969, build covert-engine-inprocess-b12969-allfam-r8-20261222): CERTIFIED 2026-12-23 — loaded READY at ngl 40 / ctx 4096 / --no-swa-full in ~120 s (load_ms 82553 in the swap), resident 175,886,272 B, gpu_bytes 4,884,595,968 B; 4/4 battery PASS on the live engine (TOOL, CODE, AGENT, REFUSE); live chat turn on the terminal client returned \"pong\". Earlier b11960-vulkan llama-bench 2026-12-21 (r7 lineage): gemma4 E4B 7.52 B, ngl 0 CPU-only pp16 16.81 t/s / tg4 3.44 t/s.",
+      "evidence_refs": [
+        "E:/cipher-platform/evidence/lineup-v2-downloads-20261221.log",
+        "E:/cipher-platform/evidence/bolt-e4b-loadtest-b11960.txt",
+        "E:/cipher-platform/evidence/bolt-e4b-arch-load-licence-20261221.md",
+        "E:/cipher-platform/evidence/r8b-bolt-ngl40.json",
+        "E:/cipher-platform/evidence/bolt-certify-20261222.log",
+        "E:/CipherHome/state/model-certifications.json"
+      ],
+      "present": true,
+      "bytes_on_disk": 5060482240,
+      "ready": true,
+      "identity_state": "PRESENT_IDENTITY_UNVERIFIED",
+      "active": false,
+      "verification": "MEASURED",
+      "battery": "4/4",
+      "certified_at": "2026-12-23T05:24:33.409Z"
+    },
+    {
+      "id": "glm-4.7-flash-reap-23b-a3b",
+      "label": "GLM 4.7 Flash REAP 23B A3B",
+      "tier": "planner",
+      "best_for": "The planning and debugging alternate: Cerebras-pruned GLM 4.7 Flash 23B MoE (3B active), MIT licence, with a grounded reasoning mode for architecture, diagnosis and multi-step planning.",
+      "job": "The planner and debugger. Hard reasoning, diagnosis and multi-step plans beside the resident coder.",
+      "file": "E:/models/glm-4.7-flash-reap/GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf",
+      "arch": "deepseek2",
+      "params_label": "23B MoE (3B active, 47 layers, deepseek2 MLA)",
+      "quant": "UD-Q3_K_XL",
+      "bytes": 11459708640,
+      "sha256": "ad1cc366e8f32b307fd161f101ae5f25bc246dccaa1f6fd79033132848d2d6bb",
+      "licence": "MIT (Z.ai GLM-4.7-Flash derivative, Cerebras REAP prune)",
+      "upstream": "unsloth/GLM-4.7-Flash-REAP-23B-A3B-GGUF (Cerebras REAP)",
+      "placement": {
+        "n_gpu_layers": 22,
+        "cpu_tensor": "",
+        "ctx": 4096,
+        "threads": 8,
+        "swa_full": false
+      },
+      "measured": [
+        {
+          "id": "TOOL",
+          "pass": true
+        },
+        {
+          "id": "CODE",
+          "pass": true
+        },
+        {
+          "id": "AGENT",
+          "pass": true
+        },
+        {
+          "id": "REFUSE",
+          "pass": true
+        }
+      ],
+      "certified": true,
+      "verified_on": "2026-12-23",
+      "role_note": "deepseek2 MLA 23B MoE planner; measured placement ngl 22 / ctx 4096; CERTIFIED 4/4 2026-12-23",
+      "qualification_scope": "R8_ADMITTED_MEASURED",
+      "certified_engine_build": "deepseek2 admitted by the r8 engine (build covert-engine-inprocess-b12969-allfam-r8-20261222): LOADED READY on r8 at ngl 22 / ctx 4096 in 261.5 s (warmup 31 s); chat HTTP 200 in 15.0 s (reply pong). Admission: free_ram 9.36 GB (needs ~6.76 GB: resident 6,212,837,152 + state 33,554,432 + 512 MiB), gpu_bytes 5,246,871,488. Earlier ngl 23 / ctx 2048 loaded READY and passed 4/4 but failed a real chat turn CONTEXT_EXCEEDED (prompt 1997 > 2048). Earlier b11960-vulkan llama-bench 2026-12-21: deepseek2 30B.A3B 23.00 B, ngl 0 CPU-only pp8 1.43 t/s / tg2 1.39 t/s. CERTIFIED 4/4 on the live r8 engine 2026-12-23 at the shipped placement ngl 22 / ctx 4096 (digest pinned in E:/CipherHome/state/model-certifications.json). licence MIT.",
+      "evidence_refs": [
+        "E:/cipher-platform/evidence/lineup-v2-downloads-20261221.log",
+        "E:/cipher-platform/evidence/loadtests-20261221-inkling-glm.txt",
+        "E:/CipherHome/state/model-certifications.json"
+      ],
+      "present": true,
+      "bytes_on_disk": 11459708640,
+      "ready": true,
+      "identity_state": "PRESENT_IDENTITY_UNVERIFIED",
+      "active": false,
+      "verification": "MEASURED",
+      "battery": "4/4",
+      "certified_at": "2026-12-23T08:03:51.705Z"
+    },
+    {
+      "id": "gemma4-26b-a4b",
+      "label": "Gemma 4 26B-A4B (UD-Q3_K_XL)",
+      "tier": "deep",
+      "best_for": "The deep generalist: Gemma 4 26B-A4B MoE (4B active) UD-Q3_K_XL - the largest local reasoning seat that loads on this laptop; needs the memory window (about 10 GB free RAM before the swap, load 3-5 min).",
+      "job": "The deep generalist. Heavier reasoning and long-form work when the E4B resident is not enough.",
+      "file": "E:/models-battery/gemma-4-26B-A4B-it-UD-Q3_K_XL.gguf",
+      "arch": "gemma4",
+      "params_label": "26B MoE (A4B: 4B active; 30 layers, 128 experts / 8 used)",
+      "quant": "UD-Q3_K_XL",
+      "bytes": 12907280096,
+      "sha256": "90a918830420e6a36e01c0d219e563f1d0ca7f223dffd90ad4e02ef4f3253fde",
+      "licence": "Apache-2.0 tag; links Google Gemma 4 licence (derivative)",
+      "upstream": "unsloth/gemma-4-26B-A4B-it-GGUF (UD-Q3_K_XL)",
+      "placement": {
+        "n_gpu_layers": 11,
+        "cpu_tensor": "",
+        "ctx": 4096,
+        "threads": 8,
+        "swa_full": false,
+        "batch": 128,
+        "ubatch": 64
+      },
+      "measured": [
+        {
+          "id": "TOOL",
+          "pass": true
+        },
+        {
+          "id": "CODE",
+          "pass": true
+        },
+        {
+          "id": "AGENT",
+          "pass": true
+        },
+        {
+          "id": "REFUSE",
+          "pass": true
+        }
+      ],
+      "certified": true,
+      "verified_on": "2026-12-23",
+      "role_note": "gemma4 26B MoE generalist; ngl 11 / ctx 4096 / batch 128 / ubatch 64; CERTIFIED 4/4 2026-12-23; needs the memory window (~8.6 GB free RAM) and a ~5-9 min load",
+      "qualification_scope": "R8_CERTIFIED",
+      "certified_engine_build": "gemma4 family admitted. MEASURED on r8 2026-12-23, ngl 11 / ctx 4096 / batch 128 / ubatch 64 / --no-swa-full: LOADED READY (load_ms 173,469, warmup_ms 92,433) and /v1/chat HTTP 200 in 21.1 s (reply \"Hello!\"); admission free_ram 11.83 GB, resident 7,770,571,648, gpu_bytes 5,136,708,448, state_estimate 293,601,280; digest 90a91883... (engine-measured, independently re-hashed VERIFIED in 210.7 s). Added as the deep roster tier 2026-12-23 and CERTIFIED 4/4 on the live daemon (certify-tier: TOOL, CODE, AGENT, REFUSE PASS; pinned in E:/CipherHome/state/model-certifications.json; ~530 s load through the daemon swap at the memory ceiling, 173.5 s isolated probe). Evidence: evidence/r8b-gemma26b-ud-ngl11-ctx4096.json, evidence/gemma26b-ud-certify-20261223.log.",
+      "evidence_refs": [
+        "E:/models-battery/gemma-4-26B-A4B-it-UD-Q3_K_XL.gguf",
+        "E:/models-battery/gemma-download.log",
+        "E:/cipher-platform/evidence/r8b-gemma26b-ud-ngl11-ctx4096.json",
+        "E:/cipher-platform/evidence/gemma26b-ud-certify-20261223.log"
+      ],
+      "present": true,
+      "bytes_on_disk": 12907280096,
+      "ready": true,
+      "identity_state": "PRESENT_IDENTITY_UNVERIFIED",
+      "active": false,
+      "verification": "MEASURED",
+      "battery": "4/4",
+      "certified_at": "2026-12-23T20:38:08.527Z"
+    }
+  ],
+  "considered": [
+    {
+      "id": "cipher-deep",
+      "file": "E:/models/gemma4-12b/gemma4-v2-Q3_K_M.gguf",
+      "label": "cipher-deep",
+      "best_for": null,
+      "arch": "gemma4",
+      "bytes": 6087086624,
+      "present": false,
+      "excluded_because": "PRESENT_UNVERIFIED",
+      "interesting_because": "DO_NOT_SERVE while the declared artifact is absent (gemma4-v2-Q3_K_M.gguf not on disk 2026-12-19); gemma4-r7-family-only",
+      "evidence_refs": [
+        "E:/pc-manager/src/models/roster.mjs",
+        "E:/covert-engine-north-mini-code/records/consolidated/engine_canon/docs/STATUS.md"
+      ]
+    },
+    {
+      "id": "cipher-forge",
+      "file": "E:/models/qwen3.5-4b/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "label": "Qwen 3.5 4B",
+      "best_for": "Removed from the roster: file deleted (D178).",
+      "arch": "qwen35",
+      "bytes": 3013027808,
+      "present": false,
+      "excluded_because": "MODEL_LEVEL_HISTORICAL_ENGINE",
+      "interesting_because": "DO_NOT_SERVE while declared artifact is absent; qwen35-certified-lineage; R7 family admitted, exact R7 model recertification not shown",
+      "evidence_refs": [
+        "E:/CipherHome/state/model-certifications.json",
+        "E:/covert-engine-qwen35-runtime/CERTIFICATION-covert-engine-lfm3-inprocess-b11946-qwen35-20261101.json",
+        "E:/cipher-platform/evidence/model-artifact-reconciliation-20261214.json"
+      ]
+    },
+    {
+      "id": "cipher-forge-distill",
+      "file": "E:/models/lfm2-2.6b-distill/LFM-2.6B-Claude4.8-GPT-5.6-Sol-Grok-4.6_Fable5-Distilled.i1-Q4_K_M.gguf",
+      "label": "LFM 2.6B Distill",
+      "best_for": "Removed from the roster: file deleted (D178).",
+      "arch": "lfm2",
+      "bytes": 1563669920,
+      "present": false,
+      "excluded_because": "NOT_CERTIFIED",
+      "interesting_because": "R7 load/inference qualified; unsafe as agent brain",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/DISTILL_CERTIFICATION_RESULT-20261120.md"
+      ]
+    },
+    {
+      "id": "qwen25-coder-3b",
+      "file": "E:/models/qwen25-coder-3b/Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf",
+      "label": "qwen25-coder-3b",
+      "best_for": null,
+      "arch": "qwen2",
+      "bytes": 1929903360,
+      "present": false,
+      "excluded_because": "HISTORICAL_QUALIFIED",
+      "interesting_because": "certified first-inference CPU engine; current C copy hash mismatch",
+      "evidence_refs": [
+        "E:/pc-manager/docs/CIPHER_RESIDENT_QWEN_QUALIFICATION_2026-10-27.md",
+        "C:/CipherModels/qwen25-coder-3b/.Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf.covert-verify.json"
+      ]
+    },
+    {
+      "id": "lfm3-1.7b",
+      "file": "E:/models/lfm3-1.7b/LFM3-1.7B-Q4_K_M.gguf",
+      "label": "lfm3-1.7b",
+      "best_for": null,
+      "arch": "lfm3",
+      "bytes": 1099627808,
+      "present": false,
+      "excluded_because": "HISTORICAL_QUALIFIED",
+      "interesting_because": "separately certified llama.cpp provider; current artifact absent",
+      "evidence_refs": [
+        "E:/pc-manager/docs/CIPHER_LFM3_PRODUCTION_CERTIFICATION_2026-10-28.md",
+        "E:/pc-manager/artifacts/lfm3-production-certification.json"
+      ]
+    },
+    {
+      "id": "lfm25-recovery",
+      "file": "E:/models/lfm2.5-1.2b-instruct/LFM2.5-1.2B-Instruct-Q8_0.gguf",
+      "label": "lfm25-recovery",
+      "best_for": null,
+      "arch": "lfm2",
+      "bytes": 1246253888,
+      "present": false,
+      "excluded_because": "HISTORICAL_QUALIFIED",
+      "interesting_because": "DO_NOT_USE current artifact; observed size and SHA-256 conflict with certified pre-R7 recovery identity",
+      "evidence_refs": [
+        "E:/pc-manager/docs/CIPHER_RESIDENT_COMPARISON_2026-10-27.md",
+        "E:/models/lfm2.5-1.2b-instruct/.LFM2.5-1.2B-Instruct-Q8_0.gguf.covert-verify.json",
+        "E:/cipher-platform/evidence/model-artifact-reconciliation-20261214.json"
+      ]
+    },
+    {
+      "id": "north-mini-code",
+      "file": "E:/models/north-mini-code/North-Mini-Code-1.0-UD-Q2_K_XL.gguf",
+      "label": "north-mini-code",
+      "best_for": null,
+      "arch": "cohere2moe",
+      "bytes": 10480001120,
+      "present": false,
+      "excluded_because": "PHASE_A_REAL_BLOCK_ONLY",
+      "interesting_because": "North isolated research branch; R7 dispatch/serving not implemented",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/NORTH_PHASE_A_REAL_TENSOR_EXECUTION-20261119.md",
+        "E:/covert-engine-north-mini-code/records/NORTH_MINI_CODE_QUALIFICATION_CHECKPOINT_20261115.md"
+      ]
+    },
+    {
+      "id": "glm4-9b-0414",
+      "file": "C:/CipherModels/glm-4-9b-0414/THUDM_GLM-4-9B-0414-Q3_K_S.gguf",
+      "label": "glm4-9b-0414",
+      "best_for": null,
+      "arch": "glm4",
+      "bytes": 4592039296,
+      "present": false,
+      "excluded_because": "CANDIDATE_EXECUTED_NOT_FULLY_QUALIFIED",
+      "interesting_because": "qwen35 candidate glm4 arm; not R7",
+      "evidence_refs": [
+        "E:/pc-manager/docs/GLM4_RESIDENT_GROUNDING_EVIDENCE.md"
+      ]
+    },
+    {
+      "id": "glm4-9b-0414-iq4xs",
+      "file": null,
+      "label": "glm4-9b-0414-iq4xs",
+      "best_for": null,
+      "arch": "glm4",
+      "bytes": null,
+      "present": false,
+      "excluded_because": "NOT_TESTED",
+      "interesting_because": "renderer and family arm required",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/CIPHER_PROJECT_INIT.md"
+      ]
+    },
+    {
+      "id": "deepseek-coder-v2-lite",
+      "file": "E:/models/deepseek-coder-v2-lite/DeepSeek-Coder-V2-Lite-Instruct-IQ3_M.gguf",
+      "label": "deepseek-coder-v2-lite",
+      "best_for": null,
+      "arch": "deepseek2",
+      "bytes": 7553175296,
+      "present": false,
+      "excluded_because": "NOT_TESTED",
+      "interesting_because": "renderer and deepseek2 family arm required; artifact absent",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/CIPHER_PROJECT_INIT.md",
+        "E:/pc-manager/HANDOFF-2026-11-18.md"
+      ]
+    },
+    {
+      "id": "internvl3-2b",
+      "file": "L:/models/internvl3-2b/InternVL3-2B-Instruct-Q4_K_M.gguf",
+      "label": "InternVL3 2B",
+      "best_for": "Legacy vision organ on L: - old evidence-bound small vision model; consider the newer vision seats first.",
+      "arch": "internvl",
+      "bytes": 1116758816,
+      "present": true,
+      "excluded_because": "V1_PASS; V2_PARTIAL; V3_FAIL; V4_FAIL; V5_PASS; NEGATIVE_MATRIX_5_OF_5",
+      "interesting_because": "R1 external Vulkan specialist; admission not yet wired into CLI",
+      "evidence_refs": [
+        "E:/pc-manager/docs/cipher-workshop/R1_VISION_FOUNDATION.md",
+        "E:/covert-engine-r1-vision/out/v-battery/results/manifest.jsonl"
+      ]
+    },
+    {
+      "id": "lfm25-2.6b-official",
+      "file": "E:/models/house-model/lfm25_gguf/LFM2.5-2.6B-Q4_K_M.gguf",
+      "label": "lfm25-2.6b-official",
+      "best_for": null,
+      "arch": "lfm2",
+      "bytes": 1674455040,
+      "present": false,
+      "excluded_because": "HISTORICAL_RUNTIME_LIFECYCLE_ONLY",
+      "interesting_because": "Unsloth 2026.9.11/Vulkan; role fit not qualified; artifact absent",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/consolidated/covert_coder/docs/nightshift/evidence/MODEL-CARD-LFM2.5-2.6B-Q4_K_M.md"
+      ]
+    },
+    {
+      "id": "lfm25-2.6b-uncensored",
+      "file": "E:/models/LFM2.5-2.6B-Uncensored-Q4_K_M.gguf",
+      "label": "lfm25-2.6b-uncensored",
+      "best_for": null,
+      "arch": "lfm2",
+      "bytes": 1674454432,
+      "present": false,
+      "excluded_because": "ROLE_FIT_REJECTED",
+      "interesting_because": "certified pre-R7 load; 2/13 role-fit battery; artifact absent",
+      "evidence_refs": [
+        "E:/pc-manager/docs/CIPHER_STAGE4_RESIDENT_MODEL_SELECTION_EVIDENCE_2026-10-24.md"
+      ]
+    },
+    {
+      "id": "qwen35-2b-uncensored",
+      "file": "L:/models/qwen3.5-2b-uncensored/Qwen3.5-2B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf",
+      "label": "qwen35-2b-uncensored",
+      "best_for": null,
+      "arch": "qwen35",
+      "bytes": 1270808032,
+      "present": false,
+      "excluded_because": "ROLE_FIT_REJECTED",
+      "interesting_because": "candidate runtime; 9/22; artifact absent",
+      "evidence_refs": [
+        "E:/pc-manager/docs/CIPHER_QWEN35_RESIDENT_QUALIFICATION_2026-10-29.md"
+      ]
+    },
+    {
+      "id": "smollm2-360m",
+      "file": "E:/models/smollm2-360m-instruct-q8_0.gguf",
+      "label": "smollm2-360m",
+      "best_for": null,
+      "arch": "llama",
+      "bytes": 386404992,
+      "present": false,
+      "excluded_because": "ARTIFACT_OBSERVED_ONLY",
+      "interesting_because": "canonical runtime not qualified; artifact absent",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/consolidated/covert_coder/docs/nightshift/evidence/MODEL-CARD-SMOLLM2-360M-Q8_0.md"
+      ]
+    },
+    {
+      "id": "qwen25-coder-1.5b",
+      "file": "E:/models/qwen25-coder-1.5b/Qwen2.5-Coder-1.5B-Instruct-Q4_K_M.gguf",
+      "label": "qwen25-coder-1.5b",
+      "best_for": null,
+      "arch": "qwen2",
+      "bytes": 1117320768,
+      "present": false,
+      "excluded_because": "UPSTREAM_PINNED_LOCAL_ABSENT",
+      "interesting_because": "local artifact absent",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/consolidated/covert_coder/docs/nightshift/evidence/MODEL-CARD-QWEN2.5-CODER-1.5B-Q4_K_M.md"
+      ]
+    },
+    {
+      "id": "qwen25-coder-0.5b",
+      "file": "E:/models/qwen25-coder-0.5b/Qwen2.5-Coder-0.5B-Instruct-Q4_K_M.gguf",
+      "label": "qwen25-coder-0.5b",
+      "best_for": null,
+      "arch": "qwen2",
+      "bytes": 491400064,
+      "present": false,
+      "excluded_because": "UPSTREAM_PINNED_LOCAL_ABSENT",
+      "interesting_because": "local artifact absent",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/consolidated/covert_coder/docs/nightshift/evidence/MODEL-CARD-QWEN2.5-CODER-0.5B-Q4_K_M.md"
+      ]
+    },
+    {
+      "id": "lfm25-thinking",
+      "file": "E:/models/lfm2.5-thinking/LFM2.5-1.2B-Thinking-Q4_K_M.gguf",
+      "label": "lfm25-thinking",
+      "best_for": null,
+      "arch": "lfm2",
+      "bytes": 730895360,
+      "present": false,
+      "excluded_because": "ARTIFACT_OBSERVED_ONLY",
+      "interesting_because": "artifact absent; no role qualification",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/consolidated/covert_coder/docs/nightshift/evidence/local-gguf-host-inventory-2026-09-30.md"
+      ]
+    },
+    {
+      "id": "lfm25-qad",
+      "file": "E:/models/lfm2.5-2.6b-qad-q4_0/LFM2.5-2.6B-QAD-Q4_0.gguf",
+      "label": "lfm25-qad",
+      "best_for": null,
+      "arch": "lfm2",
+      "bytes": 1593894944,
+      "present": false,
+      "excluded_because": "FORMAT_ONLY",
+      "interesting_because": "artifact absent",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/consolidated/covert_coder/docs/nightshift/evidence/local-gguf-host-inventory-2026-09-30.md"
+      ]
+    },
+    {
+      "id": "mini-coder-4b-q4",
+      "file": "E:/models/mini-coder-4b-Q8/mini-coder-4b-q4_k_m.gguf",
+      "label": "mini-coder-4b-q4",
+      "best_for": null,
+      "arch": "qwen3",
+      "bytes": 2497276672,
+      "present": false,
+      "excluded_because": "FORMAT_ONLY",
+      "interesting_because": "template/configuration required; artifact absent",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/consolidated/covert_coder/docs/nightshift/evidence/local-gguf-host-inventory-2026-09-30.md"
+      ]
+    },
+    {
+      "id": "mini-coder-4b-q8",
+      "file": "E:/models/mini-coder-4b-Q8/mini-coder-4b-q8_0.gguf",
+      "label": "mini-coder-4b-q8",
+      "best_for": null,
+      "arch": "qwen3",
+      "bytes": 4280401152,
+      "present": false,
+      "excluded_because": "FORMAT_ONLY",
+      "interesting_because": "template/configuration required; artifact absent",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/consolidated/covert_coder/docs/nightshift/evidence/local-gguf-host-inventory-2026-09-30.md"
+      ]
+    },
+    {
+      "id": "phi3-mini",
+      "file": "E:/models/Phi-3-mini-4k-instruct-Q4_K_M.gguf",
+      "label": "phi3-mini",
+      "best_for": null,
+      "arch": "phi3",
+      "bytes": 2393231360,
+      "present": false,
+      "excluded_because": "FORMAT_ONLY",
+      "interesting_because": "artifact absent",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/consolidated/covert_coder/docs/nightshift/evidence/local-gguf-host-inventory-2026-09-30.md"
+      ]
+    },
+    {
+      "id": "qwen3-4b-minimax-m21-coder",
+      "file": "E:/models/qwen3-4b-thinking-coder/Qwen3-4B-MiniMax-M2.1-Coder.q4_k_m.gguf",
+      "label": "qwen3-4b-minimax-m21-coder",
+      "best_for": null,
+      "arch": "qwen3",
+      "bytes": 2497280768,
+      "present": false,
+      "excluded_because": "FORMAT_ONLY",
+      "interesting_because": "artifact absent",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/consolidated/covert_coder/docs/nightshift/evidence/local-gguf-host-inventory-2026-09-30.md"
+      ]
+    },
+    {
+      "id": "qwen35-4b-q5",
+      "file": "E:/models/qwen3.5-4b-gguf/Qwen3.5-4B-Q5_K_M.gguf",
+      "label": "qwen35-4b-q5",
+      "best_for": null,
+      "arch": "qwen35",
+      "bytes": 3143656608,
+      "present": false,
+      "excluded_because": "FORMAT_ONLY",
+      "interesting_because": "artifact absent",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/consolidated/covert_coder/docs/nightshift/evidence/local-gguf-host-inventory-2026-09-30.md"
+      ]
+    },
+    {
+      "id": "whiterabbitneo-v3-7b",
+      "file": "E:/models/whiterabbitneo-v3-7b/WhiteRabbitNeo_WhiteRabbitNeo-V3-7B-Q4_K_M.gguf",
+      "label": "whiterabbitneo-v3-7b",
+      "best_for": null,
+      "arch": "unknown",
+      "bytes": null,
+      "present": false,
+      "excluded_because": "PRESENT_UNVERIFIED",
+      "interesting_because": "41,381,888 B observed; no qualification receipt found",
+      "evidence_refs": [
+        "E:/models/whiterabbitneo-v3-7b/WhiteRabbitNeo_WhiteRabbitNeo-V3-7B-Q4_K_M.gguf"
+      ]
+    },
+    {
+      "id": "gemma4-e4b-stock",
+      "file": "E:/models/gemma4-e4b/gemma-4-E4B-it-Q4_K_M.gguf",
+      "label": "gemma4-e4b-stock",
+      "best_for": null,
+      "arch": "gemma4",
+      "bytes": 4977171584,
+      "present": false,
+      "excluded_because": "PRESENT_UNVERIFIED",
+      "interesting_because": "no role qualification found",
+      "evidence_refs": [
+        "E:/models/gemma4-e4b/download-status.txt"
+      ]
+    },
+    {
+      "id": "gemma4-12b-official",
+      "file": "E:/models/gemma4-12b/gemma-4-12b-it-qat-q4_0.gguf",
+      "label": "gemma4-12b-official",
+      "best_for": null,
+      "arch": "gemma4",
+      "bytes": 6975879296,
+      "present": false,
+      "excluded_because": "PRESENT_UNVERIFIED",
+      "interesting_because": "not qualified; VRAM headroom unsuitable",
+      "evidence_refs": [
+        "E:/pc-manager/src/models/roster.mjs"
+      ]
+    },
+    {
+      "id": "gemma4-12b-hauhaucs",
+      "file": "E:/models/gemma4-12b/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+      "label": "Gemma 4 12B HauhauCS Balanced",
+      "best_for": "Removed from the roster: file deleted (D178).",
+      "arch": "gemma4",
+      "bytes": 7381381760,
+      "present": false,
+      "excluded_because": "PRESENT_UNVERIFIED",
+      "interesting_because": "identity measured; NOT_QUALIFIED; R7 placement, role battery and dossier acceptance required",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/CIPHER_PROJECT_INIT.md",
+        "E:/cipher-platform/research/SESSION_RECORD_2026-12-07.md",
+        "E:/cipher-platform/evidence/model-artifact-reconciliation-20261214.json"
+      ]
+    },
+    {
+      "id": "qwen4-35b-a3b",
+      "file": "E:/models/qwen4-35b-a3b/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "label": "Qwen4 35B A3B (official UD-IQ3_XXS)",
+      "best_for": "The lead coder and planner: official 35B MoE Qwen4 with 1M context. Needs the b12969 engine.",
+      "arch": "qwen4exp",
+      "bytes": 17214963808,
+      "present": true,
+      "excluded_because": "ARTIFACT_VERIFIED_NOT_ROLE_QUALIFIED",
+      "interesting_because": "arch qwen4exp is NOT admitted by the R7 engine gate (lfm2|lfm3|qwen2|qwen35|gemma4); needs llama.cpp >= b12969. BOTH SHARDS SHA-256 MATCH publisher LFS oids (D161, 2026-12-20; evidence/qwen4-shards-sha256-20261219.txt: shard1 baf836c6... MATCH, shard2 419b9385... MATCH). 28.7 GB across two shards; NOT_SERVABLE_ON_THIS_HOST by capacity: the two shards total 28.7 GB (17,214,963,808 + 11,520,258,240 B), which 16 GB RAM + 6 GB VRAM cannot hold at any split (even with 24/40 layers on the card the host resident has no room). No load attempted (hardware floor); no placement/battery.",
+      "evidence_refs": [
+        "E:/cipher-platform/evidence/qwen4-shards-sha256-20261219.txt",
+        "E:/cipher-platform/evidence/qwen4-download-verification-20261218.json",
+        "E:/cipher-platform/evidence/qwen4-download-expected-20261218.json"
+      ]
+    },
+    {
+      "id": "lfm25-2.6b-uncensored-q8",
+      "file": "E:/gguf models/LFM2.5-2.6B-Uncensored-Q8_0.gguf",
+      "label": "LFM 2.5 2.6B Uncensored (Q8_0)",
+      "best_for": "Legacy small uncensored LFM, role-fit rejected - not a roster seat.",
+      "arch": "lfm2",
+      "bytes": 2874779296,
+      "present": true,
+      "excluded_because": "ROLE_FIT_REJECTED",
+      "interesting_because": "Q8_0 artifact present on disk; same family as lfm25-2.6b-uncensored (Q4, ROLE_FIT_REJECTED) - no qualification for this Q8 artifact; lfm2 family admitted by the R7 gate",
+      "evidence_refs": [
+        "E:/gguf models/LFM2.5-2.6B-Uncensored-Q8_0.gguf",
+        "E:/pc-manager/src/models/registry.mjs"
+      ]
+    },
+    {
+      "id": "davidau-lfm25-8b-a1b",
+      "file": null,
+      "label": "davidau-lfm25-8b-a1b",
+      "best_for": null,
+      "arch": "lfm2moe",
+      "bytes": null,
+      "present": false,
+      "excluded_because": "RESEARCH_ONLY",
+      "interesting_because": "kernel and family admission unverified",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/MODEL_RESEARCH-20261119.md"
+      ]
+    },
+    {
+      "id": "davidau-lfm25-24b-a2b",
+      "file": null,
+      "label": "davidau-lfm25-24b-a2b",
+      "best_for": null,
+      "arch": "lfm2moe",
+      "bytes": null,
+      "present": false,
+      "excluded_because": "RESEARCH_ONLY",
+      "interesting_because": "kernel and family admission unverified; size unsuitable",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/MODEL_RESEARCH-20261119.md"
+      ]
+    },
+    {
+      "id": "ministral-3-8b",
+      "file": null,
+      "label": "ministral-3-8b",
+      "best_for": null,
+      "arch": "ministral",
+      "bytes": null,
+      "present": false,
+      "excluded_because": "RESEARCH_ONLY",
+      "interesting_because": "measurement required before admission",
+      "evidence_refs": [
+        "E:/covert-engine-north-mini-code/records/consolidated/engine_canon/docs/PRODUCT_DECISIONS.md"
+      ]
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-1.5b",
+      "file": null,
+      "label": "deepseek-r1-distill-qwen-1.5b",
+      "best_for": null,
+      "arch": "qwen2",
+      "bytes": null,
+      "present": false,
+      "excluded_because": "RESEARCH_REJECTED",
+      "interesting_because": "tool-calling instability recorded in model-selection research",
+      "evidence_refs": [
+        "E:/pc-manager/docs/CIPHER_FINAL_RESIDENT_MODEL_SELECTION.md"
+      ]
+    },
+    {
+      "id": "deepseek-coder-1.3b",
+      "file": null,
+      "label": "deepseek-coder-1.3b",
+      "best_for": null,
+      "arch": "deepseek-coder",
+      "bytes": null,
+      "present": false,
+      "excluded_because": "RESEARCH_REJECTED",
+      "interesting_because": "dated and no native tool training in selection record",
+      "evidence_refs": [
+        "E:/pc-manager/docs/CIPHER_FINAL_RESIDENT_MODEL_SELECTION.md"
+      ]
+    },
+    {
+      "id": "minimax-m3.1-flash",
+      "file": null,
+      "label": "minimax-m3.1-flash",
+      "best_for": null,
+      "arch": "minimax-m31-moe",
+      "bytes": null,
+      "present": false,
+      "excluded_because": "CLOUD_TIER_NOT_RUN",
+      "interesting_because": "hosted provider route; hosted api identifier UNVERIFIED; not a local candidate on the operator hardware",
+      "evidence_refs": [
+        "E:/pc-manager/docs/research/2026-12-01-harness-and-ide-research/cloud-model-capabilities.md",
+        "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash"
+      ]
+    },
+    {
+      "id": "kimi-k3.1-pro",
+      "file": null,
+      "label": "kimi-k3.1-pro",
+      "best_for": null,
+      "arch": "kimi-k31-moe",
+      "bytes": null,
+      "present": false,
+      "excluded_because": "CLOUD_TIER_NOT_RUN",
+      "interesting_because": "hosted provider route; hosted api identifier UNVERIFIED; not a local candidate on the operator hardware",
+      "evidence_refs": [
+        "E:/pc-manager/docs/research/2026-12-01-harness-and-ide-research/cloud-model-capabilities.md",
+        "https://huggingface.co/moonshotai/Kimi-K3.1-Pro"
+      ]
+    },
+    {
+      "id": "gemma4-26b-a4b-uncensored-heretic",
+      "file": "E:/models/gemma4-26b-a4b-uncensored-heretic/gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf",
+      "label": "Gemma 4 26B A4B Ultra Uncensored Heretic",
+      "best_for": "The uncensored Gemma seat: a larger, capable 26B MoE for everyday work and game-dev writing when the small E4B is not enough. Needs the engine memory gate.",
+      "arch": "gemma4",
+      "bytes": 13286732832,
+      "present": true,
+      "excluded_because": "ARTIFACT_VERIFIED_NOT_ROLE_QUALIFIED",
+      "interesting_because": "gemma4 family is admitted by the R7 gate (roster ADMITTED_ARCHITECTURES includes gemma4); LOADED AND RAN on b11960-vulkan llama-bench (r7 lineage) 2026-12-21: gemma4 26B.A4B 25.23 B, ngl 0 CPU-only pp8 0.19 t/s / tg2 0.63 t/s; MEASURED on r8 2026-12-23, ctx 4096, ngl 11, batch 128/ubatch 64, --no-swa-full: NOT LOADED in either window tried (not a tier) - RAM admission needs 9.49 GB free: refused at 8.81 GB; attempt 1 at 9.75 GB free (0.26 GB margin) thrashed 13 min (WS 217 MB->9.5 GB, free RAM 0.25-0.9 GB, CPU 19 s, port never bound), cancelled; attempt 2 at 14:55 in a fully trimmed 10.23 GiB window (~1.4 GiB margin) passed admission, then the engine stalled in I/O (WS 217 MB, CPU 2.4 s at 1.5 min; the shell timed out under memory pressure) and was killed at ~10 min, port 8796 never bound. The same-shape gemma4-26b-a4b (UD-Q3_K_XL, 12.02 GiB) DID load READY and is certified, so this failure is not a shape limit. (evidence/gemma26b-ctx4096-load-20261223.md). Earlier r7/b11946 direct load, placement, batteries NOT RUN. licence: Apache-2.0 tag but links Google Gemma 4 licence (derivative).",
+      "evidence_refs": [
+        "E:/cipher-platform/evidence/lineup-v2-downloads-20261221.log",
+        "E:/cipher-platform/evidence/bolt-e4b-arch-load-licence-20261221.md",
+        "E:/cipher-platform/evidence/ldtest-gemma26b-20261221.txt",
+        "E:/cipher-platform/evidence/gemma26b-ctx4096-load-20261223.md",
+        "E:/cipher-platform/evidence/offload-probe-gemma26b-ngl11-ctx4096-r8.json"
+      ]
+    },
+    {
+      "id": "swift-qwen4-35b-a3b",
+      "file": "E:/models/swift-qwen4-35b-a3b/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ2_S.gguf",
+      "label": "Swift Qwen4 35B A3B (GSQ-RCO IQ2_S)",
+      "best_for": "The game-dev brain: smaller Swift quant of Qwen4 35B A3B. Needs the b12969 engine.",
+      "arch": "qwen4exp",
+      "bytes": 13386391776,
+      "present": true,
+      "excluded_because": "ARTIFACT_VERIFIED_NOT_ROLE_QUALIFIED",
+      "interesting_because": "arch qwen4exp is NOT admitted by the R7 engine gate; needs llama.cpp >= b12969. DO_NOT_SERVE on r7. SHA-256 MATCHES publisher lfs oid (2026-12-20, evidence/swift-iq2s-sha256-20261220.txt). MEASURED on r8 2026-12-23, ngl 16 / ctx 4096: admission PASSED (free_ram 11.98 GB; resident 8,254,180,576; gpu 5,132,211,200) then STARTUP_FAILED MODEL_LOAD_FAILED: \"invalid split file name\" - the single-file GSQ-RCO artifact declares GGUF split.no=0 / split.count=2 / split.tensors.count=912 with 911 tensors present, and the HF repo tree has no second GSQ-RCO part (evidence/r8b-swift-ngl16-ctx4096.json). The repo README documents every quant as a 2-file split (weights 00001 + bundled n-gram table 00002; IQ2_S total 23.79 GiB), which does not fit this 16 GB host. NOT SERVABLE as downloaded.",
+      "evidence_refs": [
+        "E:/cipher-platform/evidence/swift-iq2s-sha256-20261220.txt",
+        "E:/cipher-platform/evidence/swift-iq2s-download.log",
+        "E:/cipher-platform/evidence/r8b-swift-ngl16-ctx4096.json"
+      ]
+    },
+    {
+      "id": "inkling-2-mini",
+      "file": "E:/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf",
+      "label": "Inkling 2 Mini",
+      "best_for": "Fast general + vision: image-text MoE from Thinking Machines Lab; fast writer on the big block. Needs the b12969 engine.",
+      "arch": "inkling2_loop",
+      "bytes": 11663310784,
+      "present": true,
+      "excluded_because": "ARTIFACT_VERIFIED_NOT_ROLE_QUALIFIED",
+      "interesting_because": "arch inkling2_loop is NOT admitted by the R7 engine gate (lfm2|lfm3|qwen2|qwen35|gemma4); needs b12969. DO_NOT_SERVE on r7. MEASURED on r8 2026-12-23, ctx 4096: NOT_SERVABLE_ON_THIS_HOST - ngl 11: admission PASSED (free_ram 10.0 GiB) then STARTUP_FAILED CONTEXT_INIT_FAILED: Vulkan compute buffer 5,856,163,552 B refused (ErrorOutOfDeviceMemory) on the 6 GB card; ngl 5: the same 5,856,163,552 B refused (the compute pool is not layer-scaled) with only 2.39 GB of weights; ngl 0 CPU-only: RESOURCE_ADMISSION_REFUSED (needs 12.23 GB free, had 11.39 GB). Earlier b12969-vulkan llama-bench 2026-12-21: ngl 0 CPU-only (26.07 B) pp8 0.86 t/s / tg2 1.07 t/s. No placement/battery. licence apache-2.0.",
+      "evidence_refs": [
+        "E:/cipher-platform/evidence/lineup-v2-downloads-20261221.log",
+        "E:/cipher-platform/evidence/loadtests-20261221-inkling-glm.txt",
+        "E:/cipher-platform/evidence/r8b-inkling-ngl11-ctx4096.json",
+        "E:/cipher-platform/evidence/r8b-inkling-ngl5-ctx4096.json",
+        "E:/cipher-platform/evidence/r8b-inkling-ngl0-ctx4096-quick.json"
+      ]
+    },
+    {
+      "id": "z-image-turbo",
+      "file": "E:/models/z-image-turbo/z-image-turbo-Q4_K_M.gguf",
+      "label": "Z-Image Turbo",
+      "best_for": "Graphics seat: image-generation model for textures, sprites and concept art (diffusion runtime, bridge not built yet).",
+      "arch": "diffusion-z-image",
+      "bytes": 3850130496,
+      "present": true,
+      "excluded_because": "ARTIFACT_VERIFIED_NOT_RUNTIME_ADMITTED",
+      "interesting_because": "DIFFUSION artifact - NOT a text-engine model; no bridge exists in Cipher; DO_NOT_SERVE by the text engine. Acquisition only 2026-12-21. licence Apache-2.0.",
+      "evidence_refs": [
+        "E:/cipher-platform/evidence/lineup-v2-downloads-20261221.log",
+        "E:/cipher-platform/plans/CREW_ROSTER_v2_20261221.md"
+      ]
+    }
+  ],
+  "requested_tier": null,
+  "history": [
+    {
+      "at": "2026-12-23T20:43:24.720Z",
+      "from": "gemma4-26b-a4b",
+      "to": "cipher",
+      "actor": "operator",
+      "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+    },
+    {
+      "at": "2026-12-23T20:23:40.661Z",
+      "from": "cipher",
+      "to": "gemma4-26b-a4b",
+      "actor": "certification",
+      "model": "E:/models-battery/gemma-4-26B-A4B-it-UD-Q3_K_XL.gguf"
+    },
+    {
+      "at": "2026-12-23T18:05:58.324Z",
+      "from": "nemotron-3.5-bolt-e4b",
+      "to": "cipher",
+      "actor": "operator",
+      "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+    },
+    {
+      "at": "2026-12-23T18:01:22.516Z",
+      "from": "cipher",
+      "to": "nemotron-3.5-bolt-e4b",
+      "actor": "operator",
+      "model": "E:/models/nemotron-3.5-bolt-e4b/NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf"
+    },
+    {
+      "at": "2026-12-23T17:59:05.660Z",
+      "from": "cipher",
+      "to": "cipher",
+      "actor": "operator",
+      "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+    },
+    {
+      "at": "2026-12-23T15:55:21.235Z",
+      "from": "cipher",
+      "to": "cipher",
+      "actor": "operator",
+      "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+    },
+    {
+      "at": "2026-12-23T15:55:20.307Z",
+      "from": "cipher",
+      "to": "cipher",
+      "actor": "operator",
+      "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+    },
+    {
+      "at": "2026-12-23T15:55:19.587Z",
+      "from": "cipher-omni",
+      "to": "cipher",
+      "actor": "operator",
+      "model": "E:/models/gemma4-e4b/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+    },
+    {
+      "at": "2026-12-23T07:57:13.832Z",
+      "from": "cipher-omni",
+      "to": "glm-4.7-flash-reap-23b-a3b",
+      "actor": "certification",
+      "model": "E:/models/glm-4.7-flash-reap/GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf"
+    },
+    {
+      "at": "2026-12-23T06:37:22.241Z",
+      "from": "cipher-omni",
+      "to": "cipher-omni",
+      "actor": "operator",
+      "model": "E:/models/lfm3-omni-2b/LFM3-Omni-2B-Q4_K_M.gguf"
+    },
+    {
+      "at": "2026-12-23T05:31:38.496Z",
+      "from": "nemotron-3.5-bolt-e4b",
+      "to": "cipher-omni",
+      "actor": "operator",
+      "model": "E:/models/lfm3-omni-2b/LFM3-Omni-2B-Q4_K_M.gguf"
+    },
+    {
+      "at": "2026-12-23T05:21:23.75Z",
+      "from": "cipher-omni",
+      "to": "nemotron-3.5-bolt-e4b",
+      "actor": "certification",
+      "model": "E:/models/nemotron-3.5-bolt-e4b/NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf"
+    }
+  ]
+}

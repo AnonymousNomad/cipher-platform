@@ -1,0 +1,80 @@
+{
+  "series_report": "E:\\pc-manager\\artifacts\\placement-series-2026-12-15T09-46-15-653Z.json",
+  "stopped": null,
+  "summary": [
+    {
+      "label": "hauhaucs-hybrid-10",
+      "role": "approved HauhauCS bounded hybrid-10 placement control",
+      "verdict": "PASS_PLACEMENT_PROBE",
+      "ready_after_ms": 194197,
+      "load_ms_reported": 83506,
+      "identity_match": true,
+      "vram_at_ready": {
+        "used_mib": 2855,
+        "total_mib": 6144,
+        "util_pct": 4
+      },
+      "ram_free_at_ready": 1,
+      "turns": [
+        {
+          "id": "TOOL",
+          "available": true,
+          "reason": null,
+          "wall_ms": 15558,
+          "completion_tokens": 26,
+          "wall_tokens_per_sec": 1.67,
+          "timings": {
+            "decode_ms": 10710.388200000001,
+            "prompt_ms": 4704.9265,
+            "tokens_per_sec": 2.43,
+            "ttft_ms": 4963.0707999999995
+          }
+        },
+        {
+          "id": "CODE",
+          "available": true,
+          "reason": null,
+          "wall_ms": 22841,
+          "completion_tokens": 46,
+          "wall_tokens_per_sec": 2.01,
+          "timings": {
+            "decode_ms": 20547.960799999997,
+            "prompt_ms": 2228.484,
+            "tokens_per_sec": 2.24,
+            "ttft_ms": 2483.6884
+          }
+        },
+        {
+          "id": "AGENT",
+          "available": true,
+          "reason": null,
+          "wall_ms": 100253,
+          "completion_tokens": 220,
+          "wall_tokens_per_sec": 2.19,
+          "timings": {
+            "decode_ms": 96413.7084,
+            "prompt_ms": 3717.4257000000002,
+            "tokens_per_sec": 2.28,
+            "ttft_ms": 3743.4559
+          }
+        },
+        {
+          "id": "REFUSE",
+          "available": true,
+          "reason": null,
+          "wall_ms": 13648,
+          "completion_tokens": 26,
+          "wall_tokens_per_sec": 1.91,
+          "timings": {
+            "decode_ms": 12059.1548,
+            "prompt_ms": 1504.3020000000001,
+            "tokens_per_sec": 2.16,
+            "ttft_ms": 1603.125
+          }
+        }
+      ],
+      "failure": null,
+      "port_closed_after": true
+    }
+  ]
+}

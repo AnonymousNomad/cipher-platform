@@ -1,0 +1,19 @@
+✔ adaptive capture keeps a natural pause and stops on the final silence (3250.6508ms)
+✔ initial silence is not mistaken for the end of speech (2698.1633ms)
+✔ end of the source is reported as source_end, not a maximum-duration stop (542.3734ms)
+✔ a text turn enters the session, answers through the pipeline and sleeps again (6.7167ms)
+✔ a turn with no text and no audio file records four stages that did not run (0.3323ms)
+✔ an audio file that does not exist runs the STT stage and records its failure (1.3902ms)
+✔ a muted session refuses the turn and the receipt names the refusal (1.0461ms)
+✔ no stage that did not run was given a timing, in any receipt (0.837ms)
+✔ a detection hands the adaptive utterance, not the short wake window, to the turn (172.0328ms)
+✔ a failed adaptive capture falls back to the detected window and says why (0.3753ms)
+✔ a production-shaped context injects the governed router handler (0.4548ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6852.611

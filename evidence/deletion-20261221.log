@@ -1,0 +1,15 @@
+[2026-12-20 22:39:17] owner conditional go 2026-12-20: AIDE Sovereign Workbench + Workstation Recovery related to this project; delete what is needed
+[2026-12-20 22:39:17] DELETE E:\aide-sovereign-workbench\models (21.69 GB) - old AIDE-era small models (Phi-4-mini, SmolLM3, Macaw, LFM2.5 2.6B variants, granite, smollm2, LFM2.5-1.2B/230M); superseded
+[2026-12-20 22:39:28]   exists after delete: False
+[2026-12-20 22:39:28] DELETE E:\aide-sovereign-workbench\experiments (6.37 GB) - old AIDE experiment run outputs (SmolLM3/LFM2.5 copies, LoRA checkpoints)
+[2026-12-20 22:40:03]   exists after delete: False
+[2026-12-20 22:40:05] DELETE E:\_WORKSTATION_RECOVERY\opencode (14.22 GB) - old opencode maintenance backups
+[2026-12-20 22:40:57]   exists after delete: False
+[2026-12-20 22:40:57] DELETE E:\_WORKSTATION_RECOVERY\archive-kira-slice (12.44 GB) - old Kira slice archive (tokenizer tests, SFT logs, no models of value)
+[2026-12-20 22:41:00]   exists after delete: False
+[2026-12-20 22:41:24] DELETE E:\_WORKSTATION_RECOVERY\prod_checkpoints (3.42 GB) - old storage-recovery checkpoint 2026-10-08
+[2026-12-20 22:43:49]   exists after delete: False
+[2026-12-20 22:43:49] KEPT: E:\_WORKSTATION_RECOVERY\configuration (SSH keys!), repository-bundles (other-project git bundles), critical-knowledge, manifests, hashes, minimax, dirty-state and the rest (small)
+[2026-12-20 22:43:49] KEPT: E:\aide-sovereign-workbench tree (source), junction E:\aide-sovern-workbench
+[2026-12-20 22:43:49] E: free GB now 74.04
+[2026-12-20 22:43:49] DONE

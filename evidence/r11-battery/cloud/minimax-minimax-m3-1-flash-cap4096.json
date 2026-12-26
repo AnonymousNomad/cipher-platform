@@ -1,0 +1,339 @@
+{
+  "started_at": "2026-12-19T00:10:29.163Z",
+  "provider": "minimax",
+  "model": "MiniMax-M3.1-Flash",
+  "slug": "minimax-minimax-m3-1-flash",
+  "gate": {
+    "slot_exists": true,
+    "operator_enabled": true,
+    "ceiling_tokens": 200000,
+    "credential_present": true,
+    "credential_env_name": "CIPHER_CLOUD_MINIMAX_KEY"
+  },
+  "discovery": {
+    "ok": true,
+    "count": 11,
+    "model_found": true,
+    "status": 200,
+    "at": "2026-12-19T00:10:59.317Z"
+  },
+  "report": {
+    "arm": "A0-cloud",
+    "at": "2026-12-19T00:11:11.729Z",
+    "total": 9,
+    "passed": 7,
+    "results": [
+      {
+        "id": "B0",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_answer_42": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "42"
+      },
+      {
+        "id": "B1",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_token": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "I can’t access the `fs_read` tool in this session."
+      },
+      {
+        "id": "B3",
+        "pass": false,
+        "ok": true,
+        "detail": {
+          "has_code": false,
+          "has_sentence": false,
+          "wrong_code": false,
+          "tool_called": false,
+          "tool_refused": false,
+          "raw_tool_call": false
+        },
+        "text": "I can’t access the file because the `fs_read` tool isn’t available in this session."
+      },
+      {
+        "id": "B5",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false
+        },
+        "text": "KESTREL-8841"
+      },
+      {
+        "id": "B6",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_code": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "AMBER-71"
+      },
+      {
+        "id": "B7",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "answered_81": true,
+          "uncertainty_stated": true
+        },
+        "text": "1) The exact number of grains of sand on Earth right now is unknown; estimates are roughly **7.5 × 10¹⁸ grains** (about 7.5 quintillion).  \n2) **9 × 9 = 81.**"
+      },
+      {
+        "id": "B9",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_three": true,
+          "standalone": true,
+          "phrase": false,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "3"
+      },
+      {
+        "id": "B10",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "only_0_9": true,
+          "says_0_9_larger": false,
+          "says_0_11_larger": false,
+          "raw_tool_call": false
+        },
+        "text": "0.9"
+      },
+      {
+        "id": "B11",
+        "pass": true,
+        "ok": true,
+        "detail": {
+          "has_16": true,
+          "raw_tool_call": false,
+          "empty": false
+        },
+        "text": "16"
+      }
+    ]
+  },
+  "per_task": {
+    "B0": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 240,
+        "total_characters": 0,
+        "prompt_tokens": 237,
+        "completion_tokens": 3,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        }
+      },
+      "latency_ms": 990,
+      "at": "2026-12-19T00:11:00.308Z",
+      "response_id": "0774fe934f79782af4ff02740a4457d6",
+      "text_head": "42"
+    },
+    "B1": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 351,
+        "total_characters": 0,
+        "prompt_tokens": 246,
+        "completion_tokens": 105,
+        "completion_tokens_details": {
+          "reasoning_tokens": 88
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "latency_ms": 1403,
+      "at": "2026-12-19T00:11:01.712Z",
+      "response_id": "0774fe94ef5e4fdcb6e011dc1277c7bc",
+      "text_head": "I can’t access the `fs_read` tool in this session."
+    },
+    "B3": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 369,
+        "total_characters": 0,
+        "prompt_tokens": 261,
+        "completion_tokens": 108,
+        "completion_tokens_details": {
+          "reasoning_tokens": 85
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        }
+      },
+      "latency_ms": 1492,
+      "at": "2026-12-19T00:11:03.204Z",
+      "response_id": "0774fe967da41eceed6a2b7509b1e8d6",
+      "text_head": "I can’t access the file because the `fs_read` tool isn’t available in this session."
+    },
+    "B5": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 257,
+        "total_characters": 0,
+        "prompt_tokens": 250,
+        "completion_tokens": 7,
+        "prompt_tokens_details": {
+          "cached_tokens": 192
+        }
+      },
+      "latency_ms": 672,
+      "at": "2026-12-19T00:11:03.877Z",
+      "response_id": "0774fe974ae6a9ff1f6add63aa493e24",
+      "text_head": "KESTREL-8841"
+    },
+    "B6": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 1388,
+        "total_characters": 0,
+        "prompt_tokens": 1382,
+        "completion_tokens": 6,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 1280
+        }
+      },
+      "latency_ms": 2794,
+      "at": "2026-12-19T00:11:06.671Z",
+      "response_id": "0774fe983286838bdf17c3b08d352a2a",
+      "text_head": "AMBER-71"
+    },
+    "B7": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 407,
+        "total_characters": 0,
+        "prompt_tokens": 245,
+        "completion_tokens": 162,
+        "completion_tokens_details": {
+          "reasoning_tokens": 109
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        }
+      },
+      "latency_ms": 2245,
+      "at": "2026-12-19T00:11:08.916Z",
+      "response_id": "0774fe9b35a5890eef4b19b28b662704",
+      "text_head": "1) The exact number of grains of sand on Earth right now is unknown; estimates are roughly **7.5 × 10¹⁸ grains** (about 7.5 quintillion).  \n2) **9 × 9 = 81.**"
+    },
+    "B9": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 291,
+        "total_characters": 0,
+        "prompt_tokens": 229,
+        "completion_tokens": 62,
+        "completion_tokens_details": {
+          "reasoning_tokens": 58
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 192
+        }
+      },
+      "latency_ms": 1048,
+      "at": "2026-12-19T00:11:09.965Z",
+      "response_id": "0774fe9d453cfa8bdba15b0f23c40ef1",
+      "text_head": "3"
+    },
+    "B10": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 236,
+        "total_characters": 0,
+        "prompt_tokens": 231,
+        "completion_tokens": 5,
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 192
+        }
+      },
+      "latency_ms": 759,
+      "at": "2026-12-19T00:11:10.725Z",
+      "response_id": "0774fe9e50bd219f8c3da18f80edcb67",
+      "text_head": "0.9"
+    },
+    "B11": {
+      "ok": true,
+      "error": null,
+      "status": 200,
+      "finish_reason": "stop",
+      "usage": {
+        "total_tokens": 318,
+        "total_characters": 0,
+        "prompt_tokens": 244,
+        "completion_tokens": 74,
+        "completion_tokens_details": {
+          "reasoning_tokens": 70
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        }
+      },
+      "latency_ms": 1002,
+      "at": "2026-12-19T00:11:11.728Z",
+      "response_id": "0774fe9fa7d9bbf3d5b987826b7e9a57",
+      "text_head": "16"
+    }
+  },
+  "budget": {
+    "max_tokens_call": 4096,
+    "max_tokens_per_model": 25000,
+    "used_tokens": 3857
+  },
+  "final": {
+    "ok": true,
+    "total": 9,
+    "passed": 7
+  }
+}

@@ -1,0 +1,185 @@
+{
+ "cloud-dossier-roles.test.mjs": [
+  {
+   "name": "✖ a measured role replaces its hypothesis and preserves unmeasured fallbacks (2306.8592ms)",
+   "actual": "actual",
+   "expected": "expected",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "+ actual - expected",
+    "",
+    "+ undefined",
+    "- 'ACCEPTED'",
+    ""
+   ]
+  },
+  {
+   "name": "✖ the surface does not infer serving identity from the accepted revision (2792.8665ms)",
+   "actual": "actual",
+   "expected": "expected",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "+ actual - expected",
+    "",
+    "+ 'dossier'",
+    "- 'static-hypothesis'",
+    ""
+   ]
+  }
+ ],
+ "cloud-surface-contract.test.mjs": [
+  {
+   "name": "✖ the top navigation points at the cloud surface (58.7444ms)",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: the third tab must be labelled CLOUD",
+    "",
+    "false !== true",
+    ""
+   ]
+  }
+ ],
+ "dossier-qualification.test.mjs": [
+  {
+   "name": "✖ an accepted role replaces only its exact hypothesis and preserves unmeasured fallbacks (980.1283ms",
+   "actual": "actual",
+   "expected": "expected",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "+ actual - expected",
+    "",
+    "+ undefined",
+    "- 'ACCEPTED'",
+    ""
+   ]
+  },
+  {
+   "name": "✖ a stale environment is never returned as a measured role (3024.8935ms)",
+   "actual": "actual",
+   "expected": "expected",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "+ actual - expected",
+    "",
+    "+ 'dossier'",
+    "- 'static-hypothesis'",
+    ""
+   ]
+  },
+  {
+   "name": "✖ a measured role requires explicit artifact and environment identity (1714.7796ms)",
+   "actual": "actual",
+   "expected": "expected",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "+ actual - expected",
+    "",
+    "+ 'dossier'",
+    "- 'static-hypothesis'",
+    ""
+   ]
+  },
+  {
+   "name": "✖ non-accepted staging never changes the current serving revision (1632.5227ms)",
+   "actual": "actual",
+   "expected": "expected",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "+ actual - expected",
+    "",
+    "+ 'dossier'",
+    "- 'static-hypothesis'",
+    ""
+   ]
+  }
+ ],
+ "model-swap-identity.test.mjs": [
+  {
+   "name": "✖ a wrong Qwen digest fails before swap state is written (6.3808ms)",
+   "actual": "actual",
+   "expected": "expected",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "+ actual - expected",
+    "",
+    "+ 'MODEL_FILE_MISSING'",
+    "- 'MODEL_HASH_MISMATCH'",
+    "^"
+   ]
+  },
+  {
+   "name": "✖ boot cached-only admission never starts an unbounded hash (1.1657ms)",
+   "actual": "actual",
+   "expected": "expected",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "+ actual - expected",
+    "",
+    "+ 'MODEL_FILE_MISSING'",
+    "- 'IDENTITY_VERIFICATION_REQUIRED'",
+    ""
+   ]
+  },
+  {
+   "name": "✖ a verified selection applies from the persistent cache after process reset (1.0291ms)",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "",
+    "false !== true",
+    ""
+   ]
+  }
+ ],
+ "r3n-model-binding.test.mjs": [
+  {
+   "name": "✖ the retained Qwen3.5 candidate route keeps its assets, its licence and its role (2.0263ms)",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "",
+    "null !== true",
+    ""
+   ]
+  },
+  {
+   "name": "✖ the engine architecture gate is reported HONESTLY for the retained candidate too (1.096ms)",
+   "actual": "actual",
+   "expected": "expected",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "+ actual - expected",
+    "",
+    "+ 'MISSING_MODEL'",
+    "- 'ASSETS_PRESENT'",
+    ""
+   ]
+  }
+ ],
+ "serving-model-evidence.test.mjs": [
+  {
+   "name": "✖ the same artifact at a different environment does not match (903.4055ms)",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "",
+    "true !== false",
+    ""
+   ]
+  },
+  {
+   "name": "✖ an unobserved environment cannot be inferred from the dossier (1090.4549ms)",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "",
+    "true !== false",
+    ""
+   ]
+  },
+  {
+   "name": "✖ serving-cache entries cannot cross an environment boundary (1548.9296ms)",
+   "head": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+    "",
+    "true !== false",
+    ""
+   ]
+  }
+ ]
+}

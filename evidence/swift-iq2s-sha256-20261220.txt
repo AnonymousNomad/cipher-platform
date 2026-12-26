@@ -1,0 +1,12 @@
+Swift-Qwen4-35B-A3B-GSQ-RCO-IQ2_S.gguf - artifact verification
+==============================================================
+Path:           E:\models\swift-qwen4-35b-a3b\Swift-Qwen4-35B-A3B-GSQ-RCO-IQ2_S.gguf
+Expected size:  13386391776 bytes (publisher, HF tree API, measured 2026-12-20)
+Actual size:    13386391776 bytes - MATCH
+Expected SHA256: 9c7e754f32a9b53441cf6daf02163a66f30d04cbab5c5c9ffee4b224e3308ef1 (publisher lfs oid; repo SHA256SUMS agrees)
+Actual SHA256:   9c7e754f32a9b53441cf6daf02163a66f30d04cbab5c5c9ffee4b224e3308ef1 - MATCH
+Note: original background hash task was lost to a laptop restart; the file was
+already complete. SHA-256 recomputed in the foreground and matched.
+Download log:   E:\cipher-platform\evidence\swift-iq2s-download.log
+Date: 2026-12-20
+Gate status: artifact identity VERIFIED (tracker gate step 1). Next: R11 load test on isolated b12969.

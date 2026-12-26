@@ -1,0 +1,35 @@
+{
+  "schema": "cipher-delegation-cloud-ask-live/1",
+  "at": "2026-12-18T17:24:54.911Z",
+  "elapsed_ms": 21737,
+  "temp_home": "C:\\Users\\Grey_\\AppData\\Local\\Temp\\cipher-cloud-ask-live-Bf9RJC",
+  "grant_ok": true,
+  "error": null,
+  "envelope": {
+    "ok": true,
+    "error": null,
+    "authority": {
+      "class": 1,
+      "via": "standing_grant"
+    },
+    "result": {
+      "ok": true,
+      "answer": "Delegation Mode is for sending a bounded question or task from a local model to a cloud model, with relevant context, so the cloud can provide a focused result without taking over the entire workflow.",
+      "provider": "cloud:minimax",
+      "model": "MiniMax-M4",
+      "run_id": "harness-run-653c25ea-997b-4ca2-87bf-45b6c0eacab6",
+      "usage": {
+        "prompt": 504,
+        "completion": 146,
+        "total": 650,
+        "state": "MEASURED",
+        "cached": 256,
+        "cached_state": "MEASURED"
+      },
+      "network_egress": "DECLARED",
+      "egress_host": "api.minimax.io",
+      "model_result": "REAL_MODEL_RESULT",
+      "real_model_gate": "RUN"
+    }
+  }
+}

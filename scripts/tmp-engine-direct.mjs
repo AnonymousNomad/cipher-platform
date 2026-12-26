@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+const tok = fs.readFileSync('C:/Users/Grey_/AppData/Local/covert-engine/token', 'utf8').trim();
+const sys = await (await fetch('http://127.0.0.1:8788/v1/system', { headers: { Authorization: 'Bearer ' + tok } })).json();
+console.log('phase before:', sys.engine?.session_phase);
+const t0 = Date.now();
+const r = await fetch('http://127.0.0.1:8788/v1/chat', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', content: 'Reply with exactly one word: pong' }], max_tokens: 32 }), signal: AbortSignal.timeout(240000) });
+const body = await r.text();
+console.log('direct chat status', r.status, 'ms', Date.now() - t0, body.slice(0, 300));
+const sys2 = await (await fetch('http://127.0.0.1:8788/v1/system', { headers: { Authorization: 'Bearer ' + tok } })).json();
+console.log('phase after:', sys2.engine?.session_phase);

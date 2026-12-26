@@ -1,0 +1,19 @@
+{
+  "series_report": "E:\\pc-manager\\artifacts\\placement-series-2026-12-15T09-35-52-710Z.json",
+  "stopped": null,
+  "summary": [
+    {
+      "label": "hauhaucs-cpu-0-corrected",
+      "role": "approved HauhauCS CPU-only compatibility control (corrected ngl=0)",
+      "verdict": "FAIL_PLACEMENT_PROBE",
+      "ready_after_ms": null,
+      "load_ms_reported": null,
+      "identity_match": null,
+      "vram_at_ready": null,
+      "ram_free_at_ready": null,
+      "turns": [],
+      "failure": "ENGINE_EXITED code=1 tail=[covert-engine] build=covert-engine-inprocess-b11946-gemma4-r7-20261117\n[covert-engine] backend=llama.cpp b11946-8ca4060b7 (in-process library)\n[covert-engine] model=E:/models/gemma4-12b/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf\n[covert-engine] GGUF-embedded tokenizer\n | [covert-engine] STARTUP_FAILED:  | RESOURCE_ADMISSION_REFUSED: free_ram=7339433984 model=7381381760 resident=7381381760 gpu=0 state_estimate=369098752 (hybrid:attention-kv+sliding-window) reserve=536870912\n",
+      "port_closed_after": true
+    }
+  ]
+}

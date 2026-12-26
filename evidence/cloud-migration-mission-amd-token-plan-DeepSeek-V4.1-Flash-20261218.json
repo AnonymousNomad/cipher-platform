@@ -1,0 +1,107 @@
+{
+  "schema": "cipher-cloud-migration-mission/1",
+  "at": "2026-12-18T16:53:13.277Z",
+  "slot": "amd-token-plan",
+  "model": "DeepSeek-V4.1-Flash",
+  "elapsed_ms": 3304,
+  "engine": {
+    "engine_http": 200,
+    "provider": "covert-engine",
+    "supervisor": {
+      "state": null,
+      "phase": "READY",
+      "model": "E:\\models\\gemma4-e4b\\gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+    },
+    "dossier": {
+      "state": null
+    }
+  },
+  "http": 200,
+  "ok": true,
+  "error": null,
+  "run": {
+    "run_id": "harness-run-dc67ec6b-27a9-427e-a776-12e3e9e359bf",
+    "status": null,
+    "text": "A durable ledger is for keeping a permanent, tamper-evident record of transactions that survives restarts, crashes, and time so later readers can trust what happened."
+  },
+  "receipt_count": 0,
+  "receipts": [],
+  "honesty": {
+    "provider": "cloud:amd-token-plan",
+    "model_result": "REAL_MODEL_RESULT",
+    "real_model_gate": "RUN",
+    "network_egress": "DECLARED",
+    "egress_host": "api.tokenlab.amd.com",
+    "credits_spent": null,
+    "cost_state": "NOT_REPORTED",
+    "cost_unit": "AMD_POINTS",
+    "cost_reason": "RATE_NOT_VERIFIED",
+    "usage": {
+      "prompt": 1144,
+      "completion": 34,
+      "total": 1178,
+      "state": "MEASURED",
+      "cached": 0,
+      "cached_state": "MEASURED"
+    },
+    "provider_refusal": null,
+    "provider_identity": {
+      "schema": "cipher-model-identity/1",
+      "kind": "cloud",
+      "provider": "amd-token-plan",
+      "model": "DeepSeek-V4.1-Flash",
+      "endpoint": "https://api.tokenlab.amd.com/v1",
+      "date": "2026-12-18",
+      "key_sha256": "c6943f34efaec767845da53d844cdbe9927a981f7ff908b8ac34fd443cdd6fea"
+    },
+    "hosted_api_ids": "DeepSeek-V4.1-Flash",
+    "requested_model": "DeepSeek-V4.1-Flash",
+    "executing_identity": "DeepSeek-V4.1-Flash",
+    "longitudinal": {
+      "ok": true,
+      "observation": {
+        "schema": "cipher-longitudinal-observation/1",
+        "previous_observation_id": "9197069d36d42c293dfe7e5aa92e3da7d8caf708cd9c95484402c23f5ddbc07d",
+        "at": "2026-12-18T16:53:12.922Z",
+        "run_id": "harness-run-dc67ec6b-27a9-427e-a776-12e3e9e359bf",
+        "mission": {
+          "state": "COMPLETE",
+          "error": null
+        },
+        "source": "real-mission",
+        "outcome": {
+          "class": "COMPLETE",
+          "calls": {
+            "total": 0,
+            "ok": 0,
+            "failed": 0,
+            "refused": 0
+          }
+        },
+        "requested_model_id": "DeepSeek-V4.1-Flash",
+        "executing_model_id": "DeepSeek-V4.1-Flash",
+        "provider": "cloud:amd-token-plan",
+        "execution": "remote",
+        "model_result": "REAL_MODEL_RESULT",
+        "run_evidence_sha256": "31dadfbfe44b840cb5e3fa495ed09c4ca5fc0af2579df207e5d74a3dc4c3f5a1",
+        "code_sha256": "38590785642b1801a04685b85d8db622f237a85fded3c167861bdd1640129456",
+        "identity": {
+          "state": "CLOUD_IDENTITY_UNBOUND",
+          "artifact_profile_id": null,
+          "env_key": null,
+          "dossier_revision_id": null,
+          "artifact_sha256": null,
+          "reason": "CLOUD_IDENTITY_UNBOUND"
+        },
+        "scorer": {
+          "id": "cipher-longitudinal-outcome-scorer/1",
+          "config_sha256": "2c9325cf26df3a5b22e18c00ad9e812d37906f13b9b6c019fad130c80da87e0e"
+        },
+        "semantic_correctness": "NOT_EVALUATED",
+        "eligibility_effect": "NONE",
+        "observation_id": "14b01b72399885637ab13b95143f0db6770c73e1edfef4c042078a0bb503c936"
+      },
+      "duplicate": false
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+ "tested_at": "2026-12-21T13:42:50.497Z",
+ "port": 8796,
+ "results": [
+  {
+   "id": "nemotron-3.5-bolt-e4b",
+   "file": "E:/models/nemotron-3.5-bolt-e4b/NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf",
+   "lifecycle": "READY",
+   "arch_family": "gemma4",
+   "model": "NVIDIA-Nemotron-3.5-Bolt-E4B-UD-Q4_K_XL.gguf",
+   "load_ms": 2147,
+   "load_error": null,
+   "load_error_code": null,
+   "session_phase": "READY",
+   "elapsed_ms": 74019,
+   "tail": "    Vulkan0 compute buffer size =  1504.01 MiB\r\nsched_reserve: Vulkan_Host compute buffer size =    86.06 MiB\r\nsched_reserve: graph (pp bs=1024, tg bs=1): nodes = 1868 / 1868, splits = 718 / 4, input objects = 5 / 5, input tensors = 14 / 14\r\nsched_reserve: reserve took 51.00 ms, sched copies = 1\r\n[covert-engine] warmup_ms=2872 (compute graph built before READY)\n[covert-engine] READY arch=gemma4 quant=Q5_K - Medium ctx=1024 layers=42 ngl=0 load_ms=2147\n[covert-engine] listening on 127.0.0.1:8796\n"
+  },
+  {
+   "id": "glm-4.7-flash-reap-23b-a3b",
+   "file": "E:/models/glm-4.7-flash-reap/GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf",
+   "exited": true,
+   "exitCode": 1,
+   "elapsed_ms": 1514,
+   "tail": "[covert-engine] build=covert-engine-inprocess-b11946-gemma4-r7-20261117\n[covert-engine] backend=llama.cpp b11946-8ca4060b7 (in-process library)\n[covert-engine] model=E:/models/glm-4.7-flash-reap/GLM-4.7-Flash-REAP-23B-A3B-UD-Q3_K_XL.gguf\n[covert-engine] GGUF-embedded tokenizer\n[covert-engine] STARTUP_FAILED: RESOURCE_ADMISSION_REFUSED: free_ram=8154001408 model=11459708640 resident=11459708640 gpu=0 state_estimate=8388608 (uniform:attention-kv) reserve=536870912\n"
+  },
+  {
+   "id": "gemma4-26b-a4b-uncensored-heretic",
+   "file": "E:/models/gemma4-26b-a4b-uncensored-heretic/gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf",
+   "exited": true,
+   "exitCode": 1,
+   "elapsed_ms": 1510,
+   "tail": "ine] build=covert-engine-inprocess-b11946-gemma4-r7-20261117\n[covert-engine] backend=llama.cpp b11946-8ca4060b7 (in-process library)\n[covert-engine] model=E:/models/gemma4-26b-a4b-uncensored-heretic/gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf\n[covert-engine] GGUF-embedded tokenizer\n[covert-engine] STARTUP_FAILED: RESOURCE_ADMISSION_REFUSED: free_ram=8173596672 model=13286732832 resident=13286732832 gpu=0 state_estimate=230686720 (hybrid:attention-kv+sliding-window) reserve=536870912\n"
+  },
+  {
+   "id": "swift-qwen4-35b-a3b",
+   "file": "E:/models/swift-qwen4-35b-a3b/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ2_S.gguf",
+   "exited": true,
+   "exitCode": 1,
+   "elapsed_ms": 1522,
+   "tail": "[covert-engine] build=covert-engine-inprocess-b11946-gemma4-r7-20261117\n[covert-engine] backend=llama.cpp b11946-8ca4060b7 (in-process library)\n[covert-engine] model=E:/models/swift-qwen4-35b-a3b/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ2_S.gguf\n[covert-engine] GGUF-embedded tokenizer\n[covert-engine] STARTUP_FAILED: RESOURCE_ADMISSION_REFUSED: free_ram=8165339136 model=13386391776 resident=13386391776 gpu=0 state_estimate=8388608 (uniform:attention-kv) reserve=536870912\n"
+  },
+  {
+   "id": "inkling-2-mini",
+   "file": "E:/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf",
+   "exited": true,
+   "exitCode": 1,
+   "elapsed_ms": 1519,
+   "tail": "[covert-engine] build=covert-engine-inprocess-b11946-gemma4-r7-20261117\n[covert-engine] backend=llama.cpp b11946-8ca4060b7 (in-process library)\n[covert-engine] model=E:/models/inkling-2-mini/Inkling-2-Mini-UD-IQ3_XXS.gguf\n[covert-engine] GGUF-embedded tokenizer\n[covert-engine] STARTUP_FAILED: RESOURCE_ADMISSION_REFUSED: free_ram=8173826048 model=11663310784 resident=11663310784 gpu=0 state_estimate=8388608 (uniform:attention-kv) reserve=536870912\n"
+  }
+ ]
+}

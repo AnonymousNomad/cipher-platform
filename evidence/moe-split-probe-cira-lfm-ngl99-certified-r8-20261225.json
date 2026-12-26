@@ -1,0 +1,332 @@
+{
+  "schema": "cipher-moe-split-probe/1",
+  "label": "cira-lfm-ngl99",
+  "at": "2026-12-25T09:31:02.744Z",
+  "engine_exe": "E:/covert-engine-r8/covert-engine.exe",
+  "engine_dll": "E:/covert-engine-r8/llama.dll",
+  "placement": {
+    "n_gpu_layers": 99,
+    "ctx": 8192,
+    "threads": 8,
+    "batch": 256,
+    "ubatch": 128,
+    "cpu_tensor_patterns": 0,
+    "no_swa_full": true,
+    "device": "vulkan"
+  },
+  "port": 8802,
+  "host_before": {
+    "ram": {
+      "total_gb": 15.92,
+      "free_gb": 7.49
+    },
+    "vram": {
+      "used_mib": 466,
+      "total_mib": 6144,
+      "util_pct": 27
+    }
+  },
+  "ready": true,
+  "ready_after_ms": 34239,
+  "engine_system": {
+    "api": "v1",
+    "auth": "bearer install token",
+    "bind": "127.0.0.1:8802",
+    "capabilities": {
+      "reasoning_summary": false,
+      "reasoning_summary_channel": "choices[0].delta.reasoning_summary",
+      "stream_chunk_object": "chat.completion.chunk",
+      "stream_done_sentinel": "[DONE]",
+      "stream_endpoint": "/v1/chat",
+      "stream_parameter": "stream",
+      "stream_parity": "streamed_assembly_equals_buffered_answer",
+      "stream_protocol": "text/event-stream",
+      "streaming": true,
+      "thinking": false,
+      "thinking_parameter": "thinking",
+      "thinking_streaming": false,
+      "unknown_parameters": "refused"
+    },
+    "config": {
+      "ctx_len": 8192,
+      "external_server": false,
+      "inference_owner": "covert-engine",
+      "model_path": "E:/CipherModels/LiquidAI__LFM2.5-8B-A1B-GGUF/LFM2.5-8B-A1B-Q4_K_M.gguf",
+      "n_gpu_layers": 99,
+      "threads": 8
+    },
+    "daemon_version": "0.1.0",
+    "engine": {
+      "arch_family": "lfm2moe",
+      "build_id": "covert-engine-inprocess-b12969-allfam-r8-20261222",
+      "ctx_len": 8192,
+      "lifecycle": "READY",
+      "load_error": null,
+      "load_error_code": null,
+      "load_ms": 4586,
+      "model": "LFM2.5-8B-A1B-Q4_K_M.gguf",
+      "model_loaded": true,
+      "model_sha256": "4923ec14f06b968b74d663e5949867d2d9c3bf13a20b8be1a9f9af39989b2bb0",
+      "session_phase": "READY",
+      "template_identity": "af6bcd21074dc9241a5f098deaff9c042e7ecce99f4a8cf94fc67712719b3466",
+      "template_source": "model-api",
+      "tokenizer_sha256": null
+    },
+    "engine_crate": "covert-engine-runtime",
+    "execution": {
+      "allow_cpu_fallback": false,
+      "device": {
+        "backend": "llama.cpp library 1.1.0-dev",
+        "backend_policy": "covert-engine-inprocess",
+        "backend_revision": "llama.cpp library 1.1.0-dev",
+        "canonicality": "GPU_VULKAN",
+        "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+        "fallback_status": "NONE",
+        "n_gpu_layers": 99,
+        "requested_device": "vulkan",
+        "selected_device": "vulkan"
+      },
+      "requested_device": "vulkan",
+      "requested_policy": "covert-engine-inprocess"
+    },
+    "loopback_only": true,
+    "memory": {
+      "model_bytes": 5155564768,
+      "state_bytes_measured": null,
+      "state_bytes_measured_at_tokens": null
+    },
+    "mode": "loopback in-process inference; Engine-owned model lifecycle; no standalone llama-server",
+    "service": "covert-engine",
+    "started_ms": 1798191095390,
+    "supported_families": [
+      "lfm3",
+      "lfm2",
+      "qwen2",
+      "qwen35",
+      "gemma4"
+    ],
+    "uptime_ms": 1707
+  },
+  "turns": [
+    {
+      "id": "SHORT",
+      "max_tokens": 24,
+      "prompt_chars": 50,
+      "status": 500,
+      "wall_ms": 21,
+      "usage": null,
+      "timings": null,
+      "answer": null,
+      "error": "{\"code\":\"MODEL_UNSUPPORTED\",\"message\":\"MODEL_UNSUPPORTED: architecture lfm2moe\"}"
+    },
+    {
+      "id": "LONG",
+      "max_tokens": 160,
+      "prompt_chars": 6751,
+      "status": 500,
+      "wall_ms": 98,
+      "usage": null,
+      "timings": null,
+      "answer": null,
+      "error": "{\"code\":\"MODEL_UNSUPPORTED\",\"message\":\"MODEL_UNSUPPORTED: architecture lfm2moe\"}"
+    },
+    {
+      "id": "DECODE",
+      "max_tokens": 220,
+      "prompt_chars": 72,
+      "status": 500,
+      "wall_ms": 100,
+      "usage": null,
+      "timings": null,
+      "answer": null,
+      "error": "{\"code\":\"MODEL_UNSUPPORTED\",\"message\":\"MODEL_UNSUPPORTED: architecture lfm2moe\"}"
+    }
+  ],
+  "host_at_ready": {
+    "ram": {
+      "total_gb": 15.92,
+      "free_gb": 6.97
+    },
+    "vram": {
+      "used_mib": 5538,
+      "total_mib": 6144,
+      "util_pct": 5
+    }
+  },
+  "host_after": {
+    "ram": {
+      "total_gb": 15.92,
+      "free_gb": 6.95
+    },
+    "vram": {
+      "used_mib": 5544,
+      "total_mib": 6144,
+      "util_pct": 5
+    }
+  },
+  "failure": null,
+  "engine_exit": {
+    "code": 1,
+    "signal": null
+  },
+  "kill": {
+    "ok": true,
+    "image": "covert-engine.exe"
+  },
+  "port_closed_after": true,
+  "placement_lines": [
+    "llama_graph_n_input_tensors: input tensor '                  inp_mixed_embd' [f32, ne = {  2048,   128,     1,     1 }] is used by node 'node_2' (DUP)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_85' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_92' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_315' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_322' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_545' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_552' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_775' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_782' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1005' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1012' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1177' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1184' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                 inp_mixed_slots' [i64, ne = {   128,     1,     1,     1 }] is used by node ' (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                       rs_s_copy' [i32, ne = {     1,     1,     1,     1 }] is used by node 'rs_s_copy (view)' (VIEW)\r",
+    "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l2 (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l6 (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l10 (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l14 (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l18 (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l21 (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_103' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_333' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_563' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_793' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_1023' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_1195' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1309' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1315' (GET_ROWS)\r",
+    "sched_reserve: graph: nodes = 1348, splits = 2, input objects = 4, input tensors = 10\r"
+  ],
+  "log_tail": [
+    "llama_graph_n_input_tensors: input tensor '                 attn_inp_k_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_k_l21 (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                inp_mixed_tokens' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                  inp_mixed_embd' [f32, ne = {  2048,   128,     1,     1 }] is used by node 'node_2' (DUP)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_85' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_92' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_315' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_322' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_545' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_552' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_775' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_782' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1005' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1012' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1177' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                         inp_pos' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1184' (ROPE)\r",
+    "llama_graph_n_input_tensors: input tensor '                 inp_mixed_slots' [i64, ne = {   128,     1,     1,     1 }] is used by node ' (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                       rs_s_copy' [i32, ne = {     1,     1,     1,     1 }] is used by node 'rs_s_copy (view)' (VIEW)\r",
+    "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l2 (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l6 (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l10 (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l14 (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l18 (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                 attn_inp_v_idxs' [i64, ne = {   128,     1,     1,     1 }] is used by node 'cache_v_l21 (view)' (SET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_103' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_333' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_563' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_793' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_1023' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                attn_inp_kq_mask' [f16, ne = {  8192,   128,     1,     1 }] is used by node 'node_1195' (FLASH_ATTN_EXT)\r",
+    "llama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1309' (GET_ROWS)\r",
+    "llama_graph_n_input_tensors: input tensor '                         out_ids' [i32, ne = {   128,     1,     1,     1 }] is used by node 'node_1315' (GET_ROWS)\r",
+    "sched_reserve:    Vulkan0 compute buffer size =    68.50 MiB\r",
+    "sched_reserve: Vulkan_Host compute buffer size =     6.00 MiB\r",
+    "sched_reserve: graph: nodes = 1348, splits = 2, input objects = 4, input tensors = 10\r",
+    "sched_reserve: reserve took 30.63 ms, sched copies = 1\r",
+    "[covert-engine] warmup_skipped=MODEL_UNSUPPORTED: architecture lfm2moe (the first request will build the graph instead)",
+    "[covert-engine] backend_loaded=llama.cpp library 1.1.0-dev",
+    "[covert-engine] READY arch=lfm2moe quant=Q4_K - Medium ctx=8192 layers=24 ngl=99 load_ms=4586",
+    "[covert-engine] listening on 127.0.0.1:8802",
+    ""
+  ],
+  "argv_pattern_count": 0,
+  "pid": 19380,
+  "engine_system_after": {
+    "api": "v1",
+    "auth": "bearer install token",
+    "bind": "127.0.0.1:8802",
+    "capabilities": {
+      "reasoning_summary": false,
+      "reasoning_summary_channel": "choices[0].delta.reasoning_summary",
+      "stream_chunk_object": "chat.completion.chunk",
+      "stream_done_sentinel": "[DONE]",
+      "stream_endpoint": "/v1/chat",
+      "stream_parameter": "stream",
+      "stream_parity": "streamed_assembly_equals_buffered_answer",
+      "stream_protocol": "text/event-stream",
+      "streaming": true,
+      "thinking": false,
+      "thinking_parameter": "thinking",
+      "thinking_streaming": false,
+      "unknown_parameters": "refused"
+    },
+    "config": {
+      "ctx_len": 8192,
+      "external_server": false,
+      "inference_owner": "covert-engine",
+      "model_path": "E:/CipherModels/LiquidAI__LFM2.5-8B-A1B-GGUF/LFM2.5-8B-A1B-Q4_K_M.gguf",
+      "n_gpu_layers": 99,
+      "threads": 8
+    },
+    "daemon_version": "0.1.0",
+    "engine": {
+      "arch_family": "lfm2moe",
+      "build_id": "covert-engine-inprocess-b12969-allfam-r8-20261222",
+      "ctx_len": 8192,
+      "lifecycle": "READY",
+      "load_error": null,
+      "load_error_code": null,
+      "load_ms": 4586,
+      "model": "LFM2.5-8B-A1B-Q4_K_M.gguf",
+      "model_loaded": true,
+      "model_sha256": "4923ec14f06b968b74d663e5949867d2d9c3bf13a20b8be1a9f9af39989b2bb0",
+      "session_phase": "READY",
+      "template_identity": "af6bcd21074dc9241a5f098deaff9c042e7ecce99f4a8cf94fc67712719b3466",
+      "template_source": "model-api",
+      "tokenizer_sha256": null
+    },
+    "engine_crate": "covert-engine-runtime",
+    "execution": {
+      "allow_cpu_fallback": false,
+      "device": {
+        "backend": "llama.cpp library 1.1.0-dev",
+        "backend_policy": "covert-engine-inprocess",
+        "backend_revision": "llama.cpp library 1.1.0-dev",
+        "canonicality": "GPU_VULKAN",
+        "device_name": "NVIDIA GeForce GTX 1060 (requested via llama.cpp Vulkan)",
+        "fallback_status": "NONE",
+        "n_gpu_layers": 99,
+        "requested_device": "vulkan",
+        "selected_device": "vulkan"
+      },
+      "requested_device": "vulkan",
+      "requested_policy": "covert-engine-inprocess"
+    },
+    "loopback_only": true,
+    "memory": {
+      "model_bytes": 5155564768,
+      "state_bytes_measured": null,
+      "state_bytes_measured_at_tokens": null
+    },
+    "mode": "loopback in-process inference; Engine-owned model lifecycle; no standalone llama-server",
+    "service": "covert-engine",
+    "started_ms": 1798191095390,
+    "supported_families": [
+      "lfm3",
+      "lfm2",
+      "qwen2",
+      "qwen35",
+      "gemma4"
+    ],
+    "uptime_ms": 2109
+  }
+}

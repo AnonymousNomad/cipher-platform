@@ -1,5 +1,9 @@
 import { treeManifest } from './phase10-artifact.mjs';
 
+export function certificationSource(env = {}) {
+  return env.CIPHER_ACCEPTANCE_MODEL_CERTIFICATIONS || 'E:/CipherHome/state/model-certifications.json';
+}
+
 // Resolve the product under test before the acceptance runner starts anything.
 // An unkeyed source-tree run retains the original behavior. An installed run
 // must name the artifact it claims to execute and match that exact tree hash.

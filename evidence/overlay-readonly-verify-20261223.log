@@ -1,0 +1,17 @@
+✔ a refused computer_click on a natural desktop-action request opens an approval with the exact args (38.8963ms)
+✔ a refused computer_click where the operator did NOT ask for a desktop action opens no approval (9.3367ms)
+✔ a class-0 computer read never opens an approval (control) (7.0057ms)
+✔ the registry exposes the computer_* capabilities with read/write classes (1.9252ms)
+✔ display_list and window_list answer truthfully (2267.0565ms)
+✔ verify_state returns found=false for a title that is not there (1053.5ms)
+✔ desktop_state captures the screen to a png (5.8666ms)
+✔ every computer-use call touches the overlay signal, including the read-only ones (2785.2872ms)
+✔ signalOverlay writes the overlay signal file (4.6645ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6555.8657

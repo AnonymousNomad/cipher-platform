@@ -1,0 +1,24 @@
+KEY undefined line="/" pal=false
+KEY m line="/m" pal=true
+KEY o line="/mo" pal=true
+KEY down line="/mo" pal=true
+KEY tab line="/mo" pal=true
+KEY escape line="/model " pal=true
+KEY undefined line="/model /" pal=false
+KEY t line="/model /t" pal=false
+KEY h line="/model /th" pal=false
+KEY i line="/model /thi" pal=false
+KEY n line="/model /thin" pal=false
+KEY k line="/model /think" pal=false
+KEY i line="/model /thinki" pal=false
+KEY n line="/model /thinkin" pal=false
+KEY g line="/model /thinking" pal=false
+KEY escape line="/model /thinking" pal=false
+KEY undefined line="/model /thinking/" pal=false
+KEY e line="/model /thinking/e" pal=false
+KEY x line="/model /thinking/ex" pal=false
+KEY i line="/model /thinking/exi" pal=false
+KEY t line="/model /thinking/exit" pal=false
+KEY return line="" pal=false
+HANDLE "/model /thinking/exit"
+LINE name=model line="/model /thinking/exit"

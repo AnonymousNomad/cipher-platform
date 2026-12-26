@@ -1,0 +1,9 @@
+cloud: fix NVIDIA ECONNRESET (fresh connection per request) and add cloud model selection to the terminal client
+
+- src/cloud/transport.mjs: nativeFetch passes agent:false so every request opens a fresh socket. MEASURED 2026-12-23: the default keep-alive agent reused a pooled socket NVIDIA reset at ~39 s (read ECONNRESET, 0 tokens) on qwen/qwen4-35b-a3b and nemotron-3.5-bolt-e4b; with a fresh connection the same mission returned REAL_MODEL_RESULT 'pong' in 58 s via /api/cloud/mission
+- src/tui/selection.mjs (new): persisted model selection (CIPHER_HOME/state/tui-selection.json), parseModelTarget for cloud:<provider>:<model>
+- src/tui/commands.mjs: /model <tier-id> still swaps; /model cloud:<provider>:<model> selects a discovered cloud model (refuses unknown provider, disabled slot, undiscovered model); /model cloud:<provider> lists the catalogue; /model cloud lists all
+- src/tui/main.mjs: sendTurn routes plain messages to POST /api/cloud/mission when a cloud model is selected; cloudMissionToTurn maps REAL_MODEL_RESULT to a reply with provider/model mark and any refusal/NOT_A_MODEL_RESULT to an honest failure; refreshContext shows the cloud selection in the prompt
+- tests/terminal-cloud-selection.test.mjs: 8 contracts (parse, persist, accept/refuse, list, tier swap clears cloud, mapping)
+
+Live 2026-12-23: /model cloud:nvidia:qwen/qwen4-35b-a3b then -p 'Reply with exactly one word: pong' -> pong; back to /model cipher-omni -> READY LFM3-Omni 2B certified

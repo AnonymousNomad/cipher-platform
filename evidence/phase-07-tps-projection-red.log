@@ -1,0 +1,35 @@
+✔ a ready engine still reads READY on the RUN surface (29.4967ms)
+✔ a probe that never answered is UNREACHABLE, not NOT READY (17.508ms)
+✔ a probe that aborted on a live turn is BUSY, not a verdict (10.0663ms)
+✔ a busy engine is never called a fault even when the turn route reads idle (21.5209ms)
+✖ a closed turn renders the measured tps published by the turn route (22.232ms)
+✔ the RUN surface asks only for same-origin api routes (25.7008ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 758.0118
+
+✖ failing tests:
+
+test at tests\run-engine-state-law.test.mjs:296:1
+✖ a closed turn renders the measured tps published by the turn route (22.232ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'NOT MEASURED'
+  - '7.3'
+  
+      at TestContext.<anonymous> (file:///E:/pc-manager/tests/run-engine-state-law.test.mjs:300:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT MEASURED',
+    expected: '7.3',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

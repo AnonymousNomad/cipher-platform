@@ -1,0 +1,16 @@
+✔ item 1: a roster tier without a certification record is refused up front and the selection is untouched (15.9608ms)
+✔ item 2: the recorder refuses a 3/4 battery and accepts an all-probes-pass battery (45.2708ms)
+✔ item 4: a record-less tier never shows MEASURED (1.8176ms)
+✔ item 7: a load that never reaches READY leaves the previous tier selected (321.0622ms)
+✔ item 7: a swap that reaches READY promotes the requested tier (11.1215ms)
+✔ item 5: seats never list a registry artifact marked DO_NOT_SERVE, and the roster/records agree (1.4014ms)
+✔ item 6: README and HANDOFF state the cipher-omni certification honestly and point at the evidence log for counts (0.8265ms)
+✔ item 8: the placement calculator exists in the repo (0.3868ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 711.0721

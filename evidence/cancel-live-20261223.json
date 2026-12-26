@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-24T00:39:39.644Z",
+  "cancelSentAfterMs": 6003,
+  "cancel": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "cancelled": true,
+      "token": "turn-token-133-1798072776175",
+      "remaining": 0
+    }
+  },
+  "turn": {
+    "status": 200,
+    "elapsedMs": 6180,
+    "intent": "model",
+    "state": "concerned",
+    "failure": "CANCELLED",
+    "failureCause": "the operator cancelled the turn before a complete answer was produced",
+    "replyHead": "The turn was cancelled before it finished. No partial answer is being presented as complete.\nFailure class: CANCELLED.\nCause: the operator cancelled the turn be",
+    "replyChars": 295
+  },
+  "secondCancelWhenIdle": {
+    "status": 409,
+    "body": {
+      "error": "NO_LIVE_TURN",
+      "detail": "no turn is live",
+      "live": 0
+    }
+  },
+  "history": {
+    "matched": true,
+    "state": "concerned",
+    "traceStatus": "completed-with-failure",
+    "completionTokens": null
+  }
+}

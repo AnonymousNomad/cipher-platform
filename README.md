@@ -1,7 +1,10 @@
 # Cipher Platform — planning repository
 
-**State: PLANNING ONLY. Nothing is built.** No code, no installs, no commits, no restarts and no
-deletions happen from this repository without the owner's explicit word, one phase at a time.
+**State: the product is built and gated.** The product repository is `E:/pc-manager`. On
+2026-12-24 `main` and `origin/main` stood at `06301fa` after a pre-push gate of 2,218 of 2,218 tests,
+with the feature branch ahead of it; `AGENT_NOTES.md` carries the current sha and gate counts. This
+repository holds the plan, the evidence and the decisions: no code, installs, commits, restarts or
+deletions happen from it without the owner's explicit word, one phase at a time.
 
 This repository holds the complete plan for rebuilding Cipher Platform from the ground up as
 nomad's own equivalent of ChatGPT / MiniMax Code / OpenCode, for running his own models: software

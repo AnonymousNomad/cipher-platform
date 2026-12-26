@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-24T14:30:15.156Z",
+  "settings_enabled": true,
+  "chat_status": 200,
+  "elapsed_ms": 48603,
+  "turn_state": "working",
+  "turn_failure": null,
+  "delegation_present": true,
+  "delegation": {
+    "schema": "cipher-delegation-turn/1",
+    "mode": "ASK",
+    "reviewer": "no-reviewer",
+    "review_mode": "regular",
+    "timeout_ms": 300000,
+    "scope": "main",
+    "settings_source": "settings",
+    "main_model_unchanged": true,
+    "reviews": [
+      {
+        "trigger": "before_acting",
+        "ok": false,
+        "reason": "ADVISOR_REVIEW_FAILED",
+        "verdict": null
+      },
+      {
+        "trigger": "work_believed_done",
+        "ok": false,
+        "reason": "ADVISOR_REVIEW_FAILED",
+        "verdict": null
+      }
+    ]
+  },
+  "settings_disabled_again": true,
+  "verdict": {
+    "delegation_present": true,
+    "has_review_mode": true,
+    "has_timeout_ms": true,
+    "has_scope": true,
+    "has_settings_source": true,
+    "main_model_unchanged": true,
+    "reviewer_refused_by_name_no_cloud": true,
+    "settings_disabled_again": true,
+    "no_credential_in_output": true
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "cipher-delegation-picker-live/1",
+  "at": "2026-12-18T17:42:45.729Z",
+  "elapsed_ms": 47476,
+  "question": "In one sentence, what is Delegation Mode for? (picker live check)",
+  "record": {
+    "id": "p_d90f99e9-5d93-4584-918b-de65226c4ca5",
+    "models": 55,
+    "recommended": "minimax|DeepSeek-Flash"
+  },
+  "modal_shown": true,
+  "options_count": 55,
+  "preselected": "minimax|DeepSeek-Flash",
+  "picked": "minimax|DeepSeek-Flash",
+  "console_errors": 0,
+  "error": null,
+  "answer": {
+    "ok": true,
+    "result": {
+      "ok": true,
+      "answer": "Delegation Mode lets the local model hand a single bounded question (D1 ASK) to a cloud delegate, which answers it directly in plain text—no tools—and returns a concise result to the durable conversation.",
+      "provider": "cloud:minimax",
+      "model": "DeepSeek-Flash",
+      "run_id": "harness-run-6bd86fb7-8a26-448d-bc7a-65c7d697684e",
+      "usage": {
+        "prompt": 405,
+        "completion": 105,
+        "total": 510,
+        "state": "MEASURED",
+        "cached": 0,
+        "cached_state": "MEASURED"
+      },
+      "network_egress": "DECLARED",
+      "egress_host": "api.minimax.io",
+      "model_result": "REAL_MODEL_RESULT",
+      "real_model_gate": "RUN"
+    }
+  }
+}

@@ -1,0 +1,71 @@
+===== tests\goals-verifier.test.mjs
+exit=0
+# tests 9
+# pass 9
+# fail 0
+===== tests\local-helper-seat-control.test.mjs
+exit=1
+not ok 1 - RETIRED: the face seat-control is absent; the backend seat/job routing survives
+  error: |-
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+# tests 1
+# pass 0
+# fail 1
+===== tests\covert-phase1-browser.test.mjs
+exit=1
+# Error: Cannot find module '@playwright/test'
+#   code: 'MODULE_NOT_FOUND',
+not ok 1 - tests\\covert-phase1-browser.test.mjs
+  exitCode: 1
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+# tests 1
+# pass 0
+# fail 1
+===== tests\model-identity-deadline-contract.test.mjs
+exit=1
+# Error: ENOENT: no such file or directory, open 'E:\\pc-manager\\src\\ui\\app.js'
+#   code: 'ENOENT',
+not ok 1 - tests\\model-identity-deadline-contract.test.mjs
+  exitCode: 1
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+# tests 1
+# pass 0
+# fail 1
+===== tests\silent-failure-honesty-contract.test.mjs
+exit=1
+# Error: ENOENT: no such file or directory, open 'E:\\pc-manager\\src\\ui\\app.js'
+#   code: 'ENOENT',
+not ok 1 - tests\\silent-failure-honesty-contract.test.mjs
+  exitCode: 1
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+# tests 1
+# pass 0
+# fail 1
+===== tests\surface-route-honesty-contract.test.mjs
+exit=1
+# Error: ENOENT: no such file or directory, open 'E:\\pc-manager\\src\\ui\\app.js'
+#   code: 'ENOENT',
+not ok 1 - tests\\surface-route-honesty-contract.test.mjs
+  exitCode: 1
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+# tests 1
+# pass 0
+# fail 1
+===== tests\cloud-delegation-gate.test.mjs
+exit=1
+not ok 3 - a slot with no credential is refused, and it names the VARIABLE
+  error: |-
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+# tests 7
+# pass 6
+# fail 1

@@ -1,0 +1,42 @@
+[14:13:25] === worktree cleanup start ===
+[14:13:25] E: free before: 3.63 GB
+[14:13:26] main repos found: 40
+[14:13:41] REMOVED (clean): C:/CovertWorktrees/cipher-migration-audit
+[14:13:44] REMOVED (clean): C:/CovertWorktrees/covert-terminal-deepseek-v1-20261013
+[14:13:45] KEPT (dirty, 16 entries, first 8): E:/aide-covert-operator-control :: ?? artifacts/operator-control-acceptance-2026-09-24-final/ ; ?? artifacts/operator-control-acceptance-2026-09-24-r2/ ; ?? artifacts/operator-control-acceptance-2026-09-24-r3/ ; ?? artifacts/operator-control-acceptance-2026-09-24-r4/ ; ?? artifacts/operator-control-acceptance-2026-09-24-r5/ ; ?? artifacts/operator-control-acceptance-2026-09-24/ ; ?? artifacts/operator-control-acceptance-2026-09-25-1120/ ; ?? artifacts/operator-control-acceptance-2026-09-25-11904/
+[14:14:02] REMOVED (clean): E:/aide-pr31-verify-ac0eb0a
+[14:14:27] KEPT (dirty, 1395 entries, first 8): E:/aide-sovereign-workbench-ui-fidelity :: D  .gitattributes ; D  .github/FUNDING.yml ; D  .github/ISSUE_TEMPLATE/bug_report.md ; D  .github/ISSUE_TEMPLATE/feature_request.md ; D  .github/dependabot.yml ; D  .github/pull_request_template.md ; D  .github/workflows/ci.yml ; D  .github/workflows/desktop.yml
+[14:14:31] KEPT (dirty, 8 entries, first 8): E:/aide-v1-public-ops ::  M node/src/services/agent-tools.mjs ; ?? docs/evidence/first-user/FIRST-USER-ACCEPTANCE-STATUS-V1.json ; ?? docs/evidence/harness-effect/HARNESS-EFFECT-PROTOCOL-CROSSWALK-V1.1.md ; ?? docs/evidence/harness-effect/HARNESS-EFFECT-SYNTHETIC-DRY-RUN-V1.1.json ; ?? docs/evidence/harness-effect/HARNESS-EFFECT-TASK-BATTERY-V1.1.md ; ?? docs/evidence/harness-effect/HARNESS-EFFECT-TASK-INDEX-V1.1.json ; ?? research/developer-tool-surface/ ; ?? research/harness-effect/v1.1/
+[14:14:42] REMOVED (clean): E:/aide-v1-resource-admission
+[14:17:06] REMOVED (clean): E:/aide-v1-themes
+[14:17:35] REMOVED (clean): E:/covert-cipher-creative-ops-v1-20261009
+[14:18:08] REMOVED (clean): E:/covert-cipher-creative-ops-v1-integration-20261009
+[14:18:11] KEPT (dirty, 3 entries, first 8): E:/covert-cipher-model-root-bootstrap-20261009 ::  M desktop/Cargo.toml ;  M desktop/src/main.rs ; ?? desktop/src/model_storage.rs
+[14:18:46] REMOVED (clean): E:/covert-creative-runtime-lr1-20261009
+[14:19:18] REMOVED (clean): E:/covert-creative-runtime-lr2-20261009
+[14:19:25] KEPT (dirty, 3 entries, first 8): E:/covert-creative-runtime-lr3-20261009 ::  M common/contracts/creative-runtime.ts ; ?? node/src/services/creative-workflow-artifact.ts ; ?? tests/unit/test-creative-workflow-artifact.test.ts
+[14:19:31] KEPT (dirty, 2132 entries, first 8): E:/covert-creative-runtime-lr4a-20261009 :: D  .gitattributes ; D  .github/FUNDING.yml ; D  .github/ISSUE_TEMPLATE/bug_report.md ; D  .github/ISSUE_TEMPLATE/feature_request.md ; D  .github/dependabot.yml ; D  .github/pull_request_template.md ; D  .github/workflows/ci.yml ; D  .github/workflows/desktop.yml
+[14:20:08] REMOVED (clean): E:/covert-deepseek-weekend-20261009
+[14:20:15] KEPT (dirty, 3 entries, first 8): E:/covert-demo-recording-20261010 ::  M browser/src/desktop/desktop.css ; ?? docs/demo/ ; ?? scripts/demo/
+[14:28:58] REMOVED (clean): E:/covert-desktop-dogfood-20261006
+[14:29:26] REMOVED (clean): E:/covert-dogfood-20261004
+[14:29:31] KEPT (dirty, 36 entries, first 8): E:/covert-ecosystem-expansion-luna2 ::  M browser/src/services/api.ts ;  M browser/src/services/authority.ts ;  M common/contracts/extensions.ts ;  M common/facade-route-map.json ;  M common/openapi.json ;  M common/security/operation-policy.mjs ;  M docs/v1/routes/C1-02-ROUTE-OWNERSHIP-DECISIONS.json ;  M docs/v1/routes/C1-02-ROUTE-OWNERSHIP-DECISIONS.md
+[14:29:44] REMOVED (clean): E:/covert-envoy-partner-protocol-luna-20261008
+[14:29:49] KEPT (dirty, 1 entries, first 8): E:/covert-gfx900-compat ::  M docs/evidence/desktop-battery.md
+[14:29:50] KEPT (dirty, 2126 entries, first 8): E:/covert-governed-execution-spine-luna-20261008 :: D  .gitattributes ; D  .github/FUNDING.yml ; D  .github/ISSUE_TEMPLATE/bug_report.md ; D  .github/ISSUE_TEMPLATE/feature_request.md ; D  .github/dependabot.yml ; D  .github/pull_request_template.md ; D  .github/workflows/ci.yml ; D  .github/workflows/desktop.yml
+[14:31:12] REMOVED (clean): E:/covert-governed-execution-spine-luna-20261008-impl
+[14:37:52] REMOVED (clean): E:/covert-local-model-demo-proof-20261007
+[14:38:12] REMOVED (clean): E:/covert-model-intelligence-mi1
+[14:40:29] REMOVED (clean): E:/covert-model-intelligence-mi1b
+[14:41:28] KEPT (dirty, 63 entries, first 8): E:/covert-nightshift-integration ::  M browser/src/cockpit/BottomStrip.ts ;  M browser/src/cockpit/CockpitShell.ts ;  M browser/src/cockpit/NavigationRail.ts ;  M browser/src/editor/groups.ts ;  M browser/src/editor/host.ts ;  M browser/src/main.css ;  M browser/src/main.ts ;  M browser/src/panels/terminal.ts
+[14:42:37] REMOVED (clean): E:/covert-nightshift-workspace-trust
+[14:43:35] REMOVED (clean): E:/covert-platform-app-foundation-saul-20261008
+[14:44:23] REMOVED (clean): E:/covert-product-fidelity
+[14:45:57] REMOVED (clean): E:/covert-provider-research-docs
+[14:46:06] KEPT (dirty, 10 entries, first 8): E:/covert-public-demo-readiness-20261008 ::  M browser/src/panels/creation-studio.ts ;  M browser/src/services/api.ts ;  M common/contracts/creation-studio.ts ;  M common/facade-route-map.json ;  M node/src/routes/creation-studio.ts ;  M node/src/services/creation-studio-service.d.mts ;  M node/src/services/creation-studio-service.mjs ;  M tests/arch/creation-studio-persistence.test.ts
+[14:46:51] REMOVED (clean): E:/covert-remote-operations
+[14:50:45] REMOVED (clean): E:/covert-runtime-portability-intake-20261008
+[14:57:41] REMOVED (clean): E:/covert-sol61-product-closure
+[14:57:53] KEPT (dirty, 103 entries, first 8): E:/covert-sovereign-workstation-shell ::  M browser/src/byok/byok.ts ;  M browser/src/chat/chat.ts ;  M browser/src/cockpit/ActivityTimeline.ts ;  M browser/src/cockpit/CockpitShell.ts ;  M browser/src/cockpit/ModelLineup.ts ;  M browser/src/cockpit/ResidentCore.ts ;  M browser/src/cockpit/SettingsSurface.ts ;  M browser/src/cockpit/SetupSession.ts
+[15:02:46] REMOVED (clean): E:/covert-tooling/worktrees/desktop-battery-evidence-20261003
+[15:07:32] REMOVED (clean): E:/covert-tooling/worktrees/model-ready-status-bound-20261003

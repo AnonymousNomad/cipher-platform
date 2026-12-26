@@ -1,0 +1,165 @@
+{
+  "started_at": "2026-12-18T21:06:52.618Z",
+  "steps": {
+    "engine": {
+      "ready": true,
+      "phase": "READY",
+      "waited_ms": 6469
+    },
+    "spawn": {
+      "id": "sub-aacb7225-491b-4f38-bfaa-e9ace1e5a43d"
+    },
+    "mid_turn": {
+      "saw_turn_started": true,
+      "status": "RUNNING",
+      "activity": [
+        {
+          "at": "2026-12-18T21:06:59.334Z",
+          "event": "turn.started",
+          "detail": "explore attempt 1"
+        }
+      ],
+      "updated_at": "2026-12-18T21:06:59.334Z"
+    },
+    "mid_turn_after_2s": {
+      "status": "RUNNING",
+      "activity_len": 1,
+      "last_event": {
+        "at": "2026-12-18T21:06:59.334Z",
+        "event": "turn.started",
+        "detail": "explore attempt 1"
+      }
+    },
+    "stop": {
+      "stop_at": "2026-12-18T21:07:01.445Z",
+      "response": {
+        "ok": true,
+        "error": null,
+        "status": "CANCELLED"
+      },
+      "status_after_stop": {
+        "status": "CANCELLED",
+        "text": null,
+        "receipt_present": false
+      }
+    },
+    "drain": {
+      "drained": true,
+      "drain_ms": 106148,
+      "turn_finished": {
+        "at": "2026-12-18T21:08:47.593Z",
+        "event": "turn.finished",
+        "detail": "reply"
+      },
+      "timeline": [
+        {
+          "ms": 20,
+          "status": "CANCELLED",
+          "act_len": 1,
+          "last_event": "turn.started"
+        },
+        {
+          "ms": 2026,
+          "status": "CANCELLED",
+          "act_len": 1,
+          "last_event": "turn.started"
+        },
+        {
+          "ms": 4038,
+          "status": "CANCELLED",
+          "act_len": 1,
+          "last_event": "turn.started"
+        },
+        {
+          "ms": 6066,
+          "status": "CANCELLED",
+          "act_len": 1,
+          "last_event": "turn.started"
+        },
+        {
+          "ms": 8090,
+          "status": "CANCELLED",
+          "act_len": 1,
+          "last_event": "turn.started"
+        },
+        {
+          "ms": 10114,
+          "status": "CANCELLED",
+          "act_len": 1,
+          "last_event": "turn.started"
+        },
+        {
+          "ms": 12135,
+          "status": "CANCELLED",
+          "act_len": 1,
+          "last_event": "turn.started"
+        },
+        {
+          "ms": 14163,
+          "status": "CANCELLED",
+          "act_len": 1,
+          "last_event": "turn.started"
+        },
+        {
+          "ms": 16195,
+          "status": "CANCELLED",
+          "act_len": 1,
+          "last_event": "turn.started"
+        },
+        {
+          "ms": 18226,
+          "status": "CANCELLED",
+          "act_len": 1,
+          "last_event": "turn.started"
+        },
+        {
+          "ms": 107348,
+          "status": "CANCELLED",
+          "act_len": 3,
+          "last_event": "turn.finished"
+        }
+      ]
+    },
+    "after": {
+      "final_status": "CANCELLED",
+      "text": null,
+      "receipt_present": false,
+      "attempts": 1,
+      "activity_after_stop": [
+        {
+          "at": "2026-12-18T21:07:36.239Z",
+          "event": "tool.refused",
+          "detail": "fs_read (SUBAGENT_CANCELLED)"
+        },
+        {
+          "at": "2026-12-18T21:08:47.593Z",
+          "event": "turn.finished",
+          "detail": "reply"
+        }
+      ],
+      "tool_called_after_stop": false,
+      "tool_refused_after_stop": true,
+      "tool_refused_entries": [
+        {
+          "at": "2026-12-18T21:07:36.239Z",
+          "event": "tool.refused",
+          "detail": "fs_read (SUBAGENT_CANCELLED)"
+        }
+      ],
+      "active_tasks_after": [],
+      "updated_at_stable": true,
+      "updated_at": "2026-12-18T21:08:47.593Z"
+    }
+  },
+  "final": {
+    "ok": true,
+    "saw_turn_started": true,
+    "stay_cancelled": true,
+    "drained": true,
+    "drain_ms": 106148,
+    "tool_called_after_stop": false,
+    "tool_refused_after_stop": true,
+    "active_tasks_after": 0,
+    "updated_at_stable": true
+  }
+}

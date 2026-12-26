@@ -1,0 +1,39 @@
+{
+  "schema": "cipher-storage-room-receipt/1",
+  "at": "2026-12-18T16:29:14.704Z",
+  "operator_direction": "Delete both 12B extras (approved via questionnaire ask_dd06ad3f0d9d70a26842272f)",
+  "deleted": [
+    {
+      "path": "E:/models/gemma4-12b/gemma-4-12b-it-qat-q4_0.gguf",
+      "bytes": 6975879296,
+      "GiB": 6.5
+    },
+    {
+      "path": "E:/models/gemma4-12b/gemma4-v2-Q3_K_M.gguf",
+      "bytes": 6087086624,
+      "GiB": 5.67
+    }
+  ],
+  "e_free_before_GiB": 21.89,
+  "e_free_after_GiB": 34.05,
+  "gained_GiB": 12.17,
+  "kept_verified": [
+    "Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf",
+    "mmproj-Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf",
+    "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+    "North-Mini-Code-1.0-UD-Q2_K_XL.gguf"
+  ],
+  "purpose": "Room for Qwen4-35B-A3B 3-bit (unsloth UD-IQ3_XXS, 26.76 GiB on disk)",
+  "qwen4_UD_IQ3_XXS_files": [
+    {
+      "name": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "bytes": 17214963808,
+      "GiB": 16.03
+    },
+    {
+      "name": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00002-of-00002.gguf",
+      "bytes": 11520258240,
+      "GiB": 10.73
+    }
+  ]
+}
