@@ -150,3 +150,8 @@ The rule is that the work continues until every line here is closed. This table 
 - Do NOT weaken checks to go green; each class gets its own honest fix + test. Repo is pushed (feature branch + main fast-forwarded).
 - Status 2026-12-26: pushed commit be8b127 to origin/feature/plum-circuit-r5-hands and origin/main; CI will stay RED until this lane runs.
 - CI status note added to docs/VERIFICATION.md and README.
+
+- [2026-12-26 13:26] mavis: DIRECTIVE 001 (DeepSeek 1214, pasted by nomad) received - CI repair lane order confirmed; load-bearing facts verified on disk; execution C->A->D->E->B planned, awaiting nomad's go.
+
+- [2026-12-26 14:20] mavis: OUT-OF-LANE (one-liner, not fixed here): user .cargo registry cache junction defect - "cargo build" fails "Cannot create a file when that file already exists (os error 183)" under C:\Users\Grey_\.cargo\registry\cache\index.crates.io-1949cf8c6b5b557f; worked around via scratch CARGO_HOME. Likely same corruption family as the parked dead NuGet junction.
+- [2026-12-26 14:45] mavis: CI build for covert-dossier - publish / vendor / prebuilt decision pending (operator D89 picked the named skip for this lane; the crate lives in E:\covert-engine, a local-only repo with no remote; vendoring risks the never-merge boundary).

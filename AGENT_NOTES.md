@@ -2587,3 +2587,88 @@ When a question is needed, use the ask_user panel and WAIT — do not keep worki
   e) machine-specific tests: goals-verifier mkdir E:\\CipherScratch (ENOENT), audio-utterance CAPTURE_SPAWN_FAILED (no capture binary), unknown-model-gate roster artifact on disk, excluded-path default root E:, dsh external runner, supervisor ownership.
   CI repair is the next lane (candidate); NOT started. Recorded in PARKING_LOT CI section.
 **Next:** push result; notes commit + push master->planning; handoff dump for DeepSeek-1214 given to operator (plans/HANDOFF_TO_DEEPSEEK_1214_20261226.md).
+---
+## [2026-12-26 13:26] mavis: checkpoint
+**Type:** event
+**Status:** done
+**Summary:** Received DeepSeek 1214's DIRECTIVE 001 (CI repair lane, pasted by nomad); verified its three load-bearing facts on disk; execution plan proposed to nomad, awaiting go.
+**Details:** The pasted reply is not a critique - it formalizes the CI repair lane already recorded in PARKING_LOT as the top next-gap. Binding rules match our own: no weakened checks, no test deletion without operator word, no push without operator word, one lane. Facts verified before accepting the directive: (1) storage.mjs:100 bug confirmed - "const globalEvents = raw.events || [];" followed by "globalEvents.filter(...)"; the same trust pattern applies to raw.reliability/disks/volumes/mapping, so the honest fix normalizes all five payload fields with Array.isArray (fix the class, not the symptom). (2) Local Rust toolchain present (cargo 1.98.1 / rustc 1.98.1) - Class B option 1 (build covert-dossier in CI) is verifiable locally before committing the CI step; workflow file is .github/workflows/ci.yml. (3) Class D hypothesis needs no second Windows box: throwaway "git worktree add" in temp with autocrlf=true reproduces the runner checkout byte-for-byte; hash the checked-out xterm.mjs against the VENDOR.md pin. Execution order: C (real bug) -> A (bulk paths) -> D (prove+fix) -> E (triage table) -> B prep -> full local gate 2,376/2,376 -> checkpoint in DeepSeek's format -> push only on nomad's word (DOSSIER decision lands then).
+**Files:** E:\cipher-platform\AGENT_NOTES.md - this entry; E:\cipher-platform\PARKING_LOT.md - one-line receipt.
+**Next:** nomad says go -> run the lane this session; after CI green, the three-way next-gap discussion (browser extension, long-horizon autonomy, prompt/context/harness research round) continues.
+---
+---
+## [2026-12-26 14:20] mavis: checkpoint
+**Type:** checkpoint
+**Status:** in-progress
+**Summary:** DIRECTIVE 001 (CI repair lane) executed through all five classes; full local gate running in background; NOTHING pushed - push and the DOSSIER decision are the operator's.
+**Details:** Class C fixed (storage.mjs asArray on all five payload fields; bug reproduced locally first; regression test tests/storage-fresh-home.test.mjs 3 tests). Class A fixed: tests/_root.mjs (REPO_ROOT+srcUrl), 36 pathToFileURL import sites swept across 15 files, one repair pass after my first sweep consumed opening quotes (self-caught), r3n SRC + serving-truth-ws3 repoUrl/readFileSync residuals caught in reconciliation and fixed; grep-prove zero absolute import/read sites. Class D PROVEN via throwaway worktree with autocrlf=true (xterm.mjs 345,023 B / 9ca8219c... vs blob 344,970 B / pin b336ec65...), .gitattributes "src/ui/desktop/vendor/xterm/** -text" heals all three files to pins in a fresh checkout; both suites 16/16. Class E: every file triaged in scratch/class-e-triage-20261226.md; discovery that most of E was a CLASS C CASCADE (log proof: terminal_open receipt error field = "globalEvents.filter is not a function"); named guards added to goals-verifier (env-overridable roots + product-oracle preflight probe), audio-utterance (ffmpeg probe), voice-kws-runtime (RUNTIME_PRESENT skips incl. AUDIO_FILE_NOT_FOUND test), unknown-model-gate (ROSTER_ON_DISK), dsh-external-runner-isolation (runner-installed), excluded-path-gate (C: index), supervisor-ownership (test-scoped no-pid guard; shared scenarioUnavailable untouched). Class B: crate builds clean 2m18s under scratch CARGO_HOME (user .cargo cache junction defect os-error-183 - parked); 24/24 dossier tests green locally; NEW FACT for operator: crates/covert-dossier is NOT in this repo, E:\covert-engine has NO git remote, so "build in CI" needs publish/vendor/token/artifact decision; serving-model-evidence is a 4th dossier suite. One residue: mission-dispatch/plan-execution/L13/terminal-caps etc. need no edits - they are the cascade. Full local gate (predicted 2,379/2,379) running bg_7ec06c1e-36d1-44ae-a951-dfa598758c59; ci.yml untouched; nothing committed.
+**Files:** E:\pc-manager: src/workstation/v0/storage.mjs, .gitattributes (new), tests/_root.mjs (new), tests/storage-fresh-home.test.mjs (new), 17 swept test files, 7 guard-edited test files. E:\cipher-platform\scratch: class-e-triage-20261226.md, class-a-sweep.mjs, class-a-repair.mjs, parse-ci-failures.mjs, triage-51991103792.txt, ci-failed-51991103792.log, gate-last.txt.
+**Next:** gate green -> checkpoint to nomad in DIRECTIVE format -> his word: commit/push + DOSSIER decision -> CI run verifies -> three-way next-gap discussion.
+---
+
+### DIRECTIVE 001 triage table (appended 2026-12-26, required by the directive to live in AGENT_NOTES.md)
+# DIRECTIVE 001 — CI repair triage table (run 51991103792, 54 failures)
+# Prepared 2026-12-26 by mavis. Buckets per directive: env-overridable root /
+# named skip with explicit prerequisite guard / product expectation / product fix.
+
+## CLASS C — real product bug (FIXED)
+| item | cause | bucket | fix |
+|---|---|---|---|
+| src/workstation/v0/storage.mjs:100 | fresh-runner probe payload carried non-array events across the PS/JSON boundary; "raw.events || []" trusted it -> TypeError: globalEvents.filter is not a function (18 tests on CI) | product fix | asArray() normalization on ALL FIVE array-typed payload fields (events, reliability, disks, volumes, mapping); new regression tests/storage-fresh-home.test.mjs (3 tests); bug first REPRODUCED locally (same TypeError at :100), then fixed, then 3/3 green |
+
+## CLASS A — hardcoded machine paths (FIXED, 16 files)
+| file | sites | cause | bucket | fix |
+|---|---|---|---|---|
+| cloud-delegation-gate | 1 | pathToFileURL('E:/pc-manager/...') -> ERR_MODULE_NOT_FOUND on runner | env-independent root | tests/_root.mjs (REPO_ROOT + srcUrl from import.meta.url) + mechanical sweep |
+| cloud-prompt-budget | 1 | same | same | same |
+| computer-use-defects | 3 | same | same | same |
+| computer-verify-state-args | 1 | same | same | same |
+| delegation-cloud-ask | 5 | same | same | same |
+| delegation-mode-cloud | 4 | same | same | same |
+| delegation-route-availability | 2 | same | same | same |
+| dsh-credential-env | 1 | same | same | same |
+| dsh-spawn-route | 2 | same | same | same |
+| harness-cloud-session-release | 2 | same | same | same |
+| history-assembly | 1 | same | same | same |
+| model-lineup-closure | 2 | same | same | same |
+| model-profile-selection | 1 | same | same | same |
+| model-swap-identity | 4 | same | same | same |
+| r3n-model-binding | 5 imports + SRC const + 3 readFileSync | pathToFileURL + readFileSync through SRC='E:/pc-manager' (sweep regex missed non-pathToFileURL sites; caught in reconciliation) | same | srcUrl for imports; SRC = REPO_ROOT for reads; 16/16 green |
+| serving-truth-ws3 | 5 | repoUrl helper path.join('E:/pc-manager', p) + 4 readFileSync | same | repoUrl = srcUrl; reads via srcUrl; 8/8 green |
+Grep-prove: zero pathToFileURL('E:...') / file:///E:/... / readFileSync('E:...') / path.join('E:...') sites remain under tests/ (only _root.mjs's own comment). Fixture strings mentioning E:/pc-manager spared per directive. All 16 suites green (82/82 first sweep run + re-runs after repairs).
+
+## CLASS D — vendored xterm hash mismatch (FIXED, PROVEN, 2 tests)
+| item | cause | bucket | fix |
+|---|---|---|---|
+| browser-egress-contract:166, terminal-panel:131 | PROVEN: fresh git worktree with core.autocrlf=true checked out xterm.mjs at 345,023 bytes / sha256 9ca8219c... vs blob 344,970 bytes / pin b336ec65... (+53 CRLF bytes); xterm.css and LICENSE shifted identically | product expectation (bytes are the pin) | .gitattributes: "src/ui/desktop/vendor/xterm/** -text" -> fresh autocrlf checkout re-hashes ALL THREE files exactly to the VENDOR.md pins. Chosen over normalized-compare: a hash of normalized bytes is not the pinned upstream bytes; the pin must mean what VENDOR.md says |
+
+## CLASS E — machine-specific environment tests (triaged; guards in)
+| file (CI failures) | cause | bucket | fix |
+|---|---|---|---|
+| goals-verifier (file crash) | mkdir E:\CipherScratch ENOENT; SANDBOX under C:\Users\Grey_; live VERIFY_HEAVY runs GATED_UNKNOWN on an evidence-less machine (admission matrix refuses UNKNOWN even WITH approval) | env-overridable root + named skip | CIPHER_TEST_SANDBOX / CIPHER_TEST_SCRATCH env-overridable with os.tmpdir fallback; product-oracle availability probe (execPreflight VERIFY_HEAVY, approval:true) guards the 4 live-verify tests with printed reason; refusal-rule tests still run everywhere. Local 9/9 |
+| audio-utterance (3) | CAPTURE_SPAWN_FAILED: no ffmpeg/DirectShow on runner (src/capabilities/audio.mjs:599) | named skip | module-level ffmpeg presence probe (CIPHER_FFMPEG env, C:\CipherModels candidates, where.exe) guards the 3 capture tests. Local 3/3 (no local skip - ffmpeg present) |
+| voice-kws-runtime (1) | detectKeyword checks runtime BEFORE file existence -> KWS_RUNTIME_MISSING vs expected AUDIO_FILE_NOT_FOUND | named skip | RUNTIME_PRESENT early-returns converted to t.skip(reason) (2 sites) + the AUDIO_FILE_NOT_FOUND test skips keyed on RUNTIME_PRESENT with printed path. Local 20/20 combined w/ supervisor |
+| unknown-model-gate (2) | roster artifacts exist only in operator's local model root (E:/models/...) | named skip | ROSTER_ON_DISK presence probe guards binding + known-when-on-disk tests; NAME-refusal tests still run everywhere. Local 12/12 combined w/ kws |
+| excluded-path-gate (1) | LIVE default-root case reads operator's C: mesh PROJECT_INDEX.json | named skip | LIVE_INDEX_PRESENT probe guards the live case; temp-root fixture cases still run. Local 13/13 combined w/ dsh |
+| dsh-external-runner-isolation (1) | real DeepSeek Harness runner not installed on runner (CIPHER_DSH_HOME default E:/DEEPSEEK HARNESS) | named skip | DSH_RUNNER_PRESENT probe guards the runner-present test; missing-runner fixture tests still run |
+| supervisor-ownership (1) | fixture engine never started on runner: observed.ownership 'none', no pid (CI block quoted in log); scenarioUnavailable catches spawn failures but not silent non-start | named skip (test-scoped) | guard ONLY inside owned-child-cleanup: no observed.pid -> NOT_TESTED skip with reason; a live-but-unowned child still fails. Shared scenarioUnavailable untouched (failed-startup test keeps asserting CERTIFIED_ARTIFACT_MISSING with pid null) |
+| plan-execution (2), mission-dispatch (1), harness-own-computer L13 (1), terminal-model-caps (2), build-sandbox/jobs/terminal-sandbox/terminal-panel (15), containment-policy (5) | CLASS C CASCADE: storage throw propagated through execPreflight/storageHealth into build, jobs, terminals, godot, delegation broker, goals (log proof: terminal_open receipt error field = "globalEvents.filter is not a function") | no test changes - product fix | Class C fix; all 15 suites verified green offline locally (111/111) |
+
+## CLASS B — DOSSIER suites (AWAITING OPERATOR; not pushed without his word)
+| item | fact |
+|---|---|
+| affected suites | cloud-dossier-roles, dossier-qualification, dossier-read-path (named by directive) PLUS serving-model-evidence (same DOSSIER_BINARY_MISSING throw - 4 suites total) |
+| new fact | crates/covert-dossier is NOT in this repo (no crates/ dir, nothing tracked); tests default to E:/covert-engine/target/debug/covert-dossier.exe; E:\covert-engine is a LOCAL-ONLY repo (no git remote) |
+| local verification done | crate builds from clean in 2m18s (scratch CARGO_HOME; the user .cargo cache has an os-error-183 junction defect - parked); 24/24 dossier tests pass locally against the binary |
+| option 1 (build in CI) | needs one of: publish covert-engine to GitHub / vendor the crate into cipher-platform (never-merge risk: it is Covert Coder's engine) / CI clone token / prebuilt binary artifact; plus the workflow must set CIPHER_DOSSIER_BIN |
+| option 2 (named skip) | reverses the author's fail-closed stance - only on operator's explicit word |
+| default without a decision | those 4 suites stay RED on CI (honest), everything else green; noted in checkpoint |
+---
+## [2026-12-26 15:10] mavis: checkpoint
+**Type:** checkpoint
+**Status:** done
+**Summary:** DIRECTIVE 001 closed and pushed: product 8f19dc1 on both refs (pre-push hook green), notes committed; CI run pending report.
+**Details:** Local gate after the Class B edit: first re-run hit ONE failure (boot-guard R4a 'second daemon attaches' - live-stack timing under load: daemon token provisioning took 19 s while heavy suites ran; the same suite passed 7/7 standalone and the full re-run passed 2,379/2,379 in 306 s; nothing had changed between runs). Product commit 8f19dc1 (31 files, +300/-99) pushed to feature/plum-circuit-r5-hands AND main; the FIRST pre-push hook run refused (one live-stack assertion actual:null expected:0 - transient; engine verified reachable=true/ready=true, the three live-stack suites pre-verified 14/14 with the daemon READY, second hook run PRE-PUSH OK and both refs moved be8b127..8f19dc1). No --no-verify used. D89 recorded in decisions/DECISION_LOG.md (dossier suites: named DOSSIER_BINARY_PRESENT guard, verified both ways 24/24 pass present / 24/24 named skip absent; build-in-CI parked). PARKING_LOT lines: covert-dossier CI build decision pending; user .cargo cache junction defect. Expected CI shape: total 2,379, pass ~2,337, 0 fail, ~42 skips = 7 live-stack + named guards (goals-verifier 4, audio 3, kws 3, roster 2, dsh 1, excluded 1, supervisor 1, dossier 24), every skip printing its reason.
+**Files:** product repo 8f19dc1 pushed; notes repo this commit.
+**Next:** CI run report to nomad + DeepSeek (run ID, counts, every skip reason, dossier confirmation, 54->0 walk) + the pushback paragraph; then Directive 002.
+---
