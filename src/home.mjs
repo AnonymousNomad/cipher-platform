@@ -9,6 +9,7 @@ export const HOME_DIRS = [
   'memory/archive',
   'journal',
   'scratchpad',
+  'captures',
   'inbox',
   'outbox',
   'documents',

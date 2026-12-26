@@ -1,9 +1,10 @@
 // SETTINGS - the secondary surface: models (store + installed), Advisor, cloud endpoints.
 // Every panel reads a route the daemon serves; a refusal is shown as a refusal.
 import { createHfPanel } from './hf-panel.js';
+import { installedTiers } from './settings-helpers.js';
 
 const $ = (id) => document.getElementById(id);
-const state = { csrf: null };
+const state = { csrf: null, advisor: null };
 
 function put(el, value) { if (el) el.textContent = value; }
 
@@ -60,12 +61,17 @@ async function loadInstalled() {
   const r = await readJson('/api/models');
   if (!r.ok || !r.body) { put(note, 'the model list could not be read: HTTP ' + r.status); return; }
   const m = r.body;
-  const list = Array.isArray(m.tiers) ? m.tiers : [];
+  tiers.textContent = '';
+  ondisk.textContent = '';
+  // INSTALLED IS WHAT IS ON DISK: a roster record whose artifact was deleted
+  // (present: false) stays in the roster but is hidden from this list, and the
+  // note keeps its count so the omission is never silent.
+  const { list, absent } = installedTiers(m.tiers);
   for (const t of list) {
     const status = t.active ? 'ACTIVE' : (t.ready ? 'READY' : 'NOT READY');
     item(tiers, (t.label || t.id) + ' · ' + (t.arch || 'arch not read') + ' · ' + status + ' · battery ' + (t.battery || 'NOT MEASURED'));
   }
-  if (!list.length) item(tiers, 'no tiers read', true);
+  if (!list.length) item(tiers, 'no installed tier read', true);
   // ONLY WHAT IS ACTUALLY ON DISK. A registry entry whose file was deleted is
   // not an installed model, and this list must never imply that it is.
   const cons = (Array.isArray(m.considered) ? m.considered : []).filter((c) => c && c.present === true);
@@ -74,7 +80,7 @@ async function loadInstalled() {
     item(ondisk, (c.label || c.id) + ' · ' + (c.arch || 'arch not read') + ' · ' + why);
   }
   if (!cons.length) item(ondisk, 'nothing else on disk', true);
-  put(note, 'active ' + (m.active_tier || '—') + ' · live ' + (m.live_model || 'not read'));
+  put(note, 'active ' + (m.active_tier || '—') + ' · live ' + (m.live_model || 'not read') + (absent ? ' · ' + absent + ' roster record(s) not on disk hidden' : ''));
 }
 
 async function loadAdvisor() {
@@ -82,8 +88,18 @@ async function loadAdvisor() {
   const note = $('set-adv-note');
   if (!r.ok || !r.body) { put(note, 'the advisor settings could not be read: HTTP ' + r.status); return; }
   const d = r.body;
-  put($('set-adv-on'), d.enabled ? 'ON' : 'OFF');
-  put($('set-adv-mode'), d.review_mode || 'NOT READ');
+  state.advisor = d;
+  const advSwitch = $('set-adv-switch');
+  if (advSwitch) {
+    const on = d.enabled === true;
+    advSwitch.classList.toggle('on', on);
+    advSwitch.setAttribute('aria-checked', String(on));
+    advSwitch.title = on ? 'Advisor is on - click to turn it off' : 'Advisor is off - click to turn it on';
+  }
+  const reviewSel = $('set-adv-review');
+  if (reviewSel) reviewSel.value = d.review_mode === 'when_asked' ? 'when_asked' : 'regular';
+  const timeoutInput = $('set-adv-timeout-input');
+  if (timeoutInput && d.timeout_ms) timeoutInput.value = String(Math.round(d.timeout_ms / 1000));
   put($('set-adv-timeout'), d.timeout_ms ? Math.round(d.timeout_ms / 1000) + ' s' : 'NOT READ');
   put($('set-adv-model'), (d.default_slot || 'none named') + (d.default_model ? ' · ' + d.default_model : ''));
   put($('set-adv-effort'), d.effort || 'NOT_SET');
@@ -109,6 +125,7 @@ async function loadCloud() {
   list.textContent = '';
   item(list, 'reading the projection...', true);
   const r = await readJson('/api/cloud/state');
+  list.textContent = '';
   if (!r.ok || !r.body) { item(list, 'the cloud projection could not be read: HTTP ' + r.status, true); return; }
   const slots = Array.isArray(r.body.slots) ? r.body.slots : (Array.isArray(r.body.providers) ? r.body.providers : []);
   for (const s of slots) {
@@ -116,7 +133,24 @@ async function loadCloud() {
     const present = s.credential && typeof s.credential.present === 'boolean'
       ? (s.credential.present ? 'key present' : 'key absent')
       : 'key state not read';
-    item(list, (s.display_name || s.id || 'slot') + ' · ' + (s.enabled ? 'ENABLED' : 'off') + ' · ' + key + ' (' + present + ')');
+    const li = document.createElement('li');
+    li.className = 'slot-row' + (s.enabled ? ' on' : '');
+    const main = document.createElement('div');
+    main.className = 'slot-main';
+    const name = document.createElement('b');
+    name.textContent = s.display_name || s.id || 'slot';
+    const chip = document.createElement('span');
+    chip.className = 'tag' + (s.enabled ? ' tag-on' : '');
+    chip.textContent = s.enabled ? 'ENABLED' : 'OFF';
+    const env = document.createElement('code');
+    env.className = 'slot-env';
+    env.textContent = key;
+    const keyState = document.createElement('span');
+    keyState.className = 'tag' + (present === 'key present' ? ' tag-on' : present === 'key absent' ? ' tag-warn' : '');
+    keyState.textContent = present;
+    main.append(name, chip, env, keyState);
+    li.appendChild(main);
+    list.appendChild(li);
   }
   if (!slots.length) item(list, 'no slots read', true);
 }
@@ -129,10 +163,18 @@ async function loadSubagents() {
   if (!r.ok || !r.body) { put(note, 'the subagent settings could not be read: HTTP ' + r.status); return null; }
   const s = r.body;
   state.subagents = s;
-  put($('set-sub-on'), s.enabled ? 'ON' : 'OFF');
+  const subSwitch = $('set-sub-switch');
+  if (subSwitch) {
+    const on = s.enabled === true;
+    subSwitch.classList.toggle('on', on);
+    subSwitch.setAttribute('aria-checked', String(on));
+    subSwitch.title = on ? 'Subagents are on - click to turn them off' : 'Subagents are off - click to turn them on';
+  }
   put($('set-sub-conc'), Number.isFinite(Number(s.concurrency)) ? String(s.concurrency) + ' at once' : 'NOT READ');
   put($('set-sub-allowed'), Array.isArray(s.allowed_roles) && s.allowed_roles.length ? s.allowed_roles.join(', ') : 'none - nothing may be spawned');
   put($('set-sub-runtime'), Number(s.max_runtime_ms) > 0 ? Math.round(Number(s.max_runtime_ms) / 60000) + ' min' : 'no limit');
+  const rtSel = $('set-sub-runtime-select');
+  if (rtSel) rtSel.value = String(Number(s.max_runtime_ms) > 0 ? Number(s.max_runtime_ms) : 0);
   put($('set-sub-source'), s.source || 'NOT READ');
   const list = $('set-sub-roles');
   if (list) {
@@ -180,6 +222,20 @@ async function bumpConcurrency(delta) {
 
 // MCP SERVERS - the operator's own servers, their tools and their state. A
 // refusal is shown as a refusal; nothing is added without the operator.
+// True when two sentences are the same message in slightly different words:
+// at least 60% of the shorter one's words appear in the other.
+function sameWords(a, b) {
+  const words = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+  const A = new Set(words(a));
+  const B = words(b);
+  const short = A.size <= B.length ? [...A] : B;
+  const long = A.size <= B.length ? new Set(B) : A;
+  if (!short.length) return false;
+  let hit = 0;
+  for (const w of short) if (long.has(w)) hit++;
+  return hit / short.length >= 0.6;
+}
+
 function mcpRow(list, text, name, empty) {
   const li = document.createElement('li');
   if (empty) li.className = 'empty';
@@ -188,10 +244,64 @@ function mcpRow(list, text, name, empty) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn';
-    btn.textContent = 'REMOVE';
+    btn.textContent = 'Remove';
     btn.addEventListener('click', () => mcpAction('/api/mcp/remove', { name }, 'Remove ' + name));
     li.appendChild(btn);
   }
+  list.appendChild(li);
+}
+
+function mcpServerRow(list, s, tools) {
+  const li = document.createElement('li');
+  li.className = 'srv-row';
+  const main = document.createElement('div');
+  main.className = 'srv-main';
+  const head = document.createElement('div');
+  head.className = 'srv-head';
+  const name = document.createElement('b');
+  name.textContent = s.name;
+  const type = document.createElement('span');
+  type.className = 'srv-type';
+  type.textContent = s.type || '';
+  const chip = document.createElement('span');
+  chip.className = 'tag' + (s.state === 'available' ? ' tag-on' : ' tag-warn');
+  chip.textContent = String(s.state || 'unknown').toUpperCase();
+  const count = document.createElement('span');
+  count.className = 'srv-count';
+  count.textContent = tools.length + ' tool' + (tools.length === 1 ? '' : 's');
+  head.append(name, type, chip, count);
+  main.appendChild(head);
+  if (s.error) {
+    const err = document.createElement('p');
+    err.className = 'srv-error';
+    err.textContent = String(s.error);
+    main.appendChild(err);
+  }
+  if (tools.length) {
+    const ul = document.createElement('ul');
+    ul.className = 'srv-tools';
+    for (const t of tools) {
+      const tli = document.createElement('li');
+      const tn = document.createElement('b');
+      tn.textContent = t.name || t.capability;
+      tn.title = t.capability + ' ' + (t.signature || '');
+      const td = document.createElement('span');
+      td.className = 'srv-desc';
+      td.textContent = t.description || t.signature || '';
+      const tc = document.createElement('span');
+      tc.className = 'tag' + (t.readOnly ? ' tag-on' : '');
+      tc.textContent = 'class ' + (t.readOnly ? '0' : '1');
+      tli.append(tn, td, tc);
+      ul.appendChild(tli);
+    }
+    main.appendChild(ul);
+  }
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn';
+  btn.textContent = 'Remove';
+  btn.addEventListener('click', () => mcpAction('/api/mcp/remove', { name: s.name }, 'Remove ' + s.name));
+  li.append(main, btn);
   list.appendChild(li);
 }
 
@@ -207,11 +317,13 @@ async function loadMcp() {
   const servers = Array.isArray(r.body.servers) ? r.body.servers : [];
   for (const s of servers) {
     const tools = Array.isArray(s.tools) ? s.tools : [];
-    mcpRow(list, s.name + ' · ' + s.type + ' · ' + String(s.state).toUpperCase() + (s.error ? ' · ' + s.error : '') + ' · ' + tools.length + ' tool' + (tools.length === 1 ? '' : 's'), s.name, false);
-    for (const t of tools) mcpRow(list, '    ' + t.capability + ' ' + t.signature + ' · class ' + (t.readOnly ? '0' : '1'), null, false);
+    mcpServerRow(list, s, tools);
   }
   if (!servers.length) mcpRow(list, 'no server configured - add one below', null, true);
-  put(note, String(r.body.note || ''));
+  // The route's note restates the page lede in almost the same words; show it only when it adds something.
+  const lede = document.querySelector('#hub-mcp .set-lede');
+  const noteText = String(r.body.note || '');
+  put(note, lede && sameWords(noteText, lede.textContent) ? '' : noteText);
 }
 
 async function mcpAction(path, body, label) {
@@ -295,20 +407,33 @@ function bind() {
   $('set-src-hf')?.addEventListener('click', () => showSource('hf'));
   $('set-tab-store')?.addEventListener('click', () => showTab('store'));
   $('set-tab-installed')?.addEventListener('click', () => showTab('installed'));
-  $('set-adv-enable')?.addEventListener('click', () => setAdvisor({ enabled: true }, 'Advisor on'));
-  $('set-adv-disable')?.addEventListener('click', () => setAdvisor({ enabled: false }, 'Advisor off'));
-  $('set-adv-regular')?.addEventListener('click', () => setAdvisor({ review_mode: 'regular' }, 'Regular reviews'));
-  $('set-adv-asked')?.addEventListener('click', () => setAdvisor({ review_mode: 'when_asked' }, 'When the main model asks'));
-  $('set-sub-enable')?.addEventListener('click', () => setSubagents({ enabled: true }, 'Subagents on'));
-  $('set-sub-disable')?.addEventListener('click', () => setSubagents({ enabled: false }, 'Subagents off'));
+  $('set-adv-switch')?.addEventListener('click', () => {
+    const on = state.advisor && state.advisor.enabled === true;
+    setAdvisor({ enabled: !on }, on ? 'Advisor off' : 'Advisor on');
+  });
+  $('set-adv-review')?.addEventListener('change', () => {
+    const v = $('set-adv-review').value === 'when_asked' ? 'when_asked' : 'regular';
+    setAdvisor({ review_mode: v }, v === 'when_asked' ? 'When asked' : 'Regular reviews');
+  });
+  $('set-adv-timeout-input')?.addEventListener('change', () => {
+    const secs = Number($('set-adv-timeout-input').value);
+    if (!Number.isFinite(secs) || secs < 1 || secs > 3600) { put($('set-adv-note'), 'Timeout must be 1 to 3600 seconds.'); return; }
+    setAdvisor({ timeout_ms: Math.round(secs * 1000) }, 'Timeout ' + Math.round(secs) + ' s');
+  });
+  $('set-sub-switch')?.addEventListener('click', () => {
+    const on = state.subagents && state.subagents.enabled === true;
+    setSubagents({ enabled: !on }, on ? 'Subagents off' : 'Subagents on');
+  });
   $('set-sub-conc-up')?.addEventListener('click', () => bumpConcurrency(1));
   $('set-sub-conc-down')?.addEventListener('click', () => bumpConcurrency(-1));
   for (const role of ['explore', 'worker', 'verifier']) {
     $('set-sub-allow-' + role)?.addEventListener('click', () => toggleAllowedRole(role));
   }
-  for (const [id, ms, label] of [['set-sub-rt-15', 900000, '15 minute limit'], ['set-sub-rt-30', 1800000, '30 minute limit'], ['set-sub-rt-60', 3600000, '1 hour limit'], ['set-sub-rt-0', 0, 'No runtime limit']]) {
-    $(id)?.addEventListener('click', () => setSubagents({ max_runtime_ms: ms }, label));
-  }
+  $('set-sub-runtime-select')?.addEventListener('change', () => {
+    const ms = Number($('set-sub-runtime-select').value) || 0;
+    const label = ms === 0 ? 'No runtime limit' : (ms === 3600000 ? '1 hour limit' : Math.round(ms / 60000) + ' minute limit');
+    setSubagents({ max_runtime_ms: ms }, label);
+  });
   bindMcp();
 }
 

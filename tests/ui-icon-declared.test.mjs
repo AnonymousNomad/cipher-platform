@@ -26,9 +26,11 @@ test('every shipped UI page declares an icon that exists on disk', () => {
   const files = htmlFiles(UI_ROOT);
   // RETARGETED 2026-12-24 (operator: ModelScope moved out of the main face into Settings):
   // the approved face ships EXACTLY three pages (01 LOCAL index.html / 02 CLOUD cloud.html /
-  // SETTINGS settings.html). The icon law is unchanged and now applies to every shipped
-  // page; the count is locked in both directions.
-  assert.equal(files.length, 3, 'the approved face ships exactly three pages (01 LOCAL / 02 CLOUD / SETTINGS), found ' + files.length);
+  // SETTINGS settings.html). 2026-12-26 (H5 SCHEDULED slot): the slots page slots.html
+  // joins as a fourth page, reached from the left-rail SLOTS card, never a top nav tab.
+  // The icon law is unchanged and applies to every shipped page; the count is locked in
+  // both directions.
+  assert.equal(files.length, 4, 'the approved face ships exactly four pages (01 LOCAL / 02 CLOUD / SETTINGS / SLOTS), found ' + files.length);
   const offenders = [];
   for (const file of files) {
     const source = fs.readFileSync(file, 'utf8');

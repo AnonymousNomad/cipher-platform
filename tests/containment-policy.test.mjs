@@ -37,6 +37,7 @@ const PROJECT = path.join(ROOT, 'registered-project');
 const OUTSIDE = path.join(ROOT, 'outside');
 const DOCS = path.join(HOME, 'documents');
 const SCRATCH = path.join(HOME, 'scratchpad');
+const CAPTURES = path.join(HOME, 'captures');
 const EXCLUDED = 'C:\\Users\\Grey_\\OneDrive\\Documents\\MiniMax\\Cipher program weights';
 
 process.env.CIPHER_HOME = HOME;
@@ -218,10 +219,10 @@ test('adb refuses a local path outside the authorised roots', async () => {
   assert.throws(() => adb.resolveLocalPath(path.join(OUTSIDE, 'x.png')), codeIs('PATH_ESCAPE'));
 });
 
-test('the default adb screenshot target is inside Cipher own scratchpad', async () => {
+test('the default adb screenshot target is inside Cipher own captures folder', async () => {
   const adb = await load('src/capabilities/adb.mjs');
   const target = adb.resolveLocalPath(null);
-  assert.equal(path.dirname(target), SCRATCH, 'the default must live in the scratchpad, not the system temp directory');
+  assert.equal(path.dirname(target), CAPTURES, 'the default must live in the captures folder, not the scratchpad or the system temp directory');
 });
 
 test('adb screenshot refuses an outside local path without writing anything', async () => {

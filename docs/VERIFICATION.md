@@ -7,14 +7,14 @@ specific runs, not a claim that every build is identical.
 
 | Field | Value |
 |---|---|
-| Date | 2026-12-24 |
+| Date | 2026-12-26 |
 | Platform | Windows |
 | Node.js | 26 |
-| How it ran | Through the pre-push gate (full suite) |
-| Result | **2,094 tests, 2,094 pass, 0 fail, 0 skipped** |
+| How it ran | Locally, `npm test` (full suite with the daemon READY) |
+| Result | **2,376 tests, 2,376 pass, 0 fail, 0 skipped** |
 
-The run's gate log is `evidence/push-gate-20261224e.log` in the maintainers' private planning
-workspace; it is not part of this repository and is not linked here.
+The run's gate log is `E:/cipher-platform/scratch/gate-last.txt` in the maintainers' private
+planning workspace; it is not part of this repository and is not linked here.
 
 ## What CI covers
 
@@ -25,6 +25,15 @@ every push and pull request. That runs the suite without a live daemon.
 the engine READY, so `npm run test:offline` marks them **skipped** and prints the skipped
 count. A skipped test is never counted as passed. The full-suite figure above (0 skipped)
 comes from a machine with the live stack running, not from CI.
+
+**CI status (2026-12-26): RED.** The last offline run on `windows-latest` (run 51853032538,
+2026-12-25) reported 2,146 pass, 54 fail, 7 skipped. The failures are runner-environment
+assumptions in the tests, not reproduced on this machine (where the full suite is green):
+tests import the product through hard-coded `E:/pc-manager/...` paths, the Rust
+`covert-dossier` binary and the sherpa-onnx runtime are absent on the runner, tests write
+to `E:\\CipherScratch`, and a fresh runner home hits `globalEvents.filter is not a function`
+in `src/workstation/v0/storage.mjs:100`. Repair is the next lane; see the planning
+workspace's `PARKING_LOT.md`.
 
 ## Portable artifact
 

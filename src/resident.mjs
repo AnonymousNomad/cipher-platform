@@ -27,6 +27,8 @@ import { meshState } from './workstation/v0/mesh.mjs';
 import { registeredProjects, cachedProjectMetadata } from './workstation/v0/awareness.mjs';
 import { resolveInside } from './workstation/v0/fs.mjs';
 import { CIPHER_HOME, CIPHER_MISSION_ROOT, isLeanProjection } from './config.mjs';
+import { resolveLane, nextTurnContext, recordTurnLesson } from './harness/learning-loop.mjs';
+import { contextMeter } from './harness/context-meter.mjs';
 import { runtimeWriteRoots, runtimeReadRoots, visibleRoots } from './runtime-roots.mjs';
 import { loadRegistry, registrySummary, readJson } from './discovery/registry.mjs';
 import { assessmentStatus, assessmentBriefing } from './assessment/assessment.mjs';
@@ -1650,6 +1652,10 @@ export async function residentTurn(message, opts = {}) {
   // timer, and not left on because an approval was never decided.
   try { endComputerUse(); } catch { /* the indicator is best-effort */ }
   if (out && typeof out === 'object') out.identity = identity;
+  // H1 WRITE-BACK: a failed turn leaves one cited lesson in the lane ledger.
+  try {
+    if (out && typeof out === 'object') recordTurnLesson({ home: CIPHER_HOME, lane: resolveLane({ projectRoot: opts.projectRoot || null }), out });
+  } catch { /* the lesson ledger never breaks a finished turn */ }
   // LIFECYCLE HOOKS - Stop. Awaited inside the event budget, and it never
   // changes the finished turn.
   try {
@@ -1820,9 +1826,38 @@ async function residentTurnInner(message, opts = {}) {
   systemParts.push(escalationInstruction());
   if (missionMode) systemParts.push(missionProtocol(missionWorkspace));
   if (missionMode && missionWorkspace) systemParts.push('### MISSION WORKSPACE (authoritative)' + String.fromCharCode(10) + 'Workspace: ' + missionWorkspace + String.fromCharCode(10) + 'All child artifacts are written directly in this directory. Use this path for every read and test; do not use project-registry paths from the projection.');
+  // H1 — THE LEARNING LOOP WIRED on the DSH channel seam: the system prefix
+  // above stays first and stable; the per-turn context (time reading, cited
+  // lessons, memory digest) is its own labelled user-role reminder message
+  // placed immediately BEFORE the operator's prompt, so (a) the operator's
+  // request stays the last thing the model reads, and (b) the fit loop treats
+  // the reminder as droppable injected context, never the operator question.
+  // H1 receipt: what the harness injected into this turn's prompt (ids in reminder order).
+  // Declared BEFORE the reminder block: a later let would sit in the temporal dead zone
+  // here and the try/catch would silently swallow the assignment (measured 2026-12-25).
+  let reminderInjections = [];
+  // H3 context meter: set when the turn's window receipt is computed (read by finish()).
+  let contextMeterReceipt = null;
+  let turnReminder = '';
+  try {
+    const lane = resolveLane({ projectRoot: opts.projectRoot || null });
+    const turnContext = nextTurnContext({ home: CIPHER_HOME, lane });
+    if (turnContext.text) {
+      turnReminder = turnContext.text;
+      // H1 receipt: WHAT the harness injected this turn, in reminder order. The
+      // face prints one blue Context-injection row per item; history rows read
+      // the same list from this trace event.
+      const injected = ['time-context'];
+      if (turnContext.lessons > 0) injected.push('lessons');
+      if (turnContext.digest > 0) injected.push('recalled-notes');
+      reminderInjections = injected;
+      trace('context.injection', { items: injected });
+    }
+  } catch { /* the reminder is best-effort; the turn still runs */ }
   const messages = [
     { role: 'system', content: systemParts.join(String.fromCharCode(10, 10)) },
     ...history,
+    ...(turnReminder ? [{ role: 'user', content: turnReminder }] : []),
     { role: 'user', content: raw },
   ];
   // RANKED CHANGE #6: AN ADVISOR VERDICT IS FED BACK INTO THE MAIN MODEL
@@ -2004,6 +2039,8 @@ async function residentTurnInner(message, opts = {}) {
       tool_calls: toolCalls,
       guard_refusals: guardRefusals,
       failure: out.failure ?? null,
+      context_injections: reminderInjections,
+      context_meter: contextMeterReceipt,
       claim_rejection: claimRejection,
       discarded_reply: discardedReply,
       timings,
@@ -2617,6 +2654,16 @@ async function residentTurnInner(message, opts = {}) {
       // five tool rounds, control states and the prefix are never trimmed or
       // dropped by the fit loop; only unprotected outputs are.
       const protectedIndexes = protectedMessageIndexes(messages);
+      // THE OPERATOR'S OWN MESSAGE IS NEVER DROPPED, whatever words its
+      // trailing reminder carries: the injected-block heuristic below matched
+      // MEMORY DIGEST inside it and dropped the operator question with it
+      // (measured 2026-12-25, orchestration-recovery R3i/R3k).
+      // Search from the END: a repeated prompt in history (the operator says the
+      // same words twice) must not shadow the live operator message.
+      let operatorAt = -1;
+      for (let oi = messages.length - 1; oi >= 1; oi--) {
+        if (messages[oi].role === 'user' && String(messages[oi].content) === raw) { operatorAt = oi; break; }
+      }
       const idx = toolIndexes().filter((index) => !protectedIndexes.has(index));
       if (idx.length) {
         // shorten the LARGEST UNPROTECTED tool result first: it carries the
@@ -2671,6 +2718,7 @@ async function residentTurnInner(message, opts = {}) {
         const safeToRemove = new Set();
         for (let i = 1; i < messages.length - 1; i++) {
           if (protectedIndexes.has(i)) continue;
+          if (i === operatorAt) continue;
           try {
             validateMessagePairingChange(messages, messages.filter((_, index) => index !== i));
             safeToRemove.add(i);
@@ -2682,7 +2730,8 @@ async function residentTurnInner(message, opts = {}) {
           .map((m, i) => (i > 0 && i < messages.length - 1
             && safeToRemove.has(i)
             && !protectedIndexes.has(i)
-            && /PROJECT STATE|MEMORY|CAPABILITIES|LIVE STATE|WORKSPACE|MACHINE/.test(String(m.content))
+            && i !== operatorAt
+            && /PROJECT STATE|MEMORY|CAPABILITIES|LIVE STATE|WORKSPACE|MACHINE|CONTEXT RETRIEVED FOR THIS TURN/.test(String(m.content))
             && !/CAPABILITIES/.test(String(m.content))
             && !isArchiveControlMessage(m) ? i : -1))
           .filter((i) => i >= 0);
@@ -2697,6 +2746,7 @@ async function residentTurnInner(message, opts = {}) {
           for (let i = 1; i < messages.length - 1; i++) {
             // COMPACTION'S PROTECTION PREDICATE: never drop a protected item.
             if (protectedIndexes.has(i)) continue;
+            if (i === operatorAt) continue;
             if (!safeToRemove.has(i)) continue;
             if (/CAPABILITIES/.test(String(messages[i].content))) continue;
             // A manual-Compact receipt is CONTROL STATE. Dropping it leaves
@@ -2894,7 +2944,25 @@ async function residentTurnInner(message, opts = {}) {
         // turn kept its tool surface.
         trimmed_kinds: trimmed.map((t) => t.kind),
       };
+      // H3 — THE CONTEXT METER: where this turn's prompt sits against the window
+      // the platform actually runs at (used, usable, remaining, fit verdict).
+      receipt.context_meter = contextMeter({
+        window: windowPolicy,
+        usedTokens: estimatedPrompt,
+        compacted: Boolean(compaction && compaction.changed),
+        trimmedItems: trimmed.length,
+      });
+      contextMeterReceipt = receipt.context_meter;
       turnState.setCeiling(turnId, receipt);
+    } else {
+      // The meter does not depend on the turn registry: computed for any turn so
+      // data.context_meter is present even without a turnId.
+      contextMeterReceipt = contextMeter({
+        window: windowPolicy,
+        usedTokens: estimatedPrompt,
+        compacted: Boolean(compaction && compaction.changed),
+        trimmedItems: trimmed.length,
+      });
     }
     if (rThinking) privateReasoningObserved = true;
     const reasoningSummary = typeof r?.reasoning_summary === 'string' ? r.reasoning_summary : null;

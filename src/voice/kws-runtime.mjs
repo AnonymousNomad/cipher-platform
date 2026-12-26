@@ -126,7 +126,7 @@ function silentWav(file) {
 }
 
 function scratchFile(ext) {
-  const dir = homePath('scratchpad');
+  const dir = homePath('captures');
   fs.mkdirSync(dir, { recursive: true });
   return path.join(dir, 'kws-probe-' + Date.now() + '.' + ext);
 }

@@ -71,7 +71,10 @@ async function captureResident(raw, window = '6144') {
     });
     assert.ok(captured, 'the real resident must construct a model request');
     assert.equal(out.state, 'observant');
-    return captured.messages.slice(1, -1);
+    // The H1 per-turn reminder is a separate injected user-role message, not
+    // history: the history view excludes it so these tests keep measuring the
+    // receipt and the recent rounds exactly.
+    return captured.messages.slice(1, -1).filter((m) => !String(m.content || '').startsWith('<system-reminder>'));
   } finally {
     process.env.CIPHER_CONTEXT_WINDOW = previousWindow || '6144';
   }

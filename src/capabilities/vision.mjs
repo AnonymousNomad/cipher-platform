@@ -65,13 +65,13 @@ export function setMode(next) {
 }
 
 function scratchPath(prefix) {
-  const dir = homePath('scratchpad');
+  const dir = homePath('captures');
   fs.mkdirSync(dir, { recursive: true });
   return path.join(dir, `${prefix}-${Date.now()}.png`);
 }
 
 // Capture the current screen to a transient PNG. Not retained by default:
-// captures live in scratchpad and are meant to be inspected then discarded.
+// captures live in the captures folder and are meant to be inspected then discarded.
 export async function capture_screen({ attempts = 2 } = {}) {
   if (mode() === 'OFF') return { ok: false, error: 'VISION_OFF' };
   const out = scratchPath('screen');

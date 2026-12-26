@@ -1,12 +1,13 @@
 // 01 LOCAL - the instrument panels. Every panel is bound to a reading; a route
 // that could not be read is NAMED, never shown as empty and never as a zero.
 
-import { createPulse, flatPoints, staticBeatPoints, PULSE } from './pulse.js';
+import { createPulse, flatPoints, staticBeatPoints, orbSpinMs, PULSE } from './pulse.js';
 import { lineupModel } from './lineup.js';
+import { contextMeterLine } from './reasoning.js';
 
 const $ = (id) => document.getElementById(id);
 const seam = (globalThis.window.__cipherFace = globalThis.window.__cipherFace || {});
-const state = { engine: null, turn: null, pending: null, csrf: null, outcome: null, cloudPick: null, cloudAnswer: null, localAnswer: null, swap: null };
+const state = { engine: null, turn: null, pending: null, pendingList: [], csrf: null, outcome: null, cloudPick: null, cloudAnswer: null, localAnswer: null, swap: null };
 // THE PULSE IS THE OUTPUT. The heartbeat is driven by the truth layer: flat at
 // idle, beating only while output chunks are arriving, paced by their measured
 // rate, coloured by what the model is doing. See pulse.js for the contract.
@@ -49,12 +50,79 @@ function paintPulse() {
   } else {
     view = pulse.step();
   }
+  // THE BUILD ORB's shell: the chip carries mode-build so the orb (not the EKG
+  // strip) is shown; toggled every tick so a mode switch shows at once.
+  const hbChip = $('cc-hb-chip');
+  if (hbChip && hbChip.classList && typeof hbChip.classList.toggle === 'function') hbChip.classList.toggle('mode-build', seam.mode === 'build');
   const sig = view.activity + '|' + view.points;
   if (sig === lastPulsePaint) return;
   lastPulsePaint = sig;
   const svg = $('cc-ecg-svg');
   if (svg && typeof svg.setAttribute === 'function') svg.setAttribute('data-activity', view.activity);
   line.setAttribute('points', view.points);
+  // THE HEADER HEARTBEAT: the same truth-layer strip, always in view top-right.
+  const svgTop = $('cc-hb-svg');
+  if (svgTop && typeof svgTop.setAttribute === 'function') svgTop.setAttribute('data-activity', view.activity);
+  const lineTop = $('cc-hb');
+  if (lineTop && typeof lineTop.setAttribute === 'function') lineTop.setAttribute('points', view.points);
+  text('cc-hb-word', String(view.activity || 'idle').toUpperCase());
+  // THE BUILD ORB: translucent glowing sphere in BUILD mode — colour = what the
+  // model is doing (same activity colours), spin = measured output chunk rate
+  // (clamped 500..4000 ms), still at idle; TALK and PLAN keep the EKG strip.
+  const orb = $('cc-orb');
+  if (orb) {
+    orb.setAttribute('data-activity', view.activity);
+    const moving = view.activity !== PULSE.IDLE;
+    const upm = typeof pulse.rate === 'function' ? orbSpinMs(pulse.rate()) : null;
+    const spin = moving ? (upm || 3400) : null;
+    if (spin !== null) {
+      orb.setAttribute('data-spin', 'on');
+      if (orb.style && typeof orb.style.setProperty === 'function') orb.style.setProperty('--spin', spin + 'ms');
+    } else {
+      orb.setAttribute('data-spin', 'off');
+      if (orb.style && typeof orb.style.removeProperty === 'function') orb.style.removeProperty('--spin');
+    }
+  }
+}
+
+// THE TURN STRIP (composer footer): what the live or last turn measured - the
+// engine's own TTFT and tok/s (with its source), tokens and state. Nothing
+// unmeasured is shown as a zero.
+function paintTurnStrip(turn) {
+  const strip = $('cc-turn-strip');
+  if (!strip) return;
+  const t = turn || {};
+  const live = t.live === true;
+  const parts = [];
+  if (live) {
+    parts.push('LIVE');
+    if (t.phase) parts.push(String(t.phase));
+    parts.push(typeof t.tokens === 'number' && Number.isFinite(t.tokens) ? t.tokens + ' tokens' : 'TOKENS NOT MEASURED');
+  } else {
+    const ttft = typeof t.ttft_ms === 'number' && Number.isFinite(t.ttft_ms) ? Math.round(t.ttft_ms) + ' ms' : null;
+    const tps = typeof t.tps === 'number' && Number.isFinite(t.tps) ? t.tps.toFixed(1) + ' tok/s' + (t.tps_source ? ' (' + t.tps_source + ')' : '') : null;
+    const tokens = typeof t.tokens === 'number' && Number.isFinite(t.tokens) ? t.tokens + ' tokens' : null;
+    parts.push('TTFT ' + (ttft || 'NOT MEASURED'));
+    parts.push(tps || 'TOK/S NOT MEASURED');
+    parts.push(tokens || 'TOKENS NOT MEASURED');
+    // H3 CONTEXT METER: where the prompt sat against the usable window (only
+    // when a receipt carried one; a live or unmeasured turn shows no meter).
+    const meter = t.ceiling && t.ceiling.context_meter ? t.ceiling.context_meter : null;
+    if (meter && meter.available === true) parts.push(contextMeterLine(meter));
+  }
+  strip.textContent = parts.join('  \u00B7  ');
+  if (strip.classList && typeof strip.classList.toggle === 'function') strip.classList.toggle('live', live);
+  // THE INLINE COMPOSER CTX READOUT (research: ZCode ChatContextUsage / MiniMax
+  // composer token count): the context part sits in the composer toolbar; the
+  // strip keeps the full receipt line.
+  const inline = $('cc-ctx-inline');
+  if (inline) {
+    if (live) inline.textContent = 'CTX LIVE';
+    else {
+      const meter = t.ceiling && t.ceiling.context_meter ? t.ceiling.context_meter : null;
+      inline.textContent = meter && meter.available === true ? contextMeterLine(meter) : 'CTX NOT MEASURED';
+    }
+  }
 }
 
 async function readJson(path) {
@@ -120,6 +188,7 @@ function paintEngine() {
   const ttft = typeof turn.ttft_ms === 'number' && Number.isFinite(turn.ttft_ms) ? Math.round(turn.ttft_ms) + ' ms' : null;
   text('cc-tps', tps === null ? 'NOT MEASURED' : tps);
   text('cc-ttft', ttft === null ? 'NOT MEASURED' : ttft);
+  paintTurnStrip(turn);
   pulse.syncTurn(state.turn);
   paintPulse();
   text('cc-foot-engine', 'ENGINE ' + v.chip);
@@ -146,14 +215,58 @@ function paintGoals(answer) {
     paintGoalControls(null);
     return;
   }
-  for (const goal of goals.slice(0, 4)) {
+  // ACTIVE GOALS ONLY IN THE MISSION LIST. The ledger accumulates finished and
+  // stale fixture goals; they used to crowd out the live work. A goal is active
+  // when it is running, paused or open; finished/stopped goals stay hidden (the
+  // note keeps their count) unless nothing is active.
+  // A GOAL NOT UPDATED IN 24 HOURS IS OLD, NOT CURRENT. Fixtures stuck in
+  // running/open since a month ago are not the operator's live work, so they
+  // are hidden with the finished ones; the note keeps every count.
+  const ACTIVE = new Set(['running', 'paused', 'open']);
+  const FRESH_MS = 24 * 60 * 60 * 1000;
+  const statusOf = (goal) => String((goal && (goal.status || goal.state)) || '').toLowerCase();
+  const stampOf = (goal) => { const t = Date.parse(String((goal && (goal.updated_at || goal.created_at)) || '')); return Number.isFinite(t) ? t : null; };
+  const nowMs = Date.now();
+  const fresh = [];
+  const old = [];
+  for (const g of goals) { const t = stampOf(g); if (t === null || nowMs - t <= FRESH_MS) fresh.push(g); else old.push(g); }
+  const active = fresh.filter((g) => ACTIVE.has(statusOf(g)));
+  const finished = fresh.filter((g) => !ACTIVE.has(statusOf(g)));
+  const shown = active.length ? active.slice(0, 4) : finished.slice(0, 2);
+  if (!shown.length) {
+    const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'NO ACTIVE GOAL'; list.appendChild(li);
+    text('cc-goals-note', goals.length + ' goal(s) on record - no active goal; ' + old.length + ' old record(s) hidden (not updated in 24h).');
+    text('cc-objective-kicker', 'OBJECTIVE - NO ACTIVE GOAL');
+    text('cc-objective-title', 'No active goal on record. ' + old.length + ' old goal record(s) are hidden (not updated in 24h).');
+    text('cc-objective-meta', 'PROJECT not reported - EGRESS NOT MEASURED');
+    text('cc-foot-goal', 'GOAL NOT ACTIVE');
+    state.goal = null;
+    paintGoalControls(null);
+    text('cc-objective-note', 'No active goal is on record, so PAUSE and STOP have nothing to act on.');
+    return;
+  }
+  for (const goal of shown) {
     const li = document.createElement('li');
     const b = document.createElement('b'); b.textContent = String(goal.objective || goal.title || goal.id || 'goal'); li.appendChild(b);
-    const s = document.createElement('span'); s.textContent = [goal.id, goal.status || goal.state || 'state not reported'].filter(Boolean).join(' - '); li.appendChild(s);
+    const s = document.createElement('span');
+    // A stopped goal says WHY it stopped: the goal record's own stopped_reason
+    // (stopped by operator, step budget reached, ...) is shown, never hidden.
+    const statusText = String(goal.status || goal.state || 'state not reported');
+    const why = goal.stopped_reason ? String(goal.stopped_reason) : '';
+    s.textContent = [goal.id, statusText + (why ? ' (' + why + ')' : '')].filter(Boolean).join(' - '); li.appendChild(s);
     list.appendChild(li);
   }
-  text('cc-goals-note', goals.length + ' goal(s) on record.');
-  const first = goals[0];
+  let first = null;
+  for (const want of ['running', 'paused', 'open']) {
+    const match = active.find((g) => statusOf(g) === want);
+    if (match) { first = match; break; }
+  }
+  if (!first) first = shown[0];
+  if (active.length) {
+    text('cc-goals-note', goals.length + ' goal(s) on record - ' + active.length + ' active' + (active.length > shown.length ? ' (showing ' + shown.length + ')' : '') + ', ' + finished.length + ' finished hidden' + (old.length ? ', ' + old.length + ' old hidden' : '') + '.');
+  } else {
+    text('cc-goals-note', goals.length + ' goal(s) on record - no active goal; showing ' + shown.length + ' newest, ' + (finished.length - shown.length) + ' finished hidden' + (old.length ? ', ' + old.length + ' old hidden' : '') + '.');
+  }
   text('cc-objective-kicker', 'OBJECTIVE - ' + String(first.id || 'id not reported') + ' - ' + String(first.status || first.state || 'state not reported').toUpperCase());
   text('cc-objective-title', String(first.objective || first.title || 'objective not reported'));
   text('cc-objective-meta', 'PROJECT ' + String(first.workspace || 'not reported') + ' - EGRESS NOT MEASURED');
@@ -183,7 +296,7 @@ function paintGoalControls(goal) {
   if (!goal) note = 'No goal is on record, so PAUSE and STOP have nothing to act on.';
   else if (running) note = 'RUNNING - PAUSE takes effect at the next attempt boundary; a model call already in flight finishes first. STOP stops this goal and it is not resumable as a pause.';
   else if (paused) note = 'PAUSED - the loop ended at an attempt boundary. RESUME continues this goal through the existing run route; a pause never kills a model call mid-flight.';
-  else note = 'Status ' + status.toUpperCase() + ' - PAUSE and STOP are disabled because this goal is not running.';
+  else note = 'Status ' + status.toUpperCase() + (goal.stopped_reason ? ' — ' + String(goal.stopped_reason) : '') + ' - PAUSE and STOP are disabled because this goal is not running.';
   text('cc-objective-note', note);
 }
 
@@ -265,6 +378,9 @@ function paintPending(answer) {
   }
   const pending = Array.isArray(answer.body.pending) ? answer.body.pending : [];
   state.pending = pending[0] || null;
+  state.pendingList = pending;
+  const operatorBtn = $('cc-operator');
+  if (operatorBtn) operatorBtn.textContent = 'OPERATOR';
   paintDelegationPicker(state.pending);
   text('cc-waiting', pending.length + ' decision' + (pending.length === 1 ? '' : 's'));
   text('cc-asked', 'NOT MEASURED');
@@ -696,7 +812,30 @@ async function refreshPanels() {
     : 'BUILD NOT READ');
 }
 
+// THE OPERATOR PILL ANSWERS WHEN CLICKED. With a cloud-delegation question
+// waiting it opens the picker; otherwise it says so where the operator is
+// looking - the pill itself and the APPROVAL note - instead of doing nothing.
+function operatorClick() {
+  const pending = Array.isArray(state.pendingList) ? state.pendingList : [];
+  const rec = pending.find((r) => r && r.kind === 'question' && r.options && r.options.type === 'cloud_model_choice'
+    && Array.isArray(r.options.models) && r.options.models.length);
+  if (rec) {
+    state.delegateShown = null;
+    paintDelegationPicker(rec);
+    return;
+  }
+  const msg = pending.length
+    ? 'A decision is waiting - see the APPROVAL card (' + pending.length + ').'
+    : 'Nothing is waiting for you.';
+  text('cc-approval-note', msg);
+  const btn = $('cc-operator');
+  if (btn) btn.textContent = pending.length ? 'APPROVAL WAITING' : 'NOTHING WAITING';
+  const card = $('cc-approval');
+  if (card && typeof card.scrollIntoView === 'function') card.scrollIntoView({ block: 'nearest' });
+}
+
 function bind() {
+  const operatorBtn = $('cc-operator'); if (operatorBtn) operatorBtn.addEventListener('click', operatorClick);
   const approve = $('cc-approve'); if (approve) approve.addEventListener('click', () => decide('approved'));
   const deny = $('cc-deny'); if (deny) deny.addEventListener('click', () => decide('denied'));
   const delegateAnswer = $('cc-delegate-answer'); if (delegateAnswer) delegateAnswer.addEventListener('click', () => answerDelegation('answered'));

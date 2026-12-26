@@ -365,7 +365,7 @@ function cleanTranscript(raw) {
 }
 
 function scratchFile(ext) {
-  const dir = homePath('scratchpad');
+  const dir = homePath('captures');
   fs.mkdirSync(dir, { recursive: true });
   return path.join(dir, `ears-${Date.now()}.${ext}`);
 }
@@ -457,7 +457,7 @@ async function runStt(wav, b) {
   };
 }
 
-async function captureToWav({ device, duration_s, outFile }) {
+async function captureToWav({ device, duration_s, outFile, keepActive = false }) {
   const started = Date.now();
   let child = null;
   const result = await runChild(ffmpegPath(), [
@@ -473,6 +473,12 @@ async function captureToWav({ device, duration_s, outFile }) {
       active = { child, sttChild: null, cancelled: false, startedAt: started, device, duration_s };
     },
   });
+  // THE CAPTURE IS OVER: the module's recording state must say so. Before this
+  // line a wake window left active set forever, so listeningState() reported
+  // audio_flowing: true long after LIVE was off and the microphone was closed.
+  // keepActive is for listen_once only: it re-uses active through STT so a
+  // cancel can still kill the STT child, and its finally block clears it.
+  if (!keepActive && active && active.child === child) active = null;
   return { ...result, ms: Date.now() - started, child };
 }
 
@@ -674,7 +680,7 @@ export async function listen_once({ duration_s = DEFAULT_RECORDING_S, device } =
 
     wav = scratchFile('wav');
     if (cancelRequested) return cancelled();
-    const captured = await captureToWav({ device: selected, duration_s: seconds, outFile: wav });
+    const captured = await captureToWav({ device: selected, duration_s: seconds, outFile: wav, keepActive: true });
     if (cancelRequested || active?.cancelled) return cancelled();
     if (captured.timedOut) {
       return { ok: false, op: 'listen_once', error: 'CAPTURE_TIMEOUT', detail: 'microphone capture did not stop in time', device: selected, local_only: true };

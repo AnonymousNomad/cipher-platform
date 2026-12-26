@@ -236,14 +236,13 @@ test('a mode chip states what the mode does at the point of use and the next tur
   await import('../src/ui/desktop/app.js?mode');
   const seam = globalThis.window.__cipherFace;
   await new Promise((resolve) => setTimeout(resolve, 50));
-  const hint = document.getElementById('mode-hint');
-  assert.match(hint.textContent, /BUILD/, 'the face opens in BUILD and says what BUILD permits');
-
-  const talk = document.getElementById('mode-talk');
-  assert.ok(talk.listeners.click && talk.listeners.click.length >= 1, 'the TALK chip has no click handler');
-  talk.listeners.click[0]();
-  assert.match(hint.textContent, /TALK/, 'clicking a chip must change what the face says the mode does');
-  assert.match(hint.textContent, /may not use tools/, 'the hint names what the mode forbids');
+  const modeSelect = document.getElementById('chat-mode');
+  assert.equal(modeSelect.value, 'build', 'the face opens in BUILD');
+  assert.ok(modeSelect.listeners.change && modeSelect.listeners.change.length >= 1, 'the MODE select has a change handler');
+  modeSelect.value = 'talk';
+  modeSelect.listeners.change[0]();
+  assert.match(String(modeSelect.title), /TALK/, 'choosing a mode puts what it permits in the select title');
+  assert.match(String(modeSelect.title), /may not use tools/, 'the title names what the mode forbids');
 
   document.getElementById('chat-input').value = 'just talk';
   await seam.send();

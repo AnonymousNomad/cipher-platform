@@ -11,9 +11,9 @@ Cipher is a persistent AI collaborator that lives on your computer. It runs loca
 inference engine, keeps durable memory and a journal, executes real work through an authority ledger,
 and writes down what it did - with receipts - instead of asking you to trust it.
 
-> **Repo status (2026-12-24):** `main` is current with the feature branch, and every push goes through a pre-push gate that runs the whole suite. The full suite is green
-> on the latest run (Node 26, Windows) - the count and the run log are in the planning repository's
-> latest `evidence/full-suite-*.log`. Five roster tiers are certified (4/4); `cipher` and `cipher-omni` were measured before the r8 cutover and their r8 battery has not been re-run; `cipher-omni` is
+> **Repo status (2026-12-26):** `main` and the feature branch carry the same tree, and every push goes through a pre-push gate that runs the whole suite. The full suite is green
+> on the latest run (Node 26, Windows, 2026-12-26: 2,376 tests, 2,376 pass, 0 fail, 0 skipped) - the count and the run log are in the planning repository's
+> `evidence/full-suite-20261226.log`. GitHub Actions CI (`npm run test:offline`) is currently **RED** (last run 2026-12-25: 2,146 pass, 54 fail, 7 skipped) on runner-environment assumptions in the tests; repair is the next lane. Five roster tiers are certified (4/4); `cipher` and `cipher-omni` were measured before the r8 cutover and their r8 battery has not been re-run; `cipher-omni` is
 > text-certified on r7 (CPU); ngl 99 / ctx 8192 unmeasured. A hosted cloud mission runs through the
 > same truth-layer turn as a local reply. A clean install from a tracked-files checkout passes its own
 > gate, and `/health` reports `BUILD.json`.

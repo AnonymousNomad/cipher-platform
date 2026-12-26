@@ -7,10 +7,23 @@
 // MARKDOWN in the transcript: model replies are rendered (headings, lists,
 // code, bold, links) by a DOM-building renderer that never uses innerHTML.
 import { renderMarkdownInto, hasMarkdown } from './markdown.js';
-import { reasoningFromTurn, reasoningFromBody, cloudReasoning, headerInfo, stateText, noSummaryLine, foldOnFinish, logAtEnd, evidenceLine, failureLine, volumeLine, deliveryLines, cloudTurnFromMission, normaliseTurnEvidence, usageLine, delegationLine, guardRefusalsLine } from './reasoning.js';
+import { parseSlash, slashCandidates, SLASH_COMMANDS } from './slash.js';
+import { reasoningFromTurn, reasoningFromBody, cloudReasoning, headerInfo, stateText, noSummaryLine, foldOnFinish, logAtEnd, evidenceLine, failureLine, volumeLine, contextMeterLine, deliveryLines, cloudTurnFromMission, normaliseTurnEvidence, usageLine, delegationLine, guardRefusalsLine } from './reasoning.js';
 
 const $ = (id) => document.getElementById(id);
 const RAIL = { idle: 'st-idle', working: 'st-work', thinking: 'st-think', done: 'st-done', error: 'st-error' };
+// A CANCELLED TURN IS THE OPERATOR'S OWN DECISION, NOT AN ERROR. The close
+// receipt still says failure: CANCELLED; the rail returns to idle.
+function cancelledTurnBody(body) {
+  const f = body && body.failure;
+  if (!f) return false;
+  const kind = typeof f === 'string' ? f : String(f.kind || f.code || '');
+  return kind.trim().toUpperCase() === 'CANCELLED';
+}
+function closedTurnState(body) {
+  if (!body || !body.failure) return 'done';
+  return cancelledTurnBody(body) ? 'idle' : 'error';
+}
 // THE FACE OPENS IN THE MODE THE DAEMON AND THE TERMINAL DEFAULT TO (BUILD) AND
 // REMEMBERS THE OPERATOR'S CHOICE, the way the terminal persists it. D215
 // shipped a TALK default here; the operator's own 2026-12-24 transcript shows
@@ -35,6 +48,7 @@ const seam = (globalThis.window.__cipherFace = globalThis.window.__cipherFace ||
 // completed turn replaces it, so the transcript shows ONE exchange instead of a
 // trail of fragments beside the real answer.
 let liveBlock = null;
+let liveBody = null;
 let liveText = '';
 // The reasoning-volume node of the latest turn's receipt line (/api/turn.ceiling).
 let lastTurnVol = null;
@@ -166,25 +180,28 @@ function paintThinking() {
   if (!btn) return;
   const t = state.thinking;
   if (!t.read) {
-    btn.textContent = 'THINKING NOT READ';
+    btn.textContent = 'NOT READ';
     btn.disabled = true;
     btn.classList.remove('on');
     setAttr(btn, 'aria-pressed', 'false');
+    setAttr(btn, 'aria-checked', 'false');
     btn.title = 'The thinking preference route did not answer.';
     return;
   }
   if (!t.available) {
-    btn.textContent = 'THINKING UNAVAILABLE';
+    btn.textContent = 'UNAVAILABLE';
     btn.disabled = true;
     btn.classList.remove('on');
     setAttr(btn, 'aria-pressed', 'false');
+    setAttr(btn, 'aria-checked', 'false');
     btn.title = 'The engine does not declare the thinking capability.';
     return;
   }
   btn.disabled = false;
-  btn.textContent = t.enabled ? 'THINKING ON' : 'INSTANT';
+  btn.textContent = t.enabled ? 'ON' : 'OFF';
   btn.classList.toggle('on', t.enabled === true);
   setAttr(btn, 'aria-pressed', t.enabled ? 'true' : 'false');
+  setAttr(btn, 'aria-checked', t.enabled ? 'true' : 'false');
   btn.title = t.enabled
     ? 'Thinking on: the model reasons before answering. Click for instant direct answers.'
     : 'Instant: direct answers without reasoning. Click to turn thinking on.';
@@ -534,6 +551,11 @@ function appendReasoningCard(log, reasoning) {
 // never looks live.
 function paintDelivery(live) {
   const isLive = Boolean(live);
+  // STEER / QUEUE are busy-turn controls: they appear only while a turn is live,
+  // the way coding apps surface interrupt/queue contextually instead of a wall
+  // of idle buttons in the composer.
+  const wrap = $('chat-live-actions');
+  if (wrap) wrap.hidden = !isLive;
   const steer = $('chat-steer');
   if (steer) {
     steer.disabled = !isLive;
@@ -553,6 +575,7 @@ function paintStop() {
   if (!btn) return;
   const live = Boolean(state.turn.live === true || state.sending === true);
   btn.disabled = !live;
+  btn.hidden = !live;
   btn.title = live ? 'Cancel the live turn' : 'No turn is live';
   paintDelivery(live);
 }
@@ -595,7 +618,7 @@ async function deliver(message, delivery) {
         clearPlaceholder(log);
         const op = el('div', 'tl op');
         op.appendChild(el('div', 'who', '\u250C\u2500[operator@cipher]\u2500[~]'));
-        op.appendChild(el('div', 'say', '\u2514\u2500\u2500\u257C $ ' + message));
+        op.appendChild(sayText(message));
         log.appendChild(op);
         const detail = body.detail ? String(body.detail) : (body.delivery === 'steer' ? 'The message steers the running turn.' : 'The message is queued and will be delivered when the running turn closes.');
         log.appendChild(el('div', 'turnfoot', '  delivery ' + body.delivery + ' accepted  ·  ' + detail));
@@ -608,7 +631,7 @@ async function deliver(message, delivery) {
     if (res.ok && body && (body.reply !== undefined || body.mark || body.state)) {
       if (log) appendTurn(log, { ...body, reply: body.reply || '' });
       if (input) clearComposer(input);
-      setState(body.failure ? 'error' : 'done');
+      setState(closedTurnState(body));
       await refreshAffordances();
       return true;
     }
@@ -725,7 +748,10 @@ async function refreshAffordances() {
 function applyTurn(turn) {
   state.turn = turn && typeof turn === 'object' ? turn : { live: false, phase: null, outcome: null };
   if (state.turn.live) setState(state.turn.phase === 'prefill' ? 'thinking' : 'working');
-  else setState(state.turn.outcome === 'fault' ? 'error' : 'idle');
+  else {
+    const cancelled = String(state.turn.reason || state.turn.failure_kind || '').toUpperCase() === 'CANCELLED';
+    setState(state.turn.outcome === 'fault' && !cancelled ? 'error' : 'idle');
+  }
   paintStop();
   // LIVE IS CLAIMED ONLY WHILE A TURN IS OPEN. An empty word and an unlit tag
   // are the states when nothing is running; there is no "idle LIVE".
@@ -752,6 +778,19 @@ function el(tag, cls, text) {
   return node;
 }
 
+// THE PARROT SAY LINE: the prompt glyphs live in their own fixed column
+// (say-lead) and the words wrap inside say-body, so a long message hangs to
+// the right of the box rail instead of running under it.
+function sayLine(body) {
+  const say = el('div', 'say');
+  say.appendChild(el('span', 'say-lead', '\u2514\u2500\u2500\u257C $ '));
+  say.appendChild(body);
+  return say;
+}
+function sayText(text) {
+  return sayLine(el('span', 'say-body', String(text)));
+}
+
 // THE IDENTITY LINE reads cipher/<model actually serving>. The model is the
 // serving identity the receipt records (mark.model, then turn.model), never
 // the actor repeated as the model: no reported model says NOT REPORTED.
@@ -765,6 +804,101 @@ function identityWho(value) {
   return '\u250C\u2500[cipher/' + identityModel(value) + ']';
 }
 
+// ACTIVITY ROWS — host-observed facts in the transcript: the tools a turn ran
+// and the context the harness injected. They render in the model-name blue
+// (--cyan), never in the model's violet words or the purple reasoning card:
+// an activity row is something the harness SAW, not something the model said.
+// Source: the turn's own execution_trace (live turns and history alike).
+const TOOL_VERBS = {
+  fs_read: 'Read file', workspace_read: 'Read file', fs_list: 'Listed', workspace_list: 'Listed',
+  fs_write: 'Edited', workspace_write: 'Edited', fs_edit: 'Edited', workspace_edit: 'Edited',
+  terminal_execute: 'Ran command', terminal_send: 'Sent to terminal', terminal_open: 'Opened terminal',
+  job_start: 'Started job', test_execute: 'Ran tests', build_execute: 'Ran build',
+  web_search: 'Searched web', doc_find: 'Searched docs', doc_read: 'Read doc',
+  skill_search: 'Searched skills', skill_read: 'Read skill', helix_recall: 'Recalled memory', memory_retrieve: 'Recalled memory',
+  computer_screenshot: 'Used computer', computer_click: 'Used computer', computer_type: 'Used computer',
+  computer_desktop_state: 'Used computer', desktop_inspect: 'Used computer',
+};
+function toolVerb(tool) {
+  const name = String(tool || '');
+  if (TOOL_VERBS[name]) return TOOL_VERBS[name];
+  if (/^(computer|desktop)_/.test(name)) return 'Used computer';
+  if (/^(subagent|delegate|local_helper)_/.test(name)) return 'Delegated';
+  if (/search|find/.test(name)) return 'Searched';
+  if (/^(fs|workspace)_write|edit/.test(name)) return 'Edited';
+  if (/^terminal/.test(name)) return 'Ran command';
+  return 'Ran';
+}
+function toolDetail(args) {
+  if (!args || typeof args !== 'object') return '';
+  const pick = args.path || args.file || args.relPath || args.cmd || args.command || args.query || args.q || args.pattern || args.name || args.goal || args.objective || '';
+  return String(pick).replace(/\s+/g, ' ').trim().slice(0, 72);
+}
+function actRow({ kind, detail, tool, failed, pending, extra }) {
+  const row = el('div', 'act-row' + (failed ? ' act-failed' : '') + (pending ? ' act-pending' : '') + (kind === 'Context injection' ? ' act-inject' : ''));
+  row.appendChild(el('span', 'act-mark', '\u25B8'));
+  row.appendChild(el('span', 'act-kind', String(kind || '')));
+  if (detail) row.appendChild(el('span', 'act-detail', String(detail)));
+  if (tool) row.appendChild(el('span', 'act-tool', '\u00B7 ' + String(tool)));
+  if (failed) row.appendChild(el('span', 'act-status', 'Failed' + (extra ? ' (' + String(extra).slice(0, 40) + ')' : '')));
+  else if (pending) row.appendChild(el('span', 'act-status', 'running'));
+  return row;
+}
+function traceEventsOf(turn) {
+  const trace = turn && turn.execution_trace;
+  if (Array.isArray(trace)) return trace;
+  return trace && Array.isArray(trace.events) ? trace.events : [];
+}
+function activityRowsFromEvents(events) {
+  const rows = [];
+  const pending = [];
+  for (const event of events || []) {
+    if (!event || typeof event !== 'object') continue;
+    const kind = String(event.kind || '');
+    const data = event.data && typeof event.data === 'object' ? event.data : {};
+    if (kind === 'context.injection') {
+      for (const item of (Array.isArray(data.items) ? data.items : [])) rows.push(actRow({ kind: 'Context injection', detail: String(item) }));
+      continue;
+    }
+    if (kind === 'tool.execution.started') {
+      pending.push({ tool: String(data.tool || ''), args: data.args || {} });
+      continue;
+    }
+    if (kind === 'tool.execution.completed') {
+      const tool = String(data.tool || '');
+      let at = -1;
+      for (let i = 0; i < pending.length; i += 1) if (pending[i].tool === tool) { at = i; break; }
+      const entry = at >= 0 ? pending.splice(at, 1)[0] : { tool, args: data.args || {} };
+      const failed = data.ok === false;
+      rows.push(actRow({ kind: toolVerb(tool), detail: toolDetail(data.args || entry.args), tool, failed, extra: failed && data.error ? String(data.error) : '' }));
+      continue;
+    }
+    if (kind === 'tool.execution.blocked') {
+      const tool = String(data.tool || '');
+      rows.push(actRow({ kind: toolVerb(tool), tool, failed: true, extra: data.error ? String(data.error) : '' }));
+    }
+  }
+  for (const entry of pending) rows.push(actRow({ kind: toolVerb(entry.tool), detail: toolDetail(entry.args), tool: entry.tool, pending: true }));
+  return rows;
+}
+let liveActivity = null;
+function resetLiveActivity() {
+  if (liveActivity && liveActivity.parentNode) liveActivity.parentNode.removeChild(liveActivity);
+  liveActivity = null;
+}
+function noteLiveActivity(event) {
+  const log = $('chat-log');
+  if (!log || !event || typeof event !== 'object') return;
+  const kind = String(event.kind || '');
+  if (kind !== 'context.injection' && kind !== 'tool.execution.completed' && kind !== 'tool.execution.blocked') return;
+  if (!liveActivity || !liveActivity.parentNode) {
+    liveActivity = el('div', 'act-live');
+    log.appendChild(liveActivity);
+  }
+  for (const row of activityRowsFromEvents([event])) liveActivity.appendChild(row);
+  scrollLogToEnd();
+}
+
 function appendTurn(log, turn, options) {
   const withReasoning = Boolean(options && options.withReasoning);
   const who = turn && (turn.operator || turn.user);
@@ -776,12 +910,15 @@ function appendTurn(log, turn, options) {
   if (who) {
     const block = el('div', 'tl op');
     block.appendChild(el('div', 'who', '\u250C\u2500[operator@cipher]\u2500[~]'));
-    block.appendChild(el('div', 'say', '\u2514\u2500\u2500\u257C $ ' + String(who)));
+    block.appendChild(sayText(who));
     log.appendChild(block);
   }
   // The reasoning card belongs to its turn: between the operator line and the reply.
   if (turn && turn.reasoning && typeof turn.reasoning === 'object') appendReasoningCard(log, turn.reasoning);
   else if (withReasoning) appendReasoningCard(log, reasoningFromTurn(turn));
+  // HOST ACTIVITY — the tools the turn ran and the context the harness injected,
+  // in the model-name blue, read from the turn's own execution trace.
+  for (const row of activityRowsFromEvents(traceEventsOf(turn))) log.appendChild(row);
   if (reply) {
     const block = el('div', 'tl model');
     // THE MODEL THAT ANSWERED is the turn's own receipt, not the engine poll or
@@ -789,18 +926,16 @@ function appendTurn(log, turn, options) {
     // says model NOT REPORTED instead of repeating the actor as cipher/cipher.
     const model = (mark && mark.model) || (turn && turn.model) || '';
     block.appendChild(el('div', 'who', identityWho(model)));
-    const say = el('div', 'say', '\u2514\u2500\u2500\u257C $ ');
     // MARKDOWN: a reply that carries markdown syntax is rendered into a body
-    // span; a plain reply stays exactly one text node (what it always was).
+    // span; a plain reply stays one text node inside its own say-body cell.
+    let body;
     if (hasMarkdown(String(reply))) {
-      const body = document.createElement('span');
-      body.className = 'md-body';
+      body = el('span', 'say-body md-body');
       renderMarkdownInto(body, String(reply));
-      say.appendChild(body);
     } else {
-      say.appendChild(document.createTextNode(String(reply)));
+      body = el('span', 'say-body', String(reply));
     }
-    block.appendChild(say);
+    block.appendChild(sayLine(body));
     log.appendChild(block);
   }
   // THE TURN RECEIPT — the same fields the terminal renderTurn prints:
@@ -843,7 +978,9 @@ function clearPlaceholder(log) {
 function removeLiveBlock() {
   if (liveBlock && liveBlock.parentNode) liveBlock.parentNode.removeChild(liveBlock);
   liveBlock = null;
+  liveBody = null;
   liveText = '';
+  resetLiveActivity();
 }
 
 function appendNote(log, text) {
@@ -912,13 +1049,13 @@ function openLane() {
           // replaces this line with its own mark.model. The engine card and the
           // model menu are not the serving receipt, so until then it is honest.
           liveBlock.appendChild(el('div', 'who', identityWho('')));
-          liveBlock.appendChild(el('div', 'say', ''));
+          liveBody = el('span', 'say-body', '');
+          liveBlock.appendChild(sayLine(liveBody));
           log.appendChild(liveBlock);
         }
         liveText += frame.text;
-        const say = liveBlock.children[1];
         scrollLogToEnd();
-        if (say) say.textContent = '\u2514\u2500\u2500\u257C $ ' + liveText;
+        if (liveBody) liveBody.textContent = liveText;
       }
       if (frame.type === 'execution.trace' && frame.event && typeof frame.event === 'object') {
         if (typeof seam.onTrace === 'function') seam.onTrace(frame.event);
@@ -926,6 +1063,10 @@ function openLane() {
         const data = frame.event.data && typeof frame.event.data === 'object' ? frame.event.data : {};
         if (kind === 'model.reasoning_summary.delta') appendReasoning(typeof data.text === 'string' ? data.text : '');
         if (kind === 'model.reasoning_summary.completed') completeReasoning(typeof data.text === 'string' ? data.text : '');
+        // HOST ACTIVITY / CONTEXT INJECTION live rows (blue), inside one live
+        // container removed when the turn settles; the finished turn re-renders
+        // the same rows from its own execution_trace.
+        noteLiveActivity(frame.event);
       }
     });
   } catch {
@@ -965,22 +1106,23 @@ const MODE_HINT = {
 };
 
 function paintModeHint() {
-  const hint = $('mode-hint');
-  if (hint) hint.textContent = 'MODE · ' + (MODE_HINT[state.mode] || MODE_HINT.talk);
+  // The hint moved into the MODE select: the chosen option carries the label and
+  // its title says what the mode permits. No separate mode-hint paragraph.
+  const sel = $('chat-mode');
+  if (sel) {
+    sel.value = state.mode;
+    sel.title = MODE_HINT[state.mode] || MODE_HINT.talk;
+  }
 }
 
 function setMode(mode) {
   if (!MODE_HINT[mode]) return;
   state.mode = mode;
+  // The top-right indicator follows the composer mode: BUILD = orb, TALK/PLAN = EKG strip.
+  try { if (globalThis.window && globalThis.window.__cipherFace) globalThis.window.__cipherFace.mode = mode; } catch { /* face is best-effort */ }
   try {
     if (typeof localStorage !== 'undefined' && localStorage) localStorage.setItem(MODE_KEY, mode);
   } catch { /* the choice is a convenience; the daemon validates every turn */ }
-  for (const other of ['talk', 'plan', 'build']) {
-    const button = $('mode-' + other);
-    if (!button) continue;
-    if (button.classList) button.classList.toggle('on', other === mode);
-    setAttr(button, 'aria-pressed', other === mode ? 'true' : 'false');
-  }
   paintModeHint();
 }
 
@@ -1040,6 +1182,14 @@ async function send() {
   if (!input) return;
   const message = String(input.value || '').trim();
   if (!message) return;
+  // A SLASH COMMAND IS NOT A CHAT MESSAGE. It runs a bound action and never
+  // posts /api/chat. (Composer grammar: /compact /mode /model /thinking /advisor /help)
+  const command = parseSlash(message);
+  if (command) {
+    hideSlashMenu();
+    await executeSlash(command, input, $('chat-log'));
+    return;
+  }
   // WHILE A TURN IS LIVE A PLAIN SEND STEERS IT, exactly as the terminal's
   // plain text does; STEER and QUEUE choose explicitly. A cloud mission is a
   // different route and is not steered through /api/chat.
@@ -1061,7 +1211,7 @@ async function send() {
     clearPlaceholder(log);
     const op = el('div', 'tl op');
     op.appendChild(el('div', 'who', '\u250C\u2500[operator@cipher]\u2500[~]'));
-    op.appendChild(el('div', 'say', '\u2514\u2500\u2500\u257C $ ' + message));
+    op.appendChild(sayText(message));
     log.appendChild(op);
     scrollLogToEnd();
   }
@@ -1114,7 +1264,7 @@ async function send() {
       removeLiveBlock();
       if (log) appendTurn(log, { ...body, reply: body.reply || streamed || '' });
       clearComposer(input);
-      setState(body.failure ? 'error' : 'done');
+      setState(closedTurnState(body));
       // The turn is closed: read what happened to anything sent during it.
       await refreshAffordances();
       // The reasoning record is read from /api/chat/history first, with the
@@ -1160,20 +1310,121 @@ async function send() {
   }
 }
 
+// SLASH PALETTE: typing "/" in an empty composer opens a filtered list; Up/Down
+// selects, Enter runs the highlighted command, Escape closes. Arguments typed
+// after the name close the palette and the full line executes on Enter.
+const slashState = { open: false, index: 0, items: [] };
+
+function hideSlashMenu() {
+  const menu = $('slash-menu');
+  if (menu) menu.hidden = true;
+  slashState.open = false;
+  slashState.index = 0;
+}
+
+function paintSlashMenu(input) {
+  const menu = $('slash-menu');
+  if (!menu) return;
+  const cand = slashCandidates(input ? input.value : '');
+  if (!cand || !cand.active || !cand.items.length) { hideSlashMenu(); return; }
+  slashState.items = cand.items;
+  if (slashState.index >= cand.items.length) slashState.index = 0;
+  menu.textContent = '';
+  cand.items.forEach((c, i) => {
+    const li = document.createElement('li');
+    li.className = 'slash-item' + (i === slashState.index ? ' on' : '');
+    if (typeof li.setAttribute === 'function') li.setAttribute('role', 'option');
+    const key = document.createElement('b');
+    key.textContent = '/' + c.name + (c.args ? ' ' + c.args : '');
+    const desc = document.createElement('span');
+    desc.textContent = c.desc;
+    li.appendChild(key); li.appendChild(desc);
+    li.addEventListener('mousedown', (ev) => {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      slashState.index = i;
+      return runSlashSelection(input);
+    });
+    menu.appendChild(li);
+  });
+  menu.hidden = false;
+  slashState.open = true;
+}
+
+function runSlashSelection(input) {
+  const c = slashState.items[slashState.index];
+  if (!c) return;
+  hideSlashMenu();
+  return executeSlash({ name: c.name, args: [] }, input, $('chat-log'));
+}
+
+// EXECUTE A SLASH COMMAND. Every arm is a thin binding: an existing route or a
+// client action; no command invents backend behaviour.
+async function executeSlash(command, input, log) {
+  const clear = () => { if (input) clearComposer(input); };
+  const name = String(command && command.name ? command.name : '').toLowerCase();
+  const args = Array.isArray(command && command.args) ? command.args : [];
+  if (name === 'compact') { clear(); return compactSession(); }
+  if (name === 'mode') {
+    const want = String(args[0] || '').toLowerCase();
+    if (!MODE_HINT[want]) { if (log) appendNote(log, 'Usage: /mode <talk|plan|build>'); return; }
+    clear(); setMode(want);
+    if (log) appendNote(log, 'Mode set to ' + want.toUpperCase() + ' — ' + MODE_HINT[want]);
+    return;
+  }
+  if (name === 'model') {
+    clear();
+    const btn = $('cc-model-btn'); const menu = $('cc-model-menu');
+    if (btn && menu && menu.hidden) btn.click();
+    return;
+  }
+  if (name === 'thinking') { clear(); return toggleThinking(); }
+  if (name === 'advisor') {
+    clear();
+    try { if (globalThis.location) globalThis.location.href = '/desktop/settings.html#advisor'; } catch { /* no navigation in tests */ }
+    return;
+  }
+  if (name === 'help') {
+    clear();
+    if (log) appendNote(log, 'Commands: ' + SLASH_COMMANDS.map((c) => '/' + c.name + (c.args ? ' ' + c.args : '')).join(' · '));
+    return;
+  }
+  if (log) appendNote(log, 'Unknown command: /' + (name || '?') + ' — type /help for the list.');
+}
+
 function bind() {
   const form = $('chat-form');
   if (form) form.addEventListener('submit', (event) => { if (event && event.preventDefault) event.preventDefault(); return send(); });
   const input = $('chat-input');
   if (input && input.addEventListener) {
     // Enter sends; Shift+Enter (or an input-method composition in progress)
-    // keeps the newline. The SEND button still submits the form.
+    // keeps the newline. With the slash palette open, Up/Down move, Enter runs
+    // the highlighted command and Escape closes the palette.
     input.addEventListener('keydown', (event) => {
-      if (!event || event.key !== 'Enter') return;
+      if (!event) return;
+      if (slashState.open) {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          if (event.preventDefault) event.preventDefault();
+          const n = slashState.items.length;
+          slashState.index = (slashState.index + (event.key === 'ArrowDown' ? 1 : -1) + n) % n;
+          paintSlashMenu(input);
+          return;
+        }
+        if (event.key === 'Escape') {
+          if (event.preventDefault) event.preventDefault();
+          hideSlashMenu();
+          return;
+        }
+        if (event.key === 'Enter' && slashState.items.length) {
+          if (event.preventDefault) event.preventDefault();
+          return runSlashSelection(input);
+        }
+      }
+      if (event.key !== 'Enter') return;
       if (event.shiftKey === true || event.isComposing === true) return;
       if (event.preventDefault) event.preventDefault();
       return send();
     });
-    input.addEventListener('input', () => growComposer(input));
+    input.addEventListener('input', () => { growComposer(input); slashState.index = 0; paintSlashMenu(input); });
   }
   const stopBtn = $('chat-stop');
   if (stopBtn) stopBtn.addEventListener('click', (event) => { if (event && event.preventDefault) event.preventDefault(); return cancelTurn(); });
@@ -1181,20 +1432,16 @@ function bind() {
   if (steerBtn) steerBtn.addEventListener('click', (event) => { if (event && event.preventDefault) event.preventDefault(); return steerOrQueue('steer'); });
   const queueBtn = $('chat-queue');
   if (queueBtn) queueBtn.addEventListener('click', (event) => { if (event && event.preventDefault) event.preventDefault(); return steerOrQueue('queued'); });
-  const compactBtn = $('chat-compact');
-  if (compactBtn) compactBtn.addEventListener('click', (event) => { if (event && event.preventDefault) event.preventDefault(); return compactSession(); });
   const thinkingBtn = $('thinking-toggle');
   if (thinkingBtn) thinkingBtn.addEventListener('click', () => { toggleThinking(); });
-  for (const mode of ['talk', 'plan', 'build']) {
-    const node = $('mode-' + mode);
-    if (node) node.addEventListener('click', () => {
-      setMode(mode);
-      // The field takes the caret back so Enter sends in the mode just chosen.
-      const field = $('chat-input');
-      if (field && typeof field.focus === 'function') field.focus();
-    });
-  }
-  // The chips and the hint show the mode the face actually starts in.
+  // MODE is one select now (BUILD / PLAN / TALK), never a row of mode buttons.
+  const modeSelect = $('chat-mode');
+  if (modeSelect) modeSelect.addEventListener('change', () => {
+    setMode(String(modeSelect.value || 'build'));
+    const field = $('chat-input');
+    if (field && typeof field.focus === 'function') field.focus();
+  });
+  // The mode starts validated and broadcast (seam.mode = build so the BUILD orb shows).
   setMode(state.mode);
 }
 

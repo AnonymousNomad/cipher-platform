@@ -59,6 +59,13 @@ function scriptChat(replies) {
   const seen = [];
   const msgs = [];
   const chat = async (payload) => {
+    // The cold prompt-count probe (maxTokens 1, stream false) is a protocol
+    // request, not a conversation reply: answer it like the engine does and
+    // do not consume a scripted reply. H1's reminder can move the estimate
+    // across the checkpoint a step earlier, which legitimately fires it.
+    if (payload && payload.maxTokens === 1 && payload.stream === false) {
+      return { available: true, reply: 'X', run_id: 'count-probe' };
+    }
     const reply = replies[Math.min(i, replies.length - 1)];
     i += 1;
     seen.push(reply);

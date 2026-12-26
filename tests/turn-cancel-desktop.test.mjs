@@ -146,4 +146,9 @@ test('a cancelled turn paints its THINKING PROCESS card as cancelled, never comp
   const meta = document.getElementById('think-state').textContent;
   assert.match(meta, /cancelled/i, 'the THINKING PROCESS card must say cancelled');
   assert.doesNotMatch(meta, /complete/i, 'a cancelled turn must never show the card as complete');
+  assert.equal(seam.state, 'idle', 'a cancelled turn returns the rail to idle, never ERROR');
+  seam.applyTurn({ live: false, phase: null, outcome: 'fault', reason: 'CANCELLED' });
+  assert.equal(seam.state, 'idle', 'a cancelled close reason is not an error chip');
+  seam.applyTurn({ live: false, phase: null, outcome: 'fault', reason: 'ENGINE_UNAVAILABLE' });
+  assert.equal(seam.state, 'error', 'a real fault still paints ERROR');
 });

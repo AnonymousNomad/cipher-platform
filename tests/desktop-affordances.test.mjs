@@ -99,6 +99,16 @@ function clickOf(document, id) {
   return () => click({ preventDefault() {} });
 }
 
+// A slash command is typed in the composer and submitted (no COMPACT button).
+async function runSlash(document, text) {
+  const input = document.getElementById('chat-input');
+  input.value = text;
+  const form = document.getElementById('chat-form');
+  const submit = (form.listeners.submit || [])[0];
+  assert.ok(submit, 'the composer form must have a submit handler');
+  await submit({ preventDefault() {} });
+}
+
 test('face: STEER is disabled while idle and posts delivery steer while a turn is live', async () => {
   const { document, calls } = wall({
     chatPost: () => ({ ok: true, status: 202, text: async () => JSON.stringify({ ok: true, delivery: 'steer', id: 'msg-2', detail: 'The message steers the running turn.' }) }),
@@ -209,7 +219,7 @@ test('face: COMPACT posts /api/session/compact with CSRF and shows the archived 
   });
   await import('../src/ui/desktop/app.js?ws2-compact');
   await tick();
-  await clickOf(document, 'chat-compact')();
+  await runSlash(document, '/compact');
   const post = calls.find((c) => c.path === '/api/session/compact' && c.options.method === 'POST');
   assert.ok(post, 'COMPACT must post /api/session/compact');
   assert.equal((post.options.headers || {})['x-cipher-csrf'], 'test-csrf', 'the compact POST carries the CSRF header');
@@ -219,7 +229,9 @@ test('face: COMPACT posts /api/session/compact with CSRF and shows the archived 
   assert.ok(text.includes('compacted · archived 1 items · checkpoint ckpt-main-3'), 'the compact receipt is shown: ' + text);
   assert.ok(text.includes('conversation archived: 1 archive(s), 1234 bytes'), 'the conversation archive is shown: ' + text);
   const html = fs.readFileSync(new URL('../src/ui/desktop/index.html', import.meta.url), 'utf8');
-  assert.match(html, /id="chat-compact"/, 'the face ships a COMPACT control');
+  assert.equal(/id="chat-compact"/.test(html), false, 'no COMPACT button: compaction is automatic plus /compact');
+  assert.match(html, /id="slash-menu"/, 'the composer ships the slash palette');
+  assert.match(html, /id="chat-mode"/, 'the composer ships the MODE select');
 });
 
 test('face: a refused compact is shown as a refusal, not as compacted', async () => {
@@ -228,7 +240,7 @@ test('face: a refused compact is shown as a refusal, not as compacted', async ()
   });
   await import('../src/ui/desktop/app.js?ws2-compact-refused');
   await tick();
-  await clickOf(document, 'chat-compact')();
+  await runSlash(document, '/compact');
   const text = innerText(document.getElementById('chat-log'));
   assert.ok(text.includes('compact refused'), 'the refusal is named: ' + text);
   assert.ok(text.includes('COMPACT_REFUSED_WHILE_A_TURN_IS_LIVE'), 'the refusal reason is shown: ' + text);
@@ -278,13 +290,32 @@ test('face: after a turn closes it reads /api/session/affordances and shows deli
 test('face: no fork or side-chat control exists in the DOM', () => {
   const html = fs.readFileSync(new URL('../src/ui/desktop/index.html', import.meta.url), 'utf8');
   const app = fs.readFileSync(new URL('../src/ui/desktop/app.js', import.meta.url), 'utf8');
-  for (const id of ['chat-steer', 'chat-queue', 'chat-compact']) {
+  for (const id of ['chat-steer', 'chat-queue', 'chat-stop', 'chat-send', 'chat-live-actions', 'slash-menu', 'chat-mode']) {
     assert.match(html, new RegExp('id="' + id + '"'), 'the face ships ' + id);
   }
+  assert.equal(/id="chat-compact"/.test(html), false, 'the face does not ship a COMPACT button');
   const ids = Array.from(html.matchAll(/\bid="([^"]+)"/g)).map((m) => m[1]);
   assert.deepEqual(ids.filter((id) => /fork|side[-_]?chat/i.test(id)), [], 'no fork or side-chat control id exists');
   const buttons = Array.from(html.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/gi)).map((m) => m[1].replace(/<[^>]+>/g, ''));
   assert.deepEqual(buttons.filter((label) => /\b(FORK|SIDE CHAT)\b/i.test(label)), [], 'no fork or side-chat button exists');
   assert.equal(app.includes('/api/session/fork'), false, 'the face does not post /api/session/fork');
   assert.equal(app.includes('/api/session/side-chat'), false, 'the face does not post /api/session/side-chat');
+});
+
+test('face: STEER, QUEUE and STOP appear only while a turn is live', async () => {
+  const { document } = wall({});
+  await import('../src/ui/desktop/app.js?ws2-live-controls');
+  const seam = globalThis.window.__cipherFace;
+  await tick();
+  const wrap = document.getElementById('chat-live-actions');
+  const stop = document.getElementById('chat-stop');
+  assert.equal(wrap.hidden, true, 'STEER/QUEUE are hidden while idle');
+  assert.equal(stop.hidden, true, 'STOP is hidden while idle');
+  seam.applyTurn({ live: true, phase: null, outcome: null });
+  assert.equal(wrap.hidden, false, 'STEER/QUEUE appear while a turn is live');
+  assert.equal(stop.hidden, false, 'STOP appears while a turn is live');
+  assert.equal(document.getElementById('chat-steer').disabled, false);
+  seam.applyTurn({ live: false, phase: null, outcome: 'ok' });
+  assert.equal(wrap.hidden, true, 'STEER/QUEUE hide again when the turn closes');
+  assert.equal(stop.hidden, true, 'STOP hides again when the turn closes');
 });

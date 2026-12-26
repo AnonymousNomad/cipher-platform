@@ -192,6 +192,18 @@ export function volumeLine(receipt) {
   return 'thinking ' + Math.max(0, Math.floor(thinking)) + ' tok of ceiling ' + Math.max(0, Math.floor(ceiling)) + ' (output ' + Math.max(0, Math.floor(output)) + ')';
 }
 
+// H3 CONTEXT METER: one compact reading for the composer strip, e.g.
+// 'CTX 4.1k/4.6k · 89% · FITS'. A meter that is missing or unavailable says
+// NOT MEASURED - never a zero and never an invented number.
+export function contextMeterLine(meter) {
+  if (!meter || meter.available !== true) return 'CTX NOT MEASURED';
+  const k = (n) => (typeof n !== 'number' || !Number.isFinite(n) ? '?' : (Math.abs(n) >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n)));
+  const parts = ['CTX ' + k(meter.used_tokens) + '/' + k(meter.usable_tokens)];
+  if (typeof meter.percent_used === 'number' && Number.isFinite(meter.percent_used)) parts.push(meter.percent_used + '%');
+  if (meter.fit) parts.push(String(meter.fit));
+  return parts.join(' · ');
+}
+
 export function deliveryLines(delivery) {
   const d = delivery && typeof delivery === 'object' ? delivery : null;
   const out = [];

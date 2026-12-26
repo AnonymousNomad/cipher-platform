@@ -138,10 +138,10 @@ export async function logcat({ lines = 200, filter, serial } = {}) {
 }
 
 // Every local path this capability touches is contained by the shared policy.
-// With no path given the capture lands in Cipher's OWN scratchpad - the system
+// With no path given the capture lands in Cipher's OWN captures folder - the system
 // temp directory is not an authorised root.
 export function resolveLocalPath(local) {
-  if (!local) return path.join(homePath('scratchpad'), 'adb-' + Date.now() + '.png');
+  if (!local) return path.join(homePath('captures'), 'adb-' + Date.now() + '.png');
   return resolveInScope(SCOPES.WORKSTATION, local);
 }
 

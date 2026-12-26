@@ -134,15 +134,23 @@ function renderLimits() {
   }
 }
 
+// THE HINT AND THE GATE AGREE. The mission route refuses an empty objective
+// first (OBJECTIVE_REQUIRED), so the hint names the objective before the slot;
+// it says exactly why a run would be refused, in the gate's own order.
+export function missionHint({ objective = '', slot = null } = {}) {
+  if (!String(objective || '').trim()) return 'Describe the mission objective before a mission can run (the gate refuses with OBJECTIVE_REQUIRED).';
+  if (!slot) return 'Choose a slot before a mission can run.';
+  if (slot.enabled !== true) return 'This slot is OFF, so the gate refuses a mission on it.';
+  if (!(slot.credential && slot.credential.present === true)) return 'No credential is present for this slot, so the gate refuses the call.';
+  return 'This slot is enabled and a credential is present; the call is metered against its ceiling.';
+}
+
 function runWarn() {
   const node = $('run-warn');
   if (!node) return;
   const providers = S.state && Array.isArray(S.state.providers) ? S.state.providers : null;
   const slot = providers ? providers.find((entry) => entry && entry.id === S.provider) : null;
-  if (!slot) { node.textContent = 'Choose a slot before a mission can run.'; return; }
-  if (slot.enabled !== true) { node.textContent = 'This slot is OFF, so the gate refuses a mission on it.'; return; }
-  if (!(slot.credential && slot.credential.present === true)) { node.textContent = 'No credential is present for this slot, so the gate refuses the call.'; return; }
-  node.textContent = 'This slot is enabled and a credential is present; the call is metered against its ceiling.';
+  node.textContent = missionHint({ objective: ($('mission-objective') || {}).value || '', slot });
 }
 
 function render() {
@@ -217,6 +225,7 @@ async function refresh() {
 function bind() {
   const select = $('provider-select');
   if (select) select.addEventListener('change', () => { S.provider = String(select.value || ''); runWarn(); });
+  const objective = $('mission-objective'); if (objective) objective.addEventListener('input', runWarn);
   const enable = $('act-enable'); if (enable) enable.addEventListener('click', () => setSlot(true));
   const disable = $('act-disable'); if (disable) disable.addEventListener('click', () => setSlot(false));
   const disc = $('act-discover'); if (disc) disc.addEventListener('click', discover);
@@ -231,4 +240,4 @@ async function boot() {
   setInterval(refresh, 10000);
 }
 
-boot();
+if (typeof document !== 'undefined') boot();

@@ -44,6 +44,11 @@ export const PULSE_WINDOW_MS = 4000;   // the strip scrolls the last 4 s of outp
 export const BEAT_MIN_MS = 200;        // fastest visible beat: 5 per second
 export const BEAT_MAX_MS = 1600;       // slowest: a very slow stream still beats
 export const OUTPUT_QUIET_MS = 1400;   // no chunk for this long => output stopped
+// THE BUILD ORB spin: period = SPIN_BASE_MS / measured chunks per second, clamped.
+// Idle = no spin; a running tool with no output chunks spins at SPIN_MAX_MS.
+export const SPIN_BASE_MS = 6000;
+export const SPIN_MIN_MS = 500;
+export const SPIN_MAX_MS = 4000;
 export const ERROR_HOLD_MS = 2600;
 
 // One beat complex, x-offset and y-offset from the baseline. Kept narrow
@@ -99,6 +104,14 @@ export function ecgPoints(beats, now, { windowMs = PULSE_WINDOW_MS, width = PULS
 
 // A single, centred complex — for the reduced-motion surface, which shows the
 // activity and colour but does not scroll.
+// The BUILD orb spin period for a measured chunk rate (chunks/s): null when
+// there is no rate (the caller keeps the orb still).
+export function orbSpinMs(ratePerSecond) {
+  const r = Number(ratePerSecond);
+  if (!Number.isFinite(r) || r <= 0) return null;
+  return Math.max(SPIN_MIN_MS, Math.min(SPIN_MAX_MS, Math.round(SPIN_BASE_MS / r)));
+}
+
 export function staticBeatPoints() {
   return ecgPoints([PULSE_WINDOW_MS / 2], PULSE_WINDOW_MS);
 }
@@ -219,5 +232,11 @@ export function createPulse({ now = () => Date.now() } = {}) {
     return streaming() || s.tool !== null;
   }
 
-  return { onTurn, noteDelta, onTrace, syncTurn, step, wave, activity, streaming, beating, state: s };
+  // Measured output chunk rate: chunks that arrived in the last second.
+  function rate() {
+    prune(now());
+    return s.deltas.length;
+  }
+
+  return { onTurn, noteDelta, onTrace, syncTurn, step, wave, activity, streaming, beating, rate, state: s };
 }

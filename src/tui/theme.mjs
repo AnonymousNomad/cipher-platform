@@ -15,7 +15,7 @@ export const PALETTE = Object.freeze({
   pink: '#ff4fb8',   // neon pink  - identity: the wordmark, cipher, highlights
   purple: '#8f6cf8', // neon purple - paths, rails, metadata
   mint: '#3fd0b0',
-  ink: '#c8d0d8',
+  ink: '#98a2ac',
   mute: '#78838f',
   dim: '#4d5762',
   ok: '#3fb950',

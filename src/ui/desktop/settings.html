@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="settings-root">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,65 +8,118 @@
 <link rel="stylesheet" href="/desktop/design-instrument.css">
 <link rel="stylesheet" href="/desktop/design-cloud-ui.css">
 </head>
-<body>
+<body class="settings-page">
 <div class="app">
   <header class="top ps-head">
     <div class="brand"><span class="orb" aria-hidden="true"></span><span class="word">CIPHER</span><span class="unit">FIELD UNIT</span></div>
     <nav class="tabs" aria-label="surfaces">
       <a class="tab" href="/desktop/index.html"><i>01</i>LOCAL</a>
       <a class="tab" href="/desktop/cloud.html"><i>02</i>CLOUD</a>
-      <a class="tab on" href="/desktop/settings.html" aria-current="page"><i>SETTINGS</i></a>
+      <a class="tab on" href="/desktop/settings.html" aria-current="page">SETTINGS</a>
     </nav>
     <div class="top-right"><span class="pill">OPERATOR</span></div>
   </header>
-  <main class="inner">
-    <section class="card edge-cyan" id="settings-models">
-      <h2><span>MODELS</span><code>/api/models · /api/modelscope/*</code></h2>
-      <div class="actions" role="group" aria-label="model catalogue views">
-        <span class="btn-group">
-          <button type="button" class="btn" id="set-tab-store" aria-pressed="true">STORE</button>
-          <button type="button" class="btn" id="set-tab-installed" aria-pressed="false">INSTALLED</button>
-        </span>
+  <main class="inner hub set-shell">
+  <nav class="set-nav" aria-label="settings sections">
+    <a class="set-back" href="/desktop/index.html" id="set-back">&#x2190; Return to app</a>
+    <input class="input" id="set-search" type="search" autocomplete="off" placeholder="Search settings..." aria-label="Search settings">
+    <div class="set-nav-list" id="set-nav-list" role="group" aria-label="settings sections">
+      <div class="nav-group-label">Preferences</div>
+      <button type="button" class="set-nav-item on" data-section="projects" aria-pressed="true"><i class="ni" aria-hidden="true"></i>Projects</button>
+      <button type="button" class="set-nav-item" data-section="models" aria-pressed="false"><i class="ni" aria-hidden="true"></i>Models &amp; store</button>
+      <button type="button" class="set-nav-item" data-section="advisor" aria-pressed="false"><i class="ni" aria-hidden="true"></i>Advisor</button>
+      <button type="button" class="set-nav-item" data-section="subagents" aria-pressed="false"><i class="ni" aria-hidden="true"></i>Subagents</button>
+      <div class="nav-group-label">System</div>
+      <button type="button" class="set-nav-item" data-section="mcp" aria-pressed="false"><i class="ni" aria-hidden="true"></i>MCP servers</button>
+      <button type="button" class="set-nav-item" data-section="sops" aria-pressed="false"><i class="ni" aria-hidden="true"></i>Procedures</button>
+      <button type="button" class="set-nav-item" data-section="hooks" aria-pressed="false"><i class="ni" aria-hidden="true"></i>Hooks</button>
+      <div class="nav-group-label">Management</div>
+      <button type="button" class="set-nav-item" data-section="cloud" aria-pressed="false"><i class="ni" aria-hidden="true"></i>Cloud endpoints</button>
+    </div>
+    <p class="note set-nav-note" id="set-nav-note"></p>
+  </nav>
+  <div class="set-sections" id="set-sections">
+
+  <section class="hub-section" data-section="projects" id="hub-projects" aria-label="Projects">
+    <header class="set-head">
+      <h1>Projects</h1>
+      <p class="set-lede">Registered project roots on this machine. One level of the tree is read on demand; a junction that escapes the root is refused.</p>
+    </header>
+    <div class="set-group">
+      <div class="set-card set-pad" id="settings-projects">
+        <p class="set-row-meta" id="ptree-summary">projects not read</p>
+        <form class="setup-row" id="ptree-search-form" role="search">
+          <input class="input" id="ptree-search" type="search" autocomplete="off" aria-label="Filter projects" placeholder="Filter projects by name, path or alias">
+          <button type="submit" class="btn" id="ptree-search-btn">Filter</button>
+          <button type="button" class="btn" id="ptree-clear" hidden>Clear</button>
+        </form>
+        <div class="ptree-layout">
+          <div class="ptree-pane" id="ptree-pane">
+            <div class="ptree-root" id="ptree-root"><span class="ptree-user">cipher@field-unit</span><span class="ptree-colon">:</span><span class="ptree-cwd">~/projects</span><span class="ptree-dollar"> $ </span><span class="ptree-cmd">tree --projects</span></div>
+            <div class="ptree" id="ptree" role="tree" aria-label="Cipher projects"><div class="ptree-empty">projects not read</div></div>
+          </div>
+          <aside class="card edge-violet pcard" id="pcard" aria-live="polite">
+            <h2><span>PROJECT</span><code id="pcard-route">select a project</code></h2>
+            <div id="pcard-body"><p class="note">Pick a project in the tree.</p></div>
+          </aside>
+        </div>
+        <div class="actions"><button type="button" class="btn" id="ptree-commission" hidden>Start commissioning</button></div>
+        <p class="note" id="ptree-note"></p>
       </div>
+    </div>
+  </section>
+
+  <section class="hub-section" data-section="models" id="hub-models" aria-label="Models" hidden>
+    <header class="set-head">
+      <h1>Models &amp; store</h1>
+      <p class="set-lede">Installed roster tiers on disk, and the model store (ModelScope and Hugging Face). Store installs verify the publisher checksum and land UNCERTIFIED until measured.</p>
+    </header>
+    <div class="seg-row">
+      <span class="seg" role="group" aria-label="model catalogue views">
+        <button type="button" class="btn" id="set-tab-store" aria-pressed="true">Store</button>
+        <button type="button" class="btn" id="set-tab-installed" aria-pressed="false">Installed</button>
+      </span>
+    </div>
+    <div class="set-group" id="settings-models">
       <div id="set-store">
-        <div class="actions" role="group" aria-label="model source">
-          <span class="btn-group">
-            <button type="button" class="btn" id="set-src-ms" aria-pressed="true">MODELSCOPE</button>
-            <button type="button" class="btn" id="set-src-hf" aria-pressed="false">HUGGING FACE</button>
+        <div class="seg-row">
+          <span class="seg" role="group" aria-label="model source">
+            <button type="button" class="btn" id="set-src-ms" aria-pressed="true">ModelScope</button>
+            <button type="button" class="btn" id="set-src-hf" aria-pressed="false">Hugging Face</button>
           </span>
         </div>
         <div id="set-src-modelscope">
-        <section class="card edge-cyan" id="modelscope-panel">
-          <h2><span>GET A MODEL</span><code>/api/modelscope/search</code></h2>
-          <p class="note" id="ms-note">Search ModelScope for GGUF models. Tags are a hint only; the GGUF header is authoritative. Installs land on E: or L:, verify publisher SHA-256, and register UNCERTIFIED — they cannot serve.</p>
-          <form class="composer" id="ms-search-form">
-            <input class="input" id="ms-query" type="search" autocomplete="off" aria-label="ModelScope search query" placeholder="Search ModelScope GGUF models">
-            <button type="submit" class="btn" id="ms-search-btn">SEARCH</button>
-          </form>
-          <p class="note" id="ms-status">not read</p>
-          <ul class="list" id="ms-results"><li class="empty">no search run yet</li></ul>
-          <div id="ms-detail" hidden>
-            <dl class="kv">
-              <dt>MODEL</dt><dd id="ms-model-id">—</dd>
-              <dt>LICENCE</dt><dd id="ms-model-license">—</dd>
-              <dt>LISTING</dt><dd id="ms-listing">—</dd>
-            </dl>
-            <ul class="list" id="ms-quants"><li class="empty">quants not read</li></ul>
-            <div class="actions"><span class="btn-group">
-              <select class="modal-select" id="ms-drive" aria-label="install drive"><option value="E">E:</option><option value="L">L:</option></select>
-              <button type="button" class="btn" id="ms-install" disabled>INSTALL SELECTED</button>
-            </span></div>
-            <p class="note" id="ms-install-note"></p>
+          <div class="set-card set-pad" id="modelscope-panel">
+            <div class="set-row-title">Get a model from ModelScope <code class="set-endpoint">/api/modelscope/search</code></div>
+            <p class="set-row-desc" id="ms-note">Search ModelScope for GGUF models. Tags are a hint only; the GGUF header is authoritative. Installs land on E: or L:, verify publisher SHA-256, and register UNCERTIFIED — they cannot serve.</p>
+            <form class="setup-row" id="ms-search-form">
+              <input class="input" id="ms-query" type="search" autocomplete="off" aria-label="ModelScope search query" placeholder="Search ModelScope GGUF models">
+              <button type="submit" class="btn" id="ms-search-btn">Search</button>
+            </form>
+            <p class="note" id="ms-status">not read</p>
+            <ul class="list" id="ms-results"><li class="empty">no search run yet</li></ul>
+            <div id="ms-detail" hidden>
+              <dl class="kv">
+                <dt>MODEL</dt><dd id="ms-model-id">—</dd>
+                <dt>LICENCE</dt><dd id="ms-model-license">—</dd>
+                <dt>LISTING</dt><dd id="ms-listing">—</dd>
+              </dl>
+              <ul class="list" id="ms-quants"><li class="empty">quants not read</li></ul>
+              <div class="actions"><span class="btn-group">
+                <select class="modal-select" id="ms-drive" aria-label="install drive"><option value="E">E:</option><option value="L">L:</option></select>
+                <button type="button" class="btn" id="ms-install" disabled>Install selected</button>
+              </span></div>
+              <p class="note" id="ms-install-note"></p>
+            </div>
           </div>
-        </section>
         </div>
         <div id="set-src-huggingface" hidden>
-          <section class="card edge-cyan" id="hf-panel">
-            <h2><span>GET A MODEL FROM HUGGING FACE</span><code>/api/hf/search</code></h2>
-            <p class="note" id="hf-note">Search Hugging Face for GGUF models. Anonymous reads only - no token is sent. Installs land on E: or L:, verify the publisher's LFS SHA-256, and register UNCERTIFIED - they cannot serve.</p>
-            <form class="composer" id="hf-search-form">
+          <div class="set-card set-pad" id="hf-panel">
+            <div class="set-row-title">Get a model from Hugging Face <code class="set-endpoint">/api/hf/search</code></div>
+            <p class="set-row-desc" id="hf-note">Search Hugging Face for GGUF models. Anonymous reads only - no token is sent. Installs land on E: or L:, verify the publisher's LFS SHA-256, and register UNCERTIFIED - they cannot serve.</p>
+            <form class="setup-row" id="hf-search-form">
               <input class="input" id="hf-query" type="search" autocomplete="off" aria-label="Hugging Face search query" placeholder="Search Hugging Face GGUF models">
-              <button type="submit" class="btn" id="hf-search-btn">SEARCH</button>
+              <button type="submit" class="btn" id="hf-search-btn">Search</button>
             </form>
             <p class="note" id="hf-status">not read</p>
             <ul class="list" id="hf-results"><li class="empty">no search run yet</li></ul>
@@ -79,102 +132,236 @@
               <ul class="list" id="hf-files"><li class="empty">files not read</li></ul>
               <div class="actions"><span class="btn-group">
                 <select class="modal-select" id="hf-drive" aria-label="install drive"><option value="E">E:</option><option value="L">L:</option></select>
-                <button type="button" class="btn" id="hf-install" disabled>INSTALL SELECTED</button>
+                <button type="button" class="btn" id="hf-install" disabled>Install selected</button>
               </span></div>
               <p class="note" id="hf-install-note"></p>
             </div>
-          </section>
+          </div>
         </div>
       </div>
       <div id="set-installed" hidden>
-        <p class="note">ROSTER TIERS</p>
-        <ul class="list" id="set-tiers"><li class="empty">lineup not read</li></ul>
-        <p class="note">ON DISK — NOT IN THE ROSTER</p>
-        <ul class="list" id="set-ondisk"><li class="empty">nothing else on disk</li></ul>
-        <p class="note" id="set-installed-note"></p>
+        <div class="set-card set-pad">
+          <div class="set-row-title">Installed roster tiers</div>
+          <p class="set-row-desc">Only roster records whose model file is actually on disk are listed. A record whose artifact was deleted stays in the roster but is hidden here.</p>
+          <ul class="list" id="set-tiers"><li class="empty">lineup not read</li></ul>
+        </div>
+        <div class="set-card set-pad" style="margin-top:12px">
+          <div class="set-row-title">On disk - not in the roster</div>
+          <p class="set-row-desc">Model files found on disk that the roster does not list yet. Read-only; they are never swap targets.</p>
+          <ul class="list" id="set-ondisk"><li class="empty">nothing else on disk</li></ul>
+          <p class="note" id="set-installed-note"></p>
+        </div>
       </div>
-    </section>
-    <section class="card edge-violet" id="settings-advisor">
-      <h2><span>ADVISOR</span><code>/api/delegation/settings</code></h2>
-      <dl class="kv">
-        <dt>SWITCH</dt><dd id="set-adv-on">NOT READ</dd>
-        <dt>REVIEW MODE</dt><dd id="set-adv-mode">NOT READ</dd>
-        <dt>TIMEOUT</dt><dd id="set-adv-timeout">NOT READ</dd>
-        <dt>DEFAULT ADVISOR</dt><dd id="set-adv-model">NOT READ</dd>
-        <dt>EFFORT</dt><dd id="set-adv-effort">NOT READ</dd>
-        <dt>CONTEXT</dt><dd id="set-adv-context">NOT READ</dd>
-      </dl>
-      <div class="actions"><span class="btn-group">
-        <button type="button" class="btn" id="set-adv-enable">ON</button>
-        <button type="button" class="btn" id="set-adv-disable">OFF</button>
-        <button type="button" class="btn" id="set-adv-regular">REGULAR</button>
-        <button type="button" class="btn" id="set-adv-asked">WHEN ASKED</button>
-      </span></div>
-      <p class="note" id="set-adv-note"></p>
-    </section>
-    <section class="card edge-violet" id="settings-subagents">
-      <h2><span>SUBAGENTS</span><code>/api/subagents/settings</code></h2>
-      <dl class="kv">
-        <dt>SWITCH</dt><dd id="set-sub-on">NOT READ</dd>
-        <dt>CONCURRENCY</dt><dd id="set-sub-conc">NOT READ</dd>
-        <dt>ALLOWED ROLES</dt><dd id="set-sub-allowed">NOT READ</dd>
-        <dt>MAX RUNTIME</dt><dd id="set-sub-runtime">NOT READ</dd>
-        <dt>SOURCE</dt><dd id="set-sub-source">NOT READ</dd>
-      </dl>
-      <div class="actions"><span class="btn-group">
-        <button type="button" class="btn" id="set-sub-enable">ON</button>
-        <button type="button" class="btn" id="set-sub-disable">OFF</button>
-      </span>
-      <span class="btn-group" role="group" aria-label="concurrency">
-        <button type="button" class="btn" id="set-sub-conc-down">FEWER</button>
-        <button type="button" class="btn" id="set-sub-conc-up">MORE</button>
-      </span></div>
-      <div class="actions"><span class="btn-group" role="group" aria-label="roles the model may spawn">
-        <button type="button" class="btn" id="set-sub-allow-explore" aria-pressed="false">EXPLORE</button>
-        <button type="button" class="btn" id="set-sub-allow-worker" aria-pressed="false">WORKER</button>
-        <button type="button" class="btn" id="set-sub-allow-verifier" aria-pressed="false">VERIFIER</button>
-      </span>
-      <span class="btn-group" role="group" aria-label="maximum runtime">
-        <button type="button" class="btn" id="set-sub-rt-15">15 MIN</button>
-        <button type="button" class="btn" id="set-sub-rt-30">30 MIN</button>
-        <button type="button" class="btn" id="set-sub-rt-60">1 HOUR</button>
-        <button type="button" class="btn" id="set-sub-rt-0">NO LIMIT</button>
-      </span></div>
-      <ul class="list" id="set-sub-roles"><li class="empty">roles not read</li></ul>
-      <p class="note" id="set-sub-note"></p>
-    </section>
-    <section class="card edge-violet" id="settings-mcp">
-      <h2><span>MCP SERVERS</span><code>/api/mcp</code></h2>
-      <ul class="list" id="set-mcp"><li class="empty">servers not read</li></ul>
-      <p class="note" id="set-mcp-note"></p>
-      <form class="composer" id="set-mcp-form">
-        <input class="input" id="set-mcp-name" type="text" autocomplete="off" aria-label="server name" placeholder="name (letters, digits, . _ -)">
-        <input class="input" id="set-mcp-command" type="text" autocomplete="off" aria-label="command" placeholder="command, e.g. node">
-        <input class="input" id="set-mcp-args" type="text" autocomplete="off" aria-label="arguments" placeholder="arguments, space separated">
-        <button type="submit" class="btn" id="set-mcp-add">ADD</button>
-        <button type="button" class="btn" id="set-mcp-reload">RELOAD</button>
-      </form>
-      <p class="note">An MCP server is a program you choose to run. Its tools are class 1 (approval on every call) unless the server itself declares a tool read-only. Cipher never adds a server on its own. For environment variables, edit <code>mcp.json</code> in your Cipher home.</p>
-    </section>
-    <section class="card edge-violet" id="settings-sops">
-      <h2><span>STANDARD OPERATING PROCEDURES</span><code>/api/sops</code></h2>
-      <ul class="list" id="set-sops"><li class="empty">procedures not read</li></ul>
-      <p class="note" id="set-sops-note"></p>
-    </section>
-    <section class="card edge-violet" id="settings-hooks">
-      <h2><span>LIFECYCLE HOOKS</span><code>/api/hooks</code></h2>
-      <ul class="list" id="set-hooks"><li class="empty">hooks not read</li></ul>
-      <p class="note" id="set-hooks-note"></p>
-    </section>
-    <section class="card edge-cyan" id="settings-cloud">
-      <h2><span>CLOUD ENDPOINTS</span><code>/api/cloud/state</code></h2>
-      <ul class="list" id="set-cloud"><li class="empty">projection not read</li></ul>
-      <p class="note" id="set-cloud-note">A key is read from an environment variable by NAME only; Cipher never stores one. Enable a slot and set its ceiling in 02 CLOUD.</p>
-      <div class="actions"><a class="btn" href="/desktop/cloud.html">OPEN 02 CLOUD</a></div>
-    </section>
-  </main>
+    </div>
+  </section>
+
+  <section class="hub-section" data-section="advisor" id="hub-advisor" aria-label="Advisor" hidden>
+    <header class="set-head">
+      <h1>Advisor</h1>
+      <p class="set-lede">Another model reviews the main model's work and gives advice. When on, a model stronger than the main model works best. <code class="set-endpoint">/api/delegation/settings</code></p>
+    </header>
+    <div class="set-group">
+      <div class="set-card" id="settings-advisor">
+        <div class="set-row">
+          <div class="set-row-main">
+            <div class="set-row-title">Advisor <span class="tag">Beta</span></div>
+            <p class="set-row-desc">Reviews the work at checkpoints (regular) or only when the main model asks. Every consultation sends the whole conversation — tool results included — to the advisor model, so a hosted advisor receives that content.</p>
+          </div>
+          <div class="set-row-control">
+            <button type="button" class="switch" id="set-adv-switch" role="switch" aria-checked="false" aria-label="Advisor on or off" title="The advisor settings have not been read."></button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-row-main">
+            <div class="set-row-title">Default advisor model</div>
+            <p class="set-row-desc">The advisor every consultation starts with unless a chat overrides it. A model stronger than the main model works best.</p>
+            <p class="set-row-meta" id="set-adv-model">NOT READ</p>
+          </div>
+          <div class="set-row-control"><a class="btn" href="/desktop/settings.html#cloud">Cloud endpoints</a></div>
+        </div>
+        <div class="set-row">
+          <div class="set-row-main">
+            <div class="set-row-title">When the advisor joins</div>
+            <p class="set-row-desc">Regular reviews consult at the checkpoints (before acting, when stuck, when the work is believed done). When asked consults only when the main model requests a review.</p>
+          </div>
+          <div class="set-row-control">
+            <select class="modal-select select" id="set-adv-review" aria-label="review mode">
+              <option value="regular">Regular reviews</option>
+              <option value="when_asked">When asked</option>
+            </select>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-row-main">
+            <div class="set-row-title">Consultation timeout</div>
+            <p class="set-row-desc">Maximum time to wait for one advisor consultation before skipping it so the main model can continue. 1 to 3600 seconds.</p>
+            <p class="set-row-meta">last read: <span id="set-adv-timeout">NOT READ</span></p>
+          </div>
+          <div class="set-row-control">
+            <span class="num-field">
+              <input class="input num" id="set-adv-timeout-input" type="number" min="1" max="3600" step="1" aria-label="consultation timeout in seconds" placeholder="300">
+              <span class="unit">s</span>
+            </span>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-row-main">
+            <div class="set-row-title">Effort and context</div>
+            <p class="set-row-desc">The advisor's own effort and context when configured. Never defaulted from the main model; unconfigured values report NOT_SET.</p>
+            <p class="set-row-meta">effort <span id="set-adv-effort">NOT READ</span> · context <span id="set-adv-context">NOT READ</span></p>
+          </div>
+          <div class="set-row-control"></div>
+        </div>
+      </div>
+      <p class="set-note" id="set-adv-note"></p>
+    </div>
+  </section>
+
+  <section class="hub-section" data-section="subagents" id="hub-subagents" aria-label="Subagents" hidden>
+    <header class="set-head">
+      <h1>Subagents</h1>
+      <p class="set-lede">Background agents the model may spawn. explore and verifier are read-only; worker may take class-1 actions, and every one of those still asks for approval. <code class="set-endpoint">/api/subagents/settings</code></p>
+    </header>
+    <div class="set-group">
+      <div class="set-card" id="settings-subagents">
+        <div class="set-row">
+          <div class="set-row-main">
+            <div class="set-row-title">Subagents</div>
+            <p class="set-row-desc">Allow the model to spawn background agents. Each one names its role, runs the resident model with only the tools its role allows, and is bounded by the runtime limit below.</p>
+          </div>
+          <div class="set-row-control">
+            <button type="button" class="switch" id="set-sub-switch" role="switch" aria-checked="false" aria-label="Subagents on or off" title="The subagent settings have not been read."></button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-row-main">
+            <div class="set-row-title">Concurrency</div>
+            <p class="set-row-desc">How many subagents may run at once. Higher is faster and uses more of the machine.</p>
+            <p class="set-row-meta" id="set-sub-conc">NOT READ</p>
+          </div>
+          <div class="set-row-control">
+            <span class="btn-group" role="group" aria-label="concurrency">
+              <button type="button" class="btn" id="set-sub-conc-down">Fewer</button>
+              <button type="button" class="btn" id="set-sub-conc-up">More</button>
+            </span>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-row-main">
+            <div class="set-row-title">Allowed roles</div>
+            <p class="set-row-desc">Which roles a subagent may take. A spawn must name its role; a role switched off here cannot be spawned.</p>
+            <p class="set-row-meta" id="set-sub-allowed">NOT READ</p>
+          </div>
+          <div class="set-row-control">
+            <span class="role-chips" role="group" aria-label="roles the model may spawn">
+              <button type="button" class="btn" id="set-sub-allow-explore" aria-pressed="false">explore</button>
+              <button type="button" class="btn" id="set-sub-allow-worker" aria-pressed="false">worker</button>
+              <button type="button" class="btn" id="set-sub-allow-verifier" aria-pressed="false">verifier</button>
+            </span>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-row-main">
+            <div class="set-row-title">Max runtime</div>
+            <p class="set-row-desc">How long one subagent may run before it is stopped. No limit lets it run until it finishes or is stopped.</p>
+            <p class="set-row-meta">last read: <span id="set-sub-runtime">NOT READ</span></p>
+          </div>
+          <div class="set-row-control">
+            <select class="modal-select select" id="set-sub-runtime-select" aria-label="maximum runtime">
+              <option value="900000">15 minutes</option>
+              <option value="1800000">30 minutes</option>
+              <option value="3600000">1 hour</option>
+              <option value="0">No limit</option>
+            </select>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-row-main">
+            <div class="set-row-title">Settings source</div>
+            <p class="set-row-desc">Where these values came from: the durable file, an environment override, or the service defaults.</p>
+            <p class="set-row-meta" id="set-sub-source">NOT READ</p>
+          </div>
+          <div class="set-row-control"></div>
+        </div>
+      </div>
+      <div class="set-card set-pad" style="margin-top:12px">
+        <div class="set-row-title">Role capability classes</div>
+        <p class="set-row-desc">What each role may call. Read-only roles never take a class-1 action.</p>
+        <ul class="list" id="set-sub-roles"><li class="empty">roles not read</li></ul>
+      </div>
+      <p class="set-note" id="set-sub-note"></p>
+    </div>
+  </section>
+
+  <section class="hub-section" data-section="mcp" id="hub-mcp" aria-label="MCP servers" hidden>
+    <header class="set-head">
+      <h1>MCP servers</h1>
+      <p class="set-lede">An MCP server is a program you chose to run. Its tools are class 1 (approval on every call) unless the server itself declares a tool read-only. Cipher adds no server on its own. <code class="set-endpoint">/api/mcp</code></p>
+    </header>
+    <div class="set-group">
+      <div class="set-card" id="settings-mcp">
+        <div class="mcp-body">
+          <ul class="list" id="set-mcp"><li class="empty">servers not read</li></ul>
+          <p class="set-note" id="set-mcp-note"></p>
+        </div>
+        <form class="setup-row" id="set-mcp-form">
+          <input class="input" id="set-mcp-name" type="text" autocomplete="off" aria-label="server name" placeholder="name (letters, digits, . _ -)">
+          <input class="input" id="set-mcp-command" type="text" autocomplete="off" aria-label="command" placeholder="command, e.g. node">
+          <input class="input" id="set-mcp-args" type="text" autocomplete="off" aria-label="arguments" placeholder="arguments, space separated">
+          <button type="submit" class="btn" id="set-mcp-add">Add server</button>
+          <button type="button" class="btn" id="set-mcp-reload">Reload</button>
+        </form>
+      </div>
+      <p class="set-row-desc" style="margin-top:10px">For environment variables, edit <code>mcp.json</code> in your Cipher home.</p>
+    </div>
+  </section>
+
+  <section class="hub-section" data-section="sops" id="hub-sops" aria-label="Procedures" hidden>
+    <header class="set-head">
+      <h1>Procedures</h1>
+      <p class="set-lede">Standard operating procedures the harness may load when a task matches. Read-only: author them as Markdown files in the sops folder of the Cipher home. <code class="set-endpoint">/api/sops</code></p>
+    </header>
+    <div class="set-group">
+      <div class="set-card set-pad" id="settings-sops">
+        <ul class="list" id="set-sops"><li class="empty">procedures not read</li></ul>
+        <p class="set-note" id="set-sops-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="hub-section" data-section="hooks" id="hub-hooks" aria-label="Hooks" hidden>
+    <header class="set-head">
+      <h1>Hooks</h1>
+      <p class="set-lede">Commands you wrote in hooks.json that run at a named lifecycle event. Read-only: edit hooks.json in your Cipher home. <code class="set-endpoint">/api/hooks</code></p>
+    </header>
+    <div class="set-group">
+      <div class="set-card set-pad" id="settings-hooks">
+        <ul class="list" id="set-hooks"><li class="empty">hooks not read</li></ul>
+        <p class="set-note" id="set-hooks-note"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="hub-section" data-section="cloud" id="hub-cloud" aria-label="Cloud endpoints" hidden>
+    <header class="set-head">
+      <h1>Cloud endpoints</h1>
+      <p class="set-lede">The cloud provider slots and whether each key is present. A key is read from an environment variable by NAME only; Cipher never stores one. Enable a slot and set its ceiling on 02 CLOUD. <code class="set-endpoint">/api/cloud/state</code></p>
+    </header>
+    <div class="set-group">
+      <div class="set-card set-pad" id="settings-cloud">
+        <ul class="list" id="set-cloud"><li class="empty">projection not read</li></ul>
+        <p class="set-note" id="set-cloud-note"></p>
+        <div class="actions"><a class="btn" href="/desktop/cloud.html">Open 02 CLOUD</a></div>
+      </div>
+    </div>
+  </section>
+
+  </div>
+</main>
 </div>
 <script type="module" src="/desktop/modelscope-panel.js"></script>
 <script type="module" src="/desktop/settings.js"></script>
+<script type="module" src="/desktop/settings-hub.js"></script>
+<script type="module" src="/desktop/projects.js"></script>
 </body>
 </html>

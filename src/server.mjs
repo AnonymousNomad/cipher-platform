@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { HOST, PORT, CIPHER_HOME, VERSION, BUILD, isProduction } from './config.mjs';
 import { bus } from './events.mjs';
 import { handleMessage } from './router.mjs';
+import * as schedules from './scheduler/schedules.mjs';
 import { normalizeChatMode, CHAT_MODES } from './chat-mode.mjs';
 import { listCapabilities, invoke, invokeOperatorApproved } from './workstation/index.mjs';
 import { gamesCatalog, gamesAdapter } from './games/catalog.mjs';
@@ -139,6 +140,16 @@ function sendJson(res, code, obj) {
 // Authentication and Origin/CSRF validation precede this operator control.
 // Its returned payload contains only request data; approval is an out-of-band
 // property of invoking this route after the principal is authenticated.
+// SCHEDULED TASKS — one run of a schedule is a normal resident turn in PLAN
+// mode by default (read-only); a build-mode schedule still passes the same
+// authority gate, so an unattended run can never change the machine without
+// the operator's approval.
+async function runScheduledTask({ prompt, mode }) {
+  const trace = new ExecutionTrace({ publish: (event) => bus.publish(event) });
+  trace.add('turn.started', { status: 'accepted', source: 'schedule' });
+  return handleMessage(prompt, { executionTrace: trace, chatMode: mode === 'build' ? 'build' : 'plan' });
+}
+
 async function opBody(req, extra = {}) {
   requireOperator(req);
   const body = await readBody(req);
@@ -347,6 +358,42 @@ async function api(req, res, url, dependencies = {}) {
   }
   if (p === '/api/projects/detail' && req.method === 'GET') {
     return sendJson(res, 200, commission.getProjectDetail(q.get('q')));
+  }
+  // PROJECT TREE - one level of a commissioned project's directories for the
+  // Settings -> PROJECTS terminal tree. Operator-only; path-contained in
+  // listProjectTree (lexical and real path both stay under the project root).
+  if (p === '/api/projects/tree' && req.method === 'GET') {
+    requireOperator(req);
+    return sendJson(res, 200, commission.getProjectTree(q.get('q'), { relPath: q.get('path') || '' }));
+  }
+  // SCHEDULED TASKS (H5) — the SCHEDULED slot. Operator-only: list, create,
+  // and per-task pause/resume/delete/run-now. Every run leaves a receipt.
+  if (p === '/api/schedules' && req.method === 'GET') {
+    requireOperator(req);
+    return sendJson(res, 200, { ...schedules.listSchedules(), runner: schedules.schedulerState() });
+  }
+  if (p === '/api/schedules' && req.method === 'POST') {
+    const body = await opBody(req);
+    const created = schedules.createSchedule({ title: body.title, prompt: body.prompt, every_minutes: body.every_minutes, mode: body.mode });
+    return sendJson(res, created.ok ? 200 : 400, created);
+  }
+  if (p.startsWith('/api/schedules/') && req.method === 'POST') {
+    await opBody(req);
+    const rest = p.slice('/api/schedules/'.length).split('/');
+    const id = decodeURIComponent(rest[0] || '');
+    const action = rest[1] || '';
+    if (action === 'pause' || action === 'resume') {
+      const r = schedules.setScheduleEnabled(id, action === 'resume');
+      return sendJson(res, r.ok ? 200 : 404, r);
+    }
+    if (action === 'delete') {
+      const r = schedules.deleteSchedule(id);
+      return sendJson(res, r.ok ? 200 : 404, r);
+    }
+    if (action === 'run') {
+      const r = await schedules.runScheduleNow(id, { execute: runScheduledTask });
+      return sendJson(res, r.ok ? 200 : 404, r);
+    }
   }
   if (p === '/api/initiative' && req.method === 'GET') {
     return sendJson(res, 200, commission.getInitiative());
@@ -1709,7 +1756,7 @@ async function api(req, res, url, dependencies = {}) {
   // disk. The record itself is written by src/capabilities/image-generate.mjs.
   if (p === '/api/image/status' && req.method === 'GET') {
     requireOperator(req);
-    return sendJson(res, 200, imageGenerate.status());
+    return sendJson(res, 200, await imageGenerate.status());
   }
   if (p === '/api/skills' && req.method === 'GET') {
     const skills = skillsMount.listMountedSkills({ query: q.get('q') });
@@ -2019,6 +2066,12 @@ export function createServer(options = {}) {
   // its work and never exit. Closing the server now stops the probe; readSignals()
   // restarts it on demand, so a second server in the same process heals itself.
   server.on('close', () => { stopTelemetry(); });
+  // SCHEDULED TASKS: the runner ticks while the daemon runs (unref'd timers, so
+  // it never keeps a test process alive). CIPHER_SCHEDULER=0 disables it.
+  if (options.scheduler !== false && !/^(0|false|no|off)$/i.test(String(process.env.CIPHER_SCHEDULER ?? '1'))) {
+    schedules.startScheduler({ execute: runScheduledTask });
+  }
+  server.on('close', () => { try { schedules.stopScheduler(); } catch { /* best effort */ } });
   // The operator's MCP servers connect in the background, so a slow or broken
   // server never delays the daemon; every child is closed when the process exits.
   if (options.mcp !== false) startMcp();

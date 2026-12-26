@@ -16,8 +16,13 @@
     <a class="tab" href="/desktop/cloud.html"><i>02</i>CLOUD</a>
   </nav>
   <div class="top-right">
+    <span class="chip hb" id="cc-hb-chip" title="Activity heartbeat: flat at idle, beats only on real events">
+      <svg class="ecg ecg-top" id="cc-hb-svg" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true" data-activity="idle"><polyline id="cc-hb" points="0,34 300,34"/></svg>
+      <span class="orb-hb" id="cc-orb" data-activity="idle" data-spin="off" aria-hidden="true"><svg class="orb-svg" viewBox="0 0 32 32" focusable="false"><defs><radialGradient id="orb-glass" cx="36%" cy="30%" r="72%"><stop offset="0%" stop-color="#ffffff" stop-opacity=".6"/><stop offset="30%" stop-color="#ffffff" stop-opacity=".12"/><stop offset="62%" stop-color="#0f1317" stop-opacity=".18"/><stop offset="100%" stop-color="#0f1317" stop-opacity=".58"/></radialGradient><clipPath id="orb-clip"><circle cx="16" cy="16" r="13"/></clipPath></defs><circle class="orb-glow" cx="16" cy="16" r="13"/><g class="orb-grid" clip-path="url(#orb-clip)"><ellipse class="orb-par" cx="16" cy="8.2" rx="10.6" ry="1.9"/><ellipse class="orb-par" cx="16" cy="16" rx="13" ry="2.4"/><ellipse class="orb-par" cx="16" cy="23.8" rx="10.6" ry="1.9"/><ellipse class="orb-mer m1" cx="16" cy="16" rx="12.2" ry="13"/><ellipse class="orb-mer m2" cx="16" cy="16" rx="7.4" ry="13"/><ellipse class="orb-mer m3" cx="16" cy="16" rx="2.6" ry="13"/></g><circle class="orb-shell" cx="16" cy="16" r="13"/><circle class="orb-spec" cx="11.4" cy="9.6" r="3.6"/></svg></span>
+      <span class="chip-k" id="cc-hb-word">IDLE</span>
+    </span>
     <span class="chip" id="eng"><span class="chip-k">ENGINE</span><span class="chip-v" id="eng-text">NOT READ</span></span>
-    <span class="pill">OPERATOR</span>
+    <button type="button" class="pill op-btn" id="cc-operator" title="Pending decisions and cloud delegation requests">OPERATOR</button>
     <a class="btn" href="/desktop/settings.html" id="cc-settings">SETTINGS</a>
   </div>
 </header>
@@ -27,6 +32,11 @@
 </div>
 <main class="cols">
   <aside class="col left" aria-label="mission, current, activity, authority and the live voice mode">
+    <section class="card edge-cyan" id="slots-card">
+      <h2><span>SLOTS</span><code>/desktop/slots.html</code></h2>
+      <div class="actions slots-row"><a class="btn slot-btn" id="slot-scheduled" href="/desktop/slots.html">&#x25F7; SCHEDULED</a></div>
+      <p class="note" id="slots-note">Scheduled tasks run on the harness clock. GAMES and 3D STUDIO slots arrive with their pipelines.</p>
+    </section>
     <section class="card edge-violet">
       <h2><span>MISSION</span><code>/api/goals</code></h2>
       <ul class="list" id="cc-goals"><li class="empty">goals not read</li></ul>
@@ -103,21 +113,28 @@
           <span class="prompt" aria-hidden="true">&#x2514;&#x2500;&#x2500;&#x257C; $</span>
           <textarea class="input" id="chat-input" rows="2" autocomplete="off" aria-label="message" placeholder="Talk to Cipher. Enter sends, Shift+Enter adds a line."></textarea>
         </div>
-        <p class="mode-hint" id="mode-hint">MODE · BUILD · full loop — the model may use tools; anything that changes the machine asks for approval.</p>
-        <span class="modes" role="group" aria-label="composer mode">
-          <span class="mode-label">MODE</span>
-          <button type="button" class="mode" id="mode-talk" aria-pressed="false" title="Talk: prose only, no tools">TALK</button>
-          <button type="button" class="mode" id="mode-plan" aria-pressed="false" title="Plan: read-only tools, answers with a plan">PLAN</button>
-          <button type="button" class="mode on" id="mode-build" aria-pressed="true" title="Build: full loop with tools and approvals">BUILD</button>
-        </span>
-        <span class="modes" role="group" aria-label="thinking preference">
-          <button type="button" class="mode think" id="thinking-toggle" aria-pressed="false" disabled>THINKING NOT READ</button>
-        </span>
-        <span class="modes" role="group" aria-label="model">
-          <button type="button" class="mode model-btn" id="cc-model-btn" aria-haspopup="true" aria-expanded="false" aria-controls="cc-model-menu"><span id="cc-model-label">MODEL NOT READ</span><span class="caret" aria-hidden="true">&#x25BE;</span></button>
-        </span>
+        <div class="composer-bar">
+          <label class="mode-label" for="chat-mode">MODE</label>
+          <select class="select mode-select" id="chat-mode" aria-label="composer mode" title="BUILD — full loop: the model may use tools; anything that changes the machine asks for approval.">
+            <option value="build" selected>BUILD — tools with approvals</option>
+            <option value="plan">PLAN — read-only</option>
+            <option value="talk">TALK — prose only</option>
+          </select>
+          <button type="button" class="btn model-btn" id="cc-model-btn" aria-haspopup="true" aria-expanded="false" aria-controls="cc-model-menu"><span id="cc-model-label">MODEL NOT READ</span><span class="caret" aria-hidden="true">&#x25BE;</span></button>
+          <span class="ctx-inline" id="cc-ctx-inline">CTX NOT MEASURED</span>
+          <span class="live-actions" id="chat-live-actions" hidden>
+            <button type="button" class="btn" id="chat-steer" disabled title="No turn is live">STEER</button>
+            <button type="button" class="btn" id="chat-queue" disabled title="No turn is live">QUEUE</button>
+          </span>
+          <button type="button" class="btn" id="chat-stop" disabled hidden title="No turn is live">STOP</button>
+          <button type="submit" class="btn send" id="chat-send">SEND</button>
+        </div>
         <div class="cc-model-menu" id="cc-model-menu" hidden>
           <div class="cc-model-head">MODEL</div>
+          <div class="cc-model-think">
+            <span class="cc-model-think-label">THINKING</span>
+            <button type="button" class="switch-btn" id="thinking-toggle" role="switch" aria-checked="false" disabled title="The thinking preference route did not answer.">NOT READ</button>
+          </div>
           <div class="cc-model-group-label"><span>LOCAL MODELS</span><code>/api/models</code></div>
           <ul class="cc-model-list" id="cc-model-local"><li class="cc-model-empty">lineup not read</li></ul>
           <p class="note" id="cc-model-note"></p>
@@ -128,14 +145,9 @@
           <ul class="cc-model-list" id="cc-model-cloud"><li class="cc-model-empty">cloud catalogue not read</li></ul>
           <p class="note" id="cc-model-cloud-note"></p>
         </div>
-        <button type="button" class="btn" id="chat-compact" title="Compact the conversation on demand">COMPACT</button>
-        <span class="modes" role="group" aria-label="delivery while a turn is live">
-          <button type="button" class="mode" id="chat-steer" disabled title="No turn is live">STEER</button>
-          <button type="button" class="mode" id="chat-queue" disabled title="No turn is live">QUEUE</button>
-        </span>
-        <button type="button" class="btn" id="chat-stop" disabled title="No turn is live">STOP</button>
-        <button type="submit" class="btn send" id="chat-send">SEND</button>
+        <ul class="slash-menu" id="slash-menu" role="listbox" aria-label="slash commands" hidden></ul>
       </form>
+      <p class="turn-strip" id="cc-turn-strip">TTFT NOT MEASURED  ·  TOK/S NOT MEASURED  ·  TOKENS NOT MEASURED</p>
     </section>
   </section>
   <aside class="col right" aria-label="engine pulse, model identity, live metrics, approval, memory">

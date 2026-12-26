@@ -227,6 +227,70 @@ export function getProjectDetail(query) {
   return { ok: true, project: found, suggestions };
 }
 
+// PROJECT TREE - the read-only, bounded directory listing behind the
+// Settings -> PROJECTS terminal-tree page. One call lists ONE level; the page
+// expands deeper by asking again with path=<relative>. Containment is enforced
+// twice: the lexical path must stay under the project root AND the resolved
+// real path (junctions/symlinks followed) must stay under its real root.
+const TREE_MAX_ENTRIES = 80;
+
+export function listProjectTree(projectPath, { relPath = '', maxEntries = TREE_MAX_ENTRIES } = {}) {
+  if (typeof projectPath !== 'string' || !projectPath.trim()) return { ok: false, error: 'PROJECT_PATH_REQUIRED' };
+  const root = path.resolve(projectPath);
+  let realRoot;
+  try { realRoot = fs.realpathSync.native(root); } catch { return { ok: false, error: 'PROJECT_PATH_UNREADABLE' }; }
+  let rootStat;
+  try { rootStat = fs.statSync(realRoot); } catch { return { ok: false, error: 'PROJECT_PATH_UNREADABLE' }; }
+  if (!rootStat.isDirectory()) return { ok: false, error: 'PROJECT_PATH_NOT_DIRECTORY' };
+  const rel = String(relPath || '').replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  if (rel.split('/').some((seg) => seg === '..')) return { ok: false, error: 'PATH_OUTSIDE_PROJECT' };
+  const target = rel ? path.resolve(realRoot, rel) : realRoot;
+  const lexical = path.relative(realRoot, target);
+  if (lexical.startsWith('..') || path.isAbsolute(lexical)) return { ok: false, error: 'PATH_OUTSIDE_PROJECT' };
+  let realTarget;
+  try { realTarget = fs.realpathSync.native(target); } catch { return { ok: false, error: 'PATH_NOT_FOUND' }; }
+  const inside = path.relative(realRoot, realTarget);
+  if (inside.startsWith('..') || path.isAbsolute(inside)) return { ok: false, error: 'PATH_OUTSIDE_PROJECT' };
+  let st;
+  try { st = fs.statSync(realTarget); } catch { return { ok: false, error: 'PATH_NOT_FOUND' }; }
+  if (!st.isDirectory()) return { ok: false, error: 'NOT_A_DIRECTORY' };
+  let raw;
+  try { raw = fs.readdirSync(realTarget, { withFileTypes: true }); } catch { return { ok: false, error: 'PATH_UNREADABLE' }; }
+  const dirs = [];
+  const files = [];
+  for (const d of raw) {
+    const name = String(d.name);
+    if (name === '.git') continue; // VCS internals are not project structure
+    const kind = d.isDirectory() ? 'dir' : d.isFile() ? 'file' : 'link';
+    (kind === 'dir' ? dirs : files).push({ name, kind });
+  }
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) || a.name.localeCompare(b.name);
+  dirs.sort(byName);
+  files.sort(byName);
+  const all = [...dirs, ...files];
+  const cap = Number.isSafeInteger(maxEntries) && maxEntries > 0 ? maxEntries : TREE_MAX_ENTRIES;
+  return {
+    schema: 'cipher-project-tree/1',
+    ok: true,
+    rel: inside.split(path.sep).join('/'),
+    entries: all.slice(0, cap),
+    total: all.length,
+    truncated: all.length > cap,
+  };
+}
+
+export function getProjectTree(query, { relPath = '' } = {}) {
+  const registry = loadRegistry();
+  if (!registry) return { ok: false, error: 'NOT_COMMISSIONED' };
+  const found = findProject(registry, query);
+  if (!found) return { ok: false, error: 'PROJECT_NOT_FOUND', query: query === undefined || query === null ? null : String(query) };
+  if (found.ambiguous) return { ok: false, error: 'PROJECT_AMBIGUOUS', candidates: found.ambiguous.map((p) => ({ name: p.name, path: p.path })) };
+  const listed = listProjectTree(found.path, { relPath });
+  const project = { name: found.name, path: found.path };
+  if (!listed.ok) return { ...listed, project };
+  return { ...listed, project };
+}
+
 function toolsSummary(stageA) {
   if (!stageA) return null;
   const inventory = stageA.toolchain || {};
