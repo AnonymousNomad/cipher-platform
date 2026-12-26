@@ -50,7 +50,19 @@ function writeStateFile(home, state) {
 }
 const rosterTier = (id) => rosterMod.ROSTER.find((t) => t.id === id);
 
-test('item 1: a roster tier without a certification record is refused up front and the selection is untouched', async () => {
+// CI (run 52010491956): these contracts need the tiers' pinned artifacts on
+// disk (a present, hashable file); without them MODEL_FILE_MISSING refuses
+// before the certification/reload/promotion stages under test - by design.
+const WS3_TIERS = ['cipher', 'glm-4.7-flash-reap-23b-a3b', 'nemotron-3.5-bolt-e4b'];
+const TIER_ARTIFACTS_PRESENT = WS3_TIERS.every((id) => {
+  const t = rosterMod.ROSTER.find((x) => x.id === id);
+  try { return !!(t && fs.statSync(t.file).isFile()); } catch { return false; }
+});
+const NEEDS_TIER_ARTIFACTS = TIER_ARTIFACTS_PRESENT
+  ? false
+  : 'the roster tiers pinned artifacts (' + WS3_TIERS.join(', ') + ') are not all on disk on this machine; the certification-order, reload and promotion contracts are NOT_TESTED without them (MODEL_FILE_MISSING refuses first, by design)';
+
+test('item 1: a roster tier without a certification record is refused up front and the selection is untouched', { skip: NEEDS_TIER_ARTIFACTS }, async () => {
   const home = freshHome();
   const cipher = rosterTier('cipher');
   const target = rosterTier('glm-4.7-flash-reap-23b-a3b');
@@ -108,7 +120,7 @@ test('item 4: a record-less tier never shows MEASURED', () => {
   assert.equal(tiers.find((t) => t.id === 'cipher').verification, 'UNVERIFIED');
 });
 
-test('item 7: a load that never reaches READY leaves the previous tier selected', async () => {
+test('item 7: a load that never reaches READY leaves the previous tier selected', { skip: NEEDS_TIER_ARTIFACTS }, async () => {
   const home = freshHome();
   const cipher = rosterTier('cipher');
   const target = rosterTier('nemotron-3.5-bolt-e4b');
@@ -144,7 +156,7 @@ test('item 7: a load that never reaches READY leaves the previous tier selected'
   assert.equal(swapMod.activeTierId(), 'cipher');
 });
 
-test('item 7: a swap that reaches READY promotes the requested tier', async () => {
+test('item 7: a swap that reaches READY promotes the requested tier', { skip: NEEDS_TIER_ARTIFACTS }, async () => {
   const home = freshHome();
   const cipher = rosterTier('cipher');
   const target = rosterTier('nemotron-3.5-bolt-e4b');

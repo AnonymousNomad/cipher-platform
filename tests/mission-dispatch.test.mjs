@@ -29,6 +29,21 @@ const dispatch = await import('../src/delegation/mission-dispatch.mjs');
 const delegation = await import('../src/delegation/broker.mjs');
 const adapter = await import('../src/delegation/opencode-adapter.mjs');
 
+// CI (run 52010491956): the 'deepseek' specialist exists in the catalog only
+// when the operator's mesh ledger registers it (team-state.json workers); a
+// machine without that ledger refuses SPECIALIST_NOT_AUTHORIZED in ~5 ms.
+// Probed by running meshState's own read path through the delegation journal.
+const MESH_PRESENT = await (async () => {
+  try {
+    const { meshState } = await import('../src/workstation/v0/mesh.mjs');
+    const s = await meshState({ activityLimit: 0 });
+    return !!(s && s.workers && Object.keys(s.workers).length > 0);
+  } catch { return false; }
+})();
+const NEEDS_MESH_LEDGER = MESH_PRESENT
+  ? false
+  : 'the operator mesh ledger (WORKER_HARNESS_ROOT team-state.json) is not readable on this machine, so no external specialist id can be catalogued; the mesh-specialist mission journal is NOT_TESTED here, the refusal and lifecycle paths are still tested';
+
 const OUTSIDE_ROOT = 'E:\\Windows\\System32\\drivers\\etc';
 
 function fixture(tag) {
@@ -185,7 +200,7 @@ test('MISSION: a specialist whose process dies is never recorded as COMPLETE', a
   await delegation.cancel(created.task.id, 'acceptance_failure_path_done');
 });
 
-test('MISSION: the journal keeps the delegate identity for a completed mission', async () => {
+test('MISSION: the journal keeps the delegate identity for a completed mission', { skip: NEEDS_MESH_LEDGER }, async () => {
   const ws = fixture('journal');
   const created = await delegation.create({
     objective: 'write a file named journal-probe.txt containing the word probe',

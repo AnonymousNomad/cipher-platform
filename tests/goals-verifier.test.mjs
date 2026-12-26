@@ -48,6 +48,17 @@ const NEEDS_STORAGE = PREFLIGHT_ALLOWED
   ? false
   : 'machine storage preflight is GATED_UNKNOWN on this machine (no storage evidence); the live verify runs are NOT_TESTED here, the refusal rules are still tested';
 
+// CI (run 52010491956): the verify-without-approval refusal presumes the
+// workspace media classifies DEGRADED - the verdict the detail must name. On
+// a healthy-volume machine the verify legitimately passes. Probed with the
+// product's own admission matrix.
+const DEGRADED_MEDIA_PRESENT = await execPreflight(WORKSPACE_ROOT, 'VERIFY_HEAVY', { approval: false })
+  .then((p) => p.verdict === 'RESTRICTED')
+  .catch(() => false);
+const NEEDS_DEGRADED = DEGRADED_MEDIA_PRESENT
+  ? false
+  : 'the test workspace media does not classify DEGRADED on this machine (CI volumes are healthy); the degraded-media refusal run is NOT_TESTED here, the no-approval and no-verify refusals are still tested';
+
 function project(tag, body) {
   const dir = fs.mkdtempSync(path.join(WORKSPACE_ROOT, `goal-proj-${tag}-`));
   fs.writeFileSync(
@@ -85,7 +96,7 @@ test('a failing test suite FAILS the criterion, and the reason survives', { skip
   assert.match(r.detail, /ASSERTION_FAILED|exited/);
 });
 
-test('a request to VERIFY CODE is not a storage-risk authorisation', async () => {
+test('a request to VERIFY CODE is not a storage-risk authorisation', { skip: NEEDS_DEGRADED }, async () => {
   const ws = project('separate', PASSING);
   // verify WITHOUT storage_approval: the operator asked to verify the code.
   // The storage gate still refuses the heavy run on degraded media, and the

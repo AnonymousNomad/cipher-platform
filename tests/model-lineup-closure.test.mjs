@@ -19,6 +19,13 @@ process.env.CIPHER_HOME = home;
 const { CONSIDERED, rosterView } = await import(srcUrl('src/models/roster.mjs').href);
 const { registryEntry, registryView } = await import(srcUrl('src/models/registry.mjs').href);
 
+// CI (run 52010491956): the GGUF-closure contract needs the operator's model
+// roots on disk; a machine without them has no downloaded set to close over.
+const MODEL_ROOTS_PRESENT = ['E:/models', 'E:/models-battery', 'E:/gguf models', 'L:/models'].some((r) => { try { return fs.statSync(r).isDirectory(); } catch { return false; } });
+const NEEDS_MODEL_ROOTS = MODEL_ROOTS_PRESENT
+  ? false
+  : 'no scanned model root exists on this machine (E:/models, E:/models-battery, E:/gguf models, L:/models); the downloaded-GGUF closure and the measured-verdict assertions that read those artifacts are NOT_TESTED here';
+
 test('every roster tier is either on disk at its pinned size or honestly NOT READY — and the roster is the measured models', () => {
   // ROSTER CUT 2026-12-21 (D191, owner): the three MODEL_FILE_MISSING tiers
   // (gemma4-12b-hauhaucs, cipher-forge, cipher-forge-distill) were removed
@@ -75,7 +82,7 @@ test('every downloaded GGUF model is on record in the registry (tier or consider
   }
 });
 
-test('the big downloads carry their measured verdicts, not a promise', () => {
+test('the big downloads carry their measured verdicts, not a promise', { skip: NEEDS_MODEL_ROOTS }, () => {
   const q4 = registryEntry('qwen4-35b-a3b');
   assert.equal(q4.arch, 'qwen4exp');
   // D161 (2026-12-20): BOTH shards SHA-256 match the publisher LFS oids; the
@@ -106,7 +113,7 @@ test('the big downloads carry their measured verdicts, not a promise', () => {
   assert.equal(lfm.certified, false, 'a tier that failed its battery must not claim certification');
 });
 
-test('every non-projector GGUF under the scanned model roots is named by a registry record', () => {
+test('every non-projector GGUF under the scanned model roots is named by a registry record', { skip: NEEDS_MODEL_ROOTS }, () => {
   const roots = ['E:/models', 'E:/models-battery', 'E:/gguf models', 'L:/models'];
   const found = [];
   const walk = (dir, depth) => {

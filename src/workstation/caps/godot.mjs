@@ -55,18 +55,19 @@ export async function version() {
 }
 
 export async function run({ project, cwd, scene = null, quit_after: quitAfter = 120, timeoutMs = 60000 } = {}) {
-  const exe = executable();
-  if (!exe) return { ok: false, error: 'GODOT_NOT_FOUND' };
   const projectPath = project || cwd;
   if (!projectPath) return { ok: false, error: 'PROJECT_REQUIRED' };
-  // Containment is decided BEFORE existence: an unauthorised project root must
-  // never be stat-ed, read or launched.
+  // Containment is decided BEFORE existence AND BEFORE the binary probe: an
+  // unauthorised project root must never be stat-ed, read or launched, and a
+  // missing Godot binary must never mask the containment decision (D90).
   let root;
   try {
     root = resolveInScope(SCOPES.CIPHER_AND_PROJECTS, projectPath);
   } catch (error) {
     return { ok: false, error: refusalCode(error), project: path.resolve(String(projectPath)) };
   }
+  const exe = executable();
+  if (!exe) return { ok: false, error: 'GODOT_NOT_FOUND', project: root };
   let st;
   try { st = fs.statSync(root); } catch { return { ok: false, error: 'PROJECT_NOT_FOUND', project: root }; }
   if (!st.isDirectory()) return { ok: false, error: 'PROJECT_NOT_A_DIRECTORY', project: root };
@@ -108,17 +109,20 @@ export async function run({ project, cwd, scene = null, quit_after: quitAfter = 
 export async function exportBuild({
   project, cwd, preset, output, mode = 'release', timeoutMs = 20 * 60 * 1000, godot_home = null, approval = false,
 } = {}) {
-  const exe = executable();
-  if (!exe) return { ok: false, error: 'GODOT_NOT_FOUND' };
   const projectPath = project || cwd;
   if (!projectPath) return { ok: false, error: 'PROJECT_REQUIRED' };
   if (!preset) return { ok: false, error: 'PRESET_REQUIRED' };
+  // Containment is decided BEFORE existence AND BEFORE the binary probe (the
+  // run() law, D90): an unauthorised project root is never stat-ed, read or
+  // built, and a missing Godot binary never masks the containment decision.
   let root;
   try {
     root = resolveInScope(SCOPES.CIPHER_AND_PROJECTS, projectPath);
   } catch (error) {
     return { ok: false, error: refusalCode(error), project: path.resolve(String(projectPath)) };
   }
+  const exe = executable();
+  if (!exe) return { ok: false, error: 'GODOT_NOT_FOUND', project: root };
   let st;
   try { st = fs.statSync(root); } catch { return { ok: false, error: 'PROJECT_NOT_FOUND', project: root }; }
   if (!st.isDirectory()) return { ok: false, error: 'PROJECT_IS_NOT_A_DIRECTORY', project: root };

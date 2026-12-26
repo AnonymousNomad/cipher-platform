@@ -88,22 +88,33 @@ function finish(j, status, code, signal) {
   j.finished = true;
   try { const rest = j.decOut.end(); if (rest) appendText(j, rest); } catch { /* nothing left */ }
   try { const rest = j.decErr.end(); if (rest) appendText(j, rest); } catch { /* nothing left */ }
-  j.status = status;
-  if (typeof code === 'number') j.exit_code = code;
   j.signal = signal || null;
+  if (typeof code === 'number') j.exit_code = code;
   j.ended_at = new Date().toISOString();
   j.ms = Date.now() - j.startedMs;
   if (j.timer) { clearTimeout(j.timer); j.timer = null; }
-  const tailText = j.chunks.map((c) => c.text).join('').slice(-JOB_TAIL_CHARS);
-  try {
-    recordTerminalRun({
-      argv: j.argv, env: 'windows', cwd: j.cwd, layer: 'host',
-      code: j.exit_code, ms: j.ms, timed_out: j.timed_out === true,
-      error: j.error || (status === 'stopped' ? 'JOB_STOPPED' : (status === 'failed' ? 'JOB_FAILED' : null)),
-      stdout: tailText, out_bytes: j.out_bytes, truncated: j.out_bytes > JOB_TAIL_CHARS, log: j.log,
-    });
-  } catch { /* the feed record is best effort; the job result stands */ }
-  if (j.logStream) { try { j.logStream.end(); } catch { /* closed */ } }
+  // THE FULL LOG BEFORE THE VERDICT: the terminal status is published only
+  // after the spool stream has flushed everything to disk. Publishing first
+  // let a reader observe 'exited' while the spool file was still short - the
+  // CI run 52010491956 failure ('the full log holds everything'). The job
+  // stays 'running' for those few ticks; the ring already holds the output.
+  const publish = () => {
+    j.status = status;
+    const tailText = j.chunks.map((c) => c.text).join('').slice(-JOB_TAIL_CHARS);
+    try {
+      recordTerminalRun({
+        argv: j.argv, env: 'windows', cwd: j.cwd, layer: 'host',
+        code: j.exit_code, ms: j.ms, timed_out: j.timed_out === true,
+        error: j.error || (status === 'stopped' ? 'JOB_STOPPED' : (status === 'failed' ? 'JOB_FAILED' : null)),
+        stdout: tailText, out_bytes: j.out_bytes, truncated: j.out_bytes > JOB_TAIL_CHARS, log: j.log,
+      });
+    } catch { /* the feed record is best effort; the job result stands */ }
+  };
+  if (j.logStream) {
+    try { j.logStream.end(() => publish()); } catch { publish(); }
+  } else {
+    publish();
+  }
 }
 
 export async function startJob({ argv, cwd, env = 'windows', timeoutMs = 0, approval = false } = {}) {
