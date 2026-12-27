@@ -2694,6 +2694,14 @@ Grep-prove: zero pathToFileURL('E:...') / file:///E:/... / readFileSync('E:...')
 **Files:** product 95a26d4 (9 files: godot.mjs, jobs.mjs, 7 guarded test suites); notes b14f50c (AGENT_NOTES.md, DECISION_LOG.md D90+D91); scratch/ci-full-52021858448.log (final 58-skip evidence), gate-d002.txt, guards-present-run.txt.
 **Next:** Step-5 report delivered to nomad + DeepSeek (paste-ready, scratch/deepseek-ci-report-8f19dc1.txt superseded by the in-chat closure block). NO next-lane work until Directive 003 (prerequisite manifest + gate test, bounded, operator-scheduled).
 ---
+## [2026-12-27 05:40] mavis: checkpoint
+**Type:** checkpoint
+**Status:** done
+**Summary:** DIRECTIVE 005 (R3 prefix stability + cache parity) LOCAL ACCEPTANCE: full gate CI=1 2,393/2,393 pass / 0 fail / 0 skipped (2,385 + 8 new tests); all work UNCOMMITTED, stopped per night-shift bound.
+**Details:** Operator prerequisite line, verbatim as requested: D004 CI runs 52050784527 + 52050784366 on 169274f both green, 2,385 / 2,327 / 0 / 58. STEP 0 already reported (2.96->3.10 GB, Temp\opencode reclaimed -> 5.27 GB). STEP 1: recon from live source (research map 20261225 is stale - H1 loop already integrated, per file:line evidence); volatile inventory = ctx.projection.text only; edits: generated_at/measured_at removed from rendered blocks (kept on the returned object for the turn receipt), systemParts reordered stable-first/volatile-last (developerWay->personality->operatingProfile->history note->toolProtocol->mode->escalation->projection->mission), H1 reminder still a user-role message, CONTROL_PATTERN/fit/compaction semantics untouched, NO test contract contradicted, ZERO assertions weakened. Determinism test captures the REAL system message via residentTurn: leading run byte-identical across turns with moved RAM/uptime/build-time; LCP ends at ram_free_gb inside the projection; measured stable-prefix share 88.4% (8,135/9,207 chars; 7,548 before the projection). STEP 2: cached_tokens+cached_state surfaced additively meter->receipt->honesty->desktop turnfoot EXECUTION DETAILS->cloud panel->TUI; local bodies gain no keys (pins unchanged); NOT_REPORTED vs NOT_RUN vs NOT_APPLICABLE preserved as named absences, never zeros; new test caught and fixed one own defect (fallback collapsed NOT_RUN/NOT_REPORTED) in projection.mjs. STEP 3: bounded live 3-turn amd-token-plan via POST /api/cloud/mission, ceiling untouched, credential value never read: STRICT >=2-consecutive cached_tokens>0 condition NOT MET - T1 cached=0 MEASURED (e9483085), T2 provider 503 service_unavailable no model call (6ff54d1a), T3 cached=1536 MEASURED = real prefix-cache hit on a completed turn (3040a489); provider reported the cache field on every answered turn, so this is NOT NOT_REPORTED; two Clef attempts NOT_RUN zero tokens (19d78809, d42d8be4 - not a chat model on that endpoint, invalid_request_error); probe's own early 401s were a missing Content-Type header, fixed before any provider contact. Full gate 2,393/2,393/0/0 in scratch/gate-d005.txt.
+**Files:** product repo E:\pc-manager (UNCOMMITTED): src/resident.mjs, src/resident-projection.mjs, src/ui/desktop/reasoning.js, src/cloud/projection.mjs, src/ui/desktop/cloud.js, src/tui/commands.mjs, NEW tests/resident-prompt-prefix-stability.test.mjs, tests/cloud-cache-receipt.test.mjs; notes repo: this entry; scratch: deepseek-d005-report.txt, gate-d005.txt, d005-live-cache-results.json, d005-refusal-readback.json, d005-live-cache-probe.mjs, d005-auth-diag.mjs, d005-read-refusals.mjs, d005-list-evidence.mjs, d005-diag.mjs.
+**Next:** Await operator word: review work tree -> commit/push per Directive format; then D006 only on a new directive. PARKING_LOT: none (no open items from D005; the step-0 storage checkpoint carried no restorations).
+---
 ## [2026-12-26 17:05] mavis: checkpoint
 **Type:** checkpoint
 **Status:** in-progress
@@ -2718,6 +2726,7 @@ Grep-prove: zero pathToFileURL('E:...') / file:///E:/... / readFileSync('E:...')
 **Files:** E:\pc-manager\tests\voice-kws-runtime.test.mjs (guard fix, uncommitted - no commit/push without operator word); scratch/extract-bodies2.mjs, scratch/ci-bodies-52010491956.txt, scratch/ci-skips-52010491956.txt, scratch/categorize-skips.mjs.
 **Next:** Full gate re-run in background (bg_8d37343a) after the kws fix; then the CI report to nomad + DeepSeek with the corrected counts and the honest defect split; pushback paragraph; await Directive 002.
 ---
+
 ## [2026-12-26 15:10] mavis: checkpoint
 **Type:** checkpoint
 **Status:** done
