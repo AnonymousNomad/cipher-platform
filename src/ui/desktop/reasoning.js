@@ -137,11 +137,18 @@ export function usageLine(usage) {
   const p = u ? finiteOrNull(u.prompt_tokens) : null;
   const c = u ? finiteOrNull(u.completion_tokens) : null;
   const t = u ? finiteOrNull(u.total_tokens) : null;
-  if (p === null && c === null && t === null) return 'tokens NOT MEASURED';
-  if (p === null && c === null) return 'tokens total ' + t;
+  // D005 R3: the provider's prefix-cache reading rides with the metered
+  // usage. A turn that carries no cached_state (local turns) renders exactly
+  // the lines it always did; a metered turn names its cache state, and only a
+  // measured reading shows a number — NOT_REPORTED is never rendered as 0.
+  const cachedState = u && typeof u.cached_state === 'string' && u.cached_state ? u.cached_state : null;
+  const cached = u ? finiteOrNull(u.cached_tokens) : null;
+  const cacheBit = cachedState ? ' · cache ' + (cached === null ? cachedState : cached + ' tok ' + cachedState) : '';
+  if (p === null && c === null && t === null) return 'tokens NOT MEASURED' + cacheBit;
+  if (p === null && c === null) return 'tokens total ' + t + cacheBit;
   const pair = (p === null ? '?' : p) + '→' + (c === null ? '?' : c) + ' tok';
-  if (t === null) return 'tokens ' + pair + ' · total NOT MEASURED';
-  return 'tokens ' + pair + ' · total ' + t;
+  if (t === null) return 'tokens ' + pair + ' · total NOT MEASURED' + cacheBit;
+  return 'tokens ' + pair + ' · total ' + t + cacheBit;
 }
 
 export function delegationLine(delegation) {
@@ -227,11 +234,23 @@ export function deliveryLines(delivery) {
 // provider honesty block — because a cloud mission has no local serving model.
 function usageShape(raw) {
   const u = plainObject(raw) ? raw : null;
-  return {
+  const out = {
     prompt_tokens: u ? finiteOrNull(u.prompt_tokens !== undefined ? u.prompt_tokens : u.prompt) : null,
     completion_tokens: u ? finiteOrNull(u.completion_tokens !== undefined ? u.completion_tokens : u.completion) : null,
     total_tokens: u ? finiteOrNull(u.total_tokens !== undefined ? u.total_tokens : u.total) : null,
   };
+  // D005 R3 cache reads (additive): a metered usage carries cached_tokens and
+  // a named cached_state. A usage without them (local chat turns) gains no
+  // keys, so the local evidence schema is unchanged. A metered turn always
+  // carries BOTH keys together so every cloud slot normalises to one shape,
+  // and a provider that reported no cache reads shows cached_tokens null with
+  // cached_state NOT_REPORTED — never a zero standing in for an absent reading.
+  const cachedState = u && typeof u.cached_state === 'string' && u.cached_state ? u.cached_state : null;
+  if (cachedState) {
+    out.cached_tokens = u ? finiteOrNull(u.cached_tokens !== undefined ? u.cached_tokens : u.cached) : null;
+    out.cached_state = cachedState;
+  }
+  return out;
 }
 
 function isCloudMissionBody(d) {

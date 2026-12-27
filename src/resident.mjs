@@ -84,8 +84,10 @@ import { developerWayPrompt } from './doctrine/developer-way.mjs';
 
 export function toolProtocol(maxTools = 3, { needsTool = null } = {}) {
   // A request that points at nothing live does not need a capability. The tool
-  // protocol is the LAST section of the system prompt, so it is the instruction
-  // the model reads last: it must say so here, not only in the tool block
+  // protocol sits at the end of the system prompt's STABLE RUN (D005 prefix
+  // stability): the live projection follows it as the only volatile block, and
+  // the mode and escalation instructions close the run before it. The
+  // no-capability guidance must say so here, not only in the tool block
   // further up. Measured on the live engine: a hint in the tool block was not
   // enough - the model still burned its budget calling capabilities for a
   // request that needed none.
@@ -1151,7 +1153,6 @@ export async function buildProjection(message, overrides = {}) {
           ram_free_gb: device.mem?.free_gb,
           disks: (device.disks || []).slice(0, 6),
           uptime_s: device.uptime_s,
-          measured_at: new Date().toISOString(),
           freshness: 'CURRENT (measured at projection build time)',
         }
       : undefined,
@@ -1816,7 +1817,15 @@ async function residentTurnInner(message, opts = {}) {
   // The Developer's Way is the primary decision doctrine. Personality shapes
   // the delivery; the doctrine, live projection and deterministic gates govern
   // observation, tool choice, claims and execution.
-  const systemParts = [developerWayPrompt({ needsTool: toolNeed.needs_tool }), personalityPrompt(), operatingProfilePrompt(), ctx.projection.text];
+  // D005 R3 PROMPT PREFIX STABILITY: the live projection is the only part of
+  // the system prefix that changes every turn (RAM, uptime, project state,
+  // task-matched blocks). It therefore sits LAST in the system message, after
+  // every turn-invariant block, so the leading run stays byte-identical
+  // between consecutive turns and a provider prefix cache covers all of it.
+  // Section order INSIDE the projection text is unchanged, so CONTROL_PATTERN
+  // classification and the fit loop's protected-prefix predicate are
+  // untouched; the projection remains a protected prefix item.
+  const systemParts = [developerWayPrompt({ needsTool: toolNeed.needs_tool }), personalityPrompt(), operatingProfilePrompt()];
   if (history.length) systemParts.push(historyBoundaryNote());
   systemParts.push(toolProtocol(maxTools, { needsTool: toolNeed.needs_tool }));
   const modeInstruction = chatModeInstruction(chatMode);
@@ -1824,6 +1833,8 @@ async function residentTurnInner(message, opts = {}) {
   // R3n: the Resident must know when to hand the work UP rather than bluff
   // through it, and must never report an escalated task as done.
   systemParts.push(escalationInstruction());
+  // Stable first, volatile last (D005): the projection closes the stable run.
+  systemParts.push(ctx.projection.text);
   if (missionMode) systemParts.push(missionProtocol(missionWorkspace));
   if (missionMode && missionWorkspace) systemParts.push('### MISSION WORKSPACE (authoritative)' + String.fromCharCode(10) + 'Workspace: ' + missionWorkspace + String.fromCharCode(10) + 'All child artifacts are written directly in this directory. Use this path for every read and test; do not use project-registry paths from the projection.');
   // H1 — THE LEARNING LOOP WIRED on the DSH channel seam: the system prefix

@@ -78,9 +78,12 @@ function renderHonesty() {
   if (!kv) return;
   kv.replaceChildren();
   if (!honesty) { if (note) note.textContent = 'The projection carried no honesty block.'; return; }
-  for (const key of ['provider', 'model_result', 'real_model_gate', 'network_egress', 'credits_spent', 'cost_state', 'hosted_api_ids']) {
+  for (const key of ['provider', 'model_result', 'real_model_gate', 'network_egress', 'credits_spent', 'cost_state', 'cached_tokens', 'cached_state', 'hosted_api_ids']) {
     const dt = document.createElement('dt'); dt.textContent = key.replace(/_/g, ' ').toUpperCase(); kv.appendChild(dt);
-    const dd = document.createElement('dd'); dd.textContent = String(honesty[key]); kv.appendChild(dd);
+    // A cache reading the provider never reported stays NOT MEASURED here —
+    // a null is never rendered as 0 (D005 R3).
+    const shown = key === 'cached_tokens' && (honesty[key] === null || honesty[key] === undefined) ? 'NOT MEASURED' : String(honesty[key]);
+    const dd = document.createElement('dd'); dd.textContent = shown; kv.appendChild(dd);
   }
   if (note) note.textContent = String(honesty.note || '');
 }
@@ -96,7 +99,7 @@ function renderReceipts() {
     const li = document.createElement('li');
     const name = document.createElement('b'); name.textContent = String(receipt.model_id || receipt.kind || 'receipt'); li.appendChild(name);
     const detail = document.createElement('span');
-    detail.textContent = [receipt.tier, receipt.status, receipt.requested_model_id ? 'REQUESTED ' + receipt.requested_model_id : null, receipt.evidence_sha256 ? receipt.evidence_sha256.slice(0, 12) : null].filter(Boolean).join(' - ');
+    detail.textContent = [receipt.tier, receipt.status, receipt.requested_model_id ? 'REQUESTED ' + receipt.requested_model_id : null, receipt.evidence_sha256 ? receipt.evidence_sha256.slice(0, 12) : null, receipt.cached_state ? 'CACHE ' + (typeof receipt.cached_tokens === 'number' ? receipt.cached_tokens + ' tok ' : '') + receipt.cached_state : null].filter(Boolean).join(' - ');
     li.appendChild(detail);
     list.appendChild(li);
   }

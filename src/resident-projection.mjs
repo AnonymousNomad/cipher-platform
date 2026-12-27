@@ -28,11 +28,10 @@ async function machineState(deviceStateFn) {
       ram_total_gb: s?.ram?.total_gb ?? s?.memory?.total_gb ?? 'UNKNOWN',
       ram_free_gb: s?.ram?.free_gb ?? s?.memory?.free_gb ?? 'UNKNOWN',
       gpu: 'probe unavailable',
-      measured_at: nowIso(),
       freshness: 'CURRENT (measured at projection build time)',
     };
   } catch {
-    return { hostname: 'UNKNOWN', ram_free_gb: 'UNKNOWN', measured_at: nowIso(), freshness: 'MEASUREMENT_FAILED' };
+    return { hostname: 'UNKNOWN', ram_free_gb: 'UNKNOWN', measured_at_note: 'measured at projection build time; the timestamp lives in the turn receipt', freshness: 'MEASUREMENT_FAILED' };
   }
 }
 
@@ -190,7 +189,10 @@ export function buildResidentProjection(deps = {}) {
       model: deps.runtimeIdentity?.model ?? 'UNKNOWN',
       engine_build: deps.runtimeIdentity?.engine_build ?? 'UNKNOWN',
       projection_version: 'v0',
-      generated_at: nowIso(),
+      // generated_at is NOT rendered here (D005 prefix stability): a per-turn
+      // timestamp inside the system prefix breaks byte-parity for the whole
+      // leading run. The build time still exists on the returned projection
+      // object and travels in the turn receipt (resident.mjs finish()).
     })
   );
 

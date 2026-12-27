@@ -419,7 +419,14 @@ const handlers = {
       '',
     ];
     for (const d of disc) lines.push(noteLine(mode, (d.provider || '?') + ': ' + (d.count ?? (d.models || []).length) + ' models · ' + (d.state || '—') + (d.at ? ' · ' + String(d.at).slice(0, 16).replace('T', ' ') : '')));
-    if (c.honesty) lines.push(noteLine(mode, 'latest: ' + (c.honesty.provider || '—') + ' · ' + (c.honesty.model_result || '—') + ' · cost ' + (c.honesty.cost_state || '—')));
+    if (c.honesty) {
+      // D005 R3: the cache reading joins the honesty line; absence is named
+      // (NOT_RUN / NOT_REPORTED), never rendered as a zero.
+      const cacheTxt = c.honesty.cached_state
+        ? ' · cache ' + (typeof c.honesty.cached_tokens === 'number' ? c.honesty.cached_tokens + ' tok ' : '') + c.honesty.cached_state
+        : '';
+      lines.push(noteLine(mode, 'latest: ' + (c.honesty.provider || '—') + ' · ' + (c.honesty.model_result || '—') + ' · cost ' + (c.honesty.cost_state || '—') + cacheTxt));
+    }
     return { lines };
   },
 

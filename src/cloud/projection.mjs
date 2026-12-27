@@ -50,6 +50,9 @@ export function projectReceipts(receipts = []) {
     status: receipt.status || (receipt.policy_decision === 'ALLOW' ? 'COMPLETE' : 'DENIED'),
     counterpart: receipt.to ? receipt.to.specialist : null,
     evidence_sha256: receipt.evidence_sha256 || null,
+    // D005 R3: the receipt's metered cache reading rides with the row.
+    cached_tokens: receipt.usage && typeof receipt.usage.cached_tokens === 'number' ? receipt.usage.cached_tokens : null,
+    cached_state: receipt.usage && typeof receipt.usage.cached_state === 'string' && receipt.usage.cached_state ? receipt.usage.cached_state : 'NOT_REPORTED',
   }));
 }
 
@@ -128,6 +131,10 @@ export function deriveHonesty(receipts = []) {
     if (typeof record.credits_spent === 'number') credits += record.credits_spent;
     else if (record.cost_state === 'NOT_REPORTED') unreported = true;
   }
+  // D005 R3: the cache reading of the LAST mission, derived from its receipt's
+  // metered usage. Absence is named: no mission says NOT_RUN, a receipt whose
+  // usage carries no cache reading says NOT_REPORTED — never a zero.
+  const lastUsage = last && typeof last === 'object' && last.usage && typeof last.usage === 'object' ? last.usage : null;
   return {
     provider: last && last.provider ? last.provider : 'FIXTURE',
     model_result: last && last.model_result ? last.model_result : 'NOT_A_MODEL_RESULT',
@@ -135,6 +142,10 @@ export function deriveHonesty(receipts = []) {
     network_egress: egress,
     credits_spent: credits,
     cost_state: unreported ? 'NOT_REPORTED' : (credits > 0 ? 'MEASURED' : 'NONE_SPENT'),
+    cached_tokens: lastUsage && typeof lastUsage.cached_tokens === 'number' ? lastUsage.cached_tokens : null,
+    // NOT_RUN = no mission at all; NOT_REPORTED = a mission ran and its meter
+    // carried no cache reading. Two honest absences, never a zero.
+    cached_state: lastUsage === null ? 'NOT_RUN' : (typeof lastUsage.cached_state === 'string' && lastUsage.cached_state ? lastUsage.cached_state : 'NOT_REPORTED'),
     hosted_api_ids: 'UNVERIFIED',
     note: real
       ? 'A real provider answered on this tier. Every reading above is derived from the recorded receipts, not from a fixed sentence.'
