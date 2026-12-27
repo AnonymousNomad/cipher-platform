@@ -62,6 +62,11 @@ export function createLiveController({ document, fetch, setInterval }) {
   function paint(model) {
     state.model = model;
     if (node(IDS.state)) node(IDS.state).textContent = model.state;
+    // D004: the collapsed LIVE row mirrors the LIVE card's own state at the
+    // moment it paints, so it can never read stale against the card.
+    const section = node(IDS.state) && node(IDS.state).closest ? node(IDS.state).closest('section.card') : null;
+    const sum = section && typeof section.querySelector === 'function' ? section.querySelector('.card-sum') : null;
+    if (sum) sum.textContent = 'LIVE · ' + String(model.state || 'NOT READ');
     if (node(IDS.capture)) node(IDS.capture).textContent = model.capture;
     if (node(IDS.note)) node(IDS.note).textContent = model.note;
     if (node(IDS.toggle)) {

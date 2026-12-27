@@ -941,27 +941,36 @@ function appendTurn(log, turn, options) {
   // THE TURN RECEIPT — the same fields the terminal renderTurn prints:
   // mark.summary, serving evidence status/reason, state, failure kind and
   // headline, and delivery for a queued turn. Nothing is invented.
-  const foot = [];
-  foot.push(mark && mark.summary ? String(mark.summary) : 'engine timings NOT MEASURED');
+  // THE TURN RECEIPT. Telemetry (mark.summary, serving evidence, tokens,
+  // delegation) moves into a per-turn "Execution details" disclosure, collapsed
+  // by default; expanded it prints the same lines verbatim - numbers never
+  // reformatted, NOT MEASURED preserved as its own state. Proof stays primary:
+  // guard refusals, turn state, failures and delivery receipts stay in view.
+  const tel = [];
+  tel.push(mark && mark.summary ? String(mark.summary) : 'engine timings NOT MEASURED');
   const evLine = evidenceLine(norm.evidence);
-  if (evLine) foot.push(evLine);
-  foot.push(usageLine(norm.usage));
+  if (evLine) tel.push(evLine);
+  tel.push(usageLine(norm.usage));
   const delLine = delegationLine(norm.delegation);
-  if (delLine) foot.push(delLine);
+  if (delLine) tel.push(delLine);
   const guardLine = guardRefusalsLine(norm.guard_refusals);
-  if (guardLine) foot.push(guardLine);
   const stateName = turn && turn.state ? String(turn.state) : '';
-  if (stateName && stateName !== 'idle') foot.push('state ' + stateName);
   const failLine = failureLine(norm.failure);
-  if (failLine) foot.push(failLine);
-  const footLine = el('div', 'turnfoot', '  ' + foot.join('  ·  '));
-  // The reasoning volume against its ceiling lives on the receipt line, visible
-  // even when the THINKING PROCESS card is folded. applyTurn refreshes it from
-  // /api/turn once the turn's receipt exists; without one it says NOT MEASURED.
+  const details = el('details', 'turnfoot');
+  const summaryRow = el('summary', null, 'Execution details');
+  const telBody = el('div', 'turntel', '  ' + tel.join('  ·  '));
+  // The reasoning volume against its ceiling lives on the receipt, shown when
+  // the disclosure is opened. applyTurn refreshes it from /api/turn once the
+  // turn's receipt exists; without one it says NOT MEASURED, never a zero.
   const vol = el('span', 'turnvol', '  ·  ' + volumeLine(turn && turn.ceiling));
-  footLine.appendChild(vol);
+  details.appendChild(summaryRow);
+  details.appendChild(telBody);
+  details.appendChild(vol);
   lastTurnVol = vol;
-  log.appendChild(footLine);
+  log.appendChild(details);
+  if (guardLine) log.appendChild(el('div', 'turnfoot', '  ' + guardLine));
+  if (stateName && stateName !== 'idle') log.appendChild(el('div', 'turnfoot', '  state ' + stateName));
+  if (failLine) log.appendChild(el('div', 'turnfoot', '  ' + failLine));
   for (const q of deliveryLines(turn && turn.delivery)) log.appendChild(el('div', 'turnfoot', '  ' + q));
   scrollLogToEnd();
 }

@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/desktop/design-instrument.css">
 <link rel="stylesheet" href="/desktop/vendor/xterm/xterm.css">
 </head>
-<body>
+<body class="face-local">
 <header class="top">
   <div class="brand"><span class="orb" aria-hidden="true"></span><span class="word">CIPHER</span><span class="unit">FIELD UNIT</span></div>
   <nav class="tabs" aria-label="surfaces">
@@ -34,16 +34,19 @@
   <aside class="col left" aria-label="mission, current, activity, authority and the live voice mode">
     <section class="card edge-cyan" id="slots-card">
       <h2><span>SLOTS</span><code>/desktop/slots.html</code></h2>
+      <button type="button" class="card-sum" data-sum-for="slots-card" hidden>SLOTS</button>
       <div class="actions slots-row"><a class="btn slot-btn" id="slot-scheduled" href="/desktop/slots.html">&#x25F7; SCHEDULED</a></div>
       <p class="note" id="slots-note">Scheduled tasks run on the harness clock. GAMES and 3D STUDIO slots arrive with their pipelines.</p>
     </section>
-    <section class="card edge-violet">
+    <section class="card edge-violet" id="mission-card">
       <h2><span>MISSION</span><code>/api/goals</code></h2>
+      <button type="button" class="card-sum" data-sum-for="mission-card" hidden>MISSION</button>
       <ul class="list" id="cc-goals"><li class="empty">goals not read</li></ul>
       <p class="note" id="cc-goals-note"></p>
     </section>
-    <section class="card edge-cyan">
+    <section class="card edge-cyan" id="current-card">
       <h2><span>CURRENT</span><code>/api/plan/current</code></h2>
+      <button type="button" class="card-sum" data-sum-for="current-card" hidden>CURRENT</button>
       <dl class="kv">
         <dt>STEP</dt><dd id="cc-step">NOT MEASURED</dd>
         <dt>ELAPSED</dt><dd id="cc-elapsed">NOT MEASURED</dd>
@@ -51,16 +54,18 @@
       </dl>
       <p class="note" id="cc-current-note"></p>
     </section>
-    <section class="card edge-cyan">
+    <section class="card edge-cyan" id="activity-card">
       <h2><span>ACTIVITY</span><code>/api/evidence</code></h2>
+      <button type="button" class="card-sum" data-sum-for="activity-card" hidden>ACTIVITY</button>
       <dl class="kv">
         <dt>FILTERS</dt><dd id="cc-filters">ALL - TOOLS - GATES</dd>
         <dt>EVENTS</dt><dd id="cc-events">NOT MEASURED</dd>
       </dl>
       <p class="note" id="cc-activity-note"></p>
     </section>
-    <section class="card edge-violet">
+    <section class="card edge-violet" id="authority-card">
       <h2><span>AUTHORITY</span><code>/api/pending</code></h2>
+      <button type="button" class="card-sum" data-sum-for="authority-card" hidden>AUTHORITY</button>
       <dl class="kv">
         <dt>WAITING</dt><dd id="cc-waiting">NOT MEASURED</dd>
         <dt>ASKED</dt><dd id="cc-asked">NOT MEASURED</dd>
@@ -70,6 +75,7 @@
 
     <section class="card edge-violet" id="live-control">
       <h2><span>LIVE</span><code>/api/voice/live</code></h2>
+      <button type="button" class="card-sum" data-sum-for="live-control" hidden>LIVE</button>
       <dl class="kv">
         <dt>MODE</dt><dd id="live-state">NOT READ</dd>
         <dt>CAPTURE</dt><dd id="live-capture">NOT REPORTED</dd>
@@ -85,11 +91,11 @@
     <section class="card objective edge-violet">
       <p class="kicker" id="cc-objective-kicker">OBJECTIVE - NOT MEASURED</p>
       <h1 class="title" id="cc-objective-title">No goal has been read from this machine yet.</h1>
-      <p class="meta" id="cc-objective-meta">PROJECT NOT MEASURED - ROUTE NOT MEASURED - WORKSPACE NOT MEASURED - EGRESS NOT MEASURED</p>
+      <p class="meta" id="cc-objective-meta" hidden>PROJECT NOT MEASURED - ROUTE NOT MEASURED - WORKSPACE NOT MEASURED - EGRESS NOT MEASURED</p>
       <p class="note" id="cc-objective-note"></p>
       <div class="actions">
-        <span class="btn-group"><button type="button" class="btn" id="cc-pause" disabled>PAUSE</button><button type="button" class="btn" id="cc-stop" disabled>STOP</button></span>
-        <span class="btn-group"><span class="tag" id="cc-budget">BUDGET NOT MEASURED</span><span class="tag" id="cc-step-of">STEP NOT MEASURED</span></span>
+        <span class="btn-group"><button type="button" class="btn" id="cc-pause" disabled>PAUSE</button><button type="button" class="btn" id="cc-stop" disabled>STOP</button></span><button type="button" class="btn send" id="cc-goal-cta" hidden>SET A GOAL</button>
+        <span class="btn-group"><span class="tag" id="cc-budget" hidden>BUDGET NOT MEASURED</span><span class="tag" id="cc-step-of" hidden>STEP NOT MEASURED</span></span>
       </div>
     </section>
     <section class="card steps" aria-label="plan steps">
@@ -121,7 +127,7 @@
             <option value="talk">TALK — prose only</option>
           </select>
           <button type="button" class="btn model-btn" id="cc-model-btn" aria-haspopup="true" aria-expanded="false" aria-controls="cc-model-menu"><span id="cc-model-label">MODEL NOT READ</span><span class="caret" aria-hidden="true">&#x25BE;</span></button>
-          <span class="ctx-inline" id="cc-ctx-inline">CTX NOT MEASURED</span>
+          <span class="ctx-inline" id="cc-ctx-inline" hidden>CTX NOT MEASURED</span>
           <span class="live-actions" id="chat-live-actions" hidden>
             <button type="button" class="btn" id="chat-steer" disabled title="No turn is live">STEER</button>
             <button type="button" class="btn" id="chat-queue" disabled title="No turn is live">QUEUE</button>
@@ -147,7 +153,7 @@
         </div>
         <ul class="slash-menu" id="slash-menu" role="listbox" aria-label="slash commands" hidden></ul>
       </form>
-      <p class="turn-strip" id="cc-turn-strip">TTFT NOT MEASURED  ·  TOK/S NOT MEASURED  ·  TOKENS NOT MEASURED</p>
+      <p class="turn-strip" id="cc-turn-strip" hidden>TTFT NOT MEASURED  ·  TOK/S NOT MEASURED  ·  TOKENS NOT MEASURED</p>
     </section>
   </section>
   <aside class="col right" aria-label="engine pulse, model identity, live metrics, approval, memory">
@@ -156,8 +162,9 @@
       <button type="button" class="rail-tab-btn" id="rail-tab-terminal" aria-pressed="false">TERMINAL</button>
     </div>
     <div id="rail-status">
-    <section class="card pulse edge-violet">
+    <section class="card pulse edge-violet" id="pulse-card">
       <h2><span>ENGINE PULSE</span><code>/api/engine</code></h2>
+      <button type="button" class="card-sum" data-sum-for="pulse-card" hidden>ENGINE PULSE</button>
       <div class="pulse-row">
         <div class="pulse-main"><span class="pulse-big" id="cc-pulse-big">NOT READ</span><span class="pulse-label" id="cc-pulse-label">ENGINE VERDICT</span></div>
         <div class="pulse-side"><span class="num" id="cc-tps">NOT MEASURED</span><span class="lbl">TOKENS PER SECOND</span></div>
@@ -173,11 +180,13 @@
     </section>
     <section class="card edge-cyan" id="engine-card" data-answered="false">
       <h2><span>MODEL IDENTITY</span><code>/api/engine</code></h2>
+      <button type="button" class="card-sum" data-sum-for="engine-card" hidden>MODEL IDENTITY</button>
       <p class="ec-model"><span class="dot" id="ec-dot"></span><span id="ec-model">engine not answered</span></p>
       <p class="ec-detail" id="ec-detail">engine not answered</p>
     </section>
-    <section class="card edge-cyan">
+    <section class="card edge-cyan" id="metrics-card">
       <h2><span>LIVE METRICS</span><code>/api/workshop/telemetry</code></h2>
+      <button type="button" class="card-sum" data-sum-for="metrics-card" hidden>LIVE METRICS</button>
       <dl class="kv">
         <dt>CPU LOAD</dt><dd id="res-cpu">NOT MEASURED</dd>
         <dt>MEMORY USED</dt><dd id="res-mem">NOT MEASURED</dd>
@@ -189,18 +198,21 @@
     </section>
     <section class="card approval edge-copper" id="cc-approval">
       <h2><span>APPROVAL</span><code>/api/pending</code></h2>
+      <button type="button" class="card-sum" data-sum-for="cc-approval" hidden>APPROVAL</button>
       <p class="ap-title" id="cc-approval-title">No decision is waiting.</p>
       <p class="ap-path" id="cc-approval-path"></p>
       <p class="note" id="cc-approval-note"></p>
       <div class="actions"><span class="btn-group"><button type="button" class="btn" id="cc-approve">APPROVE</button><button type="button" class="btn" id="cc-deny">DENY</button></span></div>
     </section>
-    <section class="card edge-violet">
+    <section class="card edge-violet" id="memory-card">
       <h2><span>MEMORY SUBSTRATE</span><code>/api/memory</code></h2>
+      <button type="button" class="card-sum" data-sum-for="memory-card" hidden>MEMORY SUBSTRATE</button>
       <p class="mem"><span class="num" id="cc-memory-count">NOT MEASURED</span><span class="lbl">RECORDS</span></p>
       <p class="note" id="cc-memory-note"></p>
     </section>
     <section class="card edge-cyan" id="cc-subagents-card">
       <h2><span>SUBAGENTS</span><code>/api/subagents</code></h2>
+      <button type="button" class="card-sum" data-sum-for="cc-subagents-card" hidden>SUBAGENTS</button>
       <ul class="list" id="cc-subagents"><li class="empty">subagent tasks not read</li></ul>
       <p class="note" id="cc-subagents-note">Subagent tasks not read.</p>
     </section>

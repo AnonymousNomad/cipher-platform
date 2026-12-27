@@ -112,6 +112,10 @@ function paintTurnStrip(turn) {
   }
   strip.textContent = parts.join('  \u00B7  ');
   if (strip.classList && typeof strip.classList.toggle === 'function') strip.classList.toggle('live', live);
+  // THE TURN STRIP IS TELEMETRY: hidden unless a live turn or a real measured
+  // value fills it. The static NOT-MEASURED line never shows in the primary
+  // view; a context meter is a receipt, so it still shows.
+  strip.hidden = !live && !parts.some((p) => String(p).indexOf('NOT MEASURED') === -1);
   // THE INLINE COMPOSER CTX READOUT (research: ZCode ChatContextUsage / MiniMax
   // composer token count): the context part sits in the composer toolbar; the
   // strip keeps the full receipt line.
@@ -122,6 +126,9 @@ function paintTurnStrip(turn) {
       const meter = t.ceiling && t.ceiling.context_meter ? t.ceiling.context_meter : null;
       inline.textContent = meter && meter.available === true ? contextMeterLine(meter) : 'CTX NOT MEASURED';
     }
+    // The inline meter is the composer's one context readout: shown only when
+    // a receipt carried a usable meter.
+    inline.hidden = !(live || (t.ceiling && t.ceiling.context_meter && t.ceiling.context_meter.available === true));
   }
 }
 
@@ -193,6 +200,10 @@ function paintEngine() {
   paintPulse();
   text('cc-foot-engine', 'ENGINE ' + v.chip);
   text('cc-foot-model', 'MODEL ' + shownModel);
+  // D004: the rail summaries are painted BY THE PAINTER that owns the data,
+  // so a collapsed row can never go stale against its card.
+  railSum('pulse-card', 'ENGINE PULSE · ' + v.pulse);
+  railSum('engine-card', 'MODEL IDENTITY · ' + shownModel);
   seam.engineBody = state.engine;
 }
 
@@ -203,7 +214,11 @@ function paintGoals(answer) {
   if (!answer.ok) {
     const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'route not served'; list.appendChild(li);
     text('cc-goals-note', 'The goals route could not be read, so this panel shows nothing it cannot prove.');
+    text('cc-objective-kicker', 'OBJECTIVE - ROUTE NOT READ');
     state.goal = null;
+    railSum('mission-card', 'MISSION · ROUTE NOT READ');
+    railState('mission-card', null);
+    paintGoalCta(false);
     paintGoalControls(null);
     return;
   }
@@ -211,7 +226,11 @@ function paintGoals(answer) {
   if (!goals.length) {
     const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'NONE RECORDED'; list.appendChild(li);
     text('cc-goals-note', 'No goal is on record on this machine.');
+    text('cc-objective-kicker', 'OBJECTIVE - NO ACTIVE GOAL');
     state.goal = null;
+    railSum('mission-card', 'MISSION · NO ACTIVE GOAL');
+    railState('mission-card', null);
+    paintGoalCta(true);
     paintGoalControls(null);
     return;
   }
@@ -241,8 +260,12 @@ function paintGoals(answer) {
     text('cc-objective-meta', 'PROJECT not reported - EGRESS NOT MEASURED');
     text('cc-foot-goal', 'GOAL NOT ACTIVE');
     state.goal = null;
+    railSum('mission-card', 'MISSION · NO ACTIVE GOAL');
+    railState('mission-card', null);
+    paintGoalCta(true);
+    const metaEmpty = $('cc-objective-meta'); if (metaEmpty) metaEmpty.hidden = true;
     paintGoalControls(null);
-    text('cc-objective-note', 'No active goal is on record, so PAUSE and STOP have nothing to act on.');
+    text('cc-objective-note', 'Set a goal and Cipher keeps working until it is met. PAUSE and STOP appear when a goal is active.');
     return;
   }
   for (const goal of shown) {
@@ -269,9 +292,16 @@ function paintGoals(answer) {
   }
   text('cc-objective-kicker', 'OBJECTIVE - ' + String(first.id || 'id not reported') + ' - ' + String(first.status || first.state || 'state not reported').toUpperCase());
   text('cc-objective-title', String(first.objective || first.title || 'objective not reported'));
-  text('cc-objective-meta', 'PROJECT ' + String(first.workspace || 'not reported') + ' - EGRESS NOT MEASURED');
+  // D004: the meta line names the project only - the standing EGRESS state
+  // token lives on the footer strip, so no raw NOT MEASURED line sits in the
+  // primary view while a goal is active.
+  text('cc-objective-meta', 'PROJECT ' + String(first.workspace || 'not reported'));
   text('cc-foot-goal', 'GOAL ' + String(first.id || 'NOT READ'));
   state.goal = first;
+  railSum('mission-card', 'MISSION · ' + active.length + ' ACTIVE');
+  railState('mission-card', null);
+  paintGoalCta(false);
+  const metaActive = $('cc-objective-meta'); if (metaActive) metaActive.hidden = false;
   paintGoalControls(first);
 }
 
@@ -287,11 +317,18 @@ function paintGoalControls(goal) {
   const status = goal ? String(goal.status || goal.state || 'unknown') : '';
   const running = status === 'running';
   const paused = status === 'paused';
+  // D004 §6: PAUSE and STOP APPEAR only when a goal is on the card. With no
+  // goal they are hidden, not merely disabled. Their disabled state keeps its
+  // own law on top (never enabled when the action would do nothing).
   if (pause) {
     pause.textContent = paused ? 'RESUME' : 'PAUSE';
     pause.disabled = !(running || paused);
+    pause.hidden = !goal;
   }
-  if (stop) stop.disabled = !running;
+  if (stop) {
+    stop.disabled = !running;
+    stop.hidden = !goal;
+  }
   let note;
   if (!goal) note = 'No goal is on record, so PAUSE and STOP have nothing to act on.';
   else if (running) note = 'RUNNING - PAUSE takes effect at the next attempt boundary; a model call already in flight finishes first. STOP stops this goal and it is not resumable as a pause.';
@@ -333,6 +370,7 @@ function paintPlan(answer) {
   if (!answer.ok || !answer.body) {
     text('cc-step', 'NOT MEASURED'); text('cc-elapsed', 'NOT MEASURED'); text('cc-stops', 'NOT MEASURED');
     text('cc-current-note', answer.ok ? 'No plan is awaiting approval.' : 'The plan route could not be read.');
+    railSum('current-card', answer.ok ? 'CURRENT · NO PLAN' : 'CURRENT · ROUTE NOT READ');
     return;
   }
   const plan = answer.body.plan && typeof answer.body.plan === 'object' ? answer.body.plan : answer.body;
@@ -341,6 +379,7 @@ function paintPlan(answer) {
   text('cc-elapsed', 'NOT MEASURED');
   text('cc-stops', 'NOT MEASURED');
   text('cc-current-note', steps ? 'The plan carries ' + steps.length + ' step(s).' : 'The plan route answered without a step list.');
+  railSum('current-card', steps ? 'CURRENT · ' + steps.length + ' STEPS' : 'CURRENT · NO PLAN');
   const row = $('cc-steps');
   if (row) {
     row.replaceChildren();
@@ -360,10 +399,12 @@ function paintPlan(answer) {
 function paintEvidence(answer) {
   if (!answer.ok || !answer.body) {
     text('cc-events', 'ROUTE NOT READ'); text('cc-activity-note', 'The evidence route could not be read, so this panel has no edge.');
+    railSum('activity-card', 'ACTIVITY · ROUTE NOT READ');
     return;
   }
   const receipts = Array.isArray(answer.body.receipts) ? answer.body.receipts : [];
   text('cc-events', receipts.length ? receipts.length + ' RECORDED' : 'NONE REPORTED');
+  railSum('activity-card', receipts.length ? 'ACTIVITY · ' + receipts.length + ' EVENTS' : 'ACTIVITY · NO RECEIPTS');
   text('cc-activity-note', receipts.length ? 'Receipts are on record for this machine.' : 'This route answered nothing, so this panel has no edge.');
 }
 
@@ -371,6 +412,9 @@ function paintPending(answer) {
   if (!answer.ok || !answer.body) {
     text('cc-waiting', 'ROUTE NOT READ'); text('cc-asked', 'NOT MEASURED');
     text('cc-authority-note', 'The pending route could not be read.');
+    railSum('authority-card', 'AUTHORITY · ROUTE NOT READ');
+    railSum('cc-approval', 'APPROVAL · ROUTE NOT READ');
+    railState('cc-approval', null);
     text('cc-approval-title', 'No decision can be shown.'); text('cc-approval-path', '');
     text('cc-approval-note', 'The route that would name it could not be read.');
     text('cc-foot-approval', 'APPROVAL NOT READ');
@@ -384,6 +428,9 @@ function paintPending(answer) {
   paintDelegationPicker(state.pending);
   text('cc-waiting', pending.length + ' decision' + (pending.length === 1 ? '' : 's'));
   text('cc-asked', 'NOT MEASURED');
+  railSum('authority-card', pending.length ? 'AUTHORITY · ' + pending.length + ' WAITING' : 'AUTHORITY · CLEAR');
+  railSum('cc-approval', pending.length ? '! ' + pending.length + ' WAITING' : 'APPROVAL · CLEAR');
+  railState('cc-approval', pending.length ? 'warn' : null);
   text('cc-authority-note', pending.length ? 'Nothing is deleted until you stamp it.' : 'Nothing is waiting for you.');
   text('cc-foot-approval', 'APPROVAL ' + pending.length + ' WAITING');
   if (!pending.length) {
@@ -516,6 +563,7 @@ function paintMemory(answer) {
   }
   const count = typeof answer.body.count === 'number' ? answer.body.count : null;
   text('cc-memory-count', count === null ? 'NOT MEASURED' : count.toLocaleString('en-US'));
+  railSum('memory-card', count === null ? 'MEMORY · NO COUNT' : 'MEMORY · ' + count.toLocaleString('en-US'));
   text('cc-memory-note', count === null ? 'The route answered without a count.' : 'It remembers ' + count + ' thing(s) from earlier sessions.');
 }
 
@@ -529,12 +577,14 @@ function paintSubagents(answer) {
   if (!answer.ok || !answer.body) {
     const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'route not served'; list.appendChild(li);
     text('cc-subagents-note', 'The subagents route could not be read.');
+    railSum('cc-subagents-card', 'SUBAGENTS · ROUTE NOT READ');
     return;
   }
   const tasks = Array.isArray(answer.body.tasks) ? answer.body.tasks : [];
   if (!tasks.length) {
     const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'NONE SPAWNED'; list.appendChild(li);
     text('cc-subagents-note', 'No background subagent task is on record.');
+    railSum('cc-subagents-card', 'SUBAGENTS · NONE SPAWNED');
     return;
   }
   for (const task of tasks.slice(0, 6)) {
@@ -551,6 +601,7 @@ function paintSubagents(answer) {
   }
   const active = tasks.filter((t) => t.status === 'RUNNING' || t.status === 'QUEUED').length;
   text('cc-subagents-note', tasks.length + ' task(s) on record - ' + active + ' active.');
+  railSum('cc-subagents-card', 'SUBAGENTS · ' + tasks.length + ' TASKS · ' + active + ' ACTIVE');
 }
 
 async function stopSubagent(id) {
@@ -803,6 +854,13 @@ async function refreshPanels() {
   paintLineup(lineup);
   const now = new Date();
   text('cc-captured', 'CAPTURED ' + now.toTimeString().slice(0, 8));
+  // RAIL SUMMARY TOKENS are painted by the painter that owns each reading
+  // (paintEngine, paintPlan, paintEvidence, paintPending, paintMemory,
+  // paintSubagents, paintGoalControls), so a collapsed row can never go stale
+  // against its card. The LIVE row mirrors the LIVE card's own state readout.
+  const waitingCount = Array.isArray(state.pendingList) ? state.pendingList.length : 0;
+  const liveState = $('live-state');
+  railSum('live-control', 'LIVE · ' + String((liveState && liveState.textContent) || 'NOT READ'));
   text('cc-workspace', status.ok && status.body && status.body.home ? String(status.body.home) : 'workspace not read');
   text('cc-foot-egress', 'EGRESS NOT MEASURED');
   // WHICH BUILD THIS FACE IS SERVING: version and commit from /api/status, so the
@@ -834,6 +892,79 @@ function operatorClick() {
   if (card && typeof card.scrollIntoView === 'function') card.scrollIntoView({ block: 'nearest' });
 }
 
+// D004 RAIL COLLAPSE. Every rail section is one summary row (title + state
+// token) until opened; the header row and the summary row both toggle it. The
+// operator's expanded set persists in localStorage so it survives a reload.
+const RAIL_KEY = 'cipher.face.rail';
+function railSum(id, token) {
+  const card = $(id);
+  if (!card) return;
+  const sum = typeof card.querySelector === 'function' ? card.querySelector('.card-sum') : null;
+  if (sum) sum.textContent = String(token);
+}
+function railState(id, tone) {
+  const card = $(id);
+  if (!card || !card.classList || typeof card.classList.toggle !== 'function') return;
+  for (const t of ['ok', 'warn', 'bad']) card.classList.toggle('rail-state-' + t, t === tone);
+}
+function paintGoalCta(visible) {
+  const cta = $('cc-goal-cta');
+  if (cta) cta.hidden = !visible;
+}
+function initRail() {
+  if (typeof document.querySelectorAll !== 'function') return;
+  let cards = [];
+  try { cards = Array.prototype.slice.call(document.querySelectorAll('.col.left .card, .col.right .card')); }
+  catch { return; }
+  cards = cards.filter((card) => card && typeof card.querySelector === 'function' && card.querySelector('.card-sum'));
+  let saved = {};
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage) {
+      const raw = JSON.parse(String(localStorage.getItem(RAIL_KEY) || '{}'));
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) saved = raw;
+    }
+  } catch { saved = {}; }
+  const persist = () => {
+    const next = {};
+    for (const card of cards) if (card.classList.contains('rail-open')) next[card.id || ''] = true;
+    try { if (typeof localStorage !== 'undefined' && localStorage) localStorage.setItem(RAIL_KEY, JSON.stringify(next)); } catch { /* no storage: the state stands for the session */ }
+  };
+  for (const card of cards) {
+    const open = saved[card.id || ''] === true;
+    card.classList.toggle('rail-open', open);
+    const toggleCard = () => {
+      card.classList.toggle('rail-open', !card.classList.contains('rail-open'));
+      persist();
+    };
+    const head = card.querySelector('h2');
+    const sum = card.querySelector('.card-sum');
+    if (head) head.addEventListener('click', toggleCard);
+    if (sum) sum.addEventListener('click', toggleCard);
+  }
+}
+// THE SET-A-GOAL CTA binds the real operator route (POST /api/goals, the same
+// POST the goal API has always served). No new route, no dead button.
+async function createGoalFromCta() {
+  let objective = '';
+  try {
+    objective = String((typeof window !== 'undefined' && typeof window.prompt === 'function' ? window.prompt('Objective for the new goal:') : '') || '').trim();
+  } catch { objective = ''; }
+  if (!objective) return;
+  const headers = { 'content-type': 'application/json' };
+  if (state.csrf) headers['x-cipher-csrf'] = state.csrf;
+  try {
+    const res = await fetch('/api/goals', { method: 'POST', headers, body: JSON.stringify({ objective }) });
+    const body = await res.json().catch(() => null);
+    if (res.ok && body && body.goal) {
+      paintGoals(await readJson('/api/goals'));
+      text('cc-objective-note', 'Goal ' + String((body.goal && body.goal.id) || '') + ' is on record - it runs once its plan is approved.');
+    } else {
+      text('cc-objective-note', 'The goal was refused: ' + String((body && (body.error || body.message)) || ('HTTP ' + res.status)) + '.');
+    }
+  } catch (error) {
+    text('cc-objective-note', 'The goal could not be sent: ' + String(error && error.message ? error.message : error) + '.');
+  }
+}
 function bind() {
   const operatorBtn = $('cc-operator'); if (operatorBtn) operatorBtn.addEventListener('click', operatorClick);
   const approve = $('cc-approve'); if (approve) approve.addEventListener('click', () => decide('approved'));
@@ -842,6 +973,7 @@ function bind() {
   const delegateDeny = $('cc-delegate-deny'); if (delegateDeny) delegateDeny.addEventListener('click', () => answerDelegation('denied'));
   const goalPause = $('cc-pause'); if (goalPause) goalPause.addEventListener('click', () => goalControl('pause'));
   const goalStop = $('cc-stop'); if (goalStop) goalStop.addEventListener('click', () => goalControl('stop'));
+  const goalCta = $('cc-goal-cta'); if (goalCta) goalCta.addEventListener('click', createGoalFromCta);
   const modelBtn = $('cc-model-btn');
   const modelMenu = $('cc-model-menu');
   if (modelBtn && modelMenu) {
@@ -863,6 +995,10 @@ function bind() {
 
 async function boot() {
   bind();
+  initRail();
+  // The LIVE summary mirrors the LIVE card's own state readout (painted by
+  // live-control.js); it is read from the same face, never re-probed.
+  setInterval(() => { const s = $('live-state'); railSum('live-control', 'LIVE · ' + String((s && s.textContent) || 'NOT READ')); }, 5000);
   const session = await readJson('/api/session');
   state.csrf = session.ok && session.body && session.body.csrf ? String(session.body.csrf) : null;
   await Promise.all([refreshEngine(), refreshPanels()]);

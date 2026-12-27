@@ -54,6 +54,9 @@ function placement(engineBody, answered) {
 export function paintResources(telemetry, engineBody) {
   const answered = engineAnswered(engineBody || { ok: false, reachable: false });
   text('res-place', placement(engineBody, answered));
+  // D004: the collapsed LIVE METRICS row carries a state token, never a raw
+  // NOT MEASURED line - the tri-state readings stay on the card itself.
+  paintMetricsSummary(telemetry);
   if (!telemetry || telemetry.ok !== true || !telemetry.body) {
     text('res-cpu', 'NOT MEASURED'); text('res-mem', 'NOT MEASURED'); text('res-disk', 'NOT MEASURED'); text('res-net', 'NOT MEASURED');
     text('res-note', 'The telemetry route could not be read, so no metric here is a reading.');
@@ -75,6 +78,22 @@ export function paintResources(telemetry, engineBody) {
   text('res-note', absent.length ? 'Not every sensor answered: ' + absent.join(', ') + '.' : 'These are real readings from this machine.');
 }
 
+// D004: one state token for the collapsed LIVE METRICS row. A card whose
+// route did not answer says ROUTE NOT READ; an answered route says how many
+// sensors delivered real VALUE readings. No NOT MEASURED token is invented.
+function paintMetricsSummary(telemetry) {
+  const card = document.getElementById('res-cpu');
+  const section = card && card.closest ? card.closest('section.card') : null;
+  const sum = section && typeof section.querySelector === 'function' ? section.querySelector('.card-sum') : null;
+  if (!sum) return;
+  const ok = telemetry && telemetry.ok === true && telemetry.body;
+  if (!ok) { sum.textContent = 'LIVE METRICS · ROUTE NOT READ'; return; }
+  const signals = telemetry.body.signals && typeof telemetry.body.signals === 'object' ? telemetry.body.signals : telemetry.body;
+  const keys = ['cpu_load_pct', 'ram_used_pct', 'disk_used_pct', 'network_bytes_per_sec'];
+  const values = keys.filter((key) => signals[key] && signals[key].state === 'VALUE').length;
+  sum.textContent = values ? 'LIVE METRICS · ' + values + ' READING' + (values === 1 ? '' : 'S') : 'LIVE METRICS · NO READING';
+}
+
 // The card reads the ROUTE body: { ok, reachable, device, ... }. readJson returns
 // a wrapper around that body, so the wrapper must be unwrapped here or placement
 // reads nothing and reports ENGINE NOT ANSWERED for an engine that answered.
@@ -85,11 +104,18 @@ function engineView(answer) {
 }
 
 async function boot() {
-  const [telemetry, engine] = await Promise.all([readJson(TELEMETRY_ROUTE), readJson('/api/engine')]);
-  paintResources(telemetry, engineView(engine));
+  const engine = engineView(await readJson('/api/engine'));
+  paintResources({ ok: false }, engine);
+  // THE TELEMETRY ROUTE CAN HANG OR WAIT ON OPERATOR LAW (it has hung > 30 s
+  // on this machine): the card paints from the engine read first, so the
+  // summary is owned by a finished read, and the telemetry read never blocks
+  // the paint cycle. A hanging read never blocks its 5 s cadence either.
+  const telemetry = await readJson(TELEMETRY_ROUTE);
+  paintResources(telemetry, engine);
   setInterval(async () => {
-    const [nextTelemetry, nextEngine] = await Promise.all([readJson(TELEMETRY_ROUTE), readJson('/api/engine')]);
-    paintResources(nextTelemetry, engineView(nextEngine));
+    const nextEngine = engineView(await readJson('/api/engine'));
+    const nextTelemetry = await readJson(TELEMETRY_ROUTE);
+    paintResources(nextTelemetry, nextEngine);
   }, 5000);
 }
 
