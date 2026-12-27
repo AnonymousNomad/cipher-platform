@@ -2694,6 +2694,12 @@ Grep-prove: zero pathToFileURL('E:...') / file:///E:/... / readFileSync('E:...')
 **Files:** product 95a26d4 (9 files: godot.mjs, jobs.mjs, 7 guarded test suites); notes b14f50c (AGENT_NOTES.md, DECISION_LOG.md D90+D91); scratch/ci-full-52021858448.log (final 58-skip evidence), gate-d002.txt, guards-present-run.txt.
 **Next:** Step-5 report delivered to nomad + DeepSeek (paste-ready, scratch/deepseek-ci-report-8f19dc1.txt superseded by the in-chat closure block). NO next-lane work until Directive 003 (prerequisite manifest + gate test, bounded, operator-scheduled).
 ---
+## [2026-12-27 09:04] mavis: CI closure
+**Type:** ci-closure
+**Status:** done
+**Summary:** D006 CI VERIFIED on 89de20a both refs from run logs: runs 52121896080 (feature/plum-circuit-r5-hands) + 52124384318 (main), both success, tally read from logs 2,402 tests / 2,344 pass / 0 fail / 58 skipped / 0 cancelled - exactly the expected ~2,402/2,344/0/58 (58 = CI-runner premise skips; +9 new contract tests over D005's 2,393/2,335).
+**Next:** Lane closed. No D007 until a new directive. PARKING_LOT: none.
+---
 ## [2026-12-27 09:00] mavis: closure
 **Type:** closure
 **Status:** done
