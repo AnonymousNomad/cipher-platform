@@ -30,6 +30,7 @@ import { CIPHER_HOME } from '../config.mjs';
 import { detectColor, paint, strong, BANNER_WIDTH } from './theme.mjs';
 import { box, hero, promptLines, wrap, kvLines, visibleLength, DEFAULT_WIDTH, renderPalette, movePalette, PALETTE_MAX_ROWS, composerLayout, eraseComposerFrame, renderComposerFrame, composerNeedsRedraw, paletteHistoryNav, resizeComposerPlan, ctrlPEnter, ctrlPEscape } from './render.mjs';
 import { parseInput, runCommand, helpLines, COMMANDS, paletteFor } from './commands.mjs';
+import { buildHelpManifest, buildRulebook, EXIT_CODES } from './contract.mjs';
 import { createClient, openEvents, TURN_TIMEOUT_MS } from './client.mjs';
 import { readSelection, cloudLabel, readTurnMode, writeTurnMode, cycleTurnMode } from './selection.mjs';
 import { cloudTurnFromMission, evidenceLine, volumeLine, normaliseTurnEvidence, usageLine, delegationLine, guardRefusalsLine } from '../ui/desktop/reasoning.js';
@@ -47,7 +48,7 @@ function readVersion() {
 // ---- arguments ---------------------------------------------------------------
 
 export function parseArgs(argv) {
-  const out = { _: [], help: false, version: false, json: false, banner: false, check: false, noBanner: false, print: null, color: null, cmd: null };
+  const out = { _: [], help: false, version: false, json: false, banner: false, check: false, noBanner: false, print: null, color: null, cmd: null, rulebook: false };
   const args = Array.from(argv || []);
   for (let i = 0; i < args.length; i++) {
     const a = String(args[i]);
@@ -55,6 +56,7 @@ export function parseArgs(argv) {
     else if (a === '--version' || a === '-V') out.version = true;
     else if (a === '--json') out.json = true;
     else if (a === '--banner') out.banner = true;
+    else if (a === '--rulebook') out.rulebook = true;
     else if (a === '--check') out.check = true;
     else if (a === '--no-banner') out.noBanner = true;
     else if (a === '--no-color') out.color = 'none';
@@ -65,6 +67,32 @@ export function parseArgs(argv) {
     else out._.push(a);
   }
   return out;
+}
+
+// The human rule-book: same derived data, prose rows. The machine form is
+// `--rulebook --json`.
+function rulebookLines(book, mode) {
+  const lines = [
+    paint(mode, 'pink', strong(mode, 'CIPHER RULE-BOOK (machine form: cipher-tui --rulebook --json)')) + paint(mode, 'mute', '  ' + book.schema_version),
+    '',
+    paint(mode, 'blue', '  MODES'),
+  ];
+  for (const m of book.modes) lines.push(paint(mode, 'ink', '  ' + m.mode.padEnd(8)) + paint(mode, 'mute', m.tools + ' · ' + m.approvals));
+  lines.push('');
+  lines.push(paint(mode, 'blue', '  AUTHORITY CLASSES'));
+  for (const a of book.authority_classes) lines.push(paint(mode, 'ink', '  class ' + a.class + ' ' + String(a.name).padEnd(12)) + paint(mode, 'mute', a.approval + '  (' + a.count + ' tools)'));
+  lines.push('');
+  lines.push(paint(mode, 'blue', '  TOOL CALL FORMAT'));
+  lines.push(paint(mode, 'mute', '  ' + book.tool_call_format));
+  lines.push('');
+  lines.push(paint(mode, 'blue', '  API ROUTES'));
+  for (const r of book.api_routes) lines.push(paint(mode, 'ink', '  ' + (r.method + ' ' + r.path).padEnd(30)) + paint(mode, 'mute', r.meaning));
+  lines.push('');
+  lines.push(paint(mode, 'blue', '  EXIT CODES'));
+  for (const e of book.exit_codes) lines.push(paint(mode, 'ink', '  ' + String(e.code).padEnd(4)) + paint(mode, 'mute', e.name + ' — ' + e.meaning));
+  lines.push('');
+  lines.push(paint(mode, 'mute', '  capabilities_source: ' + JSON.stringify(book.capabilities_source)));
+  return lines;
 }
 
 function usage(mode) {
@@ -829,15 +857,37 @@ export async function interactive({ client, mode: startMode, ctx }) {
   });
 }
 
+// D006 R3: THE STABLE EXIT FAMILIES. Usage keeps 2; unreachable/auth/turn
+// families are distinct so a driving agent can react without parsing text.
+// status 0 (or the client's typed transport errors) means the daemon did NOT
+// answer -> 3. A non-2xx the daemon itself sent is a REFUSAL: 401/403 -> 4,
+// everything else answered-but-refused -> 5.
+function exitForHttp(status, error) {
+  if (error === 'NO_TOKEN') return 3;
+  if (status === 0 || error === 'UNREACHABLE' || error === 'TIMEOUT' || error === 'ABORTED') return 3;
+  if (status === 401 || status === 403) return 4;
+  return 5;
+}
+
 // ---- entry ---------------------------------------------------------------------
 
 async function main(argv = process.argv.slice(2)) {
   const args = parseArgs(argv);
-  const colorMode = detectColor({ stream: process.stdout, env: process.env, force: args.color });
-  const mode = colorMode === 'truecolor' && !process.stdout.isTTY && !args.color ? 'truecolor' : colorMode;
+  // D006 R4 non-TTY hygiene: a piped stdout is machine-read by default. ANSI
+  // codes off unless the operator forces a colour mode; --json output never
+  // paints. The interactive look is untouched (TTY keeps every colour).
+  const pipeClean = !process.stdout.isTTY && args.color === null;
+  const colorMode = pipeClean ? 'none' : detectColor({ stream: process.stdout, env: process.env, force: args.color });
+  const mode = pipeClean ? 'none' : (colorMode === 'truecolor' && !process.stdout.isTTY && !args.color ? 'truecolor' : colorMode);
   const width = widthOf(process.stdout);
 
   if (args.version) { write(process.stdout, 'cipher-tui ' + VERSION); return 0; }
+  if (args.help && args.json) {
+    // D006 R1: the machine-readable contract. Valid JSON only — no banner, no
+    // colour, no gauges on this path, whatever the theme state is.
+    write(process.stdout, JSON.stringify(buildHelpManifest(), null, 2));
+    return 0;
+  }
   if (args.help) { write(process.stdout, usage(mode)); return 0; }
   if (args.banner) {
     for (const l of hero(mode, { width: Math.max(width, BANNER_WIDTH + 8), version: VERSION })) write(process.stdout, l);
@@ -849,6 +899,21 @@ async function main(argv = process.argv.slice(2)) {
   let client = null;
   try { client = createClient(); } catch { client = null; }
   if (!client || !client.token) client = { ...(client || { baseUrl: '', timeoutMs: 30000 }), token: null, get: async () => ({ ok: false, status: 0, data: null, error: 'NO_TOKEN' }), post: async () => ({ ok: false, status: 0, data: null, error: 'NO_TOKEN' }) };
+  if (args.rulebook) {
+    // D006 R1: the agent rule-book. Derived from the product's own registries;
+    // the capabilities summary is read LIVE from the daemon when it answers
+    // (first consumer of the orphan /api/capabilities contract route), and
+    // named as not-live when it does not.
+    const book = buildRulebook({ apiBase: client.baseUrl || null, fetchCapabilities: null });
+    try {
+      const caps = await client.get('/api/capabilities', { timeoutMs: 10000 });
+      const rows = caps && caps.ok && caps.data && Array.isArray(caps.data.capabilities) ? caps.data.capabilities : null;
+      if (rows) book.capabilities_source = { live: true, count: rows.length, rows: rows.map((c) => ({ name: c.name, class: c.class })) };
+    } catch { /* live:false stays — absence is named, never guessed */ }
+    if (args.json) { write(process.stdout, JSON.stringify(book, null, 2)); return 0; }
+    for (const l of rulebookLines(book, mode)) write(process.stdout, l);
+    return 0;
+  }
   const ctx = createContext({ client, mode, width, stream: process.stdout });
 
   if (args.check) {
@@ -883,7 +948,7 @@ async function main(argv = process.argv.slice(2)) {
       const msg = String(res.error || ('HTTP ' + res.status)) + (d.detail ? ' — ' + d.detail : '');
       if (args.json) write(process.stdout, JSON.stringify({ ok: false, status: res.status, error: msg, data: res.data }, null, 2));
       else write(process.stderr, 'the turn was refused: ' + msg);
-      return 1;
+      return exitForHttp(res.status, res.error);
     }
     if (args.json) { write(process.stdout, JSON.stringify(res.data, null, 2)); return 0; }
     write(process.stdout, String((res.data && res.data.reply) || ''));
@@ -906,7 +971,7 @@ async function main(argv = process.argv.slice(2)) {
       return 0;
     }
     const res = await sendTurn(ctx, text, { onStatus: null });
-    if (!res.ok) { write(process.stderr, 'the turn was refused: ' + String(res.error || res.status)); return 1; }
+    if (!res.ok) { write(process.stderr, 'the turn was refused: ' + String(res.error || res.status)); return exitForHttp(res.status, res.error); }
     write(process.stdout, String((res.data && res.data.reply) || ''));
     return 0;
   }
@@ -921,4 +986,4 @@ if (invokedDirectly) {
   });
 }
 
-export { main, usage };
+export { main, usage, exitForHttp };
